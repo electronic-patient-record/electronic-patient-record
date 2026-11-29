@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Measure test coverage with cargo-tarpaulin, as CI does, and fail under the floors set in the gate scripts. The
+# Measure test coverage with cargo-llvm-cov, as CI does, and fail under the floors set in the gate scripts. The
 # matcher gate needs nothing else; the service gate measures the tests that need no database (the database tests'
 # figure, by cargo-llvm-cov, is recorded in tasks.md QA-15). The one definition of each command is in scripts/gates/.
 set -euo pipefail

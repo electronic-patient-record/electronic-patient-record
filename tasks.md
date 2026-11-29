@@ -1746,7 +1746,7 @@ with criterion 0.8.2 (the latest); coverage used `cargo-llvm-cov`.
   late reminder's decision. The `service-bench` gate runs both. **Not done:** no quiet-machine measurement (one run at a
   load average of 37); checking 50 rules takes about 15 times as long as 10, since the duplicate check (TL-14) compares
   every pair; fine at tens of rules read once, to revisit if a site file grows to hundreds.
-- [x] **QA-14 (S) — Coverage with cargo-tarpaulin.** **Done 2026-11-17:** `coverage-matcher` and `coverage-service` run
+- [x] **QA-14 (S) — Coverage with cargo-llvm-cov (cargo-tarpaulin 2026-11-17 to 2026-11-29).** **Moved back to `cargo llvm-cov` 2026-11-29:** both gates run `cargo llvm-cov --locked --lcov --output-path lcov.info --fail-under-lines N` (matcher 95: 98.98 measured; service 50, `--workspace --lib`: 55.74 measured), CI installs `cargo-llvm-cov` with the `llvm-tools` component. The text below records the tarpaulin period. **Done 2026-11-17:** `coverage-matcher` and `coverage-service` run
   `cargo tarpaulin --engine llvm` in their own target directory, and CI installs `cargo-tarpaulin` in place of
   `cargo-llvm-cov` and `llvm-tools`. Floors re-set with the reason in each script: the matcher 95 (97.52 measured on CI), the
   service 36 (37.71 measured; 50 under llvm-cov). The service's figure is lower because tarpaulin leaves the tests' own

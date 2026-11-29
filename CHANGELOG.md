@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-11-29 - Coverage moves from cargo-tarpaulin to cargo-llvm-cov (QA-14)
+
+- **Clinical risk:** none: coverage tooling and CI.
+- **Changed:** both coverage gates run `cargo llvm-cov --locked ... --lcov --output-path lcov.info --fail-under-lines N`; CI installs `cargo-llvm-cov` and the `llvm-tools` component; `scripts/ci-local.sh` skips the gates without `cargo-llvm-cov`. Floors are the pre-tarpaulin ones: matcher 95, service 50.
+- **Tested:** both gates pass locally: matcher 98.98 percent of lines (870 of 879), service database-free tests 55.74 percent (23,989 of 43,038).
+- **Not done / not verified:** the CI `coverage` job is not run on GitHub; the earlier entry of 2026-11-17 is left as the record of the tarpaulin period.
+
 ## 2026-11-28 - The refusal rules pack is read at start, and asking now says what the place asks for (RF-3, RF-10)
 
 - **Clinical risk:** yes, H-081. A record of asking now can now say what the place's rules ask it to hold and it does not show as done; a record with no gaps is not thereby valid.

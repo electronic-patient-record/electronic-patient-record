@@ -409,12 +409,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # cargo-tarpaulin with its LLVM engine (the scripts pass --engine llvm); it reads the profiles itself, so no
-      # llvm-tools component is needed.
+      # cargo-llvm-cov needs the llvm-tools component to merge and read the profiles.
       - uses: dtolnay/rust-toolchain@1.100.0
+        with:
+          components: llvm-tools
       - uses: taiki-e/install-action@v2
         with:
-          tool: cargo-tarpaulin
+          tool: cargo-llvm-cov
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
