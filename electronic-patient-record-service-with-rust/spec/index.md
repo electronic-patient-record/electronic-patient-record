@@ -111,7 +111,7 @@ merge refusals, and the FHIR refusals (428, 412, 409, 422, 404, 400). **Still un
 token (self-service routes), the access-log route, audit export, HL7 feed refusals, the Keycloak-expiry 401 path, and
 the audit row written for each refused write.
 
-## 2b. Messages in the 52 locales (WL-9, first slice built)
+## 2b. Messages in the 52 locales (WL-9, two slices built)
 
 The service says things to a person in one place: the `detail` of a problem+json body and the `diagnostics` of a FHIR
 `OperationOutcome`, plus the lines of `errors` on a refused record. Today they are fixed English, built at about
@@ -144,7 +144,9 @@ stays English. Tests: shape, no empty word, no value equal to English, header na
 sentence is still one the source builds (so the catalogue cannot drift), negotiation, and the middleware over problem,
 `OperationOutcome`, patient words, English and a success.
 
-**Not built:** about 1,290 other sites (`Err("...")`, `problems.push(format!(...))`, the domain crate's messages) are still
+**Second slice:** 36 more fixed validation sentences (names and national number, observation value and unit, allergy fields, proxy terms, audit export, referral queue, photo, `already reviewed`, `already resolved`), 52 in all, from files no other session had changed; no site edited, the middleware still matches the exact sentence. The drift test also reads the domain crate.
+
+**Not built:** about 1,250 other sites (`Err("...")`, `problems.push(format!(...))`, the domain crate's messages) are still
 English only; they need ids with `{slot}` words, and the census of sites that bypass the catalogue waits for that. A refused
 record's `errors` lines translate only where one is exactly a catalogued sentence. `Accept-Language` does not reach a log line
 or the UI's own text. No speaker has read any table. A slice is committed only with its tables for all 52 locales, never

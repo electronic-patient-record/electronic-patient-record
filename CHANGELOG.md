@@ -40,6 +40,10 @@ stays English; `App/.../ElectronicPatientRecordApp.swift` is untouched (another 
 contract `spec/mobile-apps/index.md` and task MP-9 (the cross-app key census) are untouched, the contract also being under another
 session's uncommitted edit.
 
+## 2026-12-01 - The service's catalogue grows from 16 to 52 sentences in 52 locales (WL-9, unreviewed)
+
+`electronic-patient-record-service-with-rust/src/messages.rs` gains 36 fixed validation sentences (patient names and national number, observation value and unit, allergy fields, proxy terms, audit export, the referral queue, the photo, `already reviewed`, `already resolved`), each in all 22 tables, machine-written, **not reviewed by any speaker**. They are taken only from files no other session has uncommitted changes in; no source site was edited, because the middleware matches the exact sentence. The source-drift test now reads the domain crate too. **Not done:** the 29 error-building files with other sessions' uncommitted edits (including `src/api_error.rs`) and every sentence that carries a value (`{d:?}`, `{limit}`, a LOINC code) stay English; the sentence naming the death route (`{id}` in the path) is left out; no speaker has read any table.
+
 ## 2026-12-01 - The service answers sixteen fixed errors in 52 locales (WL-9, unreviewed)
 
 `src/messages.rs` and `messages::translate_mw` in the service: `Accept-Language` picks a locale and a fixed error sentence
