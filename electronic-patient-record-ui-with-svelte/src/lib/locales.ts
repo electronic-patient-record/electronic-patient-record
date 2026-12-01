@@ -58,6 +58,7 @@ export const LOCALES = [
   "pt-001",
   "pt-br",
   "pt-pt",
+  "ur-001",
   "vi-001",
   "vi-vn",
   "ru-001",
@@ -131,6 +132,7 @@ export const LOCALE_LABELS: Record<Locale, string> = {
   "pt-001": "Português",
   "pt-br": "Português - Brasil",
   "pt-pt": "Português - Portugal",
+  "ur-001": "اردو",
   "vi-001": "Tiếng Việt",
   "vi-vn": "Tiếng Việt - Việt Nam",
   "ru-001": "Русский",
@@ -149,6 +151,7 @@ export const RTL_LOCALES = [
   "ar-001",
   "ar-dz",
   "ar-eg",
+  "ur-001",
 ] as const satisfies readonly Locale[];
 
 /**

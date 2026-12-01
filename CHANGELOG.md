@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Urdu: ur-001 (WL-8, unreviewed)
+
+- `src/lib/strings.ur.ts` is a full Urdu table (every key of `STRINGS`), addressing the reader as "آپ"; `ur-001` ("اردو") is new and right to left (`RTL_LOCALES`), with the form, conflict, refusal and problem words and a register row (`governance/translation-review.md`). Urdu has one locale in the set, so there is no regional table. Western digits are used, as in the other tables.
+- **Not done:** the other languages (Danish, Italian); no Urdu-specific layout work beyond `dir="rtl"`. **Not verified:** no Urdu speaker has read any of it, nobody has looked at the pages in a browser (Nastaliq or Naskh font choice, mixed Latin and Urdu text such as "HL7", "CSV", "PAS", dates and `{placeholder}` order), and the Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains Portuguese: pt-001, pt-br and pt-pt (WL-8, unreviewed)
 
 - `src/lib/strings.pt.ts` is a full Portuguese table (every key of `STRINGS`) in Brazilian spelling and vocabulary; `pt-001` and `pt-br` read it as it is. `pt-pt` ("Português - Portugal") reads it with a list of European word swaps in `REGION_WORDS` (for example equipa, registo, guardar, ficheiro, ecrã, separador, "iniciar sessão"). The form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`) are new for all three. The cookie word and nothing else is listed in `SAME_IN_LANGUAGE`.

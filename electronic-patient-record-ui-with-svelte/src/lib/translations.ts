@@ -613,6 +613,38 @@ const ar: LogFormStrings = {
 const cy: LogFormStrings = fromTable(CY);
 
 /** Machine-written, not reviewed. `de-de` reads as `de-001`, and `zh-cn` as `zh-001` (simplified); `zh-tw` has its own (traditional). */
+const ur: LogFormStrings = {
+  filterTitle: "رسائی کے لاگ کو محدود کریں",
+  zone: "یہاں دن اور وقت آپ کے ٹائم زون میں ہیں: {zone}۔",
+  from: "کہاں سے (دن)",
+  to: "کہاں تک اور بشمول (دن)",
+  by: "کون",
+  byAny: "کوئی بھی",
+  byYou: "صرف میں",
+  byStaff: "صرف دوسرے",
+  outcome: "نتیجہ",
+  outcomeAny: "سب",
+  refusedOnly: "صرف مسترد کوششیں",
+  okOnly: "صرف کامیاب",
+  purposeFilter: "مقصد",
+  purposeAny: "کوئی بھی مقصد",
+  apply: "لاگو کریں",
+  clear: "صاف کریں",
+  download: "CSV فائل کے طور پر ڈاؤن لوڈ کریں (سب سے حالیہ 1000 اندراجات تک)",
+  downloadCut:
+    "فائل میں صرف سب سے حالیہ 1000 اندراجات ہیں۔ پرانے حاصل کرنے کے لیے دنوں کو محدود کریں۔",
+  badDay: "حقیقی دن استعمال کریں جو 2026-10-21 کی طرح لکھے ہوں۔",
+  purposes: {
+    treatment: "علاج",
+    emergency: "ہنگامی صورت",
+    operations: "سروس چلانا",
+    payment: "ادائیگی",
+    research: "تحقیق",
+    "patient-access": "آپ یا آپ کا نمائندہ ریکارڈ دیکھ رہا ہے",
+    audit: "آڈٹ ٹریل کا جائزہ",
+  },
+};
+
 export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "ar-001": ar,
   "ar-dz": ar,
@@ -648,6 +680,7 @@ export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "pt-001": pt,
   "pt-br": pt,
   "pt-pt": pt,
+  "ur-001": ur,
   "vi-001": vi,
   "vi-vn": vi,
   "bn-001": bn,
@@ -1165,6 +1198,29 @@ const conflict_cy: ConflictWords = {
 };
 
 /** Machine-written, not reviewed. `de-de` reads as `de-001`, and `zh-cn` as `zh-001` (simplified); `zh-tw` has its own (traditional). */
+const conflict_ur: ConflictWords = {
+  differentNationalNumbers: "تصدیق شدہ قومی صحت نمبر مختلف ہیں",
+  sameNationalNumberDifferentBirthDates:
+    "قومی صحت نمبر وہی ہے لیکن تاریخ پیدائش مختلف ہیں",
+  sameNationalNumberDifferentNames: "قومی صحت نمبر وہی ہے لیکن نام مختلف ہیں",
+  differentIhis: "تصدیق شدہ IHI مختلف ہیں",
+  sameIhiDifferentBirthDates: "IHI وہی ہے لیکن تاریخ پیدائش مختلف ہیں",
+  sameIhiDifferentNames: "IHI وہی ہے لیکن نام مختلف ہیں",
+  namesSoundAlike: "نام ایک جیسے سنائی دیتے ہیں لیکن مختلف لکھے جاتے ہیں",
+  namesSwapped: "خاندانی نام اور دیا گیا نام آپس میں بدلے ہوئے لگتے ہیں",
+  extraGivenName: "ایک ریکارڈ میں ایک نام ہے جو دوسرے میں نہیں",
+  fieldUnavailable: "{field} لنک جانچنے کے لیے دستیاب نہیں",
+  fieldBelowMinimum: "{field}: مماثلت {similarity}، {minimum} سے کم",
+  evidenceThin: "ثبوت کا صرف {percent} %",
+  noSharedIdentifier:
+    "کوئی تصدیق شدہ مشترک شناختی نشان نہیں، اس لیے کسی شخص کو فیصلہ کرنا ہوگا",
+  temporaryIdentity: "عارضی شناخت کا نام اور تاریخ پیدائش ثبوت نہیں ہیں",
+  givenName: "دیا گیا نام",
+  familyName: "خاندانی نام",
+  birthDate: "تاریخ پیدائش",
+  notSamePerson: "ایسا لگتا ہے کہ یہ ایک ہی شخص نہیں ہیں:",
+};
+
 export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "ar-001": conflict_ar,
   "ar-dz": conflict_ar,
@@ -1200,6 +1256,7 @@ export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "pt-001": conflict_pt,
   "pt-br": conflict_pt,
   "pt-pt": conflict_pt,
+  "ur-001": conflict_ur,
   "vi-001": conflict_vi,
   "vi-vn": conflict_vi,
   "bn-001": conflict_bn,
@@ -1436,6 +1493,17 @@ const refusal_cy: RefusalWords = {
     "Roedd y cofnod sy'n aros wedi'i uno ag {id}: unwch â'r un hwnnw.",
 };
 
+const refusal_ur: RefusalWords = {
+  reasonRequired: "وجہ دینا ضروری ہے۔",
+  sameRecord: "کسی ریکارڈ کو اپنے آپ میں ضم نہیں کیا جا سکتا۔",
+  drillAndReal: "مشق کے ریکارڈ کو کبھی حقیقی ریکارڈ میں ضم نہیں کیا جا سکتا۔",
+  notMerged: "وہ ریکارڈ ابھی اس میں ضم نہیں ہے۔",
+  sourceAlreadyMerged:
+    "جس ریکارڈ کو آپ ضم کرنا چاہتے ہیں وہ پہلے ہی {id} میں ضم ہو چکا ہے۔",
+  targetAlreadyMerged:
+    "جس ریکارڈ کو آپ رکھنا چاہتے ہیں وہ پہلے ہی {id} میں ضم ہو چکا ہے۔ اس ریکارڈ میں ضم کریں۔",
+};
+
 export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "ar-001": refusal_ar,
   "ar-dz": refusal_ar,
@@ -1471,6 +1539,7 @@ export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "pt-001": refusal_pt,
   "pt-br": refusal_pt,
   "pt-pt": refusal_pt,
+  "ur-001": refusal_ur,
   "vi-001": refusal_vi,
   "vi-vn": refusal_vi,
   "bn-001": refusal_bn,
@@ -1733,6 +1802,18 @@ const problem_cy: PatientProblemWords = {
     "Hunaniaeth dros dro yw hon: mae angen rheswm i roi hunaniaeth go iawn.",
 };
 
+const problem_ur: PatientProblemWords = {
+  familyNameRequired: "کم از کم ایک نام خاندانی نام کے ساتھ ضروری ہے۔",
+  birthDateInvalid:
+    "تاریخ پیدائش سال، سال اور مہینہ، یا حقیقی تاریخ ہونی چاہیے۔",
+  nationalNumberPlaceholder:
+    "قومی صحت نمبر عارضی جگہ پُر کرنے والی قدر ہے (ایک ہی ہندسہ دس بار)، جاری کیا گیا نمبر نہیں۔",
+  nationalNumberCheckDigit: "قومی صحت نمبر چیک ڈیجٹ کی جانچ میں پاس نہیں ہوتا۔",
+  identifierIncomplete: "ایک شناختی نشان کو نظام اور قدر دونوں چاہئیں۔",
+  temporaryIdentityReasonRequired:
+    "یہ ایک عارضی شناخت ہے۔ حقیقی شناخت درج کرنے کے لیے وجہ دینا ضروری ہے۔",
+};
+
 export const PATIENT_PROBLEM_WORDS: Partial<
   Record<Locale, PatientProblemWords>
 > = {
@@ -1770,6 +1851,7 @@ export const PATIENT_PROBLEM_WORDS: Partial<
   "pt-001": problem_pt,
   "pt-br": problem_pt,
   "pt-pt": problem_pt,
+  "ur-001": problem_ur,
   "vi-001": problem_vi,
   "vi-vn": problem_vi,
   "bn-001": problem_bn,

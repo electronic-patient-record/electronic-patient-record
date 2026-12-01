@@ -27,7 +27,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | Front-end unit tests (vitest) | 428 | `it(` / `test(` lines in `tests/unit` |
 | Front-end end-to-end tests (Playwright) | 135 | `test(` lines in `tests/e2e` |
 | Hazards | 83, of which 62 open and 0 accepted or closed; 52 name a test | `scripts/check-hazard-log.py --counts` |
-| Locales | 48 | entries of `LOCALES` in `src/lib/locales.ts` |
+| Locales | 49 | entries of `LOCALES` in `src/lib/locales.ts` |
 
 **Task boxes in [`tasks.md`](../tasks.md)** (ticked / open, by prefix):
 
