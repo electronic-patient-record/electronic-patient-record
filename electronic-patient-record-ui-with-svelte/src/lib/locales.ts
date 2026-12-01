@@ -20,6 +20,8 @@
 export const LOCALES = [
   "ar-001",
   "cy-001",
+  "cy-ar",
+  "cy-gb",
   "de-001",
   "de-de",
   "en-001",
@@ -60,6 +62,8 @@ export const DEFAULT_LOCALE: Locale = "en-001";
 export const LOCALE_LABELS: Record<Locale, string> = {
   "ar-001": "العربية",
   "cy-001": "Cymraeg",
+  "cy-ar": "Cymraeg - Yr Ariannin",
+  "cy-gb": "Cymraeg - Prydain Fawr",
   "de-001": "Deutsch",
   "de-de": "Deutsch - Deutschland",
   "en-001": "English",

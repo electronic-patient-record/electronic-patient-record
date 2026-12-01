@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Welsh regions: cy-gb and cy-ar (WL-8, unreviewed)
+
+- `cy-gb` ("Cymraeg - Prydain Fawr") and `cy-ar` ("Cymraeg - Yr Ariannin") read the existing `cy-001` table and are added to `LOCALES`; the form, conflict, refusal and problem words and the register rows are added.
+- **Not done:** the other languages; no regional word swaps for Welsh (none needed yet). **Not verified:** no Welsh speaker has read any of it. Nothing is reviewed. The Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains Hindi: hi-001, hi-in and hi-np (WL-8, unreviewed)
 
 - `src/lib/strings.hi.ts` is a full Hindi table (every key of `STRINGS`), in the formal "आप" form; `hi-in` and `hi-np` read it and are added to `LOCALES` with the labels "हिन्दी - भारत" and "हिन्दी - नेपाल". Register rows are updated. The Hindi form, conflict, refusal and problem words already existed.

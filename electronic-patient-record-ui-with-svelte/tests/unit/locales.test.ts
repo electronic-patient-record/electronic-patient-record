@@ -90,7 +90,7 @@ describe("isUnlocalized", () => {
 
 describe("localeFromAcceptLanguage", () => {
   it("picks the first supported tag, by quality", () => {
-    expect(localeFromAcceptLanguage("cy-GB,cy;q=0.9,en;q=0.8")).toBe("cy-001");
+    expect(localeFromAcceptLanguage("cy-GB,cy;q=0.9,en;q=0.8")).toBe("cy-gb");
     expect(localeFromAcceptLanguage("tlh,fr;q=0.8,en;q=0.5")).toBe("fr-001");
     expect(localeFromAcceptLanguage("en;q=0.5,de;q=0.9")).toBe("de-001");
     expect(localeFromAcceptLanguage("de;q=0.8,fr;q=0.8")).toBe("de-001");
@@ -135,8 +135,8 @@ describe("localeRedirect", () => {
 
 describe("navigator.language on the root route", () => {
   it("a region or underscore form resolves to the nearest supported locale", () => {
-    expect(normalizeLocale("cy_GB")).toBe("cy-001");
-    expect(normalizeLocale("cy-GB")).toBe("cy-001");
+    expect(normalizeLocale("cy_GB")).toBe("cy-gb");
+    expect(normalizeLocale("cy-GB")).toBe("cy-gb");
     expect(normalizeLocale("de_DE")).toBe("de-de");
     expect(normalizeLocale("zh_CN")).toBe("zh-cn");
     expect(normalizeLocale("es-MX")).toBe("es-001");

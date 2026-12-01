@@ -295,6 +295,8 @@ const cy: LogFormStrings = fromTable(CY);
 export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "ar-001": ar,
   "cy-001": cy,
+  "cy-ar": cy,
+  "cy-gb": cy,
   "de-001": de,
   "de-de": de,
   "es-001": es,
@@ -563,6 +565,8 @@ const conflict_cy: ConflictWords = {
 export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "ar-001": conflict_ar,
   "cy-001": conflict_cy,
+  "cy-ar": conflict_cy,
+  "cy-gb": conflict_cy,
   "de-001": conflict_de,
   "de-de": conflict_de,
   "es-001": conflict_es,
@@ -691,6 +695,8 @@ const refusal_cy: RefusalWords = {
 export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "ar-001": refusal_ar,
   "cy-001": refusal_cy,
+  "cy-ar": refusal_cy,
+  "cy-gb": refusal_cy,
   "de-001": refusal_de,
   "de-de": refusal_de,
   "es-001": refusal_es,
@@ -826,6 +832,8 @@ export const PATIENT_PROBLEM_WORDS: Partial<
 > = {
   "ar-001": problem_ar,
   "cy-001": problem_cy,
+  "cy-ar": problem_cy,
+  "cy-gb": problem_cy,
   "de-001": problem_de,
   "de-de": problem_de,
   "es-001": problem_es,
