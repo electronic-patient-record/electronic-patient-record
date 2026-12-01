@@ -3,6 +3,16 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-01 - The Android app's words in 52 locales (WL-9, unreviewed)
+
+`Strings` in `:core` now has 22 machine-written tables (`StringsTables.kt`), the same words as the iOS app's, and `Locales` maps a
+platform language tag to one of the UI's 52 locales (`zh-tw` and `pt-pt` own, other regions read their language's). `HomeScreen`
+picks the first language in the device's locale list that the app has, and lays out right to left for `ar-001`, `ar-dz`, `ar-eg`
+and `ur-001`. All **not reviewed by any speaker**. **Not done or not verified:** the app was not looked at in any non-English locale
+on an emulator or device, not in right-to-left, not with TalkBack in another language; "Born: …" keeps an ASCII colon in every
+language; the app label stays English and there is no `res/values-*` or per-app language setting; `MainActivity.kt`, `Banner.kt`,
+`ApiRequest.kt` and `app/build.gradle.kts` are untouched (another session has uncommitted changes in them); the shared contract
+`spec/mobile-apps/index.md` and task MP-9 (the cross-app key census) are untouched.
 
 ## 2026-12-01 - The iOS app's words in 52 locales (WL-9, unreviewed)
 

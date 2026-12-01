@@ -19,8 +19,14 @@ both or the difference is written here.
     ignored; an unknown `sex` value is an error (its serializer is a string, so `coerceInputValues` does not turn it
     into `null`).
   - `BannerText.of` and `NationalNumber.display`: the same lines and words as the iOS app and the web UI.
-  - `Strings.ENGLISH`.
-- **`:app`**: `MainActivity` shows `HomeScreen` (a heading, Lily `WarningText` with the notice, a Lily `LilyCard` holding
+  - `Strings.ENGLISH` and, in `Locales` and `StringsTables.kt`, **words in 52 locales (WL-9)**: 22 tables of the 13 words, `zh-tw`
+    and `pt-pt` with their own and every other regional locale reading its language's `-001` table; English and an unknown locale
+    read `Strings.ENGLISH`. Eleven words are copied from the UI's tables (`strings.*.ts`; `pt-pt` is the Brazilian table with the
+    UI's `pt-pt` word swaps), and `warningPrefix` and `sampleHeading` are written only here. `Locales.all` is the UI's 52 codes;
+    `Locales.localeForTag` maps a platform tag (`fr-CA`, `zh-Hant-TW`, `pt_PT`) to one, an unlisted region to its language's `-001`,
+    `Hant` to `zh-tw` and `Hans` to `zh-cn`; `Locales.negotiate` takes the first preferred language the app has.
+    **Machine-written; no speaker has read any table, and none may be called reviewed.**
+- **`:app`**: `MainActivity` shows `HomeScreen(locale)` (defaults to the device's locale list, and sets a right-to-left layout for `ar-001`, `ar-dz`, `ar-eg` and `ur-001`; a heading, Lily `WarningText` with the notice, a Lily `LilyCard` holding
   the sample banner) in a vertical scroll. `PatientBanner` is a traversal group described as "Patient banner"; every line
   is a `BasicText` with no line limit. `SyntheticPatients.SAMPLE` is a drill record with a 999-range number.
   `applicationId` `org.electronicpatientrecord.app`, label "EPR (not for clinical use)", `minSdk` 28, `targetSdk` 37,
@@ -28,7 +34,7 @@ both or the difference is written here.
 
 ## 2. Tests
 
-`./gradlew :core:test`: `ApiRequestTest`, `PatientTest`, `BannerTest`, the same cases as the iOS app's.
+`./gradlew :core:test`: `ApiRequestTest`, `PatientTest`, `BannerTest`, the same cases as the iOS app's, and `LocalesTest` (52 distinct locales, every word filled, no non-English locale equal to the English notices, tag negotiation, right to left, region tables).
 `./gradlew :app:testDebugUnitTest` (Robolectric, SDK 36, native graphics): the notice is spoken with its prefix, the title
 and the patient's name are headings, the banner is named as a group, an absent patient says so in words, the lines read
 top to bottom alerts first, and, at 320 dp and twice the font size, every banner line is laid out whole with no ellipsis
@@ -41,3 +47,6 @@ No instrumented test runs on an emulator in a gate (MP-10). The gates `mobile-ko
 `mobile-kotlin-build` run these in `ci-local.sh` and CI (MP-4). Not tried on a device, with TalkBack, Switch Access, a
 tablet, landscape or dark mode. The age, sex, photo, allergy, death and needs lines of the web banner are not here.
 Lily is unstyled, so the screen is too.
+The words are in 52 locales but were not looked at in any of them on an emulator or device, nor in right-to-left, nor with TalkBack in
+another language. "Born: …" keeps an ASCII colon in every language. The app label and the store listing stay English, and there is no
+`res/values-*` folder or per-app-language setting. The shared key census (MP-9) is not built.

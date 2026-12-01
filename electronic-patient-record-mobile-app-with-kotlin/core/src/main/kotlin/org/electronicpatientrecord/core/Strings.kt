@@ -2,7 +2,7 @@ package org.electronicpatientrecord.core
 
 /**
  * The app's words (spec/mobile-apps/index.md §3 item 7). Where a key has the web UI's meaning it has the web UI's name and
- * English (electronic-patient-record-ui-with-svelte/src/lib/strings.ts). English only so far: no other locale is built (MP-9).
+ * English (electronic-patient-record-ui-with-svelte/src/lib/strings.ts). English is the source; the other 51 locales are in `StringsTables.kt`, chosen by `Locales`, and are machine-written and not reviewed by a speaker (WL-9).
  */
 public data class Strings(
     /** The product name (UI `homeTitle`). */
