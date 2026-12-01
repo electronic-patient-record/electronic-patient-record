@@ -380,6 +380,8 @@ impl App {
             .layer(axum::middleware::from_fn(authz::no_nul_mw))
             // The request id is settled before authentication or the audit trail.
             .layer(axum::middleware::from_fn(authz::request_id_mw))
+            // An error answer in the language `Accept-Language` asks for (WL-9), for the sentences the catalogue holds.
+            .layer(axum::middleware::from_fn(crate::messages::translate_mw))
             // Outermost of the service's own: time every request, refusals included, labelled by route template
             // (OS-6). `axa`'s standard stack is outside it (`router`).
             .layer(axum::middleware::from_fn(crate::metrics::duration_mw)))

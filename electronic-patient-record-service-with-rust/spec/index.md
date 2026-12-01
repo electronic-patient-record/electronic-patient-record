@@ -111,7 +111,7 @@ merge refusals, and the FHIR refusals (428, 412, 409, 422, 404, 400). **Still un
 token (self-service routes), the access-log route, audit export, HL7 feed refusals, the Keycloak-expiry 401 path, and
 the audit row written for each refused write.
 
-## 2b. Messages in the 52 locales (WL-9, designed, not built)
+## 2b. Messages in the 52 locales (WL-9, first slice built)
 
 The service says things to a person in one place: the `detail` of a problem+json body and the `diagnostics` of a FHIR
 `OperationOutcome`, plus the lines of `errors` on a refused record. Today they are fixed English, built at about
@@ -130,9 +130,25 @@ unless listed (as the UI's `i18n` test does), and no source site that builds a m
 `tests/error_census.rs` does for bodies). Tables are machine-written and unreviewed, with a row each in
 `governance/translation-review.md`; nothing here is called reviewed.
 
-**Not built:** all of it. The sites are not yet converted (the first slice is `ApiError`'s fixed words in
-`src/api_error.rs`), no table exists, and `Accept-Language` is not read. A slice is committed only with its tables
-for all 52 locales, never English with stubs.
+**Built (first slice):** `src/messages.rs` holds the sixteen sentences the service builds from fixed wording (`forbidden`,
+`not found`, `internal error`, `the record was refused`, `version conflict`, the 503 text, `possible duplicate`, the merged-record
+conflict, the two unknown-header refusals, the three time and date refusals, the NUL byte refusal, `checkpoint_id` and the
+temporary-identity reason) in the 52 locales: 22 tables, `zh-tw` and `pt-pt` with their own, a region reading its language.
+Rather than convert each site to an id, a middleware (`messages::translate_mw`, outside the request-id layer) reads
+`Accept-Language` (quality order; `fr-CA` is `fr-ca`, an unlisted region reads `-001`, English or an unknown language reads
+nothing), and on a 4xx or 5xx `application/problem+json` or `application/fhir+json` answer swaps a sentence that is exactly
+one of the sixteen, in `detail`, in each line of `errors` and in an issue's `diagnostics`, for the locale's words. It then
+puts the English in an `en` member (of the problem body), sets `Content-Language` and `Vary: Accept-Language`. Status,
+codes and every other member are untouched. A sentence that carries patient data or a database message matches nothing and
+stays English. Tests: shape, no empty word, no value equal to English, header names and `RFC 3339` kept, every English
+sentence is still one the source builds (so the catalogue cannot drift), negotiation, and the middleware over problem,
+`OperationOutcome`, patient words, English and a success.
+
+**Not built:** about 1,290 other sites (`Err("...")`, `problems.push(format!(...))`, the domain crate's messages) are still
+English only; they need ids with `{slot}` words, and the census of sites that bypass the catalogue waits for that. A refused
+record's `errors` lines translate only where one is exactly a catalogued sentence. `Accept-Language` does not reach a log line
+or the UI's own text. No speaker has read any table. A slice is committed only with its tables for all 52 locales, never
+English with stubs.
 
 ## 3. Not built
 

@@ -4,6 +4,15 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-01 - The service answers sixteen fixed errors in 52 locales (WL-9, unreviewed)
+
+`src/messages.rs` and `messages::translate_mw` in the service: `Accept-Language` picks a locale and a fixed error sentence
+(`forbidden`, `not found`, `version conflict` and thirteen more) is answered in its words, with `Content-Language`, `Vary` and
+the English in an `en` member. 22 tables for 52 locales, `zh-tw` and `pt-pt` their own, all machine-written, **not reviewed by
+any speaker**. 11 unit tests, fmt, clippy `-D warnings`, doc and the error census pass. **Not done:** about 1,290 other
+message sites stay English, so most errors are not yet translated; no table has been read by a speaker; the database tests,
+the full suite and the Playwright run were not run; `src/api_error.rs` is untouched (another session has an uncommitted test in it).
+
 ## 2026-12-01 - The matcher's conflict words in 52 locales (WL-9, unreviewed)
 
 `ConflictCode::message_in(locale)` in the new `src/messages.rs` gives each of the 14 conflict sentences and 3 field names in all 52 locales, with `zh-tw` and `pt-pt` having their own tables; a spec is `spec/messages.md` (new, because the matcher's `spec/index.md` has another change uncommitted). **Verified:** 5 unit tests, `cargo fmt --check`, clippy `-D warnings` and `cargo doc` with warnings denied, on the working tree as it stands, which holds other uncommitted matcher changes. **Not done / not verified:** no speaker has read any table; the full matcher suite and mutation tests were not run; `ConfigError`, `FieldScore.note` and the demo output stay English; the service does not call it; a new public API, not yet released.

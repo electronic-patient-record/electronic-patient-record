@@ -66,6 +66,7 @@ pub use electronic_patient_record_domain::link_token;
 pub mod links;
 pub mod list_limits;
 pub mod lockout;
+pub mod messages;
 pub mod metrics;
 pub use electronic_patient_record_domain::masking;
 pub use electronic_patient_record_domain::missed;
