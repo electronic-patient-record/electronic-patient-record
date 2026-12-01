@@ -28,6 +28,7 @@ import { RU } from "./strings.ru.js";
 import { NL } from "./strings.nl.js";
 import { VI } from "./strings.vi.js";
 import { DE } from "./strings.de.js";
+import { PT } from "./strings.pt.js";
 import { SV } from "./strings.sv.js";
 import { SW } from "./strings.sw.js";
 import { ZH } from "./strings.zh.js";
@@ -59,6 +60,7 @@ export const TABLES = {
   "nl-001": NL,
   "vi-001": VI,
   "de-001": DE,
+  "pt-001": PT,
   "bn-001": BN,
   "zh-001": ZH,
   "zh-tw": ZH_TW,
@@ -108,6 +110,8 @@ export const REVIEW: Record<"en-001" | keyof typeof TABLES, Review> = {
   "vi-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   // Machine-written on 2026-12-01. Not read by a German speaker, nor by a clinician who speaks German.
   "de-001": { written: "machine", reviewed: false, reviewer: null, date: null },
+  // Machine-written on 2026-12-01. Not read by a Portuguese speaker, nor by a clinician who speaks Portuguese.
+  "pt-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   // Machine-written on 2026-12-01. Not read by a Russian speaker, nor by a clinician who speaks Russian.
   "ru-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   // Machine-written on 2026-12-01. Not read by a Chinese speaker, nor by a clinician who speaks Chinese.
@@ -131,6 +135,72 @@ export const REGION_WORDS: Partial<
     ["Judgement", "Judgment"],
     ["Cancelled", "Canceled"],
     ["programme", "program"],
+  ],
+  "pt-pt": [
+    ["Eletrônico", "Eletrónico"],
+    [
+      "entre em contato com a pessoa nem com a família",
+      "contacte a pessoa nem a família",
+    ],
+    ["egistr", "egist"],
+    ["equipe", "equipa"],
+    ["Equipe", "Equipa"],
+    ["nesta aba", "neste separador"],
+    ["desta aba", "deste separador"],
+    ["esta aba", "este separador"],
+    ["fechar a aba", "fechar o separador"],
+    ["feche a aba", "feche o separador"],
+    ["Aceito", "Aceite"],
+    ["verificando…", "a verificar…"],
+    ["Verificando…", "A verificar…"],
+    ["Carregando", "A carregar"],
+    ["Entre para continuar.", "Inicie sessão para continuar."],
+    ["Entrar", "Iniciar sessão"],
+    ["Sair", "Terminar sessão"],
+    ["Conectado como", "Sessão iniciada como"],
+    ["Continuar conectado", "Manter a sessão iniciada"],
+    ["login", "início de sessão"],
+    ["aplicativo", "aplicação"],
+    ["contato", "contacto"],
+    ["Contato", "Contacto"],
+    ["Sobrenome", "Apelido"],
+    ["sobrenome", "apelido"],
+    ["plantão", "serviço"],
+    ["aguardando você", "à sua espera"],
+    ["aguardando uma pessoa", "à espera de uma pessoa"],
+    ["aguardando decisão", "à espera de decisão"],
+    ["Aguardando decisão", "À espera de decisão"],
+    ["Aguardando uma pessoa", "À espera de uma pessoa"],
+    ["aguardando", "à espera"],
+    ["Esta linha de cuidado", "Este percurso"],
+    ["desta linha de cuidado", "deste percurso"],
+    ["da linha de cuidado", "do percurso"],
+    ["a linha de cuidado", "o percurso"],
+    ["Linha de cuidado", "Percurso"],
+    ["linha de cuidado", "percurso"],
+    ["Banheiro", "Casa de banho"],
+    ["banheiro", "casa de banho"],
+    ["Salvar", "Guardar"],
+    ["salvá-las", "guardá-las"],
+    ["Salvo.", "Guardado."],
+    ["Foto salva", "Foto guardada"],
+    ["Comunicação salva", "Comunicação guardada"],
+    ["Correção salva", "Correção guardada"],
+    ["não salvas", "não guardadas"],
+    ["estiver salvo", "estiver guardado"],
+    ["estava salvo", "estava guardado"],
+    ["Arquivo", "Ficheiro"],
+    ["arquivo", "ficheiro"],
+    ["Baixar", "Transferir"],
+    ["Nenhuma tela", "Nenhum ecrã"],
+    ["conexão", "ligação"],
+    ["configurações", "definições"],
+    ["em cartório", "na conservatória"],
+    ["o cartório", "a conservatória"],
+    ["uma casa de repouso", "um lar"],
+    ["Informe ", "Indique "],
+    ["Insira", "Introduza"],
+    ["O que você insere", "O que introduz"],
   ],
 };
 

@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Portuguese: pt-001, pt-br and pt-pt (WL-8, unreviewed)
+
+- `src/lib/strings.pt.ts` is a full Portuguese table (every key of `STRINGS`) in Brazilian spelling and vocabulary; `pt-001` and `pt-br` read it as it is. `pt-pt` ("Português - Portugal") reads it with a list of European word swaps in `REGION_WORDS` (for example equipa, registo, guardar, ficheiro, ecrã, separador, "iniciar sessão"). The form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`) are new for all three. The cookie word and nothing else is listed in `SAME_IN_LANGUAGE`.
+- **Not done:** the other languages; the form, conflict, refusal and problem words are the Brazilian ones for `pt-pt` too, and the swap list is short and was not checked against the whole table. **Not verified:** no Portuguese speaker has read any of it, nobody has looked at the pages in a browser, and the Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains German: de-001, de-at and de-de (WL-8, unreviewed)
 
 - `src/lib/strings.de.ts` is a full German table (every key of `STRINGS`), addressing the reader as "Sie" and writing out both forms where a person is meant ("die Patientin oder der Patient"); `de-001` and `de-de` already existed with the access-log form only, and now read the full table, and `de-at` ("Deutsch - Österreich") is new, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`). Two words that German spells as English does (`tkTeam`, `version`) and the cookie are listed in `SAME_IN_LANGUAGE`. `tests/unit/i18n-server.test.ts` had used `de-001` as its example of a locale with no table; it now uses `en-gb`.
