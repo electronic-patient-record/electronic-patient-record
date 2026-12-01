@@ -15,6 +15,7 @@
 //
 // No translation here is reviewed: see `REVIEW` and `governance/translation-review.md`.
 import { STRINGS } from "./strings.js";
+import { AR } from "./strings.ar.js";
 import { CY } from "./strings.cy.js";
 import { HI } from "./strings.hi.js";
 import { ZH } from "./strings.zh.js";
@@ -32,6 +33,7 @@ export const ENGLISH: Strings = STRINGS;
 
 /** The locales with a table of their own. Every other locale reads {@link ENGLISH}. */
 export const TABLES = {
+  "ar-001": AR,
   "cy-001": CY,
   "hi-001": HI,
   "zh-001": ZH,
@@ -57,6 +59,8 @@ export const REVIEW: Record<"en-001" | keyof typeof TABLES, Review> = {
   "en-001": { written: "source", reviewed: false, reviewer: null, date: null },
   // Machine-written on 2026-11-09 for WL-8. Not read by a Welsh speaker, nor by a clinician who
   // speaks Welsh. It must not be called reviewed until a named reviewer has read it.
+  // Machine-written on 2026-12-01 for WL-8. Not read by an Arabic speaker. Not reviewed.
+  "ar-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   "cy-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   // Machine-written on 2026-12-01. Not read by a Hindi speaker, nor by a clinician who speaks Hindi.
   "hi-001": { written: "machine", reviewed: false, reviewer: null, date: null },

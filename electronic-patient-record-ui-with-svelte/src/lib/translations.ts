@@ -294,6 +294,8 @@ const cy: LogFormStrings = fromTable(CY);
 /** Machine-written, not reviewed. `de-de` reads as `de-001`, and `zh-cn` as `zh-001` (simplified); `zh-tw` has its own (traditional). */
 export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "ar-001": ar,
+  "ar-dz": ar,
+  "ar-eg": ar,
   "cy-001": cy,
   "cy-ar": cy,
   "cy-gb": cy,
@@ -564,6 +566,8 @@ const conflict_cy: ConflictWords = {
 /** Machine-written, not reviewed. `de-de` reads as `de-001`, and `zh-cn` as `zh-001` (simplified); `zh-tw` has its own (traditional). */
 export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "ar-001": conflict_ar,
+  "ar-dz": conflict_ar,
+  "ar-eg": conflict_ar,
   "cy-001": conflict_cy,
   "cy-ar": conflict_cy,
   "cy-gb": conflict_cy,
@@ -694,6 +698,8 @@ const refusal_cy: RefusalWords = {
 
 export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "ar-001": refusal_ar,
+  "ar-dz": refusal_ar,
+  "ar-eg": refusal_ar,
   "cy-001": refusal_cy,
   "cy-ar": refusal_cy,
   "cy-gb": refusal_cy,
@@ -831,6 +837,8 @@ export const PATIENT_PROBLEM_WORDS: Partial<
   Record<Locale, PatientProblemWords>
 > = {
   "ar-001": problem_ar,
+  "ar-dz": problem_ar,
+  "ar-eg": problem_ar,
   "cy-001": problem_cy,
   "cy-ar": problem_cy,
   "cy-gb": problem_cy,

@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Arabic: ar-001, ar-eg and ar-dz (WL-8, unreviewed)
+
+- `src/lib/strings.ar.ts` is a full Modern Standard Arabic table (every key of `STRINGS`), in the formal register; `ar-eg` ("العربية - مصر") and `ar-dz` ("العربية - الجزائر") read it and are added to `LOCALES`. All three are in `RTL_LOCALES`, so the page is right to left in each. The form, conflict, refusal and problem words are mapped for the two regions; register rows are updated.
+- **Not done:** the other languages; no Egyptian or Algerian word swaps (none made yet). **Not verified:** no Arabic speaker has read any of it, and the right-to-left layout of the new locales was not looked at by a person; the sentences built from parts in the access log may read oddly. Nothing is reviewed. The Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains Welsh regions: cy-gb and cy-ar (WL-8, unreviewed)
 
 - `cy-gb` ("Cymraeg - Prydain Fawr") and `cy-ar` ("Cymraeg - Yr Ariannin") read the existing `cy-001` table and are added to `LOCALES`; the form, conflict, refusal and problem words and the register rows are added.
