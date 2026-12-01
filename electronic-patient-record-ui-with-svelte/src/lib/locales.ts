@@ -23,6 +23,8 @@ export const LOCALES = [
   "de-001",
   "de-de",
   "en-001",
+  "en-gb",
+  "en-us",
   "es-001",
   "fr-001",
   "hi-001",
@@ -32,6 +34,17 @@ export const LOCALES = [
 
 /** A supported locale code (one of {@link LOCALES}). */
 export type Locale = (typeof LOCALES)[number];
+
+/**
+ * The locale a regional locale copies: `es-mx` -> `es-001`. A `-001` locale is its own base. A regional
+ * locale reads its base's words, with a few edits of its own where the region differs.
+ */
+export function baseLocale(locale: Locale): Locale {
+  const base = `${locale.split("-")[0]}-001`;
+  return (LOCALES as readonly string[]).includes(base)
+    ? (base as Locale)
+    : locale;
+}
 
 /** Fallback locale for an unknown key, locale, or missing translation. */
 export const DEFAULT_LOCALE: Locale = "en-001";
@@ -47,6 +60,8 @@ export const LOCALE_LABELS: Record<Locale, string> = {
   "de-001": "Deutsch",
   "de-de": "Deutsch - Deutschland",
   "en-001": "English",
+  "en-gb": "English - Great Britain",
+  "en-us": "English - United States",
   "es-001": "Español",
   "fr-001": "Français",
   "hi-001": "हिन्दी",

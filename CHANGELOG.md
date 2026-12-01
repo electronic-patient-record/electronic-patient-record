@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI starts on the 52-locale set: English variants and the regional fallback (WL-8, unreviewed)
+
+- `baseLocale` and `REGION_WORDS` (`src/lib/locales.ts`, `src/lib/i18n.ts`): a regional locale reads its language's `-001` table with its own swapped words; the access-log form, conflict, refusal and problem words fall back the same way (`src/lib/translations.ts`). `en-gb` and `en-us` are added to `LOCALES`.
+- **Not done:** the other 40 locales of the set, and a full table for every language that has none yet (`strings.<language>.ts`, plus conflict, refusal and problem words). A locale joins `LOCALES` only when its tables are complete. All machine-written; nothing is reviewed. **Not run:** the Playwright suite.
+
 ## 2026-11-29 - Coverage moves from cargo-tarpaulin to cargo-llvm-cov (QA-14)
 
 - **Clinical risk:** none: coverage tooling and CI.

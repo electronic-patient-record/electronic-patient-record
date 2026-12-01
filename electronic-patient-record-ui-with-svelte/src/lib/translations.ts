@@ -5,7 +5,7 @@
 // (`strings.cy.ts`, see `i18n.ts`); for the other locales the rest of the UI is English. A locale
 // with no entry here falls back to English through `logFormStrings`.
 import { STRINGS } from "./strings.js";
-import type { Locale } from "./locales.js";
+import { baseLocale, type Locale } from "./locales.js";
 import type { Strings } from "./i18n.js";
 import { CY } from "./strings.cy.js";
 
@@ -275,7 +275,7 @@ export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
 
 /** The filter form's words in `locale`, English where there is no translation. */
 export function logFormStrings(locale: Locale): LogFormStrings {
-  return LOG_FORM[locale] ?? en;
+  return LOG_FORM[locale] ?? LOG_FORM[baseLocale(locale)] ?? en;
 }
 
 export { en as LOG_FORM_ENGLISH };
@@ -519,7 +519,11 @@ export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
 
 /** The conflict words for `locale`, English where there is no translation. */
 export function conflictWords(locale: Locale): ConflictWords {
-  return CONFLICT_WORDS[locale] ?? CONFLICT_ENGLISH;
+  return (
+    CONFLICT_WORDS[locale] ??
+    CONFLICT_WORDS[baseLocale(locale)] ??
+    CONFLICT_ENGLISH
+  );
 }
 
 /** The refusals to merge or unmerge (CQ-38); `{id}` is the other record. Machine-written, not reviewed. */
@@ -631,7 +635,11 @@ export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
 
 /** The refusal words for `locale`, English where there is no translation. */
 export function refusalWords(locale: Locale): RefusalWords {
-  return REFUSAL_WORDS[locale] ?? REFUSAL_ENGLISH;
+  return (
+    REFUSAL_WORDS[locale] ??
+    REFUSAL_WORDS[baseLocale(locale)] ??
+    REFUSAL_ENGLISH
+  );
 }
 
 /** The reasons a patient record is refused (CQ-38, 422 `error_codes`). Machine-written, not reviewed. */
@@ -750,5 +758,9 @@ export const PATIENT_PROBLEM_WORDS: Partial<
 export function translatedPatientProblemWords(
   locale: Locale,
 ): PatientProblemWords | null {
-  return PATIENT_PROBLEM_WORDS[locale] ?? null;
+  return (
+    PATIENT_PROBLEM_WORDS[locale] ??
+    PATIENT_PROBLEM_WORDS[baseLocale(locale)] ??
+    null
+  );
 }

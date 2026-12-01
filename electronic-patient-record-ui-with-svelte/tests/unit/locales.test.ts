@@ -38,8 +38,9 @@ describe("splitPath", () => {
     });
     expect(splitPath("/xx-yy/plans").rest).toBe("/xx-yy/plans");
     expect(splitPath("/").rest).toBe("/");
-    // `en-gb` is not supported: it is not a prefix, so it is just a path.
-    expect(splitPath("/en-gb/plans").locale).toBeNull();
+    expect(splitPath("").rest).toBe("/");
+    // `en-au` is not supported: it is not a prefix, so it is just a path.
+    expect(splitPath("/en-au/plans").locale).toBeNull();
   });
   it("does not mistake a path that merely starts with a language", () => {
     expect(splitPath("/english").rest).toBe("/english");
@@ -90,13 +91,14 @@ describe("isUnlocalized", () => {
 describe("localeFromAcceptLanguage", () => {
   it("picks the first supported tag, by quality", () => {
     expect(localeFromAcceptLanguage("cy-GB,cy;q=0.9,en;q=0.8")).toBe("cy-001");
-    expect(localeFromAcceptLanguage("ja,fr;q=0.8,en;q=0.5")).toBe("fr-001");
+    expect(localeFromAcceptLanguage("tlh,fr;q=0.8,en;q=0.5")).toBe("fr-001");
     expect(localeFromAcceptLanguage("en;q=0.5,de;q=0.9")).toBe("de-001");
+    expect(localeFromAcceptLanguage("de;q=0.8,fr;q=0.8")).toBe("de-001");
     expect(localeFromAcceptLanguage("zh-TW")).toBe("zh-001");
   });
   it("ignores wildcards, q=0 and nothing-supported", () => {
     expect(localeFromAcceptLanguage("*")).toBeNull();
-    expect(localeFromAcceptLanguage("cy;q=0,ja")).toBeNull();
+    expect(localeFromAcceptLanguage("cy;q=0,tlh")).toBeNull();
     expect(localeFromAcceptLanguage("")).toBeNull();
     expect(localeFromAcceptLanguage(null)).toBeNull();
   });
@@ -140,6 +142,7 @@ describe("navigator.language on the root route", () => {
     expect(normalizeLocale("es-MX")).toBe("es-001");
   });
   it("a language the app does not have resolves to nothing, so the default applies", () => {
+    expect(normalizeLocale("tlh-KL")).toBeNull();
     expect(normalizeLocale("ja-JP")).toBeNull();
     expect(normalizeLocale("")).toBeNull();
     expect(normalizeLocale(undefined)).toBeNull();

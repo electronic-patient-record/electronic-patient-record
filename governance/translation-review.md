@@ -11,6 +11,8 @@ Welsh (`cy-001`) has the whole UI in a machine-written table (`src/lib/strings.c
 | de-001 | access-log filter form on `/my-record` | machine-written | none | none |
 | de-de | access-log filter form on `/my-record` | machine-written | none | none |
 | en-001 | source language | source | n/a | n/a |
+| en-gb | reads `en-001` unchanged (British spelling is the source's) | machine-written | none | none |
+| en-us | reads `en-001` with American spelling swaps (`REGION_WORDS`, `src/lib/i18n.ts`) | machine-written | none | none |
 | es-001 | access-log filter form on `/my-record` | machine-written | none | none |
 | fr-001 | access-log filter form on `/my-record` | machine-written | none | none |
 | hi-001 | access-log filter form on `/my-record` | machine-written | none | none |

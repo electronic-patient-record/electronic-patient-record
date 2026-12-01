@@ -10,7 +10,7 @@ import { LOG_PURPOSES } from "../../src/lib/access-log";
 
 // The words are machine-written and unreviewed. These tests check shape, not quality: every locale has
 // every word, keeps the {zone} slot, and is not English passed off as a translation.
-const OTHERS = LOCALES.filter((l) => l !== "en-001");
+const OTHERS = LOCALES.filter((l) => !l.startsWith("en-"));
 
 describe("access-log filter form translations (machine-written, not reviewed)", () => {
   it("covers every locale but English, which falls back to the English table", () => {

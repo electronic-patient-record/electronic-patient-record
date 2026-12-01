@@ -2,14 +2,16 @@ import { render, screen } from "@testing-library/svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import PatientBanner from "../../src/lib/PatientBanner.svelte";
 import {
+  currentLocale,
   ENGLISH,
+  REGION_WORDS,
   REVIEW,
   setLocaleSource,
   strings,
   TABLES,
   TEXT,
 } from "../../src/lib/i18n";
-import { LOCALES, type Locale } from "../../src/lib/locales";
+import { baseLocale, LOCALES, type Locale } from "../../src/lib/locales";
 import type { Stored } from "../../src/lib/patient";
 import { STRINGS } from "../../src/lib/strings";
 import { CY } from "../../src/lib/strings.cy";
@@ -106,10 +108,19 @@ describe("review record", () => {
 });
 
 describe("choosing a table", () => {
-  it("gives Welsh its own table and every other locale English", () => {
+  it("gives a locale its own table, else its language's -001 table, else English", () => {
     for (const locale of LOCALES) {
-      expect(strings(locale)).toBe(locale === "cy-001" ? CY : ENGLISH);
+      const own = (TABLES as Record<string, unknown>)[locale];
+      const base = (TABLES as Record<string, unknown>)[baseLocale(locale)];
+      if (own) expect(strings(locale)).toBe(own);
+      else if (base && !REGION_WORDS[locale])
+        expect(strings(locale)).toBe(base);
+      else if (!base && !REGION_WORDS[locale])
+        expect(strings(locale)).toBe(ENGLISH);
     }
+    expect(strings("cy-gb")).toBe(CY);
+    expect(strings("en-us").postalCode).toBe("ZIP code");
+    expect(strings("en-gb").postalCode).toBe("Postcode");
     expect(strings(null)).toBe(ENGLISH);
   });
 
@@ -117,12 +128,13 @@ describe("choosing a table", () => {
     expect(TEXT.navHome).toBe(STRINGS.navHome);
     let locale: Locale = "cy-001";
     setLocaleSource(() => locale);
+    expect(currentLocale()).toBe("cy-001");
     expect(TEXT.navHome).toBe(CY.navHome);
     expect(TEXT.accessLogPurposes.treatment).toBe(
       CY.accessLogPurposes.treatment,
     );
     locale = "de-001";
-    expect(TEXT.navHome).toBe(STRINGS.navHome);
+    expect(TEXT.navHome).toBe(strings("de-001").navHome);
     expect(Object.keys(TEXT).sort()).toEqual(Object.keys(STRINGS).sort());
   });
 

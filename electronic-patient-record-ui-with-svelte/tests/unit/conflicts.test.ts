@@ -68,7 +68,7 @@ describe("conflict codes in every locale (CQ-38; translations machine-written, u
     for (const [code, english] of CODES)
       expect(conflictText(code, "en-001")).toBe(english);
   });
-  for (const locale of LOCALES.filter((l) => l !== "en-001")) {
+  for (const locale of LOCALES.filter((l) => !l.startsWith("en-"))) {
     it(`${locale}: each code has a sentence of its own, with its numbers`, () => {
       const seen = new Set<string>();
       for (const [code, english] of CODES) {
@@ -115,6 +115,23 @@ describe("conflict codes in every locale (CQ-38; translations machine-written, u
         "de-001",
       ),
     ).toBeNull();
+    expect(
+      conflictText(
+        { code: "field_unavailable", field: 42 as unknown as string },
+        "de-001",
+      ),
+    ).toBeNull();
+    expect(
+      conflictText(
+        {
+          code: "field_below_minimum",
+          field: "family_name",
+          similarity: 0.42,
+          minimum: Number.NaN,
+        },
+        "de-001",
+      ),
+    ).toBeNull();
     // One known and one unknown: the known is translated, the other keeps its English.
     const mixed = conflictList(
       ["different verified national health numbers", "a newer reason"],
@@ -147,7 +164,8 @@ describe("a refused merge in the page's language", () => {
         conflictText({ code: "different_national_numbers" }, locale)!,
       );
       expect(t).toContain("; ");
-      if (locale !== "en-001") expect(t).not.toMatch(/^These do not look/);
+      if (!locale.startsWith("en-"))
+        expect(t).not.toMatch(/^These do not look/);
     }
     expect(notSamePersonText([{ code: "names_swapped" }], "en-001")).toBe(
       "These do not look like the same person: given and family names appear swapped",

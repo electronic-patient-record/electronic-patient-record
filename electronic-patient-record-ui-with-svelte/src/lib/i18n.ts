@@ -16,7 +16,7 @@
 // No translation here is reviewed: see `REVIEW` and `governance/translation-review.md`.
 import { STRINGS } from "./strings.js";
 import { CY } from "./strings.cy.js";
-import { DEFAULT_LOCALE, type Locale } from "./locales.js";
+import { baseLocale, DEFAULT_LOCALE, type Locale } from "./locales.js";
 
 /** The shape of `STRINGS` with every literal widened to `string`: what a locale's table must fill. */
 export type Widen<T> = {
@@ -54,9 +54,56 @@ export const REVIEW: Record<"en-001" | keyof typeof TABLES, Review> = {
   "cy-001": { written: "machine", reviewed: false, reviewer: null, date: null },
 };
 
-/** The table for `locale`: its own, or English. */
+/**
+ * Where a region says a thing differently from its language's `-001` table, the words it swaps:
+ * each pair is [the base's word, the region's word], applied to every string of the base table.
+ * Every other word is the base's (`es-mx` reads `es-001`). Machine-written, not reviewed.
+ */
+export const REGION_WORDS: Partial<
+  Record<Locale, readonly (readonly [string, string])[]>
+> = {
+  "en-us": [
+    ["Postcode", "ZIP code"],
+    ["organisation", "organization"],
+    ["judgement", "judgment"],
+    ["Judgement", "Judgment"],
+    ["Cancelled", "Canceled"],
+    ["programme", "program"],
+  ],
+};
+
+const EDITED = new Map<Locale, Strings>();
+
+function swap<T>(value: T, pairs: readonly (readonly [string, string])[]): T {
+  if (typeof value === "string") {
+    return pairs.reduce(
+      (text, [from, to]) => text.split(from).join(to),
+      value as string,
+    ) as T;
+  }
+  if (Array.isArray(value)) return value.map((v) => swap(v, pairs)) as T;
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, swap(v, pairs)]),
+    ) as T;
+  }
+  return value;
+}
+
+/** The table for `locale`: its own, its language's `-001` table with the region's edits, or English. */
 export function strings(locale: Locale | null | undefined): Strings {
-  return (locale && BY_LOCALE[locale]) || ENGLISH;
+  if (!locale) return ENGLISH;
+  const own = BY_LOCALE[locale];
+  if (own) return own;
+  const base = BY_LOCALE[baseLocale(locale)] ?? ENGLISH;
+  const pairs = REGION_WORDS[locale];
+  if (!pairs) return base;
+  let made = EDITED.get(locale);
+  if (!made) {
+    made = swap(base, pairs);
+    EDITED.set(locale, made);
+  }
+  return made;
 }
 
 let source: () => Locale = () => DEFAULT_LOCALE;
