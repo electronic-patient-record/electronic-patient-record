@@ -258,6 +258,38 @@ const id: LogFormStrings = {
   },
 };
 
+const ja: LogFormStrings = {
+  filterTitle: "ログを絞り込む",
+  zone: "ここでの日付と時刻は、お使いのタイムゾーン（{zone}）です。",
+  from: "開始日",
+  to: "終了日（この日を含む）",
+  by: "実行者",
+  byAny: "誰でも",
+  byYou: "自分のみ",
+  byStaff: "ほかの人のみ",
+  outcome: "結果",
+  outcomeAny: "すべて",
+  refusedOnly: "拒否された試行のみ",
+  okOnly: "成功したもののみ",
+  purposeFilter: "目的",
+  purposeAny: "すべての目的",
+  apply: "適用",
+  clear: "クリア",
+  download: "CSV ファイルとしてダウンロード（最新の 1000 件まで）",
+  downloadCut:
+    "ファイルには最新の 1000 件のみが含まれます。古いものを取得するには、日数を絞り込んでください。",
+  badDay: "2026-10-21 のように、実在する日付を入力してください。",
+  purposes: {
+    treatment: "治療",
+    emergency: "緊急",
+    operations: "サービスの運用",
+    payment: "支払い",
+    research: "研究",
+    "patient-access": "ご本人または代理人による記録の閲覧",
+    audit: "監査証跡の確認",
+  },
+};
+
 const zh: LogFormStrings = {
   filterTitle: "筛选记录",
   zone: "此处的日期和时间使用您的时区:{zone}。",
@@ -409,6 +441,8 @@ export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "id-001": id,
   "id-id": id,
   "id-my": id,
+  "ja-001": ja,
+  "ja-jp": ja,
   "bn-001": bn,
   "bn-bd": bn,
   "bn-in": bn,
@@ -635,6 +669,30 @@ const conflict_id: ConflictWords = {
   notSamePerson: "Keduanya tampaknya bukan orang yang sama:",
 };
 
+const conflict_ja: ConflictWords = {
+  differentNationalNumbers: "確認済みの国民健康番号が異なります",
+  sameNationalNumberDifferentBirthDates:
+    "国民健康番号は同じですが、生年月日が異なります",
+  sameNationalNumberDifferentNames:
+    "国民健康番号は同じですが、氏名が異なります",
+  differentIhis: "確認済みの IHI が異なります",
+  sameIhiDifferentBirthDates: "IHI は同じですが、生年月日が異なります",
+  sameIhiDifferentNames: "IHI は同じですが、氏名が異なります",
+  namesSoundAlike: "氏名の音は似ていますが、綴りが異なります",
+  namesSwapped: "名と姓が入れ替わっているようです",
+  extraGivenName: "一方の記録には、もう一方にない名前があります",
+  fieldUnavailable: "{field} は、関連付けを確認するために利用できません",
+  fieldBelowMinimum: "{field}：類似度 {similarity}、{minimum} 未満",
+  evidenceThin: "利用できる証拠は {percent}% のみです",
+  noSharedIdentifier:
+    "共通の確認済み識別子がないため、人が判断する必要があります",
+  temporaryIdentity: "仮の身元の氏名と生年月日は、証拠になりません",
+  givenName: "名",
+  familyName: "姓",
+  birthDate: "生年月日",
+  notSamePerson: "同一人物ではないようです：",
+};
+
 const conflict_zh: ConflictWords = {
   differentNationalNumbers: "已验证的国家健康编号不同",
   sameNationalNumberDifferentBirthDates: "国家健康编号相同但出生日期不同",
@@ -769,6 +827,8 @@ export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "id-001": conflict_id,
   "id-id": conflict_id,
   "id-my": conflict_id,
+  "ja-001": conflict_ja,
+  "ja-jp": conflict_ja,
   "bn-001": conflict_bn,
   "bn-bd": conflict_bn,
   "bn-in": conflict_bn,
@@ -877,6 +937,17 @@ const refusal_id: RefusalWords = {
     "Rekam yang tersisa itu sendiri sudah digabungkan ke {id}: gabungkan ke rekam tersebut.",
 };
 
+const refusal_ja: RefusalWords = {
+  reasonRequired: "理由は必須です。",
+  sameRecord: "記録を自分自身に統合することはできません。",
+  drillAndReal: "訓練用の記録と実際の記録は、決して統合できません。",
+  notMerged: "その記録は、現在この記録に統合されていません。",
+  sourceAlreadyMerged:
+    "統合しようとしている記録は、すでに {id} に統合されています。",
+  targetAlreadyMerged:
+    "残る側の記録自体がすでに {id} に統合されています。そちらに統合してください。",
+};
+
 const refusal_zh: RefusalWords = {
   reasonRequired: "必须填写原因。",
   sameRecord: "记录不能与自身合并。",
@@ -945,6 +1016,8 @@ export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "id-001": refusal_id,
   "id-id": refusal_id,
   "id-my": refusal_id,
+  "ja-001": refusal_ja,
+  "ja-jp": refusal_ja,
   "bn-001": refusal_bn,
   "bn-bd": refusal_bn,
   "bn-in": refusal_bn,
@@ -1054,6 +1127,19 @@ const problem_id: PatientProblemWords = {
     "Ini identitas sementara: memberikan identitas sebenarnya memerlukan alasan.",
 };
 
+const problem_ja: PatientProblemWords = {
+  familyNameRequired: "姓のある名前が、少なくとも 1 つ必要です。",
+  birthDateInvalid:
+    "生年月日は、実在する年、年と月、または日付でなければなりません。",
+  nationalNumberPlaceholder:
+    "国民健康番号が仮の番号（同じ数字の 10 回の繰り返し）で、付与された番号ではありません。",
+  nationalNumberCheckDigit:
+    "国民健康番号がチェックディジットの検査に通りません。",
+  identifierIncomplete: "識別子には、システムと値が必要です。",
+  temporaryIdentityReasonRequired:
+    "これは仮の身元です。本当の身元を入力するには、理由が必要です。",
+};
+
 const problem_zh: PatientProblemWords = {
   familyNameRequired: "至少需要一个带姓氏的姓名。",
   birthDateInvalid: "出生日期必须是年份、年月或真实日期。",
@@ -1136,6 +1222,8 @@ export const PATIENT_PROBLEM_WORDS: Partial<
   "id-001": problem_id,
   "id-id": problem_id,
   "id-my": problem_id,
+  "ja-001": problem_ja,
+  "ja-jp": problem_ja,
   "bn-001": problem_bn,
   "bn-bd": problem_bn,
   "bn-in": problem_bn,

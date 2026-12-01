@@ -143,7 +143,7 @@ describe("navigator.language on the root route", () => {
   });
   it("a language the app does not have resolves to nothing, so the default applies", () => {
     expect(normalizeLocale("tlh-KL")).toBeNull();
-    expect(normalizeLocale("ja-JP")).toBeNull();
+    expect(normalizeLocale("th-TH")).toBeNull();
     expect(normalizeLocale("")).toBeNull();
     expect(normalizeLocale(undefined)).toBeNull();
   });
