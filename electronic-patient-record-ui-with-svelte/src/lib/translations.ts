@@ -419,6 +419,38 @@ const nl: LogFormStrings = {
   },
 };
 
+const vi: LogFormStrings = {
+  filterTitle: "Thu hẹp nhật ký",
+  zone: "Ngày và giờ ở đây theo múi giờ của quý vị: {zone}.",
+  from: "Từ (ngày)",
+  to: "Đến hết (ngày)",
+  by: "Ai",
+  byAny: "Bất kỳ ai",
+  byYou: "Chỉ tôi",
+  byStaff: "Chỉ người khác",
+  outcome: "Kết quả",
+  outcomeAny: "Tất cả",
+  refusedOnly: "Chỉ các lần thử bị từ chối",
+  okOnly: "Chỉ các lần thành công",
+  purposeFilter: "Mục đích",
+  purposeAny: "Bất kỳ mục đích nào",
+  apply: "Áp dụng",
+  clear: "Xóa bộ lọc",
+  download: "Tải xuống dưới dạng tệp CSV (tối đa 1000 mục gần nhất)",
+  downloadCut:
+    "Tệp chỉ chứa 1000 mục gần nhất. Hãy thu hẹp các ngày để lấy các mục cũ hơn.",
+  badDay: "Hãy dùng ngày có thật viết như 2026-10-21.",
+  purposes: {
+    treatment: "Điều trị",
+    emergency: "Khẩn cấp",
+    operations: "Vận hành dịch vụ",
+    payment: "Thanh toán",
+    research: "Nghiên cứu",
+    "patient-access": "Quý vị hoặc người được ủy quyền xem hồ sơ",
+    audit: "Xem xét nhật ký kiểm toán",
+  },
+};
+
 const zh: LogFormStrings = {
   filterTitle: "筛选记录",
   zone: "此处的日期和时间使用您的时区:{zone}。",
@@ -580,6 +612,8 @@ export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "sv-se": sv,
   "nl-001": nl,
   "nl-nl": nl,
+  "vi-001": vi,
+  "vi-vn": vi,
   "bn-001": bn,
   "bn-bd": bn,
   "bn-in": bn,
@@ -932,6 +966,31 @@ const conflict_nl: ConflictWords = {
   notSamePerson: "Lijkt niet dezelfde persoon:",
 };
 
+const conflict_vi: ConflictWords = {
+  differentNationalNumbers: "Các mã số y tế quốc gia đã xác minh khác nhau",
+  sameNationalNumberDifferentBirthDates:
+    "Cùng mã số y tế quốc gia, nhưng ngày sinh khác nhau",
+  sameNationalNumberDifferentNames:
+    "Cùng mã số y tế quốc gia, nhưng tên khác nhau",
+  differentIhis: "Các IHI đã xác minh khác nhau",
+  sameIhiDifferentBirthDates: "Cùng IHI, nhưng ngày sinh khác nhau",
+  sameIhiDifferentNames: "Cùng IHI, nhưng tên khác nhau",
+  namesSoundAlike: "Các tên phát âm giống nhau nhưng viết khác nhau",
+  namesSwapped: "Họ và tên có vẻ bị đảo chỗ cho nhau",
+  extraGivenName: "Một hồ sơ có một tên mà hồ sơ kia không có",
+  fieldUnavailable: "{field} không có để kiểm tra liên kết",
+  fieldBelowMinimum: "{field}: độ giống {similarity}, thấp hơn {minimum}",
+  evidenceThin: "Chỉ có {percent} % bằng chứng",
+  noSharedIdentifier:
+    "Không có mã định danh đã xác minh nào dùng chung, nên một người phải quyết định",
+  temporaryIdentity:
+    "Tên và ngày sinh của một danh tính tạm thời không phải là bằng chứng",
+  givenName: "tên",
+  familyName: "họ",
+  birthDate: "ngày sinh",
+  notSamePerson: "Có vẻ không phải cùng một người:",
+};
+
 const conflict_zh: ConflictWords = {
   differentNationalNumbers: "已验证的国家健康编号不同",
   sameNationalNumberDifferentBirthDates: "国家健康编号相同但出生日期不同",
@@ -1076,6 +1135,8 @@ export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "sv-se": conflict_sv,
   "nl-001": conflict_nl,
   "nl-nl": conflict_nl,
+  "vi-001": conflict_vi,
+  "vi-vn": conflict_vi,
   "bn-001": conflict_bn,
   "bn-bd": conflict_bn,
   "bn-in": conflict_bn,
@@ -1241,6 +1302,17 @@ const refusal_nl: RefusalWords = {
     "Het dossier dat u wilt behouden, is al samengevoegd met {id}. Voeg in plaats daarvan met dat dossier samen.",
 };
 
+const refusal_vi: RefusalWords = {
+  reasonRequired: "Bắt buộc phải có lý do.",
+  sameRecord: "Không thể gộp một hồ sơ vào chính nó.",
+  drillAndReal:
+    "Không bao giờ có thể gộp một hồ sơ diễn tập với một hồ sơ thật.",
+  notMerged: "Hồ sơ đó hiện không được gộp vào hồ sơ này.",
+  sourceAlreadyMerged: "Hồ sơ quý vị muốn gộp đi đã được gộp vào {id}.",
+  targetAlreadyMerged:
+    "Hồ sơ quý vị muốn giữ lại đã được gộp vào {id}. Hãy gộp vào hồ sơ đó thay thế.",
+};
+
 const refusal_zh: RefusalWords = {
   reasonRequired: "必须填写原因。",
   sameRecord: "记录不能与自身合并。",
@@ -1319,6 +1391,8 @@ export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "sv-se": refusal_sv,
   "nl-001": refusal_nl,
   "nl-nl": refusal_nl,
+  "vi-001": refusal_vi,
+  "vi-vn": refusal_vi,
   "bn-001": refusal_bn,
   "bn-bd": refusal_bn,
   "bn-in": refusal_bn,
@@ -1494,6 +1568,19 @@ const problem_nl: PatientProblemWords = {
     "Dit is een tijdelijke identiteit. Een reden is verplicht om een echte identiteit in te voeren.",
 };
 
+const problem_vi: PatientProblemWords = {
+  familyNameRequired: "Bắt buộc có ít nhất một tên kèm họ.",
+  birthDateInvalid:
+    "Ngày sinh phải là một năm, một năm và tháng, hoặc một ngày có thật.",
+  nationalNumberPlaceholder:
+    "Mã số y tế quốc gia là một giá trị giữ chỗ (cùng một chữ số lặp mười lần), không phải một số đã được cấp.",
+  nationalNumberCheckDigit:
+    "Mã số y tế quốc gia không qua được kiểm tra chữ số kiểm soát.",
+  identifierIncomplete: "Một mã định danh cần có một hệ thống và một giá trị.",
+  temporaryIdentityReasonRequired:
+    "Đây là một danh tính tạm thời. Bắt buộc phải có lý do để nhập danh tính thật.",
+};
+
 const problem_zh: PatientProblemWords = {
   familyNameRequired: "至少需要一个带姓氏的姓名。",
   birthDateInvalid: "出生日期必须是年份、年月或真实日期。",
@@ -1586,6 +1673,8 @@ export const PATIENT_PROBLEM_WORDS: Partial<
   "sv-se": problem_sv,
   "nl-001": problem_nl,
   "nl-nl": problem_nl,
+  "vi-001": problem_vi,
+  "vi-vn": problem_vi,
   "bn-001": problem_bn,
   "bn-bd": problem_bn,
   "bn-in": problem_bn,

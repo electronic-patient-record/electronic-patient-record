@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Vietnamese: vi-001 and vi-vn (WL-8, unreviewed)
+
+- `src/lib/strings.vi.ts` is a full Vietnamese table (every key of `STRINGS`), addressing the reader as "quý vị"; `vi-vn` ("Tiếng Việt - Việt Nam") reads it and both join `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`). One word that Vietnamese spells as English does (`privacyPlaces.cookie`) is listed in `SAME_IN_LANGUAGE`.
+- **Not done:** the other languages; no Vietnam word swaps (none made yet). **Not verified:** no Vietnamese speaker has read any of it, nobody has looked at the pages in a browser (diacritics and line height included), and the Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains Dutch: nl-001 and nl-nl (WL-8, unreviewed)
 
 - `src/lib/strings.nl.ts` is a full Dutch table (every key of `STRINGS`), addressing the reader as "u"; `nl-nl` ("Nederlands - Nederland") reads it and both join `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`). Fifteen words that Dutch spells as English does (team, cookie, score, open, postcode, routine, urgent and the like) are listed in `SAME_IN_LANGUAGE`.
