@@ -3,6 +3,19 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-01 - The user skill in 20 other languages (WL-9, unreviewed)
+
+`skills/electronic-patient-record-skill/SKILL.md` stays the English source and gains an "Other languages" section; the same text is
+now in `skills/electronic-patient-record-skill/locales/<locale>.md` for 20 languages, 22 files (`pt-pt` and `zh-tw` own; every
+other region reads its language's `-001` file). `zh-tw` is `zh-001` converted with OpenCC `s2twp`. Commands, paths, settings and
+code blocks stay English. `scripts/check-skill-locales.py` checks the shape (the files the 52 locales need, headings, rows and list
+items, code blocks equal to English, every inline-code token kept, bold marks, a machine-written notice, no prose line left in
+English). All **not reviewed by any speaker**. **Not done or not verified:** the script checks shape, not whether the words are good
+or the meaning is right; no agent loader was run against a translated file (only `SKILL.md` is a skill, the translations are read
+on request); the script is not in `ci-local.sh` or CI; the maintainer skill and the older `electronic-patient-record-skill/` at the
+repository root are not translated; the skill's frontmatter `description` is English only (its translation is in each file's
+second notice line).
+
 ## 2026-12-01 - The Android app's words in 52 locales (WL-9, unreviewed)
 
 `Strings` in `:core` now has 22 machine-written tables (`StringsTables.kt`), the same words as the iOS app's, and `Locales` maps a
