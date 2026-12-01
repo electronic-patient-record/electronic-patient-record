@@ -16,5 +16,6 @@ Welsh (`cy-001`) has the whole UI in a machine-written table (`src/lib/strings.c
 | es-001 | access-log filter form on `/my-record` | machine-written | none | none |
 | fr-001 | access-log filter form on `/my-record` | machine-written | none | none |
 | hi-001 | access-log filter form on `/my-record` | machine-written | none | none |
-| zh-001 | access-log filter form on `/my-record` | machine-written | none | none |
-| zh-cn | access-log filter form on `/my-record` | machine-written | none | none |
+| zh-001 | the whole UI: every key of `STRINGS` (`src/lib/strings.zh.ts`, WL-8), and the access-log filter form, conflict, refusal and problem words | machine-written | none | none |
+| zh-cn | reads `zh-001` (simplified) | machine-written | none | none |
+| zh-tw | the whole UI in traditional characters, converted from `zh-001` with OpenCC s2twp (`src/lib/strings.zhtw.ts`), and its own form, conflict, refusal and problem words | machine-written | none | none |

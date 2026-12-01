@@ -16,6 +16,8 @@
 // No translation here is reviewed: see `REVIEW` and `governance/translation-review.md`.
 import { STRINGS } from "./strings.js";
 import { CY } from "./strings.cy.js";
+import { ZH } from "./strings.zh.js";
+import { ZH_TW } from "./strings.zhtw.js";
 import { baseLocale, DEFAULT_LOCALE, type Locale } from "./locales.js";
 
 /** The shape of `STRINGS` with every literal widened to `string`: what a locale's table must fill. */
@@ -30,6 +32,8 @@ export const ENGLISH: Strings = STRINGS;
 /** The locales with a table of their own. Every other locale reads {@link ENGLISH}. */
 export const TABLES = {
   "cy-001": CY,
+  "zh-001": ZH,
+  "zh-tw": ZH_TW,
 } as const satisfies Partial<Record<Locale, Strings>>;
 
 const BY_LOCALE: Partial<Record<Locale, Strings>> = TABLES;
@@ -52,6 +56,10 @@ export const REVIEW: Record<"en-001" | keyof typeof TABLES, Review> = {
   // Machine-written on 2026-11-09 for WL-8. Not read by a Welsh speaker, nor by a clinician who
   // speaks Welsh. It must not be called reviewed until a named reviewer has read it.
   "cy-001": { written: "machine", reviewed: false, reviewer: null, date: null },
+  // Machine-written on 2026-12-01. Not read by a Chinese speaker, nor by a clinician who speaks Chinese.
+  "zh-001": { written: "machine", reviewed: false, reviewer: null, date: null },
+  // Converted from `zh-001` on 2026-12-01 (OpenCC s2twp). Not read by a speaker of Taiwanese Mandarin.
+  "zh-tw": { written: "machine", reviewed: false, reviewer: null, date: null },
 };
 
 /**

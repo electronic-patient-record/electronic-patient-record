@@ -94,7 +94,7 @@ describe("localeFromAcceptLanguage", () => {
     expect(localeFromAcceptLanguage("tlh,fr;q=0.8,en;q=0.5")).toBe("fr-001");
     expect(localeFromAcceptLanguage("en;q=0.5,de;q=0.9")).toBe("de-001");
     expect(localeFromAcceptLanguage("de;q=0.8,fr;q=0.8")).toBe("de-001");
-    expect(localeFromAcceptLanguage("zh-TW")).toBe("zh-001");
+    expect(localeFromAcceptLanguage("zh-TW")).toBe("zh-tw");
   });
   it("ignores wildcards, q=0 and nothing-supported", () => {
     expect(localeFromAcceptLanguage("*")).toBeNull();

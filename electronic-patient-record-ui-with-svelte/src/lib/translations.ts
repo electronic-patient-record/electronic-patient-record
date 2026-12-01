@@ -193,6 +193,37 @@ const zh: LogFormStrings = {
   },
 };
 
+const zhtw: LogFormStrings = {
+  filterTitle: "篩選記錄",
+  zone: "此處的日期和時間使用您的時區:{zone}。",
+  from: "從(日期)",
+  to: "截至幷包括(日期)",
+  by: "誰",
+  byAny: "任何人",
+  byYou: "僅我本人",
+  byStaff: "僅其他人",
+  outcome: "結果",
+  outcomeAny: "全部",
+  refusedOnly: "僅被拒絕的嘗試",
+  okOnly: "僅成功的",
+  purposeFilter: "目的",
+  purposeAny: "任何目的",
+  apply: "應用",
+  clear: "清除",
+  download: "下載為 CSV 檔案(最多最近 1000 條記錄)",
+  downloadCut: "檔案僅包含最近的 1000 條記錄。請縮小日期範圍以獲取更早的記錄。",
+  badDay: "請輸入真實的日期,格式如 2026-10-21。",
+  purposes: {
+    treatment: "治療",
+    emergency: "緊急情況",
+    operations: "服務運營",
+    payment: "付款",
+    research: "研究",
+    "patient-access": "您或您的代理人檢視記錄",
+    audit: "審查審計記錄",
+  },
+};
+
 const hi: LogFormStrings = {
   filterTitle: "लॉग को सीमित करें",
   zone: "यहाँ दिन और समय आपके समय क्षेत्र में हैं: {zone}।",
@@ -260,7 +291,7 @@ const ar: LogFormStrings = {
 // Welsh has a full table (`strings.cy.ts`, also machine-written and unreviewed); the form reads it.
 const cy: LogFormStrings = fromTable(CY);
 
-/** Machine-written, not reviewed. `de-de` reads as `de-001`, and `zh-cn` as `zh-001` (simplified). */
+/** Machine-written, not reviewed. `de-de` reads as `de-001`, and `zh-cn` as `zh-001` (simplified); `zh-tw` has its own (traditional). */
 export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "ar-001": ar,
   "cy-001": cy,
@@ -271,6 +302,7 @@ export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "hi-001": hi,
   "zh-001": zh,
   "zh-cn": zh,
+  "zh-tw": zhtw,
 };
 
 /** The filter form's words in `locale`, English where there is no translation. */
@@ -434,6 +466,27 @@ const conflict_zh: ConflictWords = {
   notSamePerson: "这看起来不是同一个人:",
 };
 
+const conflict_zhtw: ConflictWords = {
+  differentNationalNumbers: "已驗證的國家健康編號不同",
+  sameNationalNumberDifferentBirthDates: "國家健康編號相同但出生日期不同",
+  sameNationalNumberDifferentNames: "國家健康編號相同但姓名不同",
+  differentIhis: "已驗證的 IHI 不同",
+  sameIhiDifferentBirthDates: "IHI 相同但出生日期不同",
+  sameIhiDifferentNames: "IHI 相同但姓名不同",
+  namesSoundAlike: "姓名發音相近但拼寫不同",
+  namesSwapped: "名和姓似乎顛倒了",
+  extraGivenName: "其中一條記錄有另一條沒有的名字",
+  fieldUnavailable: "{field}不可用,無法確認關聯",
+  fieldBelowMinimum: "{field}相似度 {similarity} 低於 {minimum}",
+  evidenceThin: "僅有 {percent}% 的證據",
+  noSharedIdentifier: "沒有共同的已核實識別符號，因此必須由人來決定",
+  temporaryIdentity: "臨時身份的姓名和出生日期不作為證據",
+  givenName: "名",
+  familyName: "姓",
+  birthDate: "出生日期",
+  notSamePerson: "這看起來不是同一個人:",
+};
+
 const conflict_hi: ConflictWords = {
   differentNationalNumbers: "सत्यापित राष्ट्रीय स्वास्थ्य नंबर अलग हैं",
   sameNationalNumberDifferentBirthDates:
@@ -504,7 +557,7 @@ const conflict_cy: ConflictWords = {
   notSamePerson: "Nid yw'r rhain yn edrych fel yr un person:",
 };
 
-/** Machine-written, not reviewed. `de-de` reads as `de-001`, and `zh-cn` as `zh-001` (simplified). */
+/** Machine-written, not reviewed. `de-de` reads as `de-001`, and `zh-cn` as `zh-001` (simplified); `zh-tw` has its own (traditional). */
 export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "ar-001": conflict_ar,
   "cy-001": conflict_cy,
@@ -515,6 +568,7 @@ export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "hi-001": conflict_hi,
   "zh-001": conflict_zh,
   "zh-cn": conflict_zh,
+  "zh-tw": conflict_zhtw,
 };
 
 /** The conflict words for `locale`, English where there is no translation. */
@@ -592,6 +646,15 @@ const refusal_zh: RefusalWords = {
   targetAlreadyMerged: "保留的记录本身已合并到 {id}:请合并到那一条。",
 };
 
+const refusal_zhtw: RefusalWords = {
+  reasonRequired: "必須填寫原因。",
+  sameRecord: "記錄不能與自身合併。",
+  drillAndReal: "演練記錄與真實記錄永遠不能合併。",
+  notMerged: "該記錄當前沒有合併到此記錄中。",
+  sourceAlreadyMerged: "要併入的記錄已合併到 {id}。",
+  targetAlreadyMerged: "保留的記錄本身已合併到 {id}:請合併到那一條。",
+};
+
 const refusal_hi: RefusalWords = {
   reasonRequired: "कारण आवश्यक है।",
   sameRecord: "कोई रिकॉर्ड स्वयं में मर्ज नहीं किया जा सकता।",
@@ -631,6 +694,7 @@ export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "hi-001": refusal_hi,
   "zh-001": refusal_zh,
   "zh-cn": refusal_zh,
+  "zh-tw": refusal_zhtw,
 };
 
 /** The refusal words for `locale`, English where there is no translation. */
@@ -703,6 +767,17 @@ const problem_zh: PatientProblemWords = {
     "这是临时身份：更改为真实身份时需要说明原因。",
 };
 
+const problem_zhtw: PatientProblemWords = {
+  familyNameRequired: "至少需要一個帶姓氏的姓名。",
+  birthDateInvalid: "出生日期必須是年份、年月或真實日期。",
+  nationalNumberPlaceholder:
+    "國家健康號碼是佔位符(同一數字重複十次),不是已簽發的號碼。",
+  nationalNumberCheckDigit: "國家健康號碼未透過校驗位檢查。",
+  identifierIncomplete: "識別符號需要系統和值。",
+  temporaryIdentityReasonRequired:
+    "這是臨時身份：更改為真實身份時需要說明原因。",
+};
+
 const problem_hi: PatientProblemWords = {
   familyNameRequired: "कम से कम एक नाम, उपनाम के साथ, आवश्यक है।",
   birthDateInvalid:
@@ -752,6 +827,7 @@ export const PATIENT_PROBLEM_WORDS: Partial<
   "hi-001": problem_hi,
   "zh-001": problem_zh,
   "zh-cn": problem_zh,
+  "zh-tw": problem_zhtw,
 };
 
 /** The patient-problem words for `locale`, or null where there is no translation (the API's English is shown). */

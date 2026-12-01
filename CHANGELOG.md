@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Chinese: zh-001, zh-cn and zh-tw (WL-8, unreviewed)
+
+- `src/lib/strings.zh.ts` is a full simplified-Chinese table (every key of `STRINGS`); `zh-cn` reads it. `src/lib/strings.zhtw.ts` is the same table converted to traditional characters and Taiwan's usual words with OpenCC (`s2twp`); `zh-tw` is added to `LOCALES` with the label "中文 - 台灣", and gets its own access-log form, conflict, refusal and problem words (`src/lib/translations.ts`). Register rows are updated.
+- **Not done:** the other languages. **Not verified:** a Chinese speaker has not read any of it; the `zh-tw` conversion was not read by a speaker of Taiwanese Mandarin, so some words may be the mainland's. Nothing is reviewed. The Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI starts on the 52-locale set: English variants and the regional fallback (WL-8, unreviewed)
 
 - `baseLocale` and `REGION_WORDS` (`src/lib/locales.ts`, `src/lib/i18n.ts`): a regional locale reads its language's `-001` table with its own swapped words; the access-log form, conflict, refusal and problem words fall back the same way (`src/lib/translations.ts`). `en-gb` and `en-us` are added to `LOCALES`.

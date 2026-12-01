@@ -39,8 +39,13 @@ const slots = (s: string) => (s.match(/\{[^}]*\}/g) ?? []).sort();
 
 const english = new Map(leaves(STRINGS) as [string, string][]);
 
-// Words that are the same in Welsh as in English. Anything else equal to English is untranslated.
-const SAME_IN_WELSH = new Set(["adjustmentCodes.braille"]);
+// Words that are the same in a language as in English (a loanword or a name). Anything else equal
+// to English is untranslated.
+const SAME_IN_LANGUAGE: Record<string, Set<string>> = {
+  "cy-001": new Set(["adjustmentCodes.braille"]),
+  "zh-001": new Set(["privacyPlaces.cookie"]),
+  "zh-tw": new Set(["privacyPlaces.cookie"]),
+};
 
 afterEach(() => setLocaleSource(() => undefined));
 
@@ -70,7 +75,10 @@ describe.each(Object.entries(TABLES))(
 
     it("is not English passed off as a translation", () => {
       const same = [...english]
-        .filter(([key, en]) => own.get(key) === en && !SAME_IN_WELSH.has(key))
+        .filter(
+          ([key, en]) =>
+            own.get(key) === en && !SAME_IN_LANGUAGE[locale]?.has(key),
+        )
         .map(([key]) => key);
       expect(same).toEqual([]);
     });
