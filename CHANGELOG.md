@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Hindi: hi-001, hi-in and hi-np (WL-8, unreviewed)
+
+- `src/lib/strings.hi.ts` is a full Hindi table (every key of `STRINGS`), in the formal "आप" form; `hi-in` and `hi-np` read it and are added to `LOCALES` with the labels "हिन्दी - भारत" and "हिन्दी - नेपाल". Register rows are updated. The Hindi form, conflict, refusal and problem words already existed.
+- **Not done:** the other languages. **Not verified:** a Hindi speaker has not read any of it; the sentences built from parts in the access log may read oddly. Nothing is reviewed. The Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains Chinese: zh-001, zh-cn and zh-tw (WL-8, unreviewed)
 
 - `src/lib/strings.zh.ts` is a full simplified-Chinese table (every key of `STRINGS`); `zh-cn` reads it. `src/lib/strings.zhtw.ts` is the same table converted to traditional characters and Taiwan's usual words with OpenCC (`s2twp`); `zh-tw` is added to `LOCALES` with the label "中文 - 台灣", and gets its own access-log form, conflict, refusal and problem words (`src/lib/translations.ts`). Register rows are updated.
