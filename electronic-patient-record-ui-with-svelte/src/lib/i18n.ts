@@ -20,6 +20,7 @@ import { ES } from "./strings.es.js";
 import { FR } from "./strings.fr.js";
 import { CY } from "./strings.cy.js";
 import { HI } from "./strings.hi.js";
+import { BN } from "./strings.bn.js";
 import { RU } from "./strings.ru.js";
 import { ZH } from "./strings.zh.js";
 import { ZH_TW } from "./strings.zhtw.js";
@@ -42,6 +43,7 @@ export const TABLES = {
   "cy-001": CY,
   "hi-001": HI,
   "ru-001": RU,
+  "bn-001": BN,
   "zh-001": ZH,
   "zh-tw": ZH_TW,
 } as const satisfies Partial<Record<Locale, Strings>>;
@@ -72,6 +74,8 @@ export const REVIEW: Record<"en-001" | keyof typeof TABLES, Review> = {
   "cy-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   // Machine-written on 2026-12-01. Not read by a Hindi speaker, nor by a clinician who speaks Hindi.
   "hi-001": { written: "machine", reviewed: false, reviewer: null, date: null },
+  // Machine-written on 2026-12-01. Not read by a Bengali speaker, nor by a clinician who speaks Bengali.
+  "bn-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   // Machine-written on 2026-12-01. Not read by a Russian speaker, nor by a clinician who speaks Russian.
   "ru-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   // Machine-written on 2026-12-01. Not read by a Chinese speaker, nor by a clinician who speaks Chinese.

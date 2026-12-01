@@ -194,6 +194,38 @@ const ru: LogFormStrings = {
   },
 };
 
+const bn: LogFormStrings = {
+  filterTitle: "লগ সংকীর্ণ করুন",
+  zone: "এখানকার দিন ও সময় আপনার সময় অঞ্চলে: {zone}।",
+  from: "থেকে (দিন)",
+  to: "পর্যন্ত, এই দিনসহ (দিন)",
+  by: "কে",
+  byAny: "যে কেউ",
+  byYou: "শুধু আমি",
+  byStaff: "শুধু অন্যরা",
+  outcome: "ফল",
+  outcomeAny: "সব",
+  refusedOnly: "শুধু প্রত্যাখ্যাত চেষ্টা",
+  okOnly: "শুধু সফল",
+  purposeFilter: "উদ্দেশ্য",
+  purposeAny: "যেকোনো উদ্দেশ্য",
+  apply: "প্রয়োগ করুন",
+  clear: "মুছে ফেলুন",
+  download: "CSV ফাইল হিসেবে নামান (সর্বশেষ 1000টি এন্ট্রি পর্যন্ত)",
+  downloadCut:
+    "ফাইলে শুধু সর্বশেষ 1000টি এন্ট্রি আছে। পুরনোগুলি পেতে দিনগুলি সংকীর্ণ করুন।",
+  badDay: "2026-10-21-এর মতো লেখা প্রকৃত দিন ব্যবহার করুন।",
+  purposes: {
+    treatment: "চিকিৎসা",
+    emergency: "জরুরি অবস্থা",
+    operations: "সেবা পরিচালনা",
+    payment: "অর্থ প্রদান",
+    research: "গবেষণা",
+    "patient-access": "আপনি বা আপনার প্রতিনিধি নথি দেখছেন",
+    audit: "নিরীক্ষা পথ পর্যালোচনা",
+  },
+};
+
 const zh: LogFormStrings = {
   filterTitle: "筛选记录",
   zone: "此处的日期和时间使用您的时区:{zone}。",
@@ -342,6 +374,9 @@ export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "hi-001": hi,
   "hi-in": hi,
   "hi-np": hi,
+  "bn-001": bn,
+  "bn-bd": bn,
+  "bn-in": bn,
   "ru-001": ru,
   "ru-by": ru,
   "ru-ru": ru,
@@ -516,6 +551,29 @@ const conflict_ru: ConflictWords = {
   notSamePerson: "Это не похоже на одного и того же человека:",
 };
 
+const conflict_bn: ConflictWords = {
+  differentNationalNumbers: "যাচাই করা জাতীয় স্বাস্থ্য নম্বর ভিন্ন",
+  sameNationalNumberDifferentBirthDates:
+    "জাতীয় স্বাস্থ্য নম্বর একই কিন্তু জন্মতারিখ ভিন্ন",
+  sameNationalNumberDifferentNames: "জাতীয় স্বাস্থ্য নম্বর একই কিন্তু নাম ভিন্ন",
+  differentIhis: "যাচাই করা IHI ভিন্ন",
+  sameIhiDifferentBirthDates: "IHI একই কিন্তু জন্মতারিখ ভিন্ন",
+  sameIhiDifferentNames: "IHI একই কিন্তু নাম ভিন্ন",
+  namesSoundAlike: "নামের উচ্চারণ কাছাকাছি কিন্তু বানান ভিন্ন",
+  namesSwapped: "নাম ও পদবি অদলবদল হয়েছে বলে মনে হচ্ছে",
+  extraGivenName: "একটি নথিতে এমন একটি নাম আছে যা অন্যটিতে নেই",
+  fieldUnavailable: "{field} সংযোগ নিশ্চিত করার জন্য পাওয়া যায়নি",
+  fieldBelowMinimum: "{field}: সাদৃশ্য {similarity}, যা {minimum}-এর নিচে",
+  evidenceThin: "প্রমাণের মাত্র {percent}% আছে",
+  noSharedIdentifier:
+    "কোনো সাধারণ যাচাই করা শনাক্তকারী নেই, তাই একজন ব্যক্তিকে সিদ্ধান্ত নিতে হবে",
+  temporaryIdentity: "অস্থায়ী পরিচয়ের নাম ও জন্মতারিখ প্রমাণ নয়",
+  givenName: "নাম",
+  familyName: "পদবি",
+  birthDate: "জন্মতারিখ",
+  notSamePerson: "এঁদের একই ব্যক্তি বলে মনে হচ্ছে না:",
+};
+
 const conflict_zh: ConflictWords = {
   differentNationalNumbers: "已验证的国家健康编号不同",
   sameNationalNumberDifferentBirthDates: "国家健康编号相同但出生日期不同",
@@ -647,6 +705,9 @@ export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "hi-001": conflict_hi,
   "hi-in": conflict_hi,
   "hi-np": conflict_hi,
+  "bn-001": conflict_bn,
+  "bn-bd": conflict_bn,
+  "bn-in": conflict_bn,
   "ru-001": conflict_ru,
   "ru-by": conflict_ru,
   "ru-ru": conflict_ru,
@@ -731,6 +792,16 @@ const refusal_ru: RefusalWords = {
     "Основная карта сама объединена с {id}: объедините с той.",
 };
 
+const refusal_bn: RefusalWords = {
+  reasonRequired: "একটি কারণ আবশ্যক।",
+  sameRecord: "একটি নথি নিজের সঙ্গে একীভূত করা যায় না।",
+  drillAndReal: "মহড়ার নথি ও প্রকৃত নথি কখনও একীভূত করা যায় না।",
+  notMerged: "ওই নথি এখন এই নথির সঙ্গে একীভূত নয়।",
+  sourceAlreadyMerged: "যে নথি একীভূত করার কথা, তা ইতিমধ্যে {id}-এর সঙ্গে একীভূত।",
+  targetAlreadyMerged:
+    "অবশিষ্ট নথিটি নিজেই {id}-এর সঙ্গে একীভূত: সেটির সঙ্গে একীভূত করুন।",
+};
+
 const refusal_zh: RefusalWords = {
   reasonRequired: "必须填写原因。",
   sameRecord: "记录不能与自身合并。",
@@ -796,6 +867,9 @@ export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "hi-001": refusal_hi,
   "hi-in": refusal_hi,
   "hi-np": refusal_hi,
+  "bn-001": refusal_bn,
+  "bn-bd": refusal_bn,
+  "bn-in": refusal_bn,
   "ru-001": refusal_ru,
   "ru-by": refusal_ru,
   "ru-ru": refusal_ru,
@@ -874,6 +948,19 @@ const problem_ru: PatientProblemWords = {
   identifierIncomplete: "Для идентификатора нужны система и значение.",
   temporaryIdentityReasonRequired:
     "Это временная идентификация: чтобы присвоить настоящую, нужна причина.",
+};
+
+const problem_bn: PatientProblemWords = {
+  familyNameRequired: "পদবিসহ অন্তত একটি নাম দরকার।",
+  birthDateInvalid:
+    "জন্মতারিখ একটি বছর, বছর ও মাস, অথবা একটি প্রকৃত তারিখ হতে হবে।",
+  nationalNumberPlaceholder:
+    "জাতীয় স্বাস্থ্য নম্বরটি একটি স্থানধারক (একই অঙ্ক দশবার), প্রদত্ত নম্বর নয়।",
+  nationalNumberCheckDigit:
+    "জাতীয় স্বাস্থ্য নম্বর যাচাই অঙ্কের পরীক্ষায় উত্তীর্ণ হয়নি।",
+  identifierIncomplete: "শনাক্তকারীর জন্য একটি ব্যবস্থা ও একটি মান দরকার।",
+  temporaryIdentityReasonRequired:
+    "এটি একটি অস্থায়ী পরিচয়: প্রকৃত পরিচয় দিতে একটি কারণ দরকার।",
 };
 
 const problem_zh: PatientProblemWords = {
@@ -955,6 +1042,9 @@ export const PATIENT_PROBLEM_WORDS: Partial<
   "hi-001": problem_hi,
   "hi-in": problem_hi,
   "hi-np": problem_hi,
+  "bn-001": problem_bn,
+  "bn-bd": problem_bn,
+  "bn-in": problem_bn,
   "ru-001": problem_ru,
   "ru-by": problem_ru,
   "ru-ru": problem_ru,

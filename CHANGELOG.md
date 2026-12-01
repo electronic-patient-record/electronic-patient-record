@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Bengali: bn-001, bn-bd and bn-in (WL-8, unreviewed)
+
+- `src/lib/strings.bn.ts` is a full Bengali table (every key of `STRINGS`), in the formal "আপনি" register, with Western digits to match the numbers the pages insert; `bn-bd` ("বাংলা - বাংলাদেশ") and `bn-in` ("বাংলা - ভারত") read it and are added to `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`).
+- **Not done:** the other languages; no Bangladesh or India word swaps (none made yet, so `bn-bd` and `bn-in` read identical words). **Not verified:** no Bengali speaker has read any of it, nobody has looked at the pages in a browser, and the Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains Russian: ru-001, ru-ru and ru-by (WL-8, unreviewed)
 
 - `src/lib/strings.ru.ts` is a full Russian table (every key of `STRINGS`), in the formal "вы" register; `ru-ru` ("Русский - Россия") and `ru-by` ("Русский - Беларусь") read it and are added to `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`).
