@@ -162,6 +162,38 @@ const fr: LogFormStrings = {
   },
 };
 
+const ru: LogFormStrings = {
+  filterTitle: "Сузить журнал",
+  zone: "Дни и время здесь указаны в вашем часовом поясе: {zone}.",
+  from: "С (день)",
+  to: "По (день включительно)",
+  by: "Кто",
+  byAny: "Кто угодно",
+  byYou: "Только я",
+  byStaff: "Только другие",
+  outcome: "Итог",
+  outcomeAny: "Все",
+  refusedOnly: "Только отклонённые попытки",
+  okOnly: "Только успешные",
+  purposeFilter: "Цель",
+  purposeAny: "Любая цель",
+  apply: "Применить",
+  clear: "Сбросить",
+  download: "Скачать как файл CSV (до 1000 последних записей)",
+  downloadCut:
+    "В файле только 1000 последних записей. Сузьте дни, чтобы получить более старые.",
+  badDay: "Используйте настоящие дни в виде 2026-10-21.",
+  purposes: {
+    treatment: "Лечение",
+    emergency: "Экстренная ситуация",
+    operations: "Работа службы",
+    payment: "Оплата",
+    research: "Исследование",
+    "patient-access": "Вы или ваш представитель просматриваете карту",
+    audit: "Проверка журнала аудита",
+  },
+};
+
 const zh: LogFormStrings = {
   filterTitle: "筛选记录",
   zone: "此处的日期和时间使用您的时区:{zone}。",
@@ -310,6 +342,9 @@ export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "hi-001": hi,
   "hi-in": hi,
   "hi-np": hi,
+  "ru-001": ru,
+  "ru-by": ru,
+  "ru-ru": ru,
   "zh-001": zh,
   "zh-cn": zh,
   "zh-tw": zhtw,
@@ -455,6 +490,32 @@ const conflict_fr: ConflictWords = {
   notSamePerson: "Ce ne semble pas être la même personne :",
 };
 
+const conflict_ru: ConflictWords = {
+  differentNationalNumbers:
+    "разные проверенные национальные номера медицинского страхования",
+  sameNationalNumberDifferentBirthDates:
+    "один и тот же национальный номер медицинского страхования, но разные даты рождения",
+  sameNationalNumberDifferentNames:
+    "один и тот же национальный номер медицинского страхования, но разные имена",
+  differentIhis: "разные проверенные IHI",
+  sameIhiDifferentBirthDates: "один и тот же IHI, но разные даты рождения",
+  sameIhiDifferentNames: "один и тот же IHI, но разные имена",
+  namesSoundAlike: "имена звучат похоже, но пишутся по-разному",
+  namesSwapped: "имя и фамилия, похоже, поменяны местами",
+  extraGivenName: "в одной карте есть имя, которого нет в другой",
+  fieldUnavailable: "{field} недоступно для подтверждения связи",
+  fieldBelowMinimum: "{field}: сходство {similarity} ниже {minimum}",
+  evidenceThin: "присутствует только {percent}% данных",
+  noSharedIdentifier:
+    "нет общего проверенного идентификатора, поэтому решать должен человек",
+  temporaryIdentity:
+    "имена и дата рождения во временной идентификации не являются доказательством",
+  givenName: "имя",
+  familyName: "фамилия",
+  birthDate: "дата рождения",
+  notSamePerson: "Это не похоже на одного и того же человека:",
+};
+
 const conflict_zh: ConflictWords = {
   differentNationalNumbers: "已验证的国家健康编号不同",
   sameNationalNumberDifferentBirthDates: "国家健康编号相同但出生日期不同",
@@ -586,6 +647,9 @@ export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "hi-001": conflict_hi,
   "hi-in": conflict_hi,
   "hi-np": conflict_hi,
+  "ru-001": conflict_ru,
+  "ru-by": conflict_ru,
+  "ru-ru": conflict_ru,
   "zh-001": conflict_zh,
   "zh-cn": conflict_zh,
   "zh-tw": conflict_zhtw,
@@ -657,6 +721,16 @@ const refusal_fr: RefusalWords = {
     "Le dossier conservé a lui-même été fusionné avec {id} : fusionnez avec celui-là.",
 };
 
+const refusal_ru: RefusalWords = {
+  reasonRequired: "Причина обязательна.",
+  sameRecord: "Карту нельзя объединить с самой собой.",
+  drillAndReal: "Учебную карту и реальную карту никогда нельзя объединять.",
+  notMerged: "Эта карта в настоящее время не объединена с этой.",
+  sourceAlreadyMerged: "Объединяемая карта уже объединена с {id}.",
+  targetAlreadyMerged:
+    "Основная карта сама объединена с {id}: объедините с той.",
+};
+
 const refusal_zh: RefusalWords = {
   reasonRequired: "必须填写原因。",
   sameRecord: "记录不能与自身合并。",
@@ -722,6 +796,9 @@ export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "hi-001": refusal_hi,
   "hi-in": refusal_hi,
   "hi-np": refusal_hi,
+  "ru-001": refusal_ru,
+  "ru-by": refusal_ru,
+  "ru-ru": refusal_ru,
   "zh-001": refusal_zh,
   "zh-cn": refusal_zh,
   "zh-tw": refusal_zhtw,
@@ -784,6 +861,19 @@ const problem_fr: PatientProblemWords = {
   identifierIncomplete: "Un identifiant a besoin d'un système et d'une valeur.",
   temporaryIdentityReasonRequired:
     "Ceci est une identité temporaire : un motif est obligatoire pour attribuer une identité réelle.",
+};
+
+const problem_ru: PatientProblemWords = {
+  familyNameRequired: "Нужно хотя бы одно имя с фамилией.",
+  birthDateInvalid:
+    "Дата рождения должна быть годом, годом и месяцем или настоящей датой.",
+  nationalNumberPlaceholder:
+    "Национальный номер медицинского страхования — условный номер (одна и та же цифра десять раз), а не присвоенный.",
+  nationalNumberCheckDigit:
+    "Национальный номер медицинского страхования не прошёл проверку контрольной цифры.",
+  identifierIncomplete: "Для идентификатора нужны система и значение.",
+  temporaryIdentityReasonRequired:
+    "Это временная идентификация: чтобы присвоить настоящую, нужна причина.",
 };
 
 const problem_zh: PatientProblemWords = {
@@ -865,6 +955,9 @@ export const PATIENT_PROBLEM_WORDS: Partial<
   "hi-001": problem_hi,
   "hi-in": problem_hi,
   "hi-np": problem_hi,
+  "ru-001": problem_ru,
+  "ru-by": problem_ru,
+  "ru-ru": problem_ru,
   "zh-001": problem_zh,
   "zh-cn": problem_zh,
   "zh-tw": problem_zhtw,

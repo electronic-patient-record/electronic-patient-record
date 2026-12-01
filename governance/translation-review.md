@@ -2,7 +2,7 @@
 
 Translations are machine-written until a speaker reviews them. **Never claim a translation is reviewed** unless its row below names the reviewer and the date. `tests/unit/translation-register.test.ts` checks that every locale in `src/lib/locales.ts` has exactly one row, that a status is `source`, `machine-written` or `reviewed`, and that `reviewed` names a reviewer and a date. `tests/unit/translations.test.ts` checks that every translated key is present in every locale, differs from English and keeps its placeholders.
 
-French (`fr-001`, and `fr-ca` and `fr-fr` reading it), Spanish (`es-001`, and `es-es` and `es-mx` reading it), Arabic (`ar-001`, and `ar-dz` and `ar-eg` reading it, all right to left) and Welsh (`cy-001`, and `cy-gb` and `cy-ar` reading it) have the whole UI in a machine-written table (`src/lib/strings.cy.ts`, since 2026-11-09, WL-8), and every page in it says, in Welsh and in English, that the words were translated by machine and no speaker has checked them, with a link to the same page in English (H-051). `REVIEW` in `src/lib/i18n.ts` must agree with this register. The other locales translate one surface, the access-log filter form on `/my-record` (`src/lib/translations.ts`), and fall back to English for everything else. The clinical wording in English (notices, grounds, allergy and vital-sign text) is also unreviewed by a clinician.
+Russian (`ru-001`, and `ru-by` and `ru-ru` reading it), French (`fr-001`, and `fr-ca` and `fr-fr` reading it), Spanish (`es-001`, and `es-es` and `es-mx` reading it), Arabic (`ar-001`, and `ar-dz` and `ar-eg` reading it, all right to left) and Welsh (`cy-001`, and `cy-gb` and `cy-ar` reading it) have the whole UI in a machine-written table (`src/lib/strings.cy.ts`, since 2026-11-09, WL-8), and every page in it says, in Welsh and in English, that the words were translated by machine and no speaker has checked them, with a link to the same page in English (H-051). `REVIEW` in `src/lib/i18n.ts` must agree with this register. The other locales translate one surface, the access-log filter form on `/my-record` (`src/lib/translations.ts`), and fall back to English for everything else. The clinical wording in English (notices, grounds, allergy and vital-sign text) is also unreviewed by a clinician.
 
 | Locale | Translated surfaces | Status | Reviewer | Date |
 | --- | --- | --- | --- | --- |
@@ -26,6 +26,9 @@ French (`fr-001`, and `fr-ca` and `fr-fr` reading it), Spanish (`es-001`, and `e
 | cy-gb | reads `cy-001` | machine-written | none | none |
 | hi-in | reads `hi-001` | machine-written | none | none |
 | hi-np | reads `hi-001` | machine-written | none | none |
+| ru-001 | whole UI (`src/lib/strings.ru.ts`) | machine-written | none | none |
+| ru-by | reads `ru-001` | machine-written | none | none |
+| ru-ru | reads `ru-001` | machine-written | none | none |
 | zh-001 | the whole UI: every key of `STRINGS` (`src/lib/strings.zh.ts`, WL-8), and the access-log filter form, conflict, refusal and problem words | machine-written | none | none |
 | zh-cn | reads `zh-001` (simplified) | machine-written | none | none |
 | zh-tw | the whole UI in traditional characters, converted from `zh-001` with OpenCC s2twp (`src/lib/strings.zhtw.ts`), and its own form, conflict, refusal and problem words | machine-written | none | none |

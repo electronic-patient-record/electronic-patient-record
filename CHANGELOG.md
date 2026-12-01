@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Russian: ru-001, ru-ru and ru-by (WL-8, unreviewed)
+
+- `src/lib/strings.ru.ts` is a full Russian table (every key of `STRINGS`), in the formal "вы" register; `ru-ru` ("Русский - Россия") and `ru-by` ("Русский - Беларусь") read it and are added to `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`).
+- **Not done:** the other languages; no Russia or Belarus word swaps (none made yet, so `ru-ru` and `ru-by` read identical words). **Not verified:** no Russian speaker has read any of it, and the Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains French: fr-001, fr-fr and fr-ca (WL-8, unreviewed)
 
 - `src/lib/strings.fr.ts` is a full international French table (every key of `STRINGS`), in the formal "vous" register; `fr-fr` ("Français - France") and `fr-ca` ("Français - Canada") read it and are added to `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`).
