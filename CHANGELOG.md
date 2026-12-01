@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Spanish: es-001, es-es and es-mx (WL-8, unreviewed)
+
+- `src/lib/strings.es.ts` is a full neutral Spanish table (every key of `STRINGS`), in the formal "usted" register; `es-es` ("Español - España") and `es-mx` ("Español - México") read it and are added to `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`).
+- **Not done:** the other languages; no Spain or Mexico word swaps (none made yet, so `es-mx` and `es-es` read identical words). **Not verified:** no Spanish speaker has read any of it, and the Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains Arabic: ar-001, ar-eg and ar-dz (WL-8, unreviewed)
 
 - `src/lib/strings.ar.ts` is a full Modern Standard Arabic table (every key of `STRINGS`), in the formal register; `ar-eg` ("العربية - مصر") and `ar-dz` ("العربية - الجزائر") read it and are added to `LOCALES`. All three are in `RTL_LOCALES`, so the page is right to left in each. The form, conflict, refusal and problem words are mapped for the two regions; register rows are updated.
