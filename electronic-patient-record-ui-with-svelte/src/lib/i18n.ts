@@ -25,6 +25,7 @@ import { ID } from "./strings.id.js";
 import { JA } from "./strings.ja.js";
 import { KO } from "./strings.ko.js";
 import { RU } from "./strings.ru.js";
+import { SV } from "./strings.sv.js";
 import { SW } from "./strings.sw.js";
 import { ZH } from "./strings.zh.js";
 import { ZH_TW } from "./strings.zhtw.js";
@@ -51,6 +52,7 @@ export const TABLES = {
   "ja-001": JA,
   "ko-001": KO,
   "sw-001": SW,
+  "sv-001": SV,
   "bn-001": BN,
   "zh-001": ZH,
   "zh-tw": ZH_TW,
@@ -92,6 +94,8 @@ export const REVIEW: Record<"en-001" | keyof typeof TABLES, Review> = {
   "ko-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   // Machine-written on 2026-12-01. Not read by a Swahili speaker, nor by a clinician who speaks Swahili.
   "sw-001": { written: "machine", reviewed: false, reviewer: null, date: null },
+  // Machine-written on 2026-12-01. Not read by a Swedish speaker, nor by a clinician who speaks Swedish.
+  "sv-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   // Machine-written on 2026-12-01. Not read by a Russian speaker, nor by a clinician who speaks Russian.
   "ru-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   // Machine-written on 2026-12-01. Not read by a Chinese speaker, nor by a clinician who speaks Chinese.

@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Swedish: sv-001 and sv-se (WL-8, unreviewed)
+
+- `src/lib/strings.sv.ts` is a full Swedish table (every key of `STRINGS`), addressing the reader as "du" as Swedish care services do; `sv-se` ("Svenska - Sverige") reads it and both join `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`). Eleven words that Swedish spells as English does (team, cookie, version and the like) are listed in `SAME_IN_LANGUAGE`.
+- **Not done:** the other languages; no Sweden word swaps (none made yet). **Not verified:** no Swedish speaker has read any of it, nobody has looked at the pages in a browser, and the Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains Swahili: sw-001 and sw-tz (WL-8, unreviewed)
 
 - `src/lib/strings.sw.ts` is a full Swahili table (every key of `STRINGS`), in a formal register; `sw-tz` ("Kiswahili - Tanzania") reads it and both join `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`). "Braille" is written Breli; no `SAME_IN_LANGUAGE` entries were needed.

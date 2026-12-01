@@ -354,6 +354,38 @@ const sw: LogFormStrings = {
   },
 };
 
+const sv: LogFormStrings = {
+  filterTitle: "Avgränsa loggen",
+  zone: "Dagar och tider här anges i din tidszon: {zone}.",
+  from: "Från (dag)",
+  to: "Till och med (dag)",
+  by: "Vem",
+  byAny: "Vem som helst",
+  byYou: "Endast jag",
+  byStaff: "Endast andra",
+  outcome: "Utfall",
+  outcomeAny: "Alla",
+  refusedOnly: "Endast nekade försök",
+  okOnly: "Endast lyckade",
+  purposeFilter: "Ändamål",
+  purposeAny: "Valfritt ändamål",
+  apply: "Tillämpa",
+  clear: "Rensa",
+  download: "Ladda ned som en CSV-fil (upp till de 1000 senaste posterna)",
+  downloadCut:
+    "Filen innehåller endast de 1000 senaste posterna. Avgränsa dagarna för att få äldre.",
+  badDay: "Använd verkliga dagar skrivna som 2026-10-21.",
+  purposes: {
+    treatment: "Behandling",
+    emergency: "Nödsituation",
+    operations: "Driften av tjänsten",
+    payment: "Betalning",
+    research: "Forskning",
+    "patient-access": "Du eller ditt ombud tittar på journalen",
+    audit: "Granskning av spårloggen",
+  },
+};
+
 const zh: LogFormStrings = {
   filterTitle: "筛选记录",
   zone: "此处的日期和时间使用您的时区:{zone}。",
@@ -511,6 +543,8 @@ export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "ko-kr": ko,
   "sw-001": sw,
   "sw-tz": sw,
+  "sv-001": sv,
+  "sv-se": sv,
   "bn-001": bn,
   "bn-bd": bn,
   "bn-in": bn,
@@ -811,6 +845,32 @@ const conflict_sw: ConflictWords = {
   notSamePerson: "Inaonekana si mtu yule yule:",
 };
 
+const conflict_sv: ConflictWords = {
+  differentNationalNumbers:
+    "De verifierade nationella hälsonumren skiljer sig åt",
+  sameNationalNumberDifferentBirthDates:
+    "Samma nationella hälsonummer, men olika födelsedatum",
+  sameNationalNumberDifferentNames:
+    "Samma nationella hälsonummer, men olika namn",
+  differentIhis: "De verifierade IHI-numren skiljer sig åt",
+  sameIhiDifferentBirthDates: "Samma IHI, men olika födelsedatum",
+  sameIhiDifferentNames: "Samma IHI, men olika namn",
+  namesSoundAlike: "Namnen låter lika men stavas olika",
+  namesSwapped: "För- och efternamn verkar ha bytt plats",
+  extraGivenName: "En post har ett förnamn som den andra saknar",
+  fieldUnavailable: "{field} är inte tillgängligt för länkkontrollen",
+  fieldBelowMinimum: "{field}: likhet {similarity}, under {minimum}",
+  evidenceThin: "Endast {percent} % av underlaget är tillgängligt",
+  noSharedIdentifier:
+    "Ingen verifierad identifierare delas, så en person måste avgöra",
+  temporaryIdentity:
+    "Namnet och födelsedatumet för en tillfällig identitet är inte underlag",
+  givenName: "förnamn",
+  familyName: "efternamn",
+  birthDate: "födelsedatum",
+  notSamePerson: "Verkar inte vara samma person:",
+};
+
 const conflict_zh: ConflictWords = {
   differentNationalNumbers: "已验证的国家健康编号不同",
   sameNationalNumberDifferentBirthDates: "国家健康编号相同但出生日期不同",
@@ -951,6 +1011,8 @@ export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "ko-kr": conflict_ko,
   "sw-001": conflict_sw,
   "sw-tz": conflict_sw,
+  "sv-001": conflict_sv,
+  "sv-se": conflict_sv,
   "bn-001": conflict_bn,
   "bn-bd": conflict_bn,
   "bn-in": conflict_bn,
@@ -1092,6 +1154,18 @@ const refusal_sw: RefusalWords = {
     "Rekodi unayotaka kubaki nayo tayari imeunganishwa na {id}. Unganisha na hiyo.",
 };
 
+const refusal_sv: RefusalWords = {
+  reasonRequired: "En orsak krävs.",
+  sameRecord: "En journal kan inte slås samman med sig själv.",
+  drillAndReal:
+    "En övningsjournal och en verklig journal kan aldrig slås samman.",
+  notMerged: "Den journalen är inte sammanslagen med den här just nu.",
+  sourceAlreadyMerged:
+    "Journalen du vill slå samman är redan sammanslagen med {id}.",
+  targetAlreadyMerged:
+    "Journalen du vill behålla är redan sammanslagen med {id}. Slå samman med den i stället.",
+};
+
 const refusal_zh: RefusalWords = {
   reasonRequired: "必须填写原因。",
   sameRecord: "记录不能与自身合并。",
@@ -1166,6 +1240,8 @@ export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "ko-kr": refusal_ko,
   "sw-001": refusal_sw,
   "sw-tz": refusal_sw,
+  "sv-001": refusal_sv,
+  "sv-se": refusal_sv,
   "bn-001": refusal_bn,
   "bn-bd": refusal_bn,
   "bn-in": refusal_bn,
@@ -1314,6 +1390,19 @@ const problem_sw: PatientProblemWords = {
     "Huu ni utambulisho wa muda. Sababu inahitajika ili kuweka utambulisho halisi.",
 };
 
+const problem_sv: PatientProblemWords = {
+  familyNameRequired: "Minst ett namn med ett efternamn krävs.",
+  birthDateInvalid:
+    "Födelsedatumet måste vara ett år, ett år och en månad, eller ett verkligt datum.",
+  nationalNumberPlaceholder:
+    "Det nationella hälsonumret är en platshållare (samma siffra tio gånger), inte ett utfärdat nummer.",
+  nationalNumberCheckDigit:
+    "Det nationella hälsonumret klarar inte kontrollsiffran.",
+  identifierIncomplete: "En identifierare behöver ett system och ett värde.",
+  temporaryIdentityReasonRequired:
+    "Det här är en tillfällig identitet. En orsak krävs för att ange en verklig identitet.",
+};
+
 const problem_zh: PatientProblemWords = {
   familyNameRequired: "至少需要一个带姓氏的姓名。",
   birthDateInvalid: "出生日期必须是年份、年月或真实日期。",
@@ -1402,6 +1491,8 @@ export const PATIENT_PROBLEM_WORDS: Partial<
   "ko-kr": problem_ko,
   "sw-001": problem_sw,
   "sw-tz": problem_sw,
+  "sv-001": problem_sv,
+  "sv-se": problem_sv,
   "bn-001": problem_bn,
   "bn-bd": problem_bn,
   "bn-in": problem_bn,
