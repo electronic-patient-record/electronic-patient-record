@@ -111,6 +111,29 @@ merge refusals, and the FHIR refusals (428, 412, 409, 422, 404, 400). **Still un
 token (self-service routes), the access-log route, audit export, HL7 feed refusals, the Keycloak-expiry 401 path, and
 the audit row written for each refused write.
 
+## 2b. Messages in the 52 locales (WL-9, designed, not built)
+
+The service says things to a person in one place: the `detail` of a problem+json body and the `diagnostics` of a FHIR
+`OperationOutcome`, plus the lines of `errors` on a refused record. Today they are fixed English, built at about
+1,300 sites in `src/` and `electronic-patient-record-domain/src/` (`ApiError::*`, `Err("...")`, `problems.push(format!(...))`).
+The codes beside them (`error_codes`, `conflict_codes`, reason codes) are language-neutral and stay so; a client that
+translates them needs nothing from this section.
+
+The design: a message is an id (`records.refused`, `observation.value_or_reason`), English words with `{name}` slots,
+and one table of the same ids for each of the 52 locales in `LOCALES` of the UI. The request's `Accept-Language`
+picks the locale (the UI's `-001`, regional and fallback rules: a regional locale reads its `-001` table, an
+unsupported one reads English); the answer carries `Content-Language`, and the English text stays in an `en` extension
+member of the problem body so a log or a support call reads the same words everywhere. A message built from patient data
+never carries it; the rule "fixed wording, never a database message or patient data" (`ApiError::Error`) holds in every
+language. A test demands every table has exactly the ids of English, every `{slot}` kept, no value equal to English
+unless listed (as the UI's `i18n` test does), and no source site that builds a message outside the catalogue (as
+`tests/error_census.rs` does for bodies). Tables are machine-written and unreviewed, with a row each in
+`governance/translation-review.md`; nothing here is called reviewed.
+
+**Not built:** all of it. The sites are not yet converted (the first slice is `ApiError`'s fixed words in
+`src/api_error.rs`), no table exists, and `Accept-Language` is not read. A slice is committed only with its tables
+for all 52 locales, never English with stubs.
+
 ## 3. Not built
 
 FHIR `Patient`, phonetic search, any load test of search; the rest of the resource store; FHIR endpoints and the CapabilityStatement; consent beyond identity (SE-2 is built for identity only: no clinical record exists to hide, no export exists to honour consent, the national data opt-out is held locally and no national service is checked, the `research` purpose is permitted to no role so an opt-out changes nothing today, the patient and proxy roles cannot manage consent without a care-relationship lookup, no UI); break-the-glass grants (SE-3: the engine checks a grant but nothing creates,

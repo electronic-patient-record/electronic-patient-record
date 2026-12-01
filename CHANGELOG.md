@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+
+## 2026-12-01 - The service's messages in 52 locales are specified, not built (WL-9)
+
+`electronic-patient-record-service-with-rust/spec/index.md` section 2b describes a message catalogue: ids with `{slot}` words, `Accept-Language` negotiation, `Content-Language`, the English words kept in an `en` member, a table for each of the 52 locales, and tests for shape and for sites that bypass it. **Not done:** no code, no catalogue, no table; about 1,300 message sites are unconverted. The first code slice must touch `src/api_error.rs`, which another change has modified and not committed, so I did not start it. **Not verified:** the count of sites is a grep, not a census. Nothing here is a translation.
+
 ## 2026-12-01 - The clinician UI gains Italian: it-001 and it-it (WL-8, unreviewed)
 
 - `src/lib/strings.it.ts` is a full Italian table (every key of `STRINGS`), addressing the reader as "tu"; `it-001` ("Italiano") is new, and `it-it` ("Italiano - Italia") reads it with no word swaps. Both have the form, conflict, refusal and problem words and a register row (machine-written, unreviewed). With this the UI has all 52 locales.
