@@ -43,6 +43,7 @@ const english = new Map(leaves(STRINGS) as [string, string][]);
 // to English is untranslated.
 const SAME_IN_LANGUAGE: Record<string, Set<string>> = {
   "cy-001": new Set(["adjustmentCodes.braille"]),
+  "id-001": new Set(["endDiagnosis", "adjustmentCodes.braille"]),
   "es-001": new Set([
     "privacyPlaces.cookie",
     "glassAsks.no",

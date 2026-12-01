@@ -226,6 +226,38 @@ const bn: LogFormStrings = {
   },
 };
 
+const id: LogFormStrings = {
+  filterTitle: "Persempit log",
+  zone: "Hari dan waktu di sini menurut zona waktu Anda: {zone}.",
+  from: "Dari (hari)",
+  to: "Sampai dengan (hari)",
+  by: "Siapa",
+  byAny: "Siapa saja",
+  byYou: "Hanya saya",
+  byStaff: "Hanya orang lain",
+  outcome: "Hasil",
+  outcomeAny: "Semua",
+  refusedOnly: "Hanya percobaan yang ditolak",
+  okOnly: "Hanya yang berhasil",
+  purposeFilter: "Tujuan",
+  purposeAny: "Tujuan apa pun",
+  apply: "Terapkan",
+  clear: "Hapus",
+  download: "Unduh sebagai berkas CSV (hingga 1000 entri terbaru)",
+  downloadCut:
+    "Berkas hanya memuat 1000 entri terbaru. Persempit hari untuk mendapatkan yang lebih lama.",
+  badDay: "Gunakan hari yang sebenarnya, ditulis seperti 2026-10-21.",
+  purposes: {
+    treatment: "Pengobatan",
+    emergency: "Darurat",
+    operations: "Menjalankan layanan",
+    payment: "Pembayaran",
+    research: "Penelitian",
+    "patient-access": "Anda atau wakil Anda melihat rekam",
+    audit: "Meninjau jejak audit",
+  },
+};
+
 const zh: LogFormStrings = {
   filterTitle: "筛选记录",
   zone: "此处的日期和时间使用您的时区:{zone}。",
@@ -374,6 +406,9 @@ export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "hi-001": hi,
   "hi-in": hi,
   "hi-np": hi,
+  "id-001": id,
+  "id-id": id,
+  "id-my": id,
   "bn-001": bn,
   "bn-bd": bn,
   "bn-in": bn,
@@ -574,6 +609,32 @@ const conflict_bn: ConflictWords = {
   notSamePerson: "এঁদের একই ব্যক্তি বলে মনে হচ্ছে না:",
 };
 
+const conflict_id: ConflictWords = {
+  differentNationalNumbers:
+    "Nomor kesehatan nasional yang diverifikasi berbeda",
+  sameNationalNumberDifferentBirthDates:
+    "Nomor kesehatan nasional sama tetapi tanggal lahir berbeda",
+  sameNationalNumberDifferentNames:
+    "Nomor kesehatan nasional sama tetapi nama berbeda",
+  differentIhis: "IHI yang diverifikasi berbeda",
+  sameIhiDifferentBirthDates: "IHI sama tetapi tanggal lahir berbeda",
+  sameIhiDifferentNames: "IHI sama tetapi nama berbeda",
+  namesSoundAlike: "Nama terdengar mirip tetapi ejaannya berbeda",
+  namesSwapped: "Nama depan dan nama keluarga tampaknya tertukar",
+  extraGivenName: "Satu rekam memiliki nama yang tidak ada pada rekam lainnya",
+  fieldUnavailable: "{field} tidak tersedia untuk mengonfirmasi penghubungan",
+  fieldBelowMinimum: "{field}: kemiripan {similarity}, di bawah {minimum}",
+  evidenceThin: "Hanya {percent}% bukti yang tersedia",
+  noSharedIdentifier:
+    "Tidak ada pengenal terverifikasi yang sama, jadi seseorang harus memutuskan",
+  temporaryIdentity:
+    "Nama dan tanggal lahir identitas sementara bukanlah bukti",
+  givenName: "Nama depan",
+  familyName: "Nama keluarga",
+  birthDate: "Tanggal lahir",
+  notSamePerson: "Keduanya tampaknya bukan orang yang sama:",
+};
+
 const conflict_zh: ConflictWords = {
   differentNationalNumbers: "已验证的国家健康编号不同",
   sameNationalNumberDifferentBirthDates: "国家健康编号相同但出生日期不同",
@@ -705,6 +766,9 @@ export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "hi-001": conflict_hi,
   "hi-in": conflict_hi,
   "hi-np": conflict_hi,
+  "id-001": conflict_id,
+  "id-id": conflict_id,
+  "id-my": conflict_id,
   "bn-001": conflict_bn,
   "bn-bd": conflict_bn,
   "bn-in": conflict_bn,
@@ -802,6 +866,17 @@ const refusal_bn: RefusalWords = {
     "অবশিষ্ট নথিটি নিজেই {id}-এর সঙ্গে একীভূত: সেটির সঙ্গে একীভূত করুন।",
 };
 
+const refusal_id: RefusalWords = {
+  reasonRequired: "Alasan wajib diisi.",
+  sameRecord: "Sebuah rekam tidak dapat digabungkan dengan dirinya sendiri.",
+  drillAndReal:
+    "Rekam latihan dan rekam sungguhan tidak boleh pernah digabungkan.",
+  notMerged: "Rekam itu saat ini tidak digabungkan ke rekam ini.",
+  sourceAlreadyMerged: "Rekam yang akan digabungkan sudah digabungkan ke {id}.",
+  targetAlreadyMerged:
+    "Rekam yang tersisa itu sendiri sudah digabungkan ke {id}: gabungkan ke rekam tersebut.",
+};
+
 const refusal_zh: RefusalWords = {
   reasonRequired: "必须填写原因。",
   sameRecord: "记录不能与自身合并。",
@@ -867,6 +942,9 @@ export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "hi-001": refusal_hi,
   "hi-in": refusal_hi,
   "hi-np": refusal_hi,
+  "id-001": refusal_id,
+  "id-id": refusal_id,
+  "id-my": refusal_id,
   "bn-001": refusal_bn,
   "bn-bd": refusal_bn,
   "bn-in": refusal_bn,
@@ -963,6 +1041,19 @@ const problem_bn: PatientProblemWords = {
     "এটি একটি অস্থায়ী পরিচয়: প্রকৃত পরিচয় দিতে একটি কারণ দরকার।",
 };
 
+const problem_id: PatientProblemWords = {
+  familyNameRequired: "Setidaknya satu nama dengan nama keluarga diperlukan.",
+  birthDateInvalid:
+    "Tanggal lahir harus berupa tahun, tahun dan bulan, atau tanggal yang sebenarnya.",
+  nationalNumberPlaceholder:
+    "Nomor kesehatan nasional adalah nomor pengganti (angka yang sama sepuluh kali), bukan nomor yang diberikan.",
+  nationalNumberCheckDigit:
+    "Nomor kesehatan nasional tidak lolos pemeriksaan digit pemeriksa.",
+  identifierIncomplete: "Pengenal memerlukan sebuah sistem dan sebuah nilai.",
+  temporaryIdentityReasonRequired:
+    "Ini identitas sementara: memberikan identitas sebenarnya memerlukan alasan.",
+};
+
 const problem_zh: PatientProblemWords = {
   familyNameRequired: "至少需要一个带姓氏的姓名。",
   birthDateInvalid: "出生日期必须是年份、年月或真实日期。",
@@ -1042,6 +1133,9 @@ export const PATIENT_PROBLEM_WORDS: Partial<
   "hi-001": problem_hi,
   "hi-in": problem_hi,
   "hi-np": problem_hi,
+  "id-001": problem_id,
+  "id-id": problem_id,
+  "id-my": problem_id,
   "bn-001": problem_bn,
   "bn-bd": problem_bn,
   "bn-in": problem_bn,

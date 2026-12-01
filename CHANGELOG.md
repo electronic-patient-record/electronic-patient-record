@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Indonesian: id-001, id-id and id-my (WL-8, unreviewed)
+
+- `src/lib/strings.id.ts` is a full Indonesian table (every key of `STRINGS`), in the formal "Anda" register; `id-id` ("Bahasa Indonesia - Indonesia") and `id-my` ("Bahasa Indonesia - Malaysia") read it and are added to `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`). "Diagnosis" and "Braille" are the same as English (`SAME_IN_LANGUAGE`).
+- **Not done:** the other languages; no Malaysia word swaps (none made yet, so `id-my` reads the same words as `id-id`; Malaysian Malay is a different language and is not covered). **Not verified:** no Indonesian speaker has read any of it, nobody has looked at the pages in a browser, and the Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains Bengali: bn-001, bn-bd and bn-in (WL-8, unreviewed)
 
 - `src/lib/strings.bn.ts` is a full Bengali table (every key of `STRINGS`), in the formal "আপনি" register, with Western digits to match the numbers the pages insert; `bn-bd` ("বাংলা - বাংলাদেশ") and `bn-in` ("বাংলা - ভারত") read it and are added to `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`).
