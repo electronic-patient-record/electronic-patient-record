@@ -386,6 +386,39 @@ const sv: LogFormStrings = {
   },
 };
 
+const nl: LogFormStrings = {
+  filterTitle: "Het logboek beperken",
+  zone: "Dagen en tijden hier zijn in uw tijdzone: {zone}.",
+  from: "Vanaf (dag)",
+  to: "Tot en met (dag)",
+  by: "Wie",
+  byAny: "Iedereen",
+  byYou: "Alleen ik",
+  byStaff: "Alleen anderen",
+  outcome: "Uitkomst",
+  outcomeAny: "Alle",
+  refusedOnly: "Alleen geweigerde pogingen",
+  okOnly: "Alleen geslaagde",
+  purposeFilter: "Doel",
+  purposeAny: "Elk doel",
+  apply: "Toepassen",
+  clear: "Wissen",
+  download:
+    "Downloaden als CSV-bestand (tot de 1000 meest recente vermeldingen)",
+  downloadCut:
+    "Het bestand bevat alleen de 1000 meest recente vermeldingen. Beperk de dagen om oudere te krijgen.",
+  badDay: "Gebruik echte dagen geschreven als 2026-10-21.",
+  purposes: {
+    treatment: "Behandeling",
+    emergency: "Noodgeval",
+    operations: "De dienst draaiend houden",
+    payment: "Betaling",
+    research: "Onderzoek",
+    "patient-access": "U of uw gemachtigde die het dossier bekijkt",
+    audit: "Het auditspoor beoordelen",
+  },
+};
+
 const zh: LogFormStrings = {
   filterTitle: "筛选记录",
   zone: "此处的日期和时间使用您的时区:{zone}。",
@@ -545,6 +578,8 @@ export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "sw-tz": sw,
   "sv-001": sv,
   "sv-se": sv,
+  "nl-001": nl,
+  "nl-nl": nl,
   "bn-001": bn,
   "bn-bd": bn,
   "bn-in": bn,
@@ -871,6 +906,32 @@ const conflict_sv: ConflictWords = {
   notSamePerson: "Verkar inte vara samma person:",
 };
 
+const conflict_nl: ConflictWords = {
+  differentNationalNumbers:
+    "De geverifieerde nationale gezondheidsnummers verschillen",
+  sameNationalNumberDifferentBirthDates:
+    "Hetzelfde nationale gezondheidsnummer, maar verschillende geboortedatums",
+  sameNationalNumberDifferentNames:
+    "Hetzelfde nationale gezondheidsnummer, maar verschillende namen",
+  differentIhis: "De geverifieerde IHI's verschillen",
+  sameIhiDifferentBirthDates: "Dezelfde IHI, maar verschillende geboortedatums",
+  sameIhiDifferentNames: "Dezelfde IHI, maar verschillende namen",
+  namesSoundAlike: "De namen klinken hetzelfde maar worden anders gespeld",
+  namesSwapped: "Voor- en achternaam lijken van plaats te zijn verwisseld",
+  extraGivenName: "Het ene dossier heeft een voornaam die het andere mist",
+  fieldUnavailable: "{field} is niet beschikbaar voor de koppelingscontrole",
+  fieldBelowMinimum: "{field}: overeenkomst {similarity}, onder {minimum}",
+  evidenceThin: "Slechts {percent} % van het bewijs is beschikbaar",
+  noSharedIdentifier:
+    "Geen geverifieerde identificatie gedeeld, dus een persoon moet beslissen",
+  temporaryIdentity:
+    "De naam en geboortedatum van een tijdelijke identiteit zijn geen bewijs",
+  givenName: "voornaam",
+  familyName: "achternaam",
+  birthDate: "geboortedatum",
+  notSamePerson: "Lijkt niet dezelfde persoon:",
+};
+
 const conflict_zh: ConflictWords = {
   differentNationalNumbers: "已验证的国家健康编号不同",
   sameNationalNumberDifferentBirthDates: "国家健康编号相同但出生日期不同",
@@ -1013,6 +1074,8 @@ export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "sw-tz": conflict_sw,
   "sv-001": conflict_sv,
   "sv-se": conflict_sv,
+  "nl-001": conflict_nl,
+  "nl-nl": conflict_nl,
   "bn-001": conflict_bn,
   "bn-bd": conflict_bn,
   "bn-in": conflict_bn,
@@ -1166,6 +1229,18 @@ const refusal_sv: RefusalWords = {
     "Journalen du vill behålla är redan sammanslagen med {id}. Slå samman med den i stället.",
 };
 
+const refusal_nl: RefusalWords = {
+  reasonRequired: "Een reden is verplicht.",
+  sameRecord: "Een dossier kan niet met zichzelf worden samengevoegd.",
+  drillAndReal:
+    "Een oefendossier en een echt dossier kunnen nooit worden samengevoegd.",
+  notMerged: "Dat dossier is op dit moment niet met dit dossier samengevoegd.",
+  sourceAlreadyMerged:
+    "Het dossier dat u wilt samenvoegen, is al samengevoegd met {id}.",
+  targetAlreadyMerged:
+    "Het dossier dat u wilt behouden, is al samengevoegd met {id}. Voeg in plaats daarvan met dat dossier samen.",
+};
+
 const refusal_zh: RefusalWords = {
   reasonRequired: "必须填写原因。",
   sameRecord: "记录不能与自身合并。",
@@ -1242,6 +1317,8 @@ export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "sw-tz": refusal_sw,
   "sv-001": refusal_sv,
   "sv-se": refusal_sv,
+  "nl-001": refusal_nl,
+  "nl-nl": refusal_nl,
   "bn-001": refusal_bn,
   "bn-bd": refusal_bn,
   "bn-in": refusal_bn,
@@ -1403,6 +1480,20 @@ const problem_sv: PatientProblemWords = {
     "Det här är en tillfällig identitet. En orsak krävs för att ange en verklig identitet.",
 };
 
+const problem_nl: PatientProblemWords = {
+  familyNameRequired: "Ten minste één naam met een achternaam is verplicht.",
+  birthDateInvalid:
+    "De geboortedatum moet een jaar, een jaar en maand, of een echte datum zijn.",
+  nationalNumberPlaceholder:
+    "Het nationale gezondheidsnummer is een plaatsvervanger (hetzelfde cijfer tien keer), geen uitgegeven nummer.",
+  nationalNumberCheckDigit:
+    "Het nationale gezondheidsnummer doorstaat de controlecijfercontrole niet.",
+  identifierIncomplete:
+    "Een identificatie heeft een systeem en een waarde nodig.",
+  temporaryIdentityReasonRequired:
+    "Dit is een tijdelijke identiteit. Een reden is verplicht om een echte identiteit in te voeren.",
+};
+
 const problem_zh: PatientProblemWords = {
   familyNameRequired: "至少需要一个带姓氏的姓名。",
   birthDateInvalid: "出生日期必须是年份、年月或真实日期。",
@@ -1493,6 +1584,8 @@ export const PATIENT_PROBLEM_WORDS: Partial<
   "sw-tz": problem_sw,
   "sv-001": problem_sv,
   "sv-se": problem_sv,
+  "nl-001": problem_nl,
+  "nl-nl": problem_nl,
   "bn-001": problem_bn,
   "bn-bd": problem_bn,
   "bn-in": problem_bn,
