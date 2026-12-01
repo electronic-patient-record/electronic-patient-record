@@ -645,6 +645,38 @@ const da: LogFormStrings = {
   },
 };
 
+const it: LogFormStrings = {
+  filterTitle: "Restringi il registro",
+  zone: "I giorni e gli orari qui sono nel tuo fuso orario: {zone}.",
+  from: "Dal (giorno)",
+  to: "Fino al giorno incluso",
+  by: "Chi",
+  byAny: "Chiunque",
+  byYou: "Solo io",
+  byStaff: "Solo gli altri",
+  outcome: "Esito",
+  outcomeAny: "Tutti",
+  refusedOnly: "Solo i tentativi rifiutati",
+  okOnly: "Solo quelli riusciti",
+  purposeFilter: "Finalità",
+  purposeAny: "Qualsiasi finalità",
+  apply: "Applica",
+  clear: "Cancella",
+  download: "Scarica come file CSV (fino alle 1000 voci più recenti)",
+  downloadCut:
+    "Il file contiene solo le 1000 voci più recenti. Restringi i giorni per ottenere quelle più vecchie.",
+  badDay: "Usa giorni reali scritti come 2026-10-21.",
+  purposes: {
+    treatment: "Cura",
+    emergency: "Emergenza",
+    operations: "Gestione del servizio",
+    payment: "Pagamento",
+    research: "Ricerca",
+    "patient-access": "Tu o il tuo delegato che consultate la cartella",
+    audit: "Esame del registro di audit",
+  },
+};
+
 const ur: LogFormStrings = {
   filterTitle: "رسائی کے لاگ کو محدود کریں",
   zone: "یہاں دن اور وقت آپ کے ٹائم زون میں ہیں: {zone}۔",
@@ -714,6 +746,8 @@ export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "pt-pt": pt,
   "ur-001": ur,
   "da-001": da,
+  "it-001": it,
+  "it-it": it,
   "vi-001": vi,
   "vi-vn": vi,
   "bn-001": bn,
@@ -1257,6 +1291,33 @@ const conflict_da: ConflictWords = {
   notSamePerson: "Ser ikke ud til at være den samme person:",
 };
 
+const conflict_it: ConflictWords = {
+  differentNationalNumbers:
+    "I numeri sanitari nazionali verificati sono diversi",
+  sameNationalNumberDifferentBirthDates:
+    "Stesso numero sanitario nazionale, ma date di nascita diverse",
+  sameNationalNumberDifferentNames:
+    "Stesso numero sanitario nazionale, ma nomi diversi",
+  differentIhis: "Gli IHI verificati sono diversi",
+  sameIhiDifferentBirthDates: "Stesso IHI, ma date di nascita diverse",
+  sameIhiDifferentNames: "Stesso IHI, ma nomi diversi",
+  namesSoundAlike: "I nomi suonano uguali ma sono scritti in modo diverso",
+  namesSwapped: "Nome e cognome sembrano scambiati",
+  extraGivenName: "Un record ha un nome che l'altro non ha",
+  fieldUnavailable:
+    "{field} non è disponibile per il controllo del collegamento",
+  fieldBelowMinimum: "{field}: somiglianza {similarity}, sotto {minimum}",
+  evidenceThin: "È disponibile solo il {percent}% degli elementi di prova",
+  noSharedIdentifier:
+    "Nessun identificativo verificato è in comune, quindi deve decidere una persona",
+  temporaryIdentity:
+    "Il nome e la data di nascita di un'identità temporanea non sono una base",
+  givenName: "nome",
+  familyName: "cognome",
+  birthDate: "data di nascita",
+  notSamePerson: "Non sembra essere la stessa persona:",
+};
+
 const conflict_ur: ConflictWords = {
   differentNationalNumbers: "تصدیق شدہ قومی صحت نمبر مختلف ہیں",
   sameNationalNumberDifferentBirthDates:
@@ -1317,6 +1378,8 @@ export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "pt-pt": conflict_pt,
   "ur-001": conflict_ur,
   "da-001": conflict_da,
+  "it-001": conflict_it,
+  "it-it": conflict_it,
   "vi-001": conflict_vi,
   "vi-vn": conflict_vi,
   "bn-001": conflict_bn,
@@ -1565,6 +1628,17 @@ const refusal_da: RefusalWords = {
     "Den journal, du vil beholde, er allerede slået sammen med {id}. Slå i stedet sammen med den.",
 };
 
+const refusal_it: RefusalWords = {
+  reasonRequired: "È richiesto un motivo.",
+  sameRecord: "Una cartella non può essere unita a se stessa.",
+  drillAndReal:
+    "Una cartella di esercitazione e una cartella reale non possono mai essere unite.",
+  notMerged: "Quella cartella non è unita a questa in questo momento.",
+  sourceAlreadyMerged: "La cartella che vuoi unire è già stata unita a {id}.",
+  targetAlreadyMerged:
+    "La cartella che vuoi mantenere è già stata unita a {id}. Unisci invece a quella.",
+};
+
 const refusal_ur: RefusalWords = {
   reasonRequired: "وجہ دینا ضروری ہے۔",
   sameRecord: "کسی ریکارڈ کو اپنے آپ میں ضم نہیں کیا جا سکتا۔",
@@ -1613,6 +1687,8 @@ export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "pt-pt": refusal_pt,
   "ur-001": refusal_ur,
   "da-001": refusal_da,
+  "it-001": refusal_it,
+  "it-it": refusal_it,
   "vi-001": refusal_vi,
   "vi-vn": refusal_vi,
   "bn-001": refusal_bn,
@@ -1888,6 +1964,19 @@ const problem_da: PatientProblemWords = {
     "Dette er en midlertidig identitet. En begrundelse er påkrævet for at indtaste en rigtig identitet.",
 };
 
+const problem_it: PatientProblemWords = {
+  familyNameRequired: "È richiesto almeno un nome con un cognome.",
+  birthDateInvalid:
+    "La data di nascita deve essere un anno, un anno e un mese, oppure una data reale.",
+  nationalNumberPlaceholder:
+    "Il numero sanitario nazionale è un segnaposto (la stessa cifra dieci volte), non un numero rilasciato.",
+  nationalNumberCheckDigit:
+    "Il numero sanitario nazionale non supera il controllo della cifra di controllo.",
+  identifierIncomplete: "Un identificativo deve avere un sistema e un valore.",
+  temporaryIdentityReasonRequired:
+    "Questa è un'identità temporanea. Per inserire un'identità reale è richiesto un motivo.",
+};
+
 const problem_ur: PatientProblemWords = {
   familyNameRequired: "کم از کم ایک نام خاندانی نام کے ساتھ ضروری ہے۔",
   birthDateInvalid:
@@ -1939,6 +2028,8 @@ export const PATIENT_PROBLEM_WORDS: Partial<
   "pt-pt": problem_pt,
   "ur-001": problem_ur,
   "da-001": problem_da,
+  "it-001": problem_it,
+  "it-it": problem_it,
   "vi-001": problem_vi,
   "vi-vn": problem_vi,
   "bn-001": problem_bn,

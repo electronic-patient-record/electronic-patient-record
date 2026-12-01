@@ -62,6 +62,18 @@ const SAME_IN_LANGUAGE: Record<string, Set<string>> = {
     "version",
   ]),
   "id-001": new Set(["endDiagnosis", "adjustmentCodes.braille"]),
+  "it-001": new Set([
+    "navHome",
+    "tkTeam",
+    "navPrivacy",
+    "privacyTitle",
+    "privacyPlaces.cookie",
+    "glassAsks.no",
+    "adjustmentCodes.braille",
+    "anKnown.no",
+    "emKnown.no",
+    "roleNames.receptionist",
+  ]),
   "es-001": new Set([
     "privacyPlaces.cookie",
     "glassAsks.no",

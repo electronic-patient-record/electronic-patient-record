@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Italian: it-001 and it-it (WL-8, unreviewed)
+
+- `src/lib/strings.it.ts` is a full Italian table (every key of `STRINGS`), addressing the reader as "tu"; `it-001` ("Italiano") is new, and `it-it` ("Italiano - Italia") reads it with no word swaps. Both have the form, conflict, refusal and problem words and a register row (machine-written, unreviewed). With this the UI has all 52 locales.
+- **Not done:** the other projects (service, matcher, both mobile apps, the skill, the github.io site). **Not verified:** no Italian speaker has read any of it, and the Playwright suite was not run. "Numero sanitario nazionale" is used rather than the Italian codice fiscale, so an Italian deployment would need its own wording.
+
 ## 2026-12-01 - The clinician UI gains Danish: da-001 (WL-8, unreviewed)
 
 - `src/lib/strings.da.ts` is a full Danish table (every key of `STRINGS`), addressing the reader as "du"; `da-001` ("Dansk") is new, with the form, conflict, refusal and problem words and a register row (`governance/translation-review.md`). Danish has one locale in the set, so there is no regional table. Words that are the same in Danish and English ("Team", "Cookie", "Score", "weekend" and the like) are listed in `SAME_IN_LANGUAGE` in `tests/unit/i18n.test.ts`.
