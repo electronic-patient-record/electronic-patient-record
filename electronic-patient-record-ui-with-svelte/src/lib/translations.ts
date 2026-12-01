@@ -322,6 +322,38 @@ const ko: LogFormStrings = {
   },
 };
 
+const sw: LogFormStrings = {
+  filterTitle: "Punguza kumbukumbu",
+  zone: "Siku na saa hapa ziko katika saa za eneo lako: {zone}.",
+  from: "Kuanzia (siku)",
+  to: "Hadi na ikiwemo (siku)",
+  by: "Nani",
+  byAny: "Yeyote",
+  byYou: "Mimi pekee",
+  byStaff: "Wengine pekee",
+  outcome: "Matokeo",
+  outcomeAny: "Yote",
+  refusedOnly: "Majaribio yaliyokataliwa pekee",
+  okOnly: "Yaliyofanikiwa pekee",
+  purposeFilter: "Madhumuni",
+  purposeAny: "Madhumuni yoyote",
+  apply: "Tumia",
+  clear: "Futa",
+  download: "Pakua kama faili ya CSV (hadi vipengele 1000 vya karibuni zaidi)",
+  downloadCut:
+    "Faili ina vipengele 1000 vya karibuni zaidi pekee. Punguza siku ili kupata vya zamani zaidi.",
+  badDay: "Tumia siku halisi zilizoandikwa kama 2026-10-21.",
+  purposes: {
+    treatment: "Matibabu",
+    emergency: "Dharura",
+    operations: "Kuendesha huduma",
+    payment: "Malipo",
+    research: "Utafiti",
+    "patient-access": "Wewe au mwakilishi wako mkiangalia rekodi",
+    audit: "Kukagua kumbukumbu za ukaguzi",
+  },
+};
+
 const zh: LogFormStrings = {
   filterTitle: "筛选记录",
   zone: "此处的日期和时间使用您的时区:{zone}。",
@@ -477,6 +509,8 @@ export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "ja-jp": ja,
   "ko-001": ko,
   "ko-kr": ko,
+  "sw-001": sw,
+  "sw-tz": sw,
   "bn-001": bn,
   "bn-bd": bn,
   "bn-in": bn,
@@ -750,6 +784,33 @@ const conflict_ko: ConflictWords = {
   notSamePerson: "같은 사람이 아닌 것으로 보입니다:",
 };
 
+const conflict_sw: ConflictWords = {
+  differentNationalNumbers:
+    "Nambari za taifa za afya zilizothibitishwa ni tofauti",
+  sameNationalNumberDifferentBirthDates:
+    "Nambari ya taifa ya afya ni ile ile, lakini tarehe za kuzaliwa ni tofauti",
+  sameNationalNumberDifferentNames:
+    "Nambari ya taifa ya afya ni ile ile, lakini majina ni tofauti",
+  differentIhis: "IHI zilizothibitishwa ni tofauti",
+  sameIhiDifferentBirthDates:
+    "IHI ni ile ile, lakini tarehe za kuzaliwa ni tofauti",
+  sameIhiDifferentNames: "IHI ni ile ile, lakini majina ni tofauti",
+  namesSoundAlike: "Majina yanasikika sawa lakini yameandikwa tofauti",
+  namesSwapped: "Jina la kwanza na la ukoo yanaonekana kubadilishana",
+  extraGivenName: "Rekodi moja ina jina la kwanza ambalo nyingine haina",
+  fieldUnavailable: "{field} haipatikani kwa ajili ya kukagua muunganisho",
+  fieldBelowMinimum: "{field}: ufanano {similarity}, chini ya {minimum}",
+  evidenceThin: "Ni {percent}% pekee ya ushahidi inapatikana",
+  noSharedIdentifier:
+    "Hakuna kitambulisho kilichothibitishwa kinachoshirikiwa, kwa hiyo mtu lazima aamue",
+  temporaryIdentity:
+    "Jina na tarehe ya kuzaliwa ya utambulisho wa muda si ushahidi",
+  givenName: "jina la kwanza",
+  familyName: "jina la ukoo",
+  birthDate: "tarehe ya kuzaliwa",
+  notSamePerson: "Inaonekana si mtu yule yule:",
+};
+
 const conflict_zh: ConflictWords = {
   differentNationalNumbers: "已验证的国家健康编号不同",
   sameNationalNumberDifferentBirthDates: "国家健康编号相同但出生日期不同",
@@ -888,6 +949,8 @@ export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "ja-jp": conflict_ja,
   "ko-001": conflict_ko,
   "ko-kr": conflict_ko,
+  "sw-001": conflict_sw,
+  "sw-tz": conflict_sw,
   "bn-001": conflict_bn,
   "bn-bd": conflict_bn,
   "bn-in": conflict_bn,
@@ -1017,6 +1080,18 @@ const refusal_ko: RefusalWords = {
     "남기려는 기록 자체가 이미 {id}에 병합되어 있습니다. 그쪽에 병합하십시오.",
 };
 
+const refusal_sw: RefusalWords = {
+  reasonRequired: "Sababu inahitajika.",
+  sameRecord: "Rekodi haiwezi kuunganishwa na yenyewe.",
+  drillAndReal:
+    "Rekodi ya mazoezi na rekodi halisi haziwezi kuunganishwa kamwe.",
+  notMerged: "Rekodi hiyo haijaunganishwa na hii kwa sasa.",
+  sourceAlreadyMerged:
+    "Rekodi unayotaka kuunganisha tayari imeunganishwa na {id}.",
+  targetAlreadyMerged:
+    "Rekodi unayotaka kubaki nayo tayari imeunganishwa na {id}. Unganisha na hiyo.",
+};
+
 const refusal_zh: RefusalWords = {
   reasonRequired: "必须填写原因。",
   sameRecord: "记录不能与自身合并。",
@@ -1089,6 +1164,8 @@ export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "ja-jp": refusal_ja,
   "ko-001": refusal_ko,
   "ko-kr": refusal_ko,
+  "sw-001": refusal_sw,
+  "sw-tz": refusal_sw,
   "bn-001": refusal_bn,
   "bn-bd": refusal_bn,
   "bn-in": refusal_bn,
@@ -1224,6 +1301,19 @@ const problem_ko: PatientProblemWords = {
     "임시 신원입니다. 실제 신원을 입력하려면 사유가 필요합니다.",
 };
 
+const problem_sw: PatientProblemWords = {
+  familyNameRequired: "Angalau jina moja lenye jina la ukoo linahitajika.",
+  birthDateInvalid:
+    "Tarehe ya kuzaliwa lazima iwe mwaka, mwaka na mwezi, au tarehe halisi.",
+  nationalNumberPlaceholder:
+    "Nambari ya taifa ya afya ni kishikilia nafasi (tarakimu ile ile mara kumi), si nambari iliyotolewa.",
+  nationalNumberCheckDigit:
+    "Nambari ya taifa ya afya haipiti ukaguzi wa tarakimu ya kuthibitisha.",
+  identifierIncomplete: "Kitambulisho kinahitaji mfumo na thamani.",
+  temporaryIdentityReasonRequired:
+    "Huu ni utambulisho wa muda. Sababu inahitajika ili kuweka utambulisho halisi.",
+};
+
 const problem_zh: PatientProblemWords = {
   familyNameRequired: "至少需要一个带姓氏的姓名。",
   birthDateInvalid: "出生日期必须是年份、年月或真实日期。",
@@ -1310,6 +1400,8 @@ export const PATIENT_PROBLEM_WORDS: Partial<
   "ja-jp": problem_ja,
   "ko-001": problem_ko,
   "ko-kr": problem_ko,
+  "sw-001": problem_sw,
+  "sw-tz": problem_sw,
   "bn-001": problem_bn,
   "bn-bd": problem_bn,
   "bn-in": problem_bn,

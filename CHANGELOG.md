@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Swahili: sw-001 and sw-tz (WL-8, unreviewed)
+
+- `src/lib/strings.sw.ts` is a full Swahili table (every key of `STRINGS`), in a formal register; `sw-tz` ("Kiswahili - Tanzania") reads it and both join `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`). "Braille" is written Breli; no `SAME_IN_LANGUAGE` entries were needed.
+- **Not done:** the other languages; no Tanzania word swaps (none made yet). **Not verified:** no Swahili speaker has read any of it, nobody has looked at the pages in a browser, and the Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains Korean: ko-001 and ko-kr (WL-8, unreviewed)
 
 - `src/lib/strings.ko.ts` is a full Korean table (every key of `STRINGS`), in the formal polite register (-습니다 / -십시오); `ko-kr` ("한국어 - 대한민국") reads it and both join `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`). "Cookie" is written 쿠키; no `SAME_IN_LANGUAGE` entries were needed.
