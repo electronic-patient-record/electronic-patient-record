@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains German: de-001, de-at and de-de (WL-8, unreviewed)
+
+- `src/lib/strings.de.ts` is a full German table (every key of `STRINGS`), addressing the reader as "Sie" and writing out both forms where a person is meant ("die Patientin oder der Patient"); `de-001` and `de-de` already existed with the access-log form only, and now read the full table, and `de-at` ("Deutsch - Österreich") is new, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`). Two words that German spells as English does (`tkTeam`, `version`) and the cookie are listed in `SAME_IN_LANGUAGE`. `tests/unit/i18n-server.test.ts` had used `de-001` as its example of a locale with no table; it now uses `en-gb`.
+- **Not done:** the other languages; no Austrian word swaps (none made yet, for example Jänner for January or Spital for hospital). **Not verified:** no German speaker has read any of it, nobody has looked at the pages in a browser, and the Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains Vietnamese: vi-001 and vi-vn (WL-8, unreviewed)
 
 - `src/lib/strings.vi.ts` is a full Vietnamese table (every key of `STRINGS`), addressing the reader as "quý vị"; `vi-vn` ("Tiếng Việt - Việt Nam") reads it and both join `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`). One word that Vietnamese spells as English does (`privacyPlaces.cookie`) is listed in `SAME_IN_LANGUAGE`.

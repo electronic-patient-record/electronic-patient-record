@@ -76,6 +76,7 @@ const SAME_IN_LANGUAGE: Record<string, Set<string>> = {
     "roleNames.patient",
     "version",
   ]),
+  "de-001": new Set(["privacyPlaces.cookie", "tkTeam", "version"]),
   "vi-001": new Set(["privacyPlaces.cookie"]),
   "nl-001": new Set([
     "tkTeam",

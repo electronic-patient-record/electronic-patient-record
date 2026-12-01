@@ -36,17 +36,17 @@ describe("server rendering in the request's locale (WL-8)", () => {
     const pause = new Promise<void>((r) => (go = r));
     const cy = request("/cy-001/patients", pause);
     const en = request("/en-001/patients", pause);
-    const de = request("/de-001/patients", pause);
+    const gb = request("/en-gb/patients", pause);
     go();
-    await Promise.all([cy.done, en.done, de.done]);
+    await Promise.all([cy.done, en.done, gb.done]);
     expect(cy.seen).toEqual([CY.navHome, CY.navHome, CY.sexes.female]);
     expect(en.seen).toEqual([
       STRINGS.navHome,
       STRINGS.navHome,
       STRINGS.sexes.female,
     ]);
-    // A locale with no table of its own reads English.
-    expect(de.seen).toEqual(en.seen);
+    // A locale with no table of its own (en-gb) reads English.
+    expect(gb.seen).toEqual(en.seen);
     // Outside any request, English.
     expect(TEXT.navHome).toBe(STRINGS.navHome);
   });
