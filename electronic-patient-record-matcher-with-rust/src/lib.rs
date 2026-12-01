@@ -9,6 +9,7 @@
 
 pub mod engine;
 pub mod ihi;
+pub mod messages;
 pub mod national_number;
 pub mod normalize;
 pub mod patient;

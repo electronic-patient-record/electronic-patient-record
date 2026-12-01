@@ -3,6 +3,11 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+
+## 2026-12-01 - The matcher's conflict words in 52 locales (WL-9, unreviewed)
+
+`ConflictCode::message_in(locale)` in the new `src/messages.rs` gives each of the 14 conflict sentences and 3 field names in all 52 locales, with `zh-tw` and `pt-pt` having their own tables; a spec is `spec/messages.md` (new, because the matcher's `spec/index.md` has another change uncommitted). **Verified:** 5 unit tests, `cargo fmt --check`, clippy `-D warnings` and `cargo doc` with warnings denied, on the working tree as it stands, which holds other uncommitted matcher changes. **Not done / not verified:** no speaker has read any table; the full matcher suite and mutation tests were not run; `ConfigError`, `FieldScore.note` and the demo output stay English; the service does not call it; a new public API, not yet released.
+
 ## 2026-12-01 - The service's messages in 52 locales are specified, not built (WL-9)
 
 `electronic-patient-record-service-with-rust/spec/index.md` section 2b describes a message catalogue: ids with `{slot}` words, `Accept-Language` negotiation, `Content-Language`, the English words kept in an `en` member, a table for each of the 52 locales, and tests for shape and for sites that bypass it. **Not done:** no code, no catalogue, no table; about 1,300 message sites are unconverted. The first code slice must touch `src/api_error.rs`, which another change has modified and not committed, so I did not start it. **Not verified:** the count of sites is a grep, not a census. Nothing here is a translation.

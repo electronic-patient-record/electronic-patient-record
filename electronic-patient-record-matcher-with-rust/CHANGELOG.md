@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Added:** `messages` module: `ConflictCode::message_in(locale)` gives a conflict's sentence in any of the 52 locales (`messages::LOCALES`), machine-written and not reviewed by a speaker; an unknown locale reads English. `message()` is unchanged.
+
 ## [0.9.0] - 2026-11-25
 
 - **Breaking:** `AutoLink` needs a verified identifier that both records carry (a national health number, or an IHI where that is on). Before this, a family name, a given name and a birth date were enough, twins one letter apart included, and a shared postcode or telephone number could tip a pair over. Such a pair is now `Review`, with the new conflict code `no_shared_identifier` last. No configuration turns this off. An exhaustive match on `ConflictCode` needs the new variant.

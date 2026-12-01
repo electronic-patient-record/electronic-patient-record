@@ -12,3 +12,4 @@ has no table and reads English for every key; the small machine-written tables i
 access-log filter form, the reasons a link cannot be automatic, the merge refusals) cover their own words only. Pages
 read `TEXT`, which picks the table of the URL's locale per request on the server and from `page.data` in the browser.
 No translation is claimed to be reviewed.
+The matcher's conflict words are in all 52 locales too, machine-written and unreviewed (`electronic-patient-record-matcher-with-rust/spec/messages.md`, WL-9).
