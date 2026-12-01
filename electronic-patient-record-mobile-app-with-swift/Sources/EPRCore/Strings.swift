@@ -1,6 +1,6 @@
 /// The app's words (spec/mobile-apps/index.md §3 item 7). Where a key has the web UI's meaning it has the web UI's name
-/// and English (electronic-patient-record-ui-with-svelte/src/lib/strings.ts). English only so far: no other locale is
-/// built (MP-9).
+/// and English (electronic-patient-record-ui-with-svelte/src/lib/strings.ts). English is the source. The other 51 locales
+/// are in `StringsTables.swift`, chosen by `Locales`, machine-written and not reviewed by any speaker (WL-9).
 public struct Strings: Equatable, Sendable {
     /// The product name (UI `homeTitle`).
     public var homeTitle: String

@@ -20,6 +20,14 @@ wins where the two disagree.
     `FAMILY, Given` (or "not available"), `Born: …` (or "Birth date not recorded", also for an empty string), the national
     health number in `3 3 4` groups (or "none recorded") and the first other identifier. Nothing is shortened.
   - `Strings.english`: the words above, named as the web UI's keys where the meaning is the same.
+  - **Words in 52 locales (WL-9).** `StringsTables.swift` has 22 tables of the 13 words: `zh-tw` and `pt-pt` have their own, and
+    every other regional locale reads its language's `-001` table; English and an unknown locale read `Strings.english`.
+    Eleven words are copied from the UI's tables (`strings.*.ts`; `pt-pt` is the Brazilian table with the UI's `pt-pt` word
+    swaps), and `warningPrefix` and `sampleHeading` are written only here. `Locales.all` is the UI's 52 codes;
+    `Locales.locale(forTag:)` maps a platform tag (`fr-CA`, `zh-Hant-TW`, `pt_PT`) to one, an unlisted region to its language's
+    `-001`, `Hant` to `zh-tw` and `Hans` to `zh-cn`; `Locales.negotiate` takes the first preferred language the app has.
+    `HomeView(locale:)` defaults to the device's preferred languages and sets a right-to-left layout for `ar-001`, `ar-dz`,
+    `ar-eg` and `ur-001`. **Machine-written; no speaker has read any table, and none may be called reviewed.**
 - **`EPRAppUI`**: `HomeView` (title, Lily `WarningText` with the notice, a Lily `Card` holding the sample banner) and
   `PatientBannerView` (every line wraps; one accessibility group named "Patient banner").
   `SyntheticPatients.sample` is a drill record with a 999-range number.
@@ -31,9 +39,15 @@ wins where the two disagree.
 `swift test`: `ApiRequestTests` (every refusal above, query encoding, loopback only when allowed), `PatientTests`
 (the search answer, absent and `null` fields, an unknown sex, a missing limit), `BannerTests` (every part present and
 absent, a long name and identifier kept whole, alert order, the number grouping) and `RenderTests` (each view renders at
-320 points). The simulator build compiles the app for iOS.
+320 points) and `LocalesTests` (52 distinct locales, every word filled, no non-English locale equal to the English notices, tag
+negotiation, right to left, region tables). The simulator build compiles the app for iOS.
 
 ## 3. Not built, not verified
+
+The words are in 52 locales but were not looked at in any of them on a simulator or device, nor in right-to-left, nor with VoiceOver in
+another language. "Born: …" keeps an ASCII colon in every language. The display name and the App Store listing stay English. The
+shared key census (MP-9) is not built.
+
 
 No UI test reads the accessibility tree yet, and none runs on a simulator in a gate (MP-10). The gates
 `mobile-swift-test` and `mobile-swift-build` run these in `ci-local.sh` and CI (MP-4). The banner was looked at by

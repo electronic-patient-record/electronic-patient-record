@@ -6,10 +6,19 @@ import SwiftUI
 /// Nothing here calls the service; sign-in and search are MP-5 and MP-7.
 public struct HomeView: View {
     private let strings: Strings
+    private let direction: LayoutDirection
 
-    /// The home screen in `strings`.
-    public init(strings: Strings = .english) {
+    /// The home screen in `locale` (one of `Locales.all`), by default the person's first preferred language the app has
+    /// words for. A right-to-left locale lays the screen out right to left even when the device is set otherwise.
+    public init(locale: String = Locales.negotiate(Locale.preferredLanguages)) {
+        strings = Strings.for(locale: locale)
+        direction = Locales.isRightToLeft(locale) ? .rightToLeft : .leftToRight
+    }
+
+    /// The home screen in `strings`, left to right.
+    public init(strings: Strings) {
         self.strings = strings
+        direction = .leftToRight
     }
 
     public var body: some View {
@@ -26,6 +35,7 @@ public struct HomeView: View {
             }
             .padding()
         }
+        .environment(\.layoutDirection, direction)
     }
 }
 

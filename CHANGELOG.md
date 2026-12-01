@@ -4,6 +4,19 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-01 - The iOS app's words in 52 locales (WL-9, unreviewed)
+
+`Strings` in `EPRCore` now has 22 machine-written tables (`StringsTables.swift`) and `Locales` maps a platform language tag (`fr-CA`,
+`zh-Hant-TW`, `pt_PT`) to one of the UI's 52 locales; `zh-tw` and `pt-pt` have their own table, every other region reads its
+language's. `HomeView` picks the person's first preferred language the app has, and lays out right to left for `ar-001`, `ar-dz`,
+`ar-eg` and `ur-001`. Eleven of the thirteen words are copied from the UI's tables; `warningPrefix` and `sampleHeading` are new.
+All **not reviewed by any speaker**. **Not done or not verified:** the app was not looked at in any non-English locale on a
+simulator or device, not in right-to-left, and not with VoiceOver in another language; "Born: …" keeps an ASCII colon in every
+language; the bundle has no per-language `.lproj` for the App Store listing or the display name "EPR (not for clinical use)", which
+stays English; `App/.../ElectronicPatientRecordApp.swift` is untouched (another session has an uncommitted change in it); the shared
+contract `spec/mobile-apps/index.md` and task MP-9 (the cross-app key census) are untouched, the contract also being under another
+session's uncommitted edit.
+
 ## 2026-12-01 - The service answers sixteen fixed errors in 52 locales (WL-9, unreviewed)
 
 `src/messages.rs` and `messages::translate_mw` in the service: `Accept-Language` picks a locale and a fixed error sentence
