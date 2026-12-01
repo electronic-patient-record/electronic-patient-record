@@ -290,6 +290,38 @@ const ja: LogFormStrings = {
   },
 };
 
+const ko: LogFormStrings = {
+  filterTitle: "로그 좁히기",
+  zone: "여기의 날짜와 시간은 회원님의 시간대({zone})입니다.",
+  from: "시작(일)",
+  to: "종료(이 날 포함)",
+  by: "누가",
+  byAny: "누구나",
+  byYou: "나만",
+  byStaff: "다른 사람만",
+  outcome: "결과",
+  outcomeAny: "전체",
+  refusedOnly: "거부된 시도만",
+  okOnly: "성공한 것만",
+  purposeFilter: "목적",
+  purposeAny: "모든 목적",
+  apply: "적용",
+  clear: "지우기",
+  download: "CSV 파일로 내려받기(최근 1000건까지)",
+  downloadCut:
+    "파일에는 최근 1000건만 담깁니다. 이전 항목을 받으려면 일수를 좁히십시오.",
+  badDay: "2026-10-21처럼 실제로 존재하는 날짜를 입력하십시오.",
+  purposes: {
+    treatment: "진료",
+    emergency: "응급",
+    operations: "서비스 운영",
+    payment: "지불",
+    research: "연구",
+    "patient-access": "본인 또는 대리인의 기록 열람",
+    audit: "감사 추적 검토",
+  },
+};
+
 const zh: LogFormStrings = {
   filterTitle: "筛选记录",
   zone: "此处的日期和时间使用您的时区:{zone}。",
@@ -443,6 +475,8 @@ export const LOG_FORM: Partial<Record<Locale, LogFormStrings>> = {
   "id-my": id,
   "ja-001": ja,
   "ja-jp": ja,
+  "ko-001": ko,
+  "ko-kr": ko,
   "bn-001": bn,
   "bn-bd": bn,
   "bn-in": bn,
@@ -693,6 +727,29 @@ const conflict_ja: ConflictWords = {
   notSamePerson: "同一人物ではないようです：",
 };
 
+const conflict_ko: ConflictWords = {
+  differentNationalNumbers: "확인된 국민건강번호가 서로 다릅니다",
+  sameNationalNumberDifferentBirthDates:
+    "국민건강번호는 같지만 생년월일이 다릅니다",
+  sameNationalNumberDifferentNames: "국민건강번호는 같지만 이름이 다릅니다",
+  differentIhis: "확인된 IHI가 서로 다릅니다",
+  sameIhiDifferentBirthDates: "IHI는 같지만 생년월일이 다릅니다",
+  sameIhiDifferentNames: "IHI는 같지만 이름이 다릅니다",
+  namesSoundAlike: "이름의 발음은 비슷하지만 철자가 다릅니다",
+  namesSwapped: "이름과 성이 서로 바뀐 것으로 보입니다",
+  extraGivenName: "한쪽 기록에 다른 쪽에 없는 이름이 있습니다",
+  fieldUnavailable: "{field}은(는) 연결을 확인하는 데 사용할 수 없습니다",
+  fieldBelowMinimum: "{field}: 유사도 {similarity}, {minimum} 미만",
+  evidenceThin: "사용할 수 있는 증거가 {percent}%뿐입니다",
+  noSharedIdentifier:
+    "공통으로 확인된 식별자가 없으므로 사람이 판단해야 합니다",
+  temporaryIdentity: "임시 신원의 이름과 생년월일은 증거가 되지 않습니다",
+  givenName: "이름",
+  familyName: "성",
+  birthDate: "생년월일",
+  notSamePerson: "같은 사람이 아닌 것으로 보입니다:",
+};
+
 const conflict_zh: ConflictWords = {
   differentNationalNumbers: "已验证的国家健康编号不同",
   sameNationalNumberDifferentBirthDates: "国家健康编号相同但出生日期不同",
@@ -829,6 +886,8 @@ export const CONFLICT_WORDS: Partial<Record<Locale, ConflictWords>> = {
   "id-my": conflict_id,
   "ja-001": conflict_ja,
   "ja-jp": conflict_ja,
+  "ko-001": conflict_ko,
+  "ko-kr": conflict_ko,
   "bn-001": conflict_bn,
   "bn-bd": conflict_bn,
   "bn-in": conflict_bn,
@@ -948,6 +1007,16 @@ const refusal_ja: RefusalWords = {
     "残る側の記録自体がすでに {id} に統合されています。そちらに統合してください。",
 };
 
+const refusal_ko: RefusalWords = {
+  reasonRequired: "사유는 필수입니다.",
+  sameRecord: "기록을 자기 자신에 병합할 수 없습니다.",
+  drillAndReal: "훈련 기록과 실제 기록은 절대 병합할 수 없습니다.",
+  notMerged: "그 기록은 현재 이 기록에 병합되어 있지 않습니다.",
+  sourceAlreadyMerged: "병합하려는 기록은 이미 {id}에 병합되어 있습니다.",
+  targetAlreadyMerged:
+    "남기려는 기록 자체가 이미 {id}에 병합되어 있습니다. 그쪽에 병합하십시오.",
+};
+
 const refusal_zh: RefusalWords = {
   reasonRequired: "必须填写原因。",
   sameRecord: "记录不能与自身合并。",
@@ -1018,6 +1087,8 @@ export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {
   "id-my": refusal_id,
   "ja-001": refusal_ja,
   "ja-jp": refusal_ja,
+  "ko-001": refusal_ko,
+  "ko-kr": refusal_ko,
   "bn-001": refusal_bn,
   "bn-bd": refusal_bn,
   "bn-in": refusal_bn,
@@ -1140,6 +1211,19 @@ const problem_ja: PatientProblemWords = {
     "これは仮の身元です。本当の身元を入力するには、理由が必要です。",
 };
 
+const problem_ko: PatientProblemWords = {
+  familyNameRequired: "성이 있는 이름이 하나 이상 필요합니다.",
+  birthDateInvalid:
+    "생년월일은 실제로 존재하는 연도, 연월 또는 날짜여야 합니다.",
+  nationalNumberPlaceholder:
+    "국민건강번호가 임시 번호(같은 숫자 10개 반복)이며 부여된 번호가 아닙니다.",
+  nationalNumberCheckDigit:
+    "국민건강번호가 검사 숫자 확인을 통과하지 못합니다.",
+  identifierIncomplete: "식별자에는 시스템과 값이 필요합니다.",
+  temporaryIdentityReasonRequired:
+    "임시 신원입니다. 실제 신원을 입력하려면 사유가 필요합니다.",
+};
+
 const problem_zh: PatientProblemWords = {
   familyNameRequired: "至少需要一个带姓氏的姓名。",
   birthDateInvalid: "出生日期必须是年份、年月或真实日期。",
@@ -1224,6 +1308,8 @@ export const PATIENT_PROBLEM_WORDS: Partial<
   "id-my": problem_id,
   "ja-001": problem_ja,
   "ja-jp": problem_ja,
+  "ko-001": problem_ko,
+  "ko-kr": problem_ko,
   "bn-001": problem_bn,
   "bn-bd": problem_bn,
   "bn-in": problem_bn,
