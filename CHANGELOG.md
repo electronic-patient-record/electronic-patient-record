@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains Danish: da-001 (WL-8, unreviewed)
+
+- `src/lib/strings.da.ts` is a full Danish table (every key of `STRINGS`), addressing the reader as "du"; `da-001` ("Dansk") is new, with the form, conflict, refusal and problem words and a register row (`governance/translation-review.md`). Danish has one locale in the set, so there is no regional table. Words that are the same in Danish and English ("Team", "Cookie", "Score", "weekend" and the like) are listed in `SAME_IN_LANGUAGE` in `tests/unit/i18n.test.ts`.
+- **Not done:** the other language (Italian). **Not verified:** no Danish speaker has read any of it, and the Playwright suite was not run. "Nationalt sundhedsnummer" is used rather than the Danish CPR number, so a deployment in Denmark would need its own wording.
+
 ## 2026-12-01 - The clinician UI gains Urdu: ur-001 (WL-8, unreviewed)
 
 - `src/lib/strings.ur.ts` is a full Urdu table (every key of `STRINGS`), addressing the reader as "آپ"; `ur-001` ("اردو") is new and right to left (`RTL_LOCALES`), with the form, conflict, refusal and problem words and a register row (`governance/translation-review.md`). Urdu has one locale in the set, so there is no regional table. Western digits are used, as in the other tables.
