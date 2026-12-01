@@ -17,6 +17,7 @@
 import { STRINGS } from "./strings.js";
 import { AR } from "./strings.ar.js";
 import { ES } from "./strings.es.js";
+import { FR } from "./strings.fr.js";
 import { CY } from "./strings.cy.js";
 import { HI } from "./strings.hi.js";
 import { ZH } from "./strings.zh.js";
@@ -36,6 +37,7 @@ export const ENGLISH: Strings = STRINGS;
 export const TABLES = {
   "ar-001": AR,
   "es-001": ES,
+  "fr-001": FR,
   "cy-001": CY,
   "hi-001": HI,
   "zh-001": ZH,
@@ -64,6 +66,7 @@ export const REVIEW: Record<"en-001" | keyof typeof TABLES, Review> = {
   // Machine-written on 2026-12-01 for WL-8. Not read by an Arabic speaker. Not reviewed.
   "ar-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   "es-001": { written: "machine", reviewed: false, reviewer: null, date: null },
+  "fr-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   "cy-001": { written: "machine", reviewed: false, reviewer: null, date: null },
   // Machine-written on 2026-12-01. Not read by a Hindi speaker, nor by a clinician who speaks Hindi.
   "hi-001": { written: "machine", reviewed: false, reviewer: null, date: null },

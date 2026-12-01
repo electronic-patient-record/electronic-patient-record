@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-01 - The clinician UI gains French: fr-001, fr-fr and fr-ca (WL-8, unreviewed)
+
+- `src/lib/strings.fr.ts` is a full international French table (every key of `STRINGS`), in the formal "vous" register; `fr-fr` ("Français - France") and `fr-ca` ("Français - Canada") read it and are added to `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`).
+- **Not done:** the other languages; no France or Canada word swaps (none made yet, so `fr-fr` and `fr-ca` read identical words). **Not verified:** no French speaker has read any of it, and the Playwright suite was not run.
+
 ## 2026-12-01 - The clinician UI gains Spanish: es-001, es-es and es-mx (WL-8, unreviewed)
 
 - `src/lib/strings.es.ts` is a full neutral Spanish table (every key of `STRINGS`), in the formal "usted" register; `es-es` ("Español - España") and `es-mx` ("Español - México") read it and are added to `LOCALES`, with the form, conflict, refusal and problem words and the register rows (`governance/translation-review.md`).
