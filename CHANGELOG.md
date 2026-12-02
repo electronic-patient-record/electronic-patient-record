@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - The root skill's reference list now matches it (WL-9)
+
+`electronic-patient-record-skill/references/README.md` still listed maintainer documents (the task queue, the plan, the hazard log). It now lists what a user needs and points to the maintainer skill for the rest.
+
+**Not done or not verified:** only the link check and the `llms.txt` check were run, and both exit 0. `tasks.md` SF-8 still names the old skill and was not changed. No agent was run against the skill.
+
 ## 2026-12-02 - The root skill is now a short user skill (WL-9)
 
 `electronic-patient-record-skill/SKILL.md` at the repository root was a 19-line note for people who work on the repo, from the first scaffold. It is now a short skill for people who use the project: how to run it, what the product does on purpose, where to look. It points to the full user skill in `skills/electronic-patient-record-skill/` and to the maintainer skill. `index.md` and `spec/locales.md` say so.
