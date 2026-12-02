@@ -45,4 +45,33 @@ public enum PatientSearch {
         return try ApiRequest.get(
             base: base, path: path, query: items, apiVersion: apiVersion, allowLoopbackHTTP: allowLoopbackHTTP)
     }
+
+    /// The request for the next page named by a `Link` header, or `nil` when the header names none.
+    ///
+    /// Only a relative `rel="next"` target on `path` is followed (the service sends `</api/patients?...&cursor=...>`); any
+    /// other target, an absolute URL included, is ignored, so a header can never send the app to another host or path.
+    public static func nextRequest(
+        base: URL,
+        apiVersion: String,
+        linkHeader: String?,
+        allowLoopbackHTTP: Bool = false
+    ) throws(ApiRequestError) -> ApiRequest? {
+        guard let target = nextTarget(linkHeader), target.hasPrefix(path + "?"),
+            let parts = URLComponents(string: target), parts.path == path,
+            let items = parts.queryItems, !items.isEmpty
+        else { return nil }
+        return try ApiRequest.get(
+            base: base, path: path, query: items, apiVersion: apiVersion, allowLoopbackHTTP: allowLoopbackHTTP)
+    }
+
+    private static func nextTarget(_ header: String?) -> String? {
+        for link in (header ?? "").split(separator: ",") {
+            let parts = link.split(separator: ";").map { $0.trimmingCharacters(in: .whitespaces) }
+            guard let target = parts.first, target.hasPrefix("<"), target.hasSuffix(">") else { continue }
+            if parts.dropFirst().contains(where: { $0.replacingOccurrences(of: " ", with: "").lowercased() == "rel=\"next\"" }) {
+                return String(target.dropFirst().dropLast())
+            }
+        }
+        return nil
+    }
 }

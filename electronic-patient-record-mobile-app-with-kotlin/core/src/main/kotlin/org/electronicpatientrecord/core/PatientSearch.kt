@@ -44,4 +44,48 @@ public object PatientSearch {
         if (items.isEmpty()) return null
         return ApiRequest.get(base, PATH, items, apiVersion, allowLoopbackHttp)
     }
+
+    /**
+     * The request for the next page named by a `Link` header, or `null` when the header names none.
+     *
+     * Only a relative `rel="next"` target on [PATH] is followed (the service sends `</api/patients?...&cursor=...>`); any
+     * other target, an absolute URL included, is ignored, so a header can never send the app to another host or path.
+     *
+     * @throws ApiRequestException when [base] or [apiVersion] breaks an [ApiRequest] rule.
+     */
+    public fun nextRequest(
+        base: String,
+        apiVersion: String,
+        linkHeader: String?,
+        allowLoopbackHttp: Boolean = false,
+    ): ApiRequest? {
+        val target = nextTarget(linkHeader) ?: return null
+        if (!target.startsWith("$PATH?")) return null
+        val items = target.substringAfter('?').split('&').filter { it.isNotEmpty() }.map { part ->
+            val name = part.substringBefore('=')
+            val value = part.substringAfter('=', "")
+            decode(name) to decode(value)
+        }
+        if (items.isEmpty()) return null
+        return ApiRequest.get(base, PATH, items, apiVersion, allowLoopbackHttp)
+    }
+
+    private fun nextTarget(header: String?): String? {
+        for (link in header.orEmpty().split(',')) {
+            val parts = link.split(';').map { it.trim() }
+            val target = parts.firstOrNull() ?: continue
+            if (!target.startsWith("<") || !target.endsWith(">")) continue
+            if (parts.drop(1).any { it.replace(" ", "").lowercase() == "rel=\"next\"" }) {
+                return target.substring(1, target.length - 1)
+            }
+        }
+        return null
+    }
+
+    private fun decode(text: String): String =
+        try {
+            java.net.URLDecoder.decode(text.replace("+", "%2B"), "UTF-8")
+        } catch (_: IllegalArgumentException) {
+            text
+        }
 }

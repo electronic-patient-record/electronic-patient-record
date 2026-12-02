@@ -173,7 +173,7 @@ Each app, the same in both:
 - **Patient search request (MP-7, part):** `PatientSearch.request` builds `GET /api/patients` for what was entered, the web UI's
   three searches in its order (`family`, `birth_date`, `identifier` as `https://fhir.nhs.uk/Id/nhs-number|<digits>`), text
   trimmed, spaces and hyphens removed from the number. Nothing entered gives no request (the service answers 400). Only the
-  request is built; no screen, no call, no paging (`limit`, `cursor`) and no reading of the answer's `Link` header.
+  request is built; no screen, no call, no `limit` choice and no reading of the answer's body. `PatientSearch.nextRequest` follows a relative `rel="next"` `Link` target on `/api/patients` and nothing else (an absolute URL or another path gives no request). A `+` in a value is sent as `%2B` on both platforms.
 - **App:** one screen with the product name, the not-for-clinical-use notice and a sample banner on a synthetic patient,
   built from Lily components.
 

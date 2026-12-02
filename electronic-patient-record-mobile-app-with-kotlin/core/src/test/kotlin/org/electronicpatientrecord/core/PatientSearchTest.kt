@@ -43,4 +43,26 @@ class PatientSearchTest {
         assertFailsWith<ApiRequestException> { PatientSearch.request("http://epr.example.org", "1", family = "A") }
         assertFailsWith<ApiRequestException> { PatientSearch.request(base, "v 1", family = "A") }
     }
+
+    @Test
+    fun theNextLinkIsFollowedAsTheSameSearchWithItsCursor() {
+        val link = "</api/patients?family=O%27Brien&limit=2&cursor=ab%2Bc%3D%3D>; rel=\"next\""
+        val r = PatientSearch.nextRequest(base, "1", link)!!
+        assertEquals("$base/api/patients?family=O%27Brien&limit=2&cursor=ab%2Bc%3D%3D", r.url)
+        assertEquals("1", r.headers[ApiRequest.VERSION_HEADER])
+    }
+
+    @Test
+    fun noNextLinkOrAnotherTargetIsNotFollowed() {
+        assertNull(PatientSearch.nextRequest(base, "1", null))
+        assertNull(PatientSearch.nextRequest(base, "1", "</api/patients?family=A>; rel=\"prev\""))
+        assertNull(PatientSearch.nextRequest(base, "1", "<https://evil.example/api/patients?cursor=x>; rel=\"next\""))
+        assertNull(PatientSearch.nextRequest(base, "1", "</api/other?cursor=x>; rel=\"next\""))
+        assertNull(PatientSearch.nextRequest(base, "1", "</api/patients>; rel=\"next\""))
+    }
+
+    @Test
+    fun aPlusInAValueIsSentEncoded() {
+        assertEquals("$base/api/patients?family=a%2Bb", PatientSearch.request(base, "1", family = "a+b")!!.url)
+    }
 }

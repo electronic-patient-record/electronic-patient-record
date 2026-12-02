@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - MP-7 (part): following the next page of a patient search, and a Swift `+` bug
+
+`PatientSearch.nextRequest` in both cores turns the service's `Link: </api/patients?...&cursor=...>; rel="next"` into the next request, and follows nothing else: an absolute URL, another path, a `prev` link or a target with no query gives no request. Found while testing it: the Swift `ApiRequest` left a literal `+` in a query value, which a server may read as a space (a cursor or a name would change); it now sends `%2B`, as the Kotlin core already did. Tests in both cores, both test gates run.
+
+**Not done or not verified:** nothing calls it; no screen, no call, no `limit` choice. Whether the service's real cursor can hold `+` was not checked, and the fix was tested only on the URL text, not against the service. Other characters `URLComponents` leaves unencoded in a query (such as `/` and `?`) were not examined. CI on GitHub has not run it. No clinician has reviewed it.
+
 ## 2026-12-02 - MP-7 (part): the patient search request in both mobile cores
 
 `PatientSearch.request` in the Swift and Kotlin cores builds `GET /api/patients` for the three searches the web UI makes (`family`, `birth_date`, `identifier` under the national number system), trimmed, with spaces and hyphens removed from the number, and returns nothing when nothing was entered. Four tests in each core, run with both test gates. Spec §7 and the MP-7 task updated.

@@ -38,4 +38,30 @@ import Testing
             try PatientSearch.request(base: base, apiVersion: "v 1", family: "A")
         }
     }
+
+    @Test func theNextLinkIsFollowedAsTheSameSearchWithItsCursor() throws {
+        let link = "</api/patients?family=O%27Brien&limit=2&cursor=ab%2Bc%3D%3D>; rel=\"next\""
+        let r = try #require(try PatientSearch.nextRequest(base: base, apiVersion: "1", linkHeader: link))
+        let items = URLComponents(url: r.url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        #expect(items.map(\.name) == ["family", "limit", "cursor"])
+        #expect(items.map { $0.value ?? "" } == ["O'Brien", "2", "ab+c=="])
+        #expect(r.headers[ApiRequest.versionHeader] == "1")
+    }
+
+    @Test func noNextLinkOrAnotherTargetIsNotFollowed() throws {
+        for link in [
+            nil,
+            "</api/patients?family=A>; rel=\"prev\"",
+            "<https://evil.example/api/patients?cursor=x>; rel=\"next\"",
+            "</api/other?cursor=x>; rel=\"next\"",
+            "</api/patients>; rel=\"next\"",
+        ] {
+            #expect(try PatientSearch.nextRequest(base: base, apiVersion: "1", linkHeader: link) == nil)
+        }
+    }
+
+    @Test func aPlusInAValueIsSentEncoded() throws {
+        let r = try #require(try PatientSearch.request(base: base, apiVersion: "1", family: "a+b"))
+        #expect(r.url.absoluteString.hasSuffix("?family=a%2Bb"))
+    }
 }

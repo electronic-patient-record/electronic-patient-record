@@ -56,6 +56,8 @@ public struct ApiRequest: Equatable, Sendable {
         }
         parts.percentEncodedPath = path
         parts.queryItems = query.isEmpty ? nil : query
+        // URLComponents leaves "+" as it is in a query, and a server may read it as a space: send it as %2B.
+        if let encoded = parts.percentEncodedQuery { parts.percentEncodedQuery = encoded.replacingOccurrences(of: "+", with: "%2B") }
         guard let url = parts.url else { throw .badPathSegment }
         return ApiRequest(
             url: url,
