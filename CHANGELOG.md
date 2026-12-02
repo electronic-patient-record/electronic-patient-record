@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - MP-7 (part): words for the search refusals, in 52 locales in both apps
+
+Five keys shared with the web UI (`signInRequired`, `forbidden`, `rateLimited`, `searchNothing`, `noResults`) are added to both apps' English and to all 51 other locales, copied from the UI's tables with the UI's `pt-pt` word swaps applied to the `pt-pt` table. The census now reads 18 keys, 16 shared with the UI. The shape tests in each app check 18 words per locale and that five of the new ones are not English passed off as a translation.
+
+**Not done or not verified:** every added word is machine-written and not reviewed by a speaker or a clinician. There is no key for the search error (`SearchProblem.ERROR`): the UI's `error` means "The comparison failed.", a different thing, and an app-only key would need 51 new translations, so the error has no words yet. `resultsCapped` is not added. Nothing shows any of these words: no screen. The `pt-pt` swaps changed `signInRequired` ("Inicie sessão para continuar.") and, as far as I looked, no other of the five; the other `pt-pt` words were not read by a Portuguese speaker. The census checks key sets and English, not the copied translations, which I did not compare with the UI's one by one. CI on GitHub has not run it. No hazard-log change: nothing a clinician sees yet.
+
 ## 2026-12-02 - MP-7 (part): reading the answer to a patient search
 
 `SearchOutcome.read(status, body)` in both cores turns the answer to `GET /api/patients` into a list or a named refusal, as the web UI's search page does: 200 with a body that reads is a list (empty only then); 401 sign in required, 403 forbidden, 429 rate limited; no answer, any other status and a 200 whose body does not read are an error, never "no patients found". `SearchOutcome.append` adds the next page below the ones shown and skips a patient already shown. Six tests in each core, run with both test gates. Spec §7 and the MP-7 task updated.

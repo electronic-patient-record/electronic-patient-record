@@ -174,7 +174,7 @@ Each app, the same in both:
   three searches in its order (`family`, `birth_date`, `identifier` as `https://fhir.nhs.uk/Id/nhs-number|<digits>`), text
   trimmed, spaces and hyphens removed from the number. Nothing entered gives no request (the service answers 400). Only the
   request is built; no screen, no call, no `limit` choice and no reading of the answer's body. `PatientSearch.nextRequest` follows a relative `rel="next"` `Link` target on `/api/patients` and nothing else (an absolute URL or another path gives no request). A `+` in a value is sent as `%2B` on both platforms.
-- **Patient search answer (MP-7, part):** `SearchOutcome.read(status, body)` gives a list (empty only for a 200 that reads), or a refusal: 401 sign in required, 403 forbidden, 429 rate limited, and everything else (no answer, a 5xx, another status, a body that does not read) an error; a failure is never an empty list. `SearchOutcome.append` adds the next page and skips a patient already shown. Nothing calls it yet.
+- **Patient search answer (MP-7, part):** `SearchOutcome.read(status, body)` gives a list (empty only for a 200 that reads), or a refusal: 401 sign in required, 403 forbidden, 429 rate limited, and everything else (no answer, a 5xx, another status, a body that does not read) an error; a failure is never an empty list. `SearchOutcome.append` adds the next page and skips a patient already shown. The words `signInRequired`, `forbidden`, `rateLimited`, `searchNothing` and `noResults` are UI keys in both apps' 52 locales (machine-written, unreviewed); the search error has no word yet. Nothing calls it yet.
 - **App:** one screen with the product name, the not-for-clinical-use notice and a sample banner on a synthetic patient,
   built from Lily components.
 

@@ -4,7 +4,7 @@ package org.electronicpatientrecord.core
 // regional locale reads its language table (`Locales.strings`).
 //
 // MACHINE-WRITTEN on 2026-12-01. NOT REVIEWED by a speaker of any of these languages, nor by a clinician who speaks
-// them. Translations are machine-written until a speaker reviews them; never call a table here reviewed. The eleven
+// them. Translations are machine-written until a speaker reviews them; never call a table here reviewed. The sixteen
 // keys shared with the web UI are copied from its tables (electronic-patient-record-ui-with-svelte/src/lib/strings.*.ts),
 // so they carry the same wording and the same unreviewed status; `warningPrefix` and `sampleHeading` exist only here.
 // `pt-pt` is the Brazilian table with the UI `pt-pt` word swaps applied.
@@ -25,6 +25,11 @@ internal object StringsTables {
         bannerDrill = "演练——并非真实患者。此处记录的任何内容都不属于任何人。",
         bannerTemporaryIdentity = "临时身份——尚未确认身份。姓名和出生日期只是占位，并非此人本人的。",
         sampleHeading = "示例患者（合成数据）",
+        signInRequired = "请登录后继续。",
+        forbidden = "您的角色不允许此操作。",
+        rateLimited = "刚才请求过多。此项未执行，也没有任何更改。请稍候再试。",
+        searchNothing = "请至少输入一个搜索词。",
+        noResults = "没有匹配的患者。",
     )
 
     /** Taiwanese Mandarin. Machine-written, not reviewed. */
@@ -42,6 +47,11 @@ internal object StringsTables {
         bannerDrill = "演練——並非真實患者。此處記錄的任何內容都不屬於任何人。",
         bannerTemporaryIdentity = "臨時身份——尚未確認身份。姓名和出生日期只是佔位，並非此人本人的。",
         sampleHeading = "範例病人（合成資料）",
+        signInRequired = "請登入後繼續。",
+        forbidden = "您的角色不允許此操作。",
+        rateLimited = "剛才請求過多。此項未執行，也沒有任何更改。請稍候再試。",
+        searchNothing = "請至少輸入一個搜尋詞。",
+        noResults = "沒有匹配的患者。",
     )
 
     /** Hindi. Machine-written, not reviewed. */
@@ -59,6 +69,11 @@ internal object StringsTables {
         bannerDrill = "अभ्यास — वास्तविक रोगी नहीं। यहाँ दर्ज कुछ भी किसी व्यक्ति का नहीं है।",
         bannerTemporaryIdentity = "अस्थायी पहचान — अभी पहचान नहीं हुई। नाम और जन्म तिथि स्थानापन्न हैं, इस व्यक्ति के अपने नहीं।",
         sampleHeading = "नमूना रोगी (कृत्रिम)",
+        signInRequired = "जारी रखने के लिए साइन इन करें।",
+        forbidden = "आपकी भूमिका इसकी अनुमति नहीं देती।",
+        rateLimited = "अभी बहुत अधिक अनुरोध हुए हैं। यह अनुरोध पूरा नहीं किया गया और कुछ भी नहीं बदला। थोड़ी देर प्रतीक्षा करें और फिर प्रयास करें।",
+        searchNothing = "कम से कम एक खोज शब्द दर्ज करें।",
+        noResults = "कोई रोगी मेल नहीं खाता।",
     )
 
     /** Welsh. Machine-written, not reviewed. */
@@ -76,6 +91,11 @@ internal object StringsTables {
         bannerDrill = "YMARFER — NID CLAF GO IAWN. Nid yw dim a gofnodir yma yn perthyn i berson.",
         bannerTemporaryIdentity = "HUNANIAETH DROS DRO — HEB EI ADNABOD ETO. Mae'r enw a'r dyddiad geni yn ddalfannau, nid rhai'r person hwn ei hun.",
         sampleHeading = "Claf enghreifftiol (synthetig)",
+        signInRequired = "Mewngofnodwch i barhau.",
+        forbidden = "Nid yw eich rôl yn caniatáu hyn.",
+        rateLimited = "Gormod o geisiadau ar hyn o bryd. Ni chafodd y cais hwn ei gyflawni ac ni newidiwyd dim. Arhoswch ennyd a rhowch gynnig arall arni.",
+        searchNothing = "Rhowch o leiaf un term chwilio.",
+        noResults = "Nid oes claf yn cyfateb.",
     )
 
     /** Arabic. Machine-written, not reviewed. */
@@ -93,6 +113,11 @@ internal object StringsTables {
         bannerDrill = "تدريب — ليس مريضاً حقيقياً. لا شيء مسجَّل هنا يخص شخصاً.",
         bannerTemporaryIdentity = "هوية مؤقتة — لم يُتعرَّف عليه بعد. الاسم وتاريخ الميلاد بدائل مؤقتة، وليسا لهذا الشخص.",
         sampleHeading = "مريض نموذجي (بيانات اصطناعية)",
+        signInRequired = "سجّل الدخول للمتابعة.",
+        forbidden = "دورك لا يسمح بهذا.",
+        rateLimited = "طلبات كثيرة جداً الآن. لم يُنفَّذ هذا الطلب ولم يتغير شيء. انتظر قليلاً وحاول مرة أخرى.",
+        searchNothing = "أدخل مصطلح بحث واحداً على الأقل.",
+        noResults = "لا يوجد مريض مطابق.",
     )
 
     /** Spanish. Machine-written, not reviewed. */
@@ -110,6 +135,11 @@ internal object StringsTables {
         bannerDrill = "SIMULACRO — NO ES UN PACIENTE REAL. Nada de lo registrado aquí pertenece a una persona.",
         bannerTemporaryIdentity = "IDENTIDAD TEMPORAL — AÚN NO IDENTIFICADO. El nombre y la fecha de nacimiento son provisionales, no son los de esta persona.",
         sampleHeading = "Paciente de ejemplo (sintético)",
+        signInRequired = "Inicie sesión para continuar.",
+        forbidden = "Su rol no permite esto.",
+        rateLimited = "Demasiadas solicitudes en este momento. Esta no se llevó a cabo y no se cambió nada. Espere un momento e inténtelo de nuevo.",
+        searchNothing = "Introduzca al menos un término de búsqueda.",
+        noResults = "Ningún paciente coincide.",
     )
 
     /** French. Machine-written, not reviewed. */
@@ -127,6 +157,11 @@ internal object StringsTables {
         bannerDrill = "EXERCICE — PAS UN VRAI PATIENT. Rien de ce qui est enregistré ici n'appartient à une personne.",
         bannerTemporaryIdentity = "IDENTITÉ PROVISOIRE — PAS ENCORE IDENTIFIÉ. Le nom et la date de naissance sont des valeurs de remplacement, pas ceux de cette personne.",
         sampleHeading = "Patient d'exemple (synthétique)",
+        signInRequired = "Connectez-vous pour continuer.",
+        forbidden = "Votre rôle ne le permet pas.",
+        rateLimited = "Trop de requêtes en ce moment. Celle-ci n'a pas été exécutée et rien n'a été modifié. Patientez un instant et réessayez.",
+        searchNothing = "Saisissez au moins un terme de recherche.",
+        noResults = "Aucun patient ne correspond.",
     )
 
     /** Russian. Machine-written, not reviewed. */
@@ -144,6 +179,11 @@ internal object StringsTables {
         bannerDrill = "УЧЕНИЯ — НЕ РЕАЛЬНЫЙ ПАЦИЕНТ. Ничто записанное здесь не принадлежит человеку.",
         bannerTemporaryIdentity = "ВРЕМЕННАЯ ИДЕНТИФИКАЦИЯ — ЛИЧНОСТЬ ЕЩЁ НЕ УСТАНОВЛЕНА. Имя и дата рождения — заполнители, а не данные самого человека.",
         sampleHeading = "Пример пациента (синтетические данные)",
+        signInRequired = "Войдите, чтобы продолжить.",
+        forbidden = "Ваша роль этого не позволяет.",
+        rateLimited = "Слишком много запросов за короткое время. Этот запрос не выполнен, ничего не изменено. Подождите немного и повторите.",
+        searchNothing = "Введите хотя бы один поисковый запрос.",
+        noResults = "Подходящих пациентов нет.",
     )
 
     /** Bengali. Machine-written, not reviewed. */
@@ -161,6 +201,11 @@ internal object StringsTables {
         bannerDrill = "মহড়া — প্রকৃত রোগী নয়। এখানে নথিভুক্ত কিছুই কোনো ব্যক্তির নয়।",
         bannerTemporaryIdentity = "অস্থায়ী পরিচয় — এখনও শনাক্ত করা হয়নি। নাম ও জন্মতারিখ অস্থায়ী স্থানধারক, এই ব্যক্তির নিজের নয়।",
         sampleHeading = "নমুনা রোগী (কৃত্রিম)",
+        signInRequired = "চালিয়ে যেতে সাইন-ইন করুন।",
+        forbidden = "আপনার ভূমিকায় এটি অনুমোদিত নয়।",
+        rateLimited = "এই মুহূর্তে অনেক বেশি অনুরোধ। এটি সম্পন্ন হয়নি এবং কিছুই বদলায়নি। একটু অপেক্ষা করে আবার চেষ্টা করুন।",
+        searchNothing = "অন্তত একটি অনুসন্ধানের শব্দ দিন।",
+        noResults = "কোনো রোগী মেলেনি।",
     )
 
     /** Indonesian. Machine-written, not reviewed. */
@@ -178,6 +223,11 @@ internal object StringsTables {
         bannerDrill = "LATIHAN — BUKAN PASIEN SUNGGUHAN. Tidak ada yang dicatat di sini milik seseorang.",
         bannerTemporaryIdentity = "IDENTITAS SEMENTARA — BELUM DIIDENTIFIKASI. Nama dan tanggal lahir hanyalah pengganti, bukan milik orang ini.",
         sampleHeading = "Pasien contoh (sintetis)",
+        signInRequired = "Masuk untuk melanjutkan.",
+        forbidden = "Peran Anda tidak mengizinkan hal ini.",
+        rateLimited = "Terlalu banyak permintaan saat ini. Permintaan ini tidak dilaksanakan dan tidak ada yang diubah. Tunggu sebentar lalu coba lagi.",
+        searchNothing = "Masukkan setidaknya satu kata pencarian.",
+        noResults = "Tidak ada pasien yang cocok.",
     )
 
     /** Japanese. Machine-written, not reviewed. */
@@ -195,6 +245,11 @@ internal object StringsTables {
         bannerDrill = "訓練用：実在の患者ではありません。ここに記録されたものは、誰のものでもありません。",
         bannerTemporaryIdentity = "仮の身元：身元はまだ特定されていません。氏名と生年月日は仮のもので、この方自身のものではありません。",
         sampleHeading = "サンプル患者（合成データ）",
+        signInRequired = "続行するにはサインインしてください。",
+        forbidden = "お客様の役割ではこの操作は許可されていません。",
+        rateLimited = "ただいまリクエストが多すぎます。この操作は実行されておらず、何も変更されていません。しばらく待ってから、もう一度お試しください。",
+        searchNothing = "検索語を少なくとも 1 つ入力してください。",
+        noResults = "一致する患者はいません。",
     )
 
     /** Korean. Machine-written, not reviewed. */
@@ -212,6 +267,11 @@ internal object StringsTables {
         bannerDrill = "훈련 — 실제 환자가 아닙니다. 여기에 기록된 내용은 어느 사람의 것도 아닙니다.",
         bannerTemporaryIdentity = "임시 신원 — 아직 신원 미확인. 이름과 생년월일은 이 사람 본인의 것이 아닌 임시 값입니다.",
         sampleHeading = "샘플 환자(합성 데이터)",
+        signInRequired = "계속하려면 로그인하십시오.",
+        forbidden = "회원님의 역할로는 이 작업을 할 수 없습니다.",
+        rateLimited = "지금은 요청이 너무 많습니다. 이 요청은 수행되지 않았고 아무것도 변경되지 않았습니다. 잠시 기다린 후 다시 시도하십시오.",
+        searchNothing = "검색어를 하나 이상 입력하십시오.",
+        noResults = "일치하는 환자가 없습니다.",
     )
 
     /** Swahili. Machine-written, not reviewed. */
@@ -229,6 +289,11 @@ internal object StringsTables {
         bannerDrill = "MAZOEZI — SI MGONJWA HALISI. Hakuna kilichorekodiwa hapa kinachomhusu mtu.",
         bannerTemporaryIdentity = "UTAMBULISHO WA MUDA — BADO HAJATAMBULIWA. Jina na tarehe ya kuzaliwa ni vishikilia nafasi, si vya mtu huyu mwenyewe.",
         sampleHeading = "Mgonjwa wa mfano (wa kubuni)",
+        signInRequired = "Ingia ili kuendelea.",
+        forbidden = "Jukumu lako haliruhusu hili.",
+        rateLimited = "Maombi ni mengi mno kwa sasa. Hili halikutekelezwa na hakuna kilichobadilishwa. Subiri kidogo kisha ujaribu tena.",
+        searchNothing = "Weka angalau neno moja la kutafuta.",
+        noResults = "Hakuna mgonjwa anayelingana.",
     )
 
     /** Swedish. Machine-written, not reviewed. */
@@ -246,6 +311,11 @@ internal object StringsTables {
         bannerDrill = "ÖVNING — INTE EN VERKLIG PATIENT. Inget som registreras här tillhör en person.",
         bannerTemporaryIdentity = "TILLFÄLLIG IDENTITET — INTE IDENTIFIERAD ÄNNU. Namnet och födelsedatumet är platshållare, inte den här personens egna.",
         sampleHeading = "Exempelpatient (syntetisk)",
+        signInRequired = "Logga in för att fortsätta.",
+        forbidden = "Din roll tillåter inte detta.",
+        rateLimited = "För många förfrågningar just nu. Den här genomfördes inte och ingenting ändrades. Vänta en stund och försök igen.",
+        searchNothing = "Ange minst en sökterm.",
+        noResults = "Ingen patient matchar.",
     )
 
     /** Dutch. Machine-written, not reviewed. */
@@ -263,6 +333,11 @@ internal object StringsTables {
         bannerDrill = "OEFENING — GEEN ECHTE PATIËNT. Niets wat hier is vastgelegd, hoort bij een persoon.",
         bannerTemporaryIdentity = "TIJDELIJKE IDENTITEIT — NOG NIET GEÏDENTIFICEERD. De naam en geboortedatum zijn plaatsvervangers, niet die van deze persoon zelf.",
         sampleHeading = "Voorbeeldpatiënt (synthetisch)",
+        signInRequired = "Log in om door te gaan.",
+        forbidden = "Uw rol staat dit niet toe.",
+        rateLimited = "Op dit moment te veel verzoeken. Dit verzoek is niet uitgevoerd en er is niets gewijzigd. Wacht even en probeer het opnieuw.",
+        searchNothing = "Voer ten minste één zoekterm in.",
+        noResults = "Geen enkele patiënt komt overeen.",
     )
 
     /** Vietnamese. Machine-written, not reviewed. */
@@ -280,6 +355,11 @@ internal object StringsTables {
         bannerDrill = "DIỄN TẬP — KHÔNG PHẢI BỆNH NHÂN THẬT. Không có gì ghi ở đây thuộc về một người.",
         bannerTemporaryIdentity = "DANH TÍNH TẠM THỜI — CHƯA XÁC ĐỊNH ĐƯỢC. Tên và ngày sinh là chỗ giữ chỗ, không phải của chính người này.",
         sampleHeading = "Bệnh nhân mẫu (dữ liệu giả lập)",
+        signInRequired = "Hãy đăng nhập để tiếp tục.",
+        forbidden = "Vai trò của quý vị không cho phép việc này.",
+        rateLimited = "Hiện có quá nhiều yêu cầu. Yêu cầu này chưa được thực hiện và không có gì thay đổi. Hãy chờ một lát rồi thử lại.",
+        searchNothing = "Hãy nhập ít nhất một từ khóa tìm kiếm.",
+        noResults = "Không có bệnh nhân nào khớp.",
     )
 
     /** German. Machine-written, not reviewed. */
@@ -297,6 +377,11 @@ internal object StringsTables {
         bannerDrill = "ÜBUNG — KEINE ECHTE PATIENTIN, KEIN ECHTER PATIENT. Nichts, was hier erfasst ist, gehört zu einer Person.",
         bannerTemporaryIdentity = "VORLÄUFIGE IDENTITÄT — NOCH NICHT IDENTIFIZIERT. Name und Geburtsdatum sind Platzhalter, nicht die eigenen dieser Person.",
         sampleHeading = "Beispielpatient (synthetisch)",
+        signInRequired = "Melden Sie sich an, um fortzufahren.",
+        forbidden = "Ihre Rolle erlaubt dies nicht.",
+        rateLimited = "Gerade zu viele Anfragen. Diese wurde nicht ausgeführt, und nichts wurde geändert. Warten Sie einen Moment und versuchen Sie es erneut.",
+        searchNothing = "Geben Sie mindestens einen Suchbegriff ein.",
+        noResults = "Keine Patientin und kein Patient passt.",
     )
 
     /** Brazilian Portuguese. Machine-written, not reviewed. */
@@ -314,6 +399,11 @@ internal object StringsTables {
         bannerDrill = "SIMULAÇÃO — NÃO É UM PACIENTE REAL. Nada registrado aqui pertence a uma pessoa.",
         bannerTemporaryIdentity = "IDENTIDADE TEMPORÁRIA — AINDA NÃO IDENTIFICADO. O nome e a data de nascimento são provisórios, não são os da própria pessoa.",
         sampleHeading = "Paciente de exemplo (sintético)",
+        signInRequired = "Entre para continuar.",
+        forbidden = "O seu papel não permite isto.",
+        rateLimited = "Pedidos demais neste momento. Este não foi executado e nada foi alterado. Aguarde um instante e tente novamente.",
+        searchNothing = "Insira pelo menos um termo de pesquisa.",
+        noResults = "Nenhum paciente encontrado.",
     )
 
     /** European Portuguese. Machine-written, not reviewed. */
@@ -331,6 +421,11 @@ internal object StringsTables {
         bannerDrill = "SIMULAÇÃO — NÃO É UM PACIENTE REAL. Nada registado aqui pertence a uma pessoa.",
         bannerTemporaryIdentity = "IDENTIDADE TEMPORÁRIA — AINDA NÃO IDENTIFICADO. O nome e a data de nascimento são provisórios, não são os da própria pessoa.",
         sampleHeading = "Doente de exemplo (sintético)",
+        signInRequired = "Inicie sessão para continuar.",
+        forbidden = "O seu papel não permite isto.",
+        rateLimited = "Pedidos demais neste momento. Este não foi executado e nada foi alterado. Aguarde um instante e tente novamente.",
+        searchNothing = "Introduza pelo menos um termo de pesquisa.",
+        noResults = "Nenhum paciente encontrado.",
     )
 
     /** Urdu. Machine-written, not reviewed. */
@@ -348,6 +443,11 @@ internal object StringsTables {
         bannerDrill = "مشق — حقیقی مریض نہیں۔ یہاں درج کچھ بھی کسی شخص کا نہیں ہے۔",
         bannerTemporaryIdentity = "عارضی شناخت — ابھی شناخت نہیں ہوئی۔ نام اور تاریخ پیدائش عارضی جگہ پُر کرنے والے ہیں، اس شخص کے اپنے نہیں۔",
         sampleHeading = "نمونہ مریض (مصنوعی)",
+        signInRequired = "جاری رکھنے کے لیے سائن اِن کریں۔",
+        forbidden = "آپ کا کردار اس کی اجازت نہیں دیتا۔",
+        rateLimited = "ابھی بہت زیادہ درخواستیں آئیں۔ یہ درخواست پوری نہیں کی گئی اور کچھ تبدیل نہیں ہوا۔ ذرا انتظار کریں اور دوبارہ کوشش کریں۔",
+        searchNothing = "کم از کم ایک تلاش کا لفظ درج کریں۔",
+        noResults = "کوئی مریض مطابقت نہیں رکھتا۔",
     )
 
     /** Danish. Machine-written, not reviewed. */
@@ -365,6 +465,11 @@ internal object StringsTables {
         bannerDrill = "ØVELSE — IKKE EN RIGTIG PATIENT. Intet, der registreres her, tilhører en person.",
         bannerTemporaryIdentity = "MIDLERTIDIG IDENTITET — ENDNU IKKE IDENTIFICERET. Navnet og fødselsdatoen er pladsholdere, ikke personens egne.",
         sampleHeading = "Eksempelpatient (syntetisk)",
+        signInRequired = "Log ind for at fortsætte.",
+        forbidden = "Din rolle tillader ikke dette.",
+        rateLimited = "For mange forespørgsler lige nu. Denne blev ikke udført, og intet blev ændret. Vent et øjeblik, og prøv igen.",
+        searchNothing = "Indtast mindst ét søgeord.",
+        noResults = "Ingen patient matcher.",
     )
 
     /** Italian. Machine-written, not reviewed. */
@@ -382,5 +487,10 @@ internal object StringsTables {
         bannerDrill = "ESERCITAZIONE — NON È UN PAZIENTE REALE. Nulla di ciò che è registrato qui appartiene a una persona.",
         bannerTemporaryIdentity = "IDENTITÀ TEMPORANEA — NON ANCORA IDENTIFICATO. Il nome e la data di nascita sono segnaposto, non quelli di questa persona.",
         sampleHeading = "Paziente di esempio (sintetico)",
+        signInRequired = "Accedi per continuare.",
+        forbidden = "Il tuo ruolo non lo consente.",
+        rateLimited = "Troppe richieste in questo momento. Questa non è stata eseguita e nulla è stato modificato. Attendi un attimo e riprova.",
+        searchNothing = "Inserisci almeno un termine di ricerca.",
+        noResults = "Nessun paziente corrisponde.",
     )
 }

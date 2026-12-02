@@ -31,6 +31,16 @@ public data class Strings(
     val bannerTemporaryIdentity: String,
     /** The heading over the sample banner on the home screen (app only). */
     val sampleHeading: String,
+    /** UI `signInRequired`. */
+    val signInRequired: String,
+    /** UI `forbidden`. */
+    val forbidden: String,
+    /** UI `rateLimited`. */
+    val rateLimited: String,
+    /** UI `searchNothing`. */
+    val searchNothing: String,
+    /** UI `noResults`. */
+    val noResults: String,
 ) {
     public companion object {
         /** English, the source. */
@@ -49,6 +59,11 @@ public data class Strings(
             bannerTemporaryIdentity =
                 "TEMPORARY IDENTITY — NOT YET IDENTIFIED. The name and birth date are placeholders, not this person's own.",
             sampleHeading = "Sample patient (synthetic)",
+            signInRequired = "Sign in to continue.",
+            forbidden = "Your role does not allow this.",
+            rateLimited = "Too many requests just now. This one was not carried out and nothing was changed. Wait a moment and try again.",
+            searchNothing = "Enter at least one search term.",
+            noResults = "No patient matches.",
         )
     }
 }

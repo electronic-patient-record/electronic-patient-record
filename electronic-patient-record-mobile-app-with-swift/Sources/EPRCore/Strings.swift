@@ -28,6 +28,16 @@ public struct Strings: Equatable, Sendable {
     public var bannerTemporaryIdentity: String
     /// The heading over the sample banner on the home screen (app only).
     public var sampleHeading: String
+    /// UI `signInRequired`.
+    public var signInRequired: String
+    /// UI `forbidden`.
+    public var forbidden: String
+    /// UI `rateLimited`.
+    public var rateLimited: String
+    /// UI `searchNothing`.
+    public var searchNothing: String
+    /// UI `noResults`.
+    public var noResults: String
 
     /// English, the source.
     public static let english = Strings(
@@ -44,6 +54,11 @@ public struct Strings: Equatable, Sendable {
         bannerDrill: "DRILL — NOT A REAL PATIENT. Nothing recorded here belongs to a person.",
         bannerTemporaryIdentity:
             "TEMPORARY IDENTITY — NOT YET IDENTIFIED. The name and birth date are placeholders, not this person's own.",
-        sampleHeading: "Sample patient (synthetic)"
+        sampleHeading: "Sample patient (synthetic)",
+        signInRequired: "Sign in to continue.",
+        forbidden: "Your role does not allow this.",
+        rateLimited: "Too many requests just now. This one was not carried out and nothing was changed. Wait a moment and try again.",
+        searchNothing: "Enter at least one search term.",
+        noResults: "No patient matches."
     )
 }
