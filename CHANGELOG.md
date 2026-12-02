@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - MP-7 (part): the patient search request in both mobile cores
+
+`PatientSearch.request` in the Swift and Kotlin cores builds `GET /api/patients` for the three searches the web UI makes (`family`, `birth_date`, `identifier` under the national number system), trimmed, with spaces and hyphens removed from the number, and returns nothing when nothing was entered. Four tests in each core, run with both test gates. Spec §7 and the MP-7 task updated.
+
+**Not done or not verified:** nothing calls it: no search screen, no network call, no paging (`limit`, `cursor`, the `Link` header), no handling of a refusal or an empty answer, and the banner at the largest text size is untested. The digit rule is the web UI's and is not checked against the service's validation. No hazard-log change: nothing a clinician sees yet. CI on GitHub has not run it. No clinician has reviewed it.
+
 ## 2026-12-02 - MP-6 (part): the idle lock rule in both mobile cores
 
 `IdleLock.state` in the Swift and Kotlin cores decides `active`, `locked` or `signedOut` from the session start, the last interaction and now (monotonic seconds): locked at 900 s idle, signed out at 28800 s, signed out when the clock runs backwards. `IdleLimits.managed` shortens the limits and never lengthens them. Eight tests in each core, run with both test gates. Spec §7, H-061's controls and residual and the MP-6 task say only the rule exists. H-061 stays `open`.

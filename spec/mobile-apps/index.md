@@ -170,6 +170,10 @@ Each app, the same in both:
   interaction and now, on a monotonic clock in seconds: `active`, `locked` at the idle limit, `signedOut` at the absolute
   limit or when the clock runs backwards. `IdleLimits.managed` shortens the defaults and never lengthens them. Only the
   rule is built; nothing calls it (§3 rule 6).
+- **Patient search request (MP-7, part):** `PatientSearch.request` builds `GET /api/patients` for what was entered, the web UI's
+  three searches in its order (`family`, `birth_date`, `identifier` as `https://fhir.nhs.uk/Id/nhs-number|<digits>`), text
+  trimmed, spaces and hyphens removed from the number. Nothing entered gives no request (the service answers 400). Only the
+  request is built; no screen, no call, no paging (`limit`, `cursor`) and no reading of the answer's `Link` header.
 - **App:** one screen with the product name, the not-for-clinical-use notice and a sample banner on a synthetic patient,
   built from Lily components.
 
