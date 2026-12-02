@@ -3,6 +3,17 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - The Android app now shows Welsh (WL-9, unreviewed)
+
+An emulator check found `cy-001`, `cy-ar` and `cy-gb` showing English. Cause: `HomeScreen` read `LocalConfiguration.locales`, which
+Android reorders to put a language the app has Android resources for first; no library ships Welsh, so it came after `en-US` and
+`Locales.negotiate` stopped at the English tag. `deviceLocale()` now reads the app's own language (Android 13 and later), then the
+system list. Checked on the Pixel 10 emulator (API 37), reading the accessibility tree: `cy-GB`, `cy-AR` and `cy` show Welsh, `de-AT` and
+`en-US` are unchanged. The Welsh is **machine-written and not reviewed by any speaker**.
+**Not done or not verified:** no unit test (the fix is in the Compose layer, which has no test harness here; `LocalesTest` already
+covered the tables); system-wide Welsh with no per-app language was not tried; Android 12 and earlier (minSdk 28) not tried; no pixels
+were seen, because another session's uncommitted `FLAG_SECURE` makes screenshots black; the other 49 locales were not rerun after this change.
+
 ## 2026-12-02 - The maintainer skill in 20 other languages (WL-9, unreviewed)
 
 `skills/electronic-patient-record-maintainer-skill/SKILL.md` stays the English source and gains an "Other languages" section; the same

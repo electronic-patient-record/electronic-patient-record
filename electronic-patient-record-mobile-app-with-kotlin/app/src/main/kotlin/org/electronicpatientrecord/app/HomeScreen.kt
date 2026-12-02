@@ -1,5 +1,8 @@
 package org.electronicpatientrecord.app
 
+import android.app.LocaleManager
+import android.content.res.Resources
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -36,11 +39,22 @@ fun HomeScreen(locale: String = deviceLocale()) {
     ) { HomeContent(strings) }
 }
 
-/** The locale for the device's preferred languages, first one the app has (WL-9). */
+/**
+ * The locale for the person's preferred languages, first one the app has (WL-9). The app's own language (Android 13 and
+ * later) comes first, then the system's list. `LocalConfiguration.locales` is not used: Android reorders it to put a
+ * language the app has Android resources for first, so Welsh, which no library ships, came after `en-US` and lost to it.
+ */
 @Composable
 private fun deviceLocale(): String {
-    val list = LocalConfiguration.current.locales
-    return Locales.negotiate((0 until list.size()).map { list[it].toLanguageTag() })
+    val context = LocalContext.current
+    val tags = mutableListOf<String>()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val own = context.getSystemService(LocaleManager::class.java).applicationLocales
+        tags += (0 until own.size()).map { own[it].toLanguageTag() }
+    }
+    val system = Resources.getSystem().configuration.locales
+    tags += (0 until system.size()).map { system[it].toLanguageTag() }
+    return Locales.negotiate(tags)
 }
 
 @Composable
