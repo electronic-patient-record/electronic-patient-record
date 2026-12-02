@@ -1,6 +1,6 @@
 # Native mobile apps (iOS and Android)
 
-**A direction from the author's instruction of 2026-11-23 (plan.md §39). Only a scaffold is built, and only on branch `mobile-apps`.**
+**A direction from the author's instruction of 2026-11-23 (plan.md §39). Only a scaffold is built.**
 Two new subprojects:
 
 | Subproject | Platform | Stack | Guide |

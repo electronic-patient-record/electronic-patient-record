@@ -45,7 +45,7 @@ public data class BannerText(
                 if (p.temporaryIdentity) add(strings.bannerTemporaryIdentity)
             }
             val first = p.names.firstOrNull()
-            val parts = listOfNotNull(first?.family?.uppercase(), first?.given?.joinToString(" ")).filter { it.isNotEmpty() }
+            val parts = listOfNotNull(first?.family?.uppercase(java.util.Locale.ROOT), first?.given?.joinToString(" ")).filter { it.isNotEmpty() }
             val name = if (parts.isEmpty()) strings.notAvailable else parts.joinToString(", ")
             val birth = p.birthDate?.takeIf { it.isNotEmpty() } ?: strings.bannerNoBirthDate
             val national = p.identifiers.firstOrNull { it.system == NationalNumber.SYSTEM }?.value

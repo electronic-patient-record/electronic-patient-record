@@ -111,7 +111,9 @@ public data class ApiRequest(
             val segments = path.substring(1).split("/")
             for (segment in segments) {
                 if (segment.isEmpty() || segment == "." || segment == "..") refuse(ApiRequestError.BAD_PATH_SEGMENT)
-                if (segment.any { it in "%\\?#" }) refuse(ApiRequestError.BAD_PATH_SEGMENT)
+                if (segment.any { it in "%\\?#" || it.isWhitespace() || it.code < 0x20 || it.code == 0x7f }) {
+                    refuse(ApiRequestError.BAD_PATH_SEGMENT)
+                }
             }
             if (segments.size > 1 && isVersionSegment(segments[1])) refuse(ApiRequestError.VERSION_IN_PATH)
         }
