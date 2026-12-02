@@ -30,6 +30,9 @@ if has '\.md$'; then
   python3 scripts/check-links.py . >/dev/null || { echo "pre-commit: broken links (python3 scripts/check-links.py .)"; fail=1; }
 fi
 
+# Every commit: no private identifier in the added lines (LC-17). The output never prints the matched text.
+python3 scripts/check-private-identifiers.py || { echo "pre-commit: a private identifier (python3 scripts/check-private-identifiers.py)"; fail=1; }
+
 if [ "$fail" -ne 0 ]; then
   echo "pre-commit: failed. Fix it, or skip once with git commit --no-verify." >&2
   exit 1

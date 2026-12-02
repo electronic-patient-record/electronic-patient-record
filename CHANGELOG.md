@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - LC-17: a scan for private identifiers
+
+`scripts/check-private-identifiers.py` scans the added lines of each commit (pre-commit hook), every tracked file (`docs-private-identifiers`, in `ci-local.sh` and a step of CI's docs job). Patterns: home paths, email addresses outside reserved example domains, RFC 1918 addresses, internal host names (`governance/private-identifiers.txt`); an allow list with a reason and a date per line; an untracked `.private-identifiers.local` for a deployment's own names. It never prints the matched text. The test seeds each rule in a scratch repository. First run: 54 matches, each reviewed and listed with a reason; none was a home path or a person's name.
+
+**Not done or not verified:** a person's name, host name or account id that no pattern names passes; I did not scan git history or commit messages; I did not run the full `--fast` suite or CI. The check ran on the tree as it was, so the maintainer's published address is listed on purpose and no other personal detail was looked for by hand.
+
 ## 2026-12-02 - Spec: a cookie over plain HTTP is an opt-in (CQ-40), and a scan for private identifiers (LC-17)
 
 Two rules written down, at the maintainer's request, with no code: the UI sets a session cookie without `Secure` only when `EPR_ENVIRONMENT=local` and `EPR_ALLOW_INSECURE_COOKIE` is on (UI spec, Sign-in; task CQ-40); and a public repository holds no private identifiers, with a scan before each commit, in the hook, in `ci-local.sh --fast` and in CI (`spec/local-ci.md`; task LC-17).

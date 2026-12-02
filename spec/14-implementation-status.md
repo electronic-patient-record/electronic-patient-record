@@ -24,7 +24,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | Route registrations | 142 | `.add(` calls in `src/controllers/*.rs` |
 | Service tests | 1150, plus 293 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
 | Matcher tests | 154, plus 0 `#[ignore]`d | the same patterns in the matcher |
-| Front-end unit tests (vitest) | 428 | `it(` / `test(` lines in `tests/unit` |
+| Front-end unit tests (vitest) | 434 | `it(` / `test(` lines in `tests/unit` |
 | Front-end end-to-end tests (Playwright) | 135 | `test(` lines in `tests/e2e` |
 | Hazards | 83, of which 62 open and 0 accepted or closed; 52 name a test | `scripts/check-hazard-log.py --counts` |
 | Locales | 52 | entries of `LOCALES` in `src/lib/locales.ts` |
@@ -53,7 +53,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | OF | 2 | 5 |
 | PC | 1 | 8 |
 | PR | 8 | 1 |
-| LC | 10 | 7 |
+| LC | 11 | 6 |
 | XP | 3 | 13 |
 | VC | 0 | 12 |
 | SM | 2 | 3 |
@@ -96,6 +96,6 @@ no network, database or compilation; counts are source lines, not test runs):
 | RF | 2 | 10 |
 | DR | 1 | 11 |
 | DM | 0 | 5 |
-| **Total** | **166** | **569** |
+| **Total** | **167** | **568** |
 
 <!-- generated:end -->

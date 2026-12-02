@@ -185,6 +185,7 @@ gate_script docs-llms
 gate_script docs-schema-map
 gate_script docs-hazard-log
 gate_script docs-hooks
+gate_script docs-private-identifiers
 gate_script docs-preflight
 gate_script docs-ci-changes
 gate_script docs-gate-record

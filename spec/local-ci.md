@@ -298,24 +298,22 @@ The table is in [plan.md §26.3](../plan.md): local gates (do first), one defini
 - It is **self-attested**: the author runs the script and holds the key. Sources on SLSA say a self-hosted build does not reach Build Level 2 by itself; the project does not claim SLSA.
 - The clean-room jobs (`fresh-clone`, `secrets`, `deny`, CodeQL, the container build) stay on GitHub.
 
-## A scan for private identifiers (LC-17, specified 2026-12-02, not built)
+## A scan for private identifiers (LC-17, built 2026-12-02)
 
 A public repository holds no private identifiers: no person's name or email address outside the places that must carry one
 (the `LICENSE`, `CODEOWNERS`, a commit's author line and a `Co-Authored-By` trailer), no home-directory path, machine or host name,
 internal URL, account or tenant id, or personal token. A secret scanner (gitleaks) finds credentials; it does not find these.
 
-1. **A scan before each commit.** `scripts/check-private-identifiers.sh` searches the staged diff (and, with `--all`, the whole
-   tree) for the patterns in `governance/private-identifiers.txt`: one pattern per line with a reason above it, the same shape as
-   `.gitleaksignore`. The list holds patterns, never a value that is itself private; a deployment adds its own names to a local,
+1. **A scan before each commit.** `scripts/check-private-identifiers.py` searches the added lines of the staged diff (and, with `--all`, every tracked file) for the patterns in `governance/private-identifiers.txt`: one regular expression per line with a reason above it (a pattern with none is refused). The list holds patterns, never a value that is itself private; a deployment adds its own names to a local,
    untracked file that the script also reads (`.private-identifiers.local`, in `.gitignore`).
 2. **Where it runs.** The pre-commit hook runs it on the staged files; `ci-local.sh --fast` runs it as the gate `docs-private-identifiers`
-   on the tree; CI runs it as a job beside `secrets`, and the `ci-ok` job needs it. A finding fails; an allowed one is listed in
-   `governance/private-identifiers-allowed.txt` with a path, a reason and a date, and a line without a reason fails.
+   on the tree; CI runs it as a step of the `docs` job (which `ci-ok` needs). A finding fails and the output names the file, the line and the reason, never the matched text. An allowed match is listed in
+   `governance/private-identifiers-allowed.txt` as `path glob | matched text | reason | date`, and a line missing any of the four is refused. Lock files are not scanned. `scripts/test_check_private_identifiers.py` seeds each rule in a scratch repository.
 3. **Never weakened to get green.** A pattern is not removed because it matches; the match is removed from the file or listed with a reason.
 4. **What it cannot do.** It finds what the list names. A private identifier nobody listed passes. History already pushed is not rewritten by it:
    a finding in history is a decision for the maintainer (a rewrite changes every hash), recorded and not made by the scan.
 
-Not built: the script, the list, the gate, the hook line and the CI job (task LC-17). Nothing has been scanned for yet, so no claim is made that the tree is free of private identifiers.
+**Built 2026-12-02:** the script, its test, the list (home paths, email addresses outside reserved example domains, RFC 1918 addresses, internal host names), the allow list, the gate, the hook line and the CI step. The first run over the tree found 54 matches, none a person's name or home path: 24 are the maintainer's published contact address, the rest example addresses, Podman's default bridge and file names; each is listed with a reason. **Not done or not verified:** the list is generic, so a person's name, a host name or an account id that nobody listed passes (they go in the untracked `.private-identifiers.local`, which only the maintainer can fill); git history and commit messages were not scanned; GitHub CI has not run the new step.
 
 ## Not adopted
 

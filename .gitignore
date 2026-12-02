@@ -43,3 +43,6 @@ DerivedData/
 .kotlin/
 local.properties
 .vibe/
+
+# A deployment's own private names (LC-17); never commit it.
+.private-identifiers.local

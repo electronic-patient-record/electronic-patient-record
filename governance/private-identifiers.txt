@@ -1,0 +1,19 @@
+# Patterns for private identifiers that must not be in a public repository (spec/local-ci.md, LC-17).
+# One regular expression (Python, case-insensitive) per line, with a comment line above it that says why.
+# A pattern with no comment line above it fails the check. Never put a value that is itself private here:
+# a deployment's own names go in `.private-identifiers.local` (untracked), one pattern per line.
+
+# A home directory on macOS or Linux names a person or a machine account.
+/(?:Users|home)/(?!\d+\b|Shared/|runner/|user/|you/|name/|me/|username/|alice/|bob/|app/|node/|nobody/|<|\$|\{|\*|\.\.\.)[A-Za-z0-9._-]+
+
+# A home directory on Windows.
+[A-Za-z]:\\Users\\(?!Public|Default|All Users|username|<)[A-Za-z0-9._ -]+
+
+# An email address, unless its domain is reserved for examples (RFC 2606, RFC 6761).
+\b[A-Za-z0-9._%+-]+@(?!(?:[a-z0-9-]+\.)*(?:example\.(?:com|org|net)|example|invalid|test|localhost)(?![a-z0-9-]|\.[a-z0-9])|domain\.tld)[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z][a-z0-9-]*\b
+
+# A private network address (RFC 1918) reveals how a site's network is laid out.
+\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b
+
+# An internal host name (`.local`, `.internal`, `.lan`, `.corp`, `.home.arpa`) names a machine on someone's network.
+\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:local|internal|lan|corp|home\.arpa)\b

@@ -1,0 +1,29 @@
+# Matches of governance/private-identifiers.txt that are meant to be public (spec/local-ci.md, LC-17).
+# One per line: path glob | the matched text | reason | date (YYYY-MM-DD). A line with no reason or no date fails the check.
+* | 10.0.0.1 | an example client address in a test or a note, not a site's network | 2026-12-02
+* | 10.0.0.5 | an example client address in a test or a note, not a site's network | 2026-12-02
+* | 10.0.0.7 | an example client address in a test, not a site's network | 2026-12-02
+* | 10.1.2.3 | an example sender address in a test, not a site's network | 2026-12-02
+* | 10.89.240.0 | Podman's default bridge network, named in the compose files and in notes about it, not a site's network | 2026-12-02
+* | 10.89.240.9 | Podman's default bridge network, named in a note about it, not a site's network | 2026-12-02
+* | 10.89.240.250 | Podman's default bridge network, named in the compose files and in notes about it, not a site's network | 2026-12-02
+* | X@Y.Z | a made-up address in a matcher test | 2026-12-02
+* | x@y.z | a made-up address in a matcher test | 2026-12-02
+* | a@b.org | a made-up address in a matcher test | 2026-12-02
+spec/16-open-questions.md | data.standards@wales.nhs.uk | a public contact address of a standards body, cited as the source of a question | 2026-12-02
+plan.md | manchestertriage@alsg.org | a public contact address of the Manchester Triage Group, cited as a source | 2026-12-02
+CHANGELOG.md | git@github.com | the user of an SSH remote URL, not a person | 2026-12-02
+*.gitignore | env.local | the file name `.env.local`, not a host | 2026-12-02
+spec/local-ci.md | private-identifiers.local | the file name `.private-identifiers.local`, not a host | 2026-12-02
+*/packs.rs | v.local | a Rust field access (`v.local`, a phone number's local part), not a host | 2026-12-02
+CITATION.cff | joel@joelparkerhenderson.com | the maintainer's contact address, published on purpose | 2026-12-02
+CODEOWNERS | joel@joelparkerhenderson.com | the maintainer's contact address, published on purpose | 2026-12-02
+LICENSE.md | joel@joelparkerhenderson.com | the copyright holder's contact address, published on purpose | 2026-12-02
+MAINTAINERS.md | joel@joelparkerhenderson.com | the maintainer's contact address, published on purpose | 2026-12-02
+RFC.md | joel@joelparkerhenderson.com | the maintainer's contact address, published on purpose | 2026-12-02
+SECURITY.md | joel@joelparkerhenderson.com | the security contact, published on purpose | 2026-12-02
+*/Cargo.toml | joel@joelparkerhenderson.com | the crate's author field, published with the crate | 2026-12-02
+*/security.txt | joel@joelparkerhenderson.com | the security contact, published on purpose (RFC 9116) | 2026-12-02
+.gitignore | private-identifiers.local | the file name `.private-identifiers.local`, not a host | 2026-12-02
+scripts/test_check_private_identifiers.py | private-identifiers.local | the file name `.private-identifiers.local`, not a host | 2026-12-02
+CHANGELOG.md | private-identifiers.local | the file name `.private-identifiers.local`, not a host | 2026-12-02
