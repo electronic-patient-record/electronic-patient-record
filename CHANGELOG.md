@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - The skill locale check now runs in the docs gate (WL-9)
+
+`scripts/gates/docs-links.sh` now also runs `scripts/check-skill-locales.py`. CI and `scripts/ci-local.sh` both call that gate, so the 44 translated skill files are checked there. `.github/workflows/ci.yml` was not edited, because another session has uncommitted changes in it.
+
+**Not done or not verified:** the gate was run by hand and exits 0 (44 files, 0 problems). It was not run in CI. The check covers the shape of the files, not the quality of the translations, and it does not check the English root skill. No translation has been reviewed.
+
 ## 2026-12-02 - The root skill's reference list now matches it (WL-9)
 
 `electronic-patient-record-skill/references/README.md` still listed maintainer documents (the task queue, the plan, the hazard log). It now lists what a user needs and points to the maintainer skill for the rest.
