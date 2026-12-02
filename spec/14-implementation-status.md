@@ -88,7 +88,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | IH | 12 | 0 |
 | DEP | 0 | 2 |
 | TL | 6 | 9 |
-| MP | 3 | 30 |
+| MP | 4 | 29 |
 | CF | 0 | 4 |
 | EH | 2 | 15 |
 | AG | 2 | 14 |
@@ -96,6 +96,6 @@ no network, database or compilation; counts are source lines, not test runs):
 | RF | 2 | 10 |
 | DR | 1 | 11 |
 | DM | 0 | 5 |
-| **Total** | **165** | **568** |
+| **Total** | **166** | **567** |
 
 <!-- generated:end -->

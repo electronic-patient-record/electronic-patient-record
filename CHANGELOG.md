@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - MP-9: a census of the mobile apps' words
+
+`scripts/check-mobile-words.py`, run by the `docs-links` gate, fails when the iOS and Android apps have different keys, when a key documented as a UI key is missing from `strings.ts` or has different English, or when an app's 52 locales or right-to-left set differ from the UI's. I broke a key, an English value and a locale in turn and each failed it; the tree is back as it was. Spec `spec/mobile-apps/index.md` §3 item 7 now says 52 locales (it said ten) and names the check.
+
+**Not done or not verified:** it reads source text, so it does not run the apps and does not check the translations (the apps' own tests check shape only). 11 of 13 keys are shared with the UI; two are app only. No screen tells the reader a translation is unreviewed. No speaker has reviewed any table. CI on GitHub has not run it.
+
 ## 2026-12-02 - Another session's uncommitted work is integrated
 
 Four commits (`f91bc4c95`, `506c9853d`, `824f1dff6`, `008121f4b`) and this one commit its work: matcher (multi-word placeholder names, combining marks, `(0)` trunk digits), service (axa 0.24.2, authentication-verifier 0.9.4, fhir 4.2.5, many unit tests), UI (session, proxy, CSS), mobile edits, CI hardening (hazard-log sign-off on push to main, a test job before the release image, `cap_drop` and loopback binds in `compose.yaml`, cargo-deny denying unknown sources, Dependabot for containers and Gradle), a backup and restore runbook with a drill script, and an audit report in `doc/audits/`. I did not write this work and read only samples of the diffs. I fixed two lints it tripped in `matcher-clippy-arithmetic` (`normalize.rs`).

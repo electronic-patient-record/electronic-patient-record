@@ -69,8 +69,10 @@ The same rules as [the UI's spec](../../electronic-patient-record-ui-with-svelte
    interaction the app locks and asks for the platform's biometrics or passcode; after the absolute limit (28800 s) it
    signs out. A background poll does not count as interaction (hazard H-025).
 7. **Words.** The app's words are a typed table whose keys match the UI's `STRINGS` where the meaning is the same; the
-   ten `LOCALES` of [locales](../locales.md). Translations are machine-written until a speaker reviews them, and no app
-   may say a translation is reviewed.
+   52 `LOCALES` of [locales](../locales.md). Translations are machine-written until a speaker reviews them, and no app
+   may say a translation is reviewed. `scripts/check-mobile-words.py` (gate `docs-links`) fails when the two apps' key sets
+   differ, when a key documented as a UI key (`UI \`name\``) is missing from `strings.ts` or its English differs, or when an
+   app's locale list or right-to-left set differs from the UI's. It reads the source text; it does not judge a translation.
 8. **Synthetic data only** in previews, tests and fixtures.
 9. **Not for clinical use** is shown on the first screen of every build until the project says otherwise.
 
