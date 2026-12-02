@@ -80,6 +80,14 @@ class LocalesTest {
         assertEquals("en-001", Locales.negotiate(emptyList()))
     }
 
+    @Test fun theAppsOwnLanguageBeatsTheReorderedSystemList() {
+        // Android lists en-US before cy-GB when the app's locale is Welsh; the app's own tag must win (WL-9).
+        assertEquals("cy-gb", Locales.fromDevice(listOf("cy-GB"), listOf("en-US", "cy-GB")))
+        assertEquals("de-at", Locales.fromDevice(listOf("de-AT"), listOf("en-US")))
+        assertEquals("en-us", Locales.fromDevice(emptyList(), listOf("en-US", "cy-GB")))
+        assertEquals("de-at", Locales.fromDevice(listOf("tr"), listOf("de-AT")))
+    }
+
     @Test fun rightToLeftIsArabicAndUrduOnly() {
         assertEquals(setOf("ar-001", "ar-dz", "ar-eg", "ur-001"), Locales.rightToLeft)
         assertTrue(Locales.isRightToLeft("ar-eg"))

@@ -10,8 +10,8 @@ Android reorders to put a language the app has Android resources for first; no l
 `Locales.negotiate` stopped at the English tag. `deviceLocale()` now reads the app's own language (Android 13 and later), then the
 system list. Checked on the Pixel 10 emulator (API 37), reading the accessibility tree: `cy-GB`, `cy-AR` and `cy` show Welsh, `de-AT` and
 `en-US` are unchanged. The Welsh is **machine-written and not reviewed by any speaker**.
-**Not done or not verified:** no unit test (the fix is in the Compose layer, which has no test harness here; `LocalesTest` already
-covered the tables); system-wide Welsh with no per-app language was not tried; Android 12 and earlier (minSdk 28) not tried; no pixels
+**Not done or not verified:** the platform reads (`LocaleManager`, `Resources.getSystem()`) have no test, but the ordering is now
+`Locales.fromDevice(own, system)` in `:core`, with a `LocalesTest` case (a Welsh app locale beats `[en-US, cy-GB]`); system-wide Welsh with no per-app language was not tried; Android 12 and earlier (minSdk 28) not tried; no pixels
 were seen, because another session's uncommitted `FLAG_SECURE` makes screenshots black; the other 49 locales were not rerun after this change.
 
 ## 2026-12-02 - The maintainer skill in 20 other languages (WL-9, unreviewed)

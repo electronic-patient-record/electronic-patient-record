@@ -26,7 +26,7 @@ both or the difference is written here.
     `Locales.localeForTag` maps a platform tag (`fr-CA`, `zh-Hant-TW`, `pt_PT`) to one, an unlisted region to its language's `-001`,
     `Hant` to `zh-tw` and `Hans` to `zh-cn`; `Locales.negotiate` takes the first preferred language the app has.
     **Machine-written; no speaker has read any table, and none may be called reviewed.**
-- **`:app`**: `MainActivity` shows `HomeScreen(locale)` (defaults to the person's preferred languages: the app's own language on Android 13 and later, then the system's list, never `Configuration.locales`, which Android reorders to put a language with Android resources first and so hid Welsh behind `en-US`; and sets a right-to-left layout for `ar-001`, `ar-dz`, `ar-eg` and `ur-001`; a heading, Lily `WarningText` with the notice, a Lily `LilyCard` holding
+- **`:app`**: `MainActivity` shows `HomeScreen(locale)` (defaults to the person's preferred languages: the app's own language on Android 13 and later, then the system's list, never `Configuration.locales`, which Android reorders to put a language with Android resources first and so hid Welsh behind `en-US` (the ordering is `Locales.fromDevice(own, system)` in `:core`, and is tested); and sets a right-to-left layout for `ar-001`, `ar-dz`, `ar-eg` and `ur-001`; a heading, Lily `WarningText` with the notice, a Lily `LilyCard` holding
   the sample banner) in a vertical scroll. `PatientBanner` is a traversal group described as "Patient banner"; every line
   is a `BasicText` with no line limit. `SyntheticPatients.SAMPLE` is a drill record with a 999-range number.
   `applicationId` `org.electronicpatientrecord.app`, label "EPR (not for clinical use)", `minSdk` 28, `targetSdk` 37,

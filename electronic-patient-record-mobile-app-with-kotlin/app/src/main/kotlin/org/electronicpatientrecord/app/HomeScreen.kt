@@ -47,14 +47,13 @@ fun HomeScreen(locale: String = deviceLocale()) {
 @Composable
 private fun deviceLocale(): String {
     val context = LocalContext.current
-    val tags = mutableListOf<String>()
+    val own = mutableListOf<String>()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        val own = context.getSystemService(LocaleManager::class.java).applicationLocales
-        tags += (0 until own.size()).map { own[it].toLanguageTag() }
+        val list = context.getSystemService(LocaleManager::class.java).applicationLocales
+        own += (0 until list.size()).map { list[it].toLanguageTag() }
     }
     val system = Resources.getSystem().configuration.locales
-    tags += (0 until system.size()).map { system[it].toLanguageTag() }
-    return Locales.negotiate(tags)
+    return Locales.fromDevice(own, (0 until system.size()).map { system[it].toLanguageTag() })
 }
 
 @Composable

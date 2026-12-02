@@ -86,4 +86,11 @@ public object Locales {
 
     /** The locale for the person's preferred languages, in order (the device's locale list). */
     public fun preferred(tags: List<String>): String = negotiate(tags)
+
+    /**
+     * The locale on an Android device: the app's own language tags [own] come first, then the system's [system]. The
+     * platform reorders `Configuration.locales` to put a language with Android resources first, so a Welsh app locale
+     * arrives as `[en-US, cy-GB]`; [own] has no such reordering, and so it is read first.
+     */
+    public fun fromDevice(own: List<String>, system: List<String>): String = negotiate(own + system)
 }
