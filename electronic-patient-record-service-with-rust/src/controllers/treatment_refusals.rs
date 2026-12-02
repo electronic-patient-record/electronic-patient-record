@@ -189,7 +189,11 @@ pub(super) async fn list(
                     resource: "TreatmentRefusal",
                     patient_id: Some(&known.id),
                 },
-                serde_json::json!({ "refusals": found.len() }),
+                super::common::with_records(
+                    serde_json::json!({ "refusals": found.len() }),
+                    &known.id,
+                    found.iter().map(|s| s.patient_id.as_str()),
+                ),
             )
             .await
             {

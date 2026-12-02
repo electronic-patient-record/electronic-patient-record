@@ -564,5 +564,9 @@ mod tests {
         ] {
             assert_eq!(serde_json::to_value(p).unwrap(), p.word());
         }
+        for e in Event::ALL {
+            assert_eq!(Event::parse(e.as_str()), Some(e));
+        }
+        assert_eq!(Event::parse("unknown-event"), None);
     }
 }

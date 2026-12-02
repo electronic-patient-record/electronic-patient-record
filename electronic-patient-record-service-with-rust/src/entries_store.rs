@@ -898,20 +898,40 @@ pub async fn label_history<R: Entry>(
     entry_id: &str,
     viewer: &Viewer<'_>,
 ) -> Result<Vec<StoredAct>, StoreError> {
+    let (acts, _) = label_history_with_owner::<R>(db, patient_id, entry_id, viewer).await?;
+    Ok(acts)
+}
+
+/// As [`label_history`], also returning the patient record id that owns the entry (for AG-6 audit
+/// provenance when the entry belongs to a merged-in record).
+///
+/// # Errors
+///
+/// As [`label_history`].
+pub async fn label_history_with_owner<R: Entry>(
+    db: impl Into<Db<'_>>,
+    patient_id: &str,
+    entry_id: &str,
+    viewer: &Viewer<'_>,
+) -> Result<(Vec<StoredAct>, String), StoreError> {
     let mut conn = db.into().acquire().await.map_err(failed::<R, _>)?;
     let db = &mut *conn;
     let entry_id = ids::uuid(entry_id).ok_or(StoreError::NotFound)?;
     let view = View::of(every::<R>(&mut *db, patient_id).await?, viewer);
-    if !view.entries.iter().any(|s| s.id == entry_id) {
-        return Err(StoreError::NotFound);
-    }
+    let entry = view
+        .entries
+        .iter()
+        .find(|s| s.id == entry_id)
+        .ok_or(StoreError::NotFound)?;
+    let owner = entry.patient_id.clone();
     let linked = links::linked_ids(&mut *db, patient_id).await?;
-    Ok(acts::<R>(&mut *db, &linked)
+    let acts = acts::<R>(&mut *db, &linked)
         .await?
         .remove(&entry_id)
         .into_iter()
         .flatten()
-        .collect())
+        .collect();
+    Ok((acts, owner))
 }
 
 #[cfg(test)]

@@ -735,4 +735,61 @@ mod tests {
         sorted.dedup();
         assert_eq!(sorted.len(), names.len());
     }
+
+    #[tokio::test]
+    async fn feed_series_overflow_health_rendering_and_duration_mw_work() {
+        use axum::{Router, body::Body, middleware::from_fn, routing::get};
+        use tower::ServiceExt;
+
+        let err = Overflow { figure: "epr_x" };
+        assert_eq!(err.to_string(), "epr_x: the count no longer fits");
+        let mut max = u64::MAX;
+        assert_eq!(inc(&mut max, "epr_x"), Err(err));
+
+        // Non-finite duration sum returns Overflow without poisoning process-wide OVERFLOWED.
+        let mut s = Series::new();
+        assert!(observe_in(&mut s, "GET", "/r", 200_u16, f64::INFINITY).is_err());
+
+        // Feed series cap collapses excess senders under `overflow`.
+        let mut feed = BTreeMap::new();
+        let handled = ["A28"];
+        for i in 0_usize..MAX_FEED_SERIES {
+            feed_in(&mut feed, &format!("s{i}"), "A28", &handled, "AA").unwrap();
+        }
+        feed_in(&mut feed, "extra", "Z99", &handled, "BOGUS").unwrap();
+        assert_eq!(
+            feed.get(&("overflow".into(), "other".into(), "none".into())),
+            Some(&1_u64)
+        );
+
+        feed_health("mllp:adt-feed", 2_u64);
+        assert!(render_feed_health().contains("epr_feed_health{sender=\"mllp:adt-feed\"} 2"));
+        feed_message("mllp:adt-feed", "A28", &handled, "AA");
+        assert!(render_feed().contains("epr_feed_messages_total"));
+
+        let router = Router::new()
+            .route("/api/ping", get(|| async { "pong" }))
+            .layer(from_fn(duration_mw));
+        let ok = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/ping")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(ok.status(), StatusCode::OK);
+        let unmatched = router
+            .oneshot(
+                Request::builder()
+                    .uri("/api/missing")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(unmatched.status(), StatusCode::NOT_FOUND);
+    }
 }

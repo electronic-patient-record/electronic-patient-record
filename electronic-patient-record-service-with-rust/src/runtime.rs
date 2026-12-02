@@ -300,4 +300,33 @@ mod tests {
         );
         assert_eq!((a, b), (3, 4), "one priority is timed in the first only");
     }
+
+    #[tokio::test]
+    async fn debug_hides_values_and_scope_mw_binds_runtime_per_request() {
+        use axum::{Router, body::Body, middleware::from_fn_with_state, routing::get};
+        use tower::ServiceExt;
+
+        let settings = Settings::from_pairs(&[("SECRET_KEY", "super-secret")]);
+        assert_eq!(format!("{settings:?}"), "Settings(..)");
+        let rt = Arc::new(Runtime::with_settings(settings));
+        assert_eq!(format!("{rt:?}"), "Runtime(..)");
+
+        let app = Router::new()
+            .route(
+                "/check",
+                get(|| async { setting("SECRET_KEY").unwrap_or_else(|| String::from("missing")) }),
+            )
+            .layer(from_fn_with_state(rt, scope_mw));
+        let res = app
+            .oneshot(
+                Request::builder()
+                    .uri("/check")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let bytes = axum::body::to_bytes(res.into_body(), 1024).await.unwrap();
+        assert_eq!(&bytes[..], b"super-secret");
+    }
 }

@@ -314,4 +314,35 @@ mod tests {
             Some(86_400)
         );
     }
+
+    #[test]
+    fn system_clock_and_utc_serde_helpers_round_trip() {
+        #[derive(Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+        struct Boxed {
+            #[serde(with = "crate::clock::utc")]
+            at: Timestamp,
+            #[serde(default, with = "crate::clock::utc_option")]
+            maybe: Option<Timestamp>,
+        }
+
+        let now = SystemClock.now();
+        assert!(now.as_second() > 0);
+        let t = parse_rfc3339("2026-11-17T10:05:09Z").unwrap();
+        let both = Boxed {
+            at: t,
+            maybe: Some(t),
+        };
+        let json = serde_json::to_string(&both).unwrap();
+        assert_eq!(serde_json::from_str::<Boxed>(&json).unwrap(), both);
+
+        let none = Boxed { at: t, maybe: None };
+        let json = serde_json::to_string(&none).unwrap();
+        assert_eq!(serde_json::from_str::<Boxed>(&json).unwrap(), none);
+
+        assert!(serde_json::from_str::<Boxed>(r#"{"at":"nope"}"#).is_err());
+        assert!(
+            serde_json::from_str::<Boxed>(r#"{"at":"2026-11-17T10:05:09Z","maybe":"nope"}"#)
+                .is_err()
+        );
+    }
 }

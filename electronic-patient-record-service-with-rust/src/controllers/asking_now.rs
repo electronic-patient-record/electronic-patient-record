@@ -176,7 +176,11 @@ pub(super) async fn list(
                     resource: "AskingNow",
                     patient_id: Some(&known.id),
                 },
-                serde_json::json!({ "records": found.len() }),
+                super::common::with_records(
+                    serde_json::json!({ "records": found.len() }),
+                    &known.id,
+                    found.iter().map(|s| s.patient_id.as_str()),
+                ),
             )
             .await
             {
@@ -189,6 +193,7 @@ pub(super) async fn list(
                     from_merged_record: stored.patient_id != known.id,
                     pack_gaps: pack
                         .as_ref()
+                        .filter(|p| p.rule("refusal-record").is_some())
                         .map(|p| asking_now::pack_gaps(&stored.asked, p)),
                 })
                 .collect();

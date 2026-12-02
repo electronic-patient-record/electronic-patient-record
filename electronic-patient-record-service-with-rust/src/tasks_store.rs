@@ -657,15 +657,24 @@ pub async fn reminders_due(
     .fetch_all(&mut *conn)
     .await
     .map_err(db_err)?;
-    let decided: Vec<(String, String)> =
-        sqlx::query_as("SELECT task_id::text, remind_on::text FROM task_reminder_decisions")
-            .fetch_all(&mut *conn)
-            .await
-            .map_err(db_err)?;
+    let mut tasks = Vec::with_capacity(rows.len());
+    for row in &rows {
+        tasks.push(row_to_task(row)?);
+    }
+    if tasks.is_empty() {
+        return Ok(Vec::new());
+    }
+    let open_ids: Vec<String> = tasks.iter().map(|t| t.id.clone()).collect();
+    let decided: Vec<(String, String)> = sqlx::query_as(
+        "SELECT task_id::text, remind_on::text FROM task_reminder_decisions WHERE task_id = ANY($1::uuid[])",
+    )
+    .bind(open_ids)
+    .fetch_all(&mut *conn)
+    .await
+    .map_err(db_err)?;
     let decided: BTreeSet<(String, String)> = decided.into_iter().collect();
     let mut out = Vec::new();
-    for row in &rows {
-        let task = row_to_task(row)?;
+    for task in &tasks {
         for on in task.reminders.iter().copied().filter(|d| *d <= today) {
             if decided.contains(&(task.id.clone(), on.to_string())) {
                 continue;

@@ -436,7 +436,7 @@ fn same_date(a: &Occurred, b: &Occurred) -> bool {
 ///
 /// A [`Refusal`] when a person withdrew this same report as an error, or the store failed.
 async fn death_report(
-    db: &PgPool,
+    db: impl Into<crate::pool::Db<'_>>,
     patient_id: &str,
     occurred: &Occurred,
     reason: &str,
@@ -557,17 +557,11 @@ async fn apply_message(
     };
     let reason = format!("HL7 ADT {} {}", inbound.event, inbound.control_id);
     // A death is a report about somebody on record: a message about nobody waits for a person.
-    let death = match (&inbound.death, &plan) {
-        (None, _) => None,
-        (Some(_), Plan::Create) => {
-            return Err(Refusal::Conflict(vec![
-                "no patient on record matches this message".into(),
-            ]));
-        }
-        (Some(occurred), Plan::Nothing { id } | Plan::Update { id, .. }) => {
-            death_report(db, id, occurred, &reason, who).await?
-        }
-    };
+    if inbound.death.is_some() && matches!(plan, Plan::Create) {
+        return Err(Refusal::Conflict(vec![
+            "no patient on record matches this message".into(),
+        ]));
+    }
     let mut tx = db
         .begin()
         .await
@@ -628,24 +622,31 @@ async fn apply_message(
             id.clone()
         }
     };
-    if let Some(assertion) = &death {
-        let stored = death_store::report(&mut *tx, &id, assertion)
+    if let Some(occurred) = &inbound.death {
+        // Serialise per-patient death checks inside the write transaction so two concurrent MLLP
+        // connections carrying the same death message cannot insert duplicate assertions.
+        crate::store::one_at_a_time(&mut tx, "death_assertions", &id)
             .await
             .map_err(|e| temporary(&e))?;
-        let mut row = Event::new(Action::Create, who.agent.clone());
-        row.patient_ref = Some(format!("Patient/{id}"));
-        row.resource_ref = Some("DeathAssertion".into());
-        row.purpose_of_use = Some(Purpose::Operations.code().into());
-        row.network_address.clone_from(&who.peer);
-        row.detail = Some(who.detail(serde_json::json!({
-            "assertion": stored.id,
-            "version": stored.version,
-            "status": stored.assertion.status.word(),
-            "control_id": inbound.control_id,
-        })));
-        audit::append(&mut *tx, &audit::chain(), &row)
-            .await
-            .map_err(|e| temporary(&StoreError::Db(e.to_string())))?;
+        if let Some(assertion) = death_report(&mut *tx, &id, occurred, &reason, who).await? {
+            let stored = death_store::report(&mut *tx, &id, &assertion)
+                .await
+                .map_err(|e| temporary(&e))?;
+            let mut row = Event::new(Action::Create, who.agent.clone());
+            row.patient_ref = Some(format!("Patient/{id}"));
+            row.resource_ref = Some("DeathAssertion".into());
+            row.purpose_of_use = Some(Purpose::Operations.code().into());
+            row.network_address.clone_from(&who.peer);
+            row.detail = Some(who.detail(serde_json::json!({
+                "assertion": stored.id,
+                "version": stored.version,
+                "status": stored.assertion.status.word(),
+                "control_id": inbound.control_id,
+            })));
+            audit::append(&mut *tx, &audit::chain(), &row)
+                .await
+                .map_err(|e| temporary(&StoreError::Db(e.to_string())))?;
+        }
     }
     // The message's time, for the next message's order check (IH-5). A message with no usable time is applied, as
     // before, and its audit row says so.

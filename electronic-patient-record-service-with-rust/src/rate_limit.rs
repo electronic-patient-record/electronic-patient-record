@@ -296,4 +296,146 @@ mod tests {
             assert!(parse_limit("X", Some(bad), nz(7)).is_err(), "{bad:?}");
         }
     }
+
+    #[tokio::test]
+    async fn limits_from_env_and_middleware_enforce_429_even_when_audit_db_fails() {
+        use axum::{
+            body::Body,
+            routing::{get, post},
+        };
+        use tower::ServiceExt;
+
+        let rt = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[
+                ("EPR_RATE_LIMIT_PER_MINUTE", "2"),
+                ("EPR_RATE_LIMIT_COMPARE_PER_MINUTE", "1"),
+            ]),
+        ));
+        let limits = crate::runtime::Runtime::scope(rt, async { Limits::from_env() })
+            .await
+            .unwrap();
+        assert_eq!(
+            limits,
+            Limits {
+                general: nz(2),
+                compare: nz(1)
+            }
+        );
+        assert_eq!(Class::General.name(), "general");
+        assert_eq!(Class::Compare.name(), "compare");
+
+        let dead = sqlx::postgres::PgPoolOptions::new()
+            .acquire_timeout(std::time::Duration::from_millis(20))
+            .connect_lazy("postgres://127.0.0.1:1/never")
+            .unwrap();
+        let router = layer(
+            Router::new()
+                .route("/api/patients", get(|| async { "ok" }))
+                .route("/fhir/R4/Patient", get(|| async { "ok" }))
+                .route("/api/patients/compare", post(|| async { "ok" })),
+            Limiters::new(Limits {
+                general: nz(1),
+                compare: nz(1),
+            }),
+            dead.clone(),
+        );
+
+        // Anonymous request is not counted.
+        let anon = router
+            .clone()
+            .oneshot(
+                axum::http::Request::builder()
+                    .uri("/api/patients")
+                    .extension(Agent(ANONYMOUS.to_string()))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(anon.status(), StatusCode::OK);
+
+        // First general call passes; second hits 429 and survives audit DB failure; third skips audit.
+        for (idx, expected) in [
+            (0, StatusCode::OK),
+            (1, StatusCode::TOO_MANY_REQUESTS),
+            (2, StatusCode::TOO_MANY_REQUESTS),
+        ] {
+            let res = router
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri(if idx == 2 {
+                            "/fhir/R4/Patient"
+                        } else {
+                            "/api/patients"
+                        })
+                        .extension(Agent("dr-1".to_string()))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(res.status(), expected, "call {idx}");
+            if expected == StatusCode::TOO_MANY_REQUESTS {
+                assert!(res.headers().contains_key(header::RETRY_AFTER));
+            }
+        }
+
+        // Compare route uses its own independent bucket.
+        let cmp1 = router
+            .clone()
+            .oneshot(
+                axum::http::Request::builder()
+                    .method(Method::POST)
+                    .uri("/api/patients/compare")
+                    .extension(Agent("dr-1".to_string()))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(cmp1.status(), StatusCode::OK);
+        let cmp2 = router
+            .clone()
+            .oneshot(
+                axum::http::Request::builder()
+                    .method(Method::POST)
+                    .uri("/api/patients/compare")
+                    .extension(Agent("dr-1".to_string()))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(cmp2.status(), StatusCode::TOO_MANY_REQUESTS);
+
+        // Overflowed verdict increments RATE_LIMIT_OVERFLOWED and passes through.
+        let overflow_router = Router::new()
+            .route(
+                "/api/patients",
+                get(|| async {
+                    let mut res = axum::response::IntoResponse::into_response("ok");
+                    res.extensions_mut().insert(Verdict {
+                        allowed: true,
+                        limit: 1,
+                        remaining: 0,
+                        reset_seconds: 60,
+                        first_refusal: false,
+                        overflowed: true,
+                    });
+                    res
+                }),
+            )
+            .layer(from_fn_with_state(Gate { db: dead }, answer_mw));
+        let ov = overflow_router
+            .oneshot(
+                axum::http::Request::builder()
+                    .uri("/api/patients")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(ov.status(), StatusCode::OK);
+    }
 }

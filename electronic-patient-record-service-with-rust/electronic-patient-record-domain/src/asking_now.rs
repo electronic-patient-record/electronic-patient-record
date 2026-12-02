@@ -267,5 +267,21 @@ mod tests {
             ..asked()
         };
         assert_eq!(validate(&future, now()).len(), 2);
+
+        let bad_time_and_long = Asked {
+            at: "not-a-time".into(),
+            offered: "x".repeat(WORDS_LIMIT + 1),
+            ..asked()
+        };
+        let ps = validate(&bad_time_and_long, now());
+        assert!(ps.iter().any(|m| m.contains("RFC 3339")), "{ps:?}");
+        assert!(ps.iter().any(|m| m.contains("up to")), "{ps:?}");
+
+        let extra_pack = crate::refusal_rules::parse(
+            "[pack]\nid = \"extra\"\nplace = \"P\"\nlaw_as_of = \"2026-11-26\"\n[[rule]]\nkey = \"refusal-record\"\nvalue = [\"witnessed\"]\nsource = \"s\"\n",
+            "extra",
+        )
+        .unwrap();
+        assert_eq!(pack_gaps(&asked(), &extra_pack), vec!["witnessed"]);
     }
 }

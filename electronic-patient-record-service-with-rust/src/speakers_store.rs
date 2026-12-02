@@ -148,11 +148,12 @@ pub async fn current(
     else {
         return Err(StoreError::NotFound);
     };
+    let linked = crate::links::linked_ids(&mut *conn, &patient_id).await?;
     let row = sqlx::query(AssertSqlSafe(format!(
-        "SELECT {COLUMNS} FROM speaker_current WHERE speaker_id = $1::uuid AND patient_id = $2::uuid"
+        "SELECT {COLUMNS} FROM speaker_current WHERE speaker_id = $1::uuid AND patient_id = ANY($2::uuid[])"
     )))
     .bind(speaker_id)
-    .bind(patient_id)
+    .bind(linked)
     .fetch_optional(&mut *conn)
     .await
     .map_err(db_err)?

@@ -485,22 +485,29 @@ pub(super) async fn labels<R: Entry>(
     headers: HeaderMap,
     Path((patient, entry)): Path<(String, String)>,
 ) -> Response {
-    let read = async {
-        let action = (policy::Action::Read, Action::Read);
-        let caller = Caller::gate::<R>(&ctx, &agent, &subject, &headers, &patient, action).await?;
-        let viewer = caller.decider.viewer();
-        let acts = match store::label_history::<R>(&ctx.pool(), &patient, &entry, &viewer).await {
-            Ok(all) => all,
-            Err(e) => return Err(caller.fail::<R>(Action::Read, e).await),
+    let read =
+        async {
+            let action = (policy::Action::Read, Action::Read);
+            let caller =
+                Caller::gate::<R>(&ctx, &agent, &subject, &headers, &patient, action).await?;
+            let viewer = caller.decider.viewer();
+            let (acts, owner) =
+                match store::label_history_with_owner::<R>(&ctx.pool(), &patient, &entry, &viewer)
+                    .await
+                {
+                    Ok(all) => all,
+                    Err(e) => return Err(caller.fail::<R>(Action::Read, e).await),
+                };
+            caller.decider.note(&viewer);
+            caller
+                .read::<R>(with_records(
+                    serde_json::json!({ "entry": entry.to_lowercase(), "label_acts": acts.len() }),
+                    caller.patient,
+                    [owner.as_str()],
+                ))
+                .await?;
+            Ok(Json(LabelActs { acts }).into_response())
         };
-        caller.decider.note(&viewer);
-        caller
-            .read::<R>(
-                serde_json::json!({ "entry": entry.to_lowercase(), "label_acts": acts.len() }),
-            )
-            .await?;
-        Ok(Json(LabelActs { acts }).into_response())
-    };
     answer(read.await)
 }
 

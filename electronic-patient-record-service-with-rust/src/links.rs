@@ -223,6 +223,55 @@ pub async fn sources_of_many(
     Ok(by_target)
 }
 
+/// Every OTHER record connected to each of `patient_ids` by any chain of active merges, in
+/// either direction (merged-in sources, surviving targets/ancestors, and merged-in siblings).
+/// Used for consent refusals, which stand on every record of a merged person regardless of
+/// which record is read. Keys are lower case.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn component_of_many(
+    db: impl Into<Db<'_>>,
+    patient_ids: &[String],
+) -> Result<std::collections::HashMap<String, Vec<String>>, StoreError> {
+    let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let db = &mut *conn;
+    let mut by_root: std::collections::HashMap<String, Vec<String>> =
+        std::collections::HashMap::new();
+    let roots = ids::uuids(patient_ids);
+    if roots.is_empty() {
+        return Ok(by_root);
+    }
+    let rows = sqlx::query(
+        "WITH RECURSIVE comp(root, id) AS (
+                 SELECT u, u FROM unnest($1::uuid[]) AS u
+               UNION
+                 SELECT comp.root,
+                        CASE WHEN l.source_patient_id = comp.id
+                             THEN l.target_patient_id
+                             ELSE l.source_patient_id
+                        END
+                 FROM patient_link_current l
+                 JOIN comp ON l.source_patient_id = comp.id OR l.target_patient_id = comp.id
+                 WHERE l.status = 'active'
+             )
+             SELECT root::text AS root, id::text AS id FROM comp
+             WHERE root <> id
+             ORDER BY root, id",
+    )
+    .bind(roots)
+    .fetch_all(&mut *db)
+    .await
+    .map_err(db_err)?;
+    for r in &rows {
+        let root: String = r.try_get("root").map_err(db_err)?;
+        let id: String = r.try_get("id").map_err(db_err)?;
+        by_root.entry(root).or_default().push(id);
+    }
+    Ok(by_root)
+}
+
 /// Every record merged, directly or through a chain, into `target` and still merged.
 ///
 /// # Errors
@@ -339,7 +388,7 @@ pub async fn list(db: impl Into<Db<'_>>, patient_id: &str) -> Result<Vec<StoredL
 /// # Errors
 ///
 /// [`StoreError::Db`] when the lock cannot be taken.
-async fn lock(db: impl Into<Db<'_>>) -> Result<(), StoreError> {
+pub(crate) async fn lock(db: impl Into<Db<'_>>) -> Result<(), StoreError> {
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let db = &mut *conn;
     sqlx::query("SELECT pg_advisory_xact_lock($1)")

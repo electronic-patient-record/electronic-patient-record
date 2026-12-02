@@ -167,11 +167,12 @@ pub async fn active_for(
     Ok(by_patient)
 }
 
-/// The active consents that apply to each of `patient_ids`: its own, and the **refusals** of every record merged
-/// into it ([`consent::refusals`]: a refusal does not lapse because two records were joined, and a permission does not
-/// follow). Two queries however
-/// many patients (CQ-10). A patient with neither has no entry; one with merged-in records but no
-/// consent has an empty entry. Keys are lower case.
+/// The active consents that apply to each of `patient_ids`: its own, and the **refusals** of every
+/// other record connected to it by active merges in either direction ([`consent::refusals`]: a
+/// refusal on either a merged-in source or a surviving target applies to every record in the merge
+/// component, and a permission does not follow). Two queries however many patients (CQ-10). A
+/// patient with neither has no entry; one with connected merged records but no consent has an empty
+/// entry. Keys are lower case.
 ///
 /// # Errors
 ///
@@ -183,16 +184,16 @@ pub async fn active_with_merged(
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let db = &mut *conn;
     let ids = ids::uuids(patient_ids);
-    let sources = crate::links::sources_of_many(&mut *db, &ids).await?;
+    let peers = crate::links::component_of_many(&mut *db, &ids).await?;
     let mut all = ids.clone();
-    all.extend(sources.values().flatten().cloned());
+    all.extend(peers.values().flatten().cloned());
     all.sort();
     all.dedup();
     let consents = active_for(&mut *db, &all).await?;
     let mut out = HashMap::new();
     for id in &ids {
         let own = consents.get(id).cloned();
-        let merged = sources.get(id);
+        let merged = peers.get(id);
         if own.is_none() && merged.is_none() {
             continue;
         }

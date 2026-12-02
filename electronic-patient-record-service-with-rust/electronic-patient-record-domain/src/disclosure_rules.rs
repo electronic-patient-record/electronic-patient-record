@@ -632,5 +632,22 @@ mod tests {
         assert_eq!(full.review(day("2027-11-27")), Review::Lapsed);
         let partial = REVIEW.replace("data_protection_officer = \"D\"\n", "");
         assert!(parse(&format!("{HEAD}{partial}"), "mine").is_err());
+        assert!(parse("not = [valid toml", "mine").is_err());
+        assert!(
+            parse(
+                "[pack]\nid = \"Bad_ID\"\nplace = \"Somewhere\"\nlaw_as_of = \"2026-11-26\"\n",
+                "mine"
+            )
+            .is_err()
+        );
+        // Blank note on a rule is refused.
+        let blank_note = format!(
+            "{HEAD}[[rule]]\nkey = \"flag\"\nvalue = \"count\"\nsource = \"Law\"\nnote = \"   \"\n"
+        );
+        assert!(parse(&blank_note, "mine").is_err());
+        // Direct defensive check: a Pack struct with review_due but missing reviewer is Unreviewed.
+        let mut broken = full;
+        broken.head.lawyer = None;
+        assert_eq!(broken.review(day("2027-01-01")), Review::Unreviewed);
     }
 }

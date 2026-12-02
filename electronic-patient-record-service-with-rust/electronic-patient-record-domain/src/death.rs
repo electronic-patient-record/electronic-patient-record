@@ -550,5 +550,28 @@ mod tests {
             reason: String::new(),
         };
         assert_eq!(advance(&a, &step), Err(Refusal::ReasonRequired));
+
+        let unknown_date = report(
+            Source::Hospital,
+            nurse(),
+            Occurred::NotKnown {
+                reason: "found at home".into(),
+            },
+            "reported by family",
+            now(),
+        )
+        .unwrap();
+        assert!(!answer(std::slice::from_ref(&unknown_date)).confirmed());
+        let verified = advance(
+            &unknown_date,
+            &Step {
+                to: Verified,
+                by: nurse(),
+                reason: "confirmed".into(),
+            },
+        )
+        .unwrap();
+        assert!(answer(&[verified]).confirmed());
+        assert!(!Answer::NotKnownToHaveDied.confirmed());
     }
 }

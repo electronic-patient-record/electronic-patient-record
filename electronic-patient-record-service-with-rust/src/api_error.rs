@@ -329,4 +329,40 @@ mod tests {
             "application/problem+json"
         );
     }
+
+    #[tokio::test]
+    async fn every_status_and_store_error_variant_maps_to_expected_rest_and_fhir_shapes() {
+        assert_eq!(
+            ApiError::unauthorized("nope").status(),
+            StatusCode::UNAUTHORIZED
+        );
+        let boxed: Box<Response> = ApiError::not_found().into();
+        assert_eq!(boxed.status(), StatusCode::NOT_FOUND);
+
+        assert_eq!(
+            ApiError::from(&StoreError::NotFound).status(),
+            StatusCode::NOT_FOUND
+        );
+        assert_eq!(
+            ApiError::from(&StoreError::BadQuery("bad".into())).status(),
+            StatusCode::BAD_REQUEST
+        );
+        let temp = ApiError::from(&StoreError::TemporaryIdentityCleared);
+        assert_eq!(temp.status(), StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(
+            body(&temp)["error_codes"],
+            serde_json::json!(["temporary_identity_reason_required"])
+        );
+
+        for (err, expected_code) in [
+            (ApiError::not_found(), "not-found"),
+            (ApiError::conflict("stale"), "conflict"),
+            (ApiError::invalid(vec!["a".into(), "b".into()]), "invalid"),
+        ] {
+            let r = err.into_fhir_response();
+            let bytes = axum::body::to_bytes(r.into_body(), 1 << 16).await.unwrap();
+            let v: Value = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(v["issue"][0]["code"], expected_code);
+        }
+    }
 }

@@ -109,6 +109,7 @@ mod tests {
     #[test]
     fn a_basis_is_exactly_one_of_the_words() {
         assert_eq!(Basis::parse("asked-agreed"), Some(Basis::AskedAgreed));
+        assert_eq!(Basis::AskedAgreed.word(), "asked-agreed");
         assert_eq!(
             Basis::parse(" could-not-ask:unconscious "),
             Some(Basis::CouldNotAsk(Reason::Unconscious))

@@ -977,4 +977,159 @@ mod tests {
             ("mllp:ward-system", Duration::from_secs(5), 2)
         );
     }
+
+    fn dead_pool() -> PgPool {
+        sqlx::postgres::PgPoolOptions::new()
+            .acquire_timeout(Duration::from_millis(20))
+            .connect_lazy("postgres://127.0.0.1:1/never")
+            .unwrap()
+    }
+
+    fn test_peer() -> SocketAddr {
+        SocketAddr::from(([127_u8, 0_u8, 0_u8, 1_u8], 40000_u16))
+    }
+
+    /// Fault-injecting stream whose reads return an I/O error.
+    struct FailingReadStream;
+
+    impl AsyncRead for FailingReadStream {
+        fn poll_read(
+            self: std::pin::Pin<&mut Self>,
+            _cx: &mut std::task::Context<'_>,
+            _buf: &mut tokio::io::ReadBuf<'_>,
+        ) -> std::task::Poll<std::io::Result<()>> {
+            std::task::Poll::Ready(Err(std::io::Error::new(
+                std::io::ErrorKind::ConnectionReset,
+                "injected read failure",
+            )))
+        }
+    }
+
+    impl AsyncWrite for FailingReadStream {
+        fn poll_write(
+            self: std::pin::Pin<&mut Self>,
+            _cx: &mut std::task::Context<'_>,
+            buf: &[u8],
+        ) -> std::task::Poll<std::io::Result<usize>> {
+            std::task::Poll::Ready(Ok(buf.len()))
+        }
+        fn poll_flush(
+            self: std::pin::Pin<&mut Self>,
+            _cx: &mut std::task::Context<'_>,
+        ) -> std::task::Poll<std::io::Result<()>> {
+            std::task::Poll::Ready(Ok(()))
+        }
+        fn poll_shutdown(
+            self: std::pin::Pin<&mut Self>,
+            _cx: &mut std::task::Context<'_>,
+        ) -> std::task::Poll<std::io::Result<()>> {
+            std::task::Poll::Ready(Ok(()))
+        }
+    }
+
+    #[tokio::test]
+    async fn connection_closes_on_bad_frame_non_utf8_non_hl7_read_error_idle_and_stop() {
+        let db = dead_pool();
+        let peer = test_peer();
+        let mut cfg = Config::local(peer);
+        cfg.idle = Duration::from_millis(40);
+        cfg.processing_id = Some('P');
+
+        // 1. Invalid MLLP bytes (missing <VT>) close the connection.
+        let (mut client, server) = tokio::io::duplex(4096);
+        let (_tx, rx) = tokio::sync::watch::channel(false);
+        client.write_all(b"GET / HTTP/1.1\r\n").await.unwrap();
+        connection(server, peer, None, &db, &cfg, rx).await;
+
+        // 2. Non-UTF-8 frame closes the connection.
+        let (mut client, server) = tokio::io::duplex(4096);
+        let (_tx, rx) = tokio::sync::watch::channel(false);
+        client.write_all(&frame(&[0xFF_u8, 0xFE_u8])).await.unwrap();
+        connection(server, peer, None, &db, &cfg, rx).await;
+
+        // 3. Valid UTF-8 frame that is not an HL7 message closes the connection.
+        let (mut client, server) = tokio::io::duplex(4096);
+        let (_tx, rx) = tokio::sync::watch::channel(false);
+        client.write_all(&frame(b"not hl7 at all")).await.unwrap();
+        connection(server, peer, None, &db, &cfg, rx).await;
+
+        // 4. Valid HL7 message refused by processing_id returns a framed ACK without hitting DB.
+        let wrong_mode =
+            b"MSH|^~\\&|PAS|HOSP|EPR|HOSP|20261021090000||ADT^A28|MSG001|T|2.5\rPID|1||12345\r";
+        let (mut client, server) = tokio::io::duplex(4096);
+        let (_tx, rx) = tokio::sync::watch::channel(false);
+        let srv = tokio::spawn({
+            let db = db.clone();
+            let cfg = cfg.clone();
+            async move { connection(server, peer, None, &db, &cfg, rx).await }
+        });
+        client.write_all(&frame(wrong_mode)).await.unwrap();
+        let mut reply = vec![0_u8; 4096];
+        let n = client.read(&mut reply).await.unwrap();
+        assert!(n > 0);
+        let mut reply_buf = reply.get(..n).unwrap_or(&[]).to_vec();
+        let ack = take_frame(&mut reply_buf, MAX_FRAME).unwrap().unwrap();
+        let ack_text = String::from_utf8(ack).unwrap();
+        assert!(
+            ack_text.contains("MSA|") && ack_text.contains("|MSG001"),
+            "{ack_text}"
+        );
+        drop(client); // Clean EOF ends connection.
+        srv.await.unwrap();
+
+        // 5. Write-error fault: client drops immediately after sending so write_all fails.
+        let (mut client, server) = tokio::io::duplex(4096);
+        let (_tx, rx) = tokio::sync::watch::channel(false);
+        client.write_all(&frame(wrong_mode)).await.unwrap();
+        drop(client);
+        connection(server, peer, None, &db, &cfg, rx).await;
+
+        // 6. Read-error fault closes connection cleanly.
+        let (_tx, rx) = tokio::sync::watch::channel(false);
+        connection(FailingReadStream, peer, None, &db, &cfg, rx).await;
+
+        // 7. Idle timeout closes silent connection.
+        let (_client, server) = tokio::io::duplex(4096);
+        let (_tx, rx) = tokio::sync::watch::channel(false);
+        connection(server, peer, None, &db, &cfg, rx).await;
+
+        // 8. Shutdown signal interrupts an idle connection immediately.
+        let (_client, server) = tokio::io::duplex(4096);
+        let (tx, rx) = tokio::sync::watch::channel(false);
+        let mut slow_cfg = cfg.clone();
+        slow_cfg.idle = Duration::from_secs(30);
+        let srv = tokio::spawn({
+            let db = db.clone();
+            async move { connection(server, peer, None, &db, &slow_cfg, rx).await }
+        });
+        tokio::task::yield_now().await;
+        let _ = tx.send(true);
+        tokio::time::timeout(Duration::from_secs(1), srv)
+            .await
+            .unwrap()
+            .unwrap();
+
+        // 9. Already-set stop signal exits immediately before reading.
+        let (_client, server) = tokio::io::duplex(4096);
+        let (tx, rx) = tokio::sync::watch::channel(true);
+        drop(tx);
+        connection(server, peer, None, &db, &cfg, rx).await;
+    }
+
+    #[tokio::test]
+    async fn certificate_name_and_stop_kept_handle_missing_or_invalid_inputs() {
+        let garbage = rustls_pki_types::CertificateDer::from(vec![0_u8, 1_u8, 2_u8]);
+        assert_eq!(
+            certificate_name(&garbage, &["sender.example".to_string()]),
+            None
+        );
+        // With nothing kept, stop_kept returns true immediately.
+        assert!(stop_kept().await);
+        // Config::from_env reads the scoped runtime.
+        let rt = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[]),
+        ));
+        let got = crate::runtime::Runtime::scope(rt, async { Config::from_env() }).await;
+        assert!(got.unwrap().is_none());
+    }
 }

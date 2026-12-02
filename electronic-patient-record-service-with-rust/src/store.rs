@@ -164,4 +164,17 @@ mod tests {
             "not a driver error"
         );
     }
+
+    #[tokio::test]
+    async fn append_version_maps_connection_failure_to_unavailable() {
+        let dead = sqlx::postgres::PgPoolOptions::new()
+            .acquire_timeout(std::time::Duration::from_millis(20))
+            .connect_lazy("postgres://127.0.0.1:1/never")
+            .unwrap();
+        let err = append_version(&dead, "patients", sqlx::query("SELECT 1"))
+            .await
+            .err()
+            .expect("dead pool must fail");
+        assert!(matches!(err, StoreError::Unavailable(m) if m.starts_with("patients: ")));
+    }
 }

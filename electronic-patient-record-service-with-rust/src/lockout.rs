@@ -158,4 +158,121 @@ mod tests {
         let v = l.check("new");
         assert!(v.allowed && v.overflowed);
     }
+
+    #[tokio::test]
+    async fn lockout_middleware_counts_401s_locks_out_and_survives_audit_db_failure() {
+        use axum::{body::Body, routing::get};
+        use tower::ServiceExt;
+
+        let rt = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[(SETTING, "2")]),
+        ));
+        let parsed = crate::runtime::Runtime::scope(rt, async { count_from_env() })
+            .await
+            .unwrap();
+        assert_eq!(parsed, NonZeroU32::new(2));
+
+        let dead = sqlx::postgres::PgPoolOptions::new()
+            .acquire_timeout(std::time::Duration::from_millis(20))
+            .connect_lazy("postgres://127.0.0.1:1/never")
+            .unwrap();
+
+        // `None` leaves the router untouched.
+        let off = layer(
+            Router::new().route("/api/x", get(|| async { StatusCode::UNAUTHORIZED })),
+            None,
+            dead.clone(),
+        );
+        let r = off
+            .oneshot(
+                axum::http::Request::builder()
+                    .uri("/api/x")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(r.status(), StatusCode::UNAUTHORIZED);
+
+        // With lockout after 2 401s: no IpAddr passes through; 2 401s pass; 3rd is 429 (even with dead audit DB).
+        let app = layer(
+            Router::new()
+                .route("/api/x", get(|| async { StatusCode::UNAUTHORIZED }))
+                .route(
+                    "/fhir/R4/Patient",
+                    get(|| async { StatusCode::UNAUTHORIZED }),
+                ),
+            Some(limiter(NonZeroU32::new(2).unwrap())),
+            dead.clone(),
+        );
+        let ip = IpAddr::from([198, 51, 100, 9]);
+
+        let no_ip = app
+            .clone()
+            .oneshot(
+                axum::http::Request::builder()
+                    .uri("/api/x")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(no_ip.status(), StatusCode::UNAUTHORIZED);
+
+        for expected in [
+            StatusCode::UNAUTHORIZED,
+            StatusCode::UNAUTHORIZED,
+            StatusCode::TOO_MANY_REQUESTS,
+            StatusCode::TOO_MANY_REQUESTS,
+        ] {
+            let res = app
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri(if expected == StatusCode::TOO_MANY_REQUESTS {
+                            "/fhir/R4/Patient"
+                        } else {
+                            "/api/x"
+                        })
+                        .extension(ip)
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(res.status(), expected);
+            if expected == StatusCode::TOO_MANY_REQUESTS {
+                assert!(res.headers().contains_key(header::RETRY_AFTER));
+            }
+        }
+
+        // Overflowed verdict increments RATE_LIMIT_OVERFLOWED and passes through.
+        let overflow_router = Router::new()
+            .route(
+                "/api/x",
+                get(|| async {
+                    let mut res = axum::response::IntoResponse::into_response("ok");
+                    res.extensions_mut().insert(Verdict {
+                        allowed: true,
+                        limit: 1,
+                        remaining: 0,
+                        reset_seconds: 60,
+                        first_refusal: false,
+                        overflowed: true,
+                    });
+                    res
+                }),
+            )
+            .layer(from_fn_with_state(Gate { db: dead }, answer_mw));
+        let ov = overflow_router
+            .oneshot(
+                axum::http::Request::builder()
+                    .uri("/api/x")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(ov.status(), StatusCode::OK);
+    }
 }

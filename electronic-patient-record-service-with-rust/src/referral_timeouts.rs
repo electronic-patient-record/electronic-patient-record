@@ -193,4 +193,27 @@ mod tests {
             assert!(e.starts_with("EPR_REFERRAL_TIMEOUTS"), "{bad}: {e}");
         }
     }
+
+    #[tokio::test]
+    async fn init_caches_valid_timeouts_and_rejects_invalid_ones() {
+        let valid = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[(
+                "EPR_REFERRAL_TIMEOUTS",
+                r#"{"no_response_days":{"urgent":2}}"#,
+            )]),
+        ));
+        crate::runtime::Runtime::scope(valid, async {
+            assert!(init().is_ok());
+            assert_eq!(current().untimed_no_response().len(), 3);
+        })
+        .await;
+
+        let bad = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[("EPR_REFERRAL_TIMEOUTS", "not json")]),
+        ));
+        crate::runtime::Runtime::scope(bad, async {
+            assert!(init().is_err());
+        })
+        .await;
+    }
 }

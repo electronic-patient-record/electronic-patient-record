@@ -121,4 +121,32 @@ mod tests {
             context("a", Purpose::Operations)
         );
     }
+
+    #[tokio::test]
+    async fn runtime_cursor_key_uses_process_default_or_configured_hex() {
+        let unset = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[]),
+        ));
+        crate::runtime::Runtime::scope(unset, async {
+            assert!(check_settings().is_ok());
+        })
+        .await;
+
+        let hex_key = "ab".repeat(32);
+        let valid = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[(SETTING, hex_key.as_str())]),
+        ));
+        crate::runtime::Runtime::scope(valid, async {
+            assert!(check_settings().is_ok());
+        })
+        .await;
+
+        let bad = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[(SETTING, "not-hex")]),
+        ));
+        crate::runtime::Runtime::scope(bad, async {
+            assert!(check_settings().is_err());
+        })
+        .await;
+    }
 }

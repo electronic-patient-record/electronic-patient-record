@@ -352,22 +352,36 @@ pub async fn update_with_rules(
     }
 }
 
-/// One version of a result, by number.
-async fn version_of(
+/// Several versions of results in one query, keyed by `(result_id, version)`.
+async fn versions_of(
     db: &mut sqlx::PgConnection,
-    result_id: &str,
-    version: i32,
-) -> Result<StoredResult, StoreError> {
-    let row = sqlx::query(AssertSqlSafe(format!(
-        "SELECT {COLUMNS} FROM result_versions WHERE result_id = $1::uuid AND version = $2"
+    wanted: &[(String, i32)],
+) -> Result<std::collections::HashMap<(String, i32), StoredResult>, StoreError> {
+    if wanted.is_empty() {
+        return Ok(std::collections::HashMap::new());
+    }
+    let result_ids: Vec<String> = wanted
+        .iter()
+        .map(|(id, _)| ids::uuid(id).ok_or(StoreError::NotFound))
+        .collect::<Result<_, _>>()?;
+    let versions: Vec<i32> = wanted.iter().map(|(_, v)| *v).collect();
+    let rows = sqlx::query(AssertSqlSafe(format!(
+        "SELECT {COLUMNS} FROM result_versions
+         JOIN UNNEST($1::uuid[], $2::int[]) AS want(want_result_id, want_version)
+           ON result_versions.result_id = want.want_result_id
+          AND result_versions.version = want.want_version"
     )))
-    .bind(result_id.to_string())
-    .bind(version)
-    .fetch_optional(&mut *db)
+    .bind(result_ids)
+    .bind(versions)
+    .fetch_all(db)
     .await
-    .map_err(db_err)?
-    .ok_or(StoreError::NotFound)?;
-    row_to_stored(&row)
+    .map_err(db_err)?;
+    let mut out = std::collections::HashMap::with_capacity(rows.len());
+    for row in &rows {
+        let stored = row_to_stored(row)?;
+        out.insert((stored.id.clone(), stored.version), stored);
+    }
+    Ok(out)
 }
 
 /// Every result for a patient (and records merged into it) at its current version, newest filed
@@ -407,7 +421,8 @@ pub async fn list(db: impl Into<Db<'_>>, patient_id: &str) -> Result<Vec<ResultV
         .iter()
         .map(row_to_sign_off)
         .collect::<Result<Vec<_>, _>>()?;
-    let mut out = Vec::with_capacity(currents.len());
+    let mut staged = Vec::with_capacity(currents.len());
+    let mut wanted = Vec::new();
     for current in currents {
         let mine: Vec<&StoredSignOff> = sign_offs
             .iter()
@@ -416,10 +431,20 @@ pub async fn list(db: impl Into<Db<'_>>, patient_id: &str) -> Result<Vec<ResultV
         let versions: Vec<i32> = mine.iter().map(|s| s.version).collect();
         let state = results::sign_off_state(current.version, current.result.status, &versions);
         let last = mine.last().map(|s| (*s).clone());
+        if let (SignOff::ChangedSinceSignOff, Some(s)) = (&state, &last) {
+            wanted.push((current.id.clone(), s.version));
+        }
+        staged.push((current, state, last));
+    }
+    let mut signed_versions = versions_of(&mut *db, &wanted).await?;
+    let mut out = Vec::with_capacity(staged.len());
+    for (current, state, last) in staged {
         let signed_version = match (&state, &last) {
-            (SignOff::ChangedSinceSignOff, Some(s)) => {
-                Some(version_of(&mut *db, &current.id, s.version).await?)
-            }
+            (SignOff::ChangedSinceSignOff, Some(s)) => Some(
+                signed_versions
+                    .remove(&(current.id.clone(), s.version))
+                    .ok_or(StoreError::NotFound)?,
+            ),
             _ => None,
         };
         out.push(ResultView {
@@ -448,10 +473,29 @@ pub async fn sign_off(
     version: i32,
     signer: &str,
 ) -> Result<(StoredSignOff, bool), StoreError> {
+    let (signed, created, _) =
+        sign_off_with_owner(db, patient_id, result_id, version, signer).await?;
+    Ok((signed, created))
+}
+
+/// As [`sign_off`], also returning the patient record id that owns the result (which may differ from
+/// `patient_id` when the result was filed on a merged-in record, for AG-6 audit provenance).
+///
+/// # Errors
+///
+/// As [`sign_off`].
+pub async fn sign_off_with_owner(
+    db: impl Into<Db<'_>>,
+    patient_id: &str,
+    result_id: &str,
+    version: i32,
+    signer: &str,
+) -> Result<(StoredSignOff, bool, String), StoreError> {
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let db = &mut *conn;
     lock(&mut *db, result_id).await?;
     let current = current(&mut *db, patient_id, result_id).await?;
+    let owner = current.patient_id.clone();
     if current.version != version {
         return Err(StoreError::Conflict {
             current: current.version,
@@ -483,7 +527,7 @@ pub async fn sign_off(
             &source(&current.id, version),
         )
         .await?;
-        return Ok((row_to_sign_off(&row)?, true));
+        return Ok((row_to_sign_off(&row)?, true, owner));
     }
     let row = sqlx::query(AssertSqlSafe(format!(
         "SELECT {SIGN_COLUMNS} FROM result_signoffs WHERE result_id = $1::uuid AND result_version = $2"
@@ -493,5 +537,5 @@ pub async fn sign_off(
     .fetch_one(&mut *db)
     .await
     .map_err(db_err)?;
-    Ok((row_to_sign_off(&row)?, false))
+    Ok((row_to_sign_off(&row)?, false, owner))
 }

@@ -167,5 +167,18 @@ mod tests {
             ..declined()
         };
         assert_eq!(validate(&unsaid, Some(&p), now()).len(), 2);
+
+        for g in Ground::ALL {
+            assert_eq!(
+                serde_json::to_value(g).unwrap(),
+                serde_json::Value::String(g.as_str().into())
+            );
+        }
+        let too_long = Declined {
+            because: "a".repeat(WORDS_LIMIT + 1),
+            ..declined()
+        };
+        let ps = validate(&too_long, Some(&p), now());
+        assert!(ps.iter().any(|m| m.contains("up to")), "{ps:?}");
     }
 }

@@ -499,5 +499,69 @@ mod tests {
             problems(&now_, now()).is_empty(),
             "moved to version 2 with a site"
         );
+
+        assert_eq!(
+            amendment_refusal(&was, &now_, Some(&"r".repeat(LONG + 1))).as_deref(),
+            Some("the reason is too long")
+        );
+
+        let mut bad = lower_gi();
+        bad.condition = "c".repeat(SHORT + 1);
+        bad.code = Some(Code {
+            system: " ".into(),
+            code: "123".into(),
+            display: Some(" ".into()),
+        });
+        bad.instruction = Some(" ".into());
+        bad.grounds = Grounds {
+            kind: GroundsKind::Result,
+            detail: "positive".into(),
+            result_id: Some("not-a-uuid".into()),
+        };
+        let ps = problems(&bad, jiff::Timestamp::MAX);
+        assert!(
+            ps.iter().any(|m| m.contains("condition is too long")),
+            "{ps:?}"
+        );
+        assert!(ps.iter().any(|m| m.contains("code system")), "{ps:?}");
+        assert!(ps.iter().any(|m| m.contains("code display")), "{ps:?}");
+        assert!(ps.iter().any(|m| m.contains("instruction")), "{ps:?}");
+        assert!(
+            ps.iter().any(|m| m.contains("outside the calendar")),
+            "{ps:?}"
+        );
+        assert!(ps.iter().any(|m| m.contains("not a result id")), "{ps:?}");
+
+        let out_with_code = Outcome {
+            kind: OutcomeKind::Confirmed,
+            diagnosis: Some("Carcinoma".into()),
+            code: Some(Code {
+                system: " ".into(),
+                code: " ".into(),
+                display: None,
+            }),
+            by: Some(" ".into()),
+            detail: "biopsy".into(),
+        };
+        let ops = outcome_problems(&out_with_code);
+        assert!(ops.iter().any(|m| m.contains("outcome by")), "{ops:?}");
+        assert!(
+            ops.iter().any(|m| m.contains("diagnosis code system")),
+            "{ops:?}"
+        );
+        assert!(
+            ops.iter()
+                .any(|m| m.contains("diagnosis code must not be blank")),
+            "{ops:?}"
+        );
+
+        let ruled = Outcome {
+            kind: OutcomeKind::RuledOut,
+            diagnosis: None,
+            code: None,
+            by: Some("Dr B".into()),
+            detail: "normal".into(),
+        };
+        assert!(outcome_problems(&ruled).is_empty());
     }
 }

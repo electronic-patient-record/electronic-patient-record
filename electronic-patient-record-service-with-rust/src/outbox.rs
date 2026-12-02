@@ -353,7 +353,7 @@ pub async fn record(attempt: &Attempt, conn: &mut PgConnection) -> Result<(), sq
     };
     row.resource_ref = Some(format!("outbox/{}", attempt.event_id));
     if let Some(route) = route.filter(|_| !tampered) {
-        row.patient_ref = route.patient_id;
+        row.patient_ref = route.patient_id.map(|id| format!("Patient/{id}"));
         row.purpose_of_use = Some(route.purpose);
     }
     row.detail = Some(serde_json::json!({

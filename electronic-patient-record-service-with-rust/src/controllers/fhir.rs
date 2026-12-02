@@ -460,19 +460,20 @@ pub(super) async fn search_patients(
     // One page, filled past what a refusal of disclosure hides, with the next page as `Bundle.link`.
     let (found, next) =
         match patients::search_service(&ctx, &agent, &subject, &headers, &search, &uri).await {
-            Ok((found, next)) => (found, next.as_ref().and_then(next_url)),
+            Ok((found, next, _)) => (found, next.as_ref().and_then(next_url)),
             Err(e) => return refusal(&e, false),
         };
-    let mut deaths = HashMap::new();
-    for s in &found {
-        match death_of(&ctx, &subject, &s.id).await {
-            Ok(Some(answer)) => {
-                deaths.insert(s.id.clone(), answer);
-            }
-            Ok(None) => {}
-            Err(e) => return internal(&e),
+    let may_see_death = !auth::authentication_enforced()
+        || policy::gate(&subject, Resource::DeathAssertion, policy::Action::Read);
+    let deaths = if may_see_death {
+        let ids: Vec<String> = found.iter().map(|s| s.id.clone()).collect();
+        match death_store::answers_for_many(&ctx.pool(), &ids).await {
+            Ok(map) => map,
+            Err(e) => return internal(&e.to_string()),
         }
-    }
+    } else {
+        HashMap::new()
+    };
     match bundle(
         &found,
         next.as_deref(),
@@ -524,6 +525,24 @@ async fn update_patient(
         Ok(v) => v,
         Err(r) => return *r,
     };
+    // Authorise before reading death status so unauthorised callers cannot probe deceased state (unaudited oracle).
+    let purpose = match super::common::purpose_of(&headers) {
+        Ok(p) => p,
+        Err(r) => return one(&ctx, &subject, Err(r), StatusCode::OK, true).await,
+    };
+    if let Err(r) = super::common::authorize(
+        &ctx.pool(),
+        &agent,
+        &subject,
+        electronic_patient_record_domain::policy::Resource::PatientIdentity,
+        electronic_patient_record_domain::policy::Action::Update,
+        purpose,
+        Some(&id),
+    )
+    .await
+    {
+        return one(&ctx, &subject, Err(r), StatusCode::OK, true).await;
+    }
     // Only what this subject could read back is let through. A failed look refuses it, which is safe.
     let deceased = death_of(&ctx, &subject, &id)
         .await

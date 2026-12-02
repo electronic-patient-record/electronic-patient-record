@@ -667,4 +667,48 @@ mod tests {
         );
         assert_eq!(refused.fhir_annotation()["text"], refused.describe());
     }
+
+    #[test]
+    fn every_state_word_matches_its_stored_name() {
+        let states = [
+            (State::Requested, "requested"),
+            (
+                State::Accepted {
+                    by: "c".into(),
+                    reason: "ok".into(),
+                },
+                "accepted",
+            ),
+            (State::Applied { version: 2 }, "applied"),
+            (
+                State::Denied {
+                    by: "c".into(),
+                    ground: Ground::Other,
+                    reason: "no".into(),
+                    disagreement: None,
+                },
+                "denied",
+            ),
+            (State::Withdrawn, "withdrawn"),
+        ];
+        for (s, expected) in states {
+            assert_eq!(s.word(), expected);
+        }
+        assert!(
+            Notice::Refused {
+                ground: Ground::NotOurs,
+                disagreement: None,
+            }
+            .describe()
+            .contains("did not make")
+        );
+        assert!(
+            Notice::Refused {
+                ground: Ground::NotAvailableToRequester,
+                disagreement: None,
+            }
+            .describe()
+            .contains("may have amended")
+        );
+    }
 }

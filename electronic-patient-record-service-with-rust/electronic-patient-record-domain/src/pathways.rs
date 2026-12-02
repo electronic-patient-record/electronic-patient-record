@@ -802,6 +802,18 @@ mod tests {
                 "should be version 1",
             ),
             (
+                "[[pathway]]\nid = \" \"\nversion = 1\ntitle = \"T\"\nsources = [\"S\"]\napproved_by = \"\"\napproved_on = \"\"\nclock_from = \"point-of-suspicion\"\npriority = \"urgent\"\nno_target_reason = \"\"\n"
+                    .to_string()
+                    + target,
+                "needs an id, a title and its sources",
+            ),
+            (
+                "[[pathway]]\nid = \"x\"\nversion = 1\ntitle = \"T\"\nsources = [\"S\"]\napproved_by = \"Dr A\"\napproved_on = \"not-a-day\"\nclock_from = \"point-of-suspicion\"\npriority = \"urgent\"\nno_target_reason = \"\"\n"
+                    .to_string()
+                    + target,
+                "approver and a YYYY-MM-DD day",
+            ),
+            (
                 head(1, "priority = \"urgent\"\nno_target_reason = \"\"\n"),
                 "no_target_reason",
             ),
@@ -829,5 +841,79 @@ mod tests {
             let err = parse(&text).expect_err(&text);
             assert!(err.contains(words), "{text}: {err}");
         }
+
+        assert!(rank(Priority::Routine) < rank(Priority::Urgent));
+        assert!(rank(Priority::Urgent) < rank(Priority::Asap));
+        assert!(rank(Priority::Asap) < rank(Priority::Stat));
+
+        let parsed = parse(&ok).unwrap();
+        let no_bands = &parsed[0];
+        let dup_factor = vec!["f1".to_string(), "f1".to_string()];
+        let ps = problems(
+            no_bands,
+            &Choice {
+                band: Some("unexpected"),
+                factors: &dup_factor,
+                ..Choice::default()
+            },
+        );
+        assert!(ps.iter().any(|m| m.contains("has no bands")), "{ps:?}");
+        assert!(ps.iter().any(|m| m.contains("given twice")), "{ps:?}");
+
+        let banded_toml = "[[pathway]]\nid = \"b\"\nversion = 1\ntitle = \"B\"\nsources = [\"S\"]\napproved_by = \"\"\napproved_on = \"\"\nclock_from = \"point-of-suspicion\"\nno_target_reason = \"\"\n[[pathway.band]]\nid = \"high\"\ntext = \"High\"\npriority = \"urgent\"\nneeds_result = false\n[[pathway.band.target]]\nid = \"t\"\ntext = \"Seen\"\ndays = 7\n";
+        let banded = &parse(banded_toml).unwrap()[0];
+        let ps = problems(
+            banded,
+            &Choice {
+                band: Some("missing"),
+                ..Choice::default()
+            },
+        );
+        assert!(
+            ps.iter().any(|m| m.contains("has no band missing")),
+            "{ps:?}"
+        );
+        // Invalid TOML and plan() returning None for an invalid choice.
+        assert!(parse("not = [valid toml").is_err());
+        let now: jiff::Timestamp = "2026-11-10T10:00:00Z".parse().unwrap();
+        assert!(
+            plan(
+                banded,
+                &Choice {
+                    band: Some("missing"),
+                    ..Choice::default()
+                },
+                now,
+                now,
+                jiff::tz::TimeZone::UTC,
+            )
+            .is_none()
+        );
+        // Duplicate target / band / factor ids are refused.
+        let dup_target = ok.clone() + target;
+        assert!(parse(&dup_target).is_err());
+        let dup_band = banded_toml.to_string()
+            + "[[pathway.band]]\nid = \"high\"\ntext = \"High2\"\npriority = \"urgent\"\nneeds_result = false\n[[pathway.band.target]]\nid = \"t\"\ntext = \"Seen\"\ndays = 7\n";
+        assert!(parse(&dup_band).is_err());
+        let dup_factor = ok.clone()
+            + "[[pathway.factor]]\nid = \"f\"\ntext = \"F\"\npriority = \"asap\"\n[[pathway.factor]]\nid = \"f\"\ntext = \"F2\"\npriority = \"asap\"\n";
+        assert!(parse(&dup_factor).is_err());
+        // A factor with lower priority does not lower the base priority.
+        let lower_factor_toml =
+            ok + "[[pathway.factor]]\nid = \"low\"\ntext = \"Low\"\npriority = \"routine\"\n";
+        let lower = &parse(&lower_factor_toml).unwrap()[0];
+        let lower_factors = vec!["low".to_string()];
+        let planned = plan(
+            lower,
+            &Choice {
+                factors: &lower_factors,
+                ..Choice::default()
+            },
+            now,
+            now,
+            jiff::tz::TimeZone::UTC,
+        )
+        .unwrap();
+        assert_eq!(planned.priority, Priority::Urgent);
     }
 }

@@ -139,5 +139,14 @@ mod tests {
         assert_eq!(state(State::Active, None, day("2099-01-01")), State::Active);
         let words: Vec<&str> = State::STORED.iter().map(|s| s.word()).collect();
         assert_eq!(words, ["active", "ended"]);
+        assert_eq!(State::Lapsed.word(), "lapsed");
+        let too_long = NewEntry {
+            reason: "a".repeat(REASON_LIMIT + 1),
+            until: None,
+        };
+        assert_eq!(
+            problems(&too_long, day("2026-11-09")),
+            vec!["the reason is too long"]
+        );
     }
 }

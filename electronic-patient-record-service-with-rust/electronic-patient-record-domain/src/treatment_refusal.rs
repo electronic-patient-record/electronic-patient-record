@@ -465,30 +465,33 @@ pub fn summarise<'a>(records: impl IntoIterator<Item = &'a RefusalRecord>) -> Su
 }
 
 /// The task event a change of state raises (TL-3, RF-7), with its facts, or none: `treatment-refusal-doubted` when a
-/// refusal comes to be doubted (`kind`; `withdrawal_heard`, `true` or `false`), `treatment-refusal-resolved` when a
+/// refusal comes to be doubted (`kind`; `withdrawal_heard`, `true` or `false`), or when a doubted refusal first gains a
+/// heard withdrawal (`withdrawal_heard` transitions from `false` to `true`); `treatment-refusal-resolved` when a
 /// doubted one stops being doubted (`kind`; `state`, the state reached). `before` is `None` for a new refusal. A
-/// doubted refusal changed but still doubted raises nothing: its task, if any, is still open. The facts never carry what
-/// is refused: a task names its rule's words, and its source.
+/// doubted refusal changed with no new withdrawal heard raises nothing: its task, if any, is still open. The facts
+/// never carry what is refused: a task names its rule's words, and its source.
 #[must_use]
 pub fn task_event(
-    before: Option<State>,
+    before: Option<&RefusalRecord>,
     after: &RefusalRecord,
 ) -> Option<(
     crate::task_rules::Event,
     std::collections::BTreeMap<String, String>,
 )> {
-    let was_doubted = before == Some(State::Doubted);
+    let was_doubted = before.is_some_and(|b| b.state == State::Doubted);
+    let had_withdrawal = before.is_some_and(|b| b.withdrawal.is_some());
     let is_doubted = after.state == State::Doubted;
+    let has_withdrawal = after.withdrawal.is_some();
     let mut facts =
         std::collections::BTreeMap::from([("kind".to_string(), after.kind.as_str().to_string())]);
     match (was_doubted, is_doubted) {
         (false, true) => {
-            let heard = if after.withdrawal.is_some() {
-                "true"
-            } else {
-                "false"
-            };
+            let heard = if has_withdrawal { "true" } else { "false" };
             facts.insert("withdrawal_heard".to_string(), heard.to_string());
+            Some((crate::task_rules::Event::TreatmentRefusalDoubted, facts))
+        }
+        (true, true) if !had_withdrawal && has_withdrawal => {
+            facts.insert("withdrawal_heard".to_string(), "true".to_string());
             Some((crate::task_rules::Event::TreatmentRefusalDoubted, facts))
         }
         (true, false) => {
@@ -543,7 +546,9 @@ mod tests {
     fn coming_to_be_doubted_raises_its_event_and_leaving_doubt_raises_the_other() {
         use crate::task_rules::Event;
         let of = |state| RefusalRecord { state, ..advance() };
-        let (event, facts) = task_event(Some(State::Stands), &of(State::Doubted)).unwrap();
+        let stands = of(State::Stands);
+        let doubted = of(State::Doubted);
+        let (event, facts) = task_event(Some(&stands), &doubted).unwrap();
         assert_eq!(event, Event::TreatmentRefusalDoubted);
         assert_eq!(facts["kind"], "advance");
         assert_eq!(facts["withdrawal_heard"], "false");
@@ -555,22 +560,24 @@ mod tests {
             task_event(None, &with).unwrap().1["withdrawal_heard"],
             "true"
         );
+        // A doubted refusal that newly hears a withdrawal raises the event with withdrawal_heard = true.
+        let (event, facts) = task_event(Some(&doubted), &with).unwrap();
+        assert_eq!(event, Event::TreatmentRefusalDoubted);
+        assert_eq!(facts["withdrawal_heard"], "true");
         for to in [State::Stands, State::Withdrawn, State::EnteredInError] {
-            let (event, facts) = task_event(Some(State::Doubted), &of(to)).unwrap();
+            let (event, facts) = task_event(Some(&doubted), &of(to)).unwrap();
             assert_eq!(event, Event::TreatmentRefusalResolved);
             assert_eq!(facts["state"], to.as_str());
         }
-        // Still doubted, or never doubted: nothing, and a new refusal that stands raises nothing.
-        assert_eq!(task_event(Some(State::Doubted), &with), None);
-        assert_eq!(
-            task_event(Some(State::Stands), &of(State::EnteredInError)),
-            None
-        );
-        assert_eq!(task_event(None, &of(State::Stands)), None);
+        // Still doubted with no new withdrawal heard, or never doubted: nothing.
+        assert_eq!(task_event(Some(&with), &with), None);
+        assert_eq!(task_event(Some(&doubted), &doubted), None);
+        assert_eq!(task_event(Some(&stands), &of(State::EnteredInError)), None);
+        assert_eq!(task_event(None, &stands), None);
         // Only facts the event declares, so a rule on them reads.
         for (event, facts) in [
             task_event(None, &with).unwrap(),
-            task_event(Some(State::Doubted), &of(State::Stands)).unwrap(),
+            task_event(Some(&doubted), &stands).unwrap(),
         ] {
             assert!(
                 facts.keys().all(|k| event.facts().contains(&k.as_str())),
@@ -835,5 +842,63 @@ mod tests {
         for i in IdentityOf::ALL {
             assert_eq!(serde_json::json!(i), i.as_str());
         }
+    }
+
+    #[test]
+    fn task_event_fires_on_doubt_first_withdrawal_and_resolution_only() {
+        let standing = advance();
+        let doubted = RefusalRecord {
+            state: State::Doubted,
+            ..advance()
+        };
+        let doubted_with_withdrawal = RefusalRecord {
+            state: State::Doubted,
+            withdrawal: Some(Withdrawal {
+                how: How::Spoken,
+                noticed_by: "Nurse A".into(),
+                at: "2026-11-25T12:00:00Z".into(),
+            }),
+            ..advance()
+        };
+
+        // Standing -> standing: no event.
+        assert_eq!(task_event(None, &standing), None);
+        assert_eq!(task_event(Some(&standing), &standing), None);
+
+        // Standing -> doubted without withdrawal.
+        let (ev, facts) = task_event(Some(&standing), &doubted).unwrap();
+        assert_eq!(ev, crate::task_rules::Event::TreatmentRefusalDoubted);
+        assert_eq!(facts.get("kind").map(String::as_str), Some("advance"));
+        assert_eq!(
+            facts.get("withdrawal_heard").map(String::as_str),
+            Some("false")
+        );
+
+        // New refusal already doubted with withdrawal heard.
+        let (ev, facts) = task_event(None, &doubted_with_withdrawal).unwrap();
+        assert_eq!(ev, crate::task_rules::Event::TreatmentRefusalDoubted);
+        assert_eq!(
+            facts.get("withdrawal_heard").map(String::as_str),
+            Some("true")
+        );
+
+        // Already doubted gaining first heard withdrawal.
+        let (ev, facts) = task_event(Some(&doubted), &doubted_with_withdrawal).unwrap();
+        assert_eq!(ev, crate::task_rules::Event::TreatmentRefusalDoubted);
+        assert_eq!(
+            facts.get("withdrawal_heard").map(String::as_str),
+            Some("true")
+        );
+
+        // Already doubted with withdrawal already heard: no duplicate event.
+        assert_eq!(
+            task_event(Some(&doubted_with_withdrawal), &doubted_with_withdrawal),
+            None
+        );
+
+        // Doubted -> standing (resolved).
+        let (ev, facts) = task_event(Some(&doubted), &standing).unwrap();
+        assert_eq!(ev, crate::task_rules::Event::TreatmentRefusalResolved);
+        assert_eq!(facts.get("state").map(String::as_str), Some("stands"));
     }
 }

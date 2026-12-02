@@ -180,7 +180,11 @@ pub(super) async fn for_patient(
             resource: RESOURCE,
             patient_id: Some(&patient),
         },
-        serde_json::json!({ "entries": entries.len(), "active": active }),
+        super::common::with_records(
+            serde_json::json!({ "entries": entries.len(), "active": active }),
+            &patient,
+            entries.iter().map(|e| e.patient_id.as_str()),
+        ),
     )
     .await
     {

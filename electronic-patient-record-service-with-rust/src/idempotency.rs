@@ -54,14 +54,34 @@ pub fn covered(method: &Method, path: &str) -> bool {
     method == Method::POST && path.starts_with("/api/") && !SHOWN_ONCE.contains(&path)
 }
 
-/// The keys, in `db`, per token subject.
+/// The keys, in `db`, per token subject and caller authorisation envelope (roles + integration scopes)
+/// so a caller whose roles or token scopes were narrowed cannot replay a broader cached answer.
 ///
 /// # Errors
 ///
 /// [`ConfigError`] when [`TTL`] is not a valid lifetime for a key (a mistake in code, found at boot).
 pub fn keys(db: PgPool) -> Result<Idempotency, ConfigError> {
     Ok(Idempotency::new(db, |req: &Request| {
-        req.extensions().get::<Agent>().map(|a| a.0.clone())
+        let agent = req.extensions().get::<Agent>().map(|a| a.0.as_str())?;
+        let suffix = req
+            .extensions()
+            .get::<electronic_patient_record_domain::policy::Subject>()
+            .map(|s| {
+                let mut roles: Vec<&str> = s.roles.iter().map(|r| r.as_str()).collect();
+                roles.sort_unstable();
+                let scopes = s.scopes.as_ref().map(|set| {
+                    let mut v: Vec<&str> = set.iter().map(String::as_str).collect();
+                    v.sort_unstable();
+                    v.join(",")
+                });
+                format!(
+                    "|r={}|s={}",
+                    roles.join(","),
+                    scopes.as_deref().unwrap_or("*")
+                )
+            })
+            .unwrap_or_else(String::new);
+        Some(format!("{agent}{suffix}"))
     })
     .only(covered)
     .ttl(TTL)?
@@ -90,8 +110,16 @@ async fn audit_replay_mw(State(gate): State<Gate>, req: Request, next: Next) -> 
     if !covered(req.method(), req.uri().path()) || !req.headers().contains_key(HEADER) {
         return next.run(req).await;
     }
-    let method = req.method().as_str().to_owned();
-    let path = req.uri().path().to_owned();
+    let method = req.method().clone();
+    let raw_path = req.uri().path().to_owned();
+    let route_template = crate::routes::lookup(&method, &raw_path)
+        .map_or("unknown", |r| r.0)
+        .to_owned();
+    let patient_ref = raw_path
+        .strip_prefix("/api/patients/")
+        .and_then(|rest| rest.split('/').next())
+        .and_then(crate::ids::uuid)
+        .map(|id| format!("Patient/{id}"));
     let agent = req.extensions().get::<Agent>().map(|a| a.0.clone());
     let res = next.run(req).await;
     let (true, Some(agent)) = (res.headers().contains_key(REPLAYED), agent) else {
@@ -99,7 +127,8 @@ async fn audit_replay_mw(State(gate): State<Gate>, req: Request, next: Next) -> 
     };
     let mut event = Event::new(Action::Read, agent);
     event.resource_ref = Some("IdempotentReplay".to_string());
-    event.detail = Some(serde_json::json!({ "method": method, "path": path }));
+    event.patient_ref = patient_ref;
+    event.detail = Some(serde_json::json!({ "method": method.as_str(), "route": route_template }));
     if let Err(e) = audit::append(&gate.db, &audit::chain(), &event).await {
         tracing::error!(error = %e, "refusing to replay: it could not be audited");
         return ApiError::internal().into_response();

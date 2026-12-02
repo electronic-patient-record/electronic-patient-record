@@ -217,5 +217,17 @@ mod tests {
             .checked_add(jiff::Span::new().days(9_817_i32))
             .unwrap();
         assert_eq!(back, d);
+
+        assert_eq!(PgTimestamp::type_info(), PgTypeInfo::with_oid(Oid(1184)));
+        assert_eq!(PgDate::type_info(), PgTypeInfo::with_oid(Oid(1082)));
+        let ts = PgTimestamp("2026-11-17T10:05:09Z".parse().unwrap());
+        let mut buf = PgArgumentBuffer::default();
+        assert_eq!(ts.size_hint(), std::mem::size_of::<i64>());
+        assert!(matches!(ts.encode_by_ref(&mut buf).unwrap(), IsNull::No));
+
+        let pd = PgDate(d);
+        let mut dbuf = PgArgumentBuffer::default();
+        assert_eq!(pd.size_hint(), std::mem::size_of::<i32>());
+        assert!(matches!(pd.encode_by_ref(&mut dbuf).unwrap(), IsNull::No));
     }
 }

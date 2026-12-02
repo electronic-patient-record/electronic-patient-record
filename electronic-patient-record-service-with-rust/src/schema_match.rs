@@ -138,4 +138,17 @@ mod tests {
             assert!(judge(&same, Some(wrong)).is_err(), "{wrong:?}");
         }
     }
+
+    #[tokio::test]
+    async fn check_reports_database_read_error_when_pool_cannot_connect() {
+        let dead = sqlx::postgres::PgPoolOptions::new()
+            .acquire_timeout(std::time::Duration::from_millis(20))
+            .connect_lazy("postgres://127.0.0.1:1/never")
+            .unwrap();
+        let err = check(&dead).await.unwrap_err();
+        assert!(
+            err.starts_with("cannot read the database's migrations:"),
+            "{err}"
+        );
+    }
 }

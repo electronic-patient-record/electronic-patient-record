@@ -50,7 +50,7 @@ sha2 = "0.11"
 toml = "1"
 electronic-patient-record-matcher = "0.9.0"
 # The shared service plumbing.
-axa = { version = "0.24.1", features = ["api-tokens", "cursor-pagination", "idempotency", "outbox", "postgres-sqlx", "problem", "ratelimit"] }
+axa = { version = "0.24.2", features = ["api-tokens", "cursor-pagination", "idempotency", "outbox", "postgres-sqlx", "problem", "ratelimit"] }
 
 [dependencies]
 axa = { workspace = true }
@@ -84,17 +84,17 @@ url = "2"
 electronic-patient-record-matcher = { workspace = true }
 # Offline PASETO v4.public verification against the authentication service's Ed25519 keys, and
 # Keycloak (OIDC) access-token verification against a realm's published keys.
-authentication-verifier = { version = "0.9.3", default-features = false, features = ["paseto", "fetch", "keycloak"] }
+authentication-verifier = { version = "0.9.4", default-features = false, features = ["paseto", "fetch", "keycloak"] }
 
 # Interoperability (src/interop). All four are this project's author's crates; `fhir` is built for
 # R4 only (each release is ~135k generated lines).
 hl7 = "0.2.3"
 er7 = "0.2.2"
-fhir = { version = "4.2.4", default-features = false, features = ["r4", "r5"] }
+fhir = { version = "4.2.5", default-features = false, features = ["r4", "r5"] }
 snomed = "0.56.1"
 
 [dev-dependencies]
-authentication-verifier = { version = "0.9.3", default-features = false, features = ["test-idp"] }
+authentication-verifier = { version = "0.9.4", default-features = false, features = ["test-idp"] }
 axa-test = "0.15.1"
 criterion = { workspace = true }
 tower = { version = "0.5", features = ["util"] }

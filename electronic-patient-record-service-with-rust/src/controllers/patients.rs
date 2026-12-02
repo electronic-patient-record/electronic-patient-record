@@ -71,8 +71,12 @@ pub async fn compare_audited(
 async fn compare(
     State(ctx): State<AppContext>,
     Extension(agent): Extension<Agent>,
+    headers: HeaderMap,
     Json(request): Json<CompareRequest>,
 ) -> Result<Response> {
+    if let Err(r) = purpose_of(&headers) {
+        return Ok(r.into_response());
+    }
     // Compare takes what the caller sends, and a date of death comes only from an assertion (OQ-BV3).
     if request.a.death_date.is_some() || request.b.death_date.is_some() {
         return Ok(ApiError::invalid(vec![
@@ -268,10 +272,13 @@ pub(super) async fn create_service(
             .get(&id.to_lowercase())
             .is_some_and(|v| v.consent == Consent::Deny)
     };
+    let may_view_candidates = !crate::auth::authentication_enforced()
+        || policy::gate(subject, Resource::PatientIdentity, policy::Action::Search)
+        || policy::gate(subject, Resource::PatientIdentity, policy::Action::Read);
     let shown: Vec<serde_json::Value> = duplicates
         .iter()
         .map(|c| {
-            if restricted(&c.existing.id) {
+            if !may_view_candidates || restricted(&c.existing.id) {
                 serde_json::json!({ "restricted": true })
             } else {
                 serde_json::to_value(c).unwrap_or(serde_json::Value::Null)
@@ -563,7 +570,7 @@ pub(super) async fn search_service(
     headers: &HeaderMap,
     query: &Search,
     uri: &axum::http::Uri,
-) -> Result<(Vec<store::Stored>, Option<axum::http::HeaderValue>), ApiError> {
+) -> Result<(Vec<store::Stored>, Option<axum::http::HeaderValue>, u64), ApiError> {
     let purpose = match purpose_of(headers) {
         Ok(p) => p,
         Err(r) => return Err(r),
@@ -650,7 +657,7 @@ pub(super) async fn search_service(
         }),
     )
     .await?;
-    Ok((found, filled.next))
+    Ok((found, filled.next, page.limit()))
 }
 
 /// `GET /api/patients`: search current versions by `family`, `birth_date` or `identifier`, a page at a time of up to
@@ -664,10 +671,9 @@ pub(super) async fn search(
     Query(query): Query<Search>,
 ) -> Response {
     match search_service(&ctx, &agent, &subject, &headers, &query, &uri).await {
-        Ok((found, next)) => {
+        Ok((found, next, limit)) => {
             let mut response =
-                Json(serde_json::json!({"results": found, "limit": store::SEARCH_LIMIT}))
-                    .into_response();
+                Json(serde_json::json!({"results": found, "limit": limit})).into_response();
             if let Some(link) = next {
                 response
                     .headers_mut()

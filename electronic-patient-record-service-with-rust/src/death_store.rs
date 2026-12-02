@@ -149,6 +149,71 @@ pub async fn answer(db: impl Into<Db<'_>>, patient_id: &str) -> Result<Answer, S
     Ok(death::answer(&all))
 }
 
+/// The one answer for each patient in `patient_ids` (including assertions on records merged into
+/// each one), in two database queries rather than per-patient lookups. Keys preserve each input id.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn answers_for_many(
+    db: impl Into<Db<'_>>,
+    patient_ids: &[String],
+) -> Result<std::collections::HashMap<String, Answer>, StoreError> {
+    let mut out = std::collections::HashMap::with_capacity(patient_ids.len());
+    if patient_ids.is_empty() {
+        return Ok(out);
+    }
+    let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let db = &mut *conn;
+    let sources = links::sources_of_many(&mut *db, patient_ids).await?;
+    let mut all_ids: Vec<String> = Vec::with_capacity(patient_ids.len());
+    for id in patient_ids {
+        all_ids.push(id.clone());
+        if let Some(merged) = sources.get(&id.to_lowercase()) {
+            all_ids.extend(merged.iter().cloned());
+        }
+    }
+    let uuids = ids::uuids(&all_ids);
+    let rows = if uuids.is_empty() {
+        Vec::new()
+    } else {
+        sqlx::query(AssertSqlSafe(format!(
+            "SELECT {COLUMNS} FROM death_assertion_current
+             WHERE patient_id = ANY($1::uuid[])
+             ORDER BY recorded_at DESC, assertion_id"
+        )))
+        .bind(uuids)
+        .fetch_all(&mut *db)
+        .await
+        .map_err(db_err)?
+    };
+    let mut by_owner: std::collections::HashMap<String, Vec<Assertion>> =
+        std::collections::HashMap::new();
+    for row in &rows {
+        let stored = row_to_assertion(row)?;
+        by_owner
+            .entry(stored.patient_id.to_lowercase())
+            .or_default()
+            .push(stored.assertion);
+    }
+    for id in patient_ids {
+        let key = id.to_lowercase();
+        let mut combined = Vec::new();
+        if let Some(own) = by_owner.get(&key) {
+            combined.extend(own.iter().cloned());
+        }
+        if let Some(merged) = sources.get(&key) {
+            for src in merged {
+                if let Some(more) = by_owner.get(&src.to_lowercase()) {
+                    combined.extend(more.iter().cloned());
+                }
+            }
+        }
+        out.insert(id.clone(), death::answer(&combined));
+    }
+    Ok(out)
+}
+
 /// A patient as the matcher should see them: the stored identity, with `death_date` from a standing,
 /// undisputed assertion. This is the only place the field is filled (OQ-BV3).
 ///

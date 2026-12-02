@@ -477,5 +477,35 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(s.reason, "withdrawn");
+
+        assert!(day_in("Europe/London", "not-a-time").is_err());
+
+        let mut wrong_scheme = cancer();
+        wrong_scheme.subtype = Some(Subtype {
+            scheme: "other-scheme".into(),
+            code: "03".into(),
+        });
+        assert!(
+            new_suspicion(&wrong_scheme, "R", &p)
+                .unwrap_err()
+                .0
+                .contains("subtypes as")
+        );
+
+        let mut opt_profile = p.clone();
+        opt_profile.conditions[0]
+            .subtypes
+            .as_mut()
+            .unwrap()
+            .required = false;
+        let was = cancer();
+        let mut removed = was.clone();
+        removed.subtype = None;
+        assert!(
+            amendment(&was, &removed, "removed", "R", &opt_profile)
+                .unwrap_err()
+                .0
+                .contains("cannot remove one")
+        );
     }
 }

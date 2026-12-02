@@ -324,5 +324,91 @@ mod tests {
             assert!(err.contains(words), "{text}: {err}");
         }
         assert!(parse(&f(1, "Dr A", "2026-11-09")).unwrap()[0].approved());
+        assert!(!catalogue().is_empty());
+
+        for (bad, words) in [
+            (
+                "[[form]]\nid = \" \"\nversion = 1\ntitle = \"T\"\napproved_by = \"\"\napproved_on = \"\"\n[[form.question]]\nid = \"a\"\ntext = \"t\"\nkind = \"yes-no\"\n",
+                "needs an id and a title",
+            ),
+            (
+                "[[form]]\nid = \"x\"\nversion = 1\ntitle = \"T\"\napproved_by = \"\"\napproved_on = \"\"\n[[form.question]]\nid = \"a\"\ntext = \"t\"\nkind = \"yes-no\"\n[[form.question]]\nid = \"a\"\ntext = \"t2\"\nkind = \"yes-no\"\n",
+                "blank or repeated",
+            ),
+            (
+                "[[form]]\nid = \"x\"\nversion = 1\ntitle = \"T\"\napproved_by = \"\"\napproved_on = \"\"\n[[form.question]]\nid = \"a\"\ntext = \"t\"\nkind = \"choice\"\n",
+                "has no choices",
+            ),
+            (
+                "[[form]]\nid = \"x\"\nversion = 1\ntitle = \"T\"\napproved_by = \"\"\napproved_on = \"\"\n[[form.question]]\nid = \"a\"\ntext = \"t\"\nkind = \"yes-no\"\nchoices = [\"yes\"]\n",
+                "yes-no with choices",
+            ),
+        ] {
+            let err = parse(bad).expect_err(bad);
+            assert!(err.contains(words), "{bad}: {err}");
+        }
+
+        // Duplicate answer, too-long absent reason, answer + reason together, and choice validation.
+        let dup = AssessmentRecord {
+            form: "skin-check".into(),
+            form_version: 2,
+            answers: vec![
+                Answer {
+                    question: "where".into(),
+                    value: Some(json!("not-a-choice")),
+                    absent_reason: None,
+                },
+                Answer {
+                    question: "intact".into(),
+                    value: Some(json!(true)),
+                    absent_reason: None,
+                },
+                Answer {
+                    question: "redness".into(),
+                    value: None,
+                    absent_reason: Some("x".repeat(REASON_LIMIT + 1)),
+                },
+                Answer {
+                    question: "redness".into(),
+                    value: Some(json!(true)),
+                    absent_reason: Some("also reason".into()),
+                },
+            ],
+        };
+        let ps = problems(&dup);
+        assert!(ps.iter().any(|p| p.contains("does not take")), "{ps:?}");
+        assert!(
+            ps.iter().any(|p| p.contains("answer redness once")),
+            "{ps:?}"
+        );
+
+        let bad_reason = AssessmentRecord {
+            form: "skin-check".into(),
+            form_version: 2,
+            answers: vec![
+                Answer {
+                    question: "intact".into(),
+                    value: Some(json!(true)),
+                    absent_reason: Some("should not have both".into()),
+                },
+                Answer {
+                    question: "redness".into(),
+                    value: None,
+                    absent_reason: Some("x".repeat(REASON_LIMIT + 1)),
+                },
+                Answer {
+                    question: "where".into(),
+                    value: Some(json!("heels")),
+                    absent_reason: None,
+                },
+            ],
+        };
+        let ps = problems(&bad_reason);
+        assert!(
+            ps.iter().any(|p| p.contains("an answer and a reason")),
+            "{ps:?}"
+        );
+        assert!(ps.iter().any(|p| p.contains("is too long")), "{ps:?}");
+        assert!(parse("not = [valid toml").is_err());
     }
 }

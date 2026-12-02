@@ -97,6 +97,25 @@ pub(super) async fn read(
     }
     let found = match store::current(&ctx.pool(), &id).await {
         Ok(p) => p,
+        Err(StoreError::NotFound) => {
+            if let Err(r) = audit_resource(
+                &ctx.pool(),
+                &agent,
+                Access {
+                    action: Action::Read,
+                    outcome: 4,
+                    purpose,
+                    resource: "Patient/photo",
+                    patient_id: crate::ids::uuid(&id).as_deref(),
+                },
+                serde_json::json!({ "version": serde_json::Value::Null, "found": false }),
+            )
+            .await
+            {
+                return r.into_response();
+            }
+            return store_failure(&StoreError::NotFound);
+        }
         Err(e) => return store_failure(&e),
     };
     let patient_id = found.as_ref().map(|p| p.patient_id.clone());

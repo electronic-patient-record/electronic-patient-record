@@ -359,8 +359,10 @@ pub(super) async fn sign_off(
         Ok(t) => t,
         Err(r) => return r.into_response(),
     };
-    match store::sign_off(&mut *tx, &patient, &result_id, request.version, &agent.0).await {
-        Ok((signed, created)) => {
+    match store::sign_off_with_owner(&mut *tx, &patient, &result_id, request.version, &agent.0)
+        .await
+    {
+        Ok((signed, created, owner)) => {
             if let Err(r) = audit_resource(
                 &mut *tx,
                 &agent,
@@ -371,12 +373,16 @@ pub(super) async fn sign_off(
                     resource: RESOURCE,
                     patient_id: Some(&patient),
                 },
-                serde_json::json!({
-                    "result": signed.result_id,
-                    "signed_version": signed.version,
-                    "sign_off": signed.id,
-                    "new": created,
-                }),
+                with_records(
+                    serde_json::json!({
+                        "result": signed.result_id,
+                        "signed_version": signed.version,
+                        "sign_off": signed.id,
+                        "new": created,
+                    }),
+                    &patient,
+                    [owner.as_str()],
+                ),
             )
             .await
             {

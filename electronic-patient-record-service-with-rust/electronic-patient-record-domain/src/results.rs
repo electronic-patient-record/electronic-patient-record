@@ -412,4 +412,23 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn every_refusal_has_a_distinct_code_and_plain_words() {
+        let all = [
+            Refusal::TestRequired,
+            Refusal::TooLong,
+            Refusal::IssuedInvalid,
+            Refusal::FirstStatus,
+            Refusal::BackToPreliminary,
+            Refusal::AfterError,
+            Refusal::ReasonRequired,
+            Refusal::NothingToSign,
+        ];
+        let mut codes = std::collections::BTreeSet::new();
+        for r in all {
+            assert!(codes.insert(r.code()), "duplicate code for {r:?}");
+            assert!(!r.words().trim().is_empty(), "empty words for {r:?}");
+        }
+    }
 }

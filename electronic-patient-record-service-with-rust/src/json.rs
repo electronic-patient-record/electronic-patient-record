@@ -113,6 +113,9 @@ mod tests {
         let mut v = Value::Null;
         set(&mut v, "k", json!(true));
         assert_eq!(v, json!({"k": true}));
+        let mut nested = Value::Null;
+        set_at(&mut nested, &["a", "b"], json!(1));
+        assert_eq!(nested, json!({"a": {"b": 1}}));
     }
 
     #[test]

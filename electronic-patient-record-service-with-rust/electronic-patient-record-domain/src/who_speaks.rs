@@ -396,5 +396,55 @@ mod tests {
             ..parent("P", Paper::NotSeen, Says::Undecided)
         };
         assert_eq!(validate(&covers_unseen).len(), 1);
+
+        for r in Role::ALL {
+            assert_eq!(
+                serde_json::to_value(r).unwrap(),
+                serde_json::Value::String(r.as_str().into())
+            );
+        }
+        let unnamed = Speaker {
+            role: Role::Relative,
+            name: None,
+            paper: None,
+            seen_by: None,
+            covers: None,
+            views: vec![],
+        };
+        assert!(
+            validate(&unnamed)
+                .iter()
+                .any(|m| m.contains("name is required"))
+        );
+        let blank_and_long = Speaker {
+            role: Role::Relative,
+            name: Some("  ".into()),
+            paper: None,
+            seen_by: None,
+            covers: None,
+            views: vec![View {
+                about: "a".repeat(WORDS_LIMIT + 1),
+                says: Says::Agrees,
+            }],
+        };
+        let ps = validate(&blank_and_long);
+        assert!(ps.iter().any(|m| m.contains("must not be blank")));
+        assert!(ps.iter().any(|m| m.contains("up to")));
+        let nobody_with_views = Speaker {
+            role: Role::Nobody,
+            name: None,
+            paper: None,
+            seen_by: None,
+            covers: None,
+            views: vec![View {
+                about: "blood".into(),
+                says: Says::Refuses,
+            }],
+        };
+        assert!(
+            validate(&nobody_with_views)
+                .iter()
+                .any(|m| m.contains("nobody has no views"))
+        );
     }
 }

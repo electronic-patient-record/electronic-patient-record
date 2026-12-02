@@ -12,12 +12,14 @@
 //! opens through the patient's routes, which apply the full record-level decision. Every list, close and dry run
 //! is audited with ids and counts, never a reason's text. A close and its audit rows are one transaction.
 
-use super::common::{Access, audit_resource, authorize, begin, commit, purpose_of, store_failure};
+use super::common::{
+    Access, audit_resource, authorize, begin, commit, consent_verdicts, purpose_of, store_failure,
+};
 use crate::api_error::ApiError;
 use crate::audit::Action;
 use crate::auth::Agent;
 use crate::patients_store::StoreError;
-use crate::policy::{self, Purpose, Resource, Role, Subject};
+use crate::policy::{self, Consent, Purpose, Resource, Role, Subject};
 use crate::pool::Pool;
 use crate::task_rules::{self, Event};
 use crate::tasks_store::{self as store, Status};
@@ -177,6 +179,30 @@ async fn list(
         Ok(p) => p,
         Err(e) => return failure(e),
     };
+    let (tasks, hidden_by_consent) = if crate::auth::authentication_enforced() && !tasks.is_empty()
+    {
+        let patient_ids: Vec<String> = tasks.iter().map(|t| t.patient_id.clone()).collect();
+        let verdicts = match consent_verdicts(
+            &ctx.pool(),
+            &subject,
+            purpose,
+            Resource::Tasks,
+            &patient_ids,
+        )
+        .await
+        {
+            Ok(v) => v,
+            Err(r) => return r.into_response(),
+        };
+        let (denied, shown): (Vec<_>, Vec<_>) = tasks.into_iter().partition(|t| {
+            verdicts
+                .get(&t.patient_id.to_lowercase())
+                .is_some_and(|v| v.consent == Consent::Deny)
+        });
+        (shown, denied.len())
+    } else {
+        (tasks, 0)
+    };
     let ids: Vec<String> = tasks.iter().map(|t| t.id.clone()).collect();
     let reminded = match store::reminded_on(&ctx.pool(), &ids).await {
         Ok(r) => r,
@@ -207,7 +233,12 @@ async fn list(
             resource: RESOURCE,
             patient_id: None,
         },
-        serde_json::json!({ "team": team, "open": items.len(), "more": more }),
+        serde_json::json!({
+            "team": team,
+            "open": items.len(),
+            "hidden_by_consent": hidden_by_consent,
+            "more": more,
+        }),
     )
     .await
     {
@@ -247,6 +278,33 @@ async fn close(
             serde_json::json!({ "task": task.id, "team": task.team, "refused": "not the caller's role" }),
         )
         .await;
+    }
+    if crate::auth::authentication_enforced() {
+        let verdicts = match consent_verdicts(
+            &ctx.pool(),
+            &subject,
+            purpose,
+            Resource::Tasks,
+            std::slice::from_ref(&task.patient_id),
+        )
+        .await
+        {
+            Ok(v) => v,
+            Err(r) => return r.into_response(),
+        };
+        if verdicts
+            .get(&task.patient_id.to_lowercase())
+            .is_some_and(|v| v.consent == Consent::Deny)
+        {
+            return refuse(
+                &ctx,
+                &agent,
+                purpose,
+                Action::Update,
+                serde_json::json!({ "task": task.id, "team": task.team, "refused": "consent_denied" }),
+            )
+            .await;
+        }
     }
     let mut tx = match begin(&ctx.pool()).await {
         Ok(t) => t,

@@ -1091,7 +1091,7 @@ fn evaluate_role(role: Role, r: &Request) -> Decision {
             .copied()
             .filter(|label| {
                 let listed = label.unmasked_for().contains(&role);
-                let part2 = *label == Label::SubstanceUse
+                let part2 = matches!(*label, Label::SubstanceUse | Label::SubstanceAbuse)
                     && role != Role::Patient
                     && r.consent != Consent::Permit;
                 !listed || part2
@@ -1217,13 +1217,49 @@ mod tests {
         assert_eq!(Label::ALL.len(), 6, "a new label needs a row here");
     }
 
-    /// Two HL7 codes for one kind of information must not differ in who sees it.
+    /// Two HL7 codes for one kind of information must not differ in who sees it, including under
+    /// 42 CFR Part 2 explicit-consent masking.
     #[test]
     fn the_two_substance_labels_unmask_for_the_same_roles() {
         assert_eq!(
             Label::SubstanceAbuse.unmasked_for(),
             Label::SubstanceUse.unmasked_for()
         );
+        for consent in [Consent::NotRecorded, Consent::Permit, Consent::Deny] {
+            for role in [Role::Clinician, Role::Nurse, Role::Patient] {
+                let eval = |label| {
+                    let mut req = request(role, Resource::AllergyIntolerance, Action::Read);
+                    req.relationship = if role == Role::Patient {
+                        Relationship::SelfPatient
+                    } else {
+                        Relationship::CareTeam
+                    };
+                    req.purpose = if role == Role::Patient {
+                        Purpose::PatientAccess
+                    } else {
+                        Purpose::Treatment
+                    };
+                    req.consent = consent;
+                    req.labels = BTreeSet::from([label]);
+                    evaluate(&req)
+                };
+                let masked_for = |d: &Decision, label: Label| match d {
+                    Decision::Allow(obs) => obs.iter().any(|o| match o {
+                        Obligation::Mask(set) => set.contains(&label),
+                        _ => false,
+                    }),
+                    Decision::Deny { .. } => false,
+                };
+                let sud = eval(Label::SubstanceUse);
+                let eth = eval(Label::SubstanceAbuse);
+                assert_eq!(sud.allowed(), eth.allowed(), "{role:?} {consent:?}");
+                assert_eq!(
+                    masked_for(&sud, Label::SubstanceUse),
+                    masked_for(&eth, Label::SubstanceAbuse),
+                    "SUD and ETH must mask identically for {role:?} under {consent:?}"
+                );
+            }
+        }
     }
 
     #[test]
@@ -1663,8 +1699,10 @@ mod tests {
                                         // the relationship, or for a label that would be hidden.
                                         let hidden = labels.iter().any(|l| {
                                             !l.unmasked_for().contains(&role)
-                                                || (*l == Label::SubstanceUse
-                                                    && role != Role::Patient
+                                                || (matches!(
+                                                    *l,
+                                                    Label::SubstanceUse | Label::SubstanceAbuse
+                                                ) && role != Role::Patient
                                                     && consent != Consent::Permit)
                                         });
                                         let lifts = grant.is_some()
@@ -1820,6 +1858,49 @@ mod tests {
         assert_eq!(
             scope_word(Resource::DeathAssertion, Action::MarkEnteredInError),
             "death-assertion:entered-in-error"
+        );
+        // Multi-role combining: Deny followed by Allow chooses Allow; Deny(btg=false) followed by
+        // Deny(btg=true) keeps the break-the-glass offer.
+        let deny_then_allow = subject(&[Role::Receptionist, Role::Clinician]);
+        assert!(
+            evaluate(&Request {
+                subject: deny_then_allow,
+                resource: Resource::Observation,
+                action: Action::Read,
+                labels: BTreeSet::new(),
+                relationship: Relationship::CareTeam,
+                purpose: Purpose::Treatment,
+                consent: Consent::NotRecorded,
+                break_glass: None,
+                now: 1_000,
+            })
+            .allowed()
+        );
+        let deny_then_btg = subject(&[Role::Receptionist, Role::Clinician]);
+        assert!(matches!(
+            evaluate(&Request {
+                subject: deny_then_btg,
+                resource: Resource::Observation,
+                action: Action::Read,
+                labels: BTreeSet::new(),
+                relationship: Relationship::None,
+                purpose: Purpose::Treatment,
+                consent: Consent::NotRecorded,
+                break_glass: None,
+                now: 1_000,
+            }),
+            Decision::Deny {
+                btg_offer: true,
+                ..
+            }
+        ));
+        assert!(
+            evaluate(&super::tests::request(
+                Role::Auditor,
+                Resource::AuditLog,
+                Action::Read
+            ))
+            .allowed()
         );
     }
 }

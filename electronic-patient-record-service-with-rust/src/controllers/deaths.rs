@@ -313,7 +313,11 @@ pub(super) async fn list(
             resource: "DeathAssertion",
             patient_id: Some(&patient),
         },
-        serde_json::json!({ "assertions": assertions.len() }),
+        with_records(
+            serde_json::json!({ "assertions": assertions.len() }),
+            &patient,
+            assertions.iter().map(|a| a.patient_id.as_str()),
+        ),
     )
     .await
     {
@@ -428,6 +432,22 @@ pub(super) async fn update(
         return r.into_response();
     }
     if !may_step(&subject, request.to) {
+        if let Err(r) = audit_resource(
+            &ctx.pool(),
+            &agent,
+            Access {
+                action: Action::Update,
+                outcome: 4,
+                purpose,
+                resource: "DeathAssertion",
+                patient_id: Some(&patient),
+            },
+            serde_json::json!({ "assertion": assertion_id, "refused": "role_may_not_step", "to": request.to.word() }),
+        )
+        .await
+        {
+            return r.into_response();
+        }
         return ApiError::forbidden().into_response();
     }
     let step = Step {

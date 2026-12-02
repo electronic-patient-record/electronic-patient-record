@@ -499,5 +499,167 @@ mod tests {
             enforce(true, "/api/x", &h, &v, None).await.unwrap_err().0,
             StatusCode::UNAUTHORIZED
         );
+        // Unknown token scheme with no Keycloak verifier is refused with 401.
+        h.insert(
+            AUTHORIZATION,
+            HeaderValue::from_static("bearer not-v4-and-not-epr"),
+        );
+        assert_eq!(
+            enforce(true, "/api/x", &h, &v, None).await.unwrap_err().0,
+            StatusCode::UNAUTHORIZED
+        );
+    }
+
+    #[tokio::test]
+    async fn require_auth_mw_fails_closed_before_init_and_handles_integration_token_faults() {
+        use axum::{Router, body::Body, middleware, routing::get};
+        use tower::ServiceExt;
+
+        let router = Router::new()
+            .route("/_health/live", get(|| async { "ok" }))
+            .route("/api/patients", get(|| async { "ok" }))
+            .layer(middleware::from_fn(require_auth_mw));
+
+        // Uninitialised runtime: public path passes, non-public fails closed with 503.
+        let uninit = std::sync::Arc::new(Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[]),
+        ));
+        Runtime::scope(uninit, async {
+            assert!(authentication_enforced());
+            let live = router
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri("/_health/live")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(live.status(), StatusCode::OK);
+
+            let api = router
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri("/api/patients")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(api.status(), StatusCode::SERVICE_UNAVAILABLE);
+        })
+        .await;
+
+        // Initialised with auth off: passes through as anonymous.
+        let auth_off = std::sync::Arc::new(Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[("EPR_REQUIRE_AUTH", "false")]),
+        ));
+        Runtime::scope(auth_off, async {
+            init(false, None).await.unwrap();
+            assert!(!authentication_enforced());
+            let api = router
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri("/api/patients")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(api.status(), StatusCode::OK);
+        })
+        .await;
+
+        // Half-configured Keycloak fails startup loudly.
+        let bad_kc = std::sync::Arc::new(Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[("EPR_KEYCLOAK_URL", "http://127.0.0.1:1")]),
+        ));
+        Runtime::scope(bad_kc, async {
+            assert!(init(false, Some(true)).await.is_err());
+        })
+        .await;
+
+        // Valid loopback Keycloak + dead token DB: tests keycloak refusal, malformed integration token,
+        // and DB-unavailable (503) integration token lookup fault injection.
+        let full = std::sync::Arc::new(Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[
+                ("EPR_KEYCLOAK_URL", "http://127.0.0.1:1"),
+                ("EPR_KEYCLOAK_REALM", "epr"),
+                ("EPR_KEYCLOAK_AUDIENCES", "epr-api"),
+            ]),
+        ));
+        Runtime::scope(full, async {
+            init(false, Some(true)).await.unwrap();
+            assert_eq!(token_agent("feed"), "token:feed");
+
+            // Before init_tokens: integration token is refused with 401.
+            let mut h = HeaderMap::new();
+            let issued = axa::api_tokens::issue(&crate::api_tokens_store::prefix().unwrap());
+            let valid_shaped = format!("Bearer {}", issued.token());
+            h.insert(AUTHORIZATION, HeaderValue::from_str(&valid_shaped).unwrap());
+            let res = router
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri("/api/patients")
+                        .header(AUTHORIZATION, valid_shaped.clone())
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(res.status(), StatusCode::UNAUTHORIZED);
+
+            // Attach a lazy failing DB pool: malformed epr_ token still gets 401, well-formed hits DB error -> 503.
+            let dead = sqlx::postgres::PgPoolOptions::new()
+                .acquire_timeout(std::time::Duration::from_millis(20))
+                .connect_lazy("postgres://127.0.0.1:1/never")
+                .unwrap();
+            init_tokens(dead);
+
+            let malformed = router
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri("/api/patients")
+                        .header(AUTHORIZATION, "Bearer epr_bad")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(malformed.status(), StatusCode::UNAUTHORIZED);
+
+            let db_down = router
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri("/api/patients")
+                        .header(AUTHORIZATION, valid_shaped)
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(db_down.status(), StatusCode::SERVICE_UNAVAILABLE);
+
+            // Bogus JWT goes to KeycloakVerifier and returns 401.
+            let bad_jwt = router
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri("/api/patients")
+                        .header(AUTHORIZATION, "Bearer not.a.jwt")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(bad_jwt.status(), StatusCode::UNAUTHORIZED);
+        })
+        .await;
     }
 }

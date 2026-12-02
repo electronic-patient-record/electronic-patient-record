@@ -104,16 +104,22 @@ fn retype(value: &mut serde_json::Value) {
     }
 }
 
-/// Point the links the R4 handlers wrote at this release.
+/// Point the links and references the R4 handlers wrote at this release without mutating free-text strings.
 fn rebase(value: &mut serde_json::Value) {
     match value {
-        serde_json::Value::String(s) => {
-            if let Some(rest) = s.strip_prefix(R4_BASE) {
-                *s = format!("{R5_BASE}{rest}");
+        serde_json::Value::Array(items) => items.iter_mut().for_each(rebase),
+        serde_json::Value::Object(map) => {
+            for (key, val) in map.iter_mut() {
+                if matches!(key.as_str(), "fullUrl" | "url" | "reference")
+                    && let serde_json::Value::String(s) = val
+                    && let Some(rest) = s.strip_prefix(R4_BASE)
+                {
+                    *s = format!("{R5_BASE}{rest}");
+                    continue;
+                }
+                rebase(val);
             }
         }
-        serde_json::Value::Array(items) => items.iter_mut().for_each(rebase),
-        serde_json::Value::Object(map) => map.values_mut().for_each(rebase),
         _ => {}
     }
 }

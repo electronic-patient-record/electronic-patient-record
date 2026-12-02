@@ -364,3 +364,250 @@ pub fn engine() -> MatchingEngine {
         ..MatchConfig::default()
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    struct TempDir(PathBuf);
+
+    impl TempDir {
+        fn new(tag: &str) -> Self {
+            let dir = std::env::temp_dir().join(format!(
+                "epr-packs-test-{tag}-{}-{}",
+                std::process::id(),
+                uuid::Uuid::new_v4()
+            ));
+            std::fs::create_dir_all(&dir).expect("create temp dir");
+            Self(dir)
+        }
+        fn write(&self, rel: &str, content: &str) {
+            let p = self.0.join(rel);
+            if let Some(parent) = p.parent() {
+                std::fs::create_dir_all(parent).expect("create parent");
+            }
+            std::fs::write(p, content).expect("write file");
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn write_valid_pack(dir: &TempDir, id: &str, code: u16, local: &str, intl: &str, other: &str) {
+        dir.write(
+            &format!("{id}/pack.toml"),
+            &format!(
+                "id = \"{id}\"\nname = \"Pack {id}\"\nversion = \"1.0.0\"\nreviewed = \"none\"\n"
+            ),
+        );
+        dir.write(
+            &format!("{id}/phone.toml"),
+            &format!(
+                "calling_code = {code}\n[[match]]\nlocal = \"{local}\"\ninternational = \"{intl}\"\n[[differ]]\nlocal = \"{local}\"\ninternational = \"{other}\"\n"
+            ),
+        );
+    }
+
+    #[test]
+    fn parse_enabled_splits_and_trims_and_ignores_blanks() {
+        assert!(parse_enabled(None).is_empty());
+        assert!(parse_enabled(Some(" , , ")).is_empty());
+        assert_eq!(
+            parse_enabled(Some(" gb-uk , , au-aus ")),
+            vec!["gb-uk".to_string(), "au-aus".to_string()]
+        );
+    }
+
+    #[test]
+    fn loads_valid_packs_resolves_calling_code_winner_and_hashes_deterministically() {
+        let dir = TempDir::new("ok");
+        write_valid_pack(
+            &dir,
+            "gb-uk",
+            44,
+            "07700 900123",
+            "+44 7700 900123",
+            "+353 7700 900123",
+        );
+        write_valid_pack(
+            &dir,
+            "au-aus",
+            61,
+            "0412 345 678",
+            "+61 412 345 678",
+            "+64 412 345 678",
+        );
+        dir.write(
+            "au-aus/identifiers.toml",
+            "use_ihi = true\n[[match]]\na = \"8003608166690503\"\nb = \"8003608166690503\"\n[[differ]]\na = \"8003608166690503\"\nb = \"8003600000000007\"\n",
+        );
+
+        let empty = load(&dir.0, &[], None).expect("empty loads");
+        assert_eq!(empty.calling_code, None);
+        assert!(!empty.use_ihi);
+        assert_eq!(empty.hash().len(), 64);
+
+        let single = load(&dir.0, &["au-aus".into()], None).expect("single pack loads");
+        assert_eq!(single.calling_code, Some(61));
+        assert!(single.use_ihi);
+        assert_ne!(single.hash(), empty.hash());
+
+        let dup = load(&dir.0, &["gb-uk".into(), "gb-uk".into()], None).unwrap_err();
+        assert!(dup.contains("enabled twice"), "{dup}");
+
+        let no_winner = load(&dir.0, &["gb-uk".into(), "au-aus".into()], None).unwrap_err();
+        assert!(
+            no_winner.contains("disagree on phone.calling_code"),
+            "{no_winner}"
+        );
+
+        let bad_winner =
+            load(&dir.0, &["gb-uk".into(), "au-aus".into()], Some("nz-nz")).unwrap_err();
+        assert!(bad_winner.contains("not an enabled pack"), "{bad_winner}");
+
+        let both = load(&dir.0, &["gb-uk".into(), "au-aus".into()], Some("gb-uk"))
+            .expect("winner resolves conflict");
+        assert_eq!(both.calling_code, Some(44));
+        assert!(both.use_ihi);
+        assert_eq!(both.packs.len(), 2);
+        assert_eq!(both.hash(), both.hash());
+
+        if std::env::var_os("EPR_PACKS").is_none() {
+            assert!(init().is_ok());
+        }
+        let _ = engine();
+    }
+
+    #[test]
+    fn rejects_invalid_manifests_phone_vectors_and_ihi_vectors() {
+        let dir = TempDir::new("bad");
+
+        assert!(load(&dir.0, &["Bad_Id".into()], None).is_err());
+        assert!(load(&dir.0, &["missing".into()], None).is_err());
+
+        // Mismatched id in pack.toml
+        dir.write(
+            "mismatch/pack.toml",
+            "id = \"other\"\nname = \"X\"\nversion = \"1\"\nreviewed = \"none\"\n",
+        );
+        assert!(
+            load(&dir.0, &["mismatch".into()], None)
+                .unwrap_err()
+                .contains("says id")
+        );
+
+        // Blank name/version
+        dir.write(
+            "blank/pack.toml",
+            "id = \"blank\"\nname = \" \"\nversion = \"1\"\nreviewed = \"none\"\n",
+        );
+        assert!(
+            load(&dir.0, &["blank".into()], None)
+                .unwrap_err()
+                .contains("required")
+        );
+
+        // Invalid reviewed value
+        dir.write(
+            "rev/pack.toml",
+            "id = \"rev\"\nname = \"R\"\nversion = \"1\"\nreviewed = \"draft\"\n",
+        );
+        assert!(
+            load(&dir.0, &["rev".into()], None)
+                .unwrap_err()
+                .contains("reviewed")
+        );
+
+        // Out-of-range calling_code
+        dir.write(
+            "badcode/pack.toml",
+            "id = \"badcode\"\nname = \"B\"\nversion = \"1\"\nreviewed = \"reviewed\"\n",
+        );
+        dir.write("badcode/phone.toml", "calling_code = 0\n");
+        assert!(
+            load(&dir.0, &["badcode".into()], None)
+                .unwrap_err()
+                .contains("outside 1 to 999")
+        );
+
+        // Missing phone vectors
+        dir.write("badcode/phone.toml", "calling_code = 44\n");
+        assert!(
+            load(&dir.0, &["badcode".into()], None)
+                .unwrap_err()
+                .contains("needs at least one")
+        );
+
+        // Failing phone match vector
+        dir.write(
+            "badcode/phone.toml",
+            "calling_code = 44\n[[match]]\nlocal = \"07700 900123\"\ninternational = \"+353 7700 900123\"\n[[differ]]\nlocal = \"07700 900123\"\ninternational = \"+353 7700 900123\"\n",
+        );
+        assert!(
+            load(&dir.0, &["badcode".into()], None)
+                .unwrap_err()
+                .contains("must match")
+        );
+
+        // Failing phone differ vector
+        dir.write(
+            "badcode/phone.toml",
+            "calling_code = 44\n[[match]]\nlocal = \"07700 900123\"\ninternational = \"+44 7700 900123\"\n[[differ]]\nlocal = \"07700 900123\"\ninternational = \"+44 7700 900123\"\n",
+        );
+        assert!(
+            load(&dir.0, &["badcode".into()], None)
+                .unwrap_err()
+                .contains("must differ")
+        );
+
+        // Valid phone, bad identifiers.toml variants
+        write_valid_pack(
+            &dir,
+            "badihi",
+            61,
+            "0412 345 678",
+            "+61 412 345 678",
+            "+64 412 345 678",
+        );
+        dir.write("badihi/identifiers.toml", "use_ihi = true\n");
+        assert!(
+            load(&dir.0, &["badihi".into()], None)
+                .unwrap_err()
+                .contains("identifiers.toml needs")
+        );
+
+        dir.write(
+            "badihi/identifiers.toml",
+            "use_ihi = true\n[[match]]\na = \"12345\"\nb = \"12345\"\n[[differ]]\na = \"8003608166690503\"\nb = \"8003600000000007\"\n",
+        );
+        assert!(
+            load(&dir.0, &["badihi".into()], None)
+                .unwrap_err()
+                .contains("not a valid IHI")
+        );
+
+        dir.write(
+            "badihi/identifiers.toml",
+            "use_ihi = true\n[[match]]\na = \"8003608166690503\"\nb = \"8003600000000007\"\n[[differ]]\na = \"8003608166690503\"\nb = \"8003600000000007\"\n",
+        );
+        assert!(
+            load(&dir.0, &["badihi".into()], None)
+                .unwrap_err()
+                .contains("must link")
+        );
+
+        dir.write(
+            "badihi/identifiers.toml",
+            "use_ihi = true\n[[match]]\na = \"8003608166690503\"\nb = \"8003608166690503\"\n[[differ]]\na = \"8003608166690503\"\nb = \"8003608166690503\"\n",
+        );
+        assert!(
+            load(&dir.0, &["badihi".into()], None)
+                .unwrap_err()
+                .contains("must not link")
+        );
+    }
+}

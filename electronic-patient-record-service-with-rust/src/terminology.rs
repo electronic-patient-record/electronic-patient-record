@@ -431,5 +431,33 @@ mod tests {
     #[test]
     fn the_pinned_versions_are_listed() {
         assert_eq!(Fixture.pinned().len(), 2);
+        assert_eq!(
+            TerminologyError::Unpinned("need version".into()).to_string(),
+            "need version"
+        );
+        assert!(
+            TerminologyError::UnknownSystem("urn:x".into())
+                .to_string()
+                .contains("urn:x")
+        );
+        assert!(
+            TerminologyError::NotFound {
+                system: "urn:x".into(),
+                version: "1".into(),
+                code: "c".into(),
+            }
+            .to_string()
+            .contains("not in urn:x 1")
+        );
+        assert!(
+            TerminologyError::UnknownValueSet("urn:vs".into())
+                .to_string()
+                .contains("urn:vs")
+        );
+        assert!(
+            TerminologyError::Unavailable("down".into())
+                .to_string()
+                .contains("down")
+        );
     }
 }

@@ -334,5 +334,123 @@ mod tests {
                 .0,
             Refusal::NoSubject
         );
+        assert_eq!(Refusal::NoPolicy.code(), "no-policy-for-route");
+        assert_eq!(Refusal::NotPermitted.code(), "role-not-permitted");
+        assert_eq!(Refusal::NoSubject.code(), "no-subject");
+    }
+
+    #[tokio::test]
+    async fn middleware_layers_enforce_nul_permission_request_id_and_audit_failure_resilience() {
+        use axum::{Router, body::Body, http::StatusCode, middleware, routing::get};
+        use tower::ServiceExt;
+
+        let dead = sqlx::postgres::PgPoolOptions::new()
+            .acquire_timeout(std::time::Duration::from_millis(20))
+            .connect_lazy("postgres://127.0.0.1:1/never")
+            .unwrap();
+
+        let app = Router::new()
+            .route("/api/patients", get(|| async { "ok" }))
+            .route("/api/unlisted", get(|| async { "ok" }))
+            .route("/fhir/R4/Patient", get(|| async { "ok" }))
+            .layer(middleware::from_fn_with_state(
+                Authz { db: dead },
+                authorize_mw,
+            ))
+            .layer(middleware::from_fn(no_nul_mw))
+            .layer(middleware::from_fn(request_id_mw));
+
+        let rt = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[]),
+        ));
+        crate::runtime::Runtime::scope(rt, async {
+            // 1. NUL byte in query is rejected with 400 before authz.
+            let nul = app
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri("/api/patients?q=a%00b")
+                        .header("x-request-id", "req-1;bad")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(nul.status(), StatusCode::BAD_REQUEST);
+
+            // 2. Unknown X-Permission-Basis is rejected with 400.
+            let bad_perm = app
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri("/api/patients")
+                        .header(crate::permission::HEADER, "not-a-basis")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(bad_perm.status(), StatusCode::BAD_REQUEST);
+
+            // 3. Refusal with dead audit DB still enforces 403 (NoSubject, NotPermitted, NoPolicy)
+            //    and increments UNAUDITED_REFUSALS.
+            let no_subj = app
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri("/api/patients")
+                        .header(crate::permission::HEADER, "asked-agreed")
+                        .extension(std::net::IpAddr::from([127, 0, 0, 1]))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(no_subj.status(), StatusCode::FORBIDDEN);
+
+            let not_permitted = app
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri("/fhir/R4/Patient")
+                        .extension(Agent("u1".into()))
+                        .extension(Subject::default())
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(not_permitted.status(), StatusCode::FORBIDDEN);
+
+            let no_policy = app
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri("/api/unlisted")
+                        .extension(Agent("u1".into()))
+                        .extension(with(&[Role::Clinician]))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(no_policy.status(), StatusCode::FORBIDDEN);
+
+            // 4. Permitted clinician reaches the handler.
+            let allowed = app
+                .clone()
+                .oneshot(
+                    axum::http::Request::builder()
+                        .uri("/api/patients")
+                        .extension(Agent("dr-1".into()))
+                        .extension(with(&[Role::Clinician]))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(allowed.status(), StatusCode::OK);
+        })
+        .await;
     }
 }

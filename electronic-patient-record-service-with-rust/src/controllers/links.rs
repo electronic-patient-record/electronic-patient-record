@@ -92,6 +92,12 @@ async fn change(
         Ok(t) => t,
         Err(r) => return r.into_response(),
     };
+    // Serialise merge/unmerge before reading the merge graph and unseen treatment refusals,
+    // so a concurrent merge cannot attach another record's refusals between the check and the write.
+    if let Err(e) = store::lock(&mut *tx).await {
+        let _ = tx.rollback().await;
+        return failure(e);
+    }
     // A refusal of treatment is never carried across, or left behind, unseen: a person is asked about each one.
     let unseen = if merging {
         crate::treatment_refusals_store::unseen_on_merge(

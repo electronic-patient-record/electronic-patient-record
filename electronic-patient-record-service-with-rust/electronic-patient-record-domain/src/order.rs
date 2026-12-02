@@ -685,5 +685,6 @@ mod tests {
         }
         assert_eq!(Event::Send.actor(), Actor::Service);
         assert_eq!(Event::RequestCancel.actor(), Actor::Orderer);
+        assert_eq!(service_request_status(State::Revoked), "revoked");
     }
 }

@@ -126,5 +126,20 @@ mod tests {
             let e = interval_from(Some(bad)).unwrap_err();
             assert!(e.contains(SETTING) && e.contains(bad), "{e}");
         }
+        let mut n: usize = 0;
+        count(&mut n).unwrap();
+        assert_eq!(n, 1_usize);
+        let mut max = usize::MAX;
+        assert!(count(&mut max).is_err());
+    }
+
+    #[tokio::test]
+    async fn run_once_propagates_database_failure() {
+        let dead = sqlx::postgres::PgPoolOptions::new()
+            .acquire_timeout(Duration::from_millis(20))
+            .connect_lazy("postgres://127.0.0.1:1/never")
+            .unwrap();
+        let day = jiff::civil::date(2026, 11, 20);
+        assert!(run_once(&dead, day).await.is_err());
     }
 }

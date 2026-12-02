@@ -997,5 +997,7 @@ mod tests {
             named,
             &[Label::SubstanceUse]
         ))));
+        assert_eq!(Status::Active.as_str(), "active");
+        assert_eq!(Status::Inactive.as_str(), "inactive");
     }
 }

@@ -86,5 +86,6 @@ mod tests {
         .await;
         assert_eq!(in_london, ("Europe/London".to_string(), 1));
         assert_eq!(in_plain, (DEFAULT_ZONE.to_string(), 0));
+        assert!(today().year() >= 2020);
     }
 }

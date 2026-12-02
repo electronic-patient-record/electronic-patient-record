@@ -581,5 +581,29 @@ mod tests {
         ] {
             assert!(Thresholds::from_lookup(env(bad)).is_err(), "{bad:?}");
         }
+        assert_eq!(State::Unknown.gauge(), 0);
+        assert_eq!(State::Healthy.gauge(), 1);
+        assert_eq!(State::Warning.gauge(), 2);
+        assert_eq!(State::Critical.gauge(), 3);
+    }
+
+    #[tokio::test]
+    async fn thresholds_from_env_and_facts_error_path_without_db() {
+        let rt = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[("EPR_FEED_REFUSALS_WARNING", "3")]),
+        ));
+        let t = crate::runtime::Runtime::scope(rt, async { Thresholds::from_env() })
+            .await
+            .unwrap();
+        assert_eq!(t.refusals_warning, 3);
+
+        let dead = sqlx::postgres::PgPoolOptions::new()
+            .acquire_timeout(std::time::Duration::from_millis(20))
+            .connect_lazy("postgres://127.0.0.1:1/never")
+            .unwrap();
+        let err = facts(&dead, "mllp:adt-feed", Timestamp::now())
+            .await
+            .unwrap_err();
+        assert!(matches!(err, StoreError::Unavailable(_)), "{err:?}");
     }
 }

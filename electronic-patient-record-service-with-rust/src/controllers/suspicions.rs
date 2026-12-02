@@ -16,7 +16,7 @@
 //! the fields changed, never the pathway (its id names the condition), the condition, grounds, factors or
 //! reason.
 
-use super::common::{Access, audit_resource, authorize, begin, commit, purpose_of};
+use super::common::{Access, audit_resource, authorize, begin, commit, purpose_of, with_records};
 use crate::api_error::ApiError;
 use crate::audit::Action;
 use crate::auth::Agent;
@@ -204,7 +204,11 @@ pub(super) async fn history(
             resource: RESOURCE,
             patient_id: Some(&patient),
         },
-        serde_json::json!({ "suspicion": true, "referral": referral_id, "versions": history.versions.len() }),
+        with_records(
+            serde_json::json!({ "suspicion": true, "referral": referral_id, "versions": history.versions.len() }),
+            &patient,
+            history.versions.iter().map(|v| v.patient_id.as_str()),
+        ),
     )
     .await
     {

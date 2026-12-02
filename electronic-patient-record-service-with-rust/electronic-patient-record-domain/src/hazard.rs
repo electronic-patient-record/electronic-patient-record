@@ -510,5 +510,7 @@ mod tests {
             open().apply(&clinician(), parsed, now()),
             Err(Refusal::NotTheCso)
         );
+        assert_eq!(State::Open.word(), "open");
+        assert_eq!(State::Retired.word(), "retired");
     }
 }

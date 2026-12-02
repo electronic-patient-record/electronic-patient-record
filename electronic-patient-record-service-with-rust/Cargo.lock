@@ -182,9 +182,9 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "axa"
-version = "0.24.1"
+version = "0.24.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "90db6a616497e797955498538ab1a4be1ac92f23819babd418d9bab00b034a64"
+checksum = "8f0ed71cd797ee6ad0f75a3000e93c66de21c4762d94923177b05aeb72d66f9d"
 dependencies = [
  "async-trait",
  "axa-api-tokens",
@@ -1337,9 +1337,9 @@ dependencies = [
 
 [[package]]
 name = "fhir"
-version = "4.2.4"
+version = "4.2.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b776c3f4cef9bd13e3dd93d78cd08c37a47af218c5f1db40b0d77e6f1350a018"
+checksum = "682b7da738483ca97ec2d98ea9538613644b25e0cd659c27ea849f115b1981bc"
 dependencies = [
  "convert_case",
  "fhir-core",

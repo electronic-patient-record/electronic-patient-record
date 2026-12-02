@@ -18,7 +18,7 @@ use crate::amendment::{Event, Ground};
 use crate::amendments_store::{self as store, StoredAmendment};
 use crate::api_error::ApiError;
 use crate::audit::Action;
-use crate::auth::{self, Agent};
+use crate::auth::Agent;
 use crate::patients_store::StoreError;
 use crate::policy::{self, Purpose, Resource, Role, Subject};
 use crate::pool::Pool;
@@ -343,10 +343,24 @@ pub(super) async fn update(
         Ok(p) => p,
         Err(r) => return r.into_response(),
     };
+    // A step belongs to one role: a patient does not decide, a clinician does not speak for the patient.
+    // Authorise using only the step's role so a dual-role clinician+patient cannot satisfy authorise()
+    // as Patient (SelfPatient + patient-access) and then pass a clinician-only step on their own record.
+    let step_role = request.step.role();
+    let step_subject = Subject {
+        roles: subject
+            .roles
+            .iter()
+            .copied()
+            .filter(|r| *r == step_role)
+            .collect(),
+        organisations: subject.organisations.clone(),
+        scopes: subject.scopes.clone(),
+    };
     if let Err(r) = authorize(
         &ctx.pool(),
         &agent,
-        &subject,
+        &step_subject,
         Resource::Amendment,
         policy::Action::Update,
         purpose,
@@ -355,10 +369,6 @@ pub(super) async fn update(
     .await
     {
         return r.into_response();
-    }
-    // A step belongs to one role: a patient does not decide, a clinician does not speak for the patient.
-    if auth::authentication_enforced() && !subject.roles.contains(&request.step.role()) {
-        return ApiError::forbidden().into_response();
     }
     let now = jiff::Timestamp::now();
     let event = request.step.event(&agent.0);

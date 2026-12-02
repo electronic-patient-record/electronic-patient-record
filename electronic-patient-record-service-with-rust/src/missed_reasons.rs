@@ -97,4 +97,35 @@ mod tests {
         assert!(load(&path).unwrap_err().contains("at most"));
         std::fs::remove_dir_all(&dir).unwrap();
     }
+
+    #[tokio::test]
+    async fn init_and_list_use_builtin_or_deployment_file() {
+        let built_in_rt = Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[]),
+        ));
+        crate::runtime::Runtime::scope(built_in_rt, async {
+            let l = init().unwrap();
+            assert!(!l.is_empty());
+        })
+        .await;
+
+        let dir = std::env::temp_dir().join(format!("epr-missed-rt-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("reasons.toml");
+        std::fs::write(
+            &path,
+            "[[reason]]\ncode = \"unknown\"\nwords = \"Not known\"\n",
+        )
+        .unwrap();
+        let own_rt = Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[(FILE, path.to_str().unwrap())]),
+        ));
+        crate::runtime::Runtime::scope(own_rt, async {
+            let l = init().unwrap();
+            assert_eq!(l.len(), 1);
+            assert_eq!(l[0].words, "Not known");
+        })
+        .await;
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

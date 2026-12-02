@@ -147,7 +147,7 @@ pub async fn create_with_rules(
 async fn raise(
     conn: &mut sqlx::PgConnection,
     rules: &[Rule],
-    before: Option<State>,
+    before: Option<&RefusalRecord>,
     stored: &StoredRefusal,
 ) -> Result<(), StoreError> {
     if let Some((event, facts)) = treatment_refusal::task_event(before, &stored.refusal) {
@@ -226,12 +226,13 @@ pub async fn current(
     else {
         return Err(StoreError::NotFound);
     };
+    let linked = crate::links::linked_ids(&mut *conn, &patient_id).await?;
     let row = sqlx::query(AssertSqlSafe(format!(
         "SELECT {COLUMNS} FROM treatment_refusal_current
-                 WHERE refusal_id = $1::uuid AND patient_id = $2::uuid"
+                 WHERE refusal_id = $1::uuid AND patient_id = ANY($2::uuid[])"
     )))
     .bind(refusal_id)
-    .bind(patient_id)
+    .bind(linked)
     .fetch_optional(&mut *conn)
     .await
     .map_err(db_err)?
@@ -306,7 +307,15 @@ pub async fn update_with_rules(
     check_withdrawal(record)?;
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let mut tx = conn.begin().await.map_err(db_err)?;
-    crate::store::one_at_a_time(&mut tx, STORE, &patient_id.to_ascii_lowercase()).await?;
+    let mut lock_ids = crate::links::linked_ids(&mut *tx, patient_id).await?;
+    if lock_ids.is_empty() {
+        lock_ids.push(patient_id.to_ascii_lowercase());
+    }
+    lock_ids.sort();
+    lock_ids.dedup();
+    for id in &lock_ids {
+        crate::store::one_at_a_time(&mut tx, STORE, id).await?;
+    }
     let db = &mut *tx;
     let now = current(&mut *db, patient_id, refusal_id).await?;
     if now.version != expected_version {
@@ -345,7 +354,7 @@ pub async fn update_with_rules(
         }
     };
     let stored = row_to_stored(&row)?;
-    raise(&mut *db, rules, Some(now.refusal.state), &stored).await?;
+    raise(&mut *db, rules, Some(&now.refusal), &stored).await?;
     tx.commit().await.map_err(db_err)?;
     Ok(stored)
 }
@@ -365,15 +374,21 @@ pub async fn unseen_on_merge(
     let Some(source) = ids::uuid(source) else {
         return Ok(Vec::new());
     };
-    // Until the merge ends, no refusal can be recorded on the record merged away, so none arrives after this answer.
-    crate::store::one_at_a_time(tx, STORE, &source).await?;
+    // Check both `source` and every record already merged into it (chained merges A -> B -> C),
+    // locking in sorted order so no refusal arrives on any of them before the merge ends.
+    let mut records = crate::links::linked_ids(&mut **tx, &source).await?;
+    records.sort();
+    records.dedup();
+    for id in &records {
+        crate::store::one_at_a_time(tx, STORE, id).await?;
+    }
     let seen = ids::uuids(seen);
     let rows = sqlx::query(
         "SELECT refusal_id::text AS id FROM treatment_refusal_current
-                 WHERE patient_id = $1::uuid AND state <> 'entered-in-error' AND NOT (refusal_id = ANY($2::uuid[]))
+                 WHERE patient_id = ANY($1::uuid[]) AND state <> 'entered-in-error' AND NOT (refusal_id = ANY($2::uuid[]))
                  ORDER BY recorded_at, refusal_id",
     )
-    .bind(source)
+    .bind(records)
     .bind(seen)
     .fetch_all(&mut **tx)
     .await

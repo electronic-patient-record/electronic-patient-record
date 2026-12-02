@@ -685,5 +685,16 @@ mod tests {
             serde_json::json!(pack.rule("advance-age").unwrap().value),
             18_u8
         );
+        // Type mismatch helpers & defensive review guard.
+        assert_eq!(pack.years("advance-form"), None);
+        assert_eq!(pack.word("advance-age"), None);
+        let mut half_reviewed = parse(&format!("{HEAD}{REVIEW}"), "mine").unwrap();
+        half_reviewed.head.lawyer = None;
+        assert_eq!(half_reviewed.review(today()), Review::Unreviewed);
+        // Blank note on a rule is refused.
+        let blank_note = format!(
+            "{HEAD}[[rule]]\nkey = \"adult-age\"\nvalue = 18\nsource = \"Law\"\nnote = \"  \"\n"
+        );
+        assert!(parse(&blank_note, "mine").is_err());
     }
 }

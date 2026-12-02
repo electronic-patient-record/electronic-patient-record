@@ -254,7 +254,11 @@ pub(super) async fn list(
                     resource: "Speakers",
                     patient_id: Some(&known.id),
                 },
-                serde_json::json!({ "speakers": found.len() }),
+                super::common::with_records(
+                    serde_json::json!({ "speakers": found.len() }),
+                    &known.id,
+                    found.iter().map(|s| s.patient_id.as_str()),
+                ),
             )
             .await
             {

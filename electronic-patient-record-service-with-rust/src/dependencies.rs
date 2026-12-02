@@ -364,4 +364,31 @@ mod tests {
         assert!(!kept.answer(down).await.ok);
         assert_eq!(kept.answer(Vec::new).await.degraded, ["down"]);
     }
+
+    #[tokio::test]
+    async fn panicking_checks_builder_reports_degraded_and_setting_reads_runtime() {
+        let r = self::reused(Duration::ZERO);
+        let report = r
+            .answer(|| -> Vec<Check> { panic!("builder crashed") })
+            .await;
+        assert!(!report.ok);
+        assert_eq!(report.degraded, ["dependencies"]);
+        assert!(address("mailto:nobody@example.org").is_err());
+        assert!(address("custom://host/path").is_err());
+
+        let rt = Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[
+                ("EPR_KEYCLOAK_URL", " http://127.0.0.1:8081 "),
+                ("EPR_PASETO_KEYS_URL", "   "),
+            ]),
+        ));
+        crate::runtime::Runtime::scope(rt, async {
+            assert_eq!(
+                setting("EPR_KEYCLOAK_URL").as_deref(),
+                Some(" http://127.0.0.1:8081 ")
+            );
+            assert_eq!(setting("EPR_PASETO_KEYS_URL"), None);
+        })
+        .await;
+    }
 }
