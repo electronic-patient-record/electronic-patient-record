@@ -170,6 +170,7 @@ Each app, the same in both:
   interaction and now, on a monotonic clock in seconds: `active`, `locked` at the idle limit, `signedOut` at the absolute
   limit or when the clock runs backwards. `IdleLimits.managed` shortens the defaults and never lengthens them. Only the
   rule is built; nothing calls it (§3 rule 6).
+- **Remembered lock (MP-6, part):** `LockSession` holds the limits, the session start, the last interaction and two flags. `advance(now)` remembers a lock or a sign-out that the rule shows; `touch(now)` counts only when the session is still active after `advance`, so a touch on the lock screen never unlocks; `unlock(now)` (after the platform's biometrics or passcode) clears the lock and restarts the idle clock; a sign-out is never undone, whatever the clock does next. It reads no clock and nothing calls it.
 - **Patient search request (MP-7, part):** `PatientSearch.request` builds `GET /api/patients` for what was entered, the web UI's
   three searches in its order (`family`, `birth_date`, `identifier` as `https://fhir.nhs.uk/Id/nhs-number|<digits>`), text
   trimmed, spaces and hyphens removed from the number. Nothing entered gives no request (the service answers 400). Only the

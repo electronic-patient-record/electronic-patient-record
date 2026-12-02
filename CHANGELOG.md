@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - MP-6 (part): a lock that is remembered, in both mobile cores
+
+`LockSession` in the Swift and Kotlin cores wraps `IdleLock.state` so a lock is not forgotten: the pure rule alone would read a touch on the lock screen as "active" again with no biometric check. A lock, once seen, stays until `unlock`; a touch counts only while the session is active; a sign-out is permanent, and a clock that steps back to before the last touch signs out. Eight tests per app; both test gates exited 0.
+
+**Not done or not verified:** nothing calls it: no timer, no clock reading, no lock screen, no biometric prompt, no snapshot cover, no wipe. Which clock each platform supplies (a monotonic clock that keeps running in the background and across sleep) was not checked. No hazard-log change, because nothing a clinician sees exists yet; H-025 and H-061 will need one when the lock is wired. No UI or real-device test. GitHub CI has not run it.
+
 ## 2026-12-02 - MP-7 (part): words for the search refusals, in 52 locales in both apps
 
 Five keys shared with the web UI (`signInRequired`, `forbidden`, `rateLimited`, `searchNothing`, `noResults`) are added to both apps' English and to all 51 other locales, copied from the UI's tables with the UI's `pt-pt` word swaps applied to the `pt-pt` table. The census now reads 18 keys, 16 shared with the UI. The shape tests in each app check 18 words per locale and that five of the new ones are not English passed off as a translation.
