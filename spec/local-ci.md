@@ -298,6 +298,25 @@ The table is in [plan.md §26.3](../plan.md): local gates (do first), one defini
 - It is **self-attested**: the author runs the script and holds the key. Sources on SLSA say a self-hosted build does not reach Build Level 2 by itself; the project does not claim SLSA.
 - The clean-room jobs (`fresh-clone`, `secrets`, `deny`, CodeQL, the container build) stay on GitHub.
 
+## A scan for private identifiers (LC-17, specified 2026-12-02, not built)
+
+A public repository holds no private identifiers: no person's name or email address outside the places that must carry one
+(the `LICENSE`, `CODEOWNERS`, a commit's author line and a `Co-Authored-By` trailer), no home-directory path, machine or host name,
+internal URL, account or tenant id, or personal token. A secret scanner (gitleaks) finds credentials; it does not find these.
+
+1. **A scan before each commit.** `scripts/check-private-identifiers.sh` searches the staged diff (and, with `--all`, the whole
+   tree) for the patterns in `governance/private-identifiers.txt`: one pattern per line with a reason above it, the same shape as
+   `.gitleaksignore`. The list holds patterns, never a value that is itself private; a deployment adds its own names to a local,
+   untracked file that the script also reads (`.private-identifiers.local`, in `.gitignore`).
+2. **Where it runs.** The pre-commit hook runs it on the staged files; `ci-local.sh --fast` runs it as the gate `docs-private-identifiers`
+   on the tree; CI runs it as a job beside `secrets`, and the `ci-ok` job needs it. A finding fails; an allowed one is listed in
+   `governance/private-identifiers-allowed.txt` with a path, a reason and a date, and a line without a reason fails.
+3. **Never weakened to get green.** A pattern is not removed because it matches; the match is removed from the file or listed with a reason.
+4. **What it cannot do.** It finds what the list names. A private identifier nobody listed passes. History already pushed is not rewritten by it:
+   a finding in history is a decision for the maintainer (a rewrite changes every hash), recorded and not made by the scan.
+
+Not built: the script, the list, the gate, the hook line and the CI job (task LC-17). Nothing has been scanned for yet, so no claim is made that the tree is free of private identifiers.
+
 ## Not adopted
 
 *(Filled by LC-13.)* A self-hosted GitHub runner on the public repository: GitHub says such runners "should almost never be used for public repositories"; the runner still depends on GitHub dispatching jobs, which failed for self-hosted runners on 19 to 20 July 2026; the per-minute fee for self-hosted use is postponed, not cancelled. Reopen if the repository becomes private.

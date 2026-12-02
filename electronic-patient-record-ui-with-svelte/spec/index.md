@@ -46,6 +46,15 @@ cross-subproject contract.
   token (letters, digits, dots, hyphens) and never touches the path. `X-Forwarded-Proto` is believed only when
   `EPR_TRUST_FORWARDED_PROTO` is `1` or `true`: **a deployment behind a TLS-terminating proxy must set it**, or cookies are
   not `__Host-` prefixed `Secure` and HSTS is not sent.
+  **A cookie over plain HTTP is an explicit opt-in (CQ-40, specified 2026-12-02, not built).** Today a request that is not HTTPS
+  gets a cookie with no `Secure` flag and no `__Host-` prefix, with nothing asked of the deployment. The rule: the UI sets such a cookie
+  only when `EPR_ENVIRONMENT` is `local` **and** `EPR_ALLOW_INSECURE_COOKIE` is `1` or `true`; both are read at boot. In any other
+  environment, or with `EPR_ENVIRONMENT` unset, a request that is not HTTPS (after `EPR_TRUST_FORWARDED_PROTO`) sets no session
+  cookie, sign-in answers with a plain error naming the two settings, and the app logs that once at boot; it never falls back
+  silently. `EPR_ENVIRONMENT=local` alone changes nothing, and the opt-in alone, outside `local`, stops the boot. Loopback addresses
+  do not count as local by themselves. Tests: each of the four combinations with an HTTP request and with an HTTPS one; the boot
+  refusal; no session cookie and no `Set-Cookie` without `Secure` in any environment but `local`; the example compose file sets both for a developer's machine and no
+  production file sets either. A change in what sets a cookie could alter who is signed in, so hazard H-025 is reviewed in the same commit.
   **Client address (OS-2, H-049).** The proxy sends the API `X-Forwarded-For` with one entry, the browser's address as
   SvelteKit's `getClientAddress()` gives it (the socket's, or, when adapter-node's `ADDRESS_HEADER` and `XFF_DEPTH` are set
   behind a proxy in front of the UI, that proxy's), and only when it is an IPv4 or IPv6 address. Whatever

@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - Spec: a cookie over plain HTTP is an opt-in (CQ-40), and a scan for private identifiers (LC-17)
+
+Two rules written down, at the maintainer's request, with no code: the UI sets a session cookie without `Secure` only when `EPR_ENVIRONMENT=local` and `EPR_ALLOW_INSECURE_COOKIE` is on (UI spec, Sign-in; task CQ-40); and a public repository holds no private identifiers, with a scan before each commit, in the hook, in `ci-local.sh --fast` and in CI (`spec/local-ci.md`; task LC-17).
+
+**Not done or not verified:** neither is built. I did not check how the UI decides today beyond reading that a non-HTTPS request gets an unprefixed cookie, and the two variable names are my proposal, not the maintainer's. The H-025 review the cookie rule calls for was not done. The tree has not been searched for private identifiers, so nothing says it is free of them, and the pattern list does not exist yet.
+
 ## 2026-12-02 - MP-6 (part): a lock that is remembered, in both mobile cores
 
 `LockSession` in the Swift and Kotlin cores wraps `IdleLock.state` so a lock is not forgotten: the pure rule alone would read a touch on the lock screen as "active" again with no biometric check. A lock, once seen, stays until `unlock`; a touch counts only while the session is active; a sign-out is permanent, and a clock that steps back to before the last touch signs out. Eight tests per app; both test gates exited 0.
