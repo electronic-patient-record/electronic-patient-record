@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - MP-6 (part): the idle lock rule in both mobile cores
+
+`IdleLock.state` in the Swift and Kotlin cores decides `active`, `locked` or `signedOut` from the session start, the last interaction and now (monotonic seconds): locked at 900 s idle, signed out at 28800 s, signed out when the clock runs backwards. `IdleLimits.managed` shortens the limits and never lengthens them. Eight tests in each core, run with both test gates. Spec §7, H-061's controls and residual and the MP-6 task say only the rule exists. H-061 stays `open`.
+
+**Not done or not verified:** nothing calls the rule: no timer, lock screen, biometric prompt, wipe or snapshot cover, and no UI test or real-device test. That a background poll never counts as interaction is a comment, not something a test can show until an app calls the rule. Choosing the clock (monotonic across sleep) is the app's. CI on GitHub has not run it. No clinician or Clinical Safety Officer has reviewed it.
+
 ## 2026-12-02 - MP-9: a census of the mobile apps' words
 
 `scripts/check-mobile-words.py`, run by the `docs-links` gate, fails when the iOS and Android apps have different keys, when a key documented as a UI key is missing from `strings.ts` or has different English, or when an app's 52 locales or right-to-left set differ from the UI's. I broke a key, an English value and a locale in turn and each failed it; the tree is back as it was. Spec `spec/mobile-apps/index.md` §3 item 7 now says 52 locales (it said ten) and names the check.

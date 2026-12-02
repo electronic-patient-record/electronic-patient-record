@@ -166,10 +166,14 @@ Each app, the same in both:
   `GET /api/patients` answer (fields as the matcher's `Patient`: `names`, `birth_date`, `identifiers`, …, every field
   optional or defaulted, as the service may omit them); `Banner` gives the patient banner's display text, with
   "not available" for each absent part; `Strings` holds the English words the scaffold uses.
+- **Idle lock rule:** `IdleLock.state` (`IdleLimits`, `LockState`) is a pure function of the session start, the last
+  interaction and now, on a monotonic clock in seconds: `active`, `locked` at the idle limit, `signedOut` at the absolute
+  limit or when the clock runs backwards. `IdleLimits.managed` shortens the defaults and never lengthens them. Only the
+  rule is built; nothing calls it (§3 rule 6).
 - **App:** one screen with the product name, the not-for-clinical-use notice and a sample banner on a synthetic patient,
   built from Lily components.
 
-Not built: sign-in, any network call, any record screen, the idle lock, the snapshot cover, translations, a release
+Not built: sign-in, any network call, any record screen, a timer or screen that uses the idle lock rule, the biometric prompt, the snapshot cover, translations, a release
 build, signing, distribution. Nothing has run on a real device.
 
 ## 8. Tests and gates
