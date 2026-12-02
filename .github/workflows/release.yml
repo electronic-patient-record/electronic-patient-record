@@ -73,9 +73,42 @@ jobs:
           arguments: --all-features
           command: check
 
+  test:
+    name: Verify tests before publishing
+    needs: [verify, deny]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.100.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            ${{ env.API }}
+            ${{ env.MATCHER }}
+      - name: Matcher tests
+        working-directory: ${{ env.MATCHER }}
+        run: cargo test --workspace
+      - name: Service unit and domain tests
+        working-directory: ${{ env.API }}
+        run: cargo test --workspace --lib
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: UI lint, typecheck and unit tests
+        working-directory: ${{ env.UI }}
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+          pnpm run lint
+          pnpm run check
+          pnpm exec vitest run
+
   image:
     name: Build and push the container image
-    needs: [verify, deny]
+    needs: [verify, deny, test, sbom]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -89,7 +122,10 @@ jobs:
       # Podman is preinstalled on ubuntu-latest. QEMU user emulation builds the arm64 image.
       - run: sudo apt-get update && sudo apt-get install -y qemu-user-static
       - name: Log in to GHCR
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: printf '%s' "$GITHUB_TOKEN" | podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
       - id: push
         env:
           IMAGE: ghcr.io/${{ github.repository }}

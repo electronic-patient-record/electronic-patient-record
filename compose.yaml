@@ -13,7 +13,7 @@
 #
 # NOT FOR CLINICAL USE. This is a scaffold. Authorization is built beyond "has a valid token": a role gate on every
 # route, record-level decisions with care relationship, purpose and consent, and break-the-glass (service spec/index.md).
-# The clinical record is still only allergies; see tasks.md for what is not built.
+# See spec/14-implementation-status.md and tasks.md for what is built and what is not.
 #
 # Keycloak is the compose profile `keycloak`, development only (operations/keycloak/README.md). The standalone
 # scripts/podman-postgres.sh and scripts/podman-redis.sh run those two services without compose.
@@ -101,10 +101,12 @@ services:
     image: electronic-patient-record-service:local
     command: ["/app/electronic-patient-record", "db", "migrate"]
     environment: *api-environment
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     restart: "no"
 
@@ -114,8 +116,12 @@ services:
     environment:
       <<: *api-environment
       EPR_REQUIRE_AUTH: "true"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     ports:
-      - "1241:1241"
+      - "${EPR_BIND_HOST:-127.0.0.1}:1241:1241"
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -134,12 +140,16 @@ services:
     image: electronic-patient-record-ui:local
     environment:
       EPR_API_URL: http://api:1241
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     networks:
       default:
         # The one address the API's TRUSTED_PROXIES lists. Keep the two the same.
         ipv4_address: 10.89.240.250
     ports:
-      - "3000:3000"
+      - "${EPR_BIND_HOST:-127.0.0.1}:3000:3000"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
       interval: 5s

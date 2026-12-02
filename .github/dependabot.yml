@@ -40,3 +40,15 @@ updates:
       # version. The pin lives in rust-toolchain.toml and the "Toolchain pin matches CI" job checks the
       # two agree, so a bump here would install a Rust the project has not adopted.
       - dependency-name: dtolnay/rust-toolchain
+  - package-ecosystem: docker
+    directory: /electronic-patient-record-service-with-rust
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /electronic-patient-record-ui-with-svelte
+    schedule:
+      interval: weekly
+  - package-ecosystem: gradle
+    directory: /electronic-patient-record-mobile-app-with-kotlin
+    schedule:
+      interval: weekly

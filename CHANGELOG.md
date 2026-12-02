@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - Another session's uncommitted work is integrated
+
+Four commits (`f91bc4c95`, `506c9853d`, `824f1dff6`, `008121f4b`) and this one commit its work: matcher (multi-word placeholder names, combining marks, `(0)` trunk digits), service (axa 0.24.2, authentication-verifier 0.9.4, fhir 4.2.5, many unit tests), UI (session, proxy, CSS), mobile edits, CI hardening (hazard-log sign-off on push to main, a test job before the release image, `cap_drop` and loopback binds in `compose.yaml`, cargo-deny denying unknown sources, Dependabot for containers and Gradle), a backup and restore runbook with a drill script, and an audit report in `doc/audits/`. I did not write this work and read only samples of the diffs. I fixed two lints it tripped in `matcher-clippy-arithmetic` (`normalize.rs`).
+
+**Not done or not verified:** `ci-local.sh --fast` passed every gate except the one I then fixed; I re-ran that gate, matcher fmt and matcher tests by hand, not the whole run again. The service database tests, Playwright, the mobile builds, the full `--full` run and CI on GitHub were not run. The matcher change alters what the matcher decides and was not assessed against `governance/clinical-safety/hazard-log.csv`. The backup drill script was not run against a database, so no restore has been witnessed. `doc/audits/antigravity.md` is an outside audit report I did not check; its claims are unverified. No translation is reviewed.
+
 ## 2026-12-02 - tasks.md SF-8 is ticked
 
 I checked SF-8's whole description against the files: the eight `agents/` files, `electronic-patient-record-skill/SKILL.md`, `llms.txt`, `llms.json` and `scripts/generate-llms.py` exist; the generator run twice leaves no diff; `--check` exits 0; `scripts/gates/docs-llms.sh` runs it and `ci.yml` (as committed) and `ci-local.sh` call that gate.

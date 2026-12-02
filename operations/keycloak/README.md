@@ -25,7 +25,7 @@ that is not loopback, or a malformed role map. The URL must be `https` except fo
 | `EPR_KEYCLOAK_URL` | Server base URL, no `/realms/…`. Unset = Keycloak off |
 | `EPR_KEYCLOAK_REALM` | Realm name (`epr` in the development realm) |
 | `EPR_KEYCLOAK_AUDIENCES` | Comma-separated accepted `aud` values (`epr-api`) |
-| `EPR_KEYCLOAK_ROLE_MAP` / `_ROLE_MAP_FILE` | JSON role → attributes map. **Accepted but not consulted yet** (see below) |
+| `EPR_KEYCLOAK_ROLE_MAP` / `_ROLE_MAP_FILE` | JSON role → attributes map, consulted by the route and record-level authorization gates |
 | `EPR_KEYCLOAK_REQUIRE_VERIFIED_EMAIL` | `false`/`0`/`no`/`off` to disable the email check |
 
 ## Run it (Podman)
@@ -89,16 +89,15 @@ Ports, names and the database are set by `EPR_PG_*` and `EPR_REDIS_*` (see the s
 
 ## What is not built
 
-- **Roles gate routes, nothing finer.** With `EPR_KEYCLOAK_ROLE_MAP_FILE=operations/keycloak/role-map.json`, a realm role named
-  like a policy role (`clinician`, `nurse`, …) becomes the token attribute `role=<name>`, and the API's route gate (SE-1) checks it. A
+- **Roles gate routes and record-level policy.** With `EPR_KEYCLOAK_ROLE_MAP_FILE=operations/keycloak/role-map.json`, a realm role named
+  like a policy role (`clinician`, `nurse`, …) becomes the token attribute `role=<name>`, and the API's route and record-level gates (SE-1 to SE-4: care relationships, consent, break-the-glass, and label masking) check it. A
   valid token with no mapped role is authenticated but gets 403 everywhere; **without the role-map variable every Keycloak user gets
-  403**. Consent, break-the-glass and masking are not built (SE-2 to SE-4).
+  403**.
 - **Organisation is a role.** The audit trail and the patient's access log (SE-6) record the caller's roles and organisations. With
   Keycloak, an organisation is a realm role that `role-map.json` maps to `{"organisation": ["riverside"]}` (the development realm has
   `org-riverside`; `keycloak-dev-user.sh dev.clinician clinician,org-riverside` gives both). It grants nothing by itself. Only short
   lowercase tokens are kept.
-- **UI sign-in is limited.** The UI signs in through `epr-web` (SE-9), but keeps sessions in process memory (a restart signs
-  everyone out; two replicas cannot share them), does not react to Keycloak-initiated logout, and its end-to-end run is not in CI.
+- **UI sign-in is limited.** The UI signs in through `epr-web` (SE-9); sessions stay in process memory unless `EPR_SESSION_REDIS_URL` and `EPR_SESSION_ENCRYPTION_KEY` are configured, the UI does not react to Keycloak-initiated back-channel logout, and its Keycloak end-to-end run is not in CI.
 - **Not tested against a Keycloak that has been upgraded, clustered, put behind TLS or brokered to Entra ID.** The development
   realm was exercised only on Keycloak 26.3.0, `start-dev`, one node.
 - Production hardening of Keycloak itself (TLS, hostname, secrets, backups, realm export policy) is a deployer's job.

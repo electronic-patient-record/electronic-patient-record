@@ -323,13 +323,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - run: sh scripts/check-clinical-impact.sh "origin/${{ github.base_ref }}"
+      - env:
+          BASE_REF: ${{ github.base_ref }}
+        run: sh scripts/check-clinical-impact.sh "origin/$BASE_REF"
 
-  # Every pull request: only a reviewer on the base branch's allow-list may accept or close a hazard,
-  # change `reviewed_by`, or remove a row (CQ-21).
+  # Every pull request and push to main: only a reviewer on the base branch's allow-list may accept or close
+  # a hazard, change `reviewed_by`, or remove a row (CQ-21).
   hazard-signoff:
     name: Hazard log sign-off
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -337,14 +339,14 @@ jobs:
           fetch-depth: 0
       # Through the environment, not `${{ }}` in the script, so a branch name cannot inject shell.
       - env:
-          BASE_REF: ${{ github.base_ref }}
-          AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: python3 scripts/check-hazard-log.py --base "origin/$BASE_REF" --author "$AUTHOR"
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+          AUTHOR: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login || github.actor }}
+        run: python3 scripts/check-hazard-log.py --base "$BASE" --author "$AUTHOR"
       # A hint in the job's summary, not a decision (PR-2).
       - if: ${{ !cancelled() }}
         env:
-          BASE_REF: ${{ github.base_ref }}
-        run: python3 scripts/check-hazard-log.py --touched "origin/$BASE_REF" >> "$GITHUB_STEP_SUMMARY"
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: python3 scripts/check-hazard-log.py --touched "$BASE" >> "$GITHUB_STEP_SUMMARY"
 
   container:
     name: Container images build (Podman)
