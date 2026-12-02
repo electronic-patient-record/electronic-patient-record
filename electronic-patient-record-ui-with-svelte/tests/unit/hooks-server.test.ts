@@ -6,6 +6,10 @@ const auth = vi.hoisted(() => ({
   sessionFrom: vi.fn(),
 }));
 vi.mock("#lib/auth-instance.js", () => auth);
+const cookie = vi.hoisted(() => ({
+  insecureCookieAllowed: vi.fn(() => false),
+}));
+vi.mock("#lib/insecure-cookie.js", () => cookie);
 
 import { handle, init, LOCALE_COOKIE } from "../../src/hooks.server";
 import { BACKGROUND_HEADER } from "../../src/lib/proxy";
@@ -76,6 +80,27 @@ describe("hooks.server (CQ-35)", () => {
   it("builds sign-in at startup, so a bad configuration stops the server there", () => {
     init();
     expect(auth.getAuth).toHaveBeenCalledOnce();
+  });
+
+  it("stops the boot when the plain-HTTP cookie opt-in is misconfigured (CQ-40)", () => {
+    cookie.insecureCookieAllowed.mockImplementationOnce(() => {
+      throw new Error("EPR_ALLOW_INSECURE_COOKIE needs EPR_ENVIRONMENT=local");
+    });
+    expect(() => init()).toThrow(/EPR_ENVIRONMENT=local/);
+  });
+
+  it("looks up no session on a plain-HTTP request without the opt-in, and does with it", async () => {
+    cookie.insecureCookieAllowed.mockReturnValue(false);
+    const e = input("/en-001/patients");
+    e.event.url = new URL("http://epr.example/en-001/patients");
+    await e.run();
+    expect(auth.sessionFrom).not.toHaveBeenCalled();
+    cookie.insecureCookieAllowed.mockReturnValue(true);
+    const f = input("/en-001/patients");
+    f.event.url = new URL("http://epr.example/en-001/patients");
+    await f.run();
+    expect(auth.sessionFrom).toHaveBeenCalledOnce();
+    cookie.insecureCookieAllowed.mockReturnValue(false);
   });
 
   it("does not count a background look as activity (H-025)", async () => {

@@ -11,6 +11,10 @@ export const variables = defineEnvVars({
   // "1" or "true" when this UI sits behind a proxy that sets X-Forwarded-Proto itself; otherwise the
   // header is ignored, because a client could send it to get Secure cookies or HSTS decided for it.
   EPR_TRUST_FORWARDED_PROTO: { schema: (input) => input ?? "" },
+  // A session cookie travels over plain http:// only with both of these (CQ-40): EPR_ENVIRONMENT=local
+  // and EPR_ALLOW_INSECURE_COOKIE=1|true. Never inferred from the host or a header.
+  EPR_ENVIRONMENT: { schema: (input) => input ?? "" },
+  EPR_ALLOW_INSECURE_COOKIE: { schema: (input) => input ?? "" },
   // Share sign-ins between UI replicas (OS-8). Both or neither: sessions are encrypted with the key
   // (32 bytes, base64) before they are written to Redis. Unset = sessions live in this process.
   EPR_SESSION_REDIS_URL: { schema: (input) => input ?? "" },

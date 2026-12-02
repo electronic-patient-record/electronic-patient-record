@@ -9,6 +9,7 @@ function setup(opts: {
   token?: () => Promise<string | null>;
   fetchFn?: typeof fetch;
   loginOff?: boolean;
+  insecureCookie?: boolean;
   timeoutMs?: number;
   address?: () => string;
   storeGet?: (id: string | undefined) => unknown;
@@ -38,6 +39,7 @@ function setup(opts: {
     sessionCookie: "epr_session",
     sameOrigin: (r, origin) => r.headers.get("origin") === origin,
     forwardedProto: () => null,
+    insecureCookie: opts.insecureCookie ?? true,
     fetchFn,
     timeoutMs: opts.timeoutMs,
   });
@@ -58,6 +60,16 @@ function setup(opts: {
     } as unknown as Parameters<typeof handler>[0]);
   return { call, seen, deleted };
 }
+
+describe("plain-http cookie is an explicit opt-in (CQ-40)", () => {
+  it("honours the session cookie over http only with the opt-in", async () => {
+    const on = setup({ insecureCookie: true });
+    expect((await on.call("api/patients")).status).toBe(200);
+    const off = setup({ insecureCookie: false });
+    expect((await off.call("api/patients")).status).toBe(401);
+    expect(off.seen).toHaveLength(0);
+  });
+});
 
 describe("proxy handler answers", () => {
   it("pass on where a cut export continues, and nothing else of the API's headers", async () => {

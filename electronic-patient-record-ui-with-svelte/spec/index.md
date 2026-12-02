@@ -37,7 +37,7 @@ cross-subproject contract.
   background look (the patient page's minute poll) sends `x-epr-background: 1`; the hook and the proxy do not count it as activity,
   and the header is not forwarded. Two minutes before the idle limit the layout shows an alert with the minutes left and "Stay
   signed in" (`POST /auth/keepalive`, same-origin, 204 or 401, no API call); hazard H-025. `returnTo`
-  is a same-site path only. Plain `http://` is accepted only for loopback. Environment: `EPR_OIDC_ISSUER`, `EPR_OIDC_CLIENT_ID`
+  is a same-site path only. Plain `http://` is accepted only for loopback. A cookie over plain HTTP is an explicit opt-in, set only when the environment is explicitly local (CQ-40, below). Environment: `EPR_OIDC_ISSUER`, `EPR_OIDC_CLIENT_ID`
   (default `epr-web`), `EPR_PUBLIC_URL` (required with an issuer; its origin must be one the client allows).
   **Proxy resilience (CQ-31)**: the proxy gives the API 30 s (`UPSTREAM_TIMEOUT_MS`); a timeout is a 504 and any other
   transport failure a 502, both JSON `{error}`. A token refresh deletes the session only when the provider answers
@@ -46,8 +46,8 @@ cross-subproject contract.
   token (letters, digits, dots, hyphens) and never touches the path. `X-Forwarded-Proto` is believed only when
   `EPR_TRUST_FORWARDED_PROTO` is `1` or `true`: **a deployment behind a TLS-terminating proxy must set it**, or cookies are
   not `__Host-` prefixed `Secure` and HSTS is not sent.
-  **A cookie over plain HTTP is an explicit opt-in (CQ-40, specified 2026-12-02, not built).** Today a request that is not HTTPS
-  gets a cookie with no `Secure` flag and no `__Host-` prefix, with nothing asked of the deployment. The rule: the UI sets such a cookie
+  **A cookie over plain HTTP is an explicit opt-in (CQ-40, built 2026-12-02).** Before this, a request that was not HTTPS
+  got a cookie with no `Secure` flag and no `__Host-` prefix, with nothing asked of the deployment. The rule: the UI sets such a cookie
   only when `EPR_ENVIRONMENT` is `local` **and** `EPR_ALLOW_INSECURE_COOKIE` is `1` or `true`; both are read at boot. In any other
   environment, or with `EPR_ENVIRONMENT` unset, a request that is not HTTPS (after `EPR_TRUST_FORWARDED_PROTO`) sets no session
   cookie, sign-in answers with a plain error naming the two settings, and the app logs that once at boot; it never falls back

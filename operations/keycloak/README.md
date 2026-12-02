@@ -50,7 +50,7 @@ The UI's `epr-web` client signs readers in (task SE-9). Start the API as below, 
 
 ```sh
 cd electronic-patient-record-ui-with-svelte && pnpm run build
-EPR_API_URL=http://127.0.0.1:1241 EPR_OIDC_ISSUER=http://127.0.0.1:8081/realms/epr EPR_PUBLIC_URL=http://127.0.0.1:4310 \
+EPR_ENVIRONMENT=local EPR_ALLOW_INSECURE_COOKIE=1 EPR_API_URL=http://127.0.0.1:1241 EPR_OIDC_ISSUER=http://127.0.0.1:8081/realms/epr EPR_PUBLIC_URL=http://127.0.0.1:4310 \
   pnpm exec vite preview --host 127.0.0.1 --port 4310 --strictPort
 # end-to-end, with the dev user from below: EPR_E2E_API_URL=… EPR_E2E_PASSWORD=$DEV_USER_PASSWORD \
 #   pnpm exec playwright test -c playwright.keycloak.config.ts

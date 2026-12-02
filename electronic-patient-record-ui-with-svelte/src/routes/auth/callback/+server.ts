@@ -8,12 +8,19 @@ import {
 } from "#lib/auth-instance.js";
 import { localizePath } from "#lib/locales.js";
 import { forwardedProto } from "#lib/forwarded-proto.js";
-import { isHttps } from "#lib/security-headers.js";
+import { insecureCookieAllowed } from "#lib/insecure-cookie.js";
+import { isHttps, sessionCookieAllowed } from "#lib/security-headers.js";
 
 export const GET: RequestHandler = async ({ url, cookies, request }) => {
   const auth = getAuth();
   if (!auth) error(404, "not found");
   const secure = isHttps(url, forwardedProto(request));
+  if (!sessionCookieAllowed(secure, insecureCookieAllowed())) {
+    error(
+      403,
+      "Sign-in needs HTTPS. For a developer's machine set EPR_ENVIRONMENT=local and EPR_ALLOW_INSECURE_COOKIE=1.",
+    );
+  }
   const loginCookie = cookieName(LOGIN_COOKIE, secure);
   const loginId = cookies.get(loginCookie);
   cookies.delete(loginCookie, { path: "/", secure });

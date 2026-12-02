@@ -5,6 +5,7 @@ import {
   sameOrigin,
   SESSION_COOKIE,
 } from "#lib/auth-instance.js";
+import { insecureCookieAllowed } from "#lib/insecure-cookie.js";
 import { forwardedProto } from "#lib/forwarded-proto.js";
 import { createProxyHandler } from "#lib/proxy-handler.js";
 
@@ -17,6 +18,7 @@ const forward = createProxyHandler({
   sessionCookie: SESSION_COOKIE,
   sameOrigin,
   forwardedProto,
+  insecureCookie: insecureCookieAllowed(),
 });
 
 export const GET = forward;

@@ -25,6 +25,9 @@ export default defineConfig({
       EPR_OIDC_ISSUER: ISSUER,
       EPR_OIDC_CLIENT_ID: "epr-web",
       EPR_PUBLIC_URL: ORIGIN,
+      // The test server is plain http on loopback: the explicit opt-in (CQ-40).
+      EPR_ENVIRONMENT: "local",
+      EPR_ALLOW_INSECURE_COOKIE: "1",
       EPR_SESSION_IDLE_SECONDS: process.env.EPR_E2E_IDLE_SECONDS ?? "900",
     },
   },

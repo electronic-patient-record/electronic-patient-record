@@ -48,6 +48,32 @@ export function isHttps(url: URL, forwardedProto: string | null): boolean {
   return first === "https";
 }
 
+const on = (v: string | undefined) =>
+  ["1", "true"].includes((v ?? "").trim().toLowerCase());
+
+/**
+ * The opt-in for a session cookie over plain HTTP (CQ-40): `EPR_ENVIRONMENT=local` and
+ * `EPR_ALLOW_INSECURE_COOKIE` is 1 or true. `local` alone changes nothing. The opt-in alone, outside
+ * `local`, is a configuration error and throws, so the boot stops there.
+ */
+export function insecureCookieOptIn(
+  environment: string | undefined,
+  allow: string | undefined,
+): boolean {
+  const local = (environment ?? "").trim().toLowerCase() === "local";
+  if (on(allow) && !local) {
+    throw new Error(
+      "EPR_ALLOW_INSECURE_COOKIE needs EPR_ENVIRONMENT=local; unset it, or set both for a developer's machine",
+    );
+  }
+  return local && on(allow);
+}
+
+/** A session cookie is set or honoured over HTTPS, or over plain HTTP only with the opt-in. */
+export function sessionCookieAllowed(https: boolean, optIn: boolean): boolean {
+  return https || optIn;
+}
+
 /**
  * Adds the security headers to `headers`, never overwriting one the route
  * already set. HSTS is added only for HTTPS requests.

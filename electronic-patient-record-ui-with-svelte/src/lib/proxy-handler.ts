@@ -12,7 +12,7 @@ import {
   versionHeader,
 } from "./proxy.js";
 import { nextPath } from "./next-link.js";
-import { isHttps } from "./security-headers.js";
+import { isHttps, sessionCookieAllowed } from "./security-headers.js";
 
 /** How long the API may take to answer before the proxy gives up with a 504. */
 export const UPSTREAM_TIMEOUT_MS = 30_000;
@@ -24,6 +24,8 @@ export interface ProxyDeps {
   sessionCookie: string;
   sameOrigin: (request: Request, publicUrl: string) => boolean;
   forwardedProto: (request: Request) => string | null;
+  /** The plain-HTTP cookie opt-in (CQ-40); off unless given. */
+  insecureCookie?: boolean;
   fetchFn?: typeof fetch;
   timeoutMs?: number;
 }
@@ -77,9 +79,12 @@ export function createProxyHandler(deps: ProxyDeps): RequestHandler {
       const name = deps.cookieName(deps.sessionCookie, secure);
       let session: Awaited<ReturnType<typeof auth.store.get>>;
       try {
-        session = await auth.store.get(cookies.get(name), {
-          activity: !isBackground(request.headers.get(BACKGROUND_HEADER)),
-        });
+        session = await auth.store.get(
+          sessionCookieAllowed(secure, deps.insecureCookie ?? false)
+            ? cookies.get(name)
+            : undefined,
+          { activity: !isBackground(request.headers.get(BACKGROUND_HEADER)) },
+        );
       } catch {
         // The shared session store is unreachable: the reader is not signed out, so keep the cookie.
         return json(

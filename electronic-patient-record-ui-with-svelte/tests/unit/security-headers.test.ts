@@ -4,6 +4,8 @@ import {
   HSTS_VALUE,
   applySecurityHeaders,
   isHttps,
+  insecureCookieOptIn,
+  sessionCookieAllowed,
   trustedForwardedProto,
 } from "../../src/lib/security-headers";
 
@@ -76,5 +78,28 @@ describe("trustedForwardedProto", () => {
       expect(trustedForwardedProto(headers, trusted)).toBe("https");
     }
     expect(trustedForwardedProto(new Headers(), "1")).toBeNull();
+  });
+});
+
+describe("plain-HTTP cookie opt-in (CQ-40)", () => {
+  it("needs both settings", () => {
+    expect(insecureCookieOptIn("local", "1")).toBe(true);
+    expect(insecureCookieOptIn(" Local ", "true")).toBe(true);
+    expect(insecureCookieOptIn("local", undefined)).toBe(false);
+    expect(insecureCookieOptIn("local", "0")).toBe(false);
+    expect(insecureCookieOptIn(undefined, undefined)).toBe(false);
+    expect(insecureCookieOptIn("production", undefined)).toBe(false);
+  });
+  it("refuses the opt-in outside local, so the boot stops", () => {
+    for (const environment of [undefined, "", "production", "localhost"]) {
+      expect(() => insecureCookieOptIn(environment, "1")).toThrow(
+        /EPR_ENVIRONMENT=local/,
+      );
+    }
+  });
+  it("allows a session cookie over https always, over http only with the opt-in", () => {
+    expect(sessionCookieAllowed(true, false)).toBe(true);
+    expect(sessionCookieAllowed(false, true)).toBe(true);
+    expect(sessionCookieAllowed(false, false)).toBe(false);
   });
 });

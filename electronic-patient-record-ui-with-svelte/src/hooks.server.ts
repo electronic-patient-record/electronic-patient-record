@@ -15,7 +15,12 @@ import {
 import { setLocaleSource } from "#lib/i18n.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { forwardedProto } from "#lib/forwarded-proto.js";
-import { applySecurityHeaders, isHttps } from "#lib/security-headers.js";
+import { insecureCookieAllowed } from "#lib/insecure-cookie.js";
+import {
+  applySecurityHeaders,
+  isHttps,
+  sessionCookieAllowed,
+} from "#lib/security-headers.js";
 import { normalizeTheme, THEME_COOKIE, themeAttribute } from "#lib/theme.js";
 
 /** Remembers the reader's locale, to choose one for a bare, unprefixed URL. */
@@ -30,6 +35,8 @@ setLocaleSource(() => requestLocale.getStore());
 
 // A bad sign-in configuration stops the server at startup rather than at the first request.
 export const init: ServerInit = () => {
+  // Throws when EPR_ALLOW_INSECURE_COOKIE is set outside EPR_ENVIRONMENT=local (CQ-40).
+  insecureCookieAllowed();
   getAuth();
 };
 
@@ -47,9 +54,11 @@ export const handle: Handle = async (input) => {
   } else {
     const secure = isHttps(event.url, forwardedProto(event.request));
     // A background look (BACKGROUND_HEADER) is not activity: it must not keep an idle session alive.
-    const session = await sessionFrom(getAuth(), event.cookies, secure, {
-      activity: !isBackground(event.request.headers.get(BACKGROUND_HEADER)),
-    });
+    const session = sessionCookieAllowed(secure, insecureCookieAllowed())
+      ? await sessionFrom(getAuth(), event.cookies, secure, {
+          activity: !isBackground(event.request.headers.get(BACKGROUND_HEADER)),
+        })
+      : null;
     event.locals.user = session
       ? { subject: session.subject, name: session.name }
       : null;
