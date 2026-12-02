@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - tasks.md SF-8 is ticked
+
+I checked SF-8's whole description against the files: the eight `agents/` files, `electronic-patient-record-skill/SKILL.md`, `llms.txt`, `llms.json` and `scripts/generate-llms.py` exist; the generator run twice leaves no diff; `--check` exits 0; `scripts/gates/docs-llms.sh` runs it and `ci.yml` (as committed) and `ci-local.sh` call that gate.
+
+**Not done or not verified:** the CI `docs` job has not run on this. I did not read the `agents/` files for content, only that they exist and are listed.
+
 ## 2026-12-02 - tasks.md SF-8 no longer says llms files are missing
 
 The SF-8 line said `llms.txt`, `llms.json` and `scripts/generate-llms.py` were not built; they exist and `generate-llms.py --check` runs in the docs gate. The line now says so and points at the skills in `skills/`.
