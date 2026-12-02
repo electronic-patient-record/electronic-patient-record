@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - CQ-40: a cookie over plain HTTP is an explicit opt-in
+
+The UI sets or reads a session cookie over plain HTTP only with `EPR_ENVIRONMENT=local` and `EPR_ALLOW_INSECURE_COOKIE=1|true`. Otherwise sign-in answers 403 naming the two settings, and the hook and the proxy treat a plain-HTTP request as having no session. The opt-in set outside `local` throws at boot. The Keycloak end-to-end config and its README set both. H-025's controls note the change; its status is untouched.
+
+**Not done or not verified:** the unit tests, `check`, `check:tests` and lint pass; I did not run Playwright (including the Keycloak config, which needs Keycloak) or the other gates. A client of the app on plain HTTP outside local, such as a staging site, now cannot sign in until it is put behind HTTPS with `EPR_TRUST_FORWARDED_PROTO`. The spec's example-compose test has no file to check. The Clinical Safety Officer has not reviewed H-025.
+
 ## 2026-12-02 - LC-17: a scan for private identifiers
 
 `scripts/check-private-identifiers.py` scans the added lines of each commit (pre-commit hook), every tracked file (`docs-private-identifiers`, in `ci-local.sh` and a step of CI's docs job). Patterns: home paths, email addresses outside reserved example domains, RFC 1918 addresses, internal host names (`governance/private-identifiers.txt`); an allow list with a reason and a date per line; an untracked `.private-identifiers.local` for a deployment's own names. It never prints the matched text. The test seeds each rule in a scratch repository. First run: 54 matches, each reviewed and listed with a reason; none was a home path or a person's name.
