@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - MP-7 (part): reading the answer to a patient search
+
+`SearchOutcome.read(status, body)` in both cores turns the answer to `GET /api/patients` into a list or a named refusal, as the web UI's search page does: 200 with a body that reads is a list (empty only then); 401 sign in required, 403 forbidden, 429 rate limited; no answer, any other status and a 200 whose body does not read are an error, never "no patients found". `SearchOutcome.append` adds the next page below the ones shown and skips a patient already shown. Six tests in each core, run with both test gates. Spec §7 and the MP-7 task updated.
+
+**Not done or not verified:** nothing calls it: no screen, no call, no words for the refusals in the apps' tables, no `limit` choice. Statuses were copied from the web UI's `commonProblem`, not checked against the service for this route (a 400 reads as an error). The banner at the largest text size is untested. CI on GitHub has not run it. No hazard-log change: nothing a clinician sees yet. No clinician has reviewed it.
+
 ## 2026-12-02 - MP-7 (part): following the next page of a patient search, and a Swift `+` bug
 
 `PatientSearch.nextRequest` in both cores turns the service's `Link: </api/patients?...&cursor=...>; rel="next"` into the next request, and follows nothing else: an absolute URL, another path, a `prev` link or a target with no query gives no request. Found while testing it: the Swift `ApiRequest` left a literal `+` in a query value, which a server may read as a space (a cursor or a name would change); it now sends `%2B`, as the Kotlin core already did. Tests in both cores, both test gates run.
