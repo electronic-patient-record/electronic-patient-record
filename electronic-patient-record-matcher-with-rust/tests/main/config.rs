@@ -15,6 +15,10 @@ fn a_negative_or_non_finite_weight_is_refused() {
         c.weights.given = bad;
         assert_eq!(c.validate(), Err(ConfigError::InvalidWeight));
     }
+    let mut overflow = MatchConfig::default();
+    overflow.weights.family = f64::MAX;
+    overflow.weights.given = f64::MAX;
+    assert_eq!(overflow.validate(), Err(ConfigError::InvalidWeight));
 }
 
 #[test]

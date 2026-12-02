@@ -41,6 +41,9 @@ fn a_missing_or_malformed_file_is_an_error_not_a_decision() {
         let out = demo().args([&good, &other]).output().unwrap();
         assert!(!out.status.success());
         assert!(out.stdout.is_empty());
+        let first_bad = demo().args([&other, &good]).output().unwrap();
+        assert!(!first_bad.status.success());
+        assert!(first_bad.stdout.is_empty());
     }
 }
 

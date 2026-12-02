@@ -93,3 +93,33 @@ fn a_middle_name_that_is_on_both_records_or_is_an_initial_of_one_is_not_a_confli
         "{initial:?}"
     );
 }
+
+#[test]
+fn multi_word_given_entry_matches_split_given_tokens_and_catches_extra_names() {
+    let packed = decide(
+        &person("Smith", &["Mary Ann"]),
+        &person("Smith", &["Mary", "Ann"]),
+    );
+    assert!(crate::only_an_identifier_is_missing(&packed), "{packed:?}");
+    let given_sim = packed
+        .fields
+        .iter()
+        .find(|f| f.field == "given_name")
+        .unwrap()
+        .similarity;
+    assert_eq!(given_sim, Some(1.0));
+
+    let extra = decide(
+        &person("Smith", &["John"]),
+        &person("Smith", &["John Paul"]),
+    );
+    assert_eq!(extra.decision, Decision::Review);
+    assert!(
+        extra
+            .conflicts
+            .iter()
+            .any(|c| c.contains("given name the other lacks")),
+        "{:?}",
+        extra.conflicts
+    );
+}

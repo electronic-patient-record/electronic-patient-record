@@ -45,6 +45,7 @@ fn soundex_codes_match_the_standard_examples() {
 #[test]
 fn another_script_makes_no_claim() {
     assert_eq!(soundex("कृष्ण"), None);
+    assert_eq!(soundex(""), None);
 }
 
 #[test]

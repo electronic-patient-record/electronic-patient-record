@@ -202,19 +202,201 @@ fn shares_national_number(dob: &str) -> Patient {
 }
 
 #[test]
-fn only_complete_birth_dates_conflict_under_a_shared_national_number() {
+fn contradictory_and_incomplete_birth_dates_block_auto_link_under_a_shared_national_number() {
     let e = MatchingEngine::default();
-    let d = |x: &str, y: &str| {
-        e.compare(&shares_national_number(x), &shares_national_number(y))
-            .decision
+    let cmp = |x: &str, y: &str| e.compare(&shares_national_number(x), &shares_national_number(y));
+
+    for (x, y) in [
+        ("1980-03-14", "1981-03-14"),
+        ("1980-03", "1990-05-01"),
+        ("1980", "1990-05-01"),
+        ("1980-03", "1980-09-14"),
+    ] {
+        let ab = cmp(x, y);
+        let ba = cmp(y, x);
+        assert_eq!(ab.decision, Decision::Review, "{x} vs {y}: {ab:?}");
+        assert_eq!(ba.decision, Decision::Review, "{y} vs {x}: {ba:?}");
+        assert!(
+            ab.conflict_codes
+                .contains(&ConflictCode::SameNationalNumberDifferentBirthDates),
+            "{x} vs {y}: {ab:?}"
+        );
+    }
+
+    // Agreeing partial birth dates lack month/day evidence and also stay in Review.
+    for (x, y) in [("1980", "1980"), ("1980", "1980-05-01")] {
+        let m = cmp(x, y);
+        assert_eq!(m.decision, Decision::Review, "{x} vs {y}: {m:?}");
+        assert!(
+            m.conflict_codes.iter().any(|c| matches!(
+                c,
+                ConflictCode::FieldBelowMinimum {
+                    field: GuardField::BirthDate,
+                    ..
+                }
+            )),
+            "{x} vs {y}: {m:?}"
+        );
+    }
+}
+
+#[test]
+fn extra_distinct_national_numbers_clash_even_when_one_is_shared() {
+    let e = MatchingEngine::default();
+    let with_ids = |ids: &[&str]| Patient {
+        identifiers: ids
+            .iter()
+            .map(|v| Identifier {
+                system: NATIONAL_NUMBER_SYSTEM.into(),
+                value: (*v).into(),
+            })
+            .collect(),
+        names: vec![HumanName {
+            family: Some("Smith".into()),
+            given: vec!["Ann".into()],
+        }],
+        birth_date: Some("1980-03-14".into()),
+        ..Default::default()
     };
-    assert_eq!(d("1980-03-14", "1981-03-14"), Decision::Review);
-    assert_eq!(
-        d("1980-03", "1990-05-01"),
-        Decision::AutoLink,
-        "a year and month alone is not a full date"
+
+    let two = with_ids(&["9434765919", "4010232137"]);
+    let one = with_ids(&["9434765919"]);
+    let other_two = with_ids(&["9434765919", "9434765870"]);
+    for (a, b) in [
+        (&two, &one),
+        (&one, &two),
+        (&two, &other_two),
+        (&other_two, &two),
+    ] {
+        let m = e.compare(a, b);
+        assert_eq!(m.decision, Decision::NonMatch, "{m:?}");
+        assert!(
+            m.conflict_codes
+                .contains(&ConflictCode::DifferentNationalNumbers)
+        );
+    }
+
+    // Duplicate formatting of the same valid number on one record is still one number.
+    let formatted_dup = with_ids(&["943 476 5919", "9434765919"]);
+    let m = e.compare(&formatted_dup, &one);
+    assert_eq!(m.decision, Decision::AutoLink, "{m:?}");
+}
+
+#[test]
+fn shared_national_number_still_blocks_swapped_and_extra_given_names() {
+    let e = MatchingEngine::default();
+    let rec = |family: &str, given: &[&str]| Patient {
+        identifiers: vec![Identifier {
+            system: NATIONAL_NUMBER_SYSTEM.into(),
+            value: "9434765919".into(),
+        }],
+        names: vec![HumanName {
+            family: Some(family.into()),
+            given: given.iter().map(|s| (*s).into()).collect(),
+        }],
+        birth_date: Some("1980-03-14".into()),
+        ..Default::default()
+    };
+
+    let swapped = e.compare(&rec("Taylor", &["Morgan"]), &rec("Morgan", &["Taylor"]));
+    assert_eq!(swapped.decision, Decision::Review, "{swapped:?}");
+    assert!(swapped.conflict_codes.contains(&ConflictCode::NamesSwapped));
+
+    let extra = e.compare(&rec("Smith", &["John"]), &rec("Smith", &["John", "Paul"]));
+    assert_eq!(extra.decision, Decision::Review, "{extra:?}");
+    assert!(extra.conflict_codes.contains(&ConflictCode::ExtraGivenName));
+}
+
+#[test]
+fn evidence_thin_never_produces_nan_or_infinity_for_validated_configs() {
+    let death_only = MatchingEngine::try_new(MatchConfig {
+        weights: Weights {
+            family: 0.0,
+            given: 0.0,
+            birth_date: 0.0,
+            sex: 0.0,
+            postal_code: 0.0,
+            telecom: 0.0,
+            death_date: 1.0,
+        },
+        auto_link_threshold: 0.0,
+        review_threshold: 0.0,
+        min_evidence_weight: 0.5,
+        ..Default::default()
+    })
+    .unwrap();
+    let p = full("Smith", "Ann", "1980-03-14");
+    let r = death_only.compare(&p, &p);
+    assert!(
+        r.conflict_codes
+            .iter()
+            .any(|c| matches!(c, ConflictCode::EvidenceThin { percent_present } if percent_present.is_finite() && *percent_present == 0.0)),
+        "{r:?}"
     );
-    assert_eq!(d("1980", "1990-05-01"), Decision::AutoLink);
+
+    let huge = MatchingEngine::try_new(MatchConfig {
+        weights: Weights {
+            family: 1e307,
+            given: 1e307,
+            birth_date: 1e307,
+            sex: 1e308,
+            postal_code: 0.0,
+            telecom: 0.0,
+            death_date: 0.0,
+        },
+        ..Default::default()
+    })
+    .unwrap();
+    let r = huge.compare(&p, &p);
+    assert!(
+        r.conflict_codes
+            .iter()
+            .any(|c| matches!(c, ConflictCode::EvidenceThin { percent_present } if percent_present.is_finite())),
+        "{r:?}"
+    );
+    let v = serde_json::to_value(&r).unwrap();
+    let thin = v["conflict_codes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["code"] == "evidence_thin")
+        .expect("evidence_thin code present");
+    assert!(
+        thin["percent_present"].as_f64().is_some_and(f64::is_finite),
+        "percent_present must serialize as a finite JSON number: {thin}"
+    );
+}
+
+#[test]
+fn single_character_cjk_given_names_score_one_against_themselves() {
+    let e = MatchingEngine::default();
+    let a = Patient {
+        identifiers: vec![Identifier {
+            system: NATIONAL_NUMBER_SYSTEM.into(),
+            value: "9434765919".into(),
+        }],
+        names: vec![HumanName {
+            family: Some("王".into()),
+            given: vec!["伟".into()],
+        }],
+        birth_date: Some("1980-03-14".into()),
+        ..Default::default()
+    };
+    let same = e.compare(&a, &a);
+    let given_sim = same
+        .fields
+        .iter()
+        .find(|f| f.field == "given_name")
+        .unwrap()
+        .similarity;
+    assert_eq!(given_sim, Some(1.0), "{same:?}");
+    assert_eq!(same.decision, Decision::AutoLink, "{same:?}");
+
+    // Married family-name change with identical single-character CJK given name still auto-links.
+    let mut b = a.clone();
+    b.names[0].family = Some("张".into());
+    let married = e.compare(&a, &b);
+    assert_eq!(married.decision, Decision::AutoLink, "{married:?}");
 }
 
 fn full(family: &str, given: &str, dob: &str) -> Patient {
@@ -543,4 +725,10 @@ fn a_telephone_compares_by_its_digits_alone() {
         sim(&a, &tel(&[("phone", "07700 900124")]), "telecom"),
         Some(0.0)
     );
+}
+
+#[test]
+fn dates_before_year_1000_are_refused() {
+    assert_eq!(normalize::parse_date("0999-01-01"), None);
+    assert_eq!(normalize::parse_date("0000"), None);
 }

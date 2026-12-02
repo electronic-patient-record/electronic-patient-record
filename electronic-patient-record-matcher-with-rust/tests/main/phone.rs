@@ -87,3 +87,91 @@ fn a_calling_code_outside_1_to_999_is_refused() {
         assert_eq!(c.validate(), Err(ConfigError::InvalidCallingCode));
     }
 }
+
+#[test]
+fn short_national_numbers_are_not_padded_into_valid_evidence() {
+    assert_eq!(normalize_phone("012345", 44), "");
+    assert_eq!(normalize_phone("01234", 353), "");
+}
+
+#[test]
+fn explicit_parenthesised_trunk_zero_is_dropped_for_any_international_country_code() {
+    assert_eq!(normalize_phone("+33 (0)6 12 34 56 78", 44), "33612345678");
+    assert_eq!(normalize_phone("0033 (0)6 12 34 56 78", 44), "33612345678");
+    assert_eq!(normalize_phone("+49 (0)30 123456", 44), "4930123456");
+    // Bare leading zeros in other countries (e.g. Italian geographic numbers) are preserved.
+    assert_eq!(normalize_phone("+39 06 12345678", 44), "390612345678");
+}
+
+#[test]
+fn email_only_vs_phone_only_is_absent_and_urls_are_not_phones() {
+    let email_only = Patient {
+        names: vec![HumanName {
+            family: Some("Ng".into()),
+            given: vec!["Ann".into()],
+        }],
+        telecom: vec![Telecom {
+            system: "email".into(),
+            value: "ann@example.com".into(),
+        }],
+        ..Default::default()
+    };
+    let phone_only = with_phone("07700 900123");
+    assert_eq!(telecom(&email_only, &phone_only, 44), None);
+    assert_eq!(telecom(&phone_only, &email_only, 44), None);
+
+    let url_only = Patient {
+        names: vec![HumanName {
+            family: Some("Ng".into()),
+            given: vec!["Ann".into()],
+        }],
+        telecom: vec![Telecom {
+            system: "url".into(),
+            value: "https://example.com/7700900123".into(),
+        }],
+        ..Default::default()
+    };
+    assert_eq!(telecom(&url_only, &with_phone("7700 900123"), 44), None);
+}
+
+#[test]
+fn placeholder_and_malformed_emails_are_absent_evidence() {
+    for bad in [
+        "-",
+        "unknown",
+        "none",
+        "n/a",
+        "@",
+        "ann@",
+        "@example.com",
+        "ann @example.com",
+        "ann@localhost",
+    ] {
+        let p = Patient {
+            names: vec![HumanName {
+                family: Some("Ng".into()),
+                given: vec!["Ann".into()],
+            }],
+            telecom: vec![Telecom {
+                system: "email".into(),
+                value: bad.into(),
+            }],
+            ..Default::default()
+        };
+        assert_eq!(
+            telecom(&p, &p, 44),
+            None,
+            "bad email should be absent: {bad:?}"
+        );
+    }
+}
+
+#[test]
+fn decomposed_latin_marks_and_strict_iso_dates() {
+    use electronic_patient_record_matcher::normalize::{fold_name, parse_date, transliterate};
+    assert_eq!(transliterate(&fold_name("İbrahim")), "ibrahim");
+    assert_eq!(transliterate(&fold_name("Ọ̀kafor")), "okafor");
+    assert_eq!(parse_date("+1980-+03-+14"), None);
+    assert_eq!(parse_date("00001980-0003-00014"), None);
+    assert!(parse_date("1980-03-14").is_some());
+}

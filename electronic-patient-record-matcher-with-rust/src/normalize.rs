@@ -27,10 +27,16 @@ pub fn fold_name(s: &str) -> String {
 /// is, so the matcher treats it as absent. The list is short and English only, and `doe` is not on it
 /// (it is a real surname).
 pub fn is_placeholder_name(folded: &str) -> bool {
-    matches!(
-        folded,
-        "unknown" | "unidentified" | "anonymous" | "unk" | "unkn"
-    )
+    let mut parts = folded.split_whitespace();
+    let Some(first) = parts.next() else {
+        return false;
+    };
+    std::iter::once(first).chain(parts).all(|word| {
+        matches!(
+            word,
+            "unknown" | "unidentified" | "anonymous" | "unk" | "unkn"
+        )
+    })
 }
 
 /// A name part the matcher can use: it folds to something, and is not a placeholder.
@@ -40,21 +46,44 @@ pub fn is_usable_name(raw: &str) -> bool {
 }
 
 /// Transliterate a folded name to plain Latin letters for comparison only: `ä ö ü` become `ae oe ue`,
-/// `ß` becomes `ss`, and a Latin letter with a mark (`é`, `ñ`) becomes its base letter. Characters of
-/// other scripts, and their combining marks, are left alone (a `\p{M}` fold is a separate rule).
+/// `ß` becomes `ss`, and a Latin letter with precomposed or standalone combining marks (`é`, `ñ`,
+/// Turkish `İ`, Yoruba `Ọ̀`) becomes its base letter. Characters of other scripts, and their
+/// combining marks, are left alone.
 pub fn transliterate(folded: &str) -> String {
     let mut out = String::with_capacity(folded.len());
+    let mut last_was_latin = false;
     for c in folded.chars() {
+        if last_was_latin && is_combining_mark(c) {
+            continue;
+        }
         match c {
-            'ä' => out.push_str("ae"),
-            'ö' => out.push_str("oe"),
-            'ü' => out.push_str("ue"),
-            'ß' => out.push_str("ss"),
+            'ä' => {
+                out.push_str("ae");
+                last_was_latin = true;
+            }
+            'ö' => {
+                out.push_str("oe");
+                last_was_latin = true;
+            }
+            'ü' => {
+                out.push_str("ue");
+                last_was_latin = true;
+            }
+            'ß' => {
+                out.push_str("ss");
+                last_was_latin = true;
+            }
             _ => {
                 let mut d = std::iter::once(c).nfd();
                 match (d.next(), c.is_ascii()) {
-                    (Some(base), false) if base.is_ascii_alphabetic() => out.push(base),
-                    _ => out.push(c),
+                    (Some(base), false) if base.is_ascii_alphabetic() => {
+                        out.push(base);
+                        last_was_latin = true;
+                    }
+                    _ => {
+                        out.push(c);
+                        last_was_latin = c.is_ascii_alphabetic();
+                    }
                 }
             }
         }
@@ -82,15 +111,64 @@ pub fn fold_telecom(system: &str, value: &str) -> String {
 /// The fewest digits a phone number can have and still count as evidence of identity.
 pub const MIN_PHONE_DIGITS: usize = 7;
 
+/// Drop an explicit parenthesised trunk `(0)` written right after an international country code
+/// (`+33 (0)6 12 34 56 78`, `0049 (0)30 123456`). Bare leading zeros (such as Italian geographic
+/// `+39 06 12345678`) are left intact unless the country code matches `default_code`.
+fn strip_parenthesised_trunk_zero(value: &str) -> std::borrow::Cow<'_, str> {
+    let trimmed = value.trim_start();
+    let after_prefix = if let Some(r) = trimmed.strip_prefix('+') {
+        r
+    } else if let Some(r) = trimmed.strip_prefix("00") {
+        r
+    } else {
+        return std::borrow::Cow::Borrowed(value);
+    };
+    let cc_len = after_prefix
+        .bytes()
+        .take(3)
+        .take_while(u8::is_ascii_digit)
+        .count();
+    if cc_len == 0 {
+        return std::borrow::Cow::Borrowed(value);
+    }
+    let Some(after_cc) = after_prefix.get(cc_len..) else {
+        return std::borrow::Cow::Borrowed(value);
+    };
+    let sep_len = after_cc
+        .bytes()
+        .take_while(|b| matches!(b, b' ' | b'\t' | b'-'))
+        .count();
+    let Some(rest) = after_cc.get(sep_len..) else {
+        return std::borrow::Cow::Borrowed(value);
+    };
+    if let Some(tail) = rest.strip_prefix("(0)") {
+        // `rest` is a suffix of `value` (only the start was trimmed), so what precedes it is the prefix.
+        let Some(prefix) = value.strip_suffix(rest) else {
+            return std::borrow::Cow::Borrowed(value);
+        };
+        let mut out = String::with_capacity(value.len());
+        out.push_str(prefix);
+        out.push_str(tail);
+        std::borrow::Cow::Owned(out)
+    } else {
+        std::borrow::Cow::Borrowed(value)
+    }
+}
+
 /// Normalise a phone number towards E.164 digits (no `+`), or `""` when it is too short to be evidence.
 ///
 /// `+44 7700 900123`, `0044 7700 900123` and `07700 900123` (with `default_code` 44) all give
-/// `447700900123`; the trunk `0` written after the country code, `+44 (0)7700 900123`, is dropped.
+/// `447700900123`; an explicit parenthesised trunk `(0)` after any international country code
+/// (`+44 (0)7700 900123`, `+33 (0)6 12 34 56 78`), and a bare `0` after `default_code`, are dropped.
 /// A number with no `+`, no `00` and no leading `0` is kept as written, because its country is unknown.
 pub fn normalize_phone(value: &str, default_code: u16) -> String {
-    let digits: String = value.chars().filter(char::is_ascii_digit).collect();
+    let cleaned = strip_parenthesised_trunk_zero(value);
+    let digits: String = cleaned.chars().filter(char::is_ascii_digit).collect();
+    if digits.len() < MIN_PHONE_DIGITS {
+        return String::new();
+    }
     let code = default_code.to_string();
-    let international = value.trim_start().starts_with('+');
+    let international = cleaned.trim_start().starts_with('+');
     let full = if international {
         digits
     } else if let Some(rest) = digits.strip_prefix("00") {
@@ -98,11 +176,7 @@ pub fn normalize_phone(value: &str, default_code: u16) -> String {
     } else if let Some(rest) = digits.strip_prefix('0') {
         format!("{code}{rest}")
     } else {
-        return if digits.len() >= MIN_PHONE_DIGITS {
-            digits
-        } else {
-            String::new()
-        };
+        return digits;
     };
     let full = match full
         .strip_prefix(code.as_str())
@@ -129,21 +203,31 @@ pub struct PartialDate {
     pub day: Option<u8>,
 }
 
-/// Parse `YYYY`, `YYYY-MM` or `YYYY-MM-DD`. Impossible months or days give `None`.
+/// Parse `YYYY`, `YYYY-MM` or `YYYY-MM-DD`. Impossible months or days, or non-ISO sign/length forms, give `None`.
 pub fn parse_date(s: &str) -> Option<PartialDate> {
     let mut parts = s.trim().split('-');
-    let year: u16 = parts
-        .next()?
-        .parse()
-        .ok()
-        .filter(|y| (1000..=9999).contains(y))?;
+    let year_s = parts.next()?;
+    if year_s.len() != 4 || !year_s.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let year: u16 = year_s.parse().ok().filter(|y| (1000..=9999).contains(y))?;
     let month = match parts.next() {
         None => None,
-        Some(m) => Some(m.parse::<u8>().ok().filter(|m| (1..=12).contains(m))?),
+        Some(m) => {
+            if m.len() != 2 || !m.bytes().all(|b| b.is_ascii_digit()) {
+                return None;
+            }
+            Some(m.parse::<u8>().ok().filter(|m| (1..=12).contains(m))?)
+        }
     };
     let day = match parts.next() {
         None => None,
-        Some(d) => Some(d.parse::<u8>().ok().filter(|d| (1..=31).contains(d))?),
+        Some(d) => {
+            if d.len() != 2 || !d.bytes().all(|b| b.is_ascii_digit()) {
+                return None;
+            }
+            Some(d.parse::<u8>().ok().filter(|d| (1..=31).contains(d))?)
+        }
     };
     if parts.next().is_some() || (month.is_none() && day.is_some()) {
         return None;
@@ -306,5 +390,15 @@ mod tests {
     fn l_codes_as_4_in_soundex() {
         assert_eq!(soundex("hall"), soundex("hal"));
         assert_ne!(soundex("hall"), soundex("ha"));
+    }
+
+    #[test]
+    fn edge_cases_in_placeholders_phones_and_dates() {
+        assert!(!is_placeholder_name(""));
+        assert_eq!(fold_telecom("phone", "07700-900123"), "07700900123");
+        assert_eq!(normalize_phone("+ abc 1234567", 44), "1234567");
+        assert_eq!(normalize_phone("0012345", 44), "");
+        assert_eq!(parse_date("1980-3-14"), None);
+        assert_eq!(parse_date("1980-03-4"), None);
     }
 }

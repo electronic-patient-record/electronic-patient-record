@@ -25,6 +25,16 @@ fn swapped_names_go_to_review_with_a_conflict_not_nonmatch_or_autolink() {
         "{:?}",
         r.conflicts
     );
+    // Also when the score lands in the Review band directly (e.g. differing sex).
+    let mut b = person("Morgan", "Taylor");
+    b.sex = Some(AdministrativeSex::Male);
+    let rev = MatchingEngine::default().compare(&person("Taylor", "Morgan"), &b);
+    assert_eq!(rev.decision, Decision::Review);
+    assert!(
+        rev.conflicts.iter().any(|c| c.contains("swapped")),
+        "{:?}",
+        rev.conflicts
+    );
 }
 
 #[test]
@@ -56,4 +66,16 @@ fn one_name_matching_the_other_way_round_is_not_a_swap() {
     let r =
         MatchingEngine::default().compare(&person("Taylor", "Morgan"), &person("Morgan", "Morgan"));
     assert!(!r.conflicts.iter().any(|c| c.contains("swapped")));
+}
+
+#[test]
+fn best_swap_across_multiple_names_wins() {
+    let mut a = person("Taylor", "Morgan");
+    a.names.push(HumanName {
+        family: Some("Taylors".into()),
+        given: vec!["Morgans".into()],
+    });
+    let r = MatchingEngine::default().compare(&a, &person("Morgan", "Taylor"));
+    assert_eq!(r.decision, Decision::Review);
+    assert!(r.conflicts.iter().any(|c| c.contains("swapped")));
 }

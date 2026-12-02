@@ -31,6 +31,8 @@ fn a_placeholder_name_is_absent_not_a_match() {
     for placeholder in [
         "Unknown",
         "UNKNOWN",
+        "Unknown-Unknown",
+        "UNK-001 Unknown",
         "UNK-001",
         "unk 17",
         "Unidentified",

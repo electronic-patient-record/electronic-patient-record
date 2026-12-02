@@ -6,8 +6,8 @@ use crate::national_number::{
     NATIONAL_NUMBER_SYSTEM, canonical_identifier, is_valid_national_number,
 };
 use crate::normalize::{
-    PartialDate, are_nicknames, fold_name, fold_postcode, fold_telecom, is_usable_name,
-    normalize_phone, parse_date, soundex, transliterate,
+    are_nicknames, fold_name, fold_postcode, fold_telecom, is_usable_name, normalize_phone,
+    parse_date, soundex, transliterate,
 };
 use crate::patient::{AdministrativeSex, Patient};
 use serde::{Deserialize, Serialize};
@@ -481,18 +481,20 @@ impl MatchingEngine {
         };
         let national_shared = national_a.iter().any(|n| national_b.contains(n));
         let ihi_shared = ihi_a.iter().any(|n| ihi_b.contains(n));
-        let national_clash = !national_a.is_empty() && !national_b.is_empty() && !national_shared;
-        let ihi_clash = !ihi_a.is_empty() && !ihi_b.is_empty() && !ihi_shared;
+        let national_clash =
+            !national_a.is_empty() && !national_b.is_empty() && national_a != national_b;
+        let ihi_clash = !ihi_a.is_empty() && !ihi_b.is_empty() && ihi_a != ihi_b;
         let clash = national_clash || ihi_clash;
         let shared = national_shared || ihi_shared;
-        let dob_conflict = matches!((full_date(a), full_date(b)), (Some(x), Some(y)) if x != y);
+        let dob_conflict = birth_dates_contradict(a, b);
 
         if clash {
-            conflicts.push(if national_clash {
-                ConflictCode::DifferentNationalNumbers
-            } else {
-                ConflictCode::DifferentIhis
-            });
+            if national_clash {
+                conflicts.push(ConflictCode::DifferentNationalNumbers);
+            }
+            if ihi_clash {
+                conflicts.push(ConflictCode::DifferentIhis);
+            }
             decision = Decision::NonMatch;
         } else if shared {
             deterministic = Some(
@@ -523,10 +525,16 @@ impl MatchingEngine {
                     ConflictCode::SameIhiDifferentNames
                 });
             }
+            if swapped.is_some() {
+                conflicts.push(ConflictCode::NamesSwapped);
+            }
+            if given_extra {
+                conflicts.push(ConflictCode::ExtraGivenName);
+            }
             // The rule for every other pair holds here too: missing evidence is not agreement, so a
             // shared number with no given name, family name or birth date to check it against is for a
-            // person to confirm (CQ-37). A name that differs is not blocked here (a family name can
-            // change by marriage); only a name or date that is absent is.
+            // person to confirm (CQ-37). A partial birth date that does not reach the minimum is also
+            // incomplete evidence and blocks AutoLink.
             for (field, sim) in [
                 (GuardField::GivenName, given),
                 (GuardField::FamilyName, family),
@@ -535,6 +543,16 @@ impl MatchingEngine {
                 if sim.is_none() {
                     conflicts.push(ConflictCode::FieldUnavailable { field });
                 }
+            }
+            if !dob_conflict
+                && let Some(s) = dob
+                && s < c.min_birth_date_for_auto
+            {
+                conflicts.push(ConflictCode::FieldBelowMinimum {
+                    field: GuardField::BirthDate,
+                    similarity: s,
+                    minimum: c.min_birth_date_for_auto,
+                });
             }
             decision = if conflicts.is_empty() {
                 Decision::AutoLink
@@ -558,7 +576,14 @@ impl MatchingEngine {
                 conflicts.push(ConflictCode::NamesSoundAlike);
                 decision = Decision::Review;
             }
-            if decision == Decision::AutoLink {
+            if decision == Decision::Review {
+                if swapped.is_some() {
+                    conflicts.push(ConflictCode::NamesSwapped);
+                }
+                if given_extra {
+                    conflicts.push(ConflictCode::ExtraGivenName);
+                }
+            } else if decision == Decision::AutoLink {
                 let c = &self.config;
                 // Missing evidence blocks automatic linking; it is not treated as agreement.
                 let guards = [
@@ -584,9 +609,14 @@ impl MatchingEngine {
                     // `John` and `John Paul` can be two people (twins, a father and son).
                     conflicts.push(ConflictCode::ExtraGivenName);
                 }
-                if present / total_weight < c.min_evidence_weight {
+                let ratio = if total_weight > 0.0_f64 {
+                    present / total_weight
+                } else {
+                    0.0_f64
+                };
+                if ratio < c.min_evidence_weight {
                     conflicts.push(ConflictCode::EvidenceThin {
-                        percent_present: 100.0_f64 * present / total_weight,
+                        percent_present: 100.0_f64 * ratio,
                     });
                 }
                 // Nothing but a verified identifier both records carry is enough (OQ-AG8): twins can differ by a letter,
@@ -772,11 +802,24 @@ fn best_over<'a>(
 /// so it can reach Review and never links automatically on the name alone.
 const NICKNAME_SIMILARITY: f64 = 0.8;
 
-/// Initials match tokens that start with the same letter (scored 0.8).
+/// Initials (a single Latin letter) match tokens that start with the same letter (scored 0.8).
+/// A single-character non-Latin given name (for example CJK `伟`) is a complete name and scores 1.0 against itself.
 fn given_token_sim(x: &str, y: &str) -> f64 {
     let (fx, fy) = (fold_name(x), fold_name(y));
-    let initial = |s: &str| s.chars().count() == 1;
-    if (initial(&fx) || initial(&fy)) && fx.chars().next() == fy.chars().next() {
+    let is_initial = |s: &str| {
+        let mut chars = s.chars();
+        matches!(
+            chars.next(),
+            Some(c) if chars.next().is_none() && {
+                let t = transliterate(&c.to_string());
+                !t.is_empty() && t.chars().all(|ch| ch.is_ascii_alphabetic())
+            }
+        )
+    };
+    if fx == fy && !is_initial(&fx) {
+        return 1.0;
+    }
+    if (is_initial(&fx) || is_initial(&fy)) && fx.chars().next() == fy.chars().next() {
         return 0.8;
     }
     let spelled = strsim::jaro_winkler(&fx, &fy).max(strsim::jaro_winkler(
@@ -794,12 +837,14 @@ fn given_token_sim(x: &str, y: &str) -> f64 {
 /// the longer side (`John` against `John Paul`: the average over the shorter list cannot see it).
 fn given_similarity(a: &Patient, b: &Patient) -> Option<(f64, bool)> {
     let mut best: Option<(f64, bool)> = None;
-    // A token that folds to nothing (`-`, spaces) or is a placeholder (`unknown`) is absent, not a name that disagrees.
+    // Split multi-word given elements on whitespace (feeds often pack "Mary Ann" into one entry);
+    // a token that folds to nothing (`-`, spaces) or is a placeholder (`unknown`) is absent, not a name that disagrees.
     let tokens = |given: &[String]| -> Vec<String> {
         given
             .iter()
+            .flat_map(|t| t.split_whitespace())
             .filter(|t| is_usable_name(t))
-            .cloned()
+            .map(str::to_string)
             .collect()
     };
     for na in a.names.iter().map(|n| tokens(&n.given)) {
@@ -848,11 +893,17 @@ fn given_average(short: &[String], long: &[String]) -> f64 {
     sum / count(short.iter())
 }
 
-fn full_date(p: &Patient) -> Option<PartialDate> {
-    p.birth_date
-        .as_deref()
-        .and_then(parse_date)
-        .filter(|d| d.month.is_some() && d.day.is_some())
+/// Whether two parsed birth dates contradict on any component both carry (year, month, or day).
+fn birth_dates_contradict(a: &Patient, b: &Patient) -> bool {
+    let (Some(x), Some(y)) = (
+        a.birth_date.as_deref().and_then(parse_date),
+        b.birth_date.as_deref().and_then(parse_date),
+    ) else {
+        return false;
+    };
+    x.year != y.year
+        || x.month.zip(y.month).is_some_and(|(mx, my)| mx != my)
+        || x.day.zip(y.day).is_some_and(|(dx, dy)| dx != dy)
 }
 
 fn birth_date_similarity(a: &Patient, b: &Patient) -> Option<f64> {
@@ -945,39 +996,73 @@ fn postal_similarity(a: &Patient, b: &Patient) -> Option<f64> {
 /// Half weight for a shared postcode or phone (see `compare`); a shared email address is individual.
 const HOUSEHOLD_WEIGHT_FACTOR: f64 = 0.5;
 
-/// The similarity, and whether an email address in common decided it (individual evidence).
-fn telecom_similarity(a: &Patient, b: &Patient, calling_code: u16) -> Option<(f64, bool)> {
-    // (is an email, folded value)
-    let values = |p: &Patient| -> Vec<(bool, String)> {
-        p.telecom
-            .iter()
-            .map(|t| {
-                let email = t.system.eq_ignore_ascii_case("email");
-                let v = if email {
-                    fold_telecom(&t.system, &t.value)
-                } else {
-                    normalize_phone(&t.value, calling_code)
-                };
-                (email, v)
-            })
-            .filter(|(_, s)| !s.is_empty())
-            .collect()
+/// Whether a folded email value looks like a usable address (`local@domain.tld` with no whitespace),
+/// so placeholders such as `"-"`, `"unknown"`, or `"none"` never count as matching individual emails.
+fn is_usable_email(folded: &str) -> bool {
+    if folded.is_empty() || folded.chars().any(char::is_whitespace) {
+        return false;
+    }
+    let Some((local, domain)) = folded.split_once('@') else {
+        return false;
     };
-    let (x, y) = (values(a), values(b));
-    if x.is_empty() || y.is_empty() {
+    !local.is_empty()
+        && !domain.is_empty()
+        && !domain.contains('@')
+        && domain.contains('.')
+        && !domain.starts_with('.')
+        && !domain.ends_with('.')
+}
+
+/// The similarity, and whether an email address in common decided it (individual evidence).
+/// Phones and emails are compared only within their own modality: one record carrying only an email
+/// and the other only a phone is absent evidence (`None`), never zero. Non-phone/non-email systems
+/// (such as `url` or `fax`) and malformed/placeholder emails are ignored.
+fn telecom_similarity(a: &Patient, b: &Patient, calling_code: u16) -> Option<(f64, bool)> {
+    let split = |p: &Patient| -> (Vec<String>, Vec<String>) {
+        let mut emails = Vec::new();
+        let mut phones = Vec::new();
+        for t in &p.telecom {
+            if t.system.eq_ignore_ascii_case("email") {
+                let v = fold_telecom(&t.system, &t.value);
+                if is_usable_email(&v) {
+                    emails.push(v);
+                }
+            } else if t.system.eq_ignore_ascii_case("phone")
+                || t.system.eq_ignore_ascii_case("sms")
+                || t.system.eq_ignore_ascii_case("mobile")
+            {
+                let v = normalize_phone(&t.value, calling_code);
+                if !v.is_empty() {
+                    phones.push(v);
+                }
+            }
+        }
+        (emails, phones)
+    };
+    let ((ea, pa), (eb, pb)) = (split(a), split(b));
+    let both_email = !ea.is_empty() && !eb.is_empty();
+    let both_phone = !pa.is_empty() && !pb.is_empty();
+    if !both_email && !both_phone {
         return None;
     }
-    let email_match = x.iter().any(|c| c.0 && y.contains(c));
-    let any_match = x.iter().any(|c| y.contains(c));
-    Some((if any_match { 1.0 } else { 0.0 }, email_match))
+    let email_match = both_email && ea.iter().any(|c| eb.contains(c));
+    let phone_match = both_phone && pa.iter().any(|c| pb.contains(c));
+    Some((
+        if email_match || phone_match { 1.0 } else { 0.0 },
+        email_match,
+    ))
 }
 
 fn valid_numbers(p: &Patient, system: &str, valid: fn(&str) -> bool) -> Vec<String> {
-    p.identifiers
+    let mut out: Vec<String> = p
+        .identifiers
         .iter()
         .filter(|i| i.system == system && valid(&i.value))
         .map(|i| canonical_identifier(&i.value))
-        .collect()
+        .collect();
+    out.sort();
+    out.dedup();
+    out
 }
 
 #[cfg(test)]
