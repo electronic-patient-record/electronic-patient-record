@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the shape of the agent skill's translations (WL-9, spec/locales.md).
 
-`skills/electronic-patient-record-skill/SKILL.md` is the English source. Each
+`skills/<skill>/SKILL.md` (the user skill and the maintainer skill) is the English source. Each
 `locales/<locale>.md` beside it must keep its structure: the same headings, table rows and list items, fenced code
 blocks equal to English, every inline-code token, the same bold marks, a notice (a block quote) that it is machine-written,
 and no prose line left in English. This checks the shape, never the quality of the words, and never calls a translation
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL = ROOT / "skills" / "electronic-patient-record-skill"
+SKILLS = ["electronic-patient-record-skill", "electronic-patient-record-maintainer-skill"]
 LOCALES_TS = ROOT / "electronic-patient-record-ui-with-svelte" / "src" / "lib" / "locales.ts"
 OWN = {"pt-pt", "zh-tw"}  # regions with their own file
 
@@ -68,8 +68,8 @@ def english_like(line):
     return re.sub(r"[^A-Za-z]", "", s)
 
 
-def main():
-    problems = []
+def check(name, problems):
+    SKILL = ROOT / "skills" / name
     en_text = (SKILL / "SKILL.md").read_text()
     en_code, en_prose = parts(en_text.split("---", 2)[2])
     en_kinds = [k for k in map(kind, en_prose) if k]
@@ -102,9 +102,19 @@ def main():
             same = [l for l in prose if l in en_prose_set]
             if same:
                 problems.append(f"{code}: {len(same)} prose line(s) still English, e.g. {same[0][:60]!r}")
+    return len(want & have), len(want)
+
+
+def main():
+    problems, checked, wanted = [], 0, 0
+    for name in SKILLS:
+        before = len(problems)
+        a, b = check(name, problems)
+        checked, wanted = checked + a, wanted + b
+        problems[before:] = [f"{name}: {p}" for p in problems[before:]]
     for p in problems:
         print("FAIL", p)
-    print(f"{len(want & have)} of {len(want)} locale files checked, {len(problems)} problem(s)")
+    print(f"{checked} of {wanted} locale files checked, {len(problems)} problem(s)")
     return 1 if problems else 0
 
 

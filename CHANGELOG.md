@@ -3,6 +3,15 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - The maintainer skill in 20 other languages (WL-9, unreviewed)
+
+`skills/electronic-patient-record-maintainer-skill/SKILL.md` stays the English source and gains an "Other languages" section; the same
+text is now in `skills/electronic-patient-record-maintainer-skill/locales/<locale>.md`, 22 files, built like the user skill's.
+`scripts/check-skill-locales.py` now checks both skills (44 files, 0 problems). All **machine-written and not reviewed by any speaker**.
+**Not done or not verified:** the script checks shape, not whether the words are good or the meaning is right; four agents wrote the
+files in parallel and I did not read them; the script is not in `ci-local.sh` or CI; the older `electronic-patient-record-skill/` at
+the repository root (19 lines, a stale note) is not translated; the frontmatter `description` is English only.
+
 ## 2026-12-01 - The user skill in 20 other languages (WL-9, unreviewed)
 
 `skills/electronic-patient-record-skill/SKILL.md` stays the English source and gains an "Other languages" section; the same text is

@@ -90,3 +90,8 @@ does not merge, decide spec questions or weaken tests (`AI_STATEMENT.md`). Pick 
 what landed and what did not; research goes to `plan.md`; lessons to `spec/lessons/`. Security: `SECURITY.md`; privacy:
 `governance/dpia.md`, `personal-data-inventory.csv`. Before saying "done", state which gates you ran, which you did not
 (CI, database suite, Playwright, mobile builds) and what the change cannot show. Do not push or tag unless asked.
+
+## Other languages
+
+This skill is also written in 20 other languages, in `locales/<locale>.md` beside this file: `ar-001 bn-001 cy-001 da-001 de-001 es-001 fr-001 hi-001 id-001 it-001 ja-001 ko-001 nl-001 pt-001 pt-pt ru-001 sv-001 sw-001 ur-001 vi-001 zh-001 zh-tw`.
+A regional locale reads its language's `-001` file (`es-mx` reads `es-001`), except `pt-pt` and `zh-tw`, which have their own. If the person writes to you in one of them, read that file as well. The translations are **machine-written and not reviewed** by a speaker; this English text wins wherever they differ. Commands, paths, setting names and code stay in English in every language.
