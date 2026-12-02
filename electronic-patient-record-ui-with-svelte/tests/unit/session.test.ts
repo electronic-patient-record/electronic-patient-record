@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { SessionStore, LOGIN_TTL_SECONDS } from "../../src/lib/session";
+import { MemoryBackend } from "../../src/lib/session-backends";
 
 const init = {
   accessToken: "a",
@@ -57,9 +58,23 @@ describe("SessionStore", () => {
     const { s } = store();
     expect(await s.get(undefined)).toBeNull();
     expect(await s.get("nope")).toBeNull();
+    expect(await s.delete(undefined)).toBeNull();
+    expect(await s.delete("nope")).toBeNull();
     const { id } = await s.create(init);
-    s.delete(id);
+    expect((await s.delete(id))?.subject).toBe("u");
     expect(await s.get(id)).toBeNull();
+  });
+  it("sweeps expired sessions on create and works with the default wall clock", async () => {
+    const { s, clock } = store(100, 1000);
+    const old = await s.create(init);
+    clock.t = 101;
+    await s.create(init); // sweeps the expired first session
+    expect(await s.size()).toBe(1);
+    expect(await s.get(old.id)).toBeNull();
+
+    const realClockStore = new SessionStore(100, 1000);
+    const live = await realClockStore.create(init);
+    expect(await realClockStore.get(live.id)).not.toBeNull();
   });
   it("makes a login attempt single-use and short-lived", async () => {
     const { s, clock } = store();
@@ -69,6 +84,25 @@ describe("SessionStore", () => {
     expect(await s.takeLogin(id)).toBeNull();
     const late = await s.beginLogin(attempt);
     clock.t = LOGIN_TTL_SECONDS + 1;
+    // Trigger sweep of expired attempts via a new beginLogin, and verify late attempt is gone.
+    await s.beginLogin(attempt);
     expect(await s.takeLogin(late)).toBeNull();
+  });
+
+  it("refuses new sessions and login attempts once the in-memory cap is reached", async () => {
+    const backend = new MemoryBackend();
+    const s = new SessionStore(1000, 10000, () => 0, backend);
+    const attempt = { state: "s", nonce: "n", verifier: "v", returnTo: "/" };
+    for (let i = 0; i < 10_000; i++) {
+      backend.putSession(
+        { ...init, id: `s-${i}`, createdAt: 0, lastSeen: 0 },
+        1000,
+      );
+      backend.putAttempt(`a-${i}`, { ...attempt, createdAt: 0 }, 600);
+    }
+    await expect(s.create(init)).rejects.toThrow(/too many sessions/);
+    await expect(s.beginLogin(attempt)).rejects.toThrow(
+      /too many sign-in attempts/,
+    );
   });
 });

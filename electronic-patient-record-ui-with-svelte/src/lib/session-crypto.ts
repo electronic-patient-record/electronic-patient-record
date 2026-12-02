@@ -43,9 +43,7 @@ export function open(key: Buffer, aad: string, sealed: string): string | null {
   const parts = sealed.split(".");
   if (parts.length !== 3) return null;
   try {
-    const [ivText, tagText, bodyText] = parts;
-    if (ivText === undefined || tagText === undefined || bodyText === undefined)
-      return null;
+    const [ivText = "", tagText = "", bodyText = ""] = parts;
     const iv = Buffer.from(ivText, "base64url");
     const tag = Buffer.from(tagText, "base64url");
     const body = Buffer.from(bodyText, "base64url");

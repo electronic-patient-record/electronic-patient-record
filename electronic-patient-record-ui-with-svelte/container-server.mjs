@@ -11,10 +11,15 @@ import { handler } from "./build/handler.js";
 const host = process.env.HOST ?? "0.0.0.0";
 const port = Number(process.env.PORT ?? 3000);
 const fallback = (process.env.UI_PROTOCOL ?? "http").toLowerCase();
+const trustForwarded = ["1", "true"].includes(
+  (process.env.EPR_TRUST_FORWARDED_PROTO ?? "").trim().toLowerCase(),
+);
 
 http
   .createServer((req, res) => {
-    if (!req.headers["x-forwarded-proto"])
+    // Only trust an incoming x-forwarded-proto header when EPR_TRUST_FORWARDED_PROTO explicitly allows it;
+    // otherwise overwrite with fallback so a direct client cannot spoof https to adapter-node or security-headers.
+    if (!trustForwarded || !req.headers["x-forwarded-proto"])
       req.headers["x-forwarded-proto"] = fallback;
     handler(req, res, () => {
       res.statusCode = 404;

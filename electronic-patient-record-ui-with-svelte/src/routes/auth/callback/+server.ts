@@ -16,7 +16,7 @@ export const GET: RequestHandler = async ({ url, cookies, request }) => {
   const secure = isHttps(url, forwardedProto(request));
   const loginCookie = cookieName(LOGIN_COOKIE, secure);
   const loginId = cookies.get(loginCookie);
-  cookies.delete(loginCookie, { path: "/" });
+  cookies.delete(loginCookie, { path: "/", secure });
 
   let done;
   try {

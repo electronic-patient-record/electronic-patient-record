@@ -37,14 +37,23 @@ export const init: ServerInit = () => {
 // tokens stay in the server's session store (src/lib/session.ts).
 export const handle: Handle = async (input) => {
   const { event } = input;
-  const secure = isHttps(event.url, forwardedProto(event.request));
-  // A background look (BACKGROUND_HEADER) is not activity: it must not keep an idle session alive.
-  const session = await sessionFrom(getAuth(), event.cookies, secure, {
-    activity: !isBackground(event.request.headers.get(BACKGROUND_HEADER)),
-  });
-  event.locals.user = session
-    ? { subject: session.subject, name: session.name }
-    : null;
+  const { pathname } = event.url;
+  const isProxy =
+    pathname === "/api/proxy" || pathname.startsWith("/api/proxy/");
+  if (isProxy) {
+    // The BFF proxy reads and refreshes the session itself; reading it again here doubles store
+    // traffic and risks racing token refreshes on concurrent API calls.
+    event.locals.user = null;
+  } else {
+    const secure = isHttps(event.url, forwardedProto(event.request));
+    // A background look (BACKGROUND_HEADER) is not activity: it must not keep an idle session alive.
+    const session = await sessionFrom(getAuth(), event.cookies, secure, {
+      activity: !isBackground(event.request.headers.get(BACKGROUND_HEADER)),
+    });
+    event.locals.user = session
+      ? { subject: session.subject, name: session.name }
+      : null;
+  }
   const response = await localeHandle(input);
   try {
     applySecurityHeaders(
@@ -80,7 +89,7 @@ const localeHandle: Handle = async ({ event, resolve }) => {
           maxAge: 60 * 60 * 24 * 365,
           sameSite: "lax",
           httpOnly: false,
-          secure: event.url.protocol === "https:",
+          secure: isHttps(event.url, forwardedProto(event.request)),
         });
       }
     }

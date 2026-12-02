@@ -194,9 +194,15 @@ describe("a session store shared by two replicas", () => {
     }
   });
 
-  it("a replica with another key cannot read the session", async () => {
+  it("a replica with another key cannot read, delete or take a tampered record", async () => {
     const { clock, data, a } = replicas();
     const made = await a.create(init);
+    const attemptId = await a.beginLogin({
+      state: "s",
+      nonce: "n",
+      verifier: "v",
+      returnTo: "/",
+    });
     const other = new SessionStore(
       100,
       1000,
@@ -204,6 +210,9 @@ describe("a session store shared by two replicas", () => {
       new RedisBackend(fakeRedisOver(data, clock), randomBytes(32)),
     );
     expect(await other.get(made.id)).toBeNull();
+    expect(await other.delete("does-not-exist")).toBeNull();
+    expect(await other.delete(made.id)).toBeNull();
+    expect(await other.takeLogin(attemptId)).toBeNull();
   });
 
   it("does not count sessions, so the cap is Redis memory, not this process", async () => {

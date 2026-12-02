@@ -130,5 +130,14 @@ describe("id token checks", () => {
       /not a JWT/,
     );
     expect(decodeJwtPayload("a.!!!.c")).toBeNull();
+    // Non-object JSON payloads (array, null, number) are refused.
+    expect(
+      decodeJwtPayload(
+        `h.${Buffer.from(JSON.stringify([1, 2])).toString("base64url")}.s`,
+      ),
+    ).toBeNull();
+    expect(
+      decodeJwtPayload(`h.${Buffer.from("null").toString("base64url")}.s`),
+    ).toBeNull();
   });
 });

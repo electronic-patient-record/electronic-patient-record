@@ -17,7 +17,11 @@ export function proxyTarget(
         s === "." ||
         s === ".." ||
         s.includes("\\") ||
-        s.includes("%"),
+        s.includes("%") ||
+        s.includes("?") ||
+        s.includes("#") ||
+        // eslint-disable-next-line no-control-regex -- deliberately reject ASCII control characters in path segments
+        /[\s\u0000-\u001f\u007f]/.test(s),
     )
   ) {
     return null;

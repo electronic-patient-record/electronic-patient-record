@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import type { Auth } from "../../src/lib/auth";
 import { AuthUnavailableError } from "../../src/lib/auth";
 import { clientAddress, createProxyHandler } from "../../src/lib/proxy-handler";
@@ -11,6 +11,7 @@ function setup(opts: {
   loginOff?: boolean;
   timeoutMs?: number;
   address?: () => string;
+  storeGet?: (id: string | undefined) => unknown;
 }) {
   const seen: { target: string; headers: Record<string, string> }[] = [];
   const deleted: string[] = [];
@@ -25,7 +26,9 @@ function setup(opts: {
     }) as unknown as typeof fetch);
   const auth = {
     config: { publicUrl: PUBLIC },
-    store: { get: (id: string | undefined) => (id ? { id } : null) },
+    store: {
+      get: opts.storeGet ?? ((id: string | undefined) => (id ? { id } : null)),
+    },
     accessToken: opts.token ?? (async () => "tok"),
   } as unknown as Auth;
   const handler = createProxyHandler({
@@ -44,7 +47,7 @@ function setup(opts: {
     cookie: string | undefined = "sid",
   ) =>
     handler({
-      params: { path },
+      params: { path: path.split("?")[0] },
       url: new URL(`${PUBLIC}/api/proxy/${path}`),
       request: new Request(`${PUBLIC}/api/proxy/${path}`, init),
       cookies: {
@@ -222,6 +225,81 @@ describe("proxy handler", () => {
     const res = await t.call("api/patients");
     expect(res.status).toBe(200);
     expect(t.seen[0].headers.authorization).toBeUndefined();
+  });
+
+  it("answers 503 without deleting the cookie when the session store throws", async () => {
+    const t = setup({
+      storeGet: () => {
+        throw new Error("redis down");
+      },
+    });
+    const res = await t.call("api/patients");
+    expect(res.status).toBe(503);
+    expect(res.headers.get("retry-after")).toBe("5");
+    expect(t.deleted).toEqual([]);
+  });
+
+  it("rethrows unexpected non-AuthUnavailableError failures from accessToken", async () => {
+    const t = setup({
+      token: async () => {
+        throw new TypeError("unexpected bug");
+      },
+    });
+    await expect(t.call("api/patients")).rejects.toThrow("unexpected bug");
+  });
+
+  it("answers 401 when the session cookie is absent, and defaults missing upstream content-type", async () => {
+    const t = setup({
+      fetchFn: (async () =>
+        new Response(null, { status: 204 })) as unknown as typeof fetch,
+    });
+    const noCookie = await t.call("api/patients", {}, "");
+    expect(noCookie.status).toBe(401);
+    expect(t.deleted).toEqual(["epr_session"]);
+
+    const ok = await t.call("api/patients");
+    expect(ok.status).toBe(204);
+    expect(ok.headers.get("content-type")).toBe("application/json");
+  });
+
+  it("uses global fetch by default and returns 404 when params.path is undefined", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response('{"ok":true}', {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    try {
+      const handler = createProxyHandler({
+        apiUrl: "http://api.test",
+        getAuth: () => null,
+        cookieName: (base) => base,
+        sessionCookie: "epr_session",
+        sameOrigin: () => true,
+        forwardedProto: () => null,
+      });
+      await expect(
+        handler({
+          params: {},
+          url: new URL(`${PUBLIC}/api/proxy/`),
+          request: new Request(`${PUBLIC}/api/proxy/`),
+          cookies: { get: () => undefined, delete: () => {} },
+          getClientAddress: () => "127.0.0.1",
+        } as unknown as Parameters<typeof handler>[0]),
+      ).rejects.toMatchObject({ status: 404 });
+
+      const res = await handler({
+        params: { path: "api/patients" },
+        url: new URL(`${PUBLIC}/api/proxy/api/patients`),
+        request: new Request(`${PUBLIC}/api/proxy/api/patients`),
+        cookies: { get: () => undefined, delete: () => {} },
+        getClientAddress: () => "127.0.0.1",
+      } as unknown as Parameters<typeof handler>[0]);
+      expect(res.status).toBe(200);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 });
 

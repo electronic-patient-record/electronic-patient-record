@@ -103,11 +103,11 @@
     status: "inactive" | "entered-in-error",
   ) {
     message = null;
+    // Do not reuse the unrelated "Add allergy" `why` field on an existing allergy's status change.
     await done(
       await call("PUT", `/api/patients/${patientId}/allergies/${a.id}`, {
         allergy: { ...a.allergy, status },
         expected_version: a.version,
-        reason: why.trim() || undefined,
       }),
     );
   }

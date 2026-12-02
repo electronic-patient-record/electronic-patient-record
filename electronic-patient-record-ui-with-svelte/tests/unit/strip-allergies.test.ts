@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  allergyLine,
   type AllergyLoad,
+  type StoredAllergy,
   bannerAllergies,
   STRIP_ALLERGIES,
   stripAllergies,
@@ -106,5 +108,26 @@ describe("stripAllergies (XP-3)", () => {
     if (items[2]) items[2].criticality = "high";
     if (items[0]) items[0].substance = "Low".repeat(30);
     expect(stripAllergies(mixed).text).toBe("High (high risk), Unstated, +1");
+  });
+
+  it("formats allergyLine with and without criticality", () => {
+    const make = (
+      criticality: StoredAllergy["allergy"]["criticality"],
+    ): StoredAllergy =>
+      ({
+        id: "a1",
+        patient_id: "p1",
+        version: 1,
+        author: "u",
+        recorded_at: "2026-10-21T09:00:00Z",
+        allergy: {
+          substance: "Latex",
+          status: "active",
+          criticality,
+          reactions: [],
+        },
+      }) as StoredAllergy;
+    expect(allergyLine(make("high"))).toContain("High risk");
+    expect(allergyLine(make(null))).toBe("Latex · Active");
   });
 });

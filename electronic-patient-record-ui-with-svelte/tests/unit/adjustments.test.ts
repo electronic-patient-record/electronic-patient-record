@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CATALOGUE,
   CATEGORIES,
@@ -8,10 +8,13 @@ import {
   bannerAdjustments,
   changeBody,
   emptyAdjustment,
+  loadAdjustments,
   recordBody,
   type StoredAdjustment,
 } from "../../src/lib/adjustments";
 import { STRINGS } from "../../src/lib/strings";
+
+afterEach(() => vi.unstubAllGlobals());
 
 const row = (over: Partial<StoredAdjustment["adjustment"]> = {}, top = {}) =>
   ({
@@ -178,9 +181,11 @@ describe("changeBody", () => {
       },
     });
   });
-  it("drops any date on an ending, and needs a reason", () => {
+  it("drops any date on an ending, clears a blank review date, and needs a reason", () => {
     const built = changeBody("end", 2, "2027-01-01", "done");
     expect(built.ok && built.body.review_by).toBeNull();
+    const blankReview = changeBody("review", 2, "   ", "checked");
+    expect(blankReview.ok && blankReview.body.review_by).toBeNull();
     expect(changeBody("end", 2, "", " ").ok).toBe(false);
   });
 });
@@ -189,15 +194,45 @@ describe("adjustmentDetail", () => {
   it("says there is no review date when none is set", () => {
     expect(adjustmentDetail(row())).toContain(STRINGS.adjustmentNoReview);
   });
-  it("says a review is overdue", () => {
+  it("says a review is overdue, or names the future date when not overdue", () => {
     expect(
       adjustmentDetail(row({ review_by: "2020-01-01" }, { overdue: true })),
     ).toContain("2020-01-01");
     expect(
       adjustmentDetail(row({ review_by: "2020-01-01" }, { overdue: true })),
     ).toContain("overdue");
+    const future = adjustmentDetail(
+      row({ review_by: "2099-01-01" }, { overdue: false }),
+    );
+    expect(future).toContain("2099-01-01");
+    expect(future).not.toContain("overdue");
   });
   it("says when an ended need ended", () => {
     expect(adjustmentDetail(row({ status: "ended" }))).toContain("Ended");
+  });
+
+  it("loads adjustments on 200 and returns null on failure", async () => {
+    const sample = row();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ adjustments: [sample] }), {
+            status: 200,
+          }),
+      ),
+    );
+    expect(
+      await loadAdjustments("p1", { background: true, purpose: "treatment" }),
+    ).toEqual({ status: 200, adjustments: [sample] });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: 500 })),
+    );
+    expect(await loadAdjustments("p1")).toEqual({
+      status: 500,
+      adjustments: null,
+    });
   });
 });

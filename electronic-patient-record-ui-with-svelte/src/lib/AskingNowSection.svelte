@@ -6,6 +6,7 @@
   // anyone else, and the screen shows its answer). Nothing here says whether a refusal stands. Shown only when the API
   // lets the reader list these records.
   import { Busy } from "#lib/busy.svelte.js";
+  import { siteWhenText } from "./access-log.js";
   import { call, commonProblem } from "./api.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
@@ -53,7 +54,16 @@
   }
 
   const busy = new Busy();
-  let { patientId }: { patientId: string } = $props();
+  let {
+    patientId,
+    refresh = null,
+    siteZone = undefined,
+  }: {
+    patientId: string;
+    refresh?: string | null;
+    siteZone?: string;
+  } = $props();
+  let ticket = 0;
 
   const KNOWN: Known[] = ["yes", "no", "not-known"];
   let loaded = $state<{
@@ -87,11 +97,14 @@
   let why = $state("");
 
   async function load() {
+    const forId = patientId;
+    const mine = ++ticket;
     const res = await call<{
       records: Listed[];
       left_against_advice: number;
       pack?: InForce | null;
-    }>("GET", `/api/patients/${patientId}/asking-now`);
+    }>("GET", `/api/patients/${forId}/asking-now`);
+    if (forId !== patientId || mine !== ticket) return;
     if (res.status === 200 && res.body) {
       loaded = res.body;
       loadProblem = null;
@@ -106,6 +119,7 @@
 
   $effect(() => {
     void patientId;
+    void refresh;
     void load();
   });
 
@@ -244,10 +258,7 @@
   }
 
   function whenText(iso: string): string {
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime())
-      ? iso
-      : d.toISOString().slice(0, 16).replace("T", " ");
+    return siteWhenText(iso, siteZone);
   }
 </script>
 
@@ -335,6 +346,9 @@
                     <input id="an-why" bind:value={why} autocomplete="off" />
                     <button type="submit" disabled={busy.on}>
                       {TEXT.rfSaveChange}
+                    </button>
+                    <button type="button" onclick={() => (marking = null)}>
+                      {TEXT.rfCancel}
                     </button>
                   </form>
                 {/if}

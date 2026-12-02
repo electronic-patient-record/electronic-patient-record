@@ -121,7 +121,18 @@ describe("a step as a request", () => {
 
 describe("what a row says", () => {
   it("says where it stands and, while open, when it is due and whether it is overdue", () => {
+    expect(stateText({ state: "requested" })).toBeTruthy();
+    expect(stateText({ state: "accepted", by: "d", reason: "r" })).toBeTruthy();
     expect(stateText({ state: "applied", version: 4 })).toContain("version 4");
+    expect(
+      stateText({
+        state: "denied",
+        by: "d",
+        ground: "accurate",
+        reason: "r",
+      }),
+    ).toBeTruthy();
+    expect(stateText({ state: "withdrawn" })).toBeTruthy();
     expect(dueText(view({ state: "requested" }), "UTC")).toContain(
       "A decision is due",
     );

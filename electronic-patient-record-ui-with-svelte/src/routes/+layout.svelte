@@ -250,10 +250,13 @@
   </div>
 {/if}
 <main id="main">
-  <!-- A new locale remounts the page, so words a page read once when it started are read again. -->
-  {#key locale}
-    {@render children()}
-  {/key}
+  <!-- Once the idle timeout ends, hide page content so an unattended screen does not retain PHI. -->
+  {#if minutesLeft !== 0}
+    <!-- A new locale remounts the page, so words a page read once when it started are read again. -->
+    {#key locale}
+      {@render children()}
+    {/key}
+  {/if}
 </main>
 <footer class="site">
   <a href={localizePath("/privacy", locale)}>{TEXT.navPrivacy}</a>

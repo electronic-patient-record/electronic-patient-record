@@ -77,6 +77,16 @@ describe("access and consent requests", () => {
       "Permit: clinician, nurse · for treatment · AllergyIntolerance · SUD · 2026-01-01 to …",
     );
     expect(
+      describeProvision({
+        effect: "deny",
+        actors: [],
+        purposes: [],
+        resources: [],
+        labels: [],
+        period: { end: "2026-12-31" },
+      }),
+    ).toContain("… to 2026-12-31");
+    expect(
       describeConsent({
         kind: "national-data-opt-out",
         status: "active",

@@ -153,7 +153,9 @@
     if (witnessed === "") witnessed = "not-known";
     if (seen === "") seen = "not-seen";
     if (needsPower && powerSeen === "") powerSeen = "not-known";
-    if (saidBy === "") saidBy = "other";
+    // Only `reported` accepts `said_by: "other"`; for every other kind, leave `saidBy` for the clinician to pick
+    // rather than fabricating a speaker that the API rejects with 422.
+    if (saidBy === "" && kind === "reported") saidBy = "other";
   }
 
   async function record(event: SubmitEvent) {

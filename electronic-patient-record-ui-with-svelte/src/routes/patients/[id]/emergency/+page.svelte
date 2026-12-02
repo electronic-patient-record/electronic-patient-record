@@ -5,6 +5,7 @@
   // than an empty one. The wording is the author's and UNREVIEWED, and the page says so.
   import { untrack } from "svelte";
   import { page } from "$app/state";
+  import { siteWhenText } from "#lib/access-log.js";
   import { call, commonProblem } from "#lib/api.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import {
@@ -23,6 +24,7 @@
   const id = $derived(page.params.id);
 
   let stored = $state<Stored | null>(null);
+  let loadedAt = $state<string | null>(null);
   let refusals = $state<RefusalLoad | null>(null);
   let message = $state<string | null>(null);
   // The page is reused when the address moves to another patient (CQ-6, H-016).
@@ -32,6 +34,7 @@
     const forId = id ?? "";
     const mine = ++ticket;
     stored = null;
+    loadedAt = null;
     refusals = null;
     message = null;
     const [p, r] = await Promise.all([
@@ -43,7 +46,10 @@
     if (common) message = TEXT[common];
     else if (p.status === 404) message = TEXT.notFound;
     else if (p.status !== 200) message = TEXT.error;
-    else stored = p.body;
+    else {
+      stored = p.body;
+      loadedAt = new Date().toISOString();
+    }
     refusals = r;
   }
 
@@ -76,6 +82,11 @@
     stored?.patient.identifiers.find((i) => i.system === NATIONAL_NUMBER_SYSTEM)
       ?.value,
   );
+  const other = $derived(
+    stored?.patient.identifiers.find(
+      (i) => i.system !== NATIONAL_NUMBER_SYSTEM,
+    ),
+  );
   const known = (k: string | undefined) =>
     k ? ((TEXT.emKnown as Record<string, string>)[k] ?? k) : TEXT.emNotSaid;
   const form = (r: ListedRefusal["refusal"]) => {
@@ -98,7 +109,9 @@
   <p class="no-print">
     <a href={localizePath(`/patients/${id}`, locale)}>{TEXT.summaryBack}</a>
     ·
-    <button type="button" onclick={() => window.print()}>{TEXT.emPrint}</button>
+    <button type="button" disabled={!stored} onclick={() => window.print()}>
+      {TEXT.emPrint}
+    </button>
   </p>
 
   {#if message}
@@ -106,85 +119,114 @@
   {/if}
 
   {#if stored}
+    {#if stored.drill}
+      <p class="loud" role="alert">{TEXT.bannerDrill}</p>
+    {/if}
+    {#if stored.replaced_by}
+      <p class="loud" role="alert">{TEXT.bannerMerged}</p>
+    {/if}
     <p class="who">
       <strong>{name || TEXT.notAvailable}</strong>
       · {TEXT.bannerBorn}: {stored.patient.birth_date ?? TEXT.bannerNoBirthDate}
       · {TEXT.bannerNationalNumber}: {national
         ? nationalNumberDisplay(national)
         : TEXT.bannerNone}
+      {#if other}
+        · {TEXT.bannerOtherId}: {other.system} {other.value}
+      {/if}
     </p>
+    {#if loadedAt}
+      <p class="read-at">
+        {TEXT.dataReadAt.replace(
+          "{time}",
+          siteWhenText(loadedAt, stored.site_time_zone),
+        )}
+      </p>
+    {/if}
     {#if stored.patient.temporary_identity}
       <p class="loud" role="alert">{TEXT.bannerTemporaryIdentity}</p>
     {/if}
-  {/if}
 
-  <section aria-labelledby="em-refusals-h">
-    <h2 id="em-refusals-h">{TEXT.emRefusals}</h2>
-    {#if refusals === null}
-      <p role="status" aria-busy="true">{TEXT.loading}</p>
-    {:else if refusals.status === 403}
-      <p>{TEXT.emNotShown}</p>
-    {:else if refusals.status !== 200 || !refusals.data}
-      <p class="loud" role="alert">{TEXT.emLoadFailed}</p>
-    {:else if refusals.data.summary.state === "none-recorded"}
-      <p>{TEXT.emNoneRecorded}</p>
-    {:else}
-      {#each shown as r (r.id)}
-        {@const x = r.refusal}
-        <article class:loud={x.state !== "withdrawn"}>
-          <h3>{x.treatment}</h3>
-          <p>
-            <strong>
-              {(TEXT.emStates as Record<string, string>)[x.state]}
-            </strong>
-            {#if x.kind}· {(TEXT.emKinds as Record<string, string>)[
-                x.kind
-              ]}{/if}
-            {#if x.identity === "uncertain"}· {TEXT.refusalIdentityUncertain}{/if}
-            {#if r.from_merged_record}· {TEXT.refusalFromMerged}{/if}
-          </p>
-          <dl>
-            <dt>{TEXT.emAccepts}</dt>
-            <dd>{x.accepts ?? TEXT.emNotSaid}</dd>
-            <dt>{TEXT.emCircumstances}</dt>
-            <dd>{x.circumstances ?? TEXT.emNotSaid}</dd>
-            <dt>{TEXT.emLifeAtRisk}</dt>
-            <dd>
-              {x.if_life_at_risk
-                ? (TEXT.emLifeWords as Record<string, string>)[
-                    x.if_life_at_risk
-                  ]
-                : TEXT.emNotSaid}
-            </dd>
-            <dt>{TEXT.emSaidBy}</dt>
-            <dd>
-              {x.said_by
-                ? (TEXT.emSaidByWords as Record<string, string>)[x.said_by]
-                : TEXT.emNotSaid}
-              {#if x.power_seen}· {TEXT.emPowerSeen}: {known(x.power_seen)}{/if}
-            </dd>
-            <dt>{TEXT.emMadeOn}</dt>
-            <dd>{x.made_on ?? TEXT.emNotKnown}</dd>
-            <dt>{TEXT.emConfirmedOn}</dt>
-            <dd>{x.confirmed_on ?? TEXT.emNotKnown}</dd>
-            <dt>{TEXT.emForm}</dt>
-            <dd>{form(x)}</dd>
-            <dt>{TEXT.emKept}</dt>
-            <dd>{x.form?.kept ?? TEXT.emNotSaid}</dd>
-            {#if x.doubt}
-              <dt>{TEXT.emDoubt}</dt>
-              <dd>{x.doubt}</dd>
-            {/if}
-            {#if x.withdrawal}
-              <dt>{TEXT.emWithdrawal}</dt>
+    <section aria-labelledby="em-refusals-h">
+      <h2 id="em-refusals-h">{TEXT.emRefusals}</h2>
+      {#if refusals === null}
+        <p role="status" aria-busy="true">{TEXT.loading}</p>
+      {:else if refusals.status === 403 && refusals.offer}
+        <p class="loud" role="alert">
+          {TEXT.emLoadFailed}
+          <a href={localizePath(`/patients/${id}`, locale)}>
+            {TEXT.summaryBack}
+          </a>
+        </p>
+      {:else if refusals.status === 403}
+        <p role="alert">{TEXT.emNotShown}</p>
+      {:else if refusals.status !== 200 || !refusals.data}
+        <p class="loud" role="alert">{TEXT.emLoadFailed}</p>
+      {:else if refusals.data.summary.state === "none-recorded"}
+        <p>{TEXT.emNoneRecorded}</p>
+      {:else}
+        {#each shown as r (r.id)}
+          {@const x = r.refusal}
+          <article class:loud={x.state !== "withdrawn"}>
+            <h3>{x.treatment}</h3>
+            <p>
+              <strong>
+                {(TEXT.emStates as Record<string, string>)[x.state]}
+              </strong>
+              {#if x.kind}· {(TEXT.emKinds as Record<string, string>)[
+                  x.kind
+                ]}{/if}
+              {#if x.identity === "uncertain"}· {TEXT.refusalIdentityUncertain}{/if}
+              {#if r.from_merged_record}· {TEXT.refusalFromMerged}{/if}
+            </p>
+            <dl>
+              <dt>{TEXT.emAccepts}</dt>
+              <dd>{x.accepts ?? TEXT.emNotSaid}</dd>
+              <dt>{TEXT.emCircumstances}</dt>
+              <dd>{x.circumstances ?? TEXT.emNotSaid}</dd>
+              <dt>{TEXT.emLifeAtRisk}</dt>
               <dd>
-                {(TEXT.emHow as Record<string, string>)[x.withdrawal.how]}
-                · {x.withdrawal.noticed_by} · {x.withdrawal.at}
+                {x.if_life_at_risk
+                  ? (TEXT.emLifeWords as Record<string, string>)[
+                      x.if_life_at_risk
+                    ]
+                  : TEXT.emNotSaid}
               </dd>
-            {/if}
-          </dl>
-        </article>
-      {/each}
-    {/if}
-  </section>
+              <dt>{TEXT.emSaidBy}</dt>
+              <dd>
+                {x.said_by
+                  ? (TEXT.emSaidByWords as Record<string, string>)[x.said_by]
+                  : TEXT.emNotSaid}
+                {#if x.power_seen}· {TEXT.emPowerSeen}: {known(
+                    x.power_seen,
+                  )}{/if}
+              </dd>
+              <dt>{TEXT.emMadeOn}</dt>
+              <dd>{x.made_on ?? TEXT.emNotKnown}</dd>
+              <dt>{TEXT.emConfirmedOn}</dt>
+              <dd>{x.confirmed_on ?? TEXT.emNotKnown}</dd>
+              <dt>{TEXT.emForm}</dt>
+              <dd>{form(x)}</dd>
+              <dt>{TEXT.emKept}</dt>
+              <dd>{x.form?.kept ?? TEXT.emNotSaid}</dd>
+              {#if x.doubt}
+                <dt>{TEXT.emDoubt}</dt>
+                <dd>{x.doubt}</dd>
+              {/if}
+              {#if x.withdrawal}
+                <dt>{TEXT.emWithdrawal}</dt>
+                <dd>
+                  {(TEXT.emHow as Record<string, string>)[x.withdrawal.how]}
+                  · {x.withdrawal.noticed_by} · {siteWhenText(
+                    x.withdrawal.at,
+                    stored.site_time_zone,
+                  )}
+                </dd>
+              {/if}
+            </dl>
+          </article>
+        {/each}
+      {/if}
+    </section>
+  {/if}
 </div>

@@ -99,7 +99,7 @@ export function createProxyHandler(deps: ProxyDeps): RequestHandler {
         );
       }
       if (!token) {
-        cookies.delete(name, { path: "/" });
+        cookies.delete(name, { path: "/", secure });
         return json({ error: "sign in required" }, { status: 401 });
       }
       headers.authorization = `Bearer ${token}`;
@@ -110,6 +110,7 @@ export function createProxyHandler(deps: ProxyDeps): RequestHandler {
       upstream = await fetchFn(target, {
         method: request.method,
         headers,
+        redirect: "manual",
         // Bytes, not text: a photo is binary and text decoding would corrupt it.
         body:
           request.method === "GET" ? undefined : await request.arrayBuffer(),

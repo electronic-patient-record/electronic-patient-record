@@ -152,4 +152,15 @@ it("an assertion reads as one line", () => {
   const line = assertionLine(a, "UTC");
   expect(line).toContain("Reported, from a care home.");
   expect(line).toContain("No date: found at home.");
+  const knownLine = assertionLine(
+    {
+      ...a,
+      assertion: {
+        ...a.assertion,
+        occurred: { kind: "known", at: "2026-11-02" },
+      },
+    },
+    "UTC",
+  );
+  expect(knownLine).toContain("2026-11-02");
 });

@@ -217,4 +217,144 @@ describe("correcting a suspicion", () => {
     expect(new Date(shown).toISOString()).toBe("2026-11-09T09:30:00.000Z");
     expect(localInput("not a time")).toBe("");
   });
+
+  it("updates point_of_suspicion and instruction when edited, and requires a band when the pathway defines bands", () => {
+    const amended = buildAmendment(current, 3, {
+      ...unchanged,
+      point: "2026-11-10T10:15",
+      instruction: "Urgent endoscopy",
+      reason: "corrected onset",
+    });
+    expect(amended.problems).toEqual([]);
+    expect(
+      (amended.body as { suspicion: Record<string, unknown> }).suspicion
+        .instruction,
+    ).toBe("Urgent endoscopy");
+
+    const bandedPathway: Pathway = {
+      id: "banded",
+      version: 1,
+      name: "Banded",
+      band: [{ id: "high", name: "High", priority: "urgent", targets: [] }],
+      factor: [{ id: "f1", name: "Factor 1" }],
+      subtypes: null,
+      needs_agreement: false,
+    };
+    const missingBand = buildSuspicion(
+      {
+        ...EMPTY_FORM,
+        pathway: "banded",
+        condition: "Suspicion",
+        point: "2026-11-09T09:30",
+        source: "gp",
+        by: "Dr A",
+        groundsKind: "clinical",
+        groundsDetail: "findings",
+        told: "told",
+      },
+      [bandedPathway],
+    );
+    expect(missingBand.problems).toEqual(["band"]);
+
+    const withBand = buildSuspicion(
+      {
+        ...EMPTY_FORM,
+        pathway: "banded",
+        condition: "Suspicion",
+        point: "2026-11-09T09:30",
+        source: "gp",
+        by: "Dr A",
+        groundsKind: "clinical",
+        groundsDetail: "findings",
+        told: "told",
+        band: "high",
+        factors: ["f1"],
+        instruction: "Fast track",
+      },
+      [bandedPathway],
+    );
+    expect(withBand.problems).toEqual([]);
+    expect(
+      (withBand.body as { suspicion: Record<string, unknown> }).suspicion,
+    ).toMatchObject({
+      band: "high",
+      factors: ["f1"],
+      instruction: "Fast track",
+    });
+
+    const withResult = buildSuspicion(
+      {
+        ...EMPTY_FORM,
+        pathway: "banded",
+        condition: "Suspicion",
+        point: "2026-11-09T09:30",
+        source: "result",
+        by: "Lab",
+        groundsKind: "result",
+        groundsDetail: "FIT positive",
+        resultId: " res-1 ",
+        told: "told",
+        band: "high",
+      },
+      [bandedPathway],
+    );
+    expect(withResult.problems).toEqual([]);
+    expect(
+      (withResult.body as { suspicion: { grounds: Record<string, unknown> } })
+        .suspicion.grounds,
+    ).toEqual({ kind: "result", detail: "FIT positive", result_id: "res-1" });
+
+    expect(
+      buildOutcome(
+        {
+          kind: "confirmed",
+          diagnosis: "Adenocarcinoma",
+          by: "",
+          detail: "biopsy",
+        },
+        1,
+      ).body,
+    ).toEqual({
+      outcome: {
+        kind: "confirmed",
+        detail: "biopsy",
+        diagnosis: "Adenocarcinoma",
+      },
+      expected_version: 1,
+    });
+    expect(
+      buildOutcome(
+        { kind: "ruled-out", diagnosis: "", by: "Dr Owen", detail: "echo" },
+        2,
+      ).body,
+    ).toEqual({
+      outcome: { kind: "ruled-out", detail: "echo", by: "Dr Owen" },
+      expected_version: 2,
+    });
+    expect(
+      buildOutcome(
+        { kind: "withdrawn", diagnosis: "", by: "", detail: "moved away" },
+        3,
+      ).body,
+    ).toEqual({
+      outcome: { kind: "withdrawn", detail: "moved away" },
+      expected_version: 3,
+    });
+
+    expect(
+      buildAmendment({ patient_told: "not-told" }, 1, {
+        told: "told",
+        point: "",
+        instruction: "",
+        reason: "told",
+      }).problems,
+    ).toEqual([]);
+    expect(
+      buildAmendment(current, 1, {
+        ...unchanged,
+        point: "",
+        reason: "cleared",
+      }).problems,
+    ).toEqual(["point"]);
+  });
 });

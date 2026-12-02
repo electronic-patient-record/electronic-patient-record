@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   VITALS,
   assessmentText,
   enteredInErrorRecord,
   formToRequest,
   keepInstant,
+  loadHistory,
+  loadObservations,
   noticeText,
   nowInZone,
   parseNumber,
@@ -263,6 +265,65 @@ describe("the measured time is the site's wall clock, sent as UTC", () => {
     expect(nowInZone(at, "America/New_York")).toBe("2026-10-26T09:30");
     expect(nowInZone(at, "UTC")).toBe("2026-10-26T13:30");
     expect(nowInZone(at, "Pacific/Auckland")).toBe("2026-10-27T02:30");
+    expect(nowInZone(at, "Not/AZone")).toBe("2026-10-26T13:30");
+  });
+});
+
+describe("loading observations and history", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("loads observations, notices, and version history on 200 and returns null on failure", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              observations: [],
+              amendment_notices: { o1: [] },
+            }),
+            { status: 200 },
+          ),
+      ),
+    );
+    expect(
+      await loadObservations("p1", { background: true, purpose: "treatment" }),
+    ).toEqual({
+      status: 200,
+      observations: [],
+      notices: { o1: [] },
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: 403 })),
+    );
+    expect(await loadObservations("p1")).toEqual({
+      status: 403,
+      observations: null,
+      notices: {},
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ versions: [] }), { status: 200 }),
+      ),
+    );
+    expect(await loadHistory("p1", "o1")).toEqual({
+      status: 200,
+      versions: [],
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: 404 })),
+    );
+    expect(await loadHistory("p1", "o1")).toEqual({
+      status: 404,
+      versions: null,
+    });
   });
 });
 
@@ -529,5 +590,56 @@ describe("both clocks (SW-2, H-034)", () => {
   it("shows the written time in the site's zone, in the one line too", () => {
     expect(writtenText(at(5), "America/New_York")).toContain("EDT");
     expect(vitalLine(at(5))).toContain("written 2026-10-26 13:05 UTC");
+  });
+
+  it("handles overflow numbers, unitless readings, unknown vitals, one-sided ranges, and missing notices", async () => {
+    expect(parseNumber("9".repeat(400))).toBeNull();
+    expect(valueText({ ...base, value: 72, unit: null })).toBe("72");
+    expect(
+      formToRequest({
+        vital: "unknown" as unknown as VitalForm["vital"],
+        value: "72",
+        noValue: false,
+        absentReason: "",
+        low: "",
+        high: "",
+        measuredAt: "2026-10-26T10:00",
+        siteZone: "UTC",
+      }),
+    ).toEqual({ ok: false, problem: STRINGS_EN.vitalPickOne });
+    const highOnly = formToRequest({
+      vital: VITALS[0]!.key,
+      value: "72",
+      noValue: false,
+      absentReason: "",
+      low: "",
+      high: "100",
+      measuredAt: "2026-10-26T10:00",
+      siteZone: "UTC",
+    });
+    expect(highOnly.ok && highOnly.record.range).toEqual({ high: 100 });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ observations: [] }), { status: 200 }),
+      ),
+    );
+    expect(await loadObservations("p1")).toEqual({
+      status: 200,
+      observations: [],
+      notices: {},
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: 500 })),
+    );
+    expect(await loadObservations("p1")).toEqual({
+      status: 500,
+      observations: null,
+      notices: {},
+    });
+    vi.unstubAllGlobals();
   });
 });

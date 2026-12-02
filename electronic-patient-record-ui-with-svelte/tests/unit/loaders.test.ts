@@ -79,6 +79,8 @@ describe("amendments and suspicions", () => {
       entries: [],
       pathways: [],
     });
+    answer(200, { entries: [] });
+    expect((await loadSuspicion("p1", "r1")).pathways).toEqual([]);
     answer(404, {});
     const missing = await loadSuspicion("p1", "r1");
     expect(missing.status).toBe(404);

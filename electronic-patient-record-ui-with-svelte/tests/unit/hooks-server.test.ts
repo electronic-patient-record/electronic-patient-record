@@ -111,6 +111,14 @@ describe("hooks.server (CQ-35)", () => {
     expect(i.event.locals.user).toBeNull();
   });
 
+  it("skips the duplicate session lookup on /api/proxy routes while keeping security headers", async () => {
+    const i = input("/api/proxy/patients");
+    const res = (await i.run()) as Response;
+    expect(auth.sessionFrom).not.toHaveBeenCalled();
+    expect(i.event.locals.user).toBeNull();
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+  });
+
   it("sends a bare address to the remembered locale before the browser's", async () => {
     const r = await redirected(
       input("/patients?q=1", {

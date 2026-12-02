@@ -1,4 +1,4 @@
-import { describe as suite, expect, it } from "vitest";
+import { describe as suite, expect, it, vi } from "vitest";
 import {
   dayStart,
   describe,
@@ -184,10 +184,32 @@ suite("days in the patient's zone (SE-6, RC-9)", () => {
       "2026-10-22 12:30 GMT+13",
     );
     expect(whenText("not a time", "Europe/London")).toBe("not a time");
+    expect(whenText("2026-99-99T99:99:00Z", "Europe/London")).toBe(
+      "2026-99-99T99:99:00Z",
+    );
   });
   it("finds a zone, and falls back to UTC rather than none", () => {
     expect(typeof readerZone()).toBe("string");
     expect(readerZone().length).toBeGreaterThan(0);
+    const emptyZone = vi.spyOn(Intl, "DateTimeFormat").mockImplementation(
+      () =>
+        ({
+          resolvedOptions: () => ({ timeZone: "" }),
+        }) as unknown as Intl.DateTimeFormat,
+    );
+    try {
+      expect(readerZone()).toBe("UTC");
+    } finally {
+      emptyZone.mockRestore();
+    }
+    const spy = vi.spyOn(Intl, "DateTimeFormat").mockImplementation(() => {
+      throw new Error("no intl");
+    });
+    try {
+      expect(readerZone()).toBe("UTC");
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 

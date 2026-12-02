@@ -52,19 +52,24 @@
   );
 
   // The photo is fetched with the page's own call (so it carries the purpose of use) and shown from
-  // an object URL that is revoked when the photo changes or the banner goes. The server serves it
-  // `no-store` and `nosniff`, and only PNG or JPEG bytes are ever stored.
+  // an object URL that is revoked when the photo changes or the banner goes. Keying the effect on a
+  // derived primitive string prevents background refreshes (new `stored` object references with the
+  // same id and photo_version) from re-fetching `/photo` and inflating the patient's access log.
+  const photoKey = $derived(
+    stored.photo_version ? `${stored.id}:${stored.photo_version}` : null,
+  );
   let photoUrl = $state<string | null>(null);
   let photoFailed = $state(false);
   $effect(() => {
-    const id = stored.id;
-    const version = stored.photo_version;
+    const key = photoKey;
+    const forPurpose = purpose;
     photoUrl = null;
     photoFailed = false;
-    if (!version) return;
+    if (!key) return;
+    const id = key.slice(0, key.lastIndexOf(":"));
     let url: string | null = null;
     let stale = false;
-    void fetchBlob(`/api/patients/${id}/photo`, purpose).then((res) => {
+    void fetchBlob(`/api/patients/${id}/photo`, forPurpose).then((res) => {
       if (stale) return;
       if (res.status === 200 && res.body) {
         url = URL.createObjectURL(res.body);

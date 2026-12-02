@@ -157,6 +157,77 @@ describe("Auth sign-in", () => {
     const { loginId } = await m.auth.startLogin("//evil.example");
     expect((await m.store.takeLogin(loginId))?.returnTo).toBe("/");
   });
+
+  it("refuses a non-OK discovery response and retries on the next call", async () => {
+    let fail = true;
+    const fetchFn = (async (input: RequestInfo | URL) => {
+      if (String(input).endsWith("/.well-known/openid-configuration")) {
+        if (fail) return new Response("down", { status: 503 });
+        return reply(discovery);
+      }
+      return new Response("?", { status: 404 });
+    }) as typeof fetch;
+    const store = new SessionStore(900, 28800);
+    // Uses the default `now` clock too.
+    const auth = new Auth(cfg, store, fetchFn);
+    await expect(auth.startLogin("/")).rejects.toThrow(/discovery failed: 503/);
+    fail = false;
+    const started = await auth.startLogin("/");
+    expect(started.url).toContain("response_type=code");
+    expect(
+      await auth.accessToken({
+        id: "s",
+        accessToken: "tok",
+        refreshToken: null,
+        idToken: null,
+        accessExpiresAt: Math.floor(Date.now() / 1000) + 600,
+        subject: "u",
+        name: null,
+        createdAt: 0,
+        lastSeen: 0,
+      }),
+    ).toBe("tok");
+  });
+
+  it("refuses a token response without an id_token, and drops a non-string name claim", async () => {
+    let nonce = "";
+    const noId = make({
+      token: () =>
+        reply({ access_token: "a", refresh_token: "r", expires_in: 300 }),
+    });
+    const a1 = await signIn(noId);
+    await expect(
+      noId.auth.finishLogin(a1.loginId, {
+        code: "c",
+        state: a1.state,
+        error: null,
+      }),
+    ).rejects.toThrow(AuthError);
+
+    const noName = make({
+      token: () =>
+        reply({
+          access_token: "a",
+          refresh_token: "r",
+          id_token: jwt({
+            iss: ISSUER,
+            aud: "epr-web",
+            nonce,
+            sub: "user-2",
+            name: 42,
+          }),
+          expires_in: 300,
+        }),
+    });
+    const a2 = await signIn(noName);
+    nonce = a2.nonce;
+    const { session } = await noName.auth.finishLogin(a2.loginId, {
+      code: "c",
+      state: a2.state,
+      error: null,
+    });
+    expect(session.name).toBeNull();
+  });
 });
 
 describe("Auth tokens and sign-out", () => {
@@ -298,5 +369,31 @@ describe("Auth tokens and sign-out", () => {
     );
     await down.signOut(session.id);
     expect(await m.store.get(session.id)).toBeNull();
+  });
+
+  it("returns cleanly on signOut with no refresh token or no end_session_endpoint", async () => {
+    const box = { n: "" };
+    const mNoRefresh = make({
+      token: () => goodToken(box.n, { refresh_token: undefined }),
+    });
+    await mNoRefresh.auth.signOut(undefined);
+    const s1 = await signedIn(mNoRefresh, box);
+    const before = mNoRefresh.calls.length;
+    await mNoRefresh.auth.signOut(s1.id);
+    expect(mNoRefresh.calls.length).toBe(before);
+
+    const mNoEndpoint = make({
+      discovery: {
+        issuer: ISSUER,
+        authorization_endpoint: discovery.authorization_endpoint,
+        token_endpoint: discovery.token_endpoint,
+      },
+      token: () => goodToken(box.n),
+    });
+    const s2 = await signedIn(mNoEndpoint, box);
+    const before2 = mNoEndpoint.calls.length;
+    await mNoEndpoint.auth.signOut(s2.id);
+    expect(mNoEndpoint.calls.length).toBe(before2);
+    expect(await mNoEndpoint.store.get(s2.id)).toBeNull();
   });
 });

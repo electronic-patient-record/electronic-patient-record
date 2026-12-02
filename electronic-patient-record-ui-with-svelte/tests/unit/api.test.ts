@@ -48,6 +48,11 @@ describe("call", () => {
       vi.fn(async () => new Response(null, { status: 204 })),
     );
     expect(await call("GET", "/x")).toEqual({ status: 204, body: null });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("<html>bad</html>", { status: 502 })),
+    );
+    expect(await call("GET", "/x")).toEqual({ status: 502, body: null });
   });
 
   it("marks a background call so the server does not count it as activity", async () => {
@@ -141,6 +146,14 @@ describe("fetchBlob and sendBytes", () => {
     )[1];
     expect(second.headers).toEqual({
       "content-type": "application/octet-stream",
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 204 })),
+    );
+    expect(await sendBytes("PUT", "/api/p", blob)).toEqual({
+      status: 204,
+      body: null,
     });
     vi.stubGlobal(
       "fetch",

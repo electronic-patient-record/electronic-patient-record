@@ -36,8 +36,11 @@
   let allergyById = $state<Record<string, AllergyLoad>>({});
   let needsById = $state<Record<string, AdjustmentLoad>>({});
 
-  async function loadNeeds(id: string) {
-    needsById[id] = await loadAdjustments(id, { purpose: "patient-access" });
+  async function loadNeeds(id: string, background = false) {
+    needsById[id] = await loadAdjustments(id, {
+      purpose: "patient-access",
+      background,
+    });
   }
 
   // EC-12: the page shows when the record was last read and says so when a later look failed. It
@@ -56,8 +59,18 @@
       "/api/me/patients",
       undefined,
       "patient-access",
+      { background: refresh },
     );
     loading = false;
+    if (refresh && (res.status === 401 || res.status === 403)) {
+      records = [];
+      allergyById = {};
+      needsById = {};
+      lookFailed = false;
+      const problem = commonProblem(res.status);
+      message = problem ? TEXT[problem] : TEXT.error;
+      return;
+    }
     if (refresh && res.status !== 200) {
       lookFailed = true;
       return;
@@ -69,10 +82,12 @@
       lastRead = new Date();
       lookFailed = false;
       records = res.body.records;
-      for (const e of res.body.records) void loadNeeds(e.patient.id);
+      for (const e of res.body.records) void loadNeeds(e.patient.id, refresh);
       // One allergy call per record, under the patient-access purpose.
       for (const r of res.body.records) {
-        void loadAllergies(r.patient.id, "patient-access").then((l) => {
+        void loadAllergies(r.patient.id, "patient-access", {
+          background: refresh,
+        }).then((l) => {
           allergyById[r.patient.id] = l;
         });
       }
@@ -178,7 +193,7 @@
       a.href = url;
       a.download = "access-log.csv";
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
       // The file was cut at the most recent entries: say so, with the entries already shown kept.
       if (res.next)
         logs[id] = {

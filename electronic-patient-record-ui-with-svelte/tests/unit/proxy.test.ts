@@ -25,6 +25,10 @@ describe("proxyTarget", () => {
       "api/./x",
       "api/%2e%2e/x",
       "api\\x",
+      "api/patients/123?foo=bar",
+      "api/patients/123#frag",
+      "api/patients/123 x",
+      "api/patients/123\r\nx",
     ]) {
       expect(proxyTarget("http://x", p, "")).toBeNull();
     }

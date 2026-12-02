@@ -67,22 +67,35 @@ export interface RefusalData {
 export interface RefusalLoad {
   status: number;
   data: RefusalData | null;
+  /** On a 403: the API says break-the-glass could lift the refusal. */
+  offer?: boolean;
 }
 
 export async function loadRefusals(
   patientId: string,
   purpose?: string,
+  options: { background?: boolean } = {},
 ): Promise<RefusalLoad> {
   const res = await call<RefusalData>(
     "GET",
     `/api/patients/${patientId}/treatment-refusals`,
     undefined,
     purpose,
+    options,
   );
-  return { status: res.status, data: res.status === 200 ? res.body : null };
+  const offer =
+    res.status === 403 &&
+    Boolean(
+      (res.body as { break_glass_offer?: unknown } | null)?.break_glass_offer,
+    );
+  return {
+    status: res.status,
+    data: res.status === 200 ? res.body : null,
+    offer,
+  };
 }
 
-/** The banner's line: `show` false for a role that may not read refusals; `loud` for one recorded, or one unreadable. */
+/** The banner's line: `show` false for a role that may not read refusals; `loud` for one recorded, break-the-glass-gated, or unreadable. */
 export function bannerRefusals(load: RefusalLoad | null): {
   show: boolean;
   text: string;
@@ -90,7 +103,12 @@ export function bannerRefusals(load: RefusalLoad | null): {
 } {
   if (load === null)
     return { show: true, text: TEXT.refusalChecking, loud: false };
-  if (load.status === 403) return { show: false, text: "", loud: false };
+  if (load.status === 403) {
+    if (load.offer) {
+      return { show: true, text: TEXT.refusalLoadFailed, loud: true };
+    }
+    return { show: false, text: "", loud: false };
+  }
   if (load.status !== 200 || !load.data) {
     return { show: true, text: TEXT.refusalLoadFailed, loud: true };
   }

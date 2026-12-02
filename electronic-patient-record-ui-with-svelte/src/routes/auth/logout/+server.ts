@@ -15,11 +15,9 @@ export const POST: RequestHandler = async ({ url, cookies, request }) => {
   if (!auth) error(404, "not found");
   if (!sameOrigin(request, auth.config.publicUrl))
     error(403, "cross-site request refused");
-  const name = cookieName(
-    SESSION_COOKIE,
-    isHttps(url, forwardedProto(request)),
-  );
+  const secure = isHttps(url, forwardedProto(request));
+  const name = cookieName(SESSION_COOKIE, secure);
   await auth.signOut(cookies.get(name));
-  cookies.delete(name, { path: "/" });
+  cookies.delete(name, { path: "/", secure });
   redirect(303, localizePath("/", localeFrom(cookies)));
 };

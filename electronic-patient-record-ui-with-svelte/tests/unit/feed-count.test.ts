@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   deathReportsCount,
   feedCount,
+  isDeathReportsPage,
+  isWorklistPage,
   referralQueueCount,
   refreshDeathReportsCount,
   refreshFeedCount,
@@ -61,5 +63,21 @@ describe.each(counters)("the %s count", (_name, state, refresh, path) => {
     answer(200, null);
     await refresh();
     expect(state.open).toBeNull();
+  });
+});
+
+describe("page path predicates", () => {
+  it("matches only pages that show worklist and death-report counts", () => {
+    expect(isWorklistPage("/en-001/referrals")).toBe(true);
+    expect(isWorklistPage("/en-001/patients/abc")).toBe(true);
+    expect(isWorklistPage("/en-001/patients/new")).toBe(false);
+    expect(isWorklistPage("/en-001/tasks")).toBe(false);
+
+    expect(isDeathReportsPage("/en-001/death-reports")).toBe(true);
+    expect(isDeathReportsPage("/en-001/patients")).toBe(true);
+    expect(isDeathReportsPage("/en-001/")).toBe(true);
+    expect(isDeathReportsPage("/en-001/patients/abc")).toBe(true);
+    expect(isDeathReportsPage("/en-001/patients/compare")).toBe(false);
+    expect(isDeathReportsPage("/en-001/tasks")).toBe(false);
   });
 });

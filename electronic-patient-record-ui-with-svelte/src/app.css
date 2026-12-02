@@ -414,6 +414,17 @@ pre {
   margin: 0 0 0.25rem;
 }
 @media print {
+  :root,
+  html[data-theme="dark"] {
+    --bg: #ffffff;
+    --fg: #000000;
+    --warn-bg: #ffffff;
+    --warn-border: #000000;
+  }
+  body {
+    color: #000000;
+    background: #ffffff;
+  }
   header,
   nav,
   footer,

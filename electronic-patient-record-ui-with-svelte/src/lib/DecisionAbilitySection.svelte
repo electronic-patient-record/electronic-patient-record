@@ -44,7 +44,11 @@
   }
 
   const busy = new Busy();
-  let { patientId }: { patientId: string } = $props();
+  let {
+    patientId,
+    refresh = null,
+  }: { patientId: string; refresh?: string | null } = $props();
+  let ticket = 0;
 
   const KNOWN: Known[] = ["yes", "no", "not-known"];
   const COMMUNICATES: Communicates[] = [
@@ -67,6 +71,8 @@
   let loaded = $state<{ judgements: Listed[]; disputed: string[] } | null>(
     null,
   );
+  let loadedAt = $state<number>(Date.now());
+  let elapsedMinutes = $state<number>(0);
   let loadProblem = $state<string | null>(null);
   let message = $state<string | null>(null);
 
@@ -85,12 +91,17 @@
   let why = $state("");
 
   async function load() {
+    const forId = patientId;
+    const mine = ++ticket;
     const res = await call<{ judgements: Listed[]; disputed: string[] }>(
       "GET",
-      `/api/patients/${patientId}/decision-ability`,
+      `/api/patients/${forId}/decision-ability`,
     );
+    if (forId !== patientId || mine !== ticket) return;
     if (res.status === 200 && res.body) {
       loaded = res.body;
+      loadedAt = Date.now();
+      elapsedMinutes = 0;
       loadProblem = null;
     } else if (res.status === 403) {
       loaded = null;
@@ -103,19 +114,28 @@
 
   $effect(() => {
     void patientId;
+    void refresh;
     void load();
+  });
+
+  $effect(() => {
+    const timer = setInterval(() => {
+      elapsedMinutes = Math.max(
+        0,
+        Math.floor((Date.now() - loadedAt) / 60_000),
+      );
+    }, 60_000);
+    return () => clearInterval(timer);
   });
 
   /** How old a judgement is, in words; it goes out of date by its age. */
   function ageText(minutes: number | null): string {
     if (minutes === null) return TEXT.daAgeUnknown;
-    if (minutes < 60) return TEXT.daAgeMinutes.replace("{n}", String(minutes));
-    if (minutes < 48 * 60)
-      return TEXT.daAgeHours.replace("{n}", String(Math.floor(minutes / 60)));
-    return TEXT.daAgeDays.replace(
-      "{n}",
-      String(Math.floor(minutes / (24 * 60))),
-    );
+    const total = minutes + elapsedMinutes;
+    if (total < 60) return TEXT.daAgeMinutes.replace("{n}", String(total));
+    if (total < 48 * 60)
+      return TEXT.daAgeHours.replace("{n}", String(Math.floor(total / 60)));
+    return TEXT.daAgeDays.replace("{n}", String(Math.floor(total / (24 * 60))));
   }
 
   function toggle(h: Help, on: boolean) {
@@ -284,6 +304,9 @@
                     <input id="da-why" bind:value={why} autocomplete="off" />
                     <button type="submit" disabled={busy.on}>
                       {TEXT.rfSaveChange}
+                    </button>
+                    <button type="button" onclick={() => (marking = null)}>
+                      {TEXT.rfCancel}
                     </button>
                   </form>
                 {/if}

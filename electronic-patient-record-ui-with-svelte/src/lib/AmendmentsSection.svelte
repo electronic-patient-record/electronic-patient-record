@@ -55,14 +55,22 @@
   async function load() {
     const mine = ++ticket;
     const forId = patientId;
-    const [res, obs, alg] = await Promise.all([
-      loadAmendments(forId),
+    const res = await loadAmendments(forId);
+    if (mine !== ticket || forId !== patientId) return;
+    status = res.status;
+    rows = res.amendments ?? [];
+    if (rows.length === 0) {
+      observations = [];
+      allergies = [];
+      return;
+    }
+    // Only fetch clinical targets when there are amendment requests that reference them,
+    // avoiding redundant audited reads on every patient chart load.
+    const [obs, alg] = await Promise.all([
       loadObservations(forId),
       loadAllergies(forId),
     ]);
     if (mine !== ticket || forId !== patientId) return;
-    status = res.status;
-    rows = res.amendments ?? [];
     // A record this role cannot read is not named; the request still shows its kind.
     observations = obs.observations ?? [];
     allergies = alg.data?.allergies ?? [];

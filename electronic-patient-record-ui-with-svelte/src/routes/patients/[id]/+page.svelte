@@ -64,6 +64,7 @@
   // patient, so every answer is checked against the patient now on screen before it is used, and the
   // previous patient's state is cleared at once rather than left showing until the next answer.
   let loadTicket = 0;
+  let lookTicket = 0;
   let allergyTicket = 0;
   const current = (forId: string | undefined) => forId === id;
 
@@ -74,24 +75,24 @@
     if (current(forId) && ticket === allergyTicket) allergies = res;
   }
 
-  async function reloadDeath() {
+  async function reloadDeath(background = false) {
     const forId = id;
     const ticket = ++deathTicket;
-    const res = await loadDeath(forId ?? "");
+    const res = await loadDeath(forId ?? "", { background });
     if (current(forId) && ticket === deathTicket) death = res;
   }
 
-  async function reloadAdjustments() {
+  async function reloadAdjustments(background = false) {
     const forId = id;
     const ticket = ++adjustmentsTicket;
-    const res = await loadAdjustments(forId ?? "");
+    const res = await loadAdjustments(forId ?? "", { background });
     if (current(forId) && ticket === adjustmentsTicket) adjustments = res;
   }
 
-  async function reloadRefusals() {
+  async function reloadRefusals(background = false) {
     const forId = id;
     const ticket = ++refusalsTicket;
-    const res = await loadRefusals(forId ?? "");
+    const res = await loadRefusals(forId ?? "", undefined, { background });
     if (current(forId) && ticket === refusalsTicket) refusals = res;
   }
 
@@ -171,9 +172,13 @@
   async function look() {
     if (!stored || document.hidden || loading) return;
     const forId = stored.id;
-    // Allergies can change without the identity record changing, so they are looked at too. Both
-    // are background looks: nobody asked for them, so they do not keep the session alive (CQ-8).
+    const mine = ++lookTicket;
+    // Banner clinical fields can change without the identity record changing, so they are all
+    // refreshed as background looks: nobody asked for them, so they do not keep the session alive (CQ-8).
     void reloadAllergies(true);
+    void reloadRefusals(true);
+    void reloadDeath(true);
+    void reloadAdjustments(true);
     const res = await call<Stored>(
       "GET",
       `/api/patients/${forId}`,
@@ -183,14 +188,59 @@
         background: true,
       },
     );
-    if (!stored || stored.id !== forId || !current(forId)) return;
+    if (
+      !stored ||
+      stored.id !== forId ||
+      !current(forId) ||
+      mine !== lookTicket
+    )
+      return;
+    if (res.status === 401 || res.status === 403) {
+      // Confirmed loss of access: clear the chart immediately and invalidate late responses.
+      loadTicket++;
+      allergyTicket++;
+      refusalsTicket++;
+      deathTicket++;
+      adjustmentsTicket++;
+      stored = null;
+      latest = null;
+      allergies = null;
+      refusals = null;
+      death = null;
+      adjustments = null;
+      glassUntil = null;
+      lookFailed = false;
+      const common = commonProblem(res.status);
+      message = common ? TEXT[common] : TEXT.error;
+      return;
+    }
     if (res.status !== 200) {
       lookFailed = true;
       return;
     }
     lastRead = new Date();
     lookFailed = false;
-    if (res.body.version === stored.version) return;
+    if (res.body.version < stored.version) return;
+    if (res.body.version === stored.version) {
+      if (
+        res.body.photo_version !== stored.photo_version ||
+        res.body.replaced_by !== stored.replaced_by
+      ) {
+        stored = {
+          ...stored,
+          photo_version: res.body.photo_version,
+          replaced_by: res.body.replaced_by,
+        };
+        if (latest) {
+          latest = {
+            ...latest,
+            photo_version: res.body.photo_version,
+            replaced_by: res.body.replaced_by,
+          };
+        }
+      }
+      return;
+    }
     if (dirty) {
       latest = res.body;
     } else {
@@ -409,12 +459,12 @@
       siteZone={stored.site_time_zone ?? "UTC"}
       onchange={reloadDeath}
     />
-    {#if allergies?.status === 403 && allergies.offer}
+    {#if (allergies?.status === 403 && allergies.offer) || (refusals?.status === 403 && refusals.offer)}
       <BreakGlassSection
         patientId={stored.id}
         onopened={async (until) => {
           glassUntil = until;
-          await reloadAllergies();
+          await Promise.all([reloadAllergies(), reloadRefusals()]);
         }}
       />
     {/if}
@@ -433,9 +483,13 @@
         onchange={reloadRefusals}
       />
     {/if}
-    <AskingNowSection patientId={stored.id} />
-    <DecisionAbilitySection patientId={stored.id} />
-    <SpeakersSection patientId={stored.id} />
+    <AskingNowSection
+      patientId={stored.id}
+      refresh={glassUntil}
+      siteZone={stored.site_time_zone}
+    />
+    <DecisionAbilitySection patientId={stored.id} refresh={glassUntil} />
+    <SpeakersSection patientId={stored.id} refresh={glassUntil} />
     {#if allergies?.status === 200 && allergies.data}
       <AllergySection
         patientId={stored.id}

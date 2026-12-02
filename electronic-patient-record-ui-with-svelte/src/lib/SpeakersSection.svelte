@@ -43,7 +43,11 @@
   }
 
   const busy = new Busy();
-  let { patientId }: { patientId: string } = $props();
+  let {
+    patientId,
+    refresh = null,
+  }: { patientId: string; refresh?: string | null } = $props();
+  let ticket = 0;
 
   const ROLES: Role[] = [
     "attorney",
@@ -77,10 +81,13 @@
   let why = $state("");
 
   async function load() {
+    const forId = patientId;
+    const mine = ++ticket;
     const res = await call<{ speakers: Listed[]; summary: Summary }>(
       "GET",
-      `/api/patients/${patientId}/speakers`,
+      `/api/patients/${forId}/speakers`,
     );
+    if (forId !== patientId || mine !== ticket) return;
     if (res.status === 200 && res.body) {
       loaded = res.body;
       loadProblem = null;
@@ -95,6 +102,7 @@
 
   $effect(() => {
     void patientId;
+    void refresh;
     void load();
   });
 
@@ -124,10 +132,12 @@
       [role === "nobody" ? "set" : name.trim(), TEXT.wsName],
       [power ? paper : "set", TEXT.wsPaper],
       [power && seen ? seenBy.trim() : "set", TEXT.wsSeenBy],
-      ...views.flatMap((v) => [
-        [v.about.trim(), TEXT.wsAbout],
-        [v.says, TEXT.wsSays],
-      ]),
+      ...(role === "nobody"
+        ? []
+        : views.flatMap((v) => [
+            [v.about.trim(), TEXT.wsAbout],
+            [v.says, TEXT.wsSays],
+          ])),
     ]
       .filter(([v]) => v === "")
       .map(([, label]) => label);
@@ -266,6 +276,9 @@
                     <button type="submit" disabled={busy.on}>
                       {TEXT.rfSaveChange}
                     </button>
+                    <button type="button" onclick={() => (marking = null)}>
+                      {TEXT.rfCancel}
+                    </button>
                   </form>
                 {/if}
               {/if}
@@ -324,6 +337,12 @@
                   </option>
                 {/each}
               </select>
+              <button
+                type="button"
+                onclick={() => (views = views.filter((_, idx) => idx !== i))}
+              >
+                {TEXT.rfCancel}
+              </button>
             </fieldset>
           {/each}
           <button

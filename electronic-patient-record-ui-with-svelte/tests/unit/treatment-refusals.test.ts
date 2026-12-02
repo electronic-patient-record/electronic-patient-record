@@ -1,9 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   bannerRefusals,
+  loadRefusals,
   type ListedRefusal,
   type RefusalLoad,
 } from "../../src/lib/treatment-refusals";
+
+afterEach(() => vi.unstubAllGlobals());
 
 const refusal = (
   treatment: string,
@@ -60,6 +63,51 @@ describe("bannerRefusals (RF-7)", () => {
     expect(failed.text).toMatch(/not known, not as none/);
     expect(bannerRefusals({ status: 0, data: null }).loud).toBe(true);
     expect(bannerRefusals({ status: 403, data: null }).show).toBe(false);
+    const offered = bannerRefusals({ status: 403, data: null, offer: true });
+    expect(offered.show).toBe(true);
+    expect(offered.loud).toBe(true);
     expect(bannerRefusals(null).text).toMatch(/checking/);
+  });
+});
+
+describe("loadRefusals (RF-7)", () => {
+  it("loads 200 data, propagates break_glass_offer on 403, and returns null data on failure", async () => {
+    const payload = { summary: { state: "none-recorded" }, refusals: [] };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify(payload), { status: 200 })),
+    );
+    expect(await loadRefusals("p1", "treatment")).toEqual({
+      status: 200,
+      data: payload,
+      offer: false,
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ break_glass_offer: true }), {
+            status: 403,
+          }),
+      ),
+    );
+    expect(await loadRefusals("p1", "emergency", { background: true })).toEqual(
+      {
+        status: 403,
+        data: null,
+        offer: true,
+      },
+    );
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: 500 })),
+    );
+    expect(await loadRefusals("p1")).toEqual({
+      status: 500,
+      data: null,
+      offer: false,
+    });
   });
 });

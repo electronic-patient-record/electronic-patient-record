@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { call } from "#lib/api.js";
   import { Busy } from "#lib/busy.svelte.js";
   import { page } from "$app/state";
   import { conflictList, type ConflictCode } from "#lib/conflicts.js";
@@ -45,28 +46,26 @@
     failed = false;
     signInRequired = false;
     forbidden = false;
-    try {
-      const res = await fetch("/api/proxy/api/patients/compare", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ a: patient(a), b: patient(b) }),
-      });
-      if (res.status === 401) {
-        signInRequired = true;
-        result = null;
-        return;
-      }
-      if (res.status === 403) {
-        forbidden = true;
-        result = null;
-        return;
-      }
-      if (!res.ok) throw new Error(String(res.status));
-      result = (await res.json()) as Result;
-    } catch {
+    const res = await call<Result>("POST", "/api/patients/compare", {
+      a: patient(a),
+      b: patient(b),
+    });
+    if (res.status === 401) {
+      signInRequired = true;
+      result = null;
+      return;
+    }
+    if (res.status === 403) {
+      forbidden = true;
+      result = null;
+      return;
+    }
+    if (res.status !== 200) {
       result = null;
       failed = true;
+      return;
     }
+    result = res.body;
   }
 </script>
 

@@ -16,6 +16,7 @@ import type { Auth } from "../../src/lib/auth";
 import {
   backendFrom,
   cookieName,
+  getAuth,
   localeFrom,
   sameOrigin,
   sessionFrom,
@@ -58,6 +59,22 @@ describe("the session backend from the environment", () => {
     onError(new Error("down"));
     expect(log).toHaveBeenCalledWith("session store (Redis):", "down");
   });
+
+  it("clears a failed Redis connect promise so the next call retries", async () => {
+    client.connect.mockClear();
+    client.connect.mockRejectedValueOnce(new Error("boot-down"));
+    client.connect.mockResolvedValueOnce(undefined);
+    const key = randomBytes(32).toString("base64");
+    const backend = backendFrom("redis://retry", key);
+    const redis = (
+      backend as unknown as {
+        redis: Record<string, (...args: unknown[]) => Promise<unknown>>;
+      }
+    ).redis;
+    await expect(redis.get("k")).rejects.toThrow("boot-down");
+    await expect(redis.get("k")).resolves.toBe("v");
+    expect(client.connect).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("cookies and origin", () => {
@@ -83,6 +100,8 @@ describe("cookies and origin", () => {
 
 describe("looking up the session", () => {
   it("is null without sign-in, passes the cookie to the store, and shows signed out when the store fails", async () => {
+    expect(getAuth()).toBeNull();
+    expect(getAuth()).toBeNull();
     expect(await sessionFrom(null, cookies({}), false)).toBeNull();
     const get = vi.fn(async () => ({ subject: "s" }));
     const auth = { store: { get } } as unknown as Auth;
@@ -104,5 +123,34 @@ describe("looking up the session", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await sessionFrom(failing, cookies({}), false)).toBeNull();
     expect(log).toHaveBeenCalledWith("session lookup failed:", "redis down");
+
+    const throwingString = {
+      store: {
+        get: async () => {
+          throw "socket closed";
+        },
+      },
+    } as unknown as Auth;
+    expect(await sessionFrom(throwingString, cookies({}), false)).toBeNull();
+    expect(log).toHaveBeenCalledWith("session lookup failed:", "socket closed");
+  });
+
+  it("builds an Auth singleton when OIDC env vars are configured", async () => {
+    vi.resetModules();
+    vi.doMock("$app/env/private", () => ({
+      EPR_OIDC_ISSUER: "http://127.0.0.1:8081/realms/epr",
+      EPR_OIDC_CLIENT_ID: "epr-web",
+      EPR_PUBLIC_URL: "http://127.0.0.1:3000",
+      EPR_SESSION_IDLE_SECONDS: "900",
+      EPR_SESSION_ABSOLUTE_SECONDS: "28800",
+      EPR_SESSION_REDIS_URL: "",
+      EPR_SESSION_ENCRYPTION_KEY: "",
+    }));
+    const mod = await import("../../src/lib/auth-instance");
+    const built = mod.getAuth();
+    expect(built).not.toBeNull();
+    expect(built?.config.clientId).toBe("epr-web");
+    vi.doUnmock("$app/env/private");
+    vi.resetModules();
   });
 });

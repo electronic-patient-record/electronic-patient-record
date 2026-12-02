@@ -38,7 +38,12 @@ export function backendFrom(
   client.on("error", (e) => console.error("session store (Redis):", e.message));
   let connecting: Promise<unknown> | null = null;
   const ready = async () => {
-    connecting ??= client.connect();
+    if (!connecting) {
+      connecting = client.connect().catch((err) => {
+        connecting = null;
+        throw err;
+      });
+    }
     await connecting;
   };
   return new RedisBackend(

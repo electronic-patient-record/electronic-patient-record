@@ -1,8 +1,11 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { Busy } from "#lib/busy.svelte.js";
   import { page } from "$app/state";
   import { call, commonProblem } from "#lib/api.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
+  import PatientBanner from "#lib/PatientBanner.svelte";
+  import type { Stored } from "#lib/patient.js";
   import {
     describeConsent,
     describeProxy,
@@ -31,6 +34,7 @@
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
   const id = $derived(page.params.id);
 
+  let stored = $state<Stored | null>(null);
   let rels = $state<StoredRelationship[] | null>(null);
   let relMessage = $state<string | null>(null);
   // One key per create; a new one after each success (OF-1).
@@ -38,6 +42,9 @@
   let consentKey = newIdempotencyKey();
   let consents = $state<StoredConsent[] | null>(null);
   let consentMessage = $state<string | null>(null);
+  let patientTicket = 0;
+  let relTicket = 0;
+  let consentTicket = 0;
 
   let subject = $state("");
   let kind = $state<RelationshipKind>("care-team");
@@ -50,11 +57,22 @@
   let cform = $state(emptyConsentForm());
   let consentWhy = $state("");
 
+  async function loadPatient() {
+    const forId = id;
+    const mine = ++patientTicket;
+    const res = await call<Stored>("GET", `/api/patients/${forId}`);
+    if (forId !== id || mine !== patientTicket) return;
+    stored = res.status === 200 ? res.body : null;
+  }
+
   async function loadRels() {
+    const forId = id;
+    const mine = ++relTicket;
     const res = await call<{ relationships: StoredRelationship[] }>(
       "GET",
-      `/api/patients/${id}/relationships`,
+      `/api/patients/${forId}/relationships`,
     );
+    if (forId !== id || mine !== relTicket) return;
     const problem = commonProblem(res.status);
     if (problem) {
       rels = null;
@@ -65,10 +83,13 @@
   }
 
   async function loadConsents() {
+    const forId = id;
+    const mine = ++consentTicket;
     const res = await call<{ consents: StoredConsent[] }>(
       "GET",
-      `/api/patients/${id}/consents`,
+      `/api/patients/${forId}/consents`,
     );
+    if (forId !== id || mine !== consentTicket) return;
     const problem = commonProblem(res.status);
     if (problem) {
       consents = null;
@@ -80,8 +101,21 @@
 
   $effect(() => {
     void id;
-    void loadRels();
-    void loadConsents();
+    untrack(() => {
+      stored = null;
+      rels = null;
+      consents = null;
+      relMessage = null;
+      consentMessage = null;
+      subject = relStart = relEnd = relWhy = lastDay = consentWhy = "";
+      proxyScopes = [];
+      cform = emptyConsentForm();
+      relKey = newIdempotencyKey();
+      consentKey = newIdempotencyKey();
+      void loadPatient();
+      void loadRels();
+      void loadConsents();
+    });
   });
 
   /** Show what a write answered, and reload the list it changed. */
@@ -219,6 +253,9 @@
 <p>
   <a href={localizePath(`/patients/${id}`, locale)}>{TEXT.accessBack}</a>
 </p>
+{#if stored}
+  <PatientBanner {stored} />
+{/if}
 <p>{TEXT.accessIntro}</p>
 
 <section aria-labelledby="rel-h">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
   import {
@@ -28,19 +29,23 @@
   let reason = $state("");
   let reasonError = $state<string | null>(null);
   const today = $derived(siteToday(new Date(), zone));
+  let ticket = 0;
 
   async function load(keepMessage = false) {
+    const forTeam = team;
+    const mine = ++ticket;
     if (!keepMessage) message = null;
     const res = await call<TaskList>(
       "GET",
-      `/api/tasks?team=${encodeURIComponent(team)}`,
+      `/api/tasks?team=${encodeURIComponent(forTeam)}`,
     );
+    if (forTeam !== team || mine !== ticket) return;
     if (res.status === 403) {
       // The list is only for those who hold the team's role: never read as "no tasks".
       items = null;
       message = TEXT.tkNotYours.replace(
         "{team}",
-        TEXT.roleNames[team as keyof typeof TEXT.roleNames] ?? team,
+        TEXT.roleNames[forTeam as keyof typeof TEXT.roleNames] ?? forTeam,
       );
       return;
     }
@@ -59,7 +64,8 @@
     }
   }
   $effect(() => {
-    void load();
+    void team;
+    untrack(() => void load());
   });
 
   function open(t: TaskItem) {
