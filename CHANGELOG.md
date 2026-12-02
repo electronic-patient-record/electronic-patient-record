@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - The root skill is now a short user skill (WL-9)
+
+`electronic-patient-record-skill/SKILL.md` at the repository root was a 19-line note for people who work on the repo, from the first scaffold. It is now a short skill for people who use the project: how to run it, what the product does on purpose, where to look. It points to the full user skill in `skills/electronic-patient-record-skill/` and to the maintainer skill. `index.md` and `spec/locales.md` say so.
+
+**Not done or not verified:** the root file is English only and is not translated; the 20 translations live in `skills/`. It repeats a few lines of the full skill, so the two can drift, and `scripts/check-skill-locales.py` does not check the root file. The links and `llms.txt` checks pass; no agent was run against the new skill. `electronic-patient-record-skill/references/README.md` still lists maintainer documents and was not changed.
+
 ## 2026-12-02 - The Android app now shows Welsh (WL-9, unreviewed)
 
 An emulator check found `cy-001`, `cy-ar` and `cy-gb` showing English. Cause: `HomeScreen` read `LocalConfiguration.locales`, which

@@ -20,5 +20,5 @@ reads its language's `-001` file, and English reads `SKILL.md`). A translation k
 token (command, path, setting, directory) as they are in English and translates the prose; each starts with a notice that it is
 machine-written and not reviewed. `scripts/check-skill-locales.py` checks that shape (not the quality of the words): the same
 files as the 52 locales need, the same headings, rows and list items, code blocks equal to English, every inline-code token kept, and no prose
-line left in English. The maintainer skill (`skills/electronic-patient-record-maintainer-skill/`) has the same 22 files and the same check. The older `electronic-patient-record-skill/` at the repository root is not translated.
+line left in English. The maintainer skill (`skills/electronic-patient-record-maintainer-skill/`) has the same 22 files and the same check. The short user skill at the repository root, `electronic-patient-record-skill/SKILL.md`, points to those and is English only.
 No translation is claimed to be reviewed.

@@ -7,7 +7,7 @@
 | [plan.md](plan.md) | Research and decisions |
 | [tasks.md](tasks.md) | Backlog of record |
 | [agents/index.md](agents/index.md) | Shared agent guidance |
-| [electronic-patient-record-skill/SKILL.md](electronic-patient-record-skill/SKILL.md) | Agent skill for working in this repo |
+| [electronic-patient-record-skill/SKILL.md](electronic-patient-record-skill/SKILL.md) | Agent skill for people who use the project (short form; the full one is in `skills/`) |
 | [electronic-patient-record-matcher-with-rust/index.md](electronic-patient-record-matcher-with-rust/index.md) | Matcher library docs |
 | [electronic-patient-record-service-with-rust/index.md](electronic-patient-record-service-with-rust/index.md) | API service docs |
 | [electronic-patient-record-ui-with-svelte/index.md](electronic-patient-record-ui-with-svelte/index.md) | UI docs |
