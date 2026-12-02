@@ -98,7 +98,7 @@ Conventions:
   cross-cutting topic indexes listed in `spec/index.md`. Each subproject gets
   its own `spec/index.md`.
   **Acceptance:** every link in `spec/index.md` resolves (lychee).
-- [ ] **SF-8 (S) — Agent guidance.** **Partly landed 2026-10-20**: `agents/` (index, subprojects, spec-driven-development, models, matching, restful, fhir, testing) and `electronic-patient-record-skill/`. **Not built:** `llms.txt`, `llms.json`, `scripts/generate-llms.py`. Left open. Description: `agents/` holds `index`,
+- [ ] **SF-8 (S) — Agent guidance.** **Partly landed 2026-10-20**: `agents/` (index, subprojects, spec-driven-development, models, matching, restful, fhir, testing) and `electronic-patient-record-skill/` (now a short user skill; the full user skill and the maintainer skill are in `skills/`, see WL-9). **Later landed:** `llms.txt`, `llms.json`, `scripts/generate-llms.py` (checked in the docs gate). **Not verified:** the rest of the description against the files. Left open. Description: `agents/` holds `index`,
   `spec-driven-development`, `testing`, `restful`, `models`, `matching`, and a
   new `fhir.md`. Add `electronic-patient-record-skill/SKILL.md`, `llms.txt`,
   `llms.json` and `scripts/generate-llms.py`.

@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-02 - tasks.md SF-8 no longer says llms files are missing
+
+The SF-8 line said `llms.txt`, `llms.json` and `scripts/generate-llms.py` were not built; they exist and `generate-llms.py --check` runs in the docs gate. The line now says so and points at the skills in `skills/`.
+
+**Not done or not verified:** SF-8 is still open; I did not check the rest of its description against the files. Links, status and llms checks were run by hand and exit 0; CI was not run.
+
 ## 2026-12-02 - The skill locale check now runs in the docs gate (WL-9)
 
 `scripts/gates/docs-links.sh` now also runs `scripts/check-skill-locales.py`. CI and `scripts/ci-local.sh` both call that gate, so the 44 translated skill files are checked there. `.github/workflows/ci.yml` was not edited, because another session has uncommitted changes in it.
