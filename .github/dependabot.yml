@@ -52,3 +52,9 @@ updates:
     directory: /electronic-patient-record-mobile-app-with-kotlin
     schedule:
       interval: weekly
+    ignore:
+      # The Android Gradle plugin must be the version the pinned Lily checkout builds with: the app includes
+      # Lily as a composite build, and Gradle refuses two AGP versions in one build (PR 17 failed that way).
+      # Move it in the commit that moves LILY_COMMIT (scripts/fetch-lily.sh), never alone.
+      - dependency-name: com.android.application
+      - dependency-name: com.android.library
