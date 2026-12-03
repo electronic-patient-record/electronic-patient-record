@@ -43,7 +43,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | IO | 1 | 18 |
 | CA | 0 | 8 |
 | AS | 0 | 18 |
-| CQ | 25 | 16 |
+| CQ | 25 | 20 |
 | TR | 2 | 11 |
 | PN | 0 | 11 |
 | EM | 0 | 16 |
@@ -53,7 +53,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | OF | 2 | 5 |
 | PC | 1 | 8 |
 | PR | 8 | 1 |
-| LC | 12 | 6 |
+| LC | 12 | 7 |
 | XP | 3 | 13 |
 | VC | 0 | 12 |
 | SM | 2 | 3 |
@@ -96,6 +96,6 @@ no network, database or compilation; counts are source lines, not test runs):
 | RF | 2 | 10 |
 | DR | 1 | 11 |
 | DM | 0 | 5 |
-| **Total** | **169** | **568** |
+| **Total** | **169** | **573** |
 
 <!-- generated:end -->
