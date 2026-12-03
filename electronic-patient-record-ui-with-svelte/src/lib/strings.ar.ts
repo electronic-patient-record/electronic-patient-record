@@ -197,7 +197,8 @@ export const AR: Strings = {
   similarity: "التشابه",
   notAvailable: "غير متاح",
   conflicts: "أسباب تعذّر الربط الآلي",
-  error: "فشلت المقارنة.",
+  error: "فشل الطلب. لا تفترضوا أنه قد تم، أو أنه لا يوجد ما يُعرض.",
+  compareFailed: "فشلت المقارنة.",
   forbidden: "دورك لا يسمح بهذا.",
   signInRequired: "سجّل الدخول للمتابعة.",
   rateLimited:

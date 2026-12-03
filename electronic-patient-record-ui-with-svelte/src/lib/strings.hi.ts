@@ -198,7 +198,8 @@ export const HI: Strings = {
   similarity: "समानता",
   notAvailable: "उपलब्ध नहीं",
   conflicts: "इसे स्वतः क्यों नहीं जोड़ा जा सकता",
-  error: "तुलना विफल रही।",
+  error: "अनुरोध विफल रहा। यह न मानें कि कार्य हो गया है, या दिखाने के लिए कुछ नहीं है।",
+  compareFailed: "तुलना विफल रही।",
   forbidden: "आपकी भूमिका इसकी अनुमति नहीं देती।",
   signInRequired: "जारी रखने के लिए साइन इन करें।",
   rateLimited:

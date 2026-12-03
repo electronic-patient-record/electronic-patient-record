@@ -199,7 +199,9 @@ export const ES: Strings = {
   similarity: "Similitud",
   notAvailable: "no disponible",
   conflicts: "Motivos por los que no se puede asociar automáticamente",
-  error: "La comparación falló.",
+  error:
+    "La solicitud falló. No dé por hecho que se realizó, ni que no hay nada que mostrar.",
+  compareFailed: "La comparación falló.",
   forbidden: "Su rol no permite esto.",
   signInRequired: "Inicie sesión para continuar.",
   rateLimited:

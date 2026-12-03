@@ -199,7 +199,9 @@ export const DE: Strings = {
   similarity: "Ähnlichkeit",
   notAvailable: "nicht verfügbar",
   conflicts: "Gründe, warum dies nicht automatisch verknüpft werden kann",
-  error: "Der Vergleich ist fehlgeschlagen.",
+  error:
+    "Die Anfrage ist fehlgeschlagen. Gehen Sie nicht davon aus, dass sie ausgeführt wurde oder dass es nichts anzuzeigen gibt.",
+  compareFailed: "Der Vergleich ist fehlgeschlagen.",
   forbidden: "Ihre Rolle erlaubt dies nicht.",
   signInRequired: "Melden Sie sich an, um fortzufahren.",
   rateLimited:

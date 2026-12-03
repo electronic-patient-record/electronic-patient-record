@@ -200,7 +200,9 @@ export const FR: Strings = {
   notAvailable: "non disponible",
   conflicts:
     "Raisons pour lesquelles ceci ne peut pas être rapproché automatiquement",
-  error: "La comparaison a échoué.",
+  error:
+    "La demande a échoué. Ne supposez pas qu’elle a été effectuée, ni qu’il n’y a rien à afficher.",
+  compareFailed: "La comparaison a échoué.",
   forbidden: "Votre rôle ne le permet pas.",
   signInRequired: "Connectez-vous pour continuer.",
   rateLimited:

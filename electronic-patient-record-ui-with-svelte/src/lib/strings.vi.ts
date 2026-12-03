@@ -196,7 +196,9 @@ export const VI: Strings = {
   similarity: "Độ giống",
   notAvailable: "không có",
   conflicts: "Lý do không thể liên kết tự động",
-  error: "So sánh không thành công.",
+  error:
+    "Yêu cầu không thành công. Xin đừng cho rằng thao tác đã được thực hiện, hoặc không có gì để hiển thị.",
+  compareFailed: "So sánh không thành công.",
   forbidden: "Vai trò của quý vị không cho phép việc này.",
   signInRequired: "Hãy đăng nhập để tiếp tục.",
   rateLimited:

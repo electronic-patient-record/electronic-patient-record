@@ -179,7 +179,9 @@ export const STRINGS = {
   similarity: "Similarity",
   notAvailable: "not available",
   conflicts: "Reasons this cannot be linked automatically",
-  error: "The comparison failed.",
+  error:
+    "The request failed. Do not assume that it was done, or that there is nothing to show.",
+  compareFailed: "The comparison failed.",
   forbidden: "Your role does not allow this.",
   signInRequired: "Sign in to continue.",
   rateLimited:

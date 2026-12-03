@@ -211,7 +211,9 @@ export const CY: Strings = {
   similarity: "Tebygrwydd",
   notAvailable: "dim ar gael",
   conflicts: "Rhesymau na ellir cysylltu hyn yn awtomatig",
-  error: "Methodd y gymhariaeth.",
+  error:
+    "Methodd y cais. Peidiwch â chymryd yn ganiataol ei fod wedi’i wneud, nac nad oes dim i’w ddangos.",
+  compareFailed: "Methodd y gymhariaeth.",
   forbidden: "Nid yw eich rôl yn caniatáu hyn.",
   signInRequired: "Mewngofnodwch i barhau.",
   rateLimited:

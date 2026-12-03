@@ -196,7 +196,9 @@ export const SV: Strings = {
   similarity: "Likhet",
   notAvailable: "inte tillgänglig",
   conflicts: "Skäl till att detta inte kan länkas automatiskt",
-  error: "Jämförelsen misslyckades.",
+  error:
+    "Begäran misslyckades. Utgå inte från att den har utförts eller att det inte finns något att visa.",
+  compareFailed: "Jämförelsen misslyckades.",
   forbidden: "Din roll tillåter inte detta.",
   signInRequired: "Logga in för att fortsätta.",
   rateLimited:

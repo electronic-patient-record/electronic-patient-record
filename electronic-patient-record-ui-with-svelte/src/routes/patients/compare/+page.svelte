@@ -112,7 +112,7 @@
 {/if}
 
 {#if failed}
-  <p role="alert">{TEXT.error}</p>
+  <p role="alert">{TEXT.compareFailed}</p>
 {/if}
 
 {#if result}

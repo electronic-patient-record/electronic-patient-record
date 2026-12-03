@@ -196,7 +196,9 @@ export const SW: Strings = {
   similarity: "Ufanano",
   notAvailable: "haipatikani",
   conflicts: "Sababu ambazo hawa hawawezi kuunganishwa kiotomatiki",
-  error: "Ulinganisho umeshindikana.",
+  error:
+    "Ombi limeshindikana. Usichukulie kwamba limefanyika, au kwamba hakuna cha kuonyesha.",
+  compareFailed: "Ulinganisho umeshindikana.",
   forbidden: "Jukumu lako haliruhusu hili.",
   signInRequired: "Ingia ili kuendelea.",
   rateLimited:

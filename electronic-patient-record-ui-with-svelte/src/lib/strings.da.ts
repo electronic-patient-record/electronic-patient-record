@@ -194,7 +194,9 @@ export const DA: Strings = {
   similarity: "Lighed",
   notAvailable: "ikke tilgængelig",
   conflicts: "Årsager til, at dette ikke kan kobles automatisk",
-  error: "Sammenligningen mislykkedes.",
+  error:
+    "Anmodningen mislykkedes. Gå ikke ud fra, at den er udført, eller at der ikke er noget at vise.",
+  compareFailed: "Sammenligningen mislykkedes.",
   forbidden: "Din rolle tillader ikke dette.",
   signInRequired: "Log ind for at fortsætte.",
   rateLimited:

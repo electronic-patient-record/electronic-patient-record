@@ -197,7 +197,9 @@ export const KO: Strings = {
   similarity: "유사도",
   notAvailable: "사용할 수 없음",
   conflicts: "자동으로 연결할 수 없는 이유",
-  error: "비교에 실패했습니다.",
+  error:
+    "요청에 실패했습니다. 처리가 완료되었거나 표시할 내용이 없다고 간주하지 마십시오.",
+  compareFailed: "비교에 실패했습니다.",
   forbidden: "회원님의 역할로는 이 작업을 할 수 없습니다.",
   signInRequired: "계속하려면 로그인하십시오.",
   rateLimited:

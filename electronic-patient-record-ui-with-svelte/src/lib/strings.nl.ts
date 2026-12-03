@@ -198,7 +198,9 @@ export const NL: Strings = {
   similarity: "Overeenkomst",
   notAvailable: "niet beschikbaar",
   conflicts: "Redenen waarom dit niet automatisch kan worden gekoppeld",
-  error: "De vergelijking is mislukt.",
+  error:
+    "Het verzoek is mislukt. Ga er niet van uit dat het is uitgevoerd, of dat er niets te tonen is.",
+  compareFailed: "De vergelijking is mislukt.",
   forbidden: "Uw rol staat dit niet toe.",
   signInRequired: "Log in om door te gaan.",
   rateLimited:

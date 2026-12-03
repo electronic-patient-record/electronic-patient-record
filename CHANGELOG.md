@@ -9,6 +9,12 @@ The UI sets or reads a session cookie over plain HTTP only with `EPR_ENVIRONMENT
 
 **Not done or not verified:** the unit tests, `check`, `check:tests` and lint pass; I did not run Playwright (including the Keycloak config, which needs Keycloak) or the other gates. A client of the app on plain HTTP outside local, such as a staging site, now cannot sign in until it is put behind HTTPS with `EPR_TRUST_FORWARDED_PROTO`. The spec's example-compose test has no file to check. The Clinical Safety Officer has not reviewed H-025.
 
+## 2026-12-03 - Fix: a failed request no longer says "The comparison failed."
+
+The UI's `error` text was the compare page's own sentence, and about thirty other places showed it, a failed patient search among them. `error` now says "The request failed. Do not assume that it was done, or that there is nothing to show." and the compare page keeps its words as `compareFailed`, in all 22 tables, with a `pt-pt` swap. H-002's controls note it; its status is unchanged.
+
+**Not done or not verified:** the new sentence outside English is machine-written and not reviewed by a speaker or a clinician. I did not run Playwright or look at a page in a browser. Whether each of those places would be better with words of its own was not looked at. No Clinical Safety Officer has reviewed the hazard-log change.
+
 ## 2026-12-03 - LC-18: locale directories and sitemaps
 
 The two directory segments under `locales/<locale>/` (`communications`, `github-discussions`) were English in all 52 locales; they are now in each language and script in the 49 non-English locales' folders (`scripts/locale-segments.tsv`), moved with `git mv`. `locales/sitemap.xml` is new (an index of the locales). Each locale's sitemap now carries hreflang alternates and is built by `scripts/generate-locale-sitemaps.py`; the gate `docs-locale-sitemaps` fails on a stale sitemap, a missing or unequal `.locale-peer-id`, an English segment, or a `README.md` that is not a symlink. `spec/locale/index.md` is new.

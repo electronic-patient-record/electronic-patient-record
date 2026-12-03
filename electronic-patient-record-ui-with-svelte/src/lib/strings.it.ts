@@ -195,7 +195,9 @@ export const IT: Strings = {
   similarity: "Somiglianza",
   notAvailable: "non disponibile",
   conflicts: "Motivi per cui non è possibile collegarli automaticamente",
-  error: "Il confronto non è riuscito.",
+  error:
+    "La richiesta non è riuscita. Non presuma che sia stata eseguita, né che non ci sia nulla da mostrare.",
+  compareFailed: "Il confronto non è riuscito.",
   forbidden: "Il tuo ruolo non lo consente.",
   signInRequired: "Accedi per continuare.",
   rateLimited:

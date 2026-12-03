@@ -197,7 +197,9 @@ export const JA: Strings = {
   similarity: "類似度",
   notAvailable: "利用不可",
   conflicts: "自動的に関連付けられない理由",
-  error: "比較に失敗しました。",
+  error:
+    "リクエストに失敗しました。処理が完了した、または表示する内容がないと判断しないでください。",
+  compareFailed: "比較に失敗しました。",
   forbidden: "お客様の役割ではこの操作は許可されていません。",
   signInRequired: "続行するにはサインインしてください。",
   rateLimited:

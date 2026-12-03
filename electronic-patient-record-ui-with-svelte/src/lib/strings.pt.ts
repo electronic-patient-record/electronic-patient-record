@@ -198,7 +198,9 @@ export const PT: Strings = {
   similarity: "Semelhança",
   notAvailable: "indisponível",
   conflicts: "Motivos pelos quais isto não pode ser vinculado automaticamente",
-  error: "A comparação falhou.",
+  error:
+    "A solicitação falhou. Não presuma que ela foi concluída nem que não há nada a mostrar.",
+  compareFailed: "A comparação falhou.",
   forbidden: "O seu papel não permite isto.",
   signInRequired: "Entre para continuar.",
   rateLimited:

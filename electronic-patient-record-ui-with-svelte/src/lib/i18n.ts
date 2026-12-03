@@ -151,6 +151,10 @@ export const REGION_WORDS: Partial<
   "pt-pt": [
     ["Eletrônico", "Eletrónico"],
     [
+      "A solicitação falhou. Não presuma que ela foi concluída",
+      "O pedido falhou. Não presuma que foi concluído",
+    ],
+    [
       "entre em contato com a pessoa nem com a família",
       "contacte a pessoa nem a família",
     ],

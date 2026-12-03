@@ -201,7 +201,9 @@ export const ID: Strings = {
   similarity: "Kemiripan",
   notAvailable: "tidak tersedia",
   conflicts: "Alasan ini tidak dapat dihubungkan secara otomatis",
-  error: "Perbandingan gagal.",
+  error:
+    "Permintaan gagal. Jangan menganggap bahwa tindakan sudah dilakukan, atau bahwa tidak ada yang dapat ditampilkan.",
+  compareFailed: "Perbandingan gagal.",
   forbidden: "Peran Anda tidak mengizinkan hal ini.",
   signInRequired: "Masuk untuk melanjutkan.",
   rateLimited:
