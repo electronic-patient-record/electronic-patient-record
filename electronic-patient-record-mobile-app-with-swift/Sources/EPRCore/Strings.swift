@@ -38,6 +38,8 @@ public struct Strings: Equatable, Sendable {
     public var searchNothing: String
     /// UI `noResults`.
     public var noResults: String
+    /// UI `error`.
+    public var error: String
 
     /// English, the source.
     public static let english = Strings(
@@ -59,6 +61,7 @@ public struct Strings: Equatable, Sendable {
         forbidden: "Your role does not allow this.",
         rateLimited: "Too many requests just now. This one was not carried out and nothing was changed. Wait a moment and try again.",
         searchNothing: "Enter at least one search term.",
-        noResults: "No patient matches."
+        noResults: "No patient matches.",
+        error: "The request failed. Do not assume that it was done, or that there is nothing to show."
     )
 }

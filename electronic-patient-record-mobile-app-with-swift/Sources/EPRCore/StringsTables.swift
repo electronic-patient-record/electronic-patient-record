@@ -27,7 +27,8 @@ extension Strings {
         forbidden: "您的角色不允许此操作。",
         rateLimited: "刚才请求过多。此项未执行，也没有任何更改。请稍候再试。",
         searchNothing: "请至少输入一个搜索词。",
-        noResults: "没有匹配的患者。"
+        noResults: "没有匹配的患者。",
+        error: "请求失败。请勿认为操作已完成，也不要认为没有可显示的内容。"
     )
 
     /// Taiwanese Mandarin. Machine-written, not reviewed.
@@ -49,7 +50,8 @@ extension Strings {
         forbidden: "您的角色不允許此操作。",
         rateLimited: "剛才請求過多。此項未執行，也沒有任何更改。請稍候再試。",
         searchNothing: "請至少輸入一個搜尋詞。",
-        noResults: "沒有匹配的患者。"
+        noResults: "沒有匹配的患者。",
+        error: "請求失敗。請勿認為操作已完成，也不要認為沒有可顯示的內容。"
     )
 
     /// Hindi. Machine-written, not reviewed.
@@ -71,7 +73,8 @@ extension Strings {
         forbidden: "आपकी भूमिका इसकी अनुमति नहीं देती।",
         rateLimited: "अभी बहुत अधिक अनुरोध हुए हैं। यह अनुरोध पूरा नहीं किया गया और कुछ भी नहीं बदला। थोड़ी देर प्रतीक्षा करें और फिर प्रयास करें।",
         searchNothing: "कम से कम एक खोज शब्द दर्ज करें।",
-        noResults: "कोई रोगी मेल नहीं खाता।"
+        noResults: "कोई रोगी मेल नहीं खाता।",
+        error: "अनुरोध विफल रहा। यह न मानें कि कार्य हो गया है, या दिखाने के लिए कुछ नहीं है।"
     )
 
     /// Welsh. Machine-written, not reviewed.
@@ -93,7 +96,8 @@ extension Strings {
         forbidden: "Nid yw eich rôl yn caniatáu hyn.",
         rateLimited: "Gormod o geisiadau ar hyn o bryd. Ni chafodd y cais hwn ei gyflawni ac ni newidiwyd dim. Arhoswch ennyd a rhowch gynnig arall arni.",
         searchNothing: "Rhowch o leiaf un term chwilio.",
-        noResults: "Nid oes claf yn cyfateb."
+        noResults: "Nid oes claf yn cyfateb.",
+        error: "Methodd y cais. Peidiwch â chymryd yn ganiataol ei fod wedi’i wneud, nac nad oes dim i’w ddangos."
     )
 
     /// Arabic. Machine-written, not reviewed.
@@ -115,7 +119,8 @@ extension Strings {
         forbidden: "دورك لا يسمح بهذا.",
         rateLimited: "طلبات كثيرة جداً الآن. لم يُنفَّذ هذا الطلب ولم يتغير شيء. انتظر قليلاً وحاول مرة أخرى.",
         searchNothing: "أدخل مصطلح بحث واحداً على الأقل.",
-        noResults: "لا يوجد مريض مطابق."
+        noResults: "لا يوجد مريض مطابق.",
+        error: "فشل الطلب. لا تفترضوا أنه قد تم، أو أنه لا يوجد ما يُعرض."
     )
 
     /// Spanish. Machine-written, not reviewed.
@@ -137,7 +142,8 @@ extension Strings {
         forbidden: "Su rol no permite esto.",
         rateLimited: "Demasiadas solicitudes en este momento. Esta no se llevó a cabo y no se cambió nada. Espere un momento e inténtelo de nuevo.",
         searchNothing: "Introduzca al menos un término de búsqueda.",
-        noResults: "Ningún paciente coincide."
+        noResults: "Ningún paciente coincide.",
+        error: "La solicitud falló. No dé por hecho que se realizó, ni que no hay nada que mostrar."
     )
 
     /// French. Machine-written, not reviewed.
@@ -159,7 +165,8 @@ extension Strings {
         forbidden: "Votre rôle ne le permet pas.",
         rateLimited: "Trop de requêtes en ce moment. Celle-ci n'a pas été exécutée et rien n'a été modifié. Patientez un instant et réessayez.",
         searchNothing: "Saisissez au moins un terme de recherche.",
-        noResults: "Aucun patient ne correspond."
+        noResults: "Aucun patient ne correspond.",
+        error: "La demande a échoué. Ne supposez pas qu’elle a été effectuée, ni qu’il n’y a rien à afficher."
     )
 
     /// Russian. Machine-written, not reviewed.
@@ -181,7 +188,8 @@ extension Strings {
         forbidden: "Ваша роль этого не позволяет.",
         rateLimited: "Слишком много запросов за короткое время. Этот запрос не выполнен, ничего не изменено. Подождите немного и повторите.",
         searchNothing: "Введите хотя бы один поисковый запрос.",
-        noResults: "Подходящих пациентов нет."
+        noResults: "Подходящих пациентов нет.",
+        error: "Запрос не выполнен. Не считайте, что действие выполнено или что показывать нечего."
     )
 
     /// Bengali. Machine-written, not reviewed.
@@ -203,7 +211,8 @@ extension Strings {
         forbidden: "আপনার ভূমিকায় এটি অনুমোদিত নয়।",
         rateLimited: "এই মুহূর্তে অনেক বেশি অনুরোধ। এটি সম্পন্ন হয়নি এবং কিছুই বদলায়নি। একটু অপেক্ষা করে আবার চেষ্টা করুন।",
         searchNothing: "অন্তত একটি অনুসন্ধানের শব্দ দিন।",
-        noResults: "কোনো রোগী মেলেনি।"
+        noResults: "কোনো রোগী মেলেনি।",
+        error: "অনুরোধটি ব্যর্থ হয়েছে। কাজটি হয়ে গেছে, বা দেখানোর কিছু নেই, এমন ধরে নেবেন না।"
     )
 
     /// Indonesian. Machine-written, not reviewed.
@@ -225,7 +234,8 @@ extension Strings {
         forbidden: "Peran Anda tidak mengizinkan hal ini.",
         rateLimited: "Terlalu banyak permintaan saat ini. Permintaan ini tidak dilaksanakan dan tidak ada yang diubah. Tunggu sebentar lalu coba lagi.",
         searchNothing: "Masukkan setidaknya satu kata pencarian.",
-        noResults: "Tidak ada pasien yang cocok."
+        noResults: "Tidak ada pasien yang cocok.",
+        error: "Permintaan gagal. Jangan menganggap bahwa tindakan sudah dilakukan, atau bahwa tidak ada yang dapat ditampilkan."
     )
 
     /// Japanese. Machine-written, not reviewed.
@@ -247,7 +257,8 @@ extension Strings {
         forbidden: "お客様の役割ではこの操作は許可されていません。",
         rateLimited: "ただいまリクエストが多すぎます。この操作は実行されておらず、何も変更されていません。しばらく待ってから、もう一度お試しください。",
         searchNothing: "検索語を少なくとも 1 つ入力してください。",
-        noResults: "一致する患者はいません。"
+        noResults: "一致する患者はいません。",
+        error: "リクエストに失敗しました。処理が完了した、または表示する内容がないと判断しないでください。"
     )
 
     /// Korean. Machine-written, not reviewed.
@@ -269,7 +280,8 @@ extension Strings {
         forbidden: "회원님의 역할로는 이 작업을 할 수 없습니다.",
         rateLimited: "지금은 요청이 너무 많습니다. 이 요청은 수행되지 않았고 아무것도 변경되지 않았습니다. 잠시 기다린 후 다시 시도하십시오.",
         searchNothing: "검색어를 하나 이상 입력하십시오.",
-        noResults: "일치하는 환자가 없습니다."
+        noResults: "일치하는 환자가 없습니다.",
+        error: "요청에 실패했습니다. 처리가 완료되었거나 표시할 내용이 없다고 간주하지 마십시오."
     )
 
     /// Swahili. Machine-written, not reviewed.
@@ -291,7 +303,8 @@ extension Strings {
         forbidden: "Jukumu lako haliruhusu hili.",
         rateLimited: "Maombi ni mengi mno kwa sasa. Hili halikutekelezwa na hakuna kilichobadilishwa. Subiri kidogo kisha ujaribu tena.",
         searchNothing: "Weka angalau neno moja la kutafuta.",
-        noResults: "Hakuna mgonjwa anayelingana."
+        noResults: "Hakuna mgonjwa anayelingana.",
+        error: "Ombi limeshindikana. Usichukulie kwamba limefanyika, au kwamba hakuna cha kuonyesha."
     )
 
     /// Swedish. Machine-written, not reviewed.
@@ -313,7 +326,8 @@ extension Strings {
         forbidden: "Din roll tillåter inte detta.",
         rateLimited: "För många förfrågningar just nu. Den här genomfördes inte och ingenting ändrades. Vänta en stund och försök igen.",
         searchNothing: "Ange minst en sökterm.",
-        noResults: "Ingen patient matchar."
+        noResults: "Ingen patient matchar.",
+        error: "Begäran misslyckades. Utgå inte från att den har utförts eller att det inte finns något att visa."
     )
 
     /// Dutch. Machine-written, not reviewed.
@@ -335,7 +349,8 @@ extension Strings {
         forbidden: "Uw rol staat dit niet toe.",
         rateLimited: "Op dit moment te veel verzoeken. Dit verzoek is niet uitgevoerd en er is niets gewijzigd. Wacht even en probeer het opnieuw.",
         searchNothing: "Voer ten minste één zoekterm in.",
-        noResults: "Geen enkele patiënt komt overeen."
+        noResults: "Geen enkele patiënt komt overeen.",
+        error: "Het verzoek is mislukt. Ga er niet van uit dat het is uitgevoerd, of dat er niets te tonen is."
     )
 
     /// Vietnamese. Machine-written, not reviewed.
@@ -357,7 +372,8 @@ extension Strings {
         forbidden: "Vai trò của quý vị không cho phép việc này.",
         rateLimited: "Hiện có quá nhiều yêu cầu. Yêu cầu này chưa được thực hiện và không có gì thay đổi. Hãy chờ một lát rồi thử lại.",
         searchNothing: "Hãy nhập ít nhất một từ khóa tìm kiếm.",
-        noResults: "Không có bệnh nhân nào khớp."
+        noResults: "Không có bệnh nhân nào khớp.",
+        error: "Yêu cầu không thành công. Xin đừng cho rằng thao tác đã được thực hiện, hoặc không có gì để hiển thị."
     )
 
     /// German. Machine-written, not reviewed.
@@ -379,7 +395,8 @@ extension Strings {
         forbidden: "Ihre Rolle erlaubt dies nicht.",
         rateLimited: "Gerade zu viele Anfragen. Diese wurde nicht ausgeführt, und nichts wurde geändert. Warten Sie einen Moment und versuchen Sie es erneut.",
         searchNothing: "Geben Sie mindestens einen Suchbegriff ein.",
-        noResults: "Keine Patientin und kein Patient passt."
+        noResults: "Keine Patientin und kein Patient passt.",
+        error: "Die Anfrage ist fehlgeschlagen. Gehen Sie nicht davon aus, dass sie ausgeführt wurde oder dass es nichts anzuzeigen gibt."
     )
 
     /// Brazilian Portuguese. Machine-written, not reviewed.
@@ -401,7 +418,8 @@ extension Strings {
         forbidden: "O seu papel não permite isto.",
         rateLimited: "Pedidos demais neste momento. Este não foi executado e nada foi alterado. Aguarde um instante e tente novamente.",
         searchNothing: "Insira pelo menos um termo de pesquisa.",
-        noResults: "Nenhum paciente encontrado."
+        noResults: "Nenhum paciente encontrado.",
+        error: "A solicitação falhou. Não presuma que ela foi concluída nem que não há nada a mostrar."
     )
 
     /// European Portuguese. Machine-written, not reviewed.
@@ -423,7 +441,8 @@ extension Strings {
         forbidden: "O seu papel não permite isto.",
         rateLimited: "Pedidos demais neste momento. Este não foi executado e nada foi alterado. Aguarde um instante e tente novamente.",
         searchNothing: "Introduza pelo menos um termo de pesquisa.",
-        noResults: "Nenhum paciente encontrado."
+        noResults: "Nenhum paciente encontrado.",
+        error: "O pedido falhou. Não presuma que foi concluído nem que não há nada a mostrar."
     )
 
     /// Urdu. Machine-written, not reviewed.
@@ -445,7 +464,8 @@ extension Strings {
         forbidden: "آپ کا کردار اس کی اجازت نہیں دیتا۔",
         rateLimited: "ابھی بہت زیادہ درخواستیں آئیں۔ یہ درخواست پوری نہیں کی گئی اور کچھ تبدیل نہیں ہوا۔ ذرا انتظار کریں اور دوبارہ کوشش کریں۔",
         searchNothing: "کم از کم ایک تلاش کا لفظ درج کریں۔",
-        noResults: "کوئی مریض مطابقت نہیں رکھتا۔"
+        noResults: "کوئی مریض مطابقت نہیں رکھتا۔",
+        error: "درخواست ناکام ہو گئی۔ یہ نہ سمجھیں کہ کام ہو گیا ہے، یا دکھانے کے لیے کچھ نہیں ہے۔"
     )
 
     /// Danish. Machine-written, not reviewed.
@@ -467,7 +487,8 @@ extension Strings {
         forbidden: "Din rolle tillader ikke dette.",
         rateLimited: "For mange forespørgsler lige nu. Denne blev ikke udført, og intet blev ændret. Vent et øjeblik, og prøv igen.",
         searchNothing: "Indtast mindst ét søgeord.",
-        noResults: "Ingen patient matcher."
+        noResults: "Ingen patient matcher.",
+        error: "Anmodningen mislykkedes. Gå ikke ud fra, at den er udført, eller at der ikke er noget at vise."
     )
 
     /// Italian. Machine-written, not reviewed.
@@ -489,6 +510,7 @@ extension Strings {
         forbidden: "Il tuo ruolo non lo consente.",
         rateLimited: "Troppe richieste in questo momento. Questa non è stata eseguita e nulla è stato modificato. Attendi un attimo e riprova.",
         searchNothing: "Inserisci almeno un termine di ricerca.",
-        noResults: "Nessun paziente corrisponde."
+        noResults: "Nessun paziente corrisponde.",
+        error: "La richiesta non è riuscita. Non presuma che sia stata eseguita, né che non ci sia nulla da mostrare."
     )
 }

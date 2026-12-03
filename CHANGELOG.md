@@ -9,6 +9,12 @@ The UI sets or reads a session cookie over plain HTTP only with `EPR_ENVIRONMENT
 
 **Not done or not verified:** the unit tests, `check`, `check:tests` and lint pass; I did not run Playwright (including the Keycloak config, which needs Keycloak) or the other gates. A client of the app on plain HTTP outside local, such as a staging site, now cannot sign in until it is put behind HTTPS with `EPR_TRUST_FORWARDED_PROTO`. The spec's example-compose test has no file to check. The Clinical Safety Officer has not reviewed H-025.
 
+## 2026-12-03 - MP-7 (part): the search-error word in both apps
+
+The UI's `error` key is added to both apps' English and all 51 other locales, copied from the UI's tables with the `pt-pt` swap, so every `SearchProblem` now has a word.
+
+**Not done or not verified:** machine-written outside English and not reviewed. No screen shows it, and nothing maps `SearchProblem` to the words. The apps were not built or run on a device or simulator; only the core test gates ran.
+
 ## 2026-12-03 - Fix: a failed request no longer says "The comparison failed."
 
 The UI's `error` text was the compare page's own sentence, and about thirty other places showed it, a failed patient search among them. `error` now says "The request failed. Do not assume that it was done, or that there is nothing to show." and the compare page keeps its words as `compareFailed`, in all 22 tables, with a `pt-pt` swap. H-002's controls note it; its status is unchanged.

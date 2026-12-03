@@ -41,6 +41,8 @@ public data class Strings(
     val searchNothing: String,
     /** UI `noResults`. */
     val noResults: String,
+    /** UI `error`. */
+    val error: String,
 ) {
     public companion object {
         /** English, the source. */
@@ -64,6 +66,7 @@ public data class Strings(
             rateLimited = "Too many requests just now. This one was not carried out and nothing was changed. Wait a moment and try again.",
             searchNothing = "Enter at least one search term.",
             noResults = "No patient matches.",
+            error = "The request failed. Do not assume that it was done, or that there is nothing to show.",
         )
     }
 }

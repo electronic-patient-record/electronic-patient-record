@@ -10,7 +10,7 @@ import Testing
         [
             s.homeTitle, s.notClinical, s.warningPrefix, s.notAvailable, s.bannerLabel, s.bannerBorn, s.bannerNoBirthDate,
             s.bannerNationalNumber, s.bannerOtherId, s.bannerNone, s.bannerDrill, s.bannerTemporaryIdentity, s.sampleHeading,
-            s.signInRequired, s.forbidden, s.rateLimited, s.searchNothing, s.noResults,
+            s.signInRequired, s.forbidden, s.rateLimited, s.searchNothing, s.noResults, s.error,
         ]
     }
 
@@ -23,7 +23,7 @@ import Testing
     @Test func everyLocaleHasEveryWordFilled() {
         for locale in Locales.all {
             let w = Self.words(Strings.for(locale: locale))
-            #expect(w.count == 18)
+            #expect(w.count == 19)
             #expect(w.allSatisfy { !$0.trimmingCharacters(in: .whitespaces).isEmpty }, "\(locale)")
         }
     }
@@ -33,7 +33,7 @@ import Testing
         for locale in Locales.all where !locale.hasPrefix("en-") {
             let w = Self.words(Strings.for(locale: locale))
             // The notice and the two alerts are long sentences: none may equal the English one.
-            for i in [1, 10, 11, 13, 14, 15, 16, 17] { #expect(w[i] != english[i], "\(locale) word \(i)") }
+            for i in [1, 10, 11, 13, 14, 15, 16, 17, 18] { #expect(w[i] != english[i], "\(locale) word \(i)") }
         }
     }
 
