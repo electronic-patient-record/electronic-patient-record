@@ -2,6 +2,7 @@
 
 The software **supports** compliance; it cannot **be** compliant. No certification is claimed.
 
+- **Cookies and browser storage (GDPR reporting)**: anything the clinician UI keeps in the browser is off by default and listed on the privacy page. The theme cookie (`epr-theme`) is off unless a deployment sets `EPR_THEME_COOKIE`, so a deployment's report of the cookies it sets holds only what it chose (UI spec, Theme). Specified, not yet built (CQ-41).
 - **Data classification**: all patient data is special-category (GDPR Art. 9) and PHI (HIPAA).
 - **UK**: UK GDPR and Data (Use and Access) Act 2025; England's DSPT; DTAC (2026 form); DCB0129 (manufacturer) and DCB0160
   (deployer) with a named Clinical Safety Officer, hazard log and safety case (a review of both standards was open in

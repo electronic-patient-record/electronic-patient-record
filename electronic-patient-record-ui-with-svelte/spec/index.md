@@ -124,6 +124,15 @@ the cookie, and the page shows the reader as signed out without deleting anythin
    it changes. Any other value, the earlier `device` included, is read as *Follow this device*. The picker loads
    `static/themes/<theme>.css`; for the two passing themes those files are empty and the tokens are in `app.css`. It is this browser's choice, not the account's: nothing is stored on the
    server, and nobody can set it for someone else.
+   **The theme cookie is off by default (GDPR).** The `epr-theme` cookie is not set, and the picker's choice lasts only for the
+   page in view, unless a deployment turns it on with an explicit setting (`EPR_THEME_COOKIE`, `1` or `true`; unset or any
+   other value is off). The reason is GDPR reporting: a deployment must be able to report every cookie it sets and why, so a
+   cookie that is on by default is one a deployment may set without having recorded it. With the setting off the server reads
+   no theme cookie, `data-theme` follows the device, and the privacy page lists no `epr-theme` row; with it on, the row is
+   listed and the cookie behaves as above. This matches Lily `theme-picker` 0.6.0, where the cookie is off unless the app passes
+   a cookie name in `themeProps`; the app passes one only when the setting is on. Tests: no `Set-Cookie` and no privacy row
+   with the setting unset, both with it on, and an unrecognised value counts as off; `tests/unit/privacy.test.ts` must cover the new row's
+   condition. The change is to what the browser keeps, not to anything a clinician decides on, but whoever builds it states that in the hazard review (H-025 is about sessions, not this). **Not built (CQ-41, specified 2026-12-03):** today the cookie is set once the user chooses.
 4. **Other themes are allowed when the user chooses them.** A user may pick a theme that does not pass (lower
    contrast for glare or migraine, a brand palette, anything else) because it suits them. It applies to that user
    only, is never chosen automatically or for someone else, and the picker says, in words beside each such theme,
