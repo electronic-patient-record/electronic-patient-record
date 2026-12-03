@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-03 - Dependabot: er7 held at 0.2.2
+
+Pull request #20 (er7 0.2.2 to 0.4.0, lockfile only) is not taken. `hl7-2` 0.3.3, the latest, still requires er7 0.2, so the service would hold two HL7 parsers reading the same messages, and er7 0.4.0 changes behaviour. `.github/dependabot.yml` ignores er7 minor and major updates until `hl7` moves.
+
+**Not done or not verified:** with `er7 = "0.4.0"` in `Cargo.toml` the service type-checked; its tests were not run on it, and the change was put back.
+
 ## 2026-12-03 - Dependabot updates: Gradle 9.9.3, and the Android Gradle plugin held back
 
 Gradle's wrapper goes from 9.9.1 to 9.9.3 (#16); both Android gates passed. The Android Gradle plugin update (#17, 9.5.1 to 9.5.3) is not taken: the pinned Lily build is included in ours and uses 9.5.1, as does Lily's latest commit, and Gradle refuses two versions in one build. `.github/dependabot.yml` ignores `com.android.application` (commit 660018667) until Lily moves (MP-3).

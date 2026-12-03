@@ -11,6 +11,10 @@ updates:
       # axa 0.1 depends on axum-test 21; do not bump it alone.
       - dependency-name: axum-test
         update-types: ["version-update:semver-major"]
+      # er7 must be the version hl7-2 (under `hl7`) builds with, so that one parser reads a message. On 0.x a minor bump
+      # may change behaviour. Move it in the commit that moves `hl7` to a release using the newer er7, never alone.
+      - dependency-name: er7
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: cargo
     directory: /electronic-patient-record-matcher-with-rust
     schedule:
