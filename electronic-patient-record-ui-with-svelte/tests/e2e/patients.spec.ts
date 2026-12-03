@@ -4,6 +4,10 @@ import { expect, test } from "./fixtures";
 import type { Json } from "./json";
 import { mobileAudit } from "./mobile";
 import { NATIONAL_NUMBER_SYSTEM } from "../../src/lib/patient";
+// A page in another locale has that locale's labels: find its controls by the words of its own table.
+import { AR } from "../../src/lib/strings.ar";
+import { DE } from "../../src/lib/strings.de";
+import { ZH } from "../../src/lib/strings.zh";
 
 const NATIONAL = NATIONAL_NUMBER_SYSTEM;
 const ANN = {
@@ -748,7 +752,7 @@ test("registration problems come by code, in the page's language, with the API's
     }),
   );
   await page.goto("/de-001/patients/new");
-  await page.getByLabel("Family name").fill("Smith");
+  await page.getByLabel(DE.family).fill("Smith");
   await page.locator("form button[type=submit]").click();
   await expect(
     page.getByText(
@@ -4462,16 +4466,14 @@ test("the access-log filter form is in the page's language, and still passes axe
   await page.route(`**/api/proxy/api/me/patients/${ID}/access-log*`, (route) =>
     json(route, 200, { entries: [], next: null }),
   );
-  for (const [locale, from, purpose, dir] of [
-    ["de-001", "Von (Tag)", "Zweck", "ltr"],
-    ["ar-001", "من (يوم)", "الغرض", "rtl"],
-    ["zh-cn", "从(日期)", "目的", "ltr"],
+  for (const [locale, words, from, purpose, dir] of [
+    ["de-001", DE, "Von (Tag)", "Zweck", "ltr"],
+    ["ar-001", AR, "من (يوم)", "الغرض", "rtl"],
+    ["zh-cn", ZH, "从(日期)", "目的", "ltr"],
   ] as const) {
     await page.goto(`/${locale}/my-record`);
     await expect(page.locator("html")).toHaveAttribute("dir", dir);
-    await page
-      .getByRole("button", { name: "Show who has accessed this record" })
-      .click();
+    await page.getByRole("button", { name: words.accessLogShow }).click();
     await expect(page.getByLabel(from, { exact: true })).toBeVisible();
     await expect(page.getByLabel(purpose, { exact: true })).toBeVisible();
     await axe(page);
@@ -4547,16 +4549,16 @@ test("a refused merge gives its reasons in the page's language, and the API's ow
     }),
   );
   await page.goto("/de-001/patients/" + ANN.id);
-  await page.getByLabel(/^Id of the record/).fill("other-id");
-  await page.getByLabel(/Why are these the same person/).fill("same person");
-  await page.getByRole("button", { name: "Merge into this record" }).click();
+  await page.getByLabel(DE.mergeSource).fill("other-id");
+  await page.getByLabel(DE.mergeWhy).fill("same person");
+  await page.getByRole("button", { name: DE.mergeDo }).click();
   await expect(
     page.getByText(
       "Das scheinen nicht dieselben Personen zu sein: unterschiedliche geprüfte nationale Gesundheitsnummern",
     ),
   ).toBeVisible();
   known = false;
-  await page.getByRole("button", { name: "Merge into this record" }).click();
+  await page.getByRole("button", { name: DE.mergeDo }).click();
   await expect(page.getByText(english)).toBeVisible();
 });
 
@@ -4578,16 +4580,16 @@ test("a merge refused for a rule says so in the page's language, naming the othe
     }),
   );
   await page.goto("/de-001/patients/" + ANN.id);
-  await page.getByLabel(/^Id of the record/).fill("other-id");
-  await page.getByLabel(/Why are these the same person/).fill("same person");
-  await page.getByRole("button", { name: "Merge into this record" }).click();
+  await page.getByLabel(DE.mergeSource).fill("other-id");
+  await page.getByLabel(DE.mergeWhy).fill("same person");
+  await page.getByRole("button", { name: DE.mergeDo }).click();
   await expect(
     page.getByText(
       "Der aufzulösende Datensatz wurde bereits mit abc-123 zusammengeführt.",
     ),
   ).toBeVisible();
   known = false;
-  await page.getByRole("button", { name: "Merge into this record" }).click();
+  await page.getByRole("button", { name: DE.mergeDo }).click();
   await expect(page.getByText(english)).toBeVisible();
 });
 

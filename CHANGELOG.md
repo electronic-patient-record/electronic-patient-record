@@ -9,6 +9,12 @@ The UI sets or reads a session cookie over plain HTTP only with `EPR_ENVIRONMENT
 
 **Not done or not verified:** the unit tests, `check`, `check:tests` and lint pass; I did not run Playwright (including the Keycloak config, which needs Keycloak) or the other gates. A client of the app on plain HTTP outside local, such as a staging site, now cannot sign in until it is put behind HTTPS with `EPR_TRUST_FORWARDED_PROTO`. The spec's example-compose test has no file to check. The Clinical Safety Officer has not reviewed H-025.
 
+## 2026-12-03 - CI on main: three failing jobs fixed
+
+CI had been red since 2026-12-02, in three jobs. **Browser tests (16, 8 tests in two themes):** they opened German, Arabic, French and Chinese pages and looked for English labels, which those locales no longer show; they now find controls by each locale's own table, with the same assertions. The bare-URL test now expects `/en-us`, the locale the test browser's `en-US` has had since it was added. **pnpm audit:** `cross-spawn` 7.0.6 to 7.1.2 in the lockfile (GHSA-ghv9-86vm-4v8m, a development dependency of eslint). **cargo deny:** RUSTSEC-2026-0620 (`curve25519-dalek` 4.1.3, AVX-512 backend) is ignored until 2027-03-01 with its reason: in 4.x that backend exists only in a nightly build, the toolchain is pinned stable, and no patched 4.x exists.
+
+**Not done or not verified:** the RUSTSEC reasoning rests on the advisory's own text; I did not inspect a built binary, and no security reviewer has looked. `cross-spawn` 7.1.2 was a few days old when taken; I did not read its diff. The browser tests were run on macOS, not on CI's Linux image. `ci-local.sh --fast` does not run the browser tests, which is how this went unnoticed; I did not change that.
+
 ## 2026-12-03 - MP-7 (part): the search-error word in both apps
 
 The UI's `error` key is added to both apps' English and all 51 other locales, copied from the UI's tables with the `pt-pt` swap, so every `SearchProblem` now has a word.

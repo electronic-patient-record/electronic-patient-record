@@ -1,6 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
 import { PRODUCTION_STEPS } from "../../src/lib/path-to-production";
+// A page in another locale has that locale's labels: find its controls by the words of its own table.
+import { AR } from "../../src/lib/strings.ar";
+import { DE } from "../../src/lib/strings.de";
+import { FR } from "../../src/lib/strings.fr";
 
 const RESULT = {
   score: 0.5,
@@ -25,7 +29,8 @@ const RESULT = {
 
 test("a bare URL gains the locale prefix", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveURL(/\/en-001\/?$/);
+  // The browser here prefers `en-US`, which has a locale of its own.
+  await expect(page).toHaveURL(/\/en-us\/?$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Electronic Patient Record",
   );
@@ -157,14 +162,16 @@ const WITH_CODES = {
   ],
 };
 
-for (const [locale, first, second] of [
+for (const [locale, words, first, second] of [
   [
     "de-001",
+    DE,
     "unterschiedliche geprüfte nationale Gesundheitsnummern",
     "Geburtsdatum nicht verfügbar, um die Verknüpfung zu bestätigen",
   ],
   [
     "ar-001",
+    AR,
     "أرقام الصحة الوطنية الموثّقة مختلفة",
     "تاريخ الميلاد غير متوفر لتأكيد الربط",
   ],
@@ -176,8 +183,8 @@ for (const [locale, first, second] of [
       route.fulfill({ json: WITH_CODES }),
     );
     await page.goto(`/${locale}/patients/compare`);
-    await page.getByLabel("Family name").first().fill("Smith");
-    await page.getByRole("button", { name: "Compare" }).click();
+    await page.getByLabel(words.family).first().fill("Smith");
+    await page.getByRole("button", { name: words.compare }).click();
     await expect(page.getByText(first, { exact: true })).toBeVisible();
     await expect(page.getByText(second, { exact: true })).toBeVisible();
     await expect(
@@ -225,8 +232,8 @@ test("registering shows a possible duplicate's reasons in French", async ({
     }),
   );
   await page.goto("/fr-001/patients/new");
-  await page.getByLabel("Family name").fill("Smyth");
-  await page.getByRole("button", { name: "Register", exact: true }).click();
+  await page.getByLabel(FR.family).fill("Smyth");
+  await page.getByRole("button", { name: FR.register, exact: true }).click();
   await expect(
     page.getByText(
       "les noms se prononcent de façon proche mais s'écrivent différemment",
