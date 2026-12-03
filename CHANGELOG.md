@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-03 - Dependabot updates: UI and service
+
+The updates in pull requests #19 and #18, applied on `main`: 17 UI packages (SvelteKit 3.4.1, Svelte 5.59.2, Vite 8.4.0, Lily picker-bar 0.11.0, theme-picker 0.6.0 and themes 0.10.0, node-redis 6.4.0 among them) and, in the service's lockfile, jiff 1.1.0 and two TOML crates. There were no open Dependabot security alerts. Lily `theme-picker` 0.6.0 leaves its cookie off unless a name is given; the app gives one, so nothing changes until CQ-41.
+
+**Not done or not verified:** I did not read the dependencies' diffs or release notes, and did not look at a page in a browser, so a visual change from the new Lily themes would be seen only if it broke a browser or accessibility test. The service database tests were not run locally. The Gradle 9.9.3 update (#16) is not in this entry.
+
 ## 2026-12-02 - CQ-40: a cookie over plain HTTP is an explicit opt-in
 
 The UI sets or reads a session cookie over plain HTTP only with `EPR_ENVIRONMENT=local` and `EPR_ALLOW_INSECURE_COOKIE=1|true`. Otherwise sign-in answers 403 naming the two settings, and the hook and the proxy treat a plain-HTTP request as having no session. The opt-in set outside `local` throws at boot. The Keycloak end-to-end config and its README set both. H-025's controls note the change; its status is untouched.
