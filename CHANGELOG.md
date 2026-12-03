@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-03 - Dependabot updates: Gradle 9.9.3, and the Android Gradle plugin held back
+
+Gradle's wrapper goes from 9.9.1 to 9.9.3 (#16); both Android gates passed. The Android Gradle plugin update (#17, 9.5.1 to 9.5.3) is not taken: the pinned Lily build is included in ours and uses 9.5.1, as does Lily's latest commit, and Gradle refuses two versions in one build. `.github/dependabot.yml` ignores `com.android.application` (commit 660018667) until Lily moves (MP-3).
+
+**Not done or not verified:** no emulator or device run. The wrapper has no `distributionSha256Sum`, before or after, so the build does not check the distribution it downloads; the copy used here was checked by hand against Gradle's published SHA-256.
+
 ## 2026-12-03 - Dependabot updates: UI and service
 
 The updates in pull requests #19 and #18, applied on `main`: 17 UI packages (SvelteKit 3.4.1, Svelte 5.59.2, Vite 8.4.0, Lily picker-bar 0.11.0, theme-picker 0.6.0 and themes 0.10.0, node-redis 6.4.0 among them) and, in the service's lockfile, jiff 1.1.0 and two TOML crates. There were no open Dependabot security alerts. Lily `theme-picker` 0.6.0 leaves its cookie off unless a name is given; the app gives one, so nothing changes until CQ-41.
