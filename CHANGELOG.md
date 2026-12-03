@@ -9,6 +9,12 @@ The UI sets or reads a session cookie over plain HTTP only with `EPR_ENVIRONMENT
 
 **Not done or not verified:** the unit tests, `check`, `check:tests` and lint pass; I did not run Playwright (including the Keycloak config, which needs Keycloak) or the other gates. A client of the app on plain HTTP outside local, such as a staging site, now cannot sign in until it is put behind HTTPS with `EPR_TRUST_FORWARDED_PROTO`. The spec's example-compose test has no file to check. The Clinical Safety Officer has not reviewed H-025.
 
+## 2026-12-03 - LC-18: locale directories and sitemaps
+
+The two directory segments under `locales/<locale>/` (`communications`, `github-discussions`) were English in all 52 locales; they are now in each language and script in the 49 non-English locales' folders (`scripts/locale-segments.tsv`), moved with `git mv`. `locales/sitemap.xml` is new (an index of the locales). Each locale's sitemap now carries hreflang alternates and is built by `scripts/generate-locale-sitemaps.py`; the gate `docs-locale-sitemaps` fails on a stale sitemap, a missing or unequal `.locale-peer-id`, an English segment, or a `README.md` that is not a symlink. `spec/locale/index.md` is new.
+
+**Not done or not verified:** every added word is machine-written and no speaker has read it. The sitemaps point at GitHub `blob` pages, which search engines do not read as sitemaps; none was submitted. I did not re-check the six posts for dialect. The github.io site's checks (title, hero, "Translations:" line, picker, labels, a browser render of each locale) were not run, because that site is another repository. The file names (`ideas.txt` and the others) stay English, since they are GitHub's category slugs.
+
 ## 2026-12-02 - LC-17: a scan for private identifiers
 
 `scripts/check-private-identifiers.py` scans the added lines of each commit (pre-commit hook), every tracked file (`docs-private-identifiers`, in `ci-local.sh` and a step of CI's docs job). Patterns: home paths, email addresses outside reserved example domains, RFC 1918 addresses, internal host names (`governance/private-identifiers.txt`); an allow list with a reason and a date per line; an untracked `.private-identifiers.local` for a deployment's own names. It never prints the matched text. The test seeds each rule in a scratch repository. First run: 54 matches, each reviewed and listed with a reason; none was a home path or a person's name.
