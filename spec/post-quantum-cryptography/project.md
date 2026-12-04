@@ -1,0 +1,67 @@
+# Post-quantum cryptography in this project
+
+[The guidance](index.md) is for any project. This page says what this one does about it. Built 2026-12-04. **No cryptographer, security officer or lawyer has reviewed it**, and it is not a claim that this product is quantum-safe or complies with anything. Task: SE-12.
+
+## Where it stands
+
+| Connection | Hybrid `X25519MLKEM768` | How known |
+|---|---|---|
+| HL7 feed over TLS (inbound) | Yes, for a sender that lists it **first**. A sender that lists a classical group first, or speaks TLS 1.2, gets a classical one and is served | `tests/mllp_feed.rs` |
+| Sign-in key fetches (outbound) | Offered first | PASETO fetch of the real binary: `tests/start_binary.rs`. The Keycloak fetch takes the same default provider; not observed |
+| UI server's outbound TLS | Offered by Node's default | `tests/unit/post-quantum-tls.test.ts`, a local server, not each real peer |
+| **Service to PostgreSQL** | **No.** `ring`, which offers `X25519`, `secp256r1` and `secp384r1` | Read in `sqlx-core` 0.9.1; see below |
+| Browser to UI, and anything behind a proxy | The deployment's | Not known |
+| Mobile apps | They make no connection yet | Read |
+
+**The database connection carries the whole record and is the biggest gap.** `sqlx` uses `ring` whenever any crate enables its `ring` TLS feature, whatever provider the process has installed, and `axa` 0.24.2 enables it. Nothing in this repository can change that. It needs an `axa` release that lets a service choose (PQ-11).
+
+## What was done
+
+- **Inventory** (PQ-1): [`governance/crypto-inventory.csv`](../../governance/crypto-inventory.csv). `tests/crypto_inventory.rs` fails when a locked crate that looks cryptographic is in no row. It goes by name, and it reads the service's lock file only.
+- **Provider** (PQ-3): `aws-lc-rs` in `src/crypto.rs`, installed before anything connects. `ring` stays compiled in, for `axa`, `authentication-verifier`, `jsonwebtoken`, `rusty_paseto` and `sqlx`, so the guidance's check that fails when `ring` returns cannot be used yet.
+- **Seen** (PQ-5): `epr_mllp_tls_hybrid_total` and `epr_mllp_tls_classical_total`, and measure M-18. The outbound and database connections are not counted.
+- **Preferred, never required.** No peer is refused for being old, and no group list is written in code: the library's default is used.
+
+## For a deploying organisation
+
+- **Proxy:** offer `X25519MLKEM768` to browsers, and check each hop behind it, which is a separate connection. Measure with the `openssl s_client` command in [the guidance](index.md#standards).
+- **PostgreSQL 18:** its default `ssl_groups` is `X25519:prime256v1`. With OpenSSL 3.5 or later (the `postgres:18-alpine` image had 3.5.7 on 2026-12-04) set `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'`. It helps other clients, such as backup and administration tools, **and not this service until PQ-11**. Until then, put the service and its database on a network that nobody can record, or tunnel the connection. Not tried here: the development stack's database has no TLS.
+- **HL7 senders:** ask each for TLS 1.3 with the hybrid listed first, and watch the classical count.
+- **Theirs entirely:** certificates, disks, backups and how their keys are wrapped, Keycloak, SSH and VPN, network devices.
+
+## Operational risk
+
+A larger first message can meet old equipment that drops it (H-084). On the HL7 listener only a sender that offers the hybrid is affected. The sign-in key fetch now offers it to every peer: if it fails, the service logs `key set fetch failed` and refuses every token until keys load. **There is no setting that turns the hybrid off**; going back means the previous build.
+
+## Order of work
+
+| Step | What | State |
+|---|---|---|
+| PQ-1 | Inventory and a test over the lock file | Done; the UI's and the matcher's dependencies are not covered |
+| PQ-2 | Measure what each connection negotiates | Part: the table above. No deployment was measured |
+| PQ-3 | `aws-lc-rs`, hybrid preferred | Done for the feed and the fetches; the database waits for PQ-11 |
+| PQ-4 | Database and proxy settings | Advice above; no setting is shipped or tried |
+| PQ-5 | Count connections without the hybrid | Done for the feed |
+| PQ-6 | The audit chain verifies across a change of scheme | Not done here (SE-12's acceptance) |
+| PQ-7 | A token of ML-DSA-65 size through the proxy, UI and service | Not done |
+| PQ-8 | Keycloak ML-DSA | Waits for a release and a verifier |
+| PQ-9 | A migration plan for a deploying hospital, reviewed | Not done; by 2028 |
+| PQ-10 | Commit and release signing | Watch |
+| PQ-11 | `axa`: let a service choose `sqlx`'s TLS provider | **Next.** Not raised upstream yet |
+
+## Open questions
+
+| Question | State |
+|---|---|
+| OQ-PQ1: whose dates apply? | Open |
+| OQ-PQ2: may `aws-lc-rs` replace `ring`? | "Not yet" on 2026-11-25; superseded by the maintainer's instruction of 2026-12-04 to implement the guidance. The licence gate passes |
+| OQ-PQ3: hybrid required or preferred? | Built as preferred; refusing would be a decision and a setting |
+| OQ-PQ4: does PASETO stay? | Stays; waiting loses nothing for short-lived signatures |
+| OQ-PQ5: who reviews this? | Open |
+
+## Not done, not verified
+
+- No connection of a running deployment was measured, and no real HL7 sender, identity provider or proxy was tried.
+- The `aws-lc-rs` build was tried on macOS arm64 and, as a small program, in the arm64 builder image. The full service image and `linux/amd64` were not built.
+- The FIPS 140 build of `aws-lc-rs` is not used.
+- Signatures are unchanged: nothing here is post-quantum for signing.

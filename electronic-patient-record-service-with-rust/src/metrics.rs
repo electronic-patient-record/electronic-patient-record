@@ -140,6 +140,13 @@ pub static AUDIT_APPEND_FAILURES: Counter = Counter::new();
 /// written before a caller is known), and a 403 whose audit row could not be written.
 pub static UNAUDITED_REFUSALS: Counter = Counter::new();
 
+/// MLLP TLS connections whose key exchange was a hybrid post-quantum one (PQ-5).
+pub static MLLP_TLS_HYBRID: Counter = Counter::new();
+
+/// MLLP TLS connections without one (TLS 1.2, or a sender that does not offer it): what is recorded from these could
+/// be read by someone with a large quantum computer. A count that rises names a sender to upgrade (PQ-5).
+pub static MLLP_TLS_CLASSICAL: Counter = Counter::new();
+
 /// HL7 messages refused, whether or not the refusal was stored.
 pub static FEED_REFUSALS: Counter = Counter::new();
 
@@ -404,8 +411,18 @@ fn render_histograms(series: &Series) -> Result<String, Overflow> {
 }
 
 /// `(name, help, counter)` for everything served.
-fn all() -> [(&'static str, &'static str, &'static Counter); 9] {
+fn all() -> [(&'static str, &'static str, &'static Counter); 11] {
     [
+        (
+            "epr_mllp_tls_hybrid_total",
+            "MLLP TLS connections with a hybrid post-quantum key exchange.",
+            &MLLP_TLS_HYBRID,
+        ),
+        (
+            "epr_mllp_tls_classical_total",
+            "MLLP TLS connections without a hybrid post-quantum key exchange.",
+            &MLLP_TLS_CLASSICAL,
+        ),
         (
             "epr_audit_append_failures_total",
             "Audit appends that failed.",

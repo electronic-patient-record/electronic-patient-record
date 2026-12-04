@@ -180,6 +180,8 @@ impl App {
     ///
     /// When the configuration is refused, or the command fails.
     pub async fn run(cli: Cli) -> Result<()> {
+        // First: whoever installs a provider first wins, and axa installs ring when it connects (PQ-3).
+        crate::crypto::install_provider();
         let environment = cli.environment();
         // `check` and `health` are answered before anything connects (axa 0.24): `check` reads the settings and must
         // work with the database down, and `health` asks the running server on this machine, for an image with no `curl`.

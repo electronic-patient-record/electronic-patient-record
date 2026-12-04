@@ -115,7 +115,7 @@ Topics that span several numbered chapters and are kept whole:
 - [Multi-system genetic conditions](multi-system-conditions/index.md) — customer feedback; problems grouped by their cause, in the service only, the rest a proposal (CF-4).
 - [A patient's refusal of treatment](patient-refusal-of-consent/index.md) — refusing treatment: [the law as read in some thirty places](patient-refusal-of-consent/countries.md), tenant settings, the cases, what to hold and never decide; nothing built (RF).
 - [A patient's refusal of disclosure of records](patient-refusal-of-disclosure-of-records/index.md) — what differs by place, tenant settings, cases and schemas; consent by role, purpose, kind and label is built, the rest is not (DR).
-- [Post-quantum cryptography](post-quantum-cryptography/index.md) — the rules checked at their sources, what cryptography is used, and an order of work; nothing built (SE-12).
+- [Post-quantum cryptography](post-quantum-cryptography/index.md) — guidance for any project, and [what this one does](post-quantum-cryptography/project.md): hybrid key exchange on the HL7 listener and key fetches, not yet on the database connection (SE-12).
 - [Maternity](maternity/index.md) — the pathway, two patients and one episode, hidden disclosures, build or integrate (MT).
 - [Manual steps](manual-steps/index.md) — how information changes when a person is in the middle (DX).
 - [Data exchange](data-exchange/index.md) — getting data in and out: migration, import runs, `$export`, patient copies (DX).

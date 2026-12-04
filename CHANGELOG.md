@@ -3,6 +3,18 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-04 - Post-quantum key exchange, in part (SE-12, PQ-1, PQ-3, PQ-5)
+
+The guidance in `spec/post-quantum-cryptography` applied to this project; what it does and does not is in [project.md](spec/post-quantum-cryptography/project.md). This supersedes the 2026-11-25 answer "not yet" to OQ-PQ2.
+
+- **Clinical risk:** H-084 is new and `open`, with the author's proposed score: a connection that worked may fail, which delays care. The hybrid is preferred and never required, and there is no setting that turns it off.
+- **Changed:** the service's TLS provider is aws-lc-rs. The HL7 listener negotiates `X25519MLKEM768` with a sender that lists it first; the sign-in key fetches offer it first. Two counters, `epr_mllp_tls_hybrid_total` and `epr_mllp_tls_classical_total` (measure M-18). The build compiles C code again (`aws-lc-sys`).
+- **Added:** `governance/crypto-inventory.csv` and a test that fails when a locked cryptographic crate is not in it; a UI test that Node's default offers the hybrid.
+- **The database connection does not use it.** `sqlx` stays on ring while `axa` asks for that (PQ-11).
+- **PostgreSQL:** not upgraded. The project is already on 18, and the request was to upgrade only a version below 18.
+- **Verified:** the new listener test failed before the change; the key fetch test of the real binary fails without the line that installs the provider; fmt, clippy, docs, `cargo deny`, the workspace tests, every database test on a throwaway Postgres 18, UI lint and the new UI test; a small `aws-lc-rs` program built in the arm64 builder image.
+- **Not done / not verified:** no running deployment, real sender, identity provider or proxy was measured; the service image and `linux/amd64` were not built here; the Keycloak fetch was not observed; signatures are unchanged; no cryptographer or security officer has reviewed it. Nothing here says the product is quantum-safe.
+
 ## 2026-12-04 - Two audits assessed and made into tasks (CQ-46 to CQ-59)
 
 `docs/audits/codex-2026-12-03.md` and `docs/audits/gpt-6-2-astra-high.md` were checked against the code, moved into `tasks.md` and deleted (git history, `d4171e8bc`).

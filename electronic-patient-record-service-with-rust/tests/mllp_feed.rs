@@ -1413,6 +1413,87 @@ async fn with_a_client_ca_only_a_sender_with_a_certificate_is_served() {
     assert_eq!(code(&send(&mut s, &oru()).await.unwrap()), "AR");
 }
 
+/// A TLS client that offers only `groups` and `versions`, trusting the test CA.
+fn tls_client_offering(
+    certs: &Certs,
+    groups: Vec<&'static dyn rustls::crypto::SupportedKxGroup>,
+    versions: &[&'static rustls::SupportedProtocolVersion],
+) -> tokio_rustls::TlsConnector {
+    use rustls_pki_types::CertificateDer;
+    use rustls_pki_types::pem::PemObject;
+    let mut provider = rustls::crypto::aws_lc_rs::default_provider();
+    provider.kx_groups = groups;
+    let mut roots = rustls::RootCertStore::empty();
+    for c in CertificateDer::pem_file_iter(certs.path("ca.pem")).unwrap() {
+        roots.add(c.unwrap()).unwrap();
+    }
+    let config = rustls::ClientConfig::builder_with_provider(std::sync::Arc::new(provider))
+        .with_protocol_versions(versions)
+        .unwrap()
+        .with_root_certificates(roots)
+        .with_no_client_auth();
+    tokio_rustls::TlsConnector::from(std::sync::Arc::new(config))
+}
+
+#[tokio::test]
+async fn a_sender_that_offers_the_hybrid_gets_it_and_an_older_one_is_still_served() {
+    // PQ-3: preferred, never required (spec/post-quantum-cryptography/project.md).
+    use electronic_patient_record::metrics::{MLLP_TLS_CLASSICAL, MLLP_TLS_HYBRID};
+    use rustls::NamedGroup;
+    use rustls::crypto::aws_lc_rs::kx_group::{SECP256R1, X25519, X25519MLKEM768};
+    let certs = Certs::make();
+    let addr = start_tls(&certs, false, &[]).await;
+    let (hybrid_before, classical_before) = (MLLP_TLS_HYBRID.get(), MLLP_TLS_CLASSICAL.get());
+    let tls13: &[_] = &[&rustls::version::TLS13];
+    let tls12: &[_] = &[&rustls::version::TLS12];
+    for (why, groups, versions, expected) in [
+        (
+            "the hybrid offered alone",
+            vec![X25519MLKEM768],
+            tls13,
+            NamedGroup::X25519MLKEM768,
+        ),
+        (
+            "the hybrid first, as current senders offer it",
+            vec![X25519MLKEM768, X25519],
+            tls13,
+            NamedGroup::X25519MLKEM768,
+        ),
+        // rustls takes the sender's order, so a sender that ranks it lower is not moved to it, and is counted.
+        (
+            "a classical group first, the hybrid after it",
+            vec![X25519, X25519MLKEM768],
+            tls13,
+            NamedGroup::X25519,
+        ),
+        ("no hybrid", vec![X25519], tls13, NamedGroup::X25519),
+        (
+            "TLS 1.2, which has no hybrid",
+            vec![SECP256R1],
+            tls12,
+            NamedGroup::secp256r1,
+        ),
+    ] {
+        let tcp = TcpStream::connect(addr).await.unwrap();
+        let name = rustls_pki_types::ServerName::try_from("127.0.0.1").unwrap();
+        let mut secure = tls_client_offering(&certs, groups, versions)
+            .connect(name, tcp)
+            .await
+            .unwrap_or_else(|e| panic!("{why}: {e}"));
+        let negotiated = secure
+            .get_ref()
+            .1
+            .negotiated_key_exchange_group()
+            .map(|g| g.name());
+        assert_eq!(negotiated, Some(expected), "{why}");
+        let ack = send(&mut secure, &oru()).await.expect(why);
+        assert_eq!(code(&ack), "AR", "{why}: {ack}");
+    }
+    // Counted, so a fallback is seen (PQ-5). Other tests share the process, so at least.
+    assert!(MLLP_TLS_HYBRID.get() >= hybrid_before + 2);
+    assert!(MLLP_TLS_CLASSICAL.get() >= classical_before + 3);
+}
+
 #[test]
 fn a_tls_setting_that_cannot_be_used_stops_the_start() {
     let certs = Certs::make();

@@ -20,7 +20,7 @@ while IFS= read -r path; do
   [ -n "$path" ] || continue
   case "$path" in
     # Read by the service's tests, or built into the service.
-    governance/personal-data-inventory.csv | packs/* | ci/* | rust-toolchain.toml | Cargo.lock)
+    governance/personal-data-inventory.csv | governance/crypto-inventory.csv | packs/* | ci/* | rust-toolchain.toml | Cargo.lock)
       rust=true ;;
     # Read by the service's licence census (tests/licence_files.rs).
     LICENSE.md | LICENSES/*)

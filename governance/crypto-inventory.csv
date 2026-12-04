@@ -1,0 +1,14 @@
+id,use,where,libraries,algorithm,post_quantum,at_risk,harm,other_end
+CR-01,HL7 feed over TLS (inbound),service mllp.rs,rustls; tokio-rustls; aws-lc-rs; aws-lc-sys; rustls-webpki; rustls-pki-types,TLS 1.2 and 1.3,hybrid when the sender offers it first; counted,key exchange now when classical,recorded messages read later,sending hospital system
+CR-02,Sign-in key fetches (outbound),authentication-verifier and axum-keycloak-auth through reqwest,rustls; hyper-rustls; aws-lc-rs; rustls-platform-verifier; rustls-platform-verifier-android; webpki-roots; webpki-root-certs; rustls-native-certs; openssl-probe,TLS,hybrid offered,low: public keys,none of the record,identity provider
+CR-03,Service to PostgreSQL,sqlx,ring; rustls; rustls-webpki; webpki-roots,TLS,no (PQ-11),key exchange now,the whole record in transit,database server
+CR-04,Sign-in tokens (PASETO v4.public),auth.rs,rusty_paseto; ed25519-dalek; ed25519; curve25519-dalek; curve25519-dalek-derive; signature; ring,Ed25519,no,later,forged sign-in,authentication service
+CR-05,Sign-in tokens (Keycloak),authentication-verifier,jsonwebtoken; ring,RSA or elliptic curve as the realm signs,no,later,forged sign-in,identity provider
+CR-06,Audit chain and keyed identifiers,audit.rs,integrity-mac; hmac; hkdf; sha2,HMAC-SHA-256 or SHA-256,not needed,no,,none
+CR-07,Stored token and request digests,api_tokens_store.rs and others,sha2,SHA-256,not needed,no,,none
+CR-08,PostgreSQL password sign-in,sqlx-postgres,md-5; hmac; sha1; sha2; hkdf,SCRAM-SHA-256 (MD5 only if the server asks),not needed,no,,database server
+CR-09,Random values,uuid and key generation,chacha20,ChaCha20 generator,not needed,no,,none
+CR-10,Browser to UI and UI server outbound,Node 26 and the deployment's proxy,node:tls,TLS,hybrid offered by Node's default (tested); the proxy is the deployment's,key exchange now unless the proxy offers it,everything a screen shows,browser; API; identity provider; Redis
+CR-11,UI session encryption,session-crypto.ts,node:crypto,AES-256-GCM; SHA-256,not needed,no,,none
+CR-12,Commit and release signing,git; release.yml,,Ed25519; attestations not established,no,later,a forged build,forge and registries
+CR-13,Data at rest and backups,the deployment,,the deployment's,unknown,now if keys are wrapped with RSA or elliptic curves,the whole record,deploying organisation

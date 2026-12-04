@@ -67,11 +67,12 @@ tokio = { version = "1.54", default-features = false, features = ["rt-multi-thre
 async-trait = { version = "0.1" }
 axum = { version = "0.8" }
 tracing = { workspace = true }
-# TLS on the MLLP listener (IH-10): rustls with ring only, already in the tree through sqlx. The provider is chosen
-# explicitly so only ring is built.
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# TLS on the MLLP listener (IH-10) and the process's provider (`crypto.rs`, PQ-3): aws-lc-rs, which has the hybrid
+# post-quantum key exchange X25519MLKEM768, preferred by `prefer-post-quantum`. ring is still compiled in by axa and
+# authentication-verifier, and sqlx uses it for the database connection while axa asks for it (PQ-11).
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
 rustls-pki-types = { version = "1", features = ["std"] }
-tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws-lc-rs", "tls12"] }
 # The name on a sender's client certificate (IH-6): webpki is already in the tree through rustls; no crypto needed.
 rustls-webpki = { version = "0.103", default-features = false, features = ["std"] }
 sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "json", "macros", "migrate"] }

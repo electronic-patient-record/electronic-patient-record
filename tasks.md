@@ -29,6 +29,8 @@ IDs are grouped by prefix so they do not collide with the numbered build-out in
 | `LC-` | Local CI/CD: more of the checking on the author's machine, less waiting on GitHub (research 2026-11-04) | LC-1 first; the rest in plan.md §26.8 order |
 | `MP-` | Native mobile apps: iOS (Swift, SwiftUI) and Android (Kotlin, Jetpack Compose), both on Lily Design System (user request 2026-11-23) | MP-1 first; the rest in plan.md §39 order |
 
+`PQ-` is post-quantum cryptography (SE-12), in the order of [its page](spec/post-quantum-cryptography/project.md#order-of-work).
+
 Sizes: S ≈ one business day, M ≈ a few business days, L ≈ a business week or
 more.
 
@@ -743,7 +745,10 @@ confirms it before anything depends on it.
 - [ ] **SE-12 (S then M) — Post-quantum readiness.** A crypto inventory (audit MAC, PASETO, TLS, at-rest keys) and an
   algorithm identifier on every signed or MACed artefact, so it can be migrated later, following the NCSC 2028/2031/2035 timeline.
   **Acceptance:** the inventory is in `spec/`, and the audit chain verifies across an algorithm change in a test.
-  **Researched 2026-11-25:** [post-quantum cryptography](spec/post-quantum-cryptography/index.md) has the inventory, as read from the code, and an order of work (PQ-1 to PQ-10). Nothing is built.
+  **Researched 2026-11-25, built in part 2026-12-04:** [this project's page](spec/post-quantum-cryptography/project.md) has the order of work. The inventory is `governance/crypto-inventory.csv`; the HL7 listener and the key fetches use the hybrid. **Not built:** the test of the audit chain across an algorithm change (PQ-6), and the database connection (PQ-11).
+- [ ] **PQ-11 (M) — The database connection uses the hybrid key exchange.** `sqlx` uses `ring` while `axa` enables its `ring` TLS feature. Needs an `axa` release that lets a service choose; then `ssl_groups` on the server and a test of the group negotiated. **Acceptance:** a TLS Postgres that allows only `X25519MLKEM768` is reached by the service.
+- [ ] **PQ-7 (S) — A token of ML-DSA-65 size passes the proxy, the UI and the service.** **Acceptance:** a test, or the limit that fails is named.
+- [ ] **PQ-9 (M) — A migration plan for a deploying hospital.** What is theirs, what is ours, what to ask suppliers. **Acceptance:** read by a security officer.
 - [ ] **RC-11 (M) — Patient-generated and device observations.** **Clinical.** Readings from the portal or a device
   gateway are tagged by source. They stay out of flowsheets and early-warning scores until a clinician accepts them.
   **Acceptance:** an unaccepted reading never changes NEWS2 (test).

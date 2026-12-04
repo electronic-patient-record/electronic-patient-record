@@ -93,7 +93,7 @@ binaries). Locally, a clean debug build of the service with `--timings` took 105
 over 554 units at a load of 18 to 29. The largest were `fhir-r5` (48 s), `fhir-r4` (43 s), the service's library test
 build (40 s), `aws-lc-sys` (30 s) and `ring`, built twice (15 s each). Both TLS back ends were built then because `sqlx`
 pulled `ring` and `reqwest` pulled `aws-lc-rs`. Since `authentication-verifier` 0.9.3 (2026-11-17) `reqwest` takes no
-TLS provider of its own and `ring` is the only one, so `aws-lc-sys` and its 30 s are no longer built; these timings were
+TLS provider of its own and `ring` is the only one, so `aws-lc-sys` and its 30 s were no longer built (they are again since 2026-12-04, PQ-3); these timings were
 not re-measured after that change.
 
 **Rebuild after an edit (measured 2026-11-17, one run, load average about 90 from other work on the machine).** After a

@@ -1,5 +1,7 @@
 # Post-quantum cryptography
 
+**What this project does about it: [project.md](project.md).**
+
 Guidance for any typical coding project, in any typical programming language. Researched 2026-11-25 from public sources. **No cryptographer, security officer, lawyer or data protection officer has reviewed it.** It says which rules exist and how strong they are, which standards to use, how to find what is at risk, an order of work, and what to use in each language. It is not legal advice, and following it does not make a project compliant with anything.
 
 ## The short answer

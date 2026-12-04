@@ -9,7 +9,7 @@
 //! when it is allowed to listen beyond the machine it must use TLS, sit behind a TLS terminator, or be
 //! on a private network that the deployer controls.
 //!
-//! **TLS (IH-10)**, rustls with ring only: `EPR_MLLP_TLS_CERT_FILE` and `EPR_MLLP_TLS_KEY_FILE` (PEM, both or neither)
+//! **TLS (IH-10)**, rustls with aws-lc-rs, so a sender that offers a hybrid post-quantum key exchange gets it (PQ-3): `EPR_MLLP_TLS_CERT_FILE` and `EPR_MLLP_TLS_KEY_FILE` (PEM, both or neither)
 //! turn it on, and then the port speaks only TLS: a client that does not complete a handshake is closed, and nothing is
 //! ever served in plain text. `EPR_MLLP_TLS_CLIENT_CA_FILE` (PEM) also requires every sender to present a certificate
 //! that chains to it, which is the only way MLLP here can know who is sending, and `EPR_MLLP_TLS_CLIENT_NAMES` (a comma
@@ -208,7 +208,7 @@ pub fn tls_config(
         PrivateKeyDer::from_pem_slice(&read("EPR_MLLP_TLS_KEY_FILE", key_file)?).map_err(|e| {
             format!("EPR_MLLP_TLS_KEY_FILE {key_file:?} holds no usable private key: {e}")
         })?;
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = crate::crypto::provider();
     let builder = rustls::ServerConfig::builder_with_provider(Arc::clone(&provider))
         .with_safe_default_protocol_versions()
         .map_err(|e| format!("MLLP TLS: {e}"))?;
@@ -234,6 +234,18 @@ pub fn tls_config(
         .with_single_cert(chain, key)
         .map(Arc::new)
         .map_err(|e| format!("EPR_MLLP_TLS_KEY_FILE {key_file:?} does not fit EPR_MLLP_TLS_CERT_FILE {cert_file:?}: {e}"))
+}
+
+/// Count whether a completed handshake used the hybrid post-quantum key exchange, so that a sender left on a
+/// classical one is seen (PQ-5). It is served either way: the hybrid is preferred, never required.
+fn count_key_exchange(connection: &rustls::ServerConnection, peer: SocketAddr) {
+    let group = connection.negotiated_key_exchange_group().map(|g| g.name());
+    if group.is_some_and(crate::crypto::is_hybrid) {
+        crate::metrics::MLLP_TLS_HYBRID.inc();
+    } else {
+        tracing::debug!(%peer, ?group, "MLLP TLS without a post-quantum key exchange");
+        crate::metrics::MLLP_TLS_CLASSICAL.inc();
+    }
 }
 
 impl Config {
@@ -491,7 +503,11 @@ pub async fn serve_until(
                 // and nothing is read in plain text (IH-10).
                 Some(tls) => {
                     let acceptor = tokio_rustls::TlsAcceptor::from(Arc::clone(tls));
-                    match tokio::time::timeout(config.idle, acceptor.accept(stream)).await {
+                    let accepted = tokio::time::timeout(config.idle, acceptor.accept(stream)).await;
+                    if let Ok(Ok(secure)) = &accepted {
+                        count_key_exchange(secure.get_ref().1, peer);
+                    }
+                    match accepted {
                         Ok(Ok(secure)) if config.client_names.is_empty() => {
                             connection(secure, peer, None, &db, &config, stop).await;
                         }

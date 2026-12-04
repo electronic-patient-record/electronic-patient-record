@@ -87,6 +87,87 @@ async fn starts_on(database: &str, allow_newer: Option<&str>) -> Result<(), Stri
     ))
 }
 
+/// The groups the first `ClientHello` to reach `listener` offers. Nothing is answered.
+fn offered_groups(listener: &TcpListener) -> Vec<rustls::NamedGroup> {
+    let (mut stream, _) = listener.accept().expect("a connection");
+    stream
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .unwrap();
+    let mut acceptor = rustls::server::Acceptor::default();
+    loop {
+        assert!(
+            acceptor.read_tls(&mut stream).expect("a TLS record") > 0,
+            "closed before a whole ClientHello"
+        );
+        match acceptor.accept() {
+            Ok(Some(accepted)) => {
+                return accepted
+                    .client_hello()
+                    .named_groups()
+                    .expect("supported groups")
+                    .to_vec();
+            }
+            Ok(None) => {}
+            Err((error, _)) => panic!("not a ClientHello: {error}"),
+        }
+    }
+}
+
+/// PQ-3: the real binary offers the hybrid when it fetches the sign-in keys, so `axa` or the verifier installing ring
+/// first would fail here. It does not show the database connection, which stays on ring (PQ-11).
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn the_key_fetch_offers_the_hybrid_key_exchange() {
+    let url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let (base, _) = url.rsplit_once('/').expect("a database URL");
+    let name = format!("epr_pq_{}", std::process::id());
+    let admin = PgPool::connect(&url).await.expect("connect admin");
+    let drop = format!("DROP DATABASE IF EXISTS {name} WITH (FORCE)");
+    for sql in [drop.clone(), format!("CREATE DATABASE {name}")] {
+        sqlx::raw_sql(AssertSqlSafe(sql))
+            .execute(&admin)
+            .await
+            .unwrap();
+    }
+    let keys = TcpListener::bind("127.0.0.1:0").unwrap();
+    let keys_url = format!("https://{}/keys", keys.local_addr().unwrap());
+    let mut command = Command::new(BINARY);
+    command
+        .args(["start", "--binding", "127.0.0.1", "--port"])
+        .arg(free_port().to_string())
+        .env_clear()
+        .env("APP_ENV", "test")
+        .env("DB_URL", format!("{base}/{name}"))
+        .env("DB_AUTO_MIGRATE", "true")
+        .env("EPR_REQUIRE_AUTH", "true")
+        .env("EPR_PASETO_KEYS_URL", keys_url)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    if let Some(profile) = std::env::var_os("LLVM_PROFILE_FILE") {
+        command.env("LLVM_PROFILE_FILE", profile);
+    }
+    let mut child = command.spawn().expect("the binary starts");
+    let hello = tokio::time::timeout(
+        Duration::from_secs(60),
+        tokio::task::spawn_blocking(move || offered_groups(&keys)),
+    )
+    .await;
+    let _ = child.kill();
+    let _ = child.wait();
+    sqlx::raw_sql(AssertSqlSafe(drop))
+        .execute(&admin)
+        .await
+        .unwrap();
+
+    let groups = hello.expect("the keys were asked for").unwrap();
+    assert_eq!(
+        groups.first(),
+        Some(&rustls::NamedGroup::X25519MLKEM768),
+        "{groups:?}"
+    );
+    assert!(groups.contains(&rustls::NamedGroup::X25519), "{groups:?}");
+}
+
 /// H-074: production does not migrate at start, so a build could be started on a database it was not made for.
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]

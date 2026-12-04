@@ -28,7 +28,7 @@ address is recorded on every audit row.
 
 ## TLS
 
-With `EPR_MLLP_TLS_CERT_FILE` and `EPR_MLLP_TLS_KEY_FILE` the port speaks only TLS (rustls with ring; TLS 1.2 and 1.3):
+With `EPR_MLLP_TLS_CERT_FILE` and `EPR_MLLP_TLS_KEY_FILE` the port speaks only TLS (rustls with aws-lc-rs; TLS 1.2 and 1.3; a TLS 1.3 sender that lists `X25519MLKEM768` first gets that post-quantum hybrid, and `/metrics` counts which did):
 a client that does not finish a handshake within `EPR_MLLP_IDLE_SECONDS` is closed, and a plain-text client gets no
 answer. With `EPR_MLLP_TLS_CLIENT_CA_FILE` too, a sender without a certificate from that CA is refused at the handshake.
 With `EPR_MLLP_TLS_CLIENT_NAMES` as well, a certificate from that CA that is valid for none of the names is closed before
