@@ -222,7 +222,7 @@ Concrete defects found in the existing scaffolds:
 - **Clinical record existence:** `README.md`, `AGENTS.md`, `SECURITY.md`, `compose.yaml`, and `H-015` still claim *"no clinical record yet"* / *"still only allergies"*, whereas 164/733 tasks are ticked and allergies, observations, results, problems, relative history, typing, assessments, referrals, death assertions, and refusal-of-treatment workflows exist.
 - **MLLP TLS:** `production-readiness.md`, `dpia.md`, `data-flow.md`, `record-of-processing.md`, and `H-021` residual state MLLP is plaintext, whereas `SECURITY.md` and `operations/hl7/README.md` document implemented rustls TLS/mTLS + SAN pinning.
 - **Stale hazard-log residuals & quality docs:** `H-001`/`H-002` say *"no merge yet"*, `H-012` says *"HL7 has no listener yet"*, `H-016` says *"no photo exists"*; `docs/safety/index.md` cites 44 hazards (actual: 83); `operations/keycloak/README.md` contradicts itself on `EPR_KEYCLOAK_ROLE_MAP`, consent/BTG, and Redis sessions; `spec/16-open-questions.md` lists `OQ-MP1`/`OQ-MP5` open while `spec/mobile-apps/index.md` marks them answered.
-- **Stray AI summary artifact:** [`docs/audits/gpt-6-2-astra-high.md`](../../docs/audits/gpt-6-2-astra-high.md) contains a 17-line agent chat summary linking to itself rather than a full report.
+- **Stray AI summary artifact:** `docs/audits/gpt-6-2-astra-high.md` (since deleted; in git history, `d4171e8bc`) contains a 17-line agent chat summary linking to itself rather than a full report.
 - **Translations:** 0 of 9 non-English locales have been reviewed by a human speaker; 8 of 9 translate only `/my-record`.
 
 ---

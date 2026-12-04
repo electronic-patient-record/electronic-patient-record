@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-04 - Two audits assessed and made into tasks (CQ-46 to CQ-59)
+
+`docs/audits/codex-2026-12-03.md` and `docs/audits/gpt-6-2-astra-high.md` were checked against the code, moved into `tasks.md` and deleted (git history, `d4171e8bc`).
+
+- **Clinical risk:** nothing changes in the software. **The findings are clinical and open.** Two hazard-log controls say more than the running service does: H-020 (a chain of merges joins two different national numbers, CQ-46; the published matcher lacks the fix, CQ-52) and H-001 (CQ-52). No hazard row was edited; a Clinical Safety Officer should read these.
+- **Not done / not verified:** nothing is fixed. The findings were established by reading, not reproduced against a running service (one identifier conversion was run). The second audit's full report was never committed, so CQ-55 to CQ-58 rest on one phrase each and our own reading.
+
 ## 2026-12-03 - Tasks: follow-ups saved (CQ-42 to CQ-45, LC-19)
 
 Recorded what the CI and Dependabot work left open: the Gradle wrapper's missing checksum, a look at the UI after the Lily theme updates, failure words per action, the dependency holds, and whether the fast local suite should run browser tests.
