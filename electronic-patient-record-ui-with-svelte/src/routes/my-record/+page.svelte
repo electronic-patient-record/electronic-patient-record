@@ -18,7 +18,11 @@
   } from "#lib/access-log.js";
   import { Busy } from "#lib/busy.svelte.js";
   import { logFormStrings } from "#lib/translations.js";
-  import { patientToForm, type Stored } from "#lib/patient.js";
+  import {
+    nationalNumbersText,
+    patientToForm,
+    type Stored,
+  } from "#lib/patient.js";
   import { TEXT } from "#lib/i18n.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE } from "#lib/locales.js";
@@ -212,7 +216,7 @@
       [TEXT.given, f.given],
       [TEXT.birthDate, f.birthDate],
       [TEXT.sex, f.sex ? TEXT.sexes[f.sex] : ""],
-      [TEXT.nationalNumber, f.nationalNumber],
+      [TEXT.nationalNumber, nationalNumbersText(s.patient)],
       [TEXT.postalCode, f.postalCode],
     ] as const;
   };

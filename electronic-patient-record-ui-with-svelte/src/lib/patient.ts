@@ -76,6 +76,8 @@ export interface PatientForm {
   nationalNumber: string;
   postalCode: string;
   temporaryIdentity: boolean;
+  /** Which of several national numbers the field corrects; unset means the first. */
+  correcting?: string;
 }
 
 export const emptyForm = (): PatientForm => ({
@@ -162,6 +164,19 @@ export function calendarDay(
   return { year: n("year"), month: n("month"), day: n("day") };
 }
 
+/** Every different national number a record holds, as digits, in the record's order. */
+export const nationalNumbers = (p?: PatientRecord): string[] => [
+  ...new Set(
+    (p?.identifiers ?? [])
+      .filter((i) => i.system === NATIONAL_NUMBER_SYSTEM)
+      .map((i) => nationalNumberDigits(i.value)),
+  ),
+];
+
+/** What a reader is shown: every different national number, never only the first (CQ-47); "" for none. */
+export const nationalNumbersText = (p?: PatientRecord): string =>
+  nationalNumbers(p).map(nationalNumberDisplay).join(", ");
+
 /** The form's view of a record: the first name, the national health number, the first postcode. */
 export function patientToForm(p: PatientRecord): PatientForm {
   const name = p.names[0];
@@ -192,19 +207,23 @@ export function formToPatient(
     given: form.given.split(/\s+/).filter(Boolean),
   };
   const national = nationalNumberDigits(form.nationalNumber);
-  // Change the national health number where it already sits, so the order of the other identifiers holds.
-  const had = (base?.identifiers ?? []).some(
-    (i) => i.system === NATIONAL_NUMBER_SYSTEM,
-  );
-  const identifiers = (base?.identifiers ?? []).flatMap((i) =>
-    i.system !== NATIONAL_NUMBER_SYSTEM
-      ? [i]
-      : national
-        ? [{ system: NATIONAL_NUMBER_SYSTEM, value: national }]
-        : [],
-  );
-  if (national && !had)
-    identifiers.unshift({ system: NATIONAL_NUMBER_SYSTEM, value: national });
+  // CQ-47: identifiers stay as they were unless this field changed, and then only the number it was
+  // showing changes, where it already sits.
+  const original = form.correcting ?? nationalNumbers(base)[0] ?? "";
+  let identifiers = [...(base?.identifiers ?? [])];
+  if (national !== original) {
+    const value = { system: NATIONAL_NUMBER_SYSTEM, value: national };
+    if (!original) identifiers.unshift(value);
+    else
+      identifiers = identifiers.flatMap((i) =>
+        i.system !== NATIONAL_NUMBER_SYSTEM ||
+        nationalNumberDigits(i.value) !== original
+          ? [i]
+          : national
+            ? [value]
+            : [],
+      );
+  }
   const postal = blankToNull(form.postalCode);
   const addresses = [...(base?.addresses ?? [])];
   if (addresses[0] || postal) {

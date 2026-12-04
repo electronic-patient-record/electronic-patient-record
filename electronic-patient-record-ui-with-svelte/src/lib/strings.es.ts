@@ -227,6 +227,8 @@ export const ES: Strings = {
   registerTitle: "Registrar a un paciente",
   register: "Registrar",
   nationalNumber: "Número nacional de salud",
+  nationalNumberWhich:
+    "Hay más de un número nacional de salud registrado. Número que se va a corregir (los demás se conservan)",
   postalCode: "Código postal",
   sex: "Sexo",
   sexUnset: "No registrado",

@@ -226,6 +226,8 @@ export const NL: Strings = {
   registerTitle: "Een patiënt registreren",
   register: "Registreren",
   nationalNumber: "Nationaal gezondheidsnummer",
+  nationalNumberWhich:
+    "Er is meer dan één nationaal gezondheidsnummer vastgelegd. Te corrigeren nummer (de andere blijven bewaard)",
   postalCode: "Postcode",
   sex: "Geslacht",
   sexUnset: "Niet vastgelegd",

@@ -229,6 +229,8 @@ export const ID: Strings = {
   registerTitle: "Daftarkan pasien",
   register: "Daftarkan",
   nationalNumber: "Nomor kesehatan nasional",
+  nationalNumberWhich:
+    "Lebih dari satu nomor kesehatan nasional tercatat. Nomor yang akan diperbaiki (yang lain tetap disimpan)",
   postalCode: "Kode pos",
   sex: "Jenis kelamin",
   sexUnset: "Tidak dicatat",

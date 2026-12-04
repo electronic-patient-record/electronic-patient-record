@@ -227,6 +227,8 @@ export const BN: Strings = {
   registerTitle: "একজন রোগী নিবন্ধন করুন",
   register: "নিবন্ধন করুন",
   nationalNumber: "জাতীয় স্বাস্থ্য নম্বর",
+  nationalNumberWhich:
+    "একাধিক জাতীয় স্বাস্থ্য নম্বর নথিভুক্ত আছে। কোন নম্বরটি সংশোধন করবেন (অন্যগুলি থেকে যাবে)",
   postalCode: "ডাকসংকেত",
   sex: "লিঙ্গ",
   sexUnset: "নথিভুক্ত নয়",

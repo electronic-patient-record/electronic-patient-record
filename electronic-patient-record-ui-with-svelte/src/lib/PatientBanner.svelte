@@ -6,7 +6,7 @@
   import {
     ageOn,
     NATIONAL_NUMBER_SYSTEM,
-    nationalNumberDisplay,
+    nationalNumbersText,
     type Stored,
   } from "./patient.js";
   import {
@@ -118,9 +118,7 @@
       .filter(Boolean)
       .join(", "),
   );
-  const national = $derived(
-    p.identifiers.find((i) => i.system === NATIONAL_NUMBER_SYSTEM)?.value,
-  );
+  const national = $derived(nationalNumbersText(p));
   const other = $derived(
     p.identifiers.find((i) => i.system !== NATIONAL_NUMBER_SYSTEM),
   );
@@ -163,9 +161,7 @@
     <p>{needsLine.text}</p>
   {/if}
   <p>
-    {TEXT.bannerNationalNumber}: {national
-      ? nationalNumberDisplay(national)
-      : TEXT.bannerNone}
+    {TEXT.bannerNationalNumber}: {national || TEXT.bannerNone}
   </p>
   <p>
     {TEXT.bannerOtherId}: {other
@@ -201,7 +197,7 @@
     <strong>{name || TEXT.notAvailable}</strong>
     · {p.birth_date ?? TEXT.bannerNoBirthDate}
     · {national
-      ? nationalNumberDisplay(national)
+      ? national
       : other
         ? `${other.system} ${other.value}`
         : TEXT.bannerNone}

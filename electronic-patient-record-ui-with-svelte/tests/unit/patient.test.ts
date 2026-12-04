@@ -6,6 +6,7 @@ import {
   formToPatient,
   isRestricted,
   nationalNumberDigits,
+  nationalNumbers,
   patientToForm,
   searchQuery,
   type PatientRecord,
@@ -51,6 +52,44 @@ describe("patientToForm / formToPatient", () => {
       temporaryIdentity: false,
     });
     expect(formToPatient(form, rich)).toEqual({ ...rich, id: undefined });
+  });
+
+  // CQ-47: the form shows one national number; an edit that does not touch it changes none.
+  const two: PatientRecord = {
+    ...rich,
+    identifiers: [
+      { system: NATIONAL_NUMBER_SYSTEM, value: "9434765919" },
+      { system: "urn:example:mrn", value: "M-1" },
+      { system: NATIONAL_NUMBER_SYSTEM, value: "4010232137" },
+    ],
+  };
+
+  it("keeps every identifier when only another field changed", () => {
+    const form = { ...patientToForm(two), postalCode: "NN1 1NN" };
+    expect(formToPatient(form, two).identifiers).toEqual(two.identifiers);
+    const spaced = { ...patientToForm(two), nationalNumber: "943 476 5919" };
+    expect(formToPatient(spaced, two).identifiers).toEqual(two.identifiers);
+  });
+
+  it("corrects or removes only the national number that was chosen", () => {
+    const mrn = two.identifiers[1];
+    const nn = (value: string) => ({ system: NATIONAL_NUMBER_SYSTEM, value });
+    const first = { ...patientToForm(two), nationalNumber: "1234567881" };
+    expect(formToPatient(first, two).identifiers).toEqual([
+      nn("1234567881"),
+      mrn,
+      nn("4010232137"),
+    ]);
+    const second = {
+      ...patientToForm(two),
+      correcting: "4010232137",
+      nationalNumber: "",
+    };
+    expect(formToPatient(second, two).identifiers).toEqual([
+      nn("9434765919"),
+      mrn,
+    ]);
+    expect(nationalNumbers(two)).toEqual(["9434765919", "4010232137"]);
   });
 
   it("keeps what the form does not show when editing", () => {

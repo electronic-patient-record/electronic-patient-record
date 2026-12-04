@@ -6,6 +6,7 @@
   import PatientFields from "#lib/PatientFields.svelte";
   import {
     emptyForm,
+    nationalNumbersText,
     patientToForm,
     searchQuery,
     type Stored,
@@ -131,7 +132,7 @@
                 {f.birthDate || TEXT.notAvailable}
               </td>
               <td role="cell" data-label={TEXT.nationalNumber}>
-                {f.nationalNumber || TEXT.notAvailable}
+                {nationalNumbersText(s.patient) || TEXT.notAvailable}
               </td>
               <td role="cell">
                 <a href={localizePath(`/patients/${s.id}`, locale)}>

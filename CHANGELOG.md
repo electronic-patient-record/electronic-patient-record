@@ -3,6 +3,14 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-04 - An edit or feed message keeps identifiers nobody changed (CQ-47, H-085)
+
+- **Clinical risk:** reduces it, and changes what a clinician sees. Before, saving any field of a record with two national numbers wrote the first over the second, and an HL7 update carrying the record's number and another replaced it with the other. New hazard H-085, open.
+- **Changed, screens:** the banner, emergency page, search list and my-record show every national number. The edit form asks which one to correct when there is more than one.
+- **Changed, HL7:** a message with a number the record does not hold is refused for a person (also when the record's own number is beside it), and so is one giving two numbers to a record with none. A local number is replaced only where each side holds one; otherwise it is added.
+- **Verified:** unit tests on both sides that failed before; the browser suite (with a stubbed API); every database test on a throwaway Postgres 18.
+- **Not done / not verified:** not tried from the browser against a running API; the compare page shows the first number only; records already changed are not searched for; a FHIR or JSON update still replaces the list with what the client sends; the 21 translations of the new label are machine-written and unreviewed.
+
 ## 2026-12-04 - A chain of merges cannot join two different national numbers (CQ-46, H-020)
 
 - **Clinical risk:** reduces it. Before, A (one number) merged into B (none) and B into C (another number) were all accepted, and C's chart included A's. H-020's controls and residual are updated; its status is unchanged and unreviewed.

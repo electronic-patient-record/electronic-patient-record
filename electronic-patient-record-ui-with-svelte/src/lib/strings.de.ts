@@ -227,6 +227,8 @@ export const DE: Strings = {
   registerTitle: "Patientin oder Patienten erfassen",
   register: "Erfassen",
   nationalNumber: "Nationale Gesundheitsnummer",
+  nationalNumberWhich:
+    "Mehr als eine nationale Gesundheitsnummer ist erfasst. Zu korrigierende Nummer (die anderen bleiben erhalten)",
   postalCode: "Postleitzahl",
   sex: "Geschlecht",
   sexUnset: "Nicht erfasst",

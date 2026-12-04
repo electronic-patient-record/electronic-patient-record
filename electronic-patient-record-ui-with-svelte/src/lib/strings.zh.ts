@@ -216,6 +216,7 @@ export const ZH: Strings = {
   registerTitle: "登记患者",
   register: "登记",
   nationalNumber: "国家健康号码",
+  nationalNumberWhich: "记录了多个国家健康号码。要更正的号码（其他号码保留）",
   postalCode: "邮政编码",
   sex: "性别",
   sexUnset: "未记录",

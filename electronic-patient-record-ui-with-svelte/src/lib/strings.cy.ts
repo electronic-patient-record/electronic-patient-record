@@ -239,6 +239,8 @@ export const CY: Strings = {
   registerTitle: "Cofrestru claf",
   register: "Cofrestru",
   nationalNumber: "Rhif iechyd cenedlaethol",
+  nationalNumberWhich:
+    "Mae mwy nag un rhif iechyd cenedlaethol wedi'i gofnodi. Y rhif i'w gywiro (cedwir y lleill)",
   postalCode: "Cod post",
   sex: "Rhyw",
   sexUnset: "Heb ei gofnodi",

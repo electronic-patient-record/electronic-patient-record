@@ -224,6 +224,8 @@ export const SV: Strings = {
   registerTitle: "Registrera en patient",
   register: "Registrera",
   nationalNumber: "Nationellt hälsonummer",
+  nationalNumberWhich:
+    "Mer än ett nationellt hälsonummer är registrerat. Nummer att rätta (de andra behålls)",
   postalCode: "Postnummer",
   sex: "Kön",
   sexUnset: "Inte registrerat",

@@ -224,6 +224,8 @@ export const SW: Strings = {
   registerTitle: "Sajili mgonjwa",
   register: "Sajili",
   nationalNumber: "Nambari ya taifa ya afya",
+  nationalNumberWhich:
+    "Nambari zaidi ya moja ya taifa ya afya imeandikwa. Nambari ya kusahihisha (nyingine zinabaki)",
   postalCode: "Msimbo wa posta",
   sex: "Jinsia",
   sexUnset: "Haijarekodiwa",

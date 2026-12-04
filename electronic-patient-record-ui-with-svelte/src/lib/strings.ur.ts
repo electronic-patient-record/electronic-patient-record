@@ -226,6 +226,8 @@ export const UR: Strings = {
   registerTitle: "مریض رجسٹر کریں",
   register: "رجسٹر کریں",
   nationalNumber: "قومی صحت نمبر",
+  nationalNumberWhich:
+    "ایک سے زیادہ قومی صحت نمبر درج ہیں۔ درست کیا جانے والا نمبر (باقی برقرار رہیں گے)",
   postalCode: "پوسٹل کوڈ",
   sex: "جنس",
   sexUnset: "درج نہیں",

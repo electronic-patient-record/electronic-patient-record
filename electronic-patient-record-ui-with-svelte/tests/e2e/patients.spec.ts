@@ -869,6 +869,53 @@ test("editing sends the expected version and keeps what the form does not show",
   expect(put!.patient.telecom).toEqual(ANN.patient.telecom);
 });
 
+// CQ-47: the form once read the first national number and wrote it over every one.
+test("a record with two national numbers shows both, an edit keeps both, and a correction names which", async ({
+  page,
+}) => {
+  const identifiers = [
+    { system: NATIONAL, value: "9434765919" },
+    { system: "urn:example:mrn", value: "M-1" },
+    { system: NATIONAL, value: "4010232137" },
+  ];
+  const held = { ...ANN, patient: { ...ANN.patient, identifiers } };
+  const puts: Json[] = [];
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, async (route) => {
+    if (route.request().method() === "PUT") {
+      puts.push(route.request().postDataJSON());
+      return json(route, 200, { ...held, version: 2 + puts.length });
+    }
+    return json(route, 200, held);
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await expect(
+    page.getByText("943 476 5919, 401 023 2137").first(),
+  ).toBeVisible();
+  await axe(page);
+  await page.getByLabel("Postcode").fill("NN1 1NN");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saved." }),
+  ).toHaveText("Saved. Version 3.");
+  expect(puts[0].patient.identifiers).toEqual(identifiers);
+
+  await page
+    .getByLabel(/^More than one national health number/)
+    .selectOption("4010232137");
+  const field = page.getByRole("textbox", { name: "National health number" });
+  await expect(field).toHaveValue("4010232137");
+  await field.fill("1234567881");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saved." }),
+  ).toHaveText("Saved. Version 4.");
+  expect(puts[1].patient.identifiers).toEqual([
+    identifiers[0],
+    identifiers[1],
+    { system: NATIONAL, value: "1234567881" },
+  ]);
+});
+
 test("a stale edit says the record changed and offers a reload", async ({
   page,
 }) => {

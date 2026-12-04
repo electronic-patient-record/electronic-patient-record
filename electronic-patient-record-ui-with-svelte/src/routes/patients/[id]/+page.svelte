@@ -27,6 +27,7 @@
   import {
     emptyForm,
     formToPatient,
+    nationalNumbers,
     patientToForm,
     type Stored,
   } from "#lib/patient.js";
@@ -555,7 +556,11 @@
       {#if photoMessage}<p role="status">{photoMessage}</p>{/if}
     </section>
     <form onsubmit={save}>
-      <PatientFields bind:form prefix="e" />
+      <PatientFields
+        bind:form
+        prefix="e"
+        numbers={nationalNumbers(stored.patient)}
+      />
       <label for="e-reason">{TEXT.reason}</label>
       <input id="e-reason" bind:value={reason} autocomplete="off" />
       <button type="submit" disabled={saving}>{TEXT.save}</button>

@@ -22,11 +22,11 @@ no network, database or compilation; counts are source lines, not test runs):
 | Front-end version | 0.1.0 | `version` in the front-end `package.json` |
 | Migrations | 53 | files named `*.sql` in `migrations` |
 | Route registrations | 142 | `.add(` calls in `src/controllers/*.rs` |
-| Service tests | 1158, plus 297 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
+| Service tests | 1159, plus 297 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
 | Matcher tests | 154, plus 0 `#[ignore]`d | the same patterns in the matcher |
-| Front-end unit tests (vitest) | 440 | `it(` / `test(` lines in `tests/unit` |
-| Front-end end-to-end tests (Playwright) | 135 | `test(` lines in `tests/e2e` |
-| Hazards | 84, of which 63 open and 0 accepted or closed; 53 name a test | `scripts/check-hazard-log.py --counts` |
+| Front-end unit tests (vitest) | 442 | `it(` / `test(` lines in `tests/unit` |
+| Front-end end-to-end tests (Playwright) | 136 | `test(` lines in `tests/e2e` |
+| Hazards | 85, of which 64 open and 0 accepted or closed; 54 name a test | `scripts/check-hazard-log.py --counts` |
 | Locales | 52 | entries of `LOCALES` in `src/lib/locales.ts` |
 
 **Task boxes in [`tasks.md`](../tasks.md)** (ticked / open, by prefix):

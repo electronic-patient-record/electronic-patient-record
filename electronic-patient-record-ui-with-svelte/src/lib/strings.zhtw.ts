@@ -202,6 +202,7 @@ export const ZH_TW: Strings = {
   registerTitle: "登記患者",
   register: "登記",
   nationalNumber: "國家健康號碼",
+  nationalNumberWhich: "記錄了多個國家健康號碼。要更正的號碼（其他號碼保留）",
   postalCode: "郵政編碼",
   sex: "性別",
   sexUnset: "未記錄",

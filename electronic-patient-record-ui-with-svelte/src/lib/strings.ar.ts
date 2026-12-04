@@ -223,6 +223,8 @@ export const AR: Strings = {
   registerTitle: "سجّل مريضاً",
   register: "سجّل",
   nationalNumber: "الرقم الصحي الوطني",
+  nationalNumberWhich:
+    "سُجِّل أكثر من رقم صحي وطني. الرقم المراد تصحيحه (تبقى الأرقام الأخرى)",
   postalCode: "الرمز البريدي",
   sex: "الجنس",
   sexUnset: "غير مسجَّل",

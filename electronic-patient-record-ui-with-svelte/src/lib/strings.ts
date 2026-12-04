@@ -207,6 +207,8 @@ export const STRINGS = {
   registerTitle: "Register a patient",
   register: "Register",
   nationalNumber: "National health number",
+  nationalNumberWhich:
+    "More than one national health number is recorded. Number to correct (the others are kept)",
   postalCode: "Postcode",
   sex: "Sex",
   sexUnset: "Not recorded",

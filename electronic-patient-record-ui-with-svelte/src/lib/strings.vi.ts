@@ -224,6 +224,8 @@ export const VI: Strings = {
   registerTitle: "Đăng ký một bệnh nhân",
   register: "Đăng ký",
   nationalNumber: "Mã số y tế quốc gia",
+  nationalNumberWhich:
+    "Có nhiều hơn một mã số y tế quốc gia được ghi. Số cần sửa (các số khác được giữ nguyên)",
   postalCode: "Mã bưu chính",
   sex: "Giới tính",
   sexUnset: "Chưa ghi nhận",

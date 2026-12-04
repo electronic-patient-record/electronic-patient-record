@@ -225,6 +225,8 @@ export const HI: Strings = {
   registerTitle: "रोगी पंजीकृत करें",
   register: "पंजीकृत करें",
   nationalNumber: "राष्ट्रीय स्वास्थ्य संख्या",
+  nationalNumberWhich:
+    "एक से अधिक राष्ट्रीय स्वास्थ्य संख्याएँ दर्ज हैं। सुधारी जाने वाली संख्या (बाकी बनी रहेंगी)",
   postalCode: "पिन कोड",
   sex: "लिंग",
   sexUnset: "दर्ज नहीं",

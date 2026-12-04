@@ -225,6 +225,8 @@ export const KO: Strings = {
   registerTitle: "환자 등록",
   register: "등록",
   nationalNumber: "국민건강번호",
+  nationalNumberWhich:
+    "국민건강번호가 두 개 이상 기록되어 있습니다. 정정할 번호 (나머지는 유지됩니다)",
   postalCode: "우편번호",
   sex: "성별",
   sexUnset: "기록되지 않음",

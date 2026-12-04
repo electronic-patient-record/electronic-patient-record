@@ -10,7 +10,7 @@
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import {
     NATIONAL_NUMBER_SYSTEM,
-    nationalNumberDisplay,
+    nationalNumbersText,
     type Stored,
   } from "#lib/patient.js";
   import {
@@ -78,10 +78,7 @@
       .filter(Boolean)
       .join(", ");
   });
-  const national = $derived(
-    stored?.patient.identifiers.find((i) => i.system === NATIONAL_NUMBER_SYSTEM)
-      ?.value,
-  );
+  const national = $derived(nationalNumbersText(stored?.patient));
   const other = $derived(
     stored?.patient.identifiers.find(
       (i) => i.system !== NATIONAL_NUMBER_SYSTEM,
@@ -128,9 +125,7 @@
     <p class="who">
       <strong>{name || TEXT.notAvailable}</strong>
       · {TEXT.bannerBorn}: {stored.patient.birth_date ?? TEXT.bannerNoBirthDate}
-      · {TEXT.bannerNationalNumber}: {national
-        ? nationalNumberDisplay(national)
-        : TEXT.bannerNone}
+      · {TEXT.bannerNationalNumber}: {national ? national : TEXT.bannerNone}
       {#if other}
         · {TEXT.bannerOtherId}: {other.system} {other.value}
       {/if}

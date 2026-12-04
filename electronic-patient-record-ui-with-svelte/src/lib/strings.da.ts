@@ -222,6 +222,8 @@ export const DA: Strings = {
   registerTitle: "Registrér en patient",
   register: "Registrér",
   nationalNumber: "Nationalt sundhedsnummer",
+  nationalNumberWhich:
+    "Der er registreret mere end ét nationalt sundhedsnummer. Nummer der skal rettes (de andre bevares)",
   postalCode: "Postnummer",
   sex: "Køn",
   sexUnset: "Ikke registreret",

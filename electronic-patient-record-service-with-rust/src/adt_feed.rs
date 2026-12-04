@@ -223,6 +223,7 @@ fn is_local(i: &Identifier) -> bool {
 ///
 /// Fields the message lacks are kept. Names: the message's first name replaces the record's first,
 /// and its other names are added if new. A different birth date or national health number is a conflict.
+/// No identifier is taken away: see CQ-47.
 ///
 /// # Errors
 ///
@@ -240,15 +241,17 @@ pub fn merge_update(
                 .to_string(),
         );
     }
-    let national = |p: &Patient| {
+    // Every number on both sides, not the first of each (CQ-47). A message may only repeat what the
+    // record holds, or give a record with none a single number.
+    let national = |p: &Patient| -> std::collections::BTreeSet<String> {
         p.identifiers
             .iter()
-            .find(|i| i.system == NATIONAL_NUMBER_SYSTEM)
-            .map(|i| i.value.clone())
+            .filter(|i| i.system == NATIONAL_NUMBER_SYSTEM)
+            .map(compared)
+            .collect()
     };
-    if let (Some(a), Some(b)) = (national(existing), national(incoming))
-        && a != b
-    {
+    let (held, sent) = (national(existing), national(incoming));
+    if !sent.is_subset(&held) && (!held.is_empty() || sent.len() > 1) {
         conflicts.push(
             "the national health number differs from the record: a person must correct it, with a reason"
                 .to_string(),
@@ -271,8 +274,26 @@ pub fn merge_update(
             out.names.push(name.clone());
         }
     }
+    // A sender's number is corrected only where there is one on each side to pair; otherwise it is
+    // added beside what is there, so that nothing is lost (CQ-47). A national number is never replaced.
     for id in &incoming.identifiers {
-        match out.identifiers.iter_mut().find(|i| i.system == id.system) {
+        let same_system = |i: &&Identifier| i.system == id.system;
+        if out
+            .identifiers
+            .iter()
+            .filter(same_system)
+            .any(|i| compared(i) == compared(id))
+        {
+            continue;
+        }
+        let one_each = id.system != NATIONAL_NUMBER_SYSTEM
+            && incoming.identifiers.iter().filter(same_system).count() == 1
+            && existing.identifiers.iter().filter(same_system).count() == 1;
+        match out
+            .identifiers
+            .iter_mut()
+            .find(|i| one_each && i.system == id.system)
+        {
             Some(have) => have.value.clone_from(&id.value),
             None => out.identifiers.push(id.clone()),
         }
@@ -288,6 +309,19 @@ pub fn merge_update(
         }
     }
     Ok((out != *existing).then_some(out))
+}
+
+/// An identifier's value as two of them are compared: a national number is the same number with or
+/// without spaces and hyphens; a sender's own number is compared as written.
+fn compared(i: &Identifier) -> String {
+    if i.system == NATIONAL_NUMBER_SYSTEM {
+        i.value
+            .chars()
+            .filter(|c| !c.is_whitespace() && *c != '-')
+            .collect()
+    } else {
+        i.value.clone()
+    }
 }
 
 /// The subject the feed acts as: the integrator role only, so it can do exactly what the policy table gives that role.
@@ -1223,6 +1257,61 @@ mod tests {
             ..with_number
         };
         assert_eq!(merge_update(&person(), &both).unwrap_err().len(), 2);
+    }
+
+    /// CQ-47: a message never takes away an identifier the record holds without a person.
+    #[test]
+    fn a_second_identifier_of_a_system_never_overwrites_the_first() {
+        let id = |system: &str, value: &str| Identifier {
+            system: system.into(),
+            value: value.into(),
+        };
+        let national = |value| id(NATIONAL_NUMBER_SYSTEM, value);
+        let with = |identifiers| Patient {
+            identifiers,
+            ..Patient::default()
+        };
+        let existing = Patient {
+            identifiers: vec![national("9434765919")],
+            ..person()
+        };
+        // The record's number and another: whichever comes first, a person decides.
+        for sent in [["9434765919", "4010232137"], ["4010232137", "9434765919"]] {
+            let e = merge_update(&existing, &with(sent.map(national).to_vec())).unwrap_err();
+            assert!(e[0].contains("national health number"), "{e:?}");
+        }
+        // Two different numbers for a record with none: neither is chosen.
+        let none = person_without_identifiers();
+        let both = with(vec![national("9434765919"), national("4010232137")]);
+        assert!(merge_update(&none, &both).is_err());
+        // The same number written another way changes nothing.
+        let spaced = merge_update(&existing, &with(vec![national("943 476 5919")])).unwrap();
+        assert_eq!(spaced.map(|p| p.identifiers), None);
+        // Several local numbers on either side: none is replaced, new ones are added.
+        let held = Patient {
+            identifiers: vec![id("urn:hl7v2:LOCAL", "A"), id("urn:hl7v2:LOCAL", "B")],
+            ..person()
+        };
+        let out = merge_update(&held, &with(vec![id("urn:hl7v2:LOCAL", "C")]))
+            .unwrap()
+            .unwrap();
+        assert_eq!(out.identifiers.len(), 3);
+        assert_eq!(out.identifiers[..2], held.identifiers);
+        let one = Patient {
+            identifiers: vec![id("urn:hl7v2:LOCAL", "A")],
+            ..person()
+        };
+        let two = with(vec![id("urn:hl7v2:LOCAL", "B"), id("urn:hl7v2:LOCAL", "C")]);
+        let out = merge_update(&one, &two).unwrap().unwrap();
+        assert_eq!(out.identifiers.len(), 3);
+        assert_eq!(out.identifiers[0], one.identifiers[0]);
+    }
+
+    fn person_without_identifiers() -> Patient {
+        Patient {
+            identifiers: Vec::new(),
+            ..person()
+        }
     }
 
     #[test]

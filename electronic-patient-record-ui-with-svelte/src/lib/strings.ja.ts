@@ -225,6 +225,8 @@ export const JA: Strings = {
   registerTitle: "患者を登録",
   register: "登録",
   nationalNumber: "国民健康番号",
+  nationalNumberWhich:
+    "国民健康番号が複数登録されています。訂正する番号（他の番号は残ります）",
   postalCode: "郵便番号",
   sex: "性別",
   sexUnset: "未記録",
