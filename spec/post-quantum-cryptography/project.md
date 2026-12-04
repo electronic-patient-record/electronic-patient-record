@@ -62,6 +62,6 @@ A larger first message can meet old equipment that drops it (H-084). On the HL7 
 ## Not done, not verified
 
 - No connection of a running deployment was measured, and no real HL7 sender, identity provider or proxy was tried.
-- The `aws-lc-rs` build was tried on macOS arm64 and, as a small program, in the arm64 builder image. The full service image and `linux/amd64` were not built.
+- The `aws-lc-rs` build was tried on macOS arm64 and, as a small program, in the arm64 builder image. CI built the container images on 2026-12-04 (run 47422695655); an image built there was not run against a peer.
 - The FIPS 140 build of `aws-lc-rs` is not used.
 - Signatures are unchanged: nothing here is post-quantum for signing.

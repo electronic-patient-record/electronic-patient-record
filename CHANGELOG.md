@@ -13,7 +13,7 @@ The guidance in `spec/post-quantum-cryptography` applied to this project; what i
 - **The database connection does not use it.** `sqlx` stays on ring while `axa` asks for that (PQ-11).
 - **PostgreSQL:** not upgraded. The project is already on 18, and the request was to upgrade only a version below 18.
 - **Verified:** the new listener test failed before the change; the key fetch test of the real binary fails without the line that installs the provider; fmt, clippy, docs, `cargo deny`, the workspace tests, every database test on a throwaway Postgres 18, UI lint and the new UI test; a small `aws-lc-rs` program built in the arm64 builder image.
-- **Not done / not verified:** no running deployment, real sender, identity provider or proxy was measured; the service image and `linux/amd64` were not built here; the Keycloak fetch was not observed; signatures are unchanged; no cryptographer or security officer has reviewed it. Nothing here says the product is quantum-safe.
+- **Not done / not verified:** no running deployment, real sender, identity provider or proxy was measured; the service image was not built here (CI's container job built it, run 47422695655); the Keycloak fetch was not observed; signatures are unchanged; no cryptographer or security officer has reviewed it. Nothing here says the product is quantum-safe.
 
 ## 2026-12-04 - Two audits assessed and made into tasks (CQ-46 to CQ-59)
 
