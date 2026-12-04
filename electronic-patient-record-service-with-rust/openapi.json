@@ -4104,6 +4104,13 @@
           "patient": {
             "$ref": "#/components/schemas/Patient"
           },
+          "photo_record_version": {
+            "description": "The latest photo record's version, a withdrawal included; send it as expected_version when writing a photo. Null when none was ever recorded.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "photo_version": {
             "description": "Null when there is no photo or it was withdrawn.",
             "type": [

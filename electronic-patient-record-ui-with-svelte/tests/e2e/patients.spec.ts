@@ -1458,6 +1458,59 @@ const PNG_BYTES = Buffer.from(
   "base64",
 );
 
+// CQ-53: after a withdrawal the page once sent version 0 and every upload was refused. This stub numbers
+// photo records as the store does: a withdrawal is a version, and a stale writer is refused.
+test("a photo can be added again after one is withdrawn and the page reloaded", async ({
+  page,
+}) => {
+  let record = 1;
+  let held = true;
+  const expected: string[] = [];
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, {
+      ...ANN,
+      photo_version: held ? record : null,
+      photo_record_version: record,
+    }),
+  );
+  await page.route(`**/api/proxy/api/patients/${ANN.id}/photo**`, (route) => {
+    const req = route.request();
+    if (req.method() === "GET")
+      return route.fulfill({
+        status: 200,
+        contentType: "image/png",
+        body: PNG_BYTES,
+      });
+    const sent = new URL(req.url()).searchParams.get("expected_version")!;
+    expected.push(sent);
+    if (sent !== String(record))
+      return json(route, 409, { current_version: record });
+    record += 1;
+    held = !req.url().includes("/withdraw");
+    return json(route, 200, { version: record, withdrawn: !held });
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await page.getByRole("button", { name: "Remove photo" }).click();
+  await expect(page.getByText(/Photo removed/)).toBeVisible();
+  await page.reload();
+  const upload = async () => {
+    await page.getByLabel(/Photo file/).setInputFiles({
+      name: "ann.png",
+      mimeType: "image/png",
+      buffer: PNG_BYTES,
+    });
+    await page.getByRole("button", { name: "Upload photo" }).click();
+  };
+  await expect(page.getByRole("button", { name: "Remove photo" })).toHaveCount(
+    0,
+  );
+  await upload();
+  await expect(page.getByText("Photo saved.")).toBeVisible();
+  // And once more straight after, without a reload.
+  await upload();
+  await expect.poll(() => expected).toEqual(["1", "2", "3"]);
+});
+
 test("the banner shows the photo, fetched under the declared purpose; the page uploads and removes one", async ({
   page,
 }) => {

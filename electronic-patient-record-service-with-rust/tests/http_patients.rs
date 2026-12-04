@@ -69,6 +69,60 @@ fn settings() -> Vec<(&'static str, &'static str)> {
     vec![("DB_URL", url), ("EPR_REQUIRE_AUTH", "false")]
 }
 
+/// CQ-53: a read says the latest photo record version, so that a photo can follow a withdrawn one.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_photo_can_be_added_again_after_a_withdrawal_with_the_version_the_read_gives() {
+    request_with::<App, _, _>(&settings(), |server, _ctx| async move {
+        let png: &[u8] = &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
+        let body = serde_json::json!({ "patient": patient(&tag("photo"), &dob(7)) });
+        let made = server.post("/api/patients").json(&body).await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let id = made.json::<serde_json::Value>()["id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let read = async || {
+            let r = server.get(&format!("/api/patients/{id}")).await;
+            let v = r.json::<serde_json::Value>();
+            (
+                v["photo_version"].clone(),
+                v["photo_record_version"].clone(),
+            )
+        };
+        let put = async |expected: i64| {
+            server
+                .put(&format!(
+                    "/api/patients/{id}/photo?expected_version={expected}"
+                ))
+                .bytes(png.to_vec().into())
+                .await
+                .status_code()
+        };
+        let none = serde_json::Value::Null;
+        assert_eq!(read().await, (none.clone(), none.clone()));
+        assert_eq!(put(0).await, StatusCode::OK);
+        assert_eq!(read().await, (1.into(), 1.into()));
+        let withdrawn = server
+            .post(&format!(
+                "/api/patients/{id}/photo/withdraw?expected_version=1"
+            ))
+            .await;
+        assert_eq!(
+            withdrawn.status_code(),
+            StatusCode::OK,
+            "{}",
+            withdrawn.text()
+        );
+        assert_eq!(read().await, (none, 2.into()));
+        // A writer who has not read since is still refused.
+        assert_eq!(put(0).await, StatusCode::CONFLICT);
+        assert_eq!(put(2).await, StatusCode::OK);
+        assert_eq!(read().await, (3.into(), 3.into()));
+    })
+    .await;
+}
+
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn a_likely_duplicate_is_409_with_candidates_and_an_override_needs_a_reason() {

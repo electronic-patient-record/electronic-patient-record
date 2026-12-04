@@ -38,6 +38,8 @@ export interface Saved {
 export interface Stored extends Saved {
   /** The photo version to fetch, or null/absent when there is no photo. */
   photo_version?: number | null;
+  /** The latest photo record's version, a withdrawal included: what a photo write expects (CQ-53). */
+  photo_record_version?: number | null;
   /** The site's time zone, whose calendar day the age is counted on (`EPR_SITE_TIME_ZONE`); absent from an older API. */
   site_time_zone?: string;
   /** Set when this record was merged away: the surviving record's id. */

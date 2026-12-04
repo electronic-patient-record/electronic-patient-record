@@ -227,6 +227,7 @@
       // Only what a read adds can differ. Assigned only when it does, so nothing re-fetches for nothing.
       const view = {
         photo_version: res.body.photo_version,
+        photo_record_version: res.body.photo_record_version,
         replaced_by: res.body.replaced_by,
         replaces: res.body.replaces,
         site_time_zone: res.body.site_time_zone,
@@ -304,7 +305,10 @@
     const forId = stored.id;
     // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a query string built once, not state
     const q = new URLSearchParams({
-      expected_version: String(stored.photo_version ?? 0),
+      // Not the version of the photo shown: after a withdrawal there is none, and numbering goes on.
+      expected_version: String(
+        stored.photo_record_version ?? stored.photo_version ?? 0,
+      ),
     });
     if (photoReason.trim()) q.set("reason", photoReason.trim());
     const res = await sendBytes<{ errors?: string[] }>(
@@ -322,9 +326,12 @@
       // The photo version moved; read the record again, but keep what is being typed.
       const fresh = await call<Stored>("GET", `/api/patients/${forId}`);
       if (fresh.status === 200 && stored?.id === forId) {
-        stored = { ...stored, photo_version: fresh.body.photo_version };
-        if (latest)
-          latest = { ...latest, photo_version: fresh.body.photo_version };
+        const photo = {
+          photo_version: fresh.body.photo_version,
+          photo_record_version: fresh.body.photo_record_version,
+        };
+        stored = { ...stored, ...photo };
+        if (latest) latest = { ...latest, ...photo };
       }
     } else if (res.status === 409) conflict = true;
     else if (res.status === 422 && res.body?.errors)

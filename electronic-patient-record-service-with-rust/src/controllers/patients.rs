@@ -194,6 +194,9 @@ pub struct PatientView {
     pub stored: store::Stored,
     /// The photo's version, `None` when there is none or it was withdrawn.
     pub photo_version: Option<i32>,
+    /// The latest photo record's version, a withdrawal included: what `expected_version` must be
+    /// when a photo is written (CQ-53). `None` when no photo was ever recorded.
+    pub photo_record_version: Option<i32>,
     /// The surviving record, when this one was merged away.
     pub replaced_by: Option<String>,
     /// The records merged into this one.
@@ -405,10 +408,14 @@ pub(super) async fn read_service(
             .await?;
             // Whether there is a photo to fetch, so the banner does not ask for one that is not
             // there. A failed lookup fails the read: a banner must not quietly lose its photo.
-            let photo_version = match crate::photos_store::current(&ctx.pool(), &stored.id).await {
-                Ok(p) => p.filter(|p| p.bytes.is_some()).map(|p| p.version),
+            // The latest photo record's own version is given too, a withdrawal included, so that the
+            // next write can say what it last saw (CQ-53).
+            let photo = match crate::photos_store::current(&ctx.pool(), &stored.id).await {
+                Ok(p) => p,
                 Err(e) => return Err(ApiError::from(&e)),
             };
+            let photo_record_version = photo.as_ref().map(|p| p.version);
+            let photo_version = photo.filter(|p| p.bytes.is_some()).map(|p| p.version);
             // Merge status (ID-5): a record merged away says where it went; a surviving record
             // says what was merged into it. A failed lookup fails the read.
             let replaced_by = match links::merged_into(&ctx.pool(), &stored.id).await {
@@ -422,6 +429,7 @@ pub(super) async fn read_service(
             Ok(PatientView {
                 stored,
                 photo_version,
+                photo_record_version,
                 replaced_by,
                 replaces,
                 site_time_zone: crate::site::time_zone(),

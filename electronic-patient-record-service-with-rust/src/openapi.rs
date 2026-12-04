@@ -180,6 +180,7 @@ fn identity_schemas() -> Value {
                 "patient": {"$ref": "#/components/schemas/Patient"},
                 "drill": {"type": "boolean"},
                 "photo_version": {"type": ["integer", "null"], "description": "Null when there is no photo or it was withdrawn."},
+                "photo_record_version": {"type": ["integer", "null"], "description": "The latest photo record's version, a withdrawal included; send it as expected_version when writing a photo. Null when none was ever recorded."},
                 "replaced_by": {"type": ["string", "null"], "description": "The surviving record, when this one was merged away."},
                 "replaces": {"type": "array", "items": {"type": "string"}},
                 "site_time_zone": {"type": "string"}
@@ -3776,6 +3777,7 @@ mod tests {
         let view = serde_json::to_value(PatientView {
             stored: stored.clone(),
             photo_version: Some(1),
+            photo_record_version: Some(1),
             replaced_by: Some("y".into()),
             replaces: vec!["z".into()],
             site_time_zone: "UTC".into(),

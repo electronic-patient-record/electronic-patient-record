@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-04 - A photo can be added again after one is withdrawn (CQ-53, H-017)
+
+- **Clinical risk:** reduces it. Before, once a photo (a wrong one, say) was withdrawn, the screen could never add another: every upload was a conflict.
+- **Changed:** `GET /api/patients/{id}` also gives `photo_record_version`, and the page sends it. `photo_version` still means there is a photo.
+- **Verified:** an HTTP database test and a browser test that both failed before; every database test on a throwaway Postgres 18.
+- **Not done / not verified:** not tried from the browser against a running API; `/api/me/patients` does not give the new field (that page writes no photo).
+
 ## 2026-12-04 - Saving identity keeps the open chart (CQ-48, H-016)
 
 - **Clinical risk:** reduces it. Before, after saving a patient's identity the chart lost the photo, the merged records and the site's time zone until reloaded, so a time typed at a New York site was sent as UTC (09:30 as 09:30Z, five hours early).
