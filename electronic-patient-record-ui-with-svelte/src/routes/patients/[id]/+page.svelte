@@ -29,6 +29,7 @@
     formToPatient,
     nationalNumbers,
     patientToForm,
+    type Saved,
     type Stored,
   } from "#lib/patient.js";
   import { dataAge } from "#lib/data-age.js";
@@ -223,22 +224,20 @@
     lookFailed = false;
     if (res.body.version < stored.version) return;
     if (res.body.version === stored.version) {
+      // Only what a read adds can differ. Assigned only when it does, so nothing re-fetches for nothing.
+      const view = {
+        photo_version: res.body.photo_version,
+        replaced_by: res.body.replaced_by,
+        replaces: res.body.replaces,
+        site_time_zone: res.body.site_time_zone,
+      };
       if (
-        res.body.photo_version !== stored.photo_version ||
-        res.body.replaced_by !== stored.replaced_by
+        (Object.keys(view) as (keyof typeof view)[]).some(
+          (k) => JSON.stringify(view[k]) !== JSON.stringify(stored![k]),
+        )
       ) {
-        stored = {
-          ...stored,
-          photo_version: res.body.photo_version,
-          replaced_by: res.body.replaced_by,
-        };
-        if (latest) {
-          latest = {
-            ...latest,
-            photo_version: res.body.photo_version,
-            replaced_by: res.body.replaced_by,
-          };
-        }
+        stored = { ...stored, ...view };
+        if (latest) latest = { ...latest, ...view };
       }
       return;
     }
@@ -354,7 +353,7 @@
     saved = null;
     conflict = false;
     const res = await call<
-      Stored & { errors?: string[]; error_codes?: unknown }
+      Saved & { errors?: string[]; error_codes?: unknown }
     >("PUT", `/api/patients/${forId}`, {
       patient: formToPatient(form, base),
       expected_version: version,
@@ -365,10 +364,14 @@
     if (common) {
       message = TEXT[common];
     } else if (res.status === 200) {
-      stored = res.body;
+      // CQ-48: the answer is the stored version only. What a read adds (the photo, merged records, the
+      // site's time zone) stays on screen, and is then read again.
+      stored = { ...stored, ...res.body };
+      latest = null;
       form = patientToForm(res.body.patient);
       reason = "";
       saved = TEXT.saved.replace("{v}", String(res.body.version));
+      void look();
     } else if (res.status === 409) {
       conflict = true;
     } else if (res.status === 422 && res.body?.errors) {

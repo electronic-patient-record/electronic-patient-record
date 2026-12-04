@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-04 - Saving identity keeps the open chart (CQ-48, H-016)
+
+- **Clinical risk:** reduces it. Before, after saving a patient's identity the chart lost the photo, the merged records and the site's time zone until reloaded, so a time typed at a New York site was sent as UTC (09:30 as 09:30Z, five hours early).
+- **Changed:** the save's answer is merged into what is shown, then the record is read again (one more audited read per save). The background look also picks up changes to merged records and the zone.
+- **Verified:** a browser test that failed before; the whole browser suite and unit tests.
+- **Not done / not verified:** the browser test uses a stubbed API; values already recorded with the wrong time are not searched for; whether a missing zone should block time entry instead of meaning UTC is not decided.
+
 ## 2026-12-04 - An edit or feed message keeps identifiers nobody changed (CQ-47, H-085)
 
 - **Clinical risk:** reduces it, and changes what a clinician sees. Before, saving any field of a record with two national numbers wrote the first over the second, and an HL7 update carrying the record's number and another replaced it with the other. New hazard H-085, open.

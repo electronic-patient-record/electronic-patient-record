@@ -24,11 +24,18 @@ export interface PatientRecord {
   temporary_identity?: boolean;
 }
 
-export interface Stored {
+/** A stored version, which is all a write answers with. */
+export interface Saved {
   id: string;
   version: number;
   author: string;
   patient: PatientRecord;
+  /** A drill or test record (EC-10): not a real patient. Absent from an older API means not a drill. */
+  drill?: boolean;
+}
+
+/** A read of one patient: the stored version and what only a read says about it. */
+export interface Stored extends Saved {
   /** The photo version to fetch, or null/absent when there is no photo. */
   photo_version?: number | null;
   /** The site's time zone, whose calendar day the age is counted on (`EPR_SITE_TIME_ZONE`); absent from an older API. */
@@ -37,8 +44,6 @@ export interface Stored {
   replaced_by?: string | null;
   /** The records merged into this one and still merged. */
   replaces?: string[];
-  /** A drill or test record (EC-10): not a real patient. Absent from an older API means not a drill. */
-  drill?: boolean;
 }
 
 export interface MatchResult {

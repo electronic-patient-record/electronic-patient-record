@@ -36,6 +36,15 @@ const CANDIDATE = {
   conflicts: [],
 };
 
+// What the API answers a PUT with: the stored version only, none of the view fields a GET adds (CQ-48).
+const saved = (version: number, patient: unknown) => ({
+  id: ANN.id,
+  version,
+  author: ANN.author,
+  patient,
+  drill: false,
+});
+
 const json = (route: Route, status: number, body: unknown) =>
   route.fulfill({ status, json: body });
 
@@ -847,7 +856,7 @@ test("editing sends the expected version and keeps what the form does not show",
   await page.route(`**/api/proxy/api/patients/${ANN.id}`, async (route) => {
     if (route.request().method() === "PUT") {
       put = route.request().postDataJSON();
-      return json(route, 200, { ...ANN, version: 3, patient: put!.patient });
+      return json(route, 200, saved(3, put!.patient));
     }
     return json(route, 200, ANN);
   });
@@ -914,6 +923,61 @@ test("a record with two national numbers shows both, an edit keeps both, and a c
     identifiers[1],
     { system: NATIONAL, value: "1234567881" },
   ]);
+});
+
+// CQ-48: the answer to a save once replaced the whole chart, so the zone fell back to UTC.
+test("saving identity keeps the site's time zone, the photo and the merged records", async ({
+  page,
+}) => {
+  await stubAllergies(page);
+  const view = {
+    ...ANN,
+    site_time_zone: "America/New_York",
+    photo_version: 4,
+    replaces: ["22222222-2222-4222-8222-222222222222"],
+  };
+  let version = ANN.version;
+  let current = ANN.patient;
+  let gets = 0;
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, async (route) => {
+    if (route.request().method() === "PUT") {
+      version += 1;
+      current = route.request().postDataJSON().patient;
+      return json(route, 200, saved(version, current));
+    }
+    gets += 1;
+    // The read after a save is held back: the chart must be right without it.
+    if (gets > 1) return;
+    return json(route, 200, { ...view, version, patient: current });
+  });
+  const sent: Json[] = [];
+  await page.route("**/api/proxy/api/patients/*/observations", (route) => {
+    if (route.request().method() !== "POST")
+      return json(route, 200, { observations: [] });
+    sent.push(route.request().postDataJSON());
+    return json(route, 201, OBS({}));
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await expect(
+    page.getByRole("button", { name: "Remove photo" }),
+  ).toBeVisible();
+  await page.getByLabel("Postcode").fill("NN1 1NN");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saved." }),
+  ).toHaveText("Saved. Version 3.");
+  await expect(
+    page.getByRole("button", { name: "Remove photo" }),
+  ).toBeVisible();
+  await expect(page.getByText(view.replaces[0]!)).toBeVisible();
+  const vitals = page.getByRole("region", { name: "Vital signs" });
+  await vitals.getByLabel("Value (/min)").fill("72");
+  await vitals.getByLabel(/^Measured at/).fill("2026-12-01T09:30");
+  await vitals.getByRole("button", { name: "Record vital sign" }).click();
+  await expect(vitals.getByText("Vital sign recorded.")).toBeVisible();
+  expect(sent[0].observation.effective_at).toBe("2026-12-01T14:30:00Z");
+  // And the page reads again, for what only a read says.
+  expect(gets).toBe(2);
 });
 
 test("a stale edit says the record changed and offers a reload", async ({
