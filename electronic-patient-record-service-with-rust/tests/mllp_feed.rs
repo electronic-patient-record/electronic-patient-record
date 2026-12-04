@@ -780,6 +780,68 @@ async fn a_sender_that_needs_ae_for_kept_refusals_can_have_it_but_a_type_not_han
 }
 
 #[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn an_update_that_would_give_a_merged_person_a_second_national_number_waits_for_a_person() {
+    // CQ-46: refused for good and kept, not answered as a passing failure that the sender repeats.
+    use electronic_patient_record::{links, patients_store};
+    use electronic_patient_record_matcher::{Identifier, NATIONAL_NUMBER_SYSTEM};
+    let db = db().await;
+    let addr = start(&db, |_| {}).await;
+    let (mrn, family, d) = (tag("mrn"), tag("Merged"), dob());
+    let mut s = TcpStream::connect(addr).await.unwrap();
+    let ack = send(&mut s, &adt("A28", &tag("M"), &mrn, &family, &d, ""))
+        .await
+        .unwrap();
+    assert_eq!(code(&ack), "AA", "{ack}");
+    let found = patients_store::search(
+        &db,
+        &patients_store::Search {
+            family: Some(family.clone()),
+            ..Default::default()
+        },
+    )
+    .await
+    .unwrap();
+    let survivor = found.first().expect("registered").clone();
+
+    // A second record of the same person, holding a national number, merged into the first.
+    let seed: u32 = std::process::id() % 1_000_000;
+    let mut numbers = (0..)
+        .map(|i: u32| format!("{:09}", 700_000_000 + seed * 100 + i))
+        .filter_map(|nine| {
+            (0..10)
+                .map(|c| format!("{nine}{c}"))
+                .find(|n| electronic_patient_record_matcher::is_valid_national_number(n))
+        });
+    let (held, sent) = (numbers.next().unwrap(), numbers.next().unwrap());
+    let mut other = survivor.patient.clone();
+    other.id = None;
+    other.identifiers = vec![Identifier {
+        system: NATIONAL_NUMBER_SYSTEM.into(),
+        value: held,
+    }];
+    let source = patients_store::create(&db, "t", None, &other)
+        .await
+        .unwrap()
+        .id;
+    let mut tx = db.begin().await.unwrap();
+    links::merge(&mut *tx, &survivor.id, &source, "admin", "same person")
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+
+    let update = adt("A08", &tag("M"), &mrn, &family, &d, "")
+        .replace("PID|1||", &format!("PID|1||{sent}^^^NHS^NH~"));
+    let ack = send(&mut s, &update).await.unwrap();
+    assert_ne!(code(&ack), "AA", "{ack}");
+    assert!(ack.contains("kept for review by a person"), "{ack}");
+    assert!(!ack.contains("temporary failure"), "{ack}");
+    assert!(!ack.contains(&sent), "{ack}");
+    let now = patients_store::current(&db, &survivor.id).await.unwrap();
+    assert_eq!(now.version, survivor.version, "nothing changed");
+}
+
+#[tokio::test]
 async fn a_refusal_that_cannot_be_kept_is_answered_ae_so_the_sender_tries_again() {
     // No database: nothing can be read or kept, so a resend is exactly what is wanted.
     let db = sqlx::postgres::PgPoolOptions::new()

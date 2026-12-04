@@ -591,6 +591,10 @@ async fn apply_message(
                         "the record changed meanwhile, please retry".into(),
                     ));
                 }
+                // Sending it again cannot help: a person must look (CQ-46). The words name no value.
+                Err(StoreError::NotSamePerson { message, .. }) => {
+                    return Err(Refusal::Conflict(vec![message]));
+                }
                 Err(e) => return Err(temporary(&e)),
             }
         }

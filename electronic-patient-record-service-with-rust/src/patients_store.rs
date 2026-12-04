@@ -302,7 +302,8 @@ pub async fn current(db: impl Into<Db<'_>>, id: &str) -> Result<Stored, StoreErr
 /// [`StoreError::NotFound`] for an unknown id; [`StoreError::Conflict`] when `expected_version` is
 /// not the current version, including when a concurrent writer got there first;
 /// [`StoreError::TemporaryIdentityCleared`] when the record stops being a temporary identity and
-/// no reason says why.
+/// no reason says why; [`StoreError::NotSamePerson`] when a changed identifier differs from one on a
+/// record merged with this one.
 pub async fn update(
     db: impl Into<Db<'_>>,
     id: &str,
@@ -324,6 +325,9 @@ pub async fn update(
         && reason.is_none_or(|r| r.trim().is_empty())
     {
         return Err(StoreError::TemporaryIdentityCleared);
+    }
+    if now.patient.identifiers != patient.identifiers {
+        crate::links::refuse_clashing_edit(&mut *db, &now.id, &now.patient, patient).await?;
     }
     let mut body = patient.clone();
     body.id = None;

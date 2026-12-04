@@ -518,7 +518,11 @@ pub(super) async fn update_service(
             commit(tx).await?;
             Ok(stored)
         }
-        Err(e @ (StoreError::Conflict { .. } | StoreError::NotFound)) => {
+        Err(
+            e @ (StoreError::Conflict { .. }
+            | StoreError::NotFound
+            | StoreError::NotSamePerson { .. }),
+        ) => {
             // Nothing was written; end the transaction before the refusal is audited.
             let _ = tx.rollback().await;
             audit_access(

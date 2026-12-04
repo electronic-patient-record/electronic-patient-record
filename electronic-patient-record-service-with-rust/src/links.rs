@@ -142,6 +142,84 @@ pub fn judge(source: &Patient, target: &Patient) -> Result<(f64, &'static str), 
     }
 }
 
+/// The matcher's codes that say two records carry different verified national identifiers.
+fn identifier_clash(a: &Patient, b: &Patient) -> Option<Vec<ConflictCode>> {
+    let codes: Vec<ConflictCode> = crate::packs::engine()
+        .compare(a, b)
+        .conflict_codes
+        .into_iter()
+        .filter(|c| {
+            matches!(
+                c,
+                ConflictCode::DifferentNationalNumbers | ConflictCode::DifferentIhis
+            )
+        })
+        .collect();
+    (!codes.is_empty()).then_some(codes)
+}
+
+const NUMBERS_DIFFER_IN_MERGE: &str = "these do not look like the same person (a record already merged with one of them has a different verified national identifier)";
+const NUMBERS_DIFFER_ON_EDIT: &str = "a record merged with this one has a different verified national identifier: unmerge them first, or correct the identifier";
+
+/// Refuse a merge that would put two different verified national identifiers into one person through records already
+/// merged (CQ-46, H-020): every record on one side against every record on the other. Only identifiers refuse here, so
+/// that an old name or address on a merged record does not.
+async fn refuse_clash_across(
+    db: &mut sqlx::PgConnection,
+    source_id: &str,
+    target_id: &str,
+) -> Result<(), StoreError> {
+    let mut targets = Vec::new();
+    for id in linked_ids(&mut *db, target_id).await? {
+        targets.push(patients_store::current(&mut *db, &id).await?.patient);
+    }
+    for id in linked_ids(&mut *db, source_id).await? {
+        let source = patients_store::current(&mut *db, &id).await?.patient;
+        if let Some(codes) = targets.iter().find_map(|t| identifier_clash(&source, t)) {
+            return Err(NotSamePerson {
+                message: NUMBERS_DIFFER_IN_MERGE.into(),
+                codes,
+            }
+            .into());
+        }
+    }
+    Ok(())
+}
+
+/// Refuse an edit of `patient_id` from `before` to `after` that brings in an identifier clashing with a record merged
+/// with it, in either direction (CQ-46). A clash that was already there does not stop the edit, so that a group joined
+/// before this check can still be corrected. Takes the merge lock, so call inside the transaction that writes.
+///
+/// # Errors
+///
+/// [`StoreError::NotSamePerson`], or [`StoreError::Db`].
+pub(crate) async fn refuse_clashing_edit(
+    db: &mut sqlx::PgConnection,
+    patient_id: &str,
+    before: &Patient,
+    after: &Patient,
+) -> Result<(), StoreError> {
+    lock(&mut *db).await?;
+    let mut components = component_of_many(&mut *db, &[patient_id.to_string()]).await?;
+    // No entry means nothing is merged with this record.
+    let Some(others) = components.remove(&patient_id.to_lowercase()) else {
+        return Ok(());
+    };
+    for id in others {
+        let other = patients_store::current(&mut *db, &id).await?.patient;
+        if let Some(codes) = identifier_clash(after, &other)
+            && identifier_clash(before, &other).is_none()
+        {
+            return Err(NotSamePerson {
+                message: NUMBERS_DIFFER_ON_EDIT.into(),
+                codes,
+            }
+            .into());
+        }
+    }
+    Ok(())
+}
+
 /// Where a record has been merged to: the surviving record at the top of the chain of active
 /// merges, or `None` if the record is live.
 ///
@@ -472,6 +550,7 @@ pub async fn merge(
         &crate::death_store::for_matching(&mut *db, &target.id, &target.patient).await?,
     )
     .map_err(StoreError::from)?;
+    refuse_clash_across(&mut *db, &source.id, &target.id).await?;
     let row = sqlx::query(AssertSqlSafe(format!(
         "INSERT INTO patient_link_versions
                    (link_id, version, author, reason, source_patient_id, target_patient_id, status,

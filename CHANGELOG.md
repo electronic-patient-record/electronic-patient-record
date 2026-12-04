@@ -3,6 +3,14 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-04 - A chain of merges cannot join two different national numbers (CQ-46, H-020)
+
+- **Clinical risk:** reduces it. Before, A (one number) merged into B (none) and B into C (another number) were all accepted, and C's chart included A's. H-020's controls and residual are updated; its status is unchanged and unreviewed.
+- **Changed:** a merge compares every record on one side with every record on the other; an edit that brings such a clash into merged records is refused (422, audited); an HL7 update that would do so is kept for a person, not answered as a passing failure. Only differing verified identifiers refuse, so an old name on a merged record does not.
+- **A person can now be stopped:** correcting a wrong number on a surviving record is refused while the wrong one is on a record merged into it. Unmerge first.
+- **Verified:** three database tests that failed before the change; fmt, clippy, the workspace tests and every database test on a throwaway Postgres 18.
+- **Not done / not verified:** groups already joined are not searched for; not run over the HTTP API; the screens show the service's English text for a refused edit; two records that share one number where one holds a second are still not a clash in the published matcher (CQ-52).
+
 ## 2026-12-04 - Post-quantum key exchange, in part (SE-12, PQ-1, PQ-3, PQ-5)
 
 The guidance in `spec/post-quantum-cryptography` applied to this project; what it does and does not is in [project.md](spec/post-quantum-cryptography/project.md). This supersedes the 2026-11-25 answer "not yet" to OQ-PQ2.

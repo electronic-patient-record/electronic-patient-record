@@ -250,6 +250,132 @@ async fn bad_merges_are_refused_with_a_reason() {
     }
 }
 
+/// A valid national number that no other test or earlier run is likely to hold.
+fn national_number(salt: u32) -> String {
+    let seed = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .subsec_nanos()
+        .wrapping_add(salt * 7919);
+    (0..)
+        .map(|i: u32| format!("{:09}", (seed + i) % 1_000_000_000))
+        .find_map(|nine| {
+            (0..10)
+                .map(|check| format!("{nine}{check}"))
+                .find(|n| electronic_patient_record_matcher::is_valid_national_number(n))
+        })
+        .unwrap()
+}
+
+/// The person of [`person`], holding `number` as a national number.
+fn numbered(family: &str, number: Option<&str>) -> Patient {
+    Patient {
+        names: vec![HumanName {
+            family: Some(family.into()),
+            given: vec!["Sam".into()],
+        }],
+        birth_date: Some("1975-06-01".into()),
+        identifiers: number
+            .into_iter()
+            .map(|n| electronic_patient_record_matcher::Identifier {
+                system: electronic_patient_record_matcher::NATIONAL_NUMBER_SYSTEM.into(),
+                value: n.into(),
+            })
+            .collect(),
+        ..Default::default()
+    }
+}
+
+async fn register(db: &PgPool, patient: &Patient) -> String {
+    patients_store::create(db, "t", None, patient)
+        .await
+        .unwrap()
+        .id
+}
+
+fn clashes(refused: Result<impl std::fmt::Debug, StoreError>, why: &str) {
+    match refused {
+        Err(StoreError::NotSamePerson { conflict_codes, .. }) => assert!(
+            conflict_codes
+                .to_string()
+                .contains("different_national_numbers"),
+            "{why}: {conflict_codes}"
+        ),
+        other => panic!("{why}: expected a refusal, got {other:?}"),
+    }
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_chain_of_merges_cannot_join_two_different_national_numbers() {
+    // CQ-46, H-020: B has no number, so each direct pair is acceptable, and A and C are not.
+    let db = db().await;
+    let family = tag("bridge");
+    let (x, y) = (national_number(1), national_number(2));
+    for (why, first, second) in [
+        ("the numbered record merged first", Some(&x), Some(&y)),
+        ("the other way round", Some(&y), Some(&x)),
+    ] {
+        let a = register(&db, &numbered(&family, first.map(String::as_str))).await;
+        let b = register(&db, &numbered(&family, None)).await;
+        let c = register(&db, &numbered(&family, second.map(String::as_str))).await;
+        // A into B, then B into C: C would stand for A.
+        merge(&db, &b, &a).await.unwrap();
+        clashes(merge(&db, &c, &b).await, why);
+        // And C into B, where the number that clashes is already underneath the survivor.
+        clashes(merge(&db, &b, &c).await, why);
+        assert_eq!(
+            links::sources_of(&db, &b).await.unwrap(),
+            vec![a.clone()],
+            "{why}: the first link stands and nothing was added"
+        );
+        assert_eq!(links::merged_into(&db, &c).await.unwrap(), None, "{why}");
+    }
+    // The same number written another way is the same number.
+    let spaced = format!("{} {} {}", &x[..3], &x[3..6], &x[6..]);
+    let a = register(&db, &numbered(&family, Some(&x))).await;
+    let b = register(&db, &numbered(&family, None)).await;
+    let c = register(&db, &numbered(&family, Some(&spaced))).await;
+    merge(&db, &b, &a).await.unwrap();
+    merge(&db, &c, &b).await.unwrap();
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn an_edit_cannot_give_a_merged_person_a_second_national_number() {
+    // CQ-46: the same joining of two numbers, made by an edit after the merge.
+    let db = db().await;
+    let family = tag("late");
+    let (x, y) = (national_number(3), national_number(4));
+    let source = register(&db, &numbered(&family, Some(&x))).await;
+    let survivor = register(&db, &numbered(&family, None)).await;
+    merge(&db, &survivor, &source).await.unwrap();
+    let update = async |version: i32, patient: Patient| {
+        let mut tx = db.begin().await.unwrap();
+        let r = patients_store::update(&mut *tx, &survivor, version, "t", None, &patient).await;
+        if r.is_ok() {
+            tx.commit().await.unwrap();
+        }
+        r
+    };
+    clashes(
+        update(1, numbered(&family, Some(&y))).await,
+        "a number that differs from the merged record's",
+    );
+    assert_eq!(
+        patients_store::current(&db, &survivor)
+            .await
+            .unwrap()
+            .version,
+        1
+    );
+    // The number the merged record holds, and an edit that touches no identifier, are both fine.
+    update(1, numbered(&family, Some(&x))).await.unwrap();
+    let mut moved = numbered(&family, Some(&x));
+    moved.birth_date = Some("1975-06-02".into());
+    update(2, moved).await.unwrap();
+}
+
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn a_chain_deeper_than_sixteen_merges_is_an_error_not_a_wrong_answer() {
