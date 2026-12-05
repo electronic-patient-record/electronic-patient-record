@@ -3,6 +3,14 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - A replayed answer is authorized again (CQ-55, H-043)
+
+- **Clinical risk:** a disclosure fix. Before, a retry with the same idempotency key got the kept patient data for up to a day after the care relationship ended or disclosure was refused, and a replayed registration was audited with no patient.
+- **Changed:** before a kept answer about a patient is given, the decision to read it is made again; a refusal is 403 with no body, is audited naming the patient, and writes nothing. The key is unchanged.
+- **Behaviour change:** where `EPR_REQUIRE_PERMISSION_BASIS` is on, a replay of a clinical write sent without a basis is refused.
+- **Verified:** a test with login on that failed before (201 with the observation after the relationship ended); every database test on a throwaway Postgres 18.
+- **Not done / not verified:** answers on routes that name no patient, the second record of a merge, and security labels added since the first answer are not decided again; a proxy's replay and break-the-glass expiry are not tested.
+
 ## 2026-12-04 - A photo can be added again after one is withdrawn (CQ-53, H-017)
 
 - **Clinical risk:** reduces it. Before, once a photo (a wrong one, say) was withdrawn, the screen could never add another: every upload was a conflict.

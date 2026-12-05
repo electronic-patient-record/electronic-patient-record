@@ -46,7 +46,10 @@ fn unique(label: &str) -> String {
 #[ignore = "needs Postgres: set DB_URL"]
 async fn a_key_belongs_to_the_subject_that_sent_it() {
     let idp = TestIdp::start().await;
-    let map: Value = json!({ "clinician": { "role": ["clinician"] } });
+    let map: Value = json!({
+        "clinician": { "role": ["clinician"] },
+        "clinical-admin": { "role": ["clinical-admin"] },
+    });
     // This app's own settings: no process environment is written, so the file can join `main.rs`.
     let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
     let role_map = map.to_string();
@@ -67,6 +70,10 @@ async fn a_key_belongs_to_the_subject_that_sent_it() {
         })
     };
     let (a, b) = (token(sub_a), token(sub_b));
+    let admin = idp.token(|c| {
+        c["realm_access"] = json!({ "roles": ["clinical-admin"] });
+        c["sub"] = json!("0c4f1e2a-0000-4000-8000-0000000000e3");
+    });
 
     request_with::<App, _, _>(&settings, |server, ctx| async move {
         let (ah, av) = bearer(&a);
@@ -161,6 +168,117 @@ async fn a_key_belongs_to_the_subject_that_sent_it() {
             2,
             "one row per subject and key"
         );
+
+        // CQ-55: a kept answer holds patient data, so who may have it is decided again.
+        let (dh, dv) = bearer(&admin);
+        let purpose = (
+            HeaderName::from_static("x-purpose-of-use"),
+            HeaderValue::from_static("treatment"),
+        );
+        let keyed = |url: String, k: String, body: Value| {
+            let (server, key, ah, av, purpose) =
+                (&server, key.clone(), ah.clone(), av.clone(), purpose.clone());
+            async move {
+                server
+                    .post(&url)
+                    .add_header(ah, av)
+                    .add_header(purpose.0, purpose.1)
+                    .add_header(key, HeaderValue::from_str(&k).unwrap())
+                    .json(&body)
+                    .await
+            }
+        };
+        let family = unique("replay");
+        let register = json!({ "patient": { "names": [{ "family": family, "given": [family] }],
+            "birth_date": "1931-02-03" }, "override_reason": "idempotency test" });
+        let pk = unique("patient");
+        let made = keyed("/api/patients".into(), pk.clone(), register.clone()).await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let pid = made.json::<Value>()["id"].as_str().unwrap().to_string();
+        let audited = |reference: &str| {
+            let sql = format!(
+                "SELECT count(*)::bigint AS n FROM audit_events_all \
+                     WHERE patient_ref = 'Patient/{pid}' AND {reference}"
+            );
+            let db = ctx.pool();
+            async move {
+                sqlx::query(AssertSqlSafe(sql))
+                    .fetch_optional(&db)
+                    .await
+                    .unwrap()
+                    .unwrap()
+                    .try_get::<i64, _>("n")
+                    .unwrap()
+            }
+        };
+        let again = keyed("/api/patients".into(), pk.clone(), register.clone()).await;
+        assert_eq!(again.header(&replayed), "true", "{}", again.text());
+        assert_eq!(
+            audited("resource_ref = 'IdempotentReplay'").await,
+            1,
+            "a replayed create names the patient it showed"
+        );
+
+        let care = server
+            .post(&format!("/api/patients/{pid}/relationships"))
+            .add_header(dh.clone(), dv.clone())
+            .json(&json!({ "relationship": {
+                "subject": sub_a, "kind": "care-team", "status": "active" } }))
+            .await;
+        assert_eq!(care.status_code(), StatusCode::CREATED, "{}", care.text());
+        let care = care.json::<Value>();
+        let url = format!("/api/patients/{pid}/observations");
+        let ok = json!({ "observation": {
+            "code": "8867-4", "value": 72.0, "unit": "/min",
+            "effective_at": "2026-12-01T09:30:00Z", "status": "final" }, "reason": "entered late" });
+        let ok_key = unique("obs");
+        let first = keyed(url.clone(), ok_key.clone(), ok.clone()).await;
+        assert_eq!(first.status_code(), StatusCode::CREATED, "{}", first.text());
+        let again = keyed(url.clone(), ok_key.clone(), ok.clone()).await;
+        assert_eq!(again.header(&replayed), "true", "{}", again.text());
+
+        let ended = server
+            .put(&format!(
+                "/api/patients/{pid}/relationships/{}",
+                care["id"].as_str().unwrap()
+            ))
+            .add_header(dh.clone(), dv.clone())
+            .json(&json!({ "relationship": {
+                "subject": sub_a, "kind": "care-team", "status": "ended" },
+                "expected_version": care["version"], "reason": "left the team" }))
+            .await;
+        assert_eq!(ended.status_code(), StatusCode::OK, "{}", ended.text());
+        let refused = keyed(url.clone(), ok_key.clone(), ok.clone()).await;
+        assert_eq!(refused.status_code(), StatusCode::FORBIDDEN, "{}", refused.text());
+        assert!(!refused.text().contains("8867-4"), "{}", refused.text());
+        assert!(refused.maybe_header(&replayed).is_none());
+        assert_eq!(
+            audited("outcome <> 0 AND resource_ref = 'Observation/read'").await,
+            1,
+            "the refusal names the patient"
+        );
+
+        // A refusal of disclosure recorded since the first answer holds a replayed create back too.
+        let objection = server
+            .post(&format!("/api/patients/{pid}/consents"))
+            .add_header(dh.clone(), dv.clone())
+            .json(&json!({ "consent": { "kind": "general", "status": "active",
+                "provisions": [{ "effect": "deny", "purposes": ["treatment"] }] } }))
+            .await;
+        assert_eq!(objection.status_code(), StatusCode::CREATED, "{}", objection.text());
+        let refused = keyed("/api/patients".into(), pk.clone(), register.clone()).await;
+        assert_eq!(refused.status_code(), StatusCode::FORBIDDEN, "{}", refused.text());
+        assert!(!refused.text().contains(&family), "{}", refused.text());
+        let rows = sqlx::query(AssertSqlSafe(format!(
+            "SELECT count(*)::bigint AS n FROM observation_versions WHERE patient_id = '{pid}'::uuid"
+        )))
+        .fetch_optional(&ctx.pool())
+        .await
+        .unwrap()
+        .unwrap()
+        .try_get::<i64, _>("n")
+        .unwrap();
+        assert_eq!(rows, 1, "no retry wrote again");
     })
     .await;
 }

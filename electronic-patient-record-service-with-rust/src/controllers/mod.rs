@@ -35,7 +35,7 @@ pub mod tasks;
 pub mod treatment_refusals;
 pub mod watch_list;
 
-pub(crate) use common::{LEFT_OUT, RECONSTRUCTION};
+pub(crate) use common::{LEFT_OUT, RECONSTRUCTION, authorize_replay};
 
 use axa::routes::AppRoutes;
 

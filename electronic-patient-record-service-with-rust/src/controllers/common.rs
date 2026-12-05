@@ -415,6 +415,48 @@ pub(super) async fn authorize_scoped(
     Err(refusal)
 }
 
+/// Whether an answer kept under an idempotency key may be given again about `patient_id` (CQ-55): the record
+/// decision as it stands now. Giving it again discloses it, so the decision is the one to **read** the resource,
+/// which applies the relationship, a refusal of disclosure and break-the-glass; where no role of the caller may
+/// read that resource at all, the decision is the one the write itself needs. A refusal is audited, naming the patient.
+///
+/// # Errors
+///
+/// The refusal, or the failed lookup.
+pub(crate) async fn authorize_replay(
+    db: &PgPool,
+    headers: &HeaderMap,
+    agent: &Agent,
+    subject: &Subject,
+    template: &str,
+    requirement: crate::routes::Requirement,
+    patient_id: &str,
+) -> Result<(), ApiError> {
+    let purpose = purpose_of(headers)?;
+    let may_read = subject.roles.iter().any(|r| {
+        policy::permitted_actions(*r, requirement.resource).contains(&policy::Action::Read)
+    });
+    let action = if may_read {
+        policy::Action::Read
+    } else {
+        requirement.action
+    };
+    let scope = template
+        .ends_with("/photo/withdraw")
+        .then_some(Scope::Photo);
+    authorize_scoped(
+        db,
+        agent,
+        subject,
+        requirement.resource,
+        action,
+        purpose,
+        Some(patient_id),
+        scope,
+    )
+    .await
+}
+
 /// A database failure at the start of a request: 503 when the database cannot serve for now (the rule the stores
 /// use, [`crate::store::unavailable`]), a plain 500 for anything else.
 fn db_failed(e: &sqlx::Error, what: &str) -> ApiError {

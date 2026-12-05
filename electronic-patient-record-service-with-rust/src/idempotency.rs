@@ -9,7 +9,9 @@
 //! Only a `2xx` or `3xx` answer is kept. A refusal or failure releases the key, so the client can fix
 //! the request and send it again with the same key. Keys are per token subject and expire after a day;
 //! the kept answer can hold patient data, so [`run_loop`] sweeps expired rows. A replay is audited (it
-//! discloses the answer again), and if that row cannot be written the replay is refused.
+//! discloses the answer again), and if that row cannot be written the replay is refused. For an answer about a
+//! patient (one named in the path, or the one a create made) the record decision is made again first, so a
+//! caller who has since lost the right to read it gets a refusal and not the kept answer (CQ-55).
 //!
 //! **A run holds its key for the key's whole life.** A run lost to a crash, or one that wrote the record
 //! and then could not keep its answer, may have written; a retry under its key is a 409 until the key
@@ -24,9 +26,12 @@
 use crate::api_error::ApiError;
 use crate::audit::{self, Action, Event};
 use crate::auth::Agent;
+use crate::controllers::authorize_replay;
+use crate::policy::Subject;
 use axa::idempotency::{ConfigError, Idempotency, REPLAYED, idempotent};
 use axum::{
     Router,
+    body::{Body, to_bytes},
     extract::{Request, State},
     http::Method,
     middleware::{Next, from_fn_with_state},
@@ -104,8 +109,23 @@ pub fn layer(router: Router, keys: Idempotency, db: PgPool) -> Router {
         .layer(from_fn_with_state(Gate { db }, audit_replay_mw))
 }
 
-/// Outside the keys: a replay discloses its answer again, so it is an audit row, and a replay that
-/// cannot be audited is refused.
+/// The patient a replayed create made, from the kept answer: `POST /api/patients` names none in its path.
+/// `None` when the answer cannot be read or names none.
+async fn created_patient(res: Response) -> Option<(Response, String)> {
+    let (parts, body) = res.into_parts();
+    let bytes = to_bytes(body, MAX_RESPONSE).await.ok()?;
+    let id = serde_json::from_slice::<serde_json::Value>(&bytes)
+        .ok()?
+        .get("id")
+        .and_then(serde_json::Value::as_str)
+        .and_then(crate::ids::uuid)?
+        .to_string();
+    Some((Response::from_parts(parts, Body::from(bytes)), id))
+}
+
+/// Outside the keys: a replay discloses its answer again, so who may have it is decided again (CQ-55), it is
+/// an audit row, and a replay that cannot be decided or audited is refused. The key is not touched: the write
+/// is never run a second time.
 async fn audit_replay_mw(State(gate): State<Gate>, req: Request, next: Next) -> Response {
     if !covered(req.method(), req.uri().path()) || !req.headers().contains_key(HEADER) {
         return next.run(req).await;
@@ -115,16 +135,48 @@ async fn audit_replay_mw(State(gate): State<Gate>, req: Request, next: Next) -> 
     let route_template = crate::routes::lookup(&method, &raw_path)
         .map_or("unknown", |r| r.0)
         .to_owned();
-    let patient_ref = raw_path
+    let requirement = crate::routes::lookup(&method, &raw_path);
+    let mut patient = raw_path
         .strip_prefix("/api/patients/")
         .and_then(|rest| rest.split('/').next())
         .and_then(crate::ids::uuid)
-        .map(|id| format!("Patient/{id}"));
-    let agent = req.extensions().get::<Agent>().map(|a| a.0.clone());
-    let res = next.run(req).await;
+        .map(|id| id.to_string());
+    let agent = req.extensions().get::<Agent>().cloned();
+    // With login on and no subject, a subject with no role: refused.
+    let subject = req
+        .extensions()
+        .get::<Subject>()
+        .cloned()
+        .unwrap_or_else(Subject::default);
+    let headers = req.headers().clone();
+    let mut res = next.run(req).await;
     let (true, Some(agent)) = (res.headers().contains_key(REPLAYED), agent) else {
         return res;
     };
+    if raw_path == "/api/patients" {
+        let Some((kept, id)) = created_patient(res).await else {
+            tracing::error!("refusing to replay: the kept answer names no patient");
+            return ApiError::internal().into_response();
+        };
+        res = kept;
+        patient = Some(id);
+    }
+    if let (Some(id), Some((template, requirement))) = (&patient, requirement)
+        && let Err(refused) = authorize_replay(
+            &gate.db,
+            &headers,
+            &agent,
+            &subject,
+            template,
+            requirement,
+            id,
+        )
+        .await
+    {
+        return refused.into_response();
+    }
+    let patient_ref = patient.map(|id| format!("Patient/{id}"));
+    let agent = agent.0;
     let mut event = Event::new(Action::Read, agent);
     event.resource_ref = Some("IdempotentReplay".to_string());
     event.patient_ref = patient_ref;
