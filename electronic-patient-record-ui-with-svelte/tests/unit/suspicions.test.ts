@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   EMPTY_FORM,
   EMPTY_OUTCOME,
@@ -441,8 +441,40 @@ describe("correcting a suspicion", () => {
   });
 });
 
-// CQ-48: with no site zone set nothing typed is read, and a stored point is left alone.
+// CQ-48: with no site zone set nothing typed is read, "Now" is sent in UTC, and a stored point is left alone.
 describe("with no site time zone set", () => {
+  it('takes "Now" as the moment of sending, to the minute, in UTC', () => {
+    vi.useFakeTimers({ now: new Date("2026-12-05T10:07:45Z") });
+    try {
+      const current = {
+        patient_told: "told",
+        point_of_suspicion: "2026-11-09T09:30:00Z",
+      };
+      const { body } = buildAmendment(
+        current,
+        1,
+        {
+          told: "told",
+          point: "",
+          pointNow: true,
+          instruction: "",
+          reason: "seen now",
+        },
+        undefined,
+      );
+      expect(
+        (body as { suspicion: { point_of_suspicion: string } }).suspicion
+          .point_of_suspicion,
+      ).toBe("2026-12-05T10:07:00Z");
+      expect(
+        buildSuspicion({ ...EMPTY_FORM, pointNow: true }, [WALES], undefined)
+          .problems,
+      ).not.toContain("point");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("refuses a new suspicion, saying why", () => {
     const built = buildSuspicion(EMPTY_FORM, [WALES], undefined);
     expect(built.problems).toContain("point");

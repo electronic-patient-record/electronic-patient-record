@@ -1,6 +1,7 @@
 <script lang="ts">
   // A typed date and time, read in the site's zone, which the label names (XP-18, H-087). A time the clock repeats
-  // asks which of the two. With no site zone set there is nothing to type into (CQ-48).
+  // asks which of the two. "Now" can always be
+  // chosen; with no site zone set it is the only choice, as there is nothing to type into (CQ-48).
   import { TEXT } from "./i18n.js";
   import { wallTimes } from "./vitals.js";
 
@@ -11,6 +12,7 @@
     kept = null,
     value = $bindable(),
     instant = $bindable(),
+    now = $bindable(),
   }: {
     id: string;
     label: string;
@@ -19,10 +21,11 @@
     kept?: string | null;
     value: string;
     instant: string | undefined;
+    now: boolean | undefined;
   } = $props();
 
   const choices = $derived.by(() => {
-    if (!zone || value === kept) return [];
+    if (!zone || now || value === kept) return [];
     const times = wallTimes(value, zone);
     return times.kind === "repeated" ? times.choices : [];
   });
@@ -32,10 +35,14 @@
   <label for={id}>
     {TEXT.siteTimeLabel.replace("{label}", label).replace("{zone}", zone)}
   </label>
-  <input {id} type="datetime-local" bind:value />
+  <input {id} type="datetime-local" bind:value disabled={now} />
 {:else}
   <p {id} role="note">{label}: {TEXT.siteTimeNoZone}</p>
 {/if}
+<label>
+  <input id={`${id}-now`} type="checkbox" bind:checked={now} />
+  {TEXT.timeNow}
+</label>
 {#if choices.length}
   <label for={`${id}-which`}>{TEXT.vitalTimeWhich}</label>
   <select id={`${id}-which`} bind:value={instant}>

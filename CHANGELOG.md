@@ -3,6 +3,14 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - Every time entry offers "Now", saved as UTC (CQ-48, H-087)
+
+- **Clinical risk:** something that happened earlier could be recorded as now. "Now" is never ticked for the reader; nothing else stops it. H-087 stays open; its scores are unchanged.
+- **Decided (maintainer):** any time entry allows "Now" and saves it as UTC.
+- **Changed:** vital sign, asking now, decision ability, withdrawal heard and point of suspicion (new and correction) have a "Now" checkbox, with or without a site zone; it sends the minute at which the record is sent. With no `EPR_SITE_TIME_ZONE` these records can therefore be made, dated now only; this replaces the refusal in the entry below. A vital sign with no zone no longer sends the time its form opened.
+- **Verified:** UI lint and type checks, unit tests, 310 browser tests.
+- **Not done / not verified:** the browser tests use a stubbed API; decision ability has no browser test that ticks "Now", and the suspicion forms have unit tests only for it; a form re-sent after a lost answer, in a later minute, carries a different time under the same idempotency key, and what the reader then sees was not tried; the new text in 22 languages is machine-written, not reviewed; times are still shown in UTC when no zone is set.
+
 ## 2026-12-05 - No site time zone, no typed time (CQ-48, H-087)
 
 - **Before upgrading: set `EPR_SITE_TIME_ZONE`** (an IANA name; `UTC` if the site is on UTC). Without it the clinician UI now refuses typed times, so new vital signs, asking-now records, decision-ability judgements, heard withdrawals and suspicions cannot be recorded there.

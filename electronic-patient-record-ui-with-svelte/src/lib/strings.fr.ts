@@ -654,8 +654,9 @@ export const FR: Strings = {
   vitalValueLabel: "Valeur",
   vitalMeasuredAt: "Mesuré à (heure du site, {zone})",
   siteTimeLabel: "{label} (heure du site, {zone})",
+  timeNow: "Maintenant (l’heure de l’envoi)",
   siteTimeNoZone:
-    "aucune heure ne peut être saisie, car aucun fuseau horaire du site n’est défini pour ce service. Demandez à la personne qui l’exploite de définir EPR_SITE_TIME_ZONE.",
+    "Aucune heure ne peut être saisie : aucun fuseau horaire du site n’est défini pour ce service (EPR_SITE_TIME_ZONE). Seul « Maintenant » peut être choisi.",
   vitalNoValueTick: "Aucune valeur",
   vitalReasonLabel: "Pourquoi il n'y a pas de valeur",
   vitalRangeLow: "Plage à partir de (facultatif)",

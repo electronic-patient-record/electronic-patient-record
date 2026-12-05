@@ -640,8 +640,9 @@ export const SV: Strings = {
   vitalValueLabel: "Värde",
   vitalMeasuredAt: "Mätt kl. (enhetens tid, {zone})",
   siteTimeLabel: "{label} (enhetens tid, {zone})",
+  timeNow: "Nu (tidpunkten då du skickar)",
   siteTimeNoZone:
-    "ingen tid kan anges, eftersom tjänsten inte har någon tidszon för platsen. Be den som driver tjänsten att ange EPR_SITE_TIME_ZONE.",
+    "Ingen tid kan skrivas in: tjänsten har ingen tidszon för platsen (EPR_SITE_TIME_ZONE). Endast ”Nu” kan väljas.",
   vitalNoValueTick: "Inget värde",
   vitalReasonLabel: "Varför det inte finns något värde",
   vitalRangeLow: "Intervall från (valfritt)",

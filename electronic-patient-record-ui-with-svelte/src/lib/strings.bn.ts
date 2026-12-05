@@ -640,8 +640,9 @@ export const BN: Strings = {
   vitalValueLabel: "মান",
   vitalMeasuredAt: "মাপার সময় (স্থানীয় সময়, {zone})",
   siteTimeLabel: "{label} (স্থানীয় সময়, {zone})",
+  timeNow: "এখন (পাঠানোর সময়)",
   siteTimeNoZone:
-    "কোনো সময় লেখা যাবে না, কারণ এই পরিষেবায় সাইটের কোনো সময় অঞ্চল নির্ধারণ করা নেই। যিনি এটি চালান তাঁকে EPR_SITE_TIME_ZONE নির্ধারণ করতে বলুন।",
+    "কোনো সময় লেখা যাবে না: এই পরিষেবায় সাইটের সময় অঞ্চল নির্ধারণ করা নেই (EPR_SITE_TIME_ZONE)। কেবল “এখন” বেছে নেওয়া যায়।",
   vitalNoValueTick: "কোনো মান নেই",
   vitalReasonLabel: "কেন কোনো মান নেই",
   vitalRangeLow: "সীমা শুরু (ঐচ্ছিক)",

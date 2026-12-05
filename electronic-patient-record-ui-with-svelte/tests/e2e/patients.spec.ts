@@ -7106,9 +7106,10 @@ test.describe("with no site time zone set, no time can be typed", () => {
   const NO_ZONE = { ...ANN, site_time_zone_set: false };
   const note = /no site time zone set/;
 
-  test("vital signs: no new entry, and a correction keeps the instant it has", async ({
+  test("vital signs: a new entry takes only Now, and a correction keeps the instant it has", async ({
     page,
   }) => {
+    await page.clock.install({ time: new Date("2026-12-05T10:00:20Z") });
     await stubAllergies(page);
     await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
       json(route, 200, NO_ZONE),
@@ -7134,10 +7135,21 @@ test.describe("with no site time zone set, no time can be typed", () => {
     await expect(section.getByText(note)).toBeVisible();
     await expect(section.getByLabel(/^Measured at/)).toHaveCount(0);
     await section.getByLabel("Value (/min)").fill("80");
+    // Nothing is chosen for the reader.
     await section.getByRole("button", { name: "Record vital sign" }).click();
     await expect(section.getByRole("status")).toContainText(note);
     expect(sent).toHaveLength(0);
+    await section.getByRole("checkbox", { name: /^Now/ }).check();
+    // The form has been open a while: "now" is when it is sent.
+    await page.clock.fastForward("07:00");
+    await section.getByRole("button", { name: "Record vital sign" }).click();
+    await expect.poll(() => sent.length).toBe(1);
+    expect((sent[0] as { observation: Json }).observation).toMatchObject({
+      effective_at: "2026-12-05T10:07:00Z",
+      value: 80,
+    });
     await section.getByRole("button", { name: "Correct", exact: true }).click();
+    await expect(section.getByText(note)).toBeVisible();
     await section.getByLabel("Value (/min)").fill("82");
     await section
       .getByLabel("Reason for this entry (needed for an old reading)")
@@ -7146,24 +7158,25 @@ test.describe("with no site time zone set, no time can be typed", () => {
     await expect(
       section.getByText("Correction saved as a new version."),
     ).toBeVisible();
-    expect((sent[0] as { observation: Json }).observation).toMatchObject({
+    expect((sent[1] as { observation: Json }).observation).toMatchObject({
       effective_at: "2026-10-26T13:30:00.000000Z",
       value: 82,
     });
   });
 
-  test("asking now, decision ability and a withdrawal heard send nothing", async ({
+  test("asking now, decision ability and a withdrawal heard take only Now, sent in UTC", async ({
     page,
   }) => {
+    await page.clock.install({ time: new Date("2026-12-05T10:00:20Z") });
     await stubAllergies(page);
     await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
       json(route, 200, NO_ZONE),
     );
-    const sent: string[] = [];
+    const sent: Json[] = [];
     const stub = (pattern: string, body: unknown) =>
       page.route(pattern, (route) => {
         if (route.request().method() !== "GET")
-          sent.push(route.request().url());
+          sent.push(route.request().postDataJSON());
         return json(route, 200, body);
       });
     await stub("**/api/proxy/api/patients/*/asking-now**", {
@@ -7208,7 +7221,14 @@ test.describe("with no site time zone set, no time can be typed", () => {
     await asking.getByRole("button", { name: /^Mark every question/ }).click();
     await asking.getByLabel(/^Who asked/).fill("Dr A");
     await asking.getByRole("button", { name: "Record it" }).click();
-    await expect(asking.getByRole("status")).toContainText(note);
+    await expect(asking.getByRole("status")).toContainText("When");
+    expect(sent).toHaveLength(0);
+    await asking.getByRole("checkbox", { name: /^Now/ }).check();
+    await asking.getByRole("button", { name: "Record it" }).click();
+    await expect.poll(() => sent.length).toBe(1);
+    expect((sent[0] as { asked: Json }).asked).toMatchObject({
+      at: "2026-12-05T10:00:00Z",
+    });
 
     await expect(page.locator("#da-at")).toContainText(note);
 
@@ -7223,8 +7243,50 @@ test.describe("with no site time zone set, no time can be typed", () => {
     await item.getByLabel(/^Who heard, read or saw it/).fill("the night nurse");
     await item.getByLabel(/^Why/).fill("heard overnight");
     await item.getByRole("button", { name: "Save the change" }).click();
-    await expect(refusals.getByRole("status")).toContainText(note);
-    expect(sent).toHaveLength(0);
+    await expect(refusals.getByRole("status")).toHaveText(
+      "Say who heard it and when.",
+    );
+    expect(sent).toHaveLength(1);
+    await item.getByRole("checkbox", { name: /^Now/ }).check();
+    await item.getByRole("button", { name: "Save the change" }).click();
+    await expect.poll(() => sent.length).toBe(2);
+    expect(
+      (sent[1] as { refusal: { withdrawal: Json } }).refusal.withdrawal,
+    ).toMatchObject({ at: "2026-12-05T10:00:00Z" });
     await axe(page);
+  });
+});
+
+test('with a site zone, ticking "Now" sends the moment of sending, not what was typed', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-05T10:00:20Z") });
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, { ...ANN, site_time_zone: "America/New_York" }),
+  );
+  const sent: Json[] = [];
+  await page.route("**/api/proxy/api/patients/*/asking-now**", (route) => {
+    if (route.request().method() === "POST") {
+      sent.push(route.request().postDataJSON());
+      return json(route, 201, { id: "a1", version: 1 });
+    }
+    return json(route, 200, { records: [], left_against_advice: 0 });
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const asking = page.getByRole("region", {
+    name: "Asked now, or leaving against advice",
+  });
+  const when = asking.getByLabel("When (site time, America/New_York)");
+  await when.fill("2026-11-27T10:30");
+  await asking.getByRole("checkbox", { name: /^Now/ }).check();
+  await expect(when).toBeDisabled();
+  await asking.getByLabel("What was offered").fill("admission");
+  await asking.getByLabel("Risks explained").selectOption("yes");
+  await asking.getByRole("button", { name: /^Mark every question/ }).click();
+  await asking.getByLabel(/^Who asked/).fill("Dr A");
+  await asking.getByRole("button", { name: "Record it" }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect((sent[0] as { asked: Json }).asked).toMatchObject({
+    at: "2026-12-05T10:00:00Z",
   });
 });

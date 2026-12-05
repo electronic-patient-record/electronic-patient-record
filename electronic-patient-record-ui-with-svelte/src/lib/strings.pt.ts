@@ -651,8 +651,9 @@ export const PT: Strings = {
   vitalValueLabel: "Valor",
   vitalMeasuredAt: "Medido em (hora do local, {zone})",
   siteTimeLabel: "{label} (hora do local, {zone})",
+  timeNow: "Agora (a hora do envio)",
   siteTimeNoZone:
-    "não é possível introduzir nenhuma hora, porque este serviço não tem o fuso horário do local definido. Peça a quem o gere que defina EPR_SITE_TIME_ZONE.",
+    "Não é possível escrever nenhuma hora: este serviço não tem o fuso horário do local definido (EPR_SITE_TIME_ZONE). Só se pode escolher «Agora».",
   vitalNoValueTick: "Sem valor",
   vitalReasonLabel: "Por que não há valor",
   vitalRangeLow: "Faixa de (opcional)",

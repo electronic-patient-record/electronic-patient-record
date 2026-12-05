@@ -366,7 +366,10 @@ export function typedInstant(
   wall: string,
   zone: string | undefined,
   instant?: string,
+  now = false,
 ): { at: string } | { problem: string } {
+  // "Now" is chosen: the moment of sending, in UTC, which needs no zone (CQ-48).
+  if (now) return { at: thisMinute() };
   // No site zone is set: nothing typed is read, and UTC is not assumed (CQ-48).
   if (!zone) return { problem: TEXT.siteTimeNoZone };
   const times = wallTimes(wall, zone);
@@ -382,6 +385,13 @@ export function typedInstant(
       return chosen ? { at: chosen.at } : { problem: TEXT.vitalTimeRepeated };
     }
   }
+}
+
+/** Now as a UTC instant, to the minute: a new entry claims no seconds. */
+export function thisMinute(): string {
+  return new Date(Math.floor(Date.now() / 60_000) * 60_000)
+    .toISOString()
+    .replace(/\.\d{3}Z$/, "Z");
 }
 
 /** The wall time in the site's zone to show for a stored instant, or "" for something that is not one. */
@@ -439,10 +449,13 @@ export interface VitalForm {
   kept?: KeptInstant | null;
   /** The instant chosen for a wall time the clock repeats. */
   instant?: string;
+  /** "Now" is chosen: the typed time is ignored. */
+  now?: boolean;
 }
 
 /** The measured instant the form names, or the sentence saying what to fix. */
 function measuredInstant(f: VitalForm): { at: string } | { problem: string } {
+  if (f.now) return typedInstant("", f.siteZone, undefined, true);
   if (f.kept && f.kept.measuredAt === f.measuredAt) return { at: f.kept.at };
   return typedInstant(f.measuredAt, f.siteZone, f.instant);
 }

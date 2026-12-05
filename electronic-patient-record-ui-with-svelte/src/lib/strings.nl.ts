@@ -648,8 +648,9 @@ export const NL: Strings = {
   vitalValueLabel: "Waarde",
   vitalMeasuredAt: "Gemeten op (tijd van de locatie, {zone})",
   siteTimeLabel: "{label} (tijd van de locatie, {zone})",
+  timeNow: "Nu (het tijdstip van verzenden)",
   siteTimeNoZone:
-    "er kan geen tijd worden ingevoerd, omdat voor deze dienst geen tijdzone van de locatie is ingesteld. Vraag de beheerder om EPR_SITE_TIME_ZONE in te stellen.",
+    "Er kan geen tijd worden getypt: voor deze dienst is geen tijdzone van de locatie ingesteld (EPR_SITE_TIME_ZONE). Alleen “Nu” kan worden gekozen.",
   vitalNoValueTick: "Geen waarde",
   vitalReasonLabel: "Waarom er geen waarde is",
   vitalRangeLow: "Bereik vanaf (optioneel)",

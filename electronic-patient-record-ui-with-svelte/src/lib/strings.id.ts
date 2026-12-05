@@ -651,8 +651,9 @@ export const ID: Strings = {
   vitalValueLabel: "Nilai",
   vitalMeasuredAt: "Diukur pada (waktu lokasi, {zone})",
   siteTimeLabel: "{label} (waktu lokasi, {zone})",
+  timeNow: "Sekarang (waktu saat dikirim)",
   siteTimeNoZone:
-    "waktu tidak dapat dimasukkan, karena layanan ini belum memiliki zona waktu lokasi. Minta pengelola layanan untuk mengatur EPR_SITE_TIME_ZONE.",
+    "Waktu tidak dapat diketik: layanan ini belum memiliki zona waktu lokasi (EPR_SITE_TIME_ZONE). Hanya “Sekarang” yang dapat dipilih.",
   vitalNoValueTick: "Tidak ada nilai",
   vitalReasonLabel: "Mengapa tidak ada nilai",
   vitalRangeLow: "Rentang dari (opsional)",

@@ -95,6 +95,7 @@
   let witnessed = $state<Known | "">("");
   let at = $state("");
   let atInstant = $state("");
+  let atNow = $state(false);
   let by = $state("");
   let idempotencyKey = newIdempotencyKey();
 
@@ -150,7 +151,7 @@
 
   async function recordNow() {
     message = null;
-    const when = typedInstant(at, entryZone, atInstant);
+    const when = typedInstant(at, entryZone, atInstant, atNow);
     const unanswered = [
       [offered.trim(), TEXT.anOffered],
       [risks, TEXT.anRisks],
@@ -161,8 +162,7 @@
       [written, TEXT.anWritten],
       [signed, TEXT.anSigned],
       [witnessed, TEXT.anWitnessed],
-      // With no site zone there is no box to answer; the zone's own message says so below.
-      [entryZone ? at : "no-zone", TEXT.anAt],
+      [atNow ? "now" : at, TEXT.anAt],
       [by.trim(), TEXT.anBy],
     ]
       .filter(([v]) => v === "")
@@ -218,6 +218,7 @@
         at =
         by =
           "";
+      atNow = false;
       risks =
         benefits =
         alternatives =
@@ -431,6 +432,7 @@
           zone={entryZone}
           bind:value={at}
           bind:instant={atInstant}
+          bind:now={atNow}
         />
         <label for="an-by">{TEXT.anBy}</label>
         <input id="an-by" bind:value={by} autocomplete="off" />

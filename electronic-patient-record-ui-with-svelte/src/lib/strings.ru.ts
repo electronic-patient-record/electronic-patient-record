@@ -647,8 +647,9 @@ export const RU: Strings = {
   vitalValueLabel: "Значение",
   vitalMeasuredAt: "Измерено в (время площадки, {zone})",
   siteTimeLabel: "{label} (время площадки, {zone})",
+  timeNow: "Сейчас (время отправки)",
   siteTimeNoZone:
-    "ввести время нельзя, потому что для этой службы не задан часовой пояс учреждения. Попросите того, кто её обслуживает, задать EPR_SITE_TIME_ZONE.",
+    "Время ввести нельзя: для этой службы не задан часовой пояс учреждения (EPR_SITE_TIME_ZONE). Можно выбрать только «Сейчас».",
   vitalNoValueTick: "Нет значения",
   vitalReasonLabel: "Почему нет значения",
   vitalRangeLow: "Диапазон от (необязательно)",

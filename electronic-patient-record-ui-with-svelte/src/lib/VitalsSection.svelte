@@ -9,6 +9,7 @@
     enteredInErrorRecord,
     formToRequest,
     keepInstant,
+    thisMinute,
     type KeptInstant,
     loadHistory,
     type ObservationVersion,
@@ -59,22 +60,21 @@
   // The instant the form started from: sent back exactly unless the time is edited (AG-4, H-034).
   let kept = $state<KeptInstant | null>(null);
   let instant = $state("");
+  let atNow = $state(false);
   /**
    * With no site zone a stored entry's instant is still kept, so it can be corrected; a new entry gets none, because
-   * its time could not be seen or changed (CQ-48).
+   * its time could not be seen: "Now" has to be chosen (CQ-48).
    */
   function startAt(at: string, onRecord = false) {
     const from = entryZone || onRecord ? keepInstant(at, entryZone) : null;
     kept = from;
     measuredAt = from?.measuredAt ?? "";
     instant = "";
+    atNow = false;
   }
-  /** Now, to the minute: a new entry claims no seconds. */
-  const thisMinute = () =>
-    new Date(Math.floor(Date.now() / 60_000) * 60_000).toISOString();
   // The two instants of a time the clock repeats, once the time is edited to one.
   const choices = $derived.by(() => {
-    if (!entryZone || kept?.measuredAt === measuredAt) return [];
+    if (!entryZone || atNow || kept?.measuredAt === measuredAt) return [];
     const times = wallTimes(measuredAt, entryZone);
     return times.kind === "repeated" ? times.choices : [];
   });
@@ -205,9 +205,10 @@
       absentReason,
       low,
       high,
-      measuredAt,
+      measuredAt: entryZone ? measuredAt : "",
       siteZone: entryZone,
       kept,
+      now: atNow,
       instant,
     });
     if (!built.ok) {
@@ -495,11 +496,16 @@
           id="vs-at"
           type="datetime-local"
           bind:value={measuredAt}
+          disabled={atNow}
           required
         />
       {:else}
         <p id="vs-at" role="note">{TEXT.siteTimeNoZone}</p>
       {/if}
+      <label>
+        <input id="vs-at-now" type="checkbox" bind:checked={atNow} />
+        {TEXT.timeNow}
+      </label>
       {#if choices.length}
         <label for="vs-instant">{TEXT.vitalTimeWhich}</label>
         <select id="vs-instant" bind:value={instant} required>

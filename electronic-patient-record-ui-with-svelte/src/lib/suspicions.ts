@@ -126,6 +126,8 @@ export interface RaiseForm {
   point: string; // a datetime-local value, in the site's zone
   /** The instant chosen for a time the clock repeats. */
   pointInstant?: string;
+  /** "Now" is chosen: the typed point is ignored. */
+  pointNow?: boolean;
   source: "" | "clinician" | "screening-programme" | "result";
   by: string;
   groundsKind: "" | "criterion" | "result" | "judgement";
@@ -184,7 +186,7 @@ export function buildSuspicion(
   const p = pathways.find((x) => x.id === f.pathway);
   if (!p) problems.push("pathway");
   if (!f.condition.trim()) problems.push("condition");
-  const at = typedInstant(f.point, zone, f.pointInstant);
+  const at = typedInstant(f.point, zone, f.pointInstant, f.pointNow);
   if ("problem" in at) problems.push("point");
   // Why a time that was typed names no instant.
   const time = (!zone || f.point) && "problem" in at ? at.problem : undefined;
@@ -270,6 +272,8 @@ export interface AmendForm {
   point: string; // a datetime-local value, in the site's zone
   /** The instant chosen for a time the clock repeats. */
   pointInstant?: string;
+  /** "Now" is chosen: the typed point is ignored. */
+  pointNow?: boolean;
   instruction: string;
   reason: string;
 }
@@ -292,8 +296,8 @@ export function buildAmendment(
   const next: Record<string, unknown> = { ...current, patient_told: f.told };
   const wasPoint = String(current.point_of_suspicion ?? "");
   let time: string | undefined;
-  if (f.point !== siteInput(wasPoint, zone)) {
-    const at = typedInstant(f.point, zone, f.pointInstant);
+  if (f.pointNow || f.point !== siteInput(wasPoint, zone)) {
+    const at = typedInstant(f.point, zone, f.pointInstant, f.pointNow);
     if ("problem" in at) {
       problems.push("point");
       if (f.point) time = at.problem;

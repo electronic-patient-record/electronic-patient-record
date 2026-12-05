@@ -12,7 +12,7 @@
 # with login off.
 #
 # Set EPR_SITE_TIME_ZONE too (for example Europe/London, or UTC): without it the clinician UI refuses
-# typed times, so vital signs and other timed records cannot be entered there.
+# typed times, and a timed record can only be dated "Now".
 #
 # NOT FOR CLINICAL USE. This is a scaffold. Authorization is built beyond "has a valid token": a role gate on every
 # route, record-level decisions with care relationship, purpose and consent, and break-the-glass (service spec/index.md).

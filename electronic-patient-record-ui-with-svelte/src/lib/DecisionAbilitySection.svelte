@@ -86,6 +86,7 @@
   let about = $state("");
   let at = $state("");
   let atInstant = $state("");
+  let atNow = $state(false);
   let conscious = $state<Known | "">("");
   let communicates = $state<Communicates | "">("");
   let decides = $state<Decides | "">("");
@@ -159,11 +160,10 @@
 
   async function recordNow() {
     message = null;
-    const when = typedInstant(at, entryZone, atInstant);
+    const when = typedInstant(at, entryZone, atInstant, atNow);
     const unanswered = [
       [about.trim(), TEXT.daAbout],
-      // With no site zone there is no box to answer; the zone's own message says so below.
-      [entryZone ? at : "no-zone", TEXT.daAt],
+      [atNow ? "now" : at, TEXT.daAt],
       [conscious, TEXT.daConscious],
       [communicates, TEXT.daCommunicates],
       [decides, TEXT.daDecides],
@@ -204,6 +204,7 @@
     if (common) message = TEXT[common];
     else if (res.status === 201) {
       about = at = helpWords = because = by = "";
+      atNow = false;
       conscious = communicates = decides = "";
       help = [];
       idempotencyKey = newIdempotencyKey();
@@ -338,6 +339,7 @@
           zone={entryZone}
           bind:value={at}
           bind:instant={atInstant}
+          bind:now={atNow}
         />
         {@render choose(
           "da-conscious",

@@ -93,6 +93,7 @@
       zone={entryZone}
       bind:value={f.point}
       bind:instant={f.pointInstant}
+      bind:now={f.pointNow}
     />
     <label for={id("source")}>{TEXT.raiseSource}</label>
     <select id={id("source")} bind:value={f.source}>

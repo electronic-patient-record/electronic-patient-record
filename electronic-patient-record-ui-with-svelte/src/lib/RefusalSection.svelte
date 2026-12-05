@@ -86,12 +86,14 @@
   let noticedBy = $state("");
   let heardAt = $state("");
   let heardInstant = $state("");
+  let heardNow = $state(false);
 
   function startChange(r: ListedRefusal, a: typeof action) {
     changing = r.id;
     action = a;
     why = a === "withdrawal" ? TEXT.rfWithdrawalWhy : "";
     noticedBy = heardAt = "";
+    heardNow = false;
     message = null;
   }
 
@@ -111,11 +113,11 @@
     if (action === "doubt") {
       next = { ...base, state: "doubted", doubt: why.trim() };
     } else if (action === "withdrawal") {
-      if (!noticedBy.trim() || (entryZone && !heardAt)) {
+      if (!noticedBy.trim() || (!heardNow && !heardAt)) {
         message = TEXT.rfWithdrawalNeeded;
         return;
       }
-      const heard = typedInstant(heardAt, entryZone, heardInstant);
+      const heard = typedInstant(heardAt, entryZone, heardInstant, heardNow);
       if ("problem" in heard) {
         message = heard.problem;
         return;
@@ -292,6 +294,7 @@
                   zone={entryZone}
                   bind:value={heardAt}
                   bind:instant={heardInstant}
+                  bind:now={heardNow}
                 />
               {/if}
               <label for="rf-why">

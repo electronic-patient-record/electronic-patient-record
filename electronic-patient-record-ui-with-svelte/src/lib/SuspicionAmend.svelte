@@ -92,6 +92,7 @@
       kept={start().point}
       bind:value={f.point}
       bind:instant={f.pointInstant}
+      bind:now={f.pointNow}
     />
     <label for={id("instruction")}>{TEXT.raiseInstruction}</label>
     <input
