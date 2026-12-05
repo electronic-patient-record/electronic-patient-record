@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - A late refresh no longer undoes a photo change (CQ-59, H-016)
+
+- **Clinical risk:** reduces it, and changes what a clinician sees: a photo helps tell who the patient is.
+- **Changed:** a background look sent before a photo upload or removal was answered is dropped; it could show the old photo state again.
+- **Verified:** a browser test that failed before; two more for the refresh rules that already held (an older version never wins; a merge and a withdrawn photo at the same version show; typing survives); the UI unit and browser tests.
+- **Not done / not verified:** the tests use a stubbed API; the removal case has no test of its own.
+
 ## 2026-12-05 - A restore drill that checks what came back (CQ-58, H-086)
 
 - **Clinical risk:** new hazard H-086 (a restored record missing or altered, unnoticed), open; severity and likelihood are the author's proposal. No change to what a clinician sees.

@@ -333,6 +333,8 @@
       photoMessage = withdraw ? TEXT.photoRemoved : TEXT.photoSaved;
       photoFile = null;
       photoReason = "";
+      // A look still in flight may answer with the photo as it was before: drop it (CQ-59).
+      lookTicket++;
       // The photo version moved; read the record again, but keep what is being typed.
       const fresh = await call<Stored>("GET", `/api/patients/${forId}`);
       if (fresh.status === 200 && stored?.id === forId) {

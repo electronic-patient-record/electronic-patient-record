@@ -4204,6 +4204,130 @@ test("a patient page look answered 403 removes the record and every action, and 
   await axe(page);
 });
 
+// CQ-59: what a look may and may not change. `answer` is what the next read gets; `looked` waits for it to be applied.
+async function looking(page: Page, first: Record<string, unknown>) {
+  const state = { answer: first, reads: 0 };
+  await stubAllergies(page);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) => {
+    state.reads++;
+    return json(route, 200, state.answer);
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await expect(page.getByRole("heading", { name: "SMITH, Ann" })).toBeVisible();
+  const looked = async () => {
+    const answered = page.waitForResponse(
+      `**/api/proxy/api/patients/${ANN.id}`,
+    );
+    await lookAgain(page);
+    await (await answered).finished();
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 100)));
+  };
+  return { state, looked };
+}
+
+const smythe = {
+  ...ANN.patient,
+  names: [{ family: "Smythe", given: ["Ann"] }],
+};
+
+test("a look never replaces a newer version with an older one, and keeps what is being typed", async ({
+  page,
+}) => {
+  const { state, looked } = await looking(page, { ...ANN, version: 5 });
+  await page.getByLabel("Given name").fill("Annie");
+  state.answer = { ...ANN, version: 4, patient: smythe };
+  await looked();
+  await expect(page.getByRole("heading", { name: "SMITH, Ann" })).toBeVisible();
+  await expect(page.getByText("Version: 5")).toBeVisible();
+  await expect(page.getByText(/Someone else changed this record/)).toHaveCount(
+    0,
+  );
+  await expect(page.getByLabel("Given name")).toHaveValue("Annie");
+});
+
+test("a merge and a withdrawn photo seen at the same version show, and typing survives them", async ({
+  page,
+}) => {
+  const OTHER = "22222222-2222-4222-8222-222222222222";
+  const { state, looked } = await looking(page, {
+    ...ANN,
+    photo_version: 2,
+    photo_record_version: 2,
+    replaced_by: null,
+    replaces: [],
+  });
+  const remove = page.getByRole("button", { name: "Remove photo" });
+  await expect(remove).toBeVisible();
+  await page.getByLabel("Given name").fill("Annie");
+
+  // Withdrawn elsewhere, and another record merged into this one: the identity version is unchanged.
+  state.answer = {
+    ...ANN,
+    photo_version: null,
+    photo_record_version: 3,
+    replaced_by: null,
+    replaces: [OTHER],
+    merges: [{ source: OTHER, target: ANN.id }],
+  };
+  await looked();
+  await expect(remove).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: "Merge records" }).getByRole("listitem"),
+  ).toContainText(OTHER);
+  await expect(page.getByLabel("Given name")).toHaveValue("Annie");
+
+  // Then this record is merged away: it says so, and is read-only.
+  state.answer = { ...state.answer, replaced_by: OTHER };
+  await looked();
+  await expect(page.getByText(/This record was merged into/)).toBeVisible();
+  await expect(page.getByLabel("Given name")).toHaveCount(0);
+});
+
+// A look sent before the photo changed answers with the record as it was before.
+test("a look in flight while the photo changes does not bring the old photo state back", async ({
+  page,
+}) => {
+  const old = { ...ANN, photo_version: null, photo_record_version: 0 };
+  const held: (() => Promise<void>)[] = [];
+  let reads = 0;
+  await stubAllergies(page);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) => {
+    reads++;
+    if (reads === 1) return json(route, 200, old);
+    if (reads === 2) {
+      held.push(() => json(route, 200, old));
+      return;
+    }
+    return json(route, 200, {
+      ...ANN,
+      photo_version: 1,
+      photo_record_version: 1,
+    });
+  });
+  await page.route(`**/api/proxy/api/patients/${ANN.id}/photo**`, (route) =>
+    json(route, 200, { version: 1 }),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await expect(page.getByRole("heading", { name: "SMITH, Ann" })).toBeVisible();
+  await lookAgain(page);
+  await expect.poll(() => held.length).toBe(1);
+  await page
+    .getByLabel("Photo file (PNG or JPEG, up to 512 KiB)")
+    .setInputFiles({
+      name: "p.png",
+      mimeType: "image/png",
+      buffer: Buffer.from([137, 80, 78, 71]),
+    });
+  await page.getByRole("button", { name: "Upload photo" }).click();
+  const remove = page.getByRole("button", { name: "Remove photo" });
+  await expect(remove).toBeVisible();
+  const late = page.waitForResponse(`**/api/proxy/api/patients/${ANN.id}`);
+  await held[0]!();
+  await (await late).finished();
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 100)));
+  await expect(remove).toBeVisible();
+});
+
 test("my record shows when it was read and warns when a later look fails", async ({
   page,
 }) => {
