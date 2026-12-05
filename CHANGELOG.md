@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - Release tags only after the checks (CQ-57)
+
+- **Clinical risk:** none to what a clinician sees; it is about which image can be fetched by name.
+- **Changed:** `release.yml` requires `ci-ok` on the commit, starts the built image and asks it two things, publishes it by digest, attests it, and only then tags it; releasing an older patch does not move `major.minor` back. New scripts and a gate (`docs-release`).
+- **Verified:** the gate; the copy by digest then tags against a local registry (no tag after the first step); the smoke script against an older local image of this API.
+- **Not done / not verified:** the workflow has never run on GitHub (no release made), so runner details (skopeo, the login file the attestation reads) are unproved; the image was not rebuilt locally (the Podman VM's disk is full); arm64 is not started; the UI image is not released.
+
 ## 2026-12-05 - A page stays cleared when access ends (CQ-54, H-005)
 
 - **Clinical risk:** changes what a clinician and a patient see: a confidentiality fix.

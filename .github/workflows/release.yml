@@ -2,6 +2,9 @@ name: Release
 
 # Push a tag `vX.Y.Z` to publish a release. The tag must equal the API crate's
 # version; the matcher and UI versions are reported (they version independently).
+# No public tag before the checks (CQ-57): the commit must have passed CI; the image is built into a
+# registry on the runner, started and asked two things there, published by digest only, attested, and
+# tagged last, in `promote`. A failure before that leaves no tag. `scripts/test_release.sh` holds the order.
 # Action pinning: major-version tags; full-SHA pinning is the stricter option.
 
 on:
@@ -24,11 +27,22 @@ jobs:
   verify:
     name: Verify tag and versions
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
     outputs:
       version: ${{ steps.v.outputs.version }}
-      major_minor: ${{ steps.v.outputs.major_minor }}
+      tags: ${{ steps.v.outputs.tags }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0        # every tag, to know whether this is the highest patch
+          fetch-tags: true
+      - name: CI passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: sh scripts/require-ci-ok.sh "$(git rev-parse 'HEAD^{commit}')"
       - id: v
         run: |
           set -euo pipefail
@@ -53,7 +67,8 @@ jobs:
           # Release notes must exist (also proves the CHANGELOG has the section).
           scripts/release-notes.sh "$tag" "$API/CHANGELOG.md" >/dev/null
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "major_minor=${version%.*}" >> "$GITHUB_OUTPUT"
+          tags="$(sh scripts/release-tags.sh "$version" "${{ github.sha }}")"   # on its own line: a failure stops here
+          echo "tags=$(echo $tags)" >> "$GITHUB_OUTPUT"
 
   deny:
     name: cargo deny
@@ -107,7 +122,7 @@ jobs:
           pnpm exec vitest run
 
   image:
-    name: Build and push the container image
+    name: Build, smoke test, publish by digest and attest the image
     needs: [verify, deny, test, sbom]
     runs-on: ubuntu-latest
     permissions:
@@ -116,41 +131,56 @@ jobs:
       id-token: write       # provenance / attestation signing
       attestations: write
     outputs:
-      digest: ${{ steps.push.outputs.digest }}
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - uses: actions/checkout@v7
-      # Podman is preinstalled on ubuntu-latest. QEMU user emulation builds the arm64 image.
+      # Podman and skopeo are preinstalled on ubuntu-latest. QEMU user emulation builds the arm64 image.
       - run: sudo apt-get update && sudo apt-get install -y qemu-user-static
-      - name: Log in to GHCR
+      - id: build
+        name: Build into a registry on this runner
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_ACTOR: ${{ github.actor }}
-        run: printf '%s' "$GITHUB_TOKEN" | podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-      - id: push
-        env:
-          IMAGE: ghcr.io/${{ github.repository }}
           VERSION: ${{ needs.verify.outputs.version }}
-          MAJOR_MINOR: ${{ needs.verify.outputs.major_minor }}
         run: |
           set -euo pipefail
-          image="${IMAGE,,}"   # registry names are lowercase
+          # Nothing here is public: the image gets its digest in a registry only this runner can reach.
+          podman run -d --name staging -p 127.0.0.1:5000:5000 docker.io/library/registry:2
           # `--format docker` keeps the HEALTHCHECK, which the OCI format drops.
           # The build fails unless VERSION equals the crate's version (see the Containerfile).
           podman build --format docker \
             --platform linux/amd64,linux/arm64 \
-            --manifest "$image:$VERSION" \
+            --manifest "epr-release:$VERSION" \
             --build-arg "VERSION=$VERSION" --build-arg "REVISION=${{ github.sha }}" \
             -f "$API/Containerfile" .
-          podman manifest push --all --digestfile digest.txt "$image:$VERSION" "docker://$image:$VERSION"
-          podman manifest push --all "$image:$VERSION" "docker://$image:$MAJOR_MINOR"
-          podman manifest push --all "$image:$VERSION" "docker://$image:sha-${{ github.sha }}"
+          podman manifest push --all --tls-verify=false --digestfile digest.txt \
+            "epr-release:$VERSION" docker://127.0.0.1:5000/epr:candidate
           echo "digest=$(cat digest.txt)" >> "$GITHUB_OUTPUT"
+      - name: Start the image and ask it two things (amd64)
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: sh scripts/smoke-image.sh "127.0.0.1:5000/epr@$DIGEST" --tls-verify=false
+      - name: Log in to GHCR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          # One file for podman, skopeo and the attestation, which reads Docker's.
+          mkdir -p "$HOME/.docker"
+          printf '%s' "$GITHUB_TOKEN" |
+            podman login --authfile "$HOME/.docker/config.json" ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Publish by digest, with no tag
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          REGISTRY_AUTH_FILE: /home/runner/.docker/config.json
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"   # registry names are lowercase
+          sh scripts/release-publish.sh digest 127.0.0.1:5000/epr "$DIGEST" "$image"
       - uses: actions/attest-build-provenance@v4
         with:
           subject-name: ghcr.io/${{ github.repository }}
-          subject-digest: ${{ steps.push.outputs.digest }}
+          subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
-      - run: echo "Pushed ghcr.io/${{ github.repository }}@${{ steps.push.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
 
   sbom:
     name: CycloneDX SBOMs
@@ -195,9 +225,35 @@ jobs:
           path: sbom/*.cdx.json
           if-no-files-found: error
 
+  # The only job that gives the image a name, after every check (CQ-57).
+  promote:
+    name: Tag the image
+    needs: [verify, image, sbom]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Log in to GHCR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: printf '%s' "$GITHUB_TOKEN" | skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Tag
+        env:
+          DIGEST: ${{ needs.image.outputs.digest }}
+          TAGS: ${{ needs.verify.outputs.tags }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          # shellcheck disable=SC2086 # one argument for each tag
+          sh scripts/release-publish.sh tag "$image" "$DIGEST" $TAGS
+          echo "Tagged $image@$DIGEST as $TAGS" >> "$GITHUB_STEP_SUMMARY"
+
   release:
     name: Create the GitHub release
-    needs: [verify, image, sbom]
+    needs: [verify, image, sbom, promote]
     runs-on: ubuntu-latest
     permissions:
       contents: write

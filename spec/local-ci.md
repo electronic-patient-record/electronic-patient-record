@@ -11,7 +11,16 @@ locally first with GitHub as a second, independent witness, and what that does a
 | 0b | `scripts/ci-local.sh --fast` for the projects the pushed commits touch | the author's machine, on push | `.githooks/pre-push` (LC-5) |
 | 1 | The gates in AGENTS.md: fmt, clippy, tests, docs, UI lint, check, unit and browser tests | the author's machine, by hand before a push | AGENTS.md "Gates" |
 | 2 | Fifteen jobs behind one required check, `ci-ok`; a clean x86-64 Linux machine each time | GitHub Actions on `ubuntu-latest` | `.github/workflows/ci.yml` |
-| 3 | The release build on a version tag | GitHub Actions | `.github/workflows/release.yml` |
+| 3 | The release build on a version tag (see "Releases" below) | GitHub Actions | `.github/workflows/release.yml` |
+
+**Releases (CQ-57).** A tag `vX.Y.Z` stops unless the newest `ci-ok` check on that commit succeeded. The image is built into
+a registry on the runner, started with a throwaway PostgreSQL and asked whether it is live and refuses a request with no
+token (`scripts/smoke-image.sh`, amd64 only), published to GHCR **by digest, with no tag**, and attested. One job,
+`promote`, then tags it: the version, `sha-<commit>`, and `major.minor` only for the highest patch of that series
+(`scripts/release-tags.sh`). A failure before `promote` leaves no tag. `scripts/test_release.sh` (gate `docs-release`)
+checks the scripts and that no other job names the image. **Never run on GitHub: no release has been made.** Not covered:
+the arm64 image is not started; the UI image is not released; a failure inside `promote` can leave some of the tags, all on
+the attested digest, and a failure after it leaves tags with no GitHub release.
 
 Measured 2026-11-04 (one run and the last 200 statuses; the 30-day table is task LC-1): about 40 job-minutes and 11 to 16 minutes by the clock per push; 143 success, 14 failure, 39 cancelled. The repository is public, so
 standard hosted minutes are free; the cost is waiting.
