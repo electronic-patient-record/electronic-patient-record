@@ -12,7 +12,7 @@ use crate::task_rules::{Event, Rule};
 use crate::tasks_store::{self, Source};
 use serde::Serialize;
 use sqlx::postgres::PgRow;
-use sqlx::{AssertSqlSafe, Row};
+use sqlx::{AssertSqlSafe, PgPool, Row};
 
 crate::store_errors!("results");
 
@@ -385,14 +385,19 @@ async fn versions_of(
 }
 
 /// Every result for a patient (and records merged into it) at its current version, newest filed
-/// first, each with where it stands against sign-off.
+/// first, each with where it stands against sign-off. The versions and the signatures are read as they
+/// stood at one moment (CQ-56), so a signature is never of a version later than the one shown; it
+/// therefore takes the pool and makes its own read-only transaction.
 ///
 /// # Errors
 ///
 /// [`StoreError::NotFound`] (no such patient).
-pub async fn list(db: impl Into<Db<'_>>, patient_id: &str) -> Result<Vec<ResultView>, StoreError> {
-    let mut conn = db.into().acquire().await.map_err(db_err)?;
-    let db = &mut *conn;
+pub async fn list(pool: &PgPool, patient_id: &str) -> Result<Vec<ResultView>, StoreError> {
+    let mut tx = pool
+        .begin_with("BEGIN ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        .await
+        .map_err(db_err)?;
+    let db = &mut *tx;
     let patient = patients_store::current(&mut *db, patient_id).await?;
     let linked = ids::uuids(&links::linked_ids(&mut *db, &patient.id).await?);
     let rows = sqlx::query(AssertSqlSafe(format!(
@@ -454,6 +459,7 @@ pub async fn list(db: impl Into<Db<'_>>, patient_id: &str) -> Result<Vec<ResultV
             signed_version,
         });
     }
+    tx.commit().await.map_err(db_err)?;
     Ok(out)
 }
 

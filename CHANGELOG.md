@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - Results and their signatures are read at one moment (CQ-56, H-050)
+
+- **Clinical risk:** reduces it. Before, a correction signed while the list was being read showed the old version as current beside the new version's signature. No screen shows results yet.
+- **Changed:** the list reads both in one repeatable-read, read-only transaction.
+- **Verified:** a test that holds the signatures table between the two reads, which failed before; every database test on a throwaway Postgres 18.
+- **Not done / not verified:** the patient view and the allergy list still read in separate statements; the access decision and audit row are outside the transaction, as before.
+
 ## 2026-12-05 - A replayed answer is authorized again (CQ-55, H-043)
 
 - **Clinical risk:** a disclosure fix. Before, a retry with the same idempotency key got the kept patient data for up to a day after the care relationship ended or disclosure was refused, and a replayed registration was audited with no patient.

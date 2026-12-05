@@ -219,6 +219,8 @@ mod referrals_store;
 mod relationships_store;
 #[path = "relative_history_census.rs"]
 mod relative_history_census;
+#[path = "results_store.rs"]
+mod results_store;
 #[path = "risk_field_census.rs"]
 mod risk_field_census;
 #[path = "route_census.rs"]
