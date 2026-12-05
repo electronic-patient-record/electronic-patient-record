@@ -1,7 +1,7 @@
 # 維護 Electronic Patient Record
 
 > 機器翻譯,尚未經母語者審閱。如與英文版 `SKILL.md` 有任何出入,以英文版為準。命令、路徑、設定名稱和程式碼在所有語言中都保持英文。
-> 說明:Electronic Patient Record 儲存庫(Rust 比對器、以 PostgreSQL 18 為基礎的 Axum/axa 服務、SvelteKit 3 介面、Swift 和 Kotlin 腳手架、規格、臨床安全危害日誌、治理、發行)的專業維護者工作流程。適用於修改程式碼、規格、tasks.md、移轉、CI 或翻譯,審查變更,準備發行,或選擇下一個待辦事項。執行或使用產品請參見 electronic-patient-record-skill。
+> 說明:Electronic Patient Record 儲存庫(Rust 比對器、以 PostgreSQL 19 為基礎的 Axum/axa 服務、SvelteKit 3 介面、Swift 和 Kotlin 腳手架、規格、臨床安全危害日誌、治理、發行)的專業維護者工作流程。適用於修改程式碼、規格、tasks.md、移轉、CI 或翻譯,審查變更,準備發行,或選擇下一個待辦事項。執行或使用產品請參見 electronic-patient-record-skill。
 
 編輯之前,請先閱讀根目錄的 `AGENTS.md`,再閱讀你要更動的每個專案的 `AGENTS.md` 和 `spec/index.md`。如果本技能與某個檔案不一致,以該檔案為準,本技能需要修正。這是發行前的腳手架,**不可用於臨床**:
 切勿宣稱符合法規、取得認證或經過臨床驗證。儲存庫根目錄下的 `electronic-patient-record-skill/`(附有 `references/`)是一份較早的儲存庫內工作說明。

@@ -5,7 +5,7 @@ UI (SvelteKit + BFF)  ──►  Service (Axum, `axa`)  ──►  Matcher (pure
                                 │   /api/…  native REST
                                 │   /fhir/R4/…  FHIR facade (built: src/controllers/fhir.rs); /fhir/R5/… read-only, derived (fhir_r5.rs)
                                 │   policy engine (built: electronic-patient-record-domain/src/policy.rs, authz.rs) → audit writer (built; every-access coverage not verified)
-                                ├──► PostgreSQL 18 (resource_version, search index tables, audit, outbox)
+                                ├──► PostgreSQL 19 (resource_version, search index tables, audit, outbox)
                                 ├──► tantivy (patient typeahead)
                                 └──► TerminologyService (Snowstorm / Ontoserver; embedded fixtures in tests)
 ```

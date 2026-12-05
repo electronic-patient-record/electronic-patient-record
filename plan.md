@@ -71,7 +71,7 @@ safety incident.
 |---|---|
 | Rust | 1.100.0 pinned in `rust-toolchain.toml`, MSRV 1.98 for the service (axa 0.17) and the matcher, edition 2024 |
 | Service framework | Axum 0.8 with `axa` 0.15 (features `postgres-sqlx`, `outbox`, `idempotency`, `problem`, `ratelimit`, `cursor-pagination`); no JWT library: tokens are PASETO or Keycloak, verified by `authentication-verifier` |
-| Database | PostgreSQL 18 through `sqlx` (`axa`'s `postgres-sqlx` feature), no ORM; migrations are `.sql` files in the service's `migrations/`, with no down files |
+| Database | PostgreSQL 19 through `sqlx` (`axa`'s `postgres-sqlx` feature), no ORM; migrations are `.sql` files in the service's `migrations/`, with no down files |
 | Auth | PASETO v4.public verified offline with `authentication-verifier` (Ed25519 key set URL); OIDC upstream; SMART on FHIR 2.2 authorisation layered on top (see §6.4) |
 | Integrity | `integrity-mac` for keyed MACs (audit hash chain), `sha2` / `sha3` digests |
 | Search | `tantivy` 0.26 embedded index (patient search, typeahead); PostgreSQL for FHIR search parameters |
@@ -197,7 +197,7 @@ electronic-patient-record-service-with-rust  (Axum / axa)
    │  audit writer (AuditEvent, hash-chained, keyed MAC) → every access
    │  outbox → subscriptions / webhooks / CDS Hooks / HL7 v2 adapter
    ├──► electronic-patient-record-matcher (path/crate dep; pure; Patient = API identity DTO)
-   ├──► PostgreSQL 18 (resource + resource_version JSONB, search index tables, audit, outbox)
+   ├──► PostgreSQL 19 (resource + resource_version JSONB, search index tables, audit, outbox)
    ├──► tantivy (patient search / typeahead)
    └──► TerminologyService (Snowstorm / Ontoserver; embedded fixture subset in tests)
 ```
@@ -1991,13 +1991,13 @@ Order of work: PP-9 and OQ-PP1, OQ-PP2, OQ-PP4 first; then PP-1, PP-2, PP-3 befo
 
 Spec: [`spec/analytics/`](spec/analytics/index.md).
 
-The recommendation has three parts. Operational reports run on a separate PostgreSQL 18 reporting database, fed by an insert-only logical publication. Analysts explore in a separate copy: Bulk Data export, then pinned SQL-on-FHIR 2.0.0 views, then Parquet queried with DuckDB, pseudonymised per project. No analyst ever queries the primary or a standby, and nothing is written back. The most serious risk is operational: a stalled replication slot can fill the primary's disk and take the clinical record offline, and both PostgreSQL limits are off by default.
+The recommendation has three parts. Operational reports run on a separate PostgreSQL 19 reporting database, fed by an insert-only logical publication. Analysts explore in a separate copy: Bulk Data export, then pinned SQL-on-FHIR 2.0.0 views, then Parquet queried with DuckDB, pseudonymised per project. No analyst ever queries the primary or a standby, and nothing is written back. The most serious risk is operational: a stalled replication slot can fill the primary's disk and take the clinical record offline, and both PostgreSQL limits are off by default.
 
 Ideas, ranked:
 
 | # | Idea | Why | Effort | Clinical |
 |---|---|---|---|---|
-| 1 | An insert-only logical publication into a separate PostgreSQL 18 reporting database | Store tables are insert-only; a standby cannot filter or hold marts, and long queries on it harm the primary | M | no |
+| 1 | An insert-only logical publication into a separate PostgreSQL 19 reporting database | Store tables are insert-only; a standby cannot filter or hold marts, and long queries on it harm the primary | M | no |
 | 2 | Replication slot limits plus lag monitoring | A stalled slot can fill the primary's disk and take the clinical record offline; both limits default to off | S | yes |
 | 3 | A metric registry: id, version, owner, definition, time basis, minimum cell size, maximum age, balancing metric | One meaning per number | S | yes |
 | 4 | Disclosure rules: counts 1 to 9 withheld by default, secondary withholding, withheld never shown as 0, absent null with a reason | Makes "minimum cell size" testable | S | yes |

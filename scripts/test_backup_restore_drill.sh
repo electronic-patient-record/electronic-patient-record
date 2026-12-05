@@ -1,6 +1,6 @@
 #!/bin/sh
 # Tests for scripts/backup-restore-drill.sh. The first part needs no PostgreSQL. The second runs the drill on a
-# throwaway Postgres 18 where one is installed, and says so where it is not.
+# throwaway Postgres 19 where one is installed, and says so where it is not.
 
 set -eu
 

@@ -1,6 +1,8 @@
 ## 10. Persistence
 
-PostgreSQL 18. **Built**: `audit_events` (append-only; triggers refuse UPDATE/DELETE/TRUNCATE; action in C/R/U/D/E;
+PostgreSQL 19 (moved from 18 on 2026-12-05). CI, the compose files and the local gates run 19 only, so 18 is no longer tested. A data directory written by an older major version is not read by 19: [move the data](../operations/backup/README.md#moving-a-postgresql-18-database-to-19) first.
+
+**Built**: `audit_events` (append-only; triggers refuse UPDATE/DELETE/TRUNCATE; action in C/R/U/D/E;
 outcome in 0/4/8/12; `prev_digest`/`digest` reserved for the hash chain).
 
 **Built (OS-3, migration 28):** the outbox record of `axa-outbox` 0.2, `axa_outbox_events`, `axa_outbox_payloads` and `axa_outbox_attempts`, insert-only under triggers, with the working tables `axa_outbox_owed` and `axa_outbox_leases`; migration 17's `outbox_events` and `outbox_attempts` are kept and closed to new rows ([08](08-architecture.md), "Outbox").

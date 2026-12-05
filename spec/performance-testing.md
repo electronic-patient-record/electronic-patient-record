@@ -13,7 +13,7 @@ carry depends on its hardware, its database, its network and its users, none of 
 | What | One function, in a loop, in one process | The running service, over HTTP, with its database |
 | Tool | criterion 0.8 (`benches/` in the matcher and the service) | `scripts/load/run.mjs` (Node 26, no dependencies) |
 | Answers | Did this code get slower? Which part of a request costs what? | What latency does a user see, and where does it break? |
-| Database | None | A scratch PostgreSQL 18 database, made and dropped per run |
+| Database | None | A scratch PostgreSQL 19 database, made and dropped per run |
 
 ### Benchmarks
 

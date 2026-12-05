@@ -25,7 +25,7 @@
 ## For a deploying organisation
 
 - **Proxy:** offer `X25519MLKEM768` to browsers, and check each hop behind it, which is a separate connection. Measure with the `openssl s_client` command in [the guidance](index.md#standards).
-- **PostgreSQL 18:** its default `ssl_groups` is `X25519:prime256v1`. With OpenSSL 3.5 or later (the `postgres:18-alpine` image had 3.5.7 on 2026-12-04) set `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'`. It helps other clients, such as backup and administration tools, **and not this service until PQ-11**. Until then, put the service and its database on a network that nobody can record, or tunnel the connection. Not tried here: the development stack's database has no TLS.
+- **PostgreSQL 19:** its default `ssl_groups` is `X25519:prime256v1`. With OpenSSL 3.5 or later (the `postgres:19-alpine` image had 3.5.9 on 2026-12-05, and its default `ssl_groups` was still the same as 18's) set `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'`. It helps other clients, such as backup and administration tools, **and not this service until PQ-11**. Until then, put the service and its database on a network that nobody can record, or tunnel the connection. Not tried here: the development stack's database has no TLS.
 - **HL7 senders:** ask each for TLS 1.3 with the hybrid listed first, and watch the classical count.
 - **Theirs entirely:** certificates, disks, backups and how their keys are wrapped, Keycloak, SSH and VPN, network devices.
 

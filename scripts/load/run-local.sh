@@ -4,7 +4,7 @@
 #   sh scripts/load/run-local.sh [run.mjs options]      e.g. --profile smoke, --profile standard --out results.json
 #
 # It builds the service in release, makes a scratch database (scripts/scratch-db.sh: DB_URL names a server to
-# use, else a throwaway Postgres 18 is started), migrates it, starts the service with login off (`container-dev`)
+# use, else a throwaway Postgres 19 is started), migrates it, starts the service with login off (`container-dev`)
 # on a free port, runs scripts/load/run.mjs against it, then stops the service and drops the database.
 # EPR_LOAD_SKIP_BUILD=1 uses the release binary already built; EPR_LOAD_POOL sets DB_MAX_CONNECTIONS (default 20);
 # EPR_LOAD_LOG_LEVEL the service's log level (default warn, so logging is not what is measured).

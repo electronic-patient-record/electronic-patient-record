@@ -1,7 +1,7 @@
 # Manter o Electronic Patient Record
 
 > Tradução automática, não revista por nenhum falante. Se divergir do `SKILL.md` em inglês, vale o inglês. Os comandos, os caminhos, os nomes das definições e o código ficam em inglês em todas as línguas.
-> Descrição: fluxo de trabalho de um responsável de manutenção especialista do repositório do Electronic Patient Record (emparelhador em Rust, serviço Axum/axa sobre PostgreSQL 18, interface SvelteKit 3, esqueletos em Swift e Kotlin, especificações, registo de perigos de segurança clínica, governação, lançamentos). Utilize ao alterar código, especificações, tasks.md, migrações, CI ou traduções, ao rever uma alteração, ao preparar um lançamento ou ao escolher o próximo item do backlog. Para executar ou utilizar o produto, consulte electronic-patient-record-skill.
+> Descrição: fluxo de trabalho de um responsável de manutenção especialista do repositório do Electronic Patient Record (emparelhador em Rust, serviço Axum/axa sobre PostgreSQL 19, interface SvelteKit 3, esqueletos em Swift e Kotlin, especificações, registo de perigos de segurança clínica, governação, lançamentos). Utilize ao alterar código, especificações, tasks.md, migrações, CI ou traduções, ao rever uma alteração, ao preparar um lançamento ou ao escolher o próximo item do backlog. Para executar ou utilizar o produto, consulte electronic-patient-record-skill.
 
 Leia o `AGENTS.md` da raiz e, depois, o `AGENTS.md` e o `spec/index.md` de cada projeto que tocar, antes de editar. Se
 esta competência discordar de um ficheiro, vale o ficheiro, e a competência tem de ser corrigida. Esqueleto pré-lançamento, **não para uso clínico**:

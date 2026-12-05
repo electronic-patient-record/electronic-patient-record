@@ -48,7 +48,7 @@ repositories read the same way.
 7. [Non-Functional Requirements](07-non-functional-requirements.md) — safety, security, performance, availability, accessibility (WCAG 2.2 AA), i18n, observability
 8. [Architecture](08-architecture.md) — trio composition, FHIR facade, event outbox, search, terminology service, SMART on FHIR, CDS Hooks
 9. [API Surface](09-api-surface.md) — native REST (`/api/…`) and FHIR R4 (`/fhir/R4/…`), CapabilityStatement, SMART well-known, Bulk Data `$export`
-10. [Persistence](10-persistence.md) — PostgreSQL 18, append-only resource versions, JSONB, audit tables, retention, backup
+10. [Persistence](10-persistence.md) — PostgreSQL 19, append-only resource versions, JSONB, audit tables, retention, backup
 11. [Testing Strategy](11-testing-strategy.md) — unit, DB-gated request tests, FHIR conformance (Inferno / Touchstone style), Playwright + axe, chaos, clinical safety test cases
 12. [Compliance](12-compliance.md) — HIPAA, GDPR / UK GDPR, England's DSPT, DCB0129 / DCB0160, DTAC, ONC (g)(10), ISO 27001 / 27799, IEC 62304 boundary
 13. [Tasks](13-tasks.md) — numbered build-out `T-n`; idea-driven items live in [`../tasks.md`](../tasks.md)

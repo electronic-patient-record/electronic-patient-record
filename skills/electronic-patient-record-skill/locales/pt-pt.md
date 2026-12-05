@@ -12,14 +12,14 @@ Cinco projetos vivem num só repositório:
 
 | Diretório | O que é |
 |---|---|
-| `electronic-patient-record-service-with-rust/` | API REST (e FHIR) com Axum e `axa` sobre o PostgreSQL 18 |
+| `electronic-patient-record-service-with-rust/` | API REST (e FHIR) com Axum e `axa` sobre o PostgreSQL 19 |
 | `electronic-patient-record-matcher-with-rust/` | biblioteca Rust pura; o tipo de identidade `Patient` e o motor de emparelhamento |
 | `electronic-patient-record-ui-with-svelte/` | interface clínica SvelteKit 3 / Svelte 5 com um proxy da interface (backend-for-frontend) |
 | `electronic-patient-record-mobile-app-with-swift/`, `...-with-kotlin/` | estruturas iniciais de iOS e Android sobre o Lily Design System |
 
 ## Executar
 
-É preciso Podman com Compose (não Docker), ou Rust 1.100.0 mais PostgreSQL 18; Node 26 e pnpm para a interface.
+É preciso Podman com Compose (não Docker), ou Rust 1.100.0 mais PostgreSQL 19; Node 26 e pnpm para a interface.
 
 ```sh
 # API with its database and cache. Login is ON: the API refuses to start without the keys that verify tokens.

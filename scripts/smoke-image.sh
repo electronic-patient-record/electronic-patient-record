@@ -26,7 +26,7 @@ db="postgres://epr:smoke-only@$run-db:5432/electronic_patient_record"
 podman network create "$run" >/dev/null
 podman run -d --name "$run-db" --network "$run" -e POSTGRES_USER=epr -e POSTGRES_PASSWORD=smoke-only \
   -e POSTGRES_DB=electronic_patient_record -v "$root/ci/postgres-init:/docker-entrypoint-initdb.d:ro,z" \
-  docker.io/library/postgres:18-alpine >/dev/null
+  docker.io/library/postgres:19-alpine >/dev/null
 i=0
 # Over TCP: the server that runs the init scripts listens on the socket only.
 until podman exec "$run-db" pg_isready -q -h 127.0.0.1 -U epr -d electronic_patient_record; do

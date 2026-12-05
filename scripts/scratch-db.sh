@@ -4,7 +4,7 @@
 #
 # A scratch database is named epr_ci_<UTC time>_<pid>_<random>_test (the chaos test runs only on a database named like *_test), so two runs at once never share one, and a row left in a
 # shared test database cannot reach a run. DB_URL, if set, names only the server: its database is used to
-# create and drop the scratch one, and nothing is written to it. Without DB_URL a throwaway Postgres 18 is
+# create and drop the scratch one, and nothing is written to it. Without DB_URL a throwaway Postgres 19 is
 # started on a free port (EPR_CI_PG_PORT to choose one) and removed after.
 #
 #   scratch_server && create_scratch   sets DB_URL to a new, empty scratch database, or sets why and fails
@@ -19,10 +19,10 @@ scratch=""
 given_url="${DB_URL-}"
 given_set="${DB_URL+set}"
 
-find_postgres() { # sets pg_bin to a directory holding Postgres 18's tools
+find_postgres() { # sets pg_bin to a directory holding Postgres 19's tools
   for dir in "$(dirname "$(command -v pg_ctl 2>/dev/null || echo /none/pg_ctl)")" \
-    "$HOME/.local/share/mise/installs/postgres/18/bin"; do
-    if [ -x "$dir/pg_ctl" ] && "$dir/pg_ctl" --version | grep -q ' 18'; then
+    "$HOME/.local/share/mise/installs/postgres/19/bin"; do
+    if [ -x "$dir/pg_ctl" ] && "$dir/pg_ctl" --version | grep -q ' 19'; then
       pg_bin="$dir"
       return 0
     fi
@@ -36,7 +36,7 @@ free_port() {
 
 start_postgres() { # sets admin_url, or sets why
   if ! find_postgres; then
-    why="no Postgres 18 found"
+    why="no Postgres 19 found"
     return 1
   fi
   port="${EPR_CI_PG_PORT:-$(free_port)}"

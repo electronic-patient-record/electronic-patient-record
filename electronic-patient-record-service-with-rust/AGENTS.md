@@ -1,6 +1,6 @@
 # AGENTS.md — Service
 
-Axum 0.8 service on `axa`, on PostgreSQL 18. Read [`spec/index.md`](spec/index.md) first.
+Axum 0.8 service on `axa`, on PostgreSQL 19. Read [`spec/index.md`](spec/index.md) first.
 
 - **Status**: early. Built: app wiring, secure-by-default PASETO and Keycloak guard (`src/auth.rs`), the policy engine and
   its route gate (`electronic-patient-record-domain/src/policy.rs`, `src/authz.rs`, `src/routes.rs`), the hash-chained audit (`src/audit.rs`),

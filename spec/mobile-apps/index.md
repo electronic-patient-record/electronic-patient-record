@@ -26,7 +26,7 @@ same record.
 
 ```
 iOS app (SwiftUI)  ─┐
-                    ├──HTTPS──►  Service /api (Axum, axa)  ──►  PostgreSQL 18
+                    ├──HTTPS──►  Service /api (Axum, axa)  ──►  PostgreSQL 19
 Android app (Compose)┘
 ```
 

@@ -12,14 +12,14 @@
 
 | 目錄 | 內容 |
 |---|---|
-| `electronic-patient-record-service-with-rust/` | 基於 PostgreSQL 18 的 Axum 和 `axa` REST(及 FHIR)API |
+| `electronic-patient-record-service-with-rust/` | 基於 PostgreSQL 19 的 Axum 和 `axa` REST(及 FHIR)API |
 | `electronic-patient-record-matcher-with-rust/` | 純 Rust 庫;`Patient` 身份型別和匹配引擎 |
 | `electronic-patient-record-ui-with-svelte/` | SvelteKit 3 / Svelte 5 臨床醫生介面,帶有後端代理(backend-for-frontend) |
 | `electronic-patient-record-mobile-app-with-swift/`, `...-with-kotlin/` | 基於 Lily Design System 的 iOS 和 Android 腳手架 |
 
 ## 執行
 
-需要帶 Compose 的 Podman(不是 Docker),或 Rust 1.100.0 加 PostgreSQL 18;介面需要 Node 26 和 pnpm。
+需要帶 Compose 的 Podman(不是 Docker),或 Rust 1.100.0 加 PostgreSQL 19;介面需要 Node 26 和 pnpm。
 
 ```sh
 # API with its database and cache. Login is ON: the API refuses to start without the keys that verify tokens.

@@ -19,16 +19,45 @@
    - Keycloak realm export / IdP configuration and client secrets;
    - TLS certificates / trust bundles for database, API, UI, and MLLP ingress.
 
+## Moving a PostgreSQL 18 database to 19
+
+PostgreSQL 19 does not read a data directory written by 18. The official 19 image **refuses to start** on a volume that holds 18 data (`there appears to be PostgreSQL data in /var/lib/postgresql/18/docker`); it does not start empty. Keep the old volume until the new database has been checked.
+
+**A development stack from `compose.yaml`.** Dump while the stack still runs 18. If you have already updated the checkout, set the `postgres` image back to `postgres:18-alpine` for these first steps.
+
+```sh
+export POSTGRES_PASSWORD=...                     # the one the stack was started with
+podman compose --profile ui --profile keycloak stop api ui keycloak     # nothing may write after the dump
+podman compose exec -T postgres pg_dump -U epr -Fc electronic_patient_record > epr18.dump
+podman compose exec -T postgres pg_dump -U epr -Fc keycloak > keycloak18.dump
+# check that both files are there and not empty, and copy them somewhere safe
+podman compose --profile ui --profile keycloak down
+podman volume create epr-postgres-data-18         # keep a copy of the 18 files
+podman run --rm -v electronic-patient-record_postgres-data:/from:ro -v epr-postgres-data-18:/to \
+  docker.io/library/postgres:18-alpine cp -a /from/. /to/
+# only if the copy and both dumps succeeded:
+podman volume rm electronic-patient-record_postgres-data
+# now with the postgres:19-alpine image
+podman compose up -d --wait postgres
+podman compose exec -T postgres pg_restore -U epr -d electronic_patient_record --exit-on-error < epr18.dump
+podman compose exec -T postgres pg_restore -U epr -d keycloak --exit-on-error < keycloak18.dump
+podman compose up -d --wait
+```
+
+The dump files hold the whole record: protect them as you protect the database, and delete them when done. Delete the copy (`podman volume rm epr-postgres-data-18`) only after the new database has been checked. [`scripts/podman-postgres.sh`](../../scripts/podman-postgres.sh) keeps its data in `epr-postgres-data` and is moved the same way.
+
+**A deployment.** Use `pg_upgrade`, or a dump taken with the **19** `pg_dump` and restored into an empty 19 database. [`scripts/backup-restore-drill.sh`](../../scripts/backup-restore-drill.sh), run with the 19 tools on `PATH`, `--source-url` naming the 18 database and `--target-url` an empty 19 one, with writes stopped, compares every table, sequence, trigger and function afterwards. Rehearse on a copy first, run `ANALYZE`, and have the checklist below witnessed. `pg_upgrade` has not been tried with this project. Read the [version 19 release notes](https://www.postgresql.org/docs/19/release-19.html) for the settings your site has changed; `max_locks_per_transaction` and `jit` have new defaults.
+
 ## Running a restore drill locally (Podman)
 
 Use [`scripts/backup-restore-drill.sh`](../../scripts/backup-restore-drill.sh) against a **clean scratch database** (the script refuses to run if `--source-url` and `--target-url` are identical):
 
 ```sh
-# 1. Start a scratch Postgres 18 target on a free port (example: 5544)
+# 1. Start a scratch Postgres 19 target on a free port (example: 5544)
 podman run --rm -d --name epr-restore-scratch \
   -p 127.0.0.1:5544:5432 \
   -e POSTGRES_USER=epr -e POSTGRES_PASSWORD=epr -e POSTGRES_DB=epr_restore \
-  docker.io/library/postgres:18
+  docker.io/library/postgres:19
 
 # 2. Run the dump, restore, row-count parity check, and audit_events trigger check
 sh scripts/backup-restore-drill.sh \

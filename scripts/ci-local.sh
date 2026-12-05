@@ -13,7 +13,7 @@
 #
 # It bypasses the kache compiler cache, which has served stale libraries and fails under load. Set
 # EPR_CI_KEEP_CACHE=1 to keep it. The database gates use a scratch database made for the run and dropped after:
-# on the server DB_URL names, if set, or in a throwaway Postgres 18 on a free port.
+# on the server DB_URL names, if set, or in a throwaway Postgres 19 on a free port.
 #
 # EPR_CI_ONLY="matcher service ui swift kotlin docs" (any of the six, space-separated) runs only those projects' gates; the
 # others show in the table as "off", so a narrowed run never reads as a whole one. The pre-push hook sets it (LC-5).

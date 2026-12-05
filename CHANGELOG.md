@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - PostgreSQL 19 (H-086)
+
+- **Clinical risk:** an upgrade that lost or hid rows would be one; no change to what a clinician sees. H-086 gains a control; its scores and status are unchanged.
+- **Changed:** CI, both compose files, the scripts and the local gates run PostgreSQL 19 (from 18); 18 is no longer tested. `operations/backup/README.md` says how to move 18 data. **An existing development volume stops the 19 container** until it is moved.
+- **Verified:** the database tests on a native 19.0 server (all but the six FHIR validator tests, which need Java here); the scratch-database and restore-drill script tests; data written on 18.4 moved to 19.0 by the drill, every table, sequence, trigger and function the same and the audit chain intact; the documented `compose.yaml` steps with throwaway volumes and another subnet.
+- **Not done / not verified:** `pg_upgrade` not tried; `scripts/podman-postgres.sh` data not moved in a rehearsal; the audit chain verified unkeyed only; no benchmark rerun, so `BENCHMARKS.md` figures are from 18; in the `postgres:19-alpine` container two as-at tests failed with the Podman VM clock about half a second ahead of the host, and passed on the native server; version 19 does not change the post-quantum position of the database connection (PQ-11).
+
 ## 2026-12-05 - A late refresh no longer undoes a photo change (CQ-59, H-016)
 
 - **Clinical risk:** reduces it, and changes what a clinician sees: a photo helps tell who the patient is.

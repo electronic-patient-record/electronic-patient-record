@@ -3,7 +3,7 @@
 ```
 UI (SvelteKit)  ──REST/FHIR──►  Service (Axum, axa)  ──crates.io dependency──►  Matcher (pure)
                                 ▲    │
-iOS app (SwiftUI)  ──REST───────┤    └──► PostgreSQL 18
+iOS app (SwiftUI)  ──REST───────┤    └──► PostgreSQL 19
 Android app (Compose) ──REST────┘
 ```
 

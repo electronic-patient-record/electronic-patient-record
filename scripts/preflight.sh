@@ -63,7 +63,7 @@ if [ -n "${DB_URL:-}" ]; then
   case "$host" in localhost | 127.0.0.1 | '[::1]' | ::1)
     if ! in_use "$port"; then
       problem "DB_URL names a Postgres on port $port of this machine, and nothing listens there" \
-        "start that server, or unset DB_URL so the run starts its own throwaway Postgres 18"
+        "start that server, or unset DB_URL so the run starts its own throwaway Postgres 19"
     fi
     ;;
   esac

@@ -79,7 +79,7 @@ curl -X POST http://127.0.0.1:1241/api/patients/compare -H "authorization: Beare
 ## Standalone PostgreSQL and Redis (no compose)
 
 ```sh
-EPR_PG_PASSWORD=devpw sh scripts/podman-postgres.sh up        # PostgreSQL 18 on 127.0.0.1:5432, named volume
+EPR_PG_PASSWORD=devpw sh scripts/podman-postgres.sh up        # PostgreSQL 19 on 127.0.0.1:5432, named volume
 EPR_REDIS_PASSWORD=devpw sh scripts/podman-redis.sh up        # Redis 7 on 127.0.0.1:6379, no volume
 sh scripts/podman-postgres.sh url; sh scripts/podman-redis.sh url
 ```

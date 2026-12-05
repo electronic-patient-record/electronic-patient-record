@@ -1,6 +1,6 @@
 ---
 name: electronic-patient-record-maintainer-skill
-description: Expert maintainer workflow for the Electronic Patient Record repository (Rust matcher, Axum/axa service on PostgreSQL 18, SvelteKit 3 UI, Swift and Kotlin scaffolds, specs, clinical-safety hazard log, governance, releases). Use when changing code, specs, tasks.md, migrations, CI or translations, reviewing a change, preparing a release, or choosing the next backlog item. For running or using the product see electronic-patient-record-skill.
+description: Expert maintainer workflow for the Electronic Patient Record repository (Rust matcher, Axum/axa service on PostgreSQL 19, SvelteKit 3 UI, Swift and Kotlin scaffolds, specs, clinical-safety hazard log, governance, releases). Use when changing code, specs, tasks.md, migrations, CI or translations, reviewing a change, preparing a release, or choosing the next backlog item. For running or using the product see electronic-patient-record-skill.
 ---
 
 # Maintaining Electronic Patient Record

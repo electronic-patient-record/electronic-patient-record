@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run PostgreSQL 18 under Podman, standalone (no compose).
+# Run PostgreSQL 19 under Podman, standalone (no compose).
 #
 #   EPR_PG_PASSWORD=... sh scripts/podman-postgres.sh up      start (creates the volume on first use)
 #   sh scripts/podman-postgres.sh url                         print the DB_URL
@@ -28,9 +28,9 @@ case "${1:-}" in
       -v "$name-data:/var/lib/postgresql" \
       -v "$here/ci/postgres-init:/docker-entrypoint-initdb.d:ro,z" \
       --health-cmd "pg_isready -U $user -d $db" --health-interval 2s --health-retries 30 \
-      docker.io/library/postgres:18-alpine >/dev/null
+      docker.io/library/postgres:19-alpine >/dev/null
     until [ "$(podman inspect -f '{{.State.Health.Status}}' "$name")" = healthy ]; do sleep 1; done
-    echo "PostgreSQL 18 is up: postgres://$user:<password>@127.0.0.1:$port/$db"
+    echo "PostgreSQL 19 is up: postgres://$user:<password>@127.0.0.1:$port/$db"
     ;;
   url) echo "postgres://$user:${EPR_PG_PASSWORD:-<password>}@127.0.0.1:$port/$db" ;;
   psql) exec podman exec -it "$name" psql -U "$user" -d "$db" ;;

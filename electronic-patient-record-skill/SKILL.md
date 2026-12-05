@@ -11,7 +11,7 @@ This is the short entry for people who use the project. The full user skill, wit
 
 ## Run it
 
-Podman with Compose (not Docker), or Rust 1.100.0 plus PostgreSQL 18; Node 26 and pnpm for the UI.
+Podman with Compose (not Docker), or Rust 1.100.0 plus PostgreSQL 19; Node 26 and pnpm for the UI.
 
 ```sh
 POSTGRES_PASSWORD=change-me EPR_PASETO_KEYS_URL=https://auth.example.com/.well-known/paseto-keys \

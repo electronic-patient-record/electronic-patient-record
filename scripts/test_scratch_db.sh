@@ -1,7 +1,7 @@
 #!/bin/sh
 # Tests scripts/scratch-db.sh (LC-4): two runs at once get separate databases, a leftover row in the shared test
 # database does not reach a run, and every scratch database is dropped after. With DB_URL set it uses that
-# server; without, it starts throwaway Postgres 18 servers, two of them at once. Exit 0 pass, 1 fail.
+# server; without, it starts throwaway Postgres 19 servers, two of them at once. Exit 0 pass, 1 fail.
 #
 #   sh scripts/test_scratch_db.sh
 set -u
@@ -82,7 +82,7 @@ if find_postgres; then
   leaked="$(find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'epr-ci-pg.*' -newer "$work" 2>/dev/null | wc -l | tr -d ' ')"
   [ "$leaked" = 0 ] || fail "$leaked throwaway server directories were left behind"
 else
-  printf 'not run: two throwaway servers at once (no Postgres 18 found)\n'
+  printf 'not run: two throwaway servers at once (no Postgres 19 found)\n'
 fi
 
 if [ "$failures" -gt 0 ]; then
