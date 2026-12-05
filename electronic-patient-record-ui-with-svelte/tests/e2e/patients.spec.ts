@@ -4100,6 +4100,110 @@ test("a cut candidate list says that only the closest records were compared", as
   await expect(note).toHaveCount(0);
 });
 
+// CQ-54: access that ends while a page is open. The page clears, and an answer to a look sent earlier does not put
+// the record back.
+const lookAgain = (page: Page) =>
+  page.evaluate(() => {
+    Object.defineProperty(document, "hidden", {
+      value: false,
+      configurable: true,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+
+for (const refusal of [401, 403]) {
+  test(`my record is cleared by a look answered ${refusal}, and an older answer does not restore it`, async ({
+    page,
+  }) => {
+    await stubAllergies(page);
+    const mine = { records: [{ relationship: "self", patient: ANN }] };
+    let held: (() => Promise<void>) | undefined;
+    let asked = 0;
+    await page.route("**/api/proxy/api/me/patients", (route) => {
+      asked++;
+      if (asked === 1) return json(route, 200, mine);
+      if (asked === 2) {
+        held = () => json(route, 200, mine);
+        return;
+      }
+      return json(route, refusal, { detail: "no" });
+    });
+    await page.goto("/en-001/my-record");
+    const name = page.getByRole("heading", { name: "Smith, Ann", exact: true });
+    await expect(name).toBeVisible();
+    await lookAgain(page);
+    await expect.poll(() => asked).toBe(2);
+    await lookAgain(page);
+    await expect(name).toHaveCount(0);
+    const gone = async () => {
+      await expect(page.getByRole("alert")).toHaveText(
+        refusal === 403 ? "Your role does not allow this." : /sign in/i,
+      );
+      await expect(name).toHaveCount(0);
+      await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
+      await expect(page.getByText(/Record read at/)).toHaveCount(0);
+      // Access ending is not the same as there being no record.
+      await expect(page.getByText("No record is linked")).toHaveCount(0);
+    };
+    await gone();
+    const late = page.waitForResponse("**/api/proxy/api/me/patients");
+    await held!();
+    await (await late).finished();
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 100)));
+    await gone();
+    await axe(page);
+  });
+}
+
+test("a patient page look answered 403 removes the record and every action, and an older answer does not restore it", async ({
+  page,
+}) => {
+  await stubAllergies(page);
+  let held: (() => Promise<void>) | undefined;
+  let reads = 0;
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) => {
+    if (route.request().method() === "PUT")
+      return json(route, 409, { detail: "changed" });
+    reads++;
+    if (reads === 1) return json(route, 200, ANN);
+    if (reads === 2) {
+      held = () => json(route, 200, ANN);
+      return;
+    }
+    return json(route, 403, { detail: "forbidden" });
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const name = page.getByRole("heading", { name: "SMITH, Ann" });
+  await expect(name).toBeVisible();
+  // A refused save leaves a notice with an action, which must go too.
+  await page.getByLabel("Given name").fill("Annie");
+  await page
+    .getByLabel(/Reason/)
+    .first()
+    .fill("typo");
+  await page.getByRole("button", { name: "Save" }).first().click();
+  await expect(page.getByRole("alert").first()).toBeVisible();
+  await lookAgain(page);
+  await expect.poll(() => reads).toBe(2);
+  await lookAgain(page);
+  await expect(name).toHaveCount(0);
+  const gone = async () => {
+    await expect(page.getByRole("alert")).toHaveText(
+      "Your role does not allow this.",
+    );
+    await expect(name).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("textbox")).toHaveCount(0);
+  };
+  await gone();
+  const late = page.waitForResponse(`**/api/proxy/api/patients/${ANN.id}`);
+  await held!();
+  await (await late).finished();
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 100)));
+  await gone();
+  await axe(page);
+});
+
 test("my record shows when it was read and warns when a later look fails", async ({
   page,
 }) => {

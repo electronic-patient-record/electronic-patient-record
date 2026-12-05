@@ -40,11 +40,19 @@
   let allergyById = $state<Record<string, AllergyLoad>>({});
   let needsById = $state<Record<string, AdjustmentLoad>>({});
 
+  // CQ-54: which read is the newest one that has decided what is on screen, and how often access has ended.
+  // An answer to an earlier read is dropped: it must not put a record back after it was taken away.
+  let sent = 0;
+  let decided = 0;
+  let cleared = 0;
+
   async function loadNeeds(id: string, background = false) {
-    needsById[id] = await loadAdjustments(id, {
+    const epoch = cleared;
+    const needs = await loadAdjustments(id, {
       purpose: "patient-access",
       background,
     });
+    if (epoch === cleared) needsById[id] = needs;
   }
 
   // EC-12: the page shows when the record was last read and says so when a later look failed. It
@@ -58,6 +66,7 @@
   // This page is for the signed-in patient or proxy, so it always says so: the purpose of use is
   // `patient-access`, and the API fixes it for this endpoint too.
   async function load(refresh = false) {
+    const ticket = ++sent;
     const res = await call<{ records: Entry[] }>(
       "GET",
       "/api/me/patients",
@@ -66,10 +75,20 @@
       { background: refresh },
     );
     loading = false;
-    if (refresh && (res.status === 401 || res.status === 403)) {
-      records = [];
+    if (ticket < decided) return;
+    // Only an answer that says what may be shown decides: a failed look leaves an earlier read to arrive.
+    if (res.status === 200 || res.status === 401 || res.status === 403)
+      decided = ticket;
+    if (res.status === 401 || res.status === 403) {
+      // `null`, not an empty list: access ending is not "no record is linked".
+      cleared++;
+      records = null;
+      lastRead = null;
       allergyById = {};
       needsById = {};
+      logs = {};
+      applied = {};
+      editing = {};
       lookFailed = false;
       const problem = commonProblem(res.status);
       message = problem ? TEXT[problem] : TEXT.error;
@@ -88,11 +107,12 @@
       records = res.body.records;
       for (const e of res.body.records) void loadNeeds(e.patient.id, refresh);
       // One allergy call per record, under the patient-access purpose.
+      const epoch = cleared;
       for (const r of res.body.records) {
         void loadAllergies(r.patient.id, "patient-access", {
           background: refresh,
         }).then((l) => {
-          allergyById[r.patient.id] = l;
+          if (epoch === cleared) allergyById[r.patient.id] = l;
         });
       }
     } else message = TEXT.error;

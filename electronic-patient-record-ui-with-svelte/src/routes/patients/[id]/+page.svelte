@@ -212,6 +212,15 @@
       adjustments = null;
       glassUntil = null;
       lookFailed = false;
+      // What was typed, and every notice about it, goes too: some offer an action on the record (CQ-54).
+      form = emptyForm();
+      reason = "";
+      saved = null;
+      conflict = false;
+      problems = [];
+      photoFile = null;
+      photoReason = "";
+      photoMessage = null;
       const common = commonProblem(res.status);
       message = common ? TEXT[common] : TEXT.error;
       return;

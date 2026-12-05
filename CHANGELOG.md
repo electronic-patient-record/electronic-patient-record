@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - A page stays cleared when access ends (CQ-54, H-005)
+
+- **Clinical risk:** changes what a clinician and a patient see: a confidentiality fix.
+- **Changed:** on My record, an answer to an earlier look no longer puts back what a 401 or 403 removed, and the "read at" line and access log go too. On the patient page, typed text and notices with actions (a refused save's, say) are cleared with the chart.
+- **Verified:** three browser tests that failed before; the UI unit and browser tests.
+- **Not done / not verified:** whether a 403 on one section should clear the chart is not decided; the links to the summary, emergency and access pages stay; the tests use a stubbed API.
+
 ## 2026-12-05 - Search offers the next page when the first is empty (CQ-49, H-002)
 
 - **Clinical risk:** reduces it, and changes what a clinician sees. Before, a first page that came back empty said "No patient matches." and offered no way on, although the API had more to give; a person could then be registered twice.
