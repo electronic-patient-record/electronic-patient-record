@@ -191,6 +191,7 @@ describe("a refused merge or unmerge by code", () => {
     "not_merged",
     "source_already_merged",
     "target_already_merged",
+    "chain_too_long",
   ];
   it("says every code in every locale, and names the other record where the refusal does", () => {
     for (const locale of LOCALES) {

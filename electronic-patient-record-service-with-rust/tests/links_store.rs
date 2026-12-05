@@ -378,7 +378,7 @@ async fn an_edit_cannot_give_a_merged_person_a_second_national_number() {
 
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
-async fn a_chain_deeper_than_sixteen_merges_is_an_error_not_a_wrong_answer() {
+async fn a_merge_that_would_make_a_chain_too_long_to_read_is_refused() {
     let db = db().await;
     let family = tag("deep");
     let mut people = Vec::new();
@@ -396,8 +396,41 @@ async fn a_chain_deeper_than_sixteen_merges_is_an_error_not_a_wrong_answer() {
             .as_deref(),
         Some(people[16].as_str())
     );
-    // A seventeenth: the chain from the first record is too long to follow.
-    merge(&db, &people[17], &people[16]).await.unwrap();
+    // A seventeenth is refused and nothing is appended (CQ-50): the first record could not be read.
+    let too_long = |r: Result<links::StoredLink, StoreError>| match r {
+        Err(StoreError::BadQuery(m)) => {
+            assert_eq!(
+                links::refusal(&m).map(|r| r.0),
+                Some("chain_too_long"),
+                "{m}"
+            );
+        }
+        other => panic!("expected chain_too_long, got {other:?}"),
+    };
+    too_long(merge(&db, &people[17], &people[16]).await);
+    assert_eq!(links::merged_into(&db, &people[16]).await.unwrap(), None);
+    for p in &people {
+        links::merged_into(&db, p)
+            .await
+            .expect("every record reads");
+    }
+    // A short record merged into the deep top lengthens no chain past sixteen.
+    let leaf = person(&db, &family).await;
+    merge(&db, &people[16], &leaf).await.unwrap();
+    // The depth is that of the deepest branch merged away, not of the record named: one more above it is too long.
+    let top = person(&db, &family).await;
+    too_long(merge(&db, &top, &people[16]).await);
+    // A chain already too long (written before this check) is an error, not a wrong answer, and can be undone.
+    sqlx::query(
+        "INSERT INTO patient_link_versions
+             (link_id, version, author, reason, source_patient_id, target_patient_id, status)
+         VALUES (gen_random_uuid(), 1, 't', 'older data', $1::uuid, $2::uuid, 'active')",
+    )
+    .bind(&people[16])
+    .bind(&people[17])
+    .execute(&db)
+    .await
+    .unwrap();
     let e = links::merged_into(&db, &people[0]).await.unwrap_err();
     assert!(e.to_string().contains("more than 16"), "{e}");
     // Shorter chains from the same top are unaffected.
@@ -407,6 +440,14 @@ async fn a_chain_deeper_than_sixteen_merges_is_an_error_not_a_wrong_answer() {
             .unwrap()
             .as_deref(),
         Some(people[17].as_str())
+    );
+    unmerge(&db, &people[17], &people[16]).await.unwrap();
+    assert_eq!(
+        links::merged_into(&db, &people[0])
+            .await
+            .unwrap()
+            .as_deref(),
+        Some(people[16].as_str())
     );
 }
 

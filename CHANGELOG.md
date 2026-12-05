@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - A merge that could not be read is refused (CQ-50, H-020)
+
+- **Clinical risk:** reduces it. Before, a seventeenth merge in a chain was accepted and the deepest records then failed to read, and so did writes to them.
+- **Changed:** such a merge is refused (422, `chain_too_long`) with nothing appended; the screens say it in the reader's language.
+- **Verified:** a database test that failed before; every database test on a throwaway Postgres 18; the UI unit and browser tests.
+- **Not done / not verified:** chains already longer than 16 are not searched for; the 21 translations are machine-written and unreviewed.
+
 ## 2026-12-05 - Results and their signatures are read at one moment (CQ-56, H-050)
 
 - **Clinical risk:** reduces it. Before, a correction signed while the list was being read showed the old version as current beside the new version's signature. No screen shows results yet.

@@ -1409,7 +1409,8 @@ export type RefusalWords = Record<
   | "drillAndReal"
   | "notMerged"
   | "sourceAlreadyMerged"
-  | "targetAlreadyMerged",
+  | "targetAlreadyMerged"
+  | "chainTooLong",
   string
 >;
 
@@ -1421,6 +1422,8 @@ export const REFUSAL_ENGLISH: RefusalWords = {
   sourceAlreadyMerged: "The record to merge away was already merged into {id}.",
   targetAlreadyMerged:
     "The surviving record was itself merged into {id}: merge into that one.",
+  chainTooLong:
+    "That would make a chain of more than 16 merges, which could not be read: undo a merge first.",
 };
 
 const refusal_de: RefusalWords = {
@@ -1434,6 +1437,8 @@ const refusal_de: RefusalWords = {
     "Der aufzulösende Datensatz wurde bereits mit {id} zusammengeführt.",
   targetAlreadyMerged:
     "Der bestehende Datensatz wurde selbst mit {id} zusammengeführt: führen Sie mit diesem zusammen.",
+  chainTooLong:
+    "Das ergäbe eine Kette von mehr als 16 Zusammenführungen, die nicht gelesen werden könnte: Machen Sie zuerst eine Zusammenführung rückgängig.",
 };
 
 const refusal_es: RefusalWords = {
@@ -1446,6 +1451,8 @@ const refusal_es: RefusalWords = {
     "El registro que se iba a fusionar ya estaba fusionado con {id}.",
   targetAlreadyMerged:
     "El registro que se conserva ya fue fusionado con {id}: fusione con ese.",
+  chainTooLong:
+    "Esto crearía una cadena de más de 16 fusiones, que no se podría leer: deshaga primero una fusión.",
 };
 
 const refusal_fr: RefusalWords = {
@@ -1457,6 +1464,8 @@ const refusal_fr: RefusalWords = {
   sourceAlreadyMerged: "Le dossier à fusionner a déjà été fusionné avec {id}.",
   targetAlreadyMerged:
     "Le dossier conservé a lui-même été fusionné avec {id} : fusionnez avec celui-là.",
+  chainTooLong:
+    "Cela créerait une chaîne de plus de 16 fusions, illisible : annulez d'abord une fusion.",
 };
 
 const refusal_ru: RefusalWords = {
@@ -1467,6 +1476,8 @@ const refusal_ru: RefusalWords = {
   sourceAlreadyMerged: "Объединяемая карта уже объединена с {id}.",
   targetAlreadyMerged:
     "Основная карта сама объединена с {id}: объедините с той.",
+  chainTooLong:
+    "Получится цепочка более чем из 16 объединений, которую нельзя прочитать: сначала отмените одно объединение.",
 };
 
 const refusal_bn: RefusalWords = {
@@ -1477,6 +1488,8 @@ const refusal_bn: RefusalWords = {
   sourceAlreadyMerged: "যে নথি একীভূত করার কথা, তা ইতিমধ্যে {id}-এর সঙ্গে একীভূত।",
   targetAlreadyMerged:
     "অবশিষ্ট নথিটি নিজেই {id}-এর সঙ্গে একীভূত: সেটির সঙ্গে একীভূত করুন।",
+  chainTooLong:
+    "এতে ১৬টির বেশি একীকরণের শৃঙ্খল তৈরি হবে, যা পড়া যাবে না: আগে একটি একীকরণ বাতিল করুন।",
 };
 
 const refusal_id: RefusalWords = {
@@ -1488,6 +1501,8 @@ const refusal_id: RefusalWords = {
   sourceAlreadyMerged: "Rekam yang akan digabungkan sudah digabungkan ke {id}.",
   targetAlreadyMerged:
     "Rekam yang tersisa itu sendiri sudah digabungkan ke {id}: gabungkan ke rekam tersebut.",
+  chainTooLong:
+    "Ini akan membuat rantai lebih dari 16 penggabungan yang tidak dapat dibaca: batalkan satu penggabungan dahulu.",
 };
 
 const refusal_ja: RefusalWords = {
@@ -1499,6 +1514,8 @@ const refusal_ja: RefusalWords = {
     "統合しようとしている記録は、すでに {id} に統合されています。",
   targetAlreadyMerged:
     "残る側の記録自体がすでに {id} に統合されています。そちらに統合してください。",
+  chainTooLong:
+    "16 件を超える統合の連鎖になり、読み取れなくなります。先にいずれかの統合を取り消してください。",
 };
 
 const refusal_ko: RefusalWords = {
@@ -1509,6 +1526,8 @@ const refusal_ko: RefusalWords = {
   sourceAlreadyMerged: "병합하려는 기록은 이미 {id}에 병합되어 있습니다.",
   targetAlreadyMerged:
     "남기려는 기록 자체가 이미 {id}에 병합되어 있습니다. 그쪽에 병합하십시오.",
+  chainTooLong:
+    "16개를 넘는 병합 연결이 되어 읽을 수 없게 됩니다. 먼저 병합 하나를 취소하세요.",
 };
 
 const refusal_sw: RefusalWords = {
@@ -1521,6 +1540,8 @@ const refusal_sw: RefusalWords = {
     "Rekodi unayotaka kuunganisha tayari imeunganishwa na {id}.",
   targetAlreadyMerged:
     "Rekodi unayotaka kubaki nayo tayari imeunganishwa na {id}. Unganisha na hiyo.",
+  chainTooLong:
+    "Hii ingeunda mnyororo wa miunganisho zaidi ya 16 usioweza kusomwa: tengua muunganisho mmoja kwanza.",
 };
 
 const refusal_sv: RefusalWords = {
@@ -1533,6 +1554,8 @@ const refusal_sv: RefusalWords = {
     "Journalen du vill slå samman är redan sammanslagen med {id}.",
   targetAlreadyMerged:
     "Journalen du vill behålla är redan sammanslagen med {id}. Slå samman med den i stället.",
+  chainTooLong:
+    "Det skulle ge en kedja med mer än 16 sammanslagningar, som inte kan läsas: ångra först en sammanslagning.",
 };
 
 const refusal_nl: RefusalWords = {
@@ -1545,6 +1568,8 @@ const refusal_nl: RefusalWords = {
     "Het dossier dat u wilt samenvoegen, is al samengevoegd met {id}.",
   targetAlreadyMerged:
     "Het dossier dat u wilt behouden, is al samengevoegd met {id}. Voeg in plaats daarvan met dat dossier samen.",
+  chainTooLong:
+    "Dit zou een keten van meer dan 16 samenvoegingen geven, die niet gelezen kan worden: maak eerst een samenvoeging ongedaan.",
 };
 
 const refusal_vi: RefusalWords = {
@@ -1556,6 +1581,8 @@ const refusal_vi: RefusalWords = {
   sourceAlreadyMerged: "Hồ sơ quý vị muốn gộp đi đã được gộp vào {id}.",
   targetAlreadyMerged:
     "Hồ sơ quý vị muốn giữ lại đã được gộp vào {id}. Hãy gộp vào hồ sơ đó thay thế.",
+  chainTooLong:
+    "Thao tác này tạo ra chuỗi hơn 16 lần gộp, không thể đọc được: hãy hoàn tác một lần gộp trước.",
 };
 
 const refusal_pt: RefusalWords = {
@@ -1567,6 +1594,8 @@ const refusal_pt: RefusalWords = {
   sourceAlreadyMerged: "O registro que você quer unir já foi unido a {id}.",
   targetAlreadyMerged:
     "O registro que você quer manter já foi unido a {id}. Una a esse registro.",
+  chainTooLong:
+    "Isto criaria uma cadeia de mais de 16 fusões, que não poderia ser lida: anule primeiro uma fusão.",
 };
 
 const refusal_zh: RefusalWords = {
@@ -1576,6 +1605,7 @@ const refusal_zh: RefusalWords = {
   notMerged: "该记录当前没有合并到此记录中。",
   sourceAlreadyMerged: "要并入的记录已合并到 {id}。",
   targetAlreadyMerged: "保留的记录本身已合并到 {id}:请合并到那一条。",
+  chainTooLong: "这将形成超过 16 次合并的链条，无法读取：请先撤销一次合并。",
 };
 
 const refusal_zhtw: RefusalWords = {
@@ -1585,6 +1615,7 @@ const refusal_zhtw: RefusalWords = {
   notMerged: "該記錄當前沒有合併到此記錄中。",
   sourceAlreadyMerged: "要併入的記錄已合併到 {id}。",
   targetAlreadyMerged: "保留的記錄本身已合併到 {id}:請合併到那一條。",
+  chainTooLong: "這將形成超過 16 次合併的鏈條，無法讀取：請先復原一次合併。",
 };
 
 const refusal_hi: RefusalWords = {
@@ -1595,6 +1626,8 @@ const refusal_hi: RefusalWords = {
   sourceAlreadyMerged:
     "जिस रिकॉर्ड को मर्ज करना था, वह पहले ही {id} में मर्ज हो चुका है।",
   targetAlreadyMerged: "बचा हुआ रिकॉर्ड स्वयं {id} में मर्ज हो चुका है: उसी में मर्ज करें।",
+  chainTooLong:
+    "इससे 16 से अधिक विलयों की शृंखला बनेगी, जिसे पढ़ा नहीं जा सकेगा: पहले कोई एक विलय पूर्ववत करें।",
 };
 
 const refusal_ar: RefusalWords = {
@@ -1604,6 +1637,8 @@ const refusal_ar: RefusalWords = {
   notMerged: "هذا السجل غير مدمج حاليًا في هذا السجل.",
   sourceAlreadyMerged: "السجل المراد دمجه سبق دمجه في {id}.",
   targetAlreadyMerged: "السجل المتبقي نفسه مدمج في {id}: ادمج في ذلك السجل.",
+  chainTooLong:
+    "سينتج عن ذلك سلسلة من أكثر من 16 عملية دمج لا يمكن قراءتها: تراجع عن إحدى عمليات الدمج أولاً.",
 };
 
 const refusal_cy: RefusalWords = {
@@ -1614,6 +1649,8 @@ const refusal_cy: RefusalWords = {
   sourceAlreadyMerged: "Roedd y cofnod i'w uno eisoes wedi'i uno â {id}.",
   targetAlreadyMerged:
     "Roedd y cofnod sy'n aros wedi'i uno ag {id}: unwch â'r un hwnnw.",
+  chainTooLong:
+    "Byddai hynny'n creu cadwyn o fwy nag 16 uniad na ellid ei darllen: dadwnewch uniad yn gyntaf.",
 };
 
 const refusal_da: RefusalWords = {
@@ -1626,6 +1663,8 @@ const refusal_da: RefusalWords = {
     "Den journal, du vil slå sammen, er allerede slået sammen med {id}.",
   targetAlreadyMerged:
     "Den journal, du vil beholde, er allerede slået sammen med {id}. Slå i stedet sammen med den.",
+  chainTooLong:
+    "Det ville give en kæde med mere end 16 sammenlægninger, som ikke kan læses: fortryd først en sammenlægning.",
 };
 
 const refusal_it: RefusalWords = {
@@ -1637,6 +1676,8 @@ const refusal_it: RefusalWords = {
   sourceAlreadyMerged: "La cartella che vuoi unire è già stata unita a {id}.",
   targetAlreadyMerged:
     "La cartella che vuoi mantenere è già stata unita a {id}. Unisci invece a quella.",
+  chainTooLong:
+    "Si creerebbe una catena di oltre 16 unioni, che non si potrebbe leggere: annulli prima un'unione.",
 };
 
 const refusal_ur: RefusalWords = {
@@ -1648,6 +1689,8 @@ const refusal_ur: RefusalWords = {
     "جس ریکارڈ کو آپ ضم کرنا چاہتے ہیں وہ پہلے ہی {id} میں ضم ہو چکا ہے۔",
   targetAlreadyMerged:
     "جس ریکارڈ کو آپ رکھنا چاہتے ہیں وہ پہلے ہی {id} میں ضم ہو چکا ہے۔ اس ریکارڈ میں ضم کریں۔",
+  chainTooLong:
+    "اس سے 16 سے زیادہ انضمام کی زنجیر بن جائے گی جو پڑھی نہیں جا سکے گی: پہلے کوئی ایک انضمام واپس کریں۔",
 };
 
 export const REFUSAL_WORDS: Partial<Record<Locale, RefusalWords>> = {

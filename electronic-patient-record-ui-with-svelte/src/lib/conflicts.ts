@@ -135,6 +135,7 @@ const REFUSAL: Record<string, keyof RefusalWords> = {
   not_merged: "notMerged",
   source_already_merged: "sourceAlreadyMerged",
   target_already_merged: "targetAlreadyMerged",
+  chain_too_long: "chainTooLong",
 };
 
 /**

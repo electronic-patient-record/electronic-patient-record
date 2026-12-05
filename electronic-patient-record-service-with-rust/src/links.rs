@@ -220,6 +220,29 @@ pub(crate) async fn refuse_clashing_edit(
     Ok(())
 }
 
+/// How many links the longest chain of merges into `patient_id` has; 0 when nothing is merged into it.
+/// Counted no further than [`DEPTH_BOUND`].
+async fn depth_under(db: &mut sqlx::PgConnection, patient_id: &str) -> Result<i32, StoreError> {
+    sqlx::query(
+        "WITH RECURSIVE down(id, depth) AS (
+                 SELECT source_patient_id, 1 FROM patient_link_current
+                 WHERE target_patient_id = $1::uuid AND status = 'active'
+               UNION
+                 SELECT l.source_patient_id, down.depth + 1
+                 FROM patient_link_current l JOIN down ON l.target_patient_id = down.id
+                 WHERE l.status = 'active' AND down.depth < $2
+             )
+             SELECT COALESCE(max(depth), 0) AS depth FROM down",
+    )
+    .bind(patient_id)
+    .bind(DEPTH_BOUND)
+    .fetch_one(db)
+    .await
+    .map_err(db_err)?
+    .try_get("depth")
+    .map_err(db_err)
+}
+
 /// Where a record has been merged to: the surviving record at the top of the chain of active
 /// merges, or `None` if the record is live.
 ///
@@ -485,6 +508,9 @@ const SOURCE_ALREADY_MERGED: &str = "the record to merge away was already merged
 const TARGET_ALREADY_MERGED: &str = "the surviving record was itself merged into ";
 const TARGET_ALREADY_MERGED_END: &str = ": merge into that one";
 const NOT_MERGED: &str = "that record is not currently merged into this one";
+/// A merge that would make a chain the reader could not follow.
+const CHAIN_TOO_LONG: &str =
+    "this would make a chain of more than 16 merges, which could not be read: undo a merge first";
 
 /// A refused merge or unmerge as a stable code, with the other record's id where the refusal names one,
 /// so a client can say it in the reader's language (CQ-38). `None` for a message this does not know.
@@ -495,6 +521,7 @@ pub fn refusal(message: &str) -> Option<(&'static str, Option<String>)> {
         MERGE_INTO_ITSELF => plain("same_record"),
         DRILL_AND_REAL => plain("drill_and_real"),
         NOT_MERGED => plain("not_merged"),
+        CHAIN_TOO_LONG => plain("chain_too_long"),
         m => {
             if let Some(into) = m.strip_prefix(SOURCE_ALREADY_MERGED) {
                 Some(("source_already_merged", Some(into.to_string())))
@@ -544,6 +571,11 @@ pub async fn merge(
         return Err(StoreError::BadQuery(format!(
             "{TARGET_ALREADY_MERGED}{into}{TARGET_ALREADY_MERGED_END}"
         )));
+    }
+    // The target is the top of its chain, so the longest chain this makes is the deepest one under the
+    // source plus the new link. The reader stops at [`MAX_DEPTH`], so the writer does too (CQ-50).
+    if depth_under(&mut *db, &source.id).await? >= MAX_DEPTH {
+        return Err(StoreError::BadQuery(CHAIN_TOO_LONG.into()));
     }
     let (score, decision) = judge(
         &crate::death_store::for_matching(&mut *db, &source.id, &source.patient).await?,
@@ -644,6 +676,7 @@ mod tests {
             (MERGE_INTO_ITSELF.to_string(), "same_record", None),
             (DRILL_AND_REAL.to_string(), "drill_and_real", None),
             (NOT_MERGED.to_string(), "not_merged", None),
+            (CHAIN_TOO_LONG.to_string(), "chain_too_long", None),
             (
                 format!("{SOURCE_ALREADY_MERGED}abc"),
                 "source_already_merged",
