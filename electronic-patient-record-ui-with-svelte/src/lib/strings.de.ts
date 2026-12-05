@@ -1109,6 +1109,7 @@ export const DE: Strings = {
   mergeWhy: "Warum ist dies dieselbe Person? (erforderlich)",
   mergeDo: "In diese Akte zusammenführen",
   mergedIn: "In diese zusammengeführte Akten",
+  mergeLink: "{source} zusammengeführt in {target}",
   mergeUndo: "Diese Zusammenführung rückgängig machen",
   mergeDone: "Zusammengeführt.",
   mergeUndone: "Zusammenführung rückgängig gemacht.",

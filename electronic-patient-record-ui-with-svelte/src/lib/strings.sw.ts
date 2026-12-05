@@ -1074,6 +1074,7 @@ export const SW: Strings = {
   mergeWhy: "Kwa nini hawa ni mtu yule yule? (inahitajika)",
   mergeDo: "Unganisha na rekodi hii",
   mergedIn: "Rekodi zilizounganishwa na hii",
+  mergeLink: "{source} imeunganishwa na {target}",
   mergeUndo: "Tengua uunganishaji huu",
   mergeDone: "Imeunganishwa.",
   mergeUndone: "Uunganishaji umetenguliwa.",

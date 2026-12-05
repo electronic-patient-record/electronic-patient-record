@@ -1083,6 +1083,7 @@ export const NL: Strings = {
   mergeWhy: "Waarom is dit dezelfde persoon? (verplicht)",
   mergeDo: "Samenvoegen met dit dossier",
   mergedIn: "Dossiers die met dit dossier zijn samengevoegd",
+  mergeLink: "{source} samengevoegd in {target}",
   mergeUndo: "Maak deze samenvoeging ongedaan",
   mergeDone: "Samengevoegd.",
   mergeUndone: "Samenvoeging ongedaan gemaakt.",

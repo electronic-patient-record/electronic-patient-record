@@ -1062,6 +1062,7 @@ export const UR: Strings = {
   mergeWhy: "یہ ایک ہی شخص کیوں ہیں؟ (ضروری)",
   mergeDo: "اس ریکارڈ میں ضم کریں",
   mergedIn: "اس میں ضم کیے گئے ریکارڈ",
+  mergeLink: "{source} کا {target} میں انضمام",
   mergeUndo: "یہ انضمام واپس کریں",
   mergeDone: "ضم ہو گیا۔",
   mergeUndone: "انضمام واپس ہو گیا۔",

@@ -988,6 +988,7 @@ export const ZH_TW: Strings = {
   mergeWhy: "為何這是同一個人？（必填）",
   mergeDo: "併入此記錄",
   mergedIn: "已併入此記錄的記錄",
+  mergeLink: "{source} 已合併到 {target}",
   mergeUndo: "撤銷此合併",
   mergeDone: "已合併。",
   mergeUndone: "已撤銷合併。",

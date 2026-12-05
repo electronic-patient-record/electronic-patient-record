@@ -46,6 +46,8 @@ export interface Stored extends Saved {
   replaced_by?: string | null;
   /** The records merged into this one and still merged. */
   replaces?: string[];
+  /** The merges behind `replaces`, link by link (CQ-51); absent from an older API. */
+  merges?: { source: string; target: string }[];
 }
 
 export interface MatchResult {

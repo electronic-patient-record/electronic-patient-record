@@ -3422,6 +3422,49 @@ test("asking now is recorded with every question answered or not known, listed, 
   });
 });
 
+// CQ-51: A into B into this record. "Undo A into this record" is not a link and the API refuses it.
+test("undo is offered for each merge that exists, naming both records, and sent to the record merged into", async ({
+  page,
+}) => {
+  const B = "22222222-2222-4222-8222-222222222222";
+  const A = "33333333-3333-4333-8333-333333333333";
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, {
+      ...ANN,
+      replaced_by: null,
+      replaces: [B, A],
+      merges: [
+        { source: B, target: ANN.id },
+        { source: A, target: B },
+      ],
+    }),
+  );
+  const sent: { url: string; body: unknown }[] = [];
+  await page.route("**/api/proxy/api/patients/*/unmerge", (route) => {
+    sent.push({
+      url: route.request().url(),
+      body: route.request().postDataJSON(),
+    });
+    return json(route, 200, {});
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Merge records" });
+  await expect(section.getByRole("listitem")).toHaveText([
+    new RegExp(`${B} merged into ${ANN.id}`),
+    new RegExp(`${A} merged into ${B}`),
+  ]);
+  await axe(page);
+  await section.getByRole("textbox", { name: /why/i }).fill("two people");
+  await section
+    .getByRole("listitem")
+    .nth(1)
+    .getByRole("button", { name: "Undo this merge" })
+    .click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]!.url).toContain(`/api/patients/${B}/unmerge`);
+  expect(sent[0]!.body).toEqual({ source: A, reason: "two people" });
+});
+
 test("a merge stopped for refusals of treatment says how many, and goes on only once a clinician has looked at each", async ({
   page,
 }) => {

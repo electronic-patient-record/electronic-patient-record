@@ -1041,6 +1041,7 @@ export const STRINGS = {
   mergeWhy: "Why are these the same person? (required)",
   mergeDo: "Merge into this record",
   mergedIn: "Records merged into this one",
+  mergeLink: "{source} merged into {target}",
   mergeUndo: "Undo this merge",
   mergeDone: "Merged.",
   mergeUndone: "Merge undone.",

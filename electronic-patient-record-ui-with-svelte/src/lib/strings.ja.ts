@@ -1061,6 +1061,7 @@ export const JA: Strings = {
   mergeWhy: "同一人物である理由は何ですか。（必須）",
   mergeDo: "この記録に統合",
   mergedIn: "この記録に統合された記録",
+  mergeLink: "{source} を {target} に統合",
   mergeUndo: "この統合を元に戻す",
   mergeDone: "統合しました。",
   mergeUndone: "統合を元に戻しました。",

@@ -1094,6 +1094,7 @@ export const IT: Strings = {
   mergeWhy: "Perché sono la stessa persona? (obbligatorio)",
   mergeDo: "Unisci a questa cartella",
   mergedIn: "Cartelle unite a questa",
+  mergeLink: "{source} unito in {target}",
   mergeUndo: "Annulla questa unione",
   mergeDone: "Unite.",
   mergeUndone: "Unione annullata.",

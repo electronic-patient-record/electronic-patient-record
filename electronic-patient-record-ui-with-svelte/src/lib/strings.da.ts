@@ -1067,6 +1067,7 @@ export const DA: Strings = {
   mergeWhy: "Hvorfor er disse den samme person? (påkrævet)",
   mergeDo: "Slå sammen med denne journal",
   mergedIn: "Journaler slået sammen med denne",
+  mergeLink: "{source} lagt sammen med {target}",
   mergeUndo: "Fortryd denne sammenlægning",
   mergeDone: "Sammenlagt.",
   mergeUndone: "Sammenlægningen er fortrudt.",

@@ -3346,7 +3346,7 @@
             "type": "string"
           },
           "refusals_seen": {
-            "description": "The ids of the refusals of treatment that a person looked at (RF-5). A merge needs every refusal of the record merged away, and an unmerge every refusal recorded on the survivor since the merge; one not named is a 422 with refusal `refusals_not_seen` and the ids in `refusals_unseen`. The ids say that a refusal exists and nothing of what it refuses.",
+            "description": "The ids of the refusals of treatment that a person looked at (RF-5). A merge needs every refusal of the record merged away, and an unmerge every refusal recorded since the merge on the record named in the path or on any record it is merged into; one not named is a 422 with refusal `refusals_not_seen` and the ids in `refusals_unseen`. The ids say that a refusal exists and nothing of what it refuses.",
             "items": {
               "type": "string"
             },
@@ -4101,6 +4101,26 @@
           "id": {
             "type": "string"
           },
+          "merges": {
+            "description": "The active merges behind replaces, link by link, nearest this record first: what can be undone, at /api/patients/{target}/unmerge.",
+            "items": {
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source",
+                "target"
+              ],
+              "type": "object"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
           "patient": {
             "$ref": "#/components/schemas/Patient"
           },
@@ -4145,6 +4165,7 @@
           "author",
           "patient",
           "replaces",
+          "merges",
           "site_time_zone"
         ],
         "type": "object"

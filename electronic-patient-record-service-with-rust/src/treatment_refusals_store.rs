@@ -398,8 +398,8 @@ pub async fn unseen_on_merge(
         .collect()
 }
 
-/// The refusals recorded on `target` **since** `source` was merged into it, not entered in error, that `seen` does not
-/// name: any of them may be the other person's. Empty when `source` is not merged into `target` (the unmerge then fails
+/// The refusals recorded on `target`, or on any record it is since merged into, **since** `source` was merged into it,
+/// not entered in error, that `seen` does not name: any of them may be the other person's (CQ-51). Empty when `source` is not merged into `target` (the unmerge then fails
 /// on its own).
 ///
 /// # Errors
@@ -414,12 +414,17 @@ pub async fn unseen_on_unmerge(
     let (Some(target), Some(source)) = (ids::uuid(target), ids::uuid(source)) else {
         return Ok(Vec::new());
     };
-    // Until the unmerge ends, no refusal can be recorded on the survivor, so none arrives after this answer.
-    crate::store::one_at_a_time(tx, STORE, &target).await?;
+    // Writes go to the top of a chain, so a refusal that may be the other person's can be on any record above the
+    // target too. Until the unmerge ends none can be recorded on any of them, so none arrives after this answer.
+    let records = crate::links::and_above(tx, &target).await?;
+    for id in &records {
+        crate::store::one_at_a_time(tx, STORE, id).await?;
+    }
     let seen = ids::uuids(seen);
     let rows = sqlx::query(
         "SELECT c.refusal_id::text AS id FROM treatment_refusal_current c
-                 WHERE c.patient_id = $1::uuid AND c.state <> 'entered-in-error' AND NOT (c.refusal_id = ANY($3::uuid[]))
+                 WHERE c.patient_id = ANY($4::uuid[]) AND c.state <> 'entered-in-error'
+                   AND NOT (c.refusal_id = ANY($3::uuid[]))
                    AND (SELECT min(v.recorded_at) FROM treatment_refusal_versions v WHERE v.refusal_id = c.refusal_id)
                      > (SELECT min(l.recorded_at) FROM patient_link_versions l
                          WHERE l.link_id IN (SELECT link_id FROM patient_link_current
@@ -430,6 +435,7 @@ pub async fn unseen_on_unmerge(
     .bind(target)
     .bind(source)
     .bind(seen)
+    .bind(ids::uuids(&records))
     .fetch_all(&mut **tx)
     .await
     .map_err(db_err)?;

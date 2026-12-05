@@ -1056,6 +1056,7 @@ export const KO: Strings = {
   mergeWhy: "같은 사람이라고 보는 이유는 무엇입니까?(필수)",
   mergeDo: "이 기록에 병합",
   mergedIn: "이 기록에 병합된 기록",
+  mergeLink: "{source} → {target}에 병합됨",
   mergeUndo: "이 병합 취소",
   mergeDone: "병합되었습니다.",
   mergeUndone: "병합이 취소되었습니다.",

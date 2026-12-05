@@ -403,6 +403,77 @@ pub async fn sources_of(db: impl Into<Db<'_>>, target: &str) -> Result<Vec<Strin
         .collect()
 }
 
+/// The record itself and every record it is merged into, up to the top of its chain: where the records of what was
+/// merged into it may have been written.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub(crate) async fn and_above(
+    db: &mut sqlx::PgConnection,
+    patient_id: &str,
+) -> Result<Vec<String>, StoreError> {
+    let rows = sqlx::query(
+        "WITH RECURSIVE up(id) AS (
+                 SELECT $1::uuid
+               UNION
+                 SELECT l.target_patient_id FROM patient_link_current l
+                 JOIN up ON l.source_patient_id = up.id WHERE l.status = 'active'
+             )
+             SELECT id::text AS id FROM up ORDER BY id",
+    )
+    .bind(patient_id)
+    .fetch_all(db)
+    .await
+    .map_err(db_err)?;
+    rows.iter()
+        .map(|r| r.try_get("id").map_err(db_err))
+        .collect()
+}
+
+/// One active merge: what can be undone, and by naming which two records.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct DirectLink {
+    /// The record merged away.
+    pub source: String,
+    /// The record it was merged into.
+    pub target: String,
+}
+
+/// Every active merge among `patient_id` and the records merged into it, however deep: each is a link that exists, so
+/// each can be undone (CQ-51). Nearest the top first.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn merges_under(
+    db: impl Into<Db<'_>>,
+    patient_id: &str,
+) -> Result<Vec<DirectLink>, StoreError> {
+    let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let db = &mut *conn;
+    let group = ids::uuids(&linked_ids(&mut *db, patient_id).await?);
+    let rows = sqlx::query(
+        "SELECT source_patient_id::text AS source, target_patient_id::text AS target
+             FROM patient_link_current
+             WHERE target_patient_id = ANY($1::uuid[]) AND status = 'active'
+             ORDER BY (target_patient_id <> $2::uuid), recorded_at, source_patient_id",
+    )
+    .bind(group)
+    .bind(patient_id)
+    .fetch_all(&mut *db)
+    .await
+    .map_err(db_err)?;
+    rows.iter()
+        .map(|r| {
+            Ok(DirectLink {
+                source: r.try_get("source").map_err(db_err)?,
+                target: r.try_get("target").map_err(db_err)?,
+            })
+        })
+        .collect()
+}
+
 /// The record itself followed by everything merged into it: the set of patient ids whose
 /// allergies, and whose consents, count for this patient.
 ///

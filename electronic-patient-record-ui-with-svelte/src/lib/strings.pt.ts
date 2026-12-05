@@ -1083,6 +1083,7 @@ export const PT: Strings = {
   mergeWhy: "Por que são a mesma pessoa? (obrigatório)",
   mergeDo: "Unir a este registro",
   mergedIn: "Registros unidos a este",
+  mergeLink: "{source} fundido em {target}",
   mergeUndo: "Desfazer esta união",
   mergeDone: "Unidos.",
   mergeUndone: "União desfeita.",

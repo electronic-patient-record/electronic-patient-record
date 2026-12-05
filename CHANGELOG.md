@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - Undo is offered only for a merge that exists (CQ-51, H-075, H-020)
+
+- **Clinical risk:** reduces it, and changes what a clinician sees. Before, separating A from B while B was merged into C did not ask about a refusal of treatment recorded on C since, which may be A's; and the chart offered to undo "A into C", which is no link and was refused.
+- **Changed:** the unmerge asks about refusals on the record named and every record above it; a read gives `merges`, link by link; the merge section offers one undo for each, naming both records.
+- **Verified:** an HTTP database test that failed before (the unmerge succeeded unasked); a browser test; every database test on a throwaway Postgres 18; the browser suite.
+- **Not done / not verified:** records are named by id, not by person; allergies and other entries written higher up since the merge are not asked about, as before; the browser test uses a stubbed API; the 21 translations are machine-written and unreviewed.
+
 ## 2026-12-05 - A merge that could not be read is refused (CQ-50, H-020)
 
 - **Clinical risk:** reduces it. Before, a seventeenth merge in a chain was accepted and the deepest records then failed to read, and so did writes to them.

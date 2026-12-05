@@ -1063,6 +1063,7 @@ export const VI: Strings = {
   mergeWhy: "Vì sao đây là cùng một người? (bắt buộc)",
   mergeDo: "Gộp vào hồ sơ này",
   mergedIn: "Các hồ sơ đã gộp vào hồ sơ này",
+  mergeLink: "{source} đã gộp vào {target}",
   mergeUndo: "Hoàn tác việc gộp này",
   mergeDone: "Đã gộp.",
   mergeUndone: "Đã hoàn tác việc gộp.",

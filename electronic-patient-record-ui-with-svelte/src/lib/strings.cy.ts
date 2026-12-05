@@ -1096,6 +1096,7 @@ export const CY: Strings = {
   mergeWhy: "Pam mai'r un person yw'r rhain? (angenrheidiol)",
   mergeDo: "Uno â'r cofnod hwn",
   mergedIn: "Cofnodion a unwyd â'r un hwn",
+  mergeLink: "{source} wedi'i uno i {target}",
   mergeUndo: "Dadwneud yr uno hwn",
   mergeDone: "Unwyd.",
   mergeUndone: "Dadwnaed yr uno.",

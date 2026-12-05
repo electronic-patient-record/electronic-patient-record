@@ -171,7 +171,7 @@ fn identity_schemas() -> Value {
         },
         "PatientView": {
             "type": "object",
-            "required": ["id", "version", "author", "patient", "replaces", "site_time_zone"],
+            "required": ["id", "version", "author", "patient", "replaces", "merges", "site_time_zone"],
             "description": "A patient as read: the stored version plus the photo version, merge status and the site time zone.",
             "properties": {
                 "id": {"type": "string"},
@@ -183,6 +183,7 @@ fn identity_schemas() -> Value {
                 "photo_record_version": {"type": ["integer", "null"], "description": "The latest photo record's version, a withdrawal included; send it as expected_version when writing a photo. Null when none was ever recorded."},
                 "replaced_by": {"type": ["string", "null"], "description": "The surviving record, when this one was merged away."},
                 "replaces": {"type": "array", "items": {"type": "string"}},
+                "merges": {"type": "array", "description": "The active merges behind replaces, link by link, nearest this record first: what can be undone, at /api/patients/{target}/unmerge.", "items": {"type": "object", "required": ["source", "target"], "properties": {"source": {"type": "string"}, "target": {"type": "string"}}}},
                 "site_time_zone": {"type": "string"}
             }
         },
@@ -2317,7 +2318,7 @@ fn link_schemas() -> Value {
             "properties": {
                 "source": {"type": "string", "description": "The record merged away, or to be separated again."},
                 "reason": {"type": "string"},
-                "refusals_seen": {"type": "array", "items": {"type": "string"}, "description": "The ids of the refusals of treatment that a person looked at (RF-5). A merge needs every refusal of the record merged away, and an unmerge every refusal recorded on the survivor since the merge; one not named is a 422 with refusal `refusals_not_seen` and the ids in `refusals_unseen`. The ids say that a refusal exists and nothing of what it refuses."}
+                "refusals_seen": {"type": "array", "items": {"type": "string"}, "description": "The ids of the refusals of treatment that a person looked at (RF-5). A merge needs every refusal of the record merged away, and an unmerge every refusal recorded since the merge on the record named in the path or on any record it is merged into; one not named is a 422 with refusal `refusals_not_seen` and the ids in `refusals_unseen`. The ids say that a refusal exists and nothing of what it refuses."}
             }
         },
         "PatientLink": {
@@ -3780,6 +3781,10 @@ mod tests {
             photo_record_version: Some(1),
             replaced_by: Some("y".into()),
             replaces: vec!["z".into()],
+            merges: vec![crate::links::DirectLink {
+                source: "z".into(),
+                target: "x".into(),
+            }],
             site_time_zone: "UTC".into(),
         })
         .unwrap();

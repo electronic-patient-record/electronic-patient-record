@@ -15,12 +15,19 @@
   let {
     patientId,
     replaces,
+    merges = undefined,
     onchange,
   }: {
     patientId: string;
     replaces: string[];
+    /** Each link that exists (CQ-51); absent from an older API, which knows only what is merged in, however deep. */
+    merges?: { source: string; target: string }[];
     onchange: () => void | Promise<void>;
   } = $props();
+
+  const links = $derived(
+    merges ?? replaces.map((r) => ({ source: r, target: patientId })),
+  );
 
   let source = $state("");
   let why = $state("");
@@ -29,6 +36,7 @@
   let unseen = $state<{
     path: "merge" | "unmerge";
     sourceId: string;
+    targetId: string;
     done: string;
     ids: string[];
   } | null>(null);
@@ -41,6 +49,7 @@
     sourceId: string,
     done: string,
     refusalsSeen: string[] = [],
+    targetId: string = patientId,
   ) {
     if (busy) return;
     message = null;
@@ -57,7 +66,7 @@
         refusal?: string;
         refusal_into?: string;
         refusals_unseen?: string[];
-      }>("POST", `/api/patients/${patientId}/${path}`, {
+      }>("POST", `/api/patients/${targetId}/${path}`, {
         source: sourceId.trim(),
         reason: why.trim(),
         ...(refusalsSeen.length > 0 ? { refusals_seen: refusalsSeen } : {}),
@@ -75,7 +84,13 @@
       await onchange();
     } else if (res.status === 404) message = TEXT.notFound;
     else if (res.status === 422 && res.body?.refusal === "refusals_not_seen") {
-      unseen = { path, sourceId, done, ids: res.body.refusals_unseen ?? [] };
+      unseen = {
+        path,
+        sourceId,
+        targetId,
+        done,
+        ids: res.body.refusals_unseen ?? [],
+      };
       looked = false;
       message = null;
     } else if (res.status === 422 && res.body?.errors) {
@@ -91,16 +106,22 @@
 <section aria-labelledby="merge-h">
   <h2 id="merge-h">{TEXT.mergeTitle}</h2>
   <p>{TEXT.mergeIntro}</p>
-  {#if replaces.length > 0}
+  {#if links.length > 0}
     <h3>{TEXT.mergedIn}</h3>
     <ul>
-      {#each replaces as r (r)}
+      {#each links as l, i (l.source)}
         <li>
-          <code>{r}</code>
+          <span id="m-link-{i}">
+            {TEXT.mergeLink
+              .replace("{source}", l.source)
+              .replace("{target}", l.target)}
+          </span>
           <button
             type="button"
             disabled={busy}
-            onclick={() => void send("unmerge", r, TEXT.mergeUndone)}
+            aria-describedby="m-link-{i}"
+            onclick={() =>
+              void send("unmerge", l.source, TEXT.mergeUndone, [], l.target)}
           >
             {TEXT.mergeUndo}
           </button>
@@ -136,7 +157,13 @@
         disabled={busy || !looked}
         onclick={() =>
           unseen &&
-          void send(unseen.path, unseen.sourceId, unseen.done, unseen.ids)}
+          void send(
+            unseen.path,
+            unseen.sourceId,
+            unseen.done,
+            unseen.ids,
+            unseen.targetId,
+          )}
       >
         {unseen.path === "merge" ? TEXT.mergeDo : TEXT.mergeUndo}
       </button>

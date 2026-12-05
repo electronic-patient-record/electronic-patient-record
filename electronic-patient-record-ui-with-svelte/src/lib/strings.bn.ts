@@ -1057,6 +1057,7 @@ export const BN: Strings = {
   mergeWhy: "কেন এঁরা একই ব্যক্তি? (আবশ্যক)",
   mergeDo: "এই নথির সঙ্গে একীভূত করুন",
   mergedIn: "এই নথির সঙ্গে একীভূত নথি",
+  mergeLink: "{source} একীভূত হয়েছে {target}-এ",
   mergeUndo: "এই একীভূতকরণ ফিরিয়ে নিন",
   mergeDone: "একীভূত হয়েছে।",
   mergeUndone: "একীভূতকরণ ফিরিয়ে নেওয়া হয়েছে।",

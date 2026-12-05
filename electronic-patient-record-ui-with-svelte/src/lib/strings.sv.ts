@@ -1068,6 +1068,7 @@ export const SV: Strings = {
   mergeWhy: "Varför är det här samma person? (krävs)",
   mergeDo: "Slå samman med den här journalen",
   mergedIn: "Journaler som slagits samman med den här",
+  mergeLink: "{source} sammanslagen med {target}",
   mergeUndo: "Ångra den här sammanslagningen",
   mergeDone: "Sammanslagen.",
   mergeUndone: "Sammanslagningen ångrades.",

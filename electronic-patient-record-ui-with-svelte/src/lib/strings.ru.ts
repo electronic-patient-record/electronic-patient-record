@@ -1077,6 +1077,7 @@ export const RU: Strings = {
   mergeWhy: "Почему это один и тот же человек? (обязательно)",
   mergeDo: "Объединить с этой картой",
   mergedIn: "Карты, объединённые с этой",
+  mergeLink: "{source} объединена с {target}",
   mergeUndo: "Отменить это объединение",
   mergeDone: "Объединено.",
   mergeUndone: "Объединение отменено.",

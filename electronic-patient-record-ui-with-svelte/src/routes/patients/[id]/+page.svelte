@@ -230,6 +230,7 @@
         photo_record_version: res.body.photo_record_version,
         replaced_by: res.body.replaced_by,
         replaces: res.body.replaces,
+        merges: res.body.merges,
         site_time_zone: res.body.site_time_zone,
       };
       if (
@@ -533,6 +534,7 @@
       <MergeSection
         patientId={stored.id}
         replaces={stored.replaces ?? []}
+        merges={stored.merges}
         onchange={load}
       />
     {/if}

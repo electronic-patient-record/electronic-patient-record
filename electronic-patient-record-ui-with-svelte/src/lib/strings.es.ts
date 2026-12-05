@@ -1092,6 +1092,7 @@ export const ES: Strings = {
   mergeWhy: "¿Por qué son la misma persona? (obligatorio)",
   mergeDo: "Fusionar con esta historia",
   mergedIn: "Historias fusionadas con esta",
+  mergeLink: "{source} fusionado en {target}",
   mergeUndo: "Deshacer esta fusión",
   mergeDone: "Fusionadas.",
   mergeUndone: "Fusión deshecha.",

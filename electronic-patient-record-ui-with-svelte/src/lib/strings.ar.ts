@@ -1032,6 +1032,7 @@ export const AR: Strings = {
   mergeWhy: "لماذا هما الشخص نفسه؟ (مطلوب)",
   mergeDo: "ادمج في هذا السجل",
   mergedIn: "السجلات المدمجة في هذا",
+  mergeLink: "{source} مدمج في {target}",
   mergeUndo: "تراجع عن هذا الدمج",
   mergeDone: "تم الدمج.",
   mergeUndone: "جرى التراجع عن الدمج.",

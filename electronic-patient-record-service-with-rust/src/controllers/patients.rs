@@ -201,6 +201,8 @@ pub struct PatientView {
     pub replaced_by: Option<String>,
     /// The records merged into this one.
     pub replaces: Vec<String>,
+    /// The merges behind `replaces`, link by link: what can be undone (CQ-51).
+    pub merges: Vec<links::DirectLink>,
     /// The site's time zone (`EPR_SITE_TIME_ZONE`), whose calendar day the banner's age is counted on.
     pub site_time_zone: String,
 }
@@ -426,12 +428,17 @@ pub(super) async fn read_service(
                 Ok(r) => r,
                 Err(e) => return Err(ApiError::from(&e)),
             };
+            let merges = match links::merges_under(&ctx.pool(), &stored.id).await {
+                Ok(r) => r,
+                Err(e) => return Err(ApiError::from(&e)),
+            };
             Ok(PatientView {
                 stored,
                 photo_version,
                 photo_record_version,
                 replaced_by,
                 replaces,
+                merges,
                 site_time_zone: crate::site::time_zone(),
             })
         }

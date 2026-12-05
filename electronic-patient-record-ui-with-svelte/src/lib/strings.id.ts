@@ -1082,6 +1082,7 @@ export const ID: Strings = {
   mergeWhy: "Mengapa keduanya orang yang sama? (wajib)",
   mergeDo: "Gabungkan ke rekam ini",
   mergedIn: "Rekam yang digabungkan ke rekam ini",
+  mergeLink: "{source} digabungkan ke {target}",
   mergeUndo: "Batalkan penggabungan ini",
   mergeDone: "Digabungkan.",
   mergeUndone: "Penggabungan dibatalkan.",

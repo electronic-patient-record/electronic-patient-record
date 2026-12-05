@@ -1002,6 +1002,7 @@ export const ZH: Strings = {
   mergeWhy: "为何这是同一个人？（必填）",
   mergeDo: "并入此记录",
   mergedIn: "已并入此记录的记录",
+  mergeLink: "{source} 已合并到 {target}",
   mergeUndo: "撤销此合并",
   mergeDone: "已合并。",
   mergeUndone: "已撤销合并。",

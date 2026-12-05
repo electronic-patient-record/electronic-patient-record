@@ -1048,6 +1048,7 @@ export const HI: Strings = {
   mergeWhy: "ये एक ही व्यक्ति क्यों हैं? (आवश्यक)",
   mergeDo: "इस रिकॉर्ड में मिलाएँ",
   mergedIn: "इसमें मिलाए गए रिकॉर्ड",
+  mergeLink: "{source} का {target} में विलय",
   mergeUndo: "इस मिलान को पूर्ववत करें",
   mergeDone: "मिला दिया गया।",
   mergeUndone: "मिलान पूर्ववत किया गया।",

@@ -261,6 +261,80 @@ async fn a_merge_and_an_unmerge_stop_for_each_refusal_until_a_person_names_it() 
     .await;
 }
 
+/// CQ-51: A into B into C. A refusal recorded on C since A joined may be A's, so separating A from B asks about it;
+/// and the read of C names each direct link, which is what can be undone.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn separating_a_record_deeper_in_a_chain_asks_about_refusals_recorded_higher_up() {
+    request_with::<App, _, _>(&settings(), |server, _ctx| async move {
+        let family = format!("rc{}", letters());
+        let (c, b, a) = (
+            new_patient(&server, &family).await,
+            new_patient(&server, &family).await,
+            new_patient(&server, &family).await,
+        );
+        for (target, source) in [(&b, &a), (&c, &b)] {
+            let merged = server
+                .post(&format!("/api/patients/{target}/merge"))
+                .json(&json!({ "source": source, "reason": "same person" }))
+                .await;
+            assert_eq!(
+                merged.status_code(),
+                StatusCode::CREATED,
+                "{}",
+                merged.text()
+            );
+        }
+        let links = server
+            .get(&format!("/api/patients/{c}"))
+            .await
+            .json::<Value>()["merges"]
+            .clone();
+        let mut links = links.as_array().expect("merges").clone();
+        links.sort_by_key(|l| l["target"] != json!(c));
+        assert_eq!(
+            links,
+            vec![
+                json!({ "source": b, "target": c }),
+                json!({ "source": a, "target": b })
+            ]
+        );
+        let since = server
+            .post(&format!("/api/patients/{c}/treatment-refusals"))
+            .json(&json!({ "refusal": refusal("blood products", "stands") }))
+            .await
+            .json::<Value>();
+        let since_id = since["id"].as_str().unwrap().to_string();
+        let unmerge = format!("/api/patients/{b}/unmerge");
+        let stopped = server
+            .post(&unmerge)
+            .json(&json!({ "source": a, "reason": "mistake" }))
+            .await;
+        assert_eq!(
+            stopped.status_code(),
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "{}",
+            stopped.text()
+        );
+        assert_eq!(
+            stopped.json::<Value>()["refusals_unseen"],
+            json!([since_id])
+        );
+        let done = server
+            .post(&unmerge)
+            .json(&json!({ "source": a, "reason": "mistake", "refusals_seen": [since_id] }))
+            .await;
+        assert_eq!(done.status_code(), StatusCode::OK, "{}", done.text());
+        let after = server
+            .get(&format!("/api/patients/{c}"))
+            .await
+            .json::<Value>();
+        assert_eq!(after["merges"], json!([{ "source": b, "target": c }]));
+        assert_eq!(after["replaces"], json!([b]));
+    })
+    .await;
+}
+
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn only_those_who_treat_read_one_and_only_a_clinician_marks_one_entered_in_error() {

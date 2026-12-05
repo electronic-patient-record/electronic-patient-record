@@ -1094,6 +1094,7 @@ export const FR: Strings = {
   mergeWhy: "Pourquoi s'agit-il de la même personne ? (obligatoire)",
   mergeDo: "Fusionner dans ce dossier",
   mergedIn: "Dossiers fusionnés dans celui-ci",
+  mergeLink: "{source} fusionné dans {target}",
   mergeUndo: "Annuler cette fusion",
   mergeDone: "Fusionné.",
   mergeUndone: "Fusion annulée.",
