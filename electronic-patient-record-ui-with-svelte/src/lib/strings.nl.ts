@@ -420,7 +420,7 @@ export const NL: Strings = {
   raiseChoose: "Kies",
   raiseDraft: "(concept)",
   raiseCondition: "Vermoede aandoening, in uw eigen woorden",
-  raisePoint: "Moment van vermoeden (tijd van uw apparaat)",
+  raisePoint: "Moment van vermoeden",
   raiseSource: "Gesteld door",
   raiseSources: {
     clinician: "Een clinicus",
@@ -647,6 +647,7 @@ export const NL: Strings = {
   vitalLabel: "Vitale waarde",
   vitalValueLabel: "Waarde",
   vitalMeasuredAt: "Gemeten op (tijd van de locatie, {zone})",
+  siteTimeLabel: "{label} (tijd van de locatie, {zone})",
   vitalNoValueTick: "Geen waarde",
   vitalReasonLabel: "Waarom er geen waarde is",
   vitalRangeLow: "Bereik vanaf (optioneel)",

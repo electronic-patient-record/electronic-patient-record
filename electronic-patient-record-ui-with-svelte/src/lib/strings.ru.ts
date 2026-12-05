@@ -421,7 +421,7 @@ export const RU: Strings = {
   raiseChoose: "Выберите",
   raiseDraft: "(черновик)",
   raiseCondition: "Предполагаемое состояние, своими словами",
-  raisePoint: "Момент подозрения (время вашего устройства)",
+  raisePoint: "Момент подозрения",
   raiseSource: "Кто выдвинул",
   raiseSources: {
     clinician: "Клиницист",
@@ -646,6 +646,7 @@ export const RU: Strings = {
   vitalLabel: "Жизненно важный показатель",
   vitalValueLabel: "Значение",
   vitalMeasuredAt: "Измерено в (время площадки, {zone})",
+  siteTimeLabel: "{label} (время площадки, {zone})",
   vitalNoValueTick: "Нет значения",
   vitalReasonLabel: "Почему нет значения",
   vitalRangeLow: "Диапазон от (необязательно)",

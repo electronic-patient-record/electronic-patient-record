@@ -384,7 +384,7 @@ export const ZH: Strings = {
   raiseChoose: "选择",
   raiseDraft: "（草稿）",
   raiseCondition: "疑似的病情，用您自己的话",
-  raisePoint: "疑似时间点（您设备的时间）",
+  raisePoint: "疑似时间点",
   raiseSource: "提出者",
   raiseSources: {
     clinician: "临床医生",
@@ -594,6 +594,7 @@ export const ZH: Strings = {
   vitalLabel: "生命体征",
   vitalValueLabel: "数值",
   vitalMeasuredAt: "测量时间（场所时间，{zone}）",
+  siteTimeLabel: "{label}（场所时间，{zone}）",
   vitalNoValueTick: "无数值",
   vitalReasonLabel: "为何没有数值",
   vitalRangeLow: "范围下限（可选）",

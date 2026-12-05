@@ -415,7 +415,7 @@ export const SV: Strings = {
   raiseChoose: "Välj",
   raiseDraft: "(utkast)",
   raiseCondition: "Misstänkt tillstånd, med dina egna ord",
-  raisePoint: "Tidpunkt för misstanke (din enhets tid)",
+  raisePoint: "Tidpunkt för misstanke",
   raiseSource: "Väckt av",
   raiseSources: {
     clinician: "En kliniker",
@@ -639,6 +639,7 @@ export const SV: Strings = {
   vitalLabel: "Vitalt värde",
   vitalValueLabel: "Värde",
   vitalMeasuredAt: "Mätt kl. (enhetens tid, {zone})",
+  siteTimeLabel: "{label} (enhetens tid, {zone})",
   vitalNoValueTick: "Inget värde",
   vitalReasonLabel: "Varför det inte finns något värde",
   vitalRangeLow: "Intervall från (valfritt)",

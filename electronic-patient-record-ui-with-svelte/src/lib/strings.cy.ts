@@ -437,7 +437,7 @@ export const CY: Strings = {
   raiseChoose: "Dewiswch",
   raiseDraft: "(drafft)",
   raiseCondition: "Y cyflwr a amheuir, yn eich geiriau chi",
-  raisePoint: "Pwynt amheuaeth (amser eich dyfais)",
+  raisePoint: "Pwynt amheuaeth",
   raiseSource: "Codwyd gan",
   raiseSources: {
     clinician: "Clinigwr",
@@ -663,6 +663,7 @@ export const CY: Strings = {
   vitalLabel: "Arwydd hanfodol",
   vitalValueLabel: "Gwerth",
   vitalMeasuredAt: "Mesurwyd am (amser y safle, {zone})",
+  siteTimeLabel: "{label} (amser y safle, {zone})",
   vitalNoValueTick: "Dim gwerth",
   vitalReasonLabel: "Pam nad oes gwerth",
   vitalRangeLow: "Ystod o (dewisol)",

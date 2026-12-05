@@ -411,7 +411,7 @@ export const KO: Strings = {
   raiseChoose: "선택",
   raiseDraft: "(초안)",
   raiseCondition: "의심되는 병명(직접 표현)",
-  raisePoint: "의심 시점(기기 시간)",
+  raisePoint: "의심 시점",
   raiseSource: "제기한 주체",
   raiseSources: {
     clinician: "임상의",
@@ -635,6 +635,7 @@ export const KO: Strings = {
   vitalLabel: "활력 징후",
   vitalValueLabel: "값",
   vitalMeasuredAt: "측정 시각(현장 시간, {zone})",
+  siteTimeLabel: "{label}(현장 시간, {zone})",
   vitalNoValueTick: "값 없음",
   vitalReasonLabel: "값이 없는 이유",
   vitalRangeLow: "범위 시작(선택)",

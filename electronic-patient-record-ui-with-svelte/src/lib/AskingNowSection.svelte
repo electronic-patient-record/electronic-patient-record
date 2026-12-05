@@ -10,6 +10,8 @@
   import { call, commonProblem } from "./api.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
+  import SiteTimeInput from "./SiteTimeInput.svelte";
+  import { typedInstant } from "./vitals.js";
 
   type Known = "yes" | "no" | "not-known";
   interface Asked {
@@ -90,6 +92,7 @@
   let signed = $state<Known | "">("");
   let witnessed = $state<Known | "">("");
   let at = $state("");
+  let atInstant = $state("");
   let by = $state("");
   let idempotencyKey = newIdempotencyKey();
 
@@ -145,7 +148,7 @@
 
   async function recordNow() {
     message = null;
-    const when = at ? new Date(at) : null;
+    const when = typedInstant(at, siteZone ?? "UTC", atInstant);
     const unanswered = [
       [offered.trim(), TEXT.anOffered],
       [risks, TEXT.anRisks],
@@ -156,13 +159,17 @@
       [written, TEXT.anWritten],
       [signed, TEXT.anSigned],
       [witnessed, TEXT.anWitnessed],
-      [when && !Number.isNaN(when.getTime()) ? "set" : "", TEXT.anAt],
+      [at, TEXT.anAt],
       [by.trim(), TEXT.anBy],
     ]
       .filter(([v]) => v === "")
       .map(([, label]) => label);
     if (unanswered.length > 0) {
       message = TEXT.rfUnanswered.replace("{fields}", unanswered.join(", "));
+      return;
+    }
+    if ("problem" in when) {
+      message = when.problem;
       return;
     }
     const asked = {
@@ -185,7 +192,7 @@
       written,
       signed,
       witnessed,
-      at: when!.toISOString(),
+      at: when.at,
       by: by.trim(),
     };
     const res = await call(
@@ -415,8 +422,13 @@
           witnessed,
           (v) => (witnessed = v),
         )}
-        <label for="an-at">{TEXT.anAt}</label>
-        <input id="an-at" type="datetime-local" bind:value={at} />
+        <SiteTimeInput
+          id="an-at"
+          label={TEXT.anAt}
+          zone={siteZone ?? "UTC"}
+          bind:value={at}
+          bind:instant={atInstant}
+        />
         <label for="an-by">{TEXT.anBy}</label>
         <input id="an-by" bind:value={by} autocomplete="off" />
         <button type="button" onclick={notKnownForTheRest}>

@@ -16,8 +16,7 @@
 | Feed health windows (day, evening, weekend) | That one zone | A feed from elsewhere is judged by the wrong working day |
 | Some times shown (break-glass, "no known allergies", refused HL7 messages) | That one zone, with UTC beside it | The zone named may be neither the reader's nor the place of care |
 | The patient's access log | The reader's own zone | |
-| **Vital signs, time entered** | The site's zone (UTC when unset) | A clinician elsewhere who types their own clock records another instant |
-| **Time entered for asking now, decision ability, withdrawing a refusal, and a point of suspicion** | **The reader's browser zone** | The same typed time means a different instant on these forms than on vital signs, even today, whenever the reader's zone is not the site's |
+| Every typed time (vital signs, asking now, decision ability, a withdrawal heard, a point of suspicion) | The site's zone (UTC when unset), named in the label; since 2026-12-05 (XP-18) | A clinician elsewhere who types their own clock records another instant |
 
 This list is from reading for where the site's zone and typed times are used. It is not a full audit of every time shown, of the FHIR and HL7 paths, or of the matcher's dates.
 

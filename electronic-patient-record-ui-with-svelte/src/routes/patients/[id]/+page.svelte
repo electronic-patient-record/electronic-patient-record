@@ -504,6 +504,7 @@
         patientId={stored.id}
         data={refusals.data}
         onchange={reloadRefusals}
+        siteZone={stored.site_time_zone ?? "UTC"}
       />
     {/if}
     <AskingNowSection
@@ -511,7 +512,11 @@
       refresh={glassUntil}
       siteZone={stored.site_time_zone}
     />
-    <DecisionAbilitySection patientId={stored.id} refresh={glassUntil} />
+    <DecisionAbilitySection
+      patientId={stored.id}
+      refresh={glassUntil}
+      siteZone={stored.site_time_zone ?? "UTC"}
+    />
     <SpeakersSection patientId={stored.id} refresh={glassUntil} />
     {#if allergies?.status === 200 && allergies.data}
       <AllergySection

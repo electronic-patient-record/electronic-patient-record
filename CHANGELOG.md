@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - Typed times are all read in the site's zone (XP-18, H-087)
+
+- **Clinical risk:** changes what an entered time means on four forms. H-087 stays open; its scores are unchanged.
+- **Changed:** asking now, decision ability, a withdrawal heard and a point of suspicion read a typed time in the site's zone, as vital signs did, not the browser's; each label names the zone; a time the clock skipped is refused and a repeated one asks which. A correction of a suspicion shows the point on the site's clock. **With no `EPR_SITE_TIME_ZONE` set, these four now mean UTC**, where they meant the device's zone.
+- **Verified:** browser tests with the device in Auckland and the site in New York, which failed before; unit tests for a skipped and a repeated time and an untouched point; UI lint, type checks, unit and browser tests.
+- **Not done / not verified:** the tests use a stubbed API; times already recorded through these forms are not looked for or corrected; a reader in another zone must convert (OQ-TZ2); the CQ-48 question (block entry with no zone) is still open; the changed labels in 22 languages are machine-written, not reviewed.
+
 ## 2026-12-05 - Spec: more than one time zone (NFR-13)
 
 - **Clinical risk:** no change in behaviour; new hazard H-087. Writing it down showed an existing risk: typed times are read in the site's zone on one form and in the browser's on four (XP-18), so they differ whenever the two zones do.

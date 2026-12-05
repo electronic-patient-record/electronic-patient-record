@@ -413,7 +413,7 @@ export const HI: Strings = {
   raiseChoose: "चुनें",
   raiseDraft: "(मसौदा)",
   raiseCondition: "संदिग्ध स्थिति, आपके शब्दों में",
-  raisePoint: "संदेह का बिंदु (आपके उपकरण का समय)",
+  raisePoint: "संदेह का बिंदु",
   raiseSource: "किसने उठाया",
   raiseSources: {
     clinician: "एक चिकित्सक",
@@ -631,6 +631,7 @@ export const HI: Strings = {
   vitalLabel: "जीवन-संकेत",
   vitalValueLabel: "मान",
   vitalMeasuredAt: "मापा गया (स्थल का समय, {zone})",
+  siteTimeLabel: "{label} (स्थल का समय, {zone})",
   vitalNoValueTick: "कोई मान नहीं",
   vitalReasonLabel: "कोई मान क्यों नहीं है",
   vitalRangeLow: "सीमा आरंभ (वैकल्पिक)",

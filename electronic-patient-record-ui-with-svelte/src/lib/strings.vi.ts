@@ -414,7 +414,7 @@ export const VI: Strings = {
   raiseChoose: "Chọn",
   raiseDraft: "(bản nháp)",
   raiseCondition: "Bệnh nghi ngờ, theo lời quý vị",
-  raisePoint: "Thời điểm nghi ngờ (giờ thiết bị của quý vị)",
+  raisePoint: "Thời điểm nghi ngờ",
   raiseSource: "Do ai nêu ra",
   raiseSources: {
     clinician: "Một bác sĩ lâm sàng",
@@ -638,6 +638,7 @@ export const VI: Strings = {
   vitalLabel: "Dấu hiệu sinh tồn",
   vitalValueLabel: "Giá trị",
   vitalMeasuredAt: "Đo lúc (giờ của cơ sở, {zone})",
+  siteTimeLabel: "{label} (giờ của cơ sở, {zone})",
   vitalNoValueTick: "Không có giá trị",
   vitalReasonLabel: "Vì sao không có giá trị",
   vitalRangeLow: "Khoảng từ (không bắt buộc)",

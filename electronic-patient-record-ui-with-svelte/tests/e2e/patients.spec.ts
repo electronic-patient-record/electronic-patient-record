@@ -555,123 +555,132 @@ test("a refusal of treatment is recorded from the person's words, with not known
   ).toContainText("blood products");
 });
 
-test("a refusal on record is doubted, a withdrawal heard is kept as doubted, and each change says why", async ({
-  page,
-}) => {
-  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
-    json(route, 200, ANN),
-  );
-  const onRecord = {
-    id: "r1",
-    version: 1,
-    from_merged_record: false,
-    refusal: {
-      kind: "spoken-now",
-      treatment: "blood products",
-      if_life_at_risk: "not-stated",
-      form: { written: "no", signed: "no", witnessed: "no", seen: "not-seen" },
-      said_by: "patient",
-      identity: "certain",
-      state: "stands",
-    },
-  };
-  const puts: Json[] = [];
-  const answers = [200, 200, 409, 403];
-  await page.route(
-    "**/api/proxy/api/patients/*/treatment-refusals**",
-    (route) => {
-      if (route.request().method() === "PUT") {
-        puts.push(route.request().postDataJSON());
-        const status = answers[puts.length - 1]!;
-        return json(
-          route,
-          status,
-          status === 200
-            ? { id: "r1", version: puts.length + 1 }
-            : { detail: "x" },
-        );
-      }
-      return json(route, 200, {
-        summary: { state: "recorded" },
-        refusals: [onRecord],
-      });
-    },
-  );
-  await page.goto(`/en-001/patients/${ANN.id}`);
-  const section = page.getByRole("region", {
-    name: "Record a refusal of treatment",
-  });
-  const item = section
-    .getByRole("listitem")
-    .filter({ hasText: "blood products" });
-  await expect(item).toContainText("Stands");
-
-  // A doubt needs why, and is the whole record with the doubt, from the version on screen.
-  await item.getByRole("button", { name: "Doubt it" }).click();
-  await item.getByRole("button", { name: "Save the change" }).click();
-  await expect(section.getByRole("status")).toHaveText(
-    "Say why: it is kept with the new version.",
-  );
-  expect(puts).toHaveLength(0);
-  await item.getByLabel(/^Why it is doubted/).fill("said while in pain");
-  await axe(page);
-  await item.getByRole("button", { name: "Save the change" }).click();
-  await expect(section.getByRole("status")).toHaveText("Recorded.");
-  expect(puts[0]).toEqual({
-    refusal: {
-      ...onRecord.refusal,
-      state: "doubted",
-      doubt: "said while in pain",
-    },
-    expected_version: 1,
-    reason: "said while in pain",
-  });
-
-  // A withdrawal heard is kept as heard, and doubted: no rule in force ends a refusal.
-  await item.getByRole("button", { name: "A withdrawal was heard" }).click();
-  await item.getByRole("button", { name: "Save the change" }).click();
-  await expect(section.getByRole("status")).toHaveText(
-    "Say who heard it and when.",
-  );
-  await item.getByLabel(/^Who heard, read or saw it/).fill("the night nurse");
-  await item.getByLabel(/^When/).fill("2026-11-26T22:15");
-  await item.getByRole("button", { name: "Save the change" }).click();
-  await expect(section.getByRole("status")).toHaveText("Recorded.");
-  const heard = puts[1] as unknown as {
-    refusal: {
-      state: string;
-      doubt: string;
-      withdrawal: { how: string; noticed_by: string; at: string };
+// XP-18: a device in another zone than the site.
+test.describe("typed time of a withdrawal heard", () => {
+  test.use({ timezoneId: "Pacific/Auckland" });
+  test("a refusal on record is doubted, a withdrawal heard is kept as doubted, and each change says why", async ({
+    page,
+  }) => {
+    await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+      json(route, 200, { ...ANN, site_time_zone: "America/New_York" }),
+    );
+    const onRecord = {
+      id: "r1",
+      version: 1,
+      from_merged_record: false,
+      refusal: {
+        kind: "spoken-now",
+        treatment: "blood products",
+        if_life_at_risk: "not-stated",
+        form: {
+          written: "no",
+          signed: "no",
+          witnessed: "no",
+          seen: "not-seen",
+        },
+        said_by: "patient",
+        identity: "certain",
+        state: "stands",
+      },
     };
-  };
-  expect(heard.refusal.state).toBe("doubted");
-  expect(heard.refusal.doubt).toMatch(
-    /No rule in force says it ends the refusal/,
-  );
-  expect(heard.refusal.withdrawal.how).toBe("spoken");
-  expect(heard.refusal.withdrawal.noticed_by).toBe("the night nurse");
-  expect(new Date(heard.refusal.withdrawal.at).toString()).not.toBe(
-    "Invalid Date",
-  );
+    const puts: Json[] = [];
+    const answers = [200, 200, 409, 403];
+    await page.route(
+      "**/api/proxy/api/patients/*/treatment-refusals**",
+      (route) => {
+        if (route.request().method() === "PUT") {
+          puts.push(route.request().postDataJSON());
+          const status = answers[puts.length - 1]!;
+          return json(
+            route,
+            status,
+            status === 200
+              ? { id: "r1", version: puts.length + 1 }
+              : { detail: "x" },
+          );
+        }
+        return json(route, 200, {
+          summary: { state: "recorded" },
+          refusals: [onRecord],
+        });
+      },
+    );
+    await page.goto(`/en-001/patients/${ANN.id}`);
+    const section = page.getByRole("region", {
+      name: "Record a refusal of treatment",
+    });
+    const item = section
+      .getByRole("listitem")
+      .filter({ hasText: "blood products" });
+    await expect(item).toContainText("Stands");
 
-  // Someone else first: said, and the list reloaded.
-  await item.getByRole("button", { name: "Doubt it" }).click();
-  await item.getByLabel(/^Why it is doubted/).fill("again");
-  await item.getByRole("button", { name: "Save the change" }).click();
-  await expect(section.getByRole("status")).toHaveText(
-    "Someone changed this meanwhile. The list was reloaded.",
-  );
+    // A doubt needs why, and is the whole record with the doubt, from the version on screen.
+    await item.getByRole("button", { name: "Doubt it" }).click();
+    await item.getByRole("button", { name: "Save the change" }).click();
+    await expect(section.getByRole("status")).toHaveText(
+      "Say why: it is kept with the new version.",
+    );
+    expect(puts).toHaveLength(0);
+    await item.getByLabel(/^Why it is doubted/).fill("said while in pain");
+    await axe(page);
+    await item.getByRole("button", { name: "Save the change" }).click();
+    await expect(section.getByRole("status")).toHaveText("Recorded.");
+    expect(puts[0]).toEqual({
+      refusal: {
+        ...onRecord.refusal,
+        state: "doubted",
+        doubt: "said while in pain",
+      },
+      expected_version: 1,
+      reason: "said while in pain",
+    });
 
-  // Entered in error by a role that may not: the API's refusal is said.
-  await item.getByRole("button", { name: "Entered in error" }).click();
-  await item.getByLabel(/^Why it was entered in error/).fill("wrong patient");
-  await item.getByRole("button", { name: "Save the change" }).click();
-  await expect(section.getByRole("status")).toHaveText(
-    "Your role does not allow this.",
-  );
-  expect(
-    (puts[3] as unknown as { refusal: { state: string } }).refusal.state,
-  ).toBe("entered-in-error");
+    // A withdrawal heard is kept as heard, and doubted: no rule in force ends a refusal.
+    await item.getByRole("button", { name: "A withdrawal was heard" }).click();
+    await item.getByRole("button", { name: "Save the change" }).click();
+    await expect(section.getByRole("status")).toHaveText(
+      "Say who heard it and when.",
+    );
+    await item.getByLabel(/^Who heard, read or saw it/).fill("the night nurse");
+    await item
+      .getByLabel("When (required) (site time, America/New_York)")
+      .fill("2026-11-26T22:15");
+    await item.getByRole("button", { name: "Save the change" }).click();
+    await expect(section.getByRole("status")).toHaveText("Recorded.");
+    const heard = puts[1] as unknown as {
+      refusal: {
+        state: string;
+        doubt: string;
+        withdrawal: { how: string; noticed_by: string; at: string };
+      };
+    };
+    expect(heard.refusal.state).toBe("doubted");
+    expect(heard.refusal.doubt).toMatch(
+      /No rule in force says it ends the refusal/,
+    );
+    expect(heard.refusal.withdrawal.how).toBe("spoken");
+    expect(heard.refusal.withdrawal.noticed_by).toBe("the night nurse");
+    expect(heard.refusal.withdrawal.at).toBe("2026-11-27T03:15:00Z");
+
+    // Someone else first: said, and the list reloaded.
+    await item.getByRole("button", { name: "Doubt it" }).click();
+    await item.getByLabel(/^Why it is doubted/).fill("again");
+    await item.getByRole("button", { name: "Save the change" }).click();
+    await expect(section.getByRole("status")).toHaveText(
+      "Someone changed this meanwhile. The list was reloaded.",
+    );
+
+    // Entered in error by a role that may not: the API's refusal is said.
+    await item.getByRole("button", { name: "Entered in error" }).click();
+    await item.getByLabel(/^Why it was entered in error/).fill("wrong patient");
+    await item.getByRole("button", { name: "Save the change" }).click();
+    await expect(section.getByRole("status")).toHaveText(
+      "Your role does not allow this.",
+    );
+    expect(
+      (puts[3] as unknown as { refusal: { state: string } }).refusal.state,
+    ).toBe("entered-in-error");
+  });
 });
 
 test("a doubted refusal can stand again with why, and one with a withdrawal heard cannot", async ({
@@ -3258,212 +3267,238 @@ test("who speaks shows a power seen apart from one claimed, says where powers di
   });
 });
 
-test("judgements of whether they can decide show their age, gaps and a dispute, and a new one names what is missing", async ({
-  page,
-}) => {
-  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
-    json(route, 200, ANN),
-  );
-  const posts: Json[] = [];
-  const judgement = (by: string, decides: string) => ({
-    about: "whether to accept blood",
-    at: "2026-11-27T09:00:00Z",
-    conscious: "not-known",
-    communicates: "other-means",
-    decides,
-    help_given: [],
-    because: "could not retain the information",
-    by,
-  });
-  await page.route(
-    "**/api/proxy/api/patients/*/decision-ability**",
-    (route) => {
-      if (route.request().method() === "POST") {
-        posts.push(route.request().postDataJSON());
-        return json(route, 201, { id: "j3", version: 1 });
-      }
-      return json(route, 200, {
-        judgements: [
-          {
-            id: "j1",
-            version: 1,
-            state: "recorded",
-            judgement: judgement("Dr A, registrar", "cannot"),
-            age_minutes: 150,
-            gaps: [
-              "no help is recorded before a judgement that they cannot decide",
-              "whether they were conscious is not known",
-            ],
-            from_merged_record: false,
-          },
-          {
-            id: "j2",
-            version: 1,
-            state: "recorded",
-            judgement: judgement("Nurse B", "can"),
-            age_minutes: 20,
-            gaps: [],
-            from_merged_record: false,
-          },
-        ],
-        disputed: ["whether to accept blood"],
-      });
-    },
-  );
-  await page.goto(`/en-001/patients/${ANN.id}`);
-  const section = page.getByRole("region", {
-    name: "Whether they can make this decision, now",
-  });
-  await expect(section).toContainText(
-    "The latest views of two people differ about: whether to accept blood",
-  );
-  const first = section
-    .getByRole("listitem")
-    .filter({ hasText: "Dr A" })
-    .first();
-  await expect(first).toContainText("2 h old");
-  await expect(first).toContainText(
-    "No help is recorded before a judgement that they cannot decide.",
-  );
-  await expect(
-    section.getByRole("listitem").filter({ hasText: "Nurse B" }).first(),
-  ).toContainText("20 min old");
-  await axe(page);
-
-  await section
-    .getByLabel("The decision it is about")
-    .fill("whether to accept blood");
-  await section.getByLabel("When it was made").fill("2026-11-27T11:00");
-  await section.getByLabel("Conscious").selectOption("yes");
-  await section.getByLabel("How they communicated").selectOption("other-means");
-  await section.getByRole("checkbox", { name: "A communication aid" }).check();
-  await section.getByRole("checkbox", { name: "Something else" }).check();
-  await section.getByLabel("What the judge concluded").selectOption("can");
-  await section
-    .getByLabel("Why", { exact: true })
-    .fill("used a letter board to weigh it");
-  await section.getByLabel(/^Who judged/).fill("Dr C, consultant");
-  await section.getByRole("button", { name: "Record the judgement" }).click();
-  // "Something else" needs the help in words.
-  await expect(section.getByRole("status")).toContainText("The help, in words");
-  expect(posts).toHaveLength(0);
-  await section
-    .getByLabel(/^The help, in words/)
-    .fill("asked again after a rest");
-  await section.getByRole("button", { name: "Record the judgement" }).click();
-  await expect(section.getByRole("status")).toHaveText("Recorded.");
-  expect(posts[0]).toEqual({
-    judgement: {
+// XP-18: a device in another zone than the site.
+test.describe("typed time of a decision-ability judgement", () => {
+  test.use({ timezoneId: "Pacific/Auckland" });
+  test("judgements of whether they can decide show their age, gaps and a dispute, and a new one names what is missing", async ({
+    page,
+  }) => {
+    await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+      json(route, 200, { ...ANN, site_time_zone: "America/New_York" }),
+    );
+    const posts: Json[] = [];
+    const judgement = (by: string, decides: string) => ({
       about: "whether to accept blood",
-      at: new Date("2026-11-27T11:00").toISOString(),
-      conscious: "yes",
+      at: "2026-11-27T09:00:00Z",
+      conscious: "not-known",
       communicates: "other-means",
-      decides: "can",
-      help_given: ["communication-aid", "other"],
-      help_words: "asked again after a rest",
-      because: "used a letter board to weigh it",
-      by: "Dr C, consultant",
-    },
-  });
-});
+      decides,
+      help_given: [],
+      because: "could not retain the information",
+      by,
+    });
+    await page.route(
+      "**/api/proxy/api/patients/*/decision-ability**",
+      (route) => {
+        if (route.request().method() === "POST") {
+          posts.push(route.request().postDataJSON());
+          return json(route, 201, { id: "j3", version: 1 });
+        }
+        return json(route, 200, {
+          judgements: [
+            {
+              id: "j1",
+              version: 1,
+              state: "recorded",
+              judgement: judgement("Dr A, registrar", "cannot"),
+              age_minutes: 150,
+              gaps: [
+                "no help is recorded before a judgement that they cannot decide",
+                "whether they were conscious is not known",
+              ],
+              from_merged_record: false,
+            },
+            {
+              id: "j2",
+              version: 1,
+              state: "recorded",
+              judgement: judgement("Nurse B", "can"),
+              age_minutes: 20,
+              gaps: [],
+              from_merged_record: false,
+            },
+          ],
+          disputed: ["whether to accept blood"],
+        });
+      },
+    );
+    await page.goto(`/en-001/patients/${ANN.id}`);
+    const section = page.getByRole("region", {
+      name: "Whether they can make this decision, now",
+    });
+    await expect(section).toContainText(
+      "The latest views of two people differ about: whether to accept blood",
+    );
+    const first = section
+      .getByRole("listitem")
+      .filter({ hasText: "Dr A" })
+      .first();
+    await expect(first).toContainText("2 h old");
+    await expect(first).toContainText(
+      "No help is recorded before a judgement that they cannot decide.",
+    );
+    await expect(
+      section.getByRole("listitem").filter({ hasText: "Nurse B" }).first(),
+    ).toContainText("20 min old");
+    await axe(page);
 
-test("asking now is recorded with every question answered or not known, listed, and marked entered in error with why", async ({
-  page,
-}) => {
-  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
-    json(route, 200, ANN),
-  );
-  const posts: { url: string; body: Json }[] = [];
-  let records: Record<string, unknown>[] = [];
-  await page.route("**/api/proxy/api/patients/*/asking-now**", (route) => {
-    const req = route.request();
-    if (req.method() === "POST") {
-      posts.push({ url: req.url(), body: req.postDataJSON() });
-      if (req.url().endsWith("/entered-in-error")) {
-        records = [{ ...records[0], version: 2, state: "entered-in-error" }];
-        return json(route, 200, records[0]);
-      }
-      records = [
-        {
-          id: "a1",
-          version: 1,
-          state: "recorded",
-          asked: req.postDataJSON().asked,
-          from_merged_record: false,
-        },
-      ];
-      return json(route, 201, records[0]);
-    }
-    return json(route, 200, {
-      records: records.map((r) => ({
-        ...r,
-        pack_gaps: r.state === "recorded" ? ["signed", "in-private"] : null,
-      })),
-      left_against_advice: records.filter((r) => r.state === "recorded").length,
-      pack: {
-        id: "england-wales",
-        place: "England and Wales",
-        law_as_of: "2026-11-25",
-        review: "unreviewed",
+    await section
+      .getByLabel("The decision it is about")
+      .fill("whether to accept blood");
+    await section
+      .getByLabel("When it was made (site time, America/New_York)")
+      .fill("2026-11-27T11:00");
+    await section.getByLabel("Conscious").selectOption("yes");
+    await section
+      .getByLabel("How they communicated")
+      .selectOption("other-means");
+    await section
+      .getByRole("checkbox", { name: "A communication aid" })
+      .check();
+    await section.getByRole("checkbox", { name: "Something else" }).check();
+    await section.getByLabel("What the judge concluded").selectOption("can");
+    await section
+      .getByLabel("Why", { exact: true })
+      .fill("used a letter board to weigh it");
+    await section.getByLabel(/^Who judged/).fill("Dr C, consultant");
+    await section.getByRole("button", { name: "Record the judgement" }).click();
+    // "Something else" needs the help in words.
+    await expect(section.getByRole("status")).toContainText(
+      "The help, in words",
+    );
+    expect(posts).toHaveLength(0);
+    await section
+      .getByLabel(/^The help, in words/)
+      .fill("asked again after a rest");
+    await section.getByRole("button", { name: "Record the judgement" }).click();
+    await expect(section.getByRole("status")).toHaveText("Recorded.");
+    expect(posts[0]).toEqual({
+      judgement: {
+        about: "whether to accept blood",
+        at: "2026-11-27T16:00:00Z",
+        conscious: "yes",
+        communicates: "other-means",
+        decides: "can",
+        help_given: ["communication-aid", "other"],
+        help_words: "asked again after a rest",
+        because: "used a letter board to weigh it",
+        by: "Dr C, consultant",
       },
     });
   });
-  await page.goto(`/en-001/patients/${ANN.id}`);
-  const section = page.getByRole("region", {
-    name: "Asked now, or leaving against advice",
-  });
-  await expect(section).toContainText("None recorded here.");
-  await section
-    .getByLabel("What was offered")
-    .fill("admission for IV antibiotics");
-  await section.getByLabel("Refused", { exact: true }).fill("admission");
-  await section.getByLabel("Left, or leaving, against advice").check();
-  await section.getByLabel("When").fill("2026-11-27T10:30");
-  await section.getByLabel(/^Who asked/).fill("Dr A, registrar");
-  await section.getByRole("button", { name: "Record it" }).click();
-  // Nothing is sent with a question unanswered, and the unanswered are named.
-  await expect(section.getByRole("status")).toContainText("Risks explained");
-  expect(posts).toHaveLength(0);
-  await section.getByLabel("Risks explained").selectOption("yes");
-  await section.getByRole("button", { name: /^Mark every question/ }).click();
-  await section.getByRole("button", { name: "Record it" }).click();
-  await expect(section.getByRole("status")).toHaveText("Recorded.");
-  expect(posts[0].body).toEqual({
-    asked: {
-      offered: "admission for IV antibiotics",
-      explained: {
-        risks: "yes",
-        benefits: "not-known",
-        alternatives: "not-known",
+});
+
+// XP-18: a device in another zone than the site.
+test.describe("typed time of asking now", () => {
+  test.use({ timezoneId: "Pacific/Auckland" });
+  test("asking now is recorded with every question answered or not known, listed, and marked entered in error with why", async ({
+    page,
+  }) => {
+    await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+      json(route, 200, { ...ANN, site_time_zone: "America/New_York" }),
+    );
+    const posts: { url: string; body: Json }[] = [];
+    let records: Record<string, unknown>[] = [];
+    await page.route("**/api/proxy/api/patients/*/asking-now**", (route) => {
+      const req = route.request();
+      if (req.method() === "POST") {
+        posts.push({ url: req.url(), body: req.postDataJSON() });
+        if (req.url().endsWith("/entered-in-error")) {
+          records = [{ ...records[0], version: 2, state: "entered-in-error" }];
+          return json(route, 200, records[0]);
+        }
+        records = [
+          {
+            id: "a1",
+            version: 1,
+            state: "recorded",
+            asked: req.postDataJSON().asked,
+            from_merged_record: false,
+          },
+        ];
+        return json(route, 201, records[0]);
+      }
+      return json(route, 200, {
+        records: records.map((r) => ({
+          ...r,
+          pack_gaps: r.state === "recorded" ? ["signed", "in-private"] : null,
+        })),
+        left_against_advice: records.filter((r) => r.state === "recorded")
+          .length,
+        pack: {
+          id: "england-wales",
+          place: "England and Wales",
+          law_as_of: "2026-11-25",
+          review: "unreviewed",
+        },
+      });
+    });
+    await page.goto(`/en-001/patients/${ANN.id}`);
+    const section = page.getByRole("region", {
+      name: "Asked now, or leaving against advice",
+    });
+    await expect(section).toContainText("None recorded here.");
+    await section
+      .getByLabel("What was offered")
+      .fill("admission for IV antibiotics");
+    await section.getByLabel("Refused", { exact: true }).fill("admission");
+    await section.getByLabel("Left, or leaving, against advice").check();
+    const when = section.getByLabel("When (site time, America/New_York)");
+    const which = section.getByLabel("Which of the two times");
+    // The clock went back at 02:00 on 1 November 2026: 01:30 happened twice, and nothing is chosen for the reader.
+    await when.fill("2026-11-01T01:30");
+    await expect(which).toBeVisible();
+    await which.selectOption({ label: "01:30 (UTC-05:00)" });
+    await when.fill("2026-11-27T10:30");
+    await expect(which).toHaveCount(0);
+    await section.getByLabel(/^Who asked/).fill("Dr A, registrar");
+    await section.getByRole("button", { name: "Record it" }).click();
+    // Nothing is sent with a question unanswered, and the unanswered are named.
+    await expect(section.getByRole("status")).toContainText("Risks explained");
+    expect(posts).toHaveLength(0);
+    await section.getByLabel("Risks explained").selectOption("yes");
+    await section.getByRole("button", { name: /^Mark every question/ }).click();
+    await section.getByRole("button", { name: "Record it" }).click();
+    await expect(section.getByRole("status")).toHaveText("Recorded.");
+    expect(posts[0].body).toEqual({
+      asked: {
+        offered: "admission for IV antibiotics",
+        explained: {
+          risks: "yes",
+          benefits: "not-known",
+          alternatives: "not-known",
+        },
+        refused: "admission",
+        told_may_change_mind: "not-known",
+        in_private: "not-known",
+        leaving_against_advice: true,
+        written: "not-known",
+        signed: "not-known",
+        witnessed: "not-known",
+        at: "2026-11-27T15:30:00Z",
+        by: "Dr A, registrar",
       },
-      refused: "admission",
-      told_may_change_mind: "not-known",
-      in_private: "not-known",
-      leaving_against_advice: true,
-      written: "not-known",
-      signed: "not-known",
-      witnessed: "not-known",
-      at: new Date("2026-11-27T10:30").toISOString(),
-      by: "Dr A, registrar",
-    },
-  });
-  await expect(section).toContainText("1 record(s) say the person left");
-  await expect(section).toContainText(
-    "The place's rules in force: England and Wales, the law as read on 2026-11-25. Nobody has reviewed them.",
-  );
-  await expect(section.getByRole("listitem")).toContainText(
-    "The place's rules ask for, and this record does not show as done: signed, in private",
-  );
-  await axe(page);
-  await section.getByRole("button", { name: "Entered in error" }).click();
-  await section
-    .getByLabel(/^Why it was entered in error/)
-    .fill("wrong patient");
-  await section.getByRole("button", { name: "Save the change" }).click();
-  await expect(section.getByRole("listitem")).toContainText("entered in error");
-  expect(posts[1]).toEqual({
-    url: expect.stringContaining("/asking-now/a1/entered-in-error"),
-    body: { expected_version: 1, reason: "wrong patient" },
+    });
+    await expect(section).toContainText("1 record(s) say the person left");
+    await expect(section).toContainText(
+      "The place's rules in force: England and Wales, the law as read on 2026-11-25. Nobody has reviewed them.",
+    );
+    await expect(section.getByRole("listitem")).toContainText(
+      "The place's rules ask for, and this record does not show as done: signed, in private",
+    );
+    await axe(page);
+    await section.getByRole("button", { name: "Entered in error" }).click();
+    await section
+      .getByLabel(/^Why it was entered in error/)
+      .fill("wrong patient");
+    await section.getByRole("button", { name: "Save the change" }).click();
+    await expect(section.getByRole("listitem")).toContainText(
+      "entered in error",
+    );
+    expect(posts[1]).toEqual({
+      url: expect.stringContaining("/asking-now/a1/entered-in-error"),
+      body: { expected_version: 1, reason: "wrong patient" },
+    });
   });
 });
 
@@ -5846,150 +5881,155 @@ test("a referral shows its suspicion: draft pathway, not told, due days, overdue
   await axe(page);
 });
 
-test("a clinician records a suspicion: the pathway's own choices are offered and nothing is defaulted", async ({
-  page,
-}) => {
-  const RID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
-  const sent: Json[] = [];
-  let current: unknown = null;
-  await stubAllergies(page);
-  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
-    json(route, 200, ANN),
-  );
-  await page.route("**/api/proxy/api/patients/*/referrals", (route) =>
-    json(route, 200, {
-      referrals: [
-        {
-          id: RID,
-          version: 1,
-          author: "dr",
-          recorded_at: "2026-11-09T09:00:00.000000Z",
-          patient_id: ANN.id,
-          state: "requested",
-          referral: {
-            recipient: "Colorectal clinic",
-            reason: "Rectal bleeding",
-            question: "Please assess",
-            priority: "urgent",
-          },
-          next: [],
-        },
-      ],
-    }),
-  );
-  const plan = {
-    pathway: "suspected-cancer-wales",
-    version: 2,
-    title: "Suspected cancer (Wales, Single Cancer Pathway)",
-    approved: false,
-    latest_version: 2,
-    clock_from: "point-of-suspicion",
-    clock_start: "2026-11-09T09:30:00Z",
-    time_zone: "UTC",
-    priority: "urgent",
-    instruction: null,
-    targets: [],
-    no_target_reason: null,
-    subtype: null,
-  };
-  await page.route(
-    `**/api/proxy/api/patients/*/referrals/${RID}/suspicion`,
-    (route) => {
-      const req = route.request();
-      if (req.method() === "POST") {
-        sent.push(req.postDataJSON());
-        current = {
-          version: 1,
-          suspicion: (req.postDataJSON() as { suspicion: unknown }).suspicion,
-          plan,
-        };
-        return json(route, 201, current);
-      }
-      return json(route, 200, {
-        current,
-        versions: [],
-        open: current !== null,
-        outcome: null,
-        outcomes_in_error: [],
-        pathways: [
+// XP-18: a device in another zone than the site.
+test.describe("typed point of suspicion", () => {
+  test.use({ timezoneId: "Pacific/Auckland" });
+  test("a clinician records a suspicion: the pathway's own choices are offered and nothing is defaulted", async ({
+    page,
+  }) => {
+    const RID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    const sent: Json[] = [];
+    let current: unknown = null;
+    await stubAllergies(page);
+    await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+      json(route, 200, { ...ANN, site_time_zone: "America/New_York" }),
+    );
+    await page.route("**/api/proxy/api/patients/*/referrals", (route) =>
+      json(route, 200, {
+        referrals: [
           {
-            id: "suspected-cancer-wales",
-            version: 2,
-            title: "Suspected cancer (Wales, Single Cancer Pathway)",
-            approved_by: "",
-            priority: "urgent",
-            needs_agreement: false,
-            band: [],
-            factor: [],
-            subtypes: {
-              scheme: "wales-primary-cancer-site",
-              title: "Primary cancer site",
-              required: true,
-              code: [
-                { code: "02", name: "Upper GI" },
-                { code: "03", name: "Lower GI" },
-              ],
+            id: RID,
+            version: 1,
+            author: "dr",
+            recorded_at: "2026-11-09T09:00:00.000000Z",
+            patient_id: ANN.id,
+            state: "requested",
+            referral: {
+              recipient: "Colorectal clinic",
+              reason: "Rectal bleeding",
+              question: "Please assess",
+              priority: "urgent",
             },
-          },
-          {
-            id: "dementia",
-            version: 2,
-            title: "Suspected dementia",
-            approved_by: "",
-            priority: "routine",
-            needs_agreement: true,
-            band: [],
-            factor: [],
+            next: [],
           },
         ],
-      });
-    },
-  );
-  await page.goto(`/en-001/patients/${ANN.id}`);
-  await page.getByText("Record a suspicion on this referral").click();
-  await page.getByLabel("Pathway").selectOption("suspected-cancer-wales");
-  await expect(
-    page.getByRole("option", { name: /Suspected cancer.*\(draft\)/ }),
-  ).toHaveCount(1);
-  await expect(page.getByLabel("Primary cancer site")).toBeVisible();
-  await expect(
-    page.getByText("Does the person agree to the referral?"),
-  ).toHaveCount(0);
-  await page
-    .getByLabel("Suspected condition, in your words")
-    .fill("Suspected lower GI cancer");
-  await page
-    .getByLabel("Point of suspicion (your device's time)")
-    .fill("2026-11-09T09:30");
-  await page.getByLabel("Raised by").selectOption("clinician");
-  await page.getByLabel("Who or what, named").fill("Dr Gwen Hughes");
-  await page.getByLabel("Grounds", { exact: true }).selectOption("criterion");
-  await page.getByLabel("Grounds, in words").fill("NG12");
-  await axe(page);
-  // Whether the patient was told is never preselected: sending without it names what is missing.
-  await page.getByRole("button", { name: "Record suspicion" }).click();
-  await expect(
-    page.getByText(
-      /Not sent\. Still needed: whether the patient was told, the subtype\./,
-    ),
-  ).toBeVisible();
-  expect(sent).toHaveLength(0);
-  await page.getByLabel("No, not told").check();
-  await page.getByLabel("Primary cancer site").selectOption("03");
-  await page.getByRole("button", { name: "Record suspicion" }).click();
-  await expect(
-    page.getByText("Suspected: Suspected lower GI cancer"),
-  ).toBeVisible();
-  const body = sent[0] as { suspicion: Record<string, unknown> };
-  expect(body.suspicion.pathway_version).toBe(2);
-  expect(body.suspicion.patient_told).toBe("not-told");
-  expect(body.suspicion.subtype).toEqual({
-    scheme: "wales-primary-cancer-site",
-    code: "03",
+      }),
+    );
+    const plan = {
+      pathway: "suspected-cancer-wales",
+      version: 2,
+      title: "Suspected cancer (Wales, Single Cancer Pathway)",
+      approved: false,
+      latest_version: 2,
+      clock_from: "point-of-suspicion",
+      clock_start: "2026-11-09T09:30:00Z",
+      time_zone: "UTC",
+      priority: "urgent",
+      instruction: null,
+      targets: [],
+      no_target_reason: null,
+      subtype: null,
+    };
+    await page.route(
+      `**/api/proxy/api/patients/*/referrals/${RID}/suspicion`,
+      (route) => {
+        const req = route.request();
+        if (req.method() === "POST") {
+          sent.push(req.postDataJSON());
+          current = {
+            version: 1,
+            suspicion: (req.postDataJSON() as { suspicion: unknown }).suspicion,
+            plan,
+          };
+          return json(route, 201, current);
+        }
+        return json(route, 200, {
+          current,
+          versions: [],
+          open: current !== null,
+          outcome: null,
+          outcomes_in_error: [],
+          pathways: [
+            {
+              id: "suspected-cancer-wales",
+              version: 2,
+              title: "Suspected cancer (Wales, Single Cancer Pathway)",
+              approved_by: "",
+              priority: "urgent",
+              needs_agreement: false,
+              band: [],
+              factor: [],
+              subtypes: {
+                scheme: "wales-primary-cancer-site",
+                title: "Primary cancer site",
+                required: true,
+                code: [
+                  { code: "02", name: "Upper GI" },
+                  { code: "03", name: "Lower GI" },
+                ],
+              },
+            },
+            {
+              id: "dementia",
+              version: 2,
+              title: "Suspected dementia",
+              approved_by: "",
+              priority: "routine",
+              needs_agreement: true,
+              band: [],
+              factor: [],
+            },
+          ],
+        });
+      },
+    );
+    await page.goto(`/en-001/patients/${ANN.id}`);
+    await page.getByText("Record a suspicion on this referral").click();
+    await page.getByLabel("Pathway").selectOption("suspected-cancer-wales");
+    await expect(
+      page.getByRole("option", { name: /Suspected cancer.*\(draft\)/ }),
+    ).toHaveCount(1);
+    await expect(page.getByLabel("Primary cancer site")).toBeVisible();
+    await expect(
+      page.getByText("Does the person agree to the referral?"),
+    ).toHaveCount(0);
+    await page
+      .getByLabel("Suspected condition, in your words")
+      .fill("Suspected lower GI cancer");
+    await page
+      .getByLabel("Point of suspicion (site time, America/New_York)")
+      .fill("2026-11-09T09:30");
+    await page.getByLabel("Raised by").selectOption("clinician");
+    await page.getByLabel("Who or what, named").fill("Dr Gwen Hughes");
+    await page.getByLabel("Grounds", { exact: true }).selectOption("criterion");
+    await page.getByLabel("Grounds, in words").fill("NG12");
+    await axe(page);
+    // Whether the patient was told is never preselected: sending without it names what is missing.
+    await page.getByRole("button", { name: "Record suspicion" }).click();
+    await expect(
+      page.getByText(
+        /Not sent\. Still needed: whether the patient was told, the subtype\./,
+      ),
+    ).toBeVisible();
+    expect(sent).toHaveLength(0);
+    await page.getByLabel("No, not told").check();
+    await page.getByLabel("Primary cancer site").selectOption("03");
+    await page.getByRole("button", { name: "Record suspicion" }).click();
+    await expect(
+      page.getByText("Suspected: Suspected lower GI cancer"),
+    ).toBeVisible();
+    const body = sent[0] as { suspicion: Record<string, unknown> };
+    expect(body.suspicion.pathway_version).toBe(2);
+    expect(body.suspicion.patient_told).toBe("not-told");
+    expect(body.suspicion.point_of_suspicion).toBe("2026-11-09T14:30:00Z");
+    expect(body.suspicion.subtype).toEqual({
+      scheme: "wales-primary-cancer-site",
+      code: "03",
+    });
+    await expect(
+      page.getByText(/has NOT been told what is suspected/),
+    ).toBeVisible();
   });
-  await expect(
-    page.getByText(/has NOT been told what is suspected/),
-  ).toBeVisible();
 });
 
 test("a clinician records a suspicion's outcome, then marks it entered in error and it is open again", async ({
@@ -6125,115 +6165,122 @@ test("a clinician records a suspicion's outcome, then marks it entered in error 
   await axe(page);
 });
 
-test("a clinician corrects a suspicion: the patient has now been told, with a reason", async ({
-  page,
-}) => {
-  const RID = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
-  const sent: Json[] = [];
-  let version = 1;
-  let told = "not-told";
-  await stubAllergies(page);
-  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
-    json(route, 200, ANN),
-  );
-  await page.route("**/api/proxy/api/patients/*/referrals", (route) =>
-    json(route, 200, {
-      referrals: [
-        {
-          id: RID,
-          version: 1,
-          author: "dr",
-          recorded_at: "2026-11-09T09:00:00.000000Z",
-          patient_id: ANN.id,
-          state: "requested",
-          referral: {
-            recipient: "Memory service",
-            reason: "Forgetting",
-            question: "Assess",
-            priority: "routine",
+// XP-18: a device in another zone than the site.
+test.describe("typed point of suspicion, corrected", () => {
+  test.use({ timezoneId: "Pacific/Auckland" });
+  test("a clinician corrects a suspicion: the patient has now been told, with a reason", async ({
+    page,
+  }) => {
+    const RID = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+    const sent: Json[] = [];
+    let version = 1;
+    let told = "not-told";
+    await stubAllergies(page);
+    await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+      json(route, 200, { ...ANN, site_time_zone: "America/New_York" }),
+    );
+    await page.route("**/api/proxy/api/patients/*/referrals", (route) =>
+      json(route, 200, {
+        referrals: [
+          {
+            id: RID,
+            version: 1,
+            author: "dr",
+            recorded_at: "2026-11-09T09:00:00.000000Z",
+            patient_id: ANN.id,
+            state: "requested",
+            referral: {
+              recipient: "Memory service",
+              reason: "Forgetting",
+              question: "Assess",
+              priority: "routine",
+            },
+            next: [],
           },
-          next: [],
-        },
-      ],
-    }),
-  );
-  await page.route(
-    `**/api/proxy/api/patients/*/referrals/${RID}/suspicion`,
-    (route) => {
-      const req = route.request();
-      if (req.method() === "PUT") {
-        sent.push(req.postDataJSON());
-        version = 2;
-        told = "told";
-        return json(route, 200, {});
-      }
-      return json(route, 200, {
-        current: {
-          version,
-          suspicion: {
-            condition: "Suspected dementia",
-            point_of_suspicion: "2026-11-09T09:00:00Z",
-            source: "clinician",
-            by: "Dr Rees",
-            grounds: { kind: "judgement", detail: "memory" },
-            patient_told: told,
-            pathway: "dementia",
-            pathway_version: 2,
-            agreed: true,
+        ],
+      }),
+    );
+    await page.route(
+      `**/api/proxy/api/patients/*/referrals/${RID}/suspicion`,
+      (route) => {
+        const req = route.request();
+        if (req.method() === "PUT") {
+          sent.push(req.postDataJSON());
+          version = 2;
+          told = "told";
+          return json(route, 200, {});
+        }
+        return json(route, 200, {
+          current: {
+            version,
+            suspicion: {
+              condition: "Suspected dementia",
+              point_of_suspicion: "2026-11-09T09:00:00Z",
+              source: "clinician",
+              by: "Dr Rees",
+              grounds: { kind: "judgement", detail: "memory" },
+              patient_told: told,
+              pathway: "dementia",
+              pathway_version: 2,
+              agreed: true,
+            },
+            plan: {
+              pathway: "dementia",
+              version: 2,
+              title: "Suspected dementia",
+              approved: false,
+              latest_version: 2,
+              clock_from: "point-of-suspicion",
+              clock_start: "2026-11-09T09:00:00Z",
+              time_zone: "UTC",
+              priority: "routine",
+              instruction: null,
+              targets: [],
+              no_target_reason: "No interval",
+              subtype: null,
+            },
           },
-          plan: {
-            pathway: "dementia",
-            version: 2,
-            title: "Suspected dementia",
-            approved: false,
-            latest_version: 2,
-            clock_from: "point-of-suspicion",
-            clock_start: "2026-11-09T09:00:00Z",
-            time_zone: "UTC",
-            priority: "routine",
-            instruction: null,
-            targets: [],
-            no_target_reason: "No interval",
-            subtype: null,
-          },
-        },
-        versions: [],
-        open: true,
-        outcome: null,
-        outcomes_in_error: [],
-        pathways: [],
-      });
-    },
-  );
-  await page.goto(`/en-001/patients/${ANN.id}`);
-  await expect(
-    page.getByText(/has NOT been told what is suspected/),
-  ).toBeVisible();
-  await page.getByText("Correct this suspicion").click();
-  await page.getByRole("button", { name: "Save correction" }).click();
-  await expect(
-    page.getByText("Not sent. Give the reason. Nothing was changed."),
-  ).toBeVisible();
-  expect(sent).toHaveLength(0);
-  await page.getByLabel("Yes, told").check();
-  await page
-    .getByLabel("Why it is corrected")
-    .fill("Discussed in clinic today");
-  await axe(page);
-  await page.getByRole("button", { name: "Save correction" }).click();
-  await expect(
-    page.getByText("The patient has been told what is suspected."),
-  ).toBeVisible();
-  const body = sent[0] as unknown as {
-    suspicion: Record<string, unknown>;
-    expected_version: number;
-    reason: string;
-  };
-  expect(body.expected_version).toBe(1);
-  expect(body.reason).toBe("Discussed in clinic today");
-  expect(body.suspicion.patient_told).toBe("told");
-  expect(body.suspicion.agreed).toBe(true);
-  expect(body.suspicion.point_of_suspicion).toBe("2026-11-09T09:00:00Z");
+          versions: [],
+          open: true,
+          outcome: null,
+          outcomes_in_error: [],
+          pathways: [],
+        });
+      },
+    );
+    await page.goto(`/en-001/patients/${ANN.id}`);
+    await expect(
+      page.getByText(/has NOT been told what is suspected/),
+    ).toBeVisible();
+    await page.getByText("Correct this suspicion").click();
+    await page.getByRole("button", { name: "Save correction" }).click();
+    await expect(
+      page.getByText("Not sent. Give the reason. Nothing was changed."),
+    ).toBeVisible();
+    expect(sent).toHaveLength(0);
+    await expect(
+      page.getByLabel("Point of suspicion (site time, America/New_York)"),
+    ).toHaveValue("2026-11-09T04:00");
+    await page.getByLabel("Yes, told").check();
+    await page
+      .getByLabel("Why it is corrected")
+      .fill("Discussed in clinic today");
+    await axe(page);
+    await page.getByRole("button", { name: "Save correction" }).click();
+    await expect(
+      page.getByText("The patient has been told what is suspected."),
+    ).toBeVisible();
+    const body = sent[0] as unknown as {
+      suspicion: Record<string, unknown>;
+      expected_version: number;
+      reason: string;
+    };
+    expect(body.expected_version).toBe(1);
+    expect(body.reason).toBe("Discussed in clinic today");
+    expect(body.suspicion.patient_told).toBe("told");
+    expect(body.suspicion.agreed).toBe(true);
+    expect(body.suspicion.point_of_suspicion).toBe("2026-11-09T09:00:00Z");
+  });
 });
 
 test("a clinician adds a patient to their watch list with a reason; another's entry cannot be ended by them", async ({

@@ -12,16 +12,19 @@
     type RaiseForm,
   } from "./suspicions.js";
   import { TEXT } from "./i18n.js";
+  import SiteTimeInput from "./SiteTimeInput.svelte";
 
   let {
     patientId,
     referralId,
     pathways,
+    siteZone,
     done,
   }: {
     patientId: string;
     referralId: string;
     pathways: Pathway[];
+    siteZone: string;
     done: () => void;
   } = $props();
 
@@ -33,12 +36,13 @@
 
   async function send(event: SubmitEvent) {
     event.preventDefault();
-    const built = buildSuspicion(f, pathways);
+    const built = buildSuspicion(f, pathways, siteZone);
     if (built.problems.length > 0) {
       message = TEXT.raiseMissing.replace(
         "{fields}",
         built.problems.map((p) => TEXT.raiseProblems[p]).join(", "),
       );
+      if (built.time) message += ` ${built.time}`;
       return;
     }
     await busy.run(async () => {
@@ -83,8 +87,13 @@
       maxlength="200"
       autocomplete="off"
     />
-    <label for={id("point")}>{TEXT.raisePoint}</label>
-    <input id={id("point")} type="datetime-local" bind:value={f.point} />
+    <SiteTimeInput
+      id={id("point")}
+      label={TEXT.raisePoint}
+      zone={siteZone}
+      bind:value={f.point}
+      bind:instant={f.pointInstant}
+    />
     <label for={id("source")}>{TEXT.raiseSource}</label>
     <select id={id("source")} bind:value={f.source}>
       <option value="">{TEXT.raiseChoose}</option>

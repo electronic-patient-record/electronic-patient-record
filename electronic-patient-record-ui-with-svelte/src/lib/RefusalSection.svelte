@@ -14,18 +14,22 @@
     SaidBy,
   } from "./treatment-refusals.js";
   import { TEXT } from "./i18n.js";
+  import SiteTimeInput from "./SiteTimeInput.svelte";
+  import { typedInstant } from "./vitals.js";
 
   const busy = new Busy();
   let {
     patientId,
     data,
     onchange,
+    siteZone = "UTC",
   }: {
     patientId: string;
     // The refusals on record, as the banner read them.
     data: RefusalData;
     // Called after a refusal is recorded, so the page reloads the banner.
     onchange: () => void | Promise<void>;
+    siteZone?: string;
   } = $props();
 
   const KINDS: Kind[] = [
@@ -81,6 +85,7 @@
   let how = $state<"spoken" | "written" | "conduct">("spoken");
   let noticedBy = $state("");
   let heardAt = $state("");
+  let heardInstant = $state("");
 
   function startChange(r: ListedRefusal, a: typeof action) {
     changing = r.id;
@@ -106,9 +111,13 @@
     if (action === "doubt") {
       next = { ...base, state: "doubted", doubt: why.trim() };
     } else if (action === "withdrawal") {
-      const at = heardAt ? new Date(heardAt) : null;
-      if (!noticedBy.trim() || !at || Number.isNaN(at.getTime())) {
+      if (!noticedBy.trim() || !heardAt) {
         message = TEXT.rfWithdrawalNeeded;
+        return;
+      }
+      const heard = typedInstant(heardAt, siteZone, heardInstant);
+      if ("problem" in heard) {
+        message = heard.problem;
         return;
       }
       // Kept as heard; no rule in force says it ends the refusal, so it is doubted (RF-5).
@@ -116,7 +125,7 @@
         ...base,
         state: "doubted",
         doubt: why.trim(),
-        withdrawal: { how, noticed_by: noticedBy.trim(), at: at.toISOString() },
+        withdrawal: { how, noticed_by: noticedBy.trim(), at: heard.at },
       };
     } else if (action === "stands") {
       // The doubt is resolved: it stands as recorded, and the doubt is kept in the history, not on the record.
@@ -277,8 +286,13 @@
                   bind:value={noticedBy}
                   autocomplete="off"
                 />
-                <label for="rf-at">{TEXT.rfHeardAt}</label>
-                <input id="rf-at" type="datetime-local" bind:value={heardAt} />
+                <SiteTimeInput
+                  id="rf-at"
+                  label={TEXT.rfHeardAt}
+                  zone={siteZone}
+                  bind:value={heardAt}
+                  bind:instant={heardInstant}
+                />
               {/if}
               <label for="rf-why">
                 {action === "error"

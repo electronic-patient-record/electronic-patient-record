@@ -4,27 +4,31 @@
   // as it is, against the version on screen (a 409 reloads). The earlier version is kept by the service.
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "./api.js";
-  import { buildAmendment, localInput, type AmendForm } from "./suspicions.js";
+  import { buildAmendment, type AmendForm } from "./suspicions.js";
+  import { siteInput } from "./vitals.js";
   import { TEXT } from "./i18n.js";
+  import SiteTimeInput from "./SiteTimeInput.svelte";
 
   let {
     patientId,
     referralId,
     version,
     current,
+    siteZone,
     done,
   }: {
     patientId: string;
     referralId: string;
     version: number;
     current: Record<string, unknown>;
+    siteZone: string;
     done: () => void;
   } = $props();
 
   const busy = new Busy();
   const start = (): AmendForm => ({
     told: current.patient_told === "told" ? "told" : "not-told",
-    point: localInput(String(current.point_of_suspicion ?? "")),
+    point: siteInput(String(current.point_of_suspicion ?? ""), siteZone),
     instruction: String(current.instruction ?? ""),
     reason: "",
   });
@@ -34,12 +38,13 @@
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
-    const built = buildAmendment(current, version, f);
+    const built = buildAmendment(current, version, f, siteZone);
     if (built.problems.length > 0) {
       message = TEXT.amendSuspicionMissing.replace(
         "{problems}",
         built.problems.map((p) => TEXT.amendSuspicionProblems[p]).join(" "),
       );
+      if (built.time) message += ` ${built.time}`;
       return;
     }
     await busy.run(async () => {
@@ -80,8 +85,14 @@
         {TEXT.raiseToldNo}
       </label>
     </fieldset>
-    <label for={id("point")}>{TEXT.raisePoint}</label>
-    <input id={id("point")} type="datetime-local" bind:value={f.point} />
+    <SiteTimeInput
+      id={id("point")}
+      label={TEXT.raisePoint}
+      zone={siteZone}
+      kept={start().point}
+      bind:value={f.point}
+      bind:instant={f.pointInstant}
+    />
     <label for={id("instruction")}>{TEXT.raiseInstruction}</label>
     <input
       id={id("instruction")}

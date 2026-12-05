@@ -414,7 +414,7 @@ export const DA: Strings = {
   raiseChoose: "Vælg",
   raiseDraft: "(kladde)",
   raiseCondition: "Mistænkt tilstand, med dine egne ord",
-  raisePoint: "Tidspunkt for mistanke (din enheds tid)",
+  raisePoint: "Tidspunkt for mistanke",
   raiseSource: "Rejst af",
   raiseSources: {
     clinician: "En kliniker",
@@ -637,6 +637,7 @@ export const DA: Strings = {
   vitalLabel: "Vitalt tegn",
   vitalValueLabel: "Værdi",
   vitalMeasuredAt: "Målt kl. (stedets tid, {zone})",
+  siteTimeLabel: "{label} (stedets tid, {zone})",
   vitalNoValueTick: "Ingen værdi",
   vitalReasonLabel: "Hvorfor der ikke er nogen værdi",
   vitalRangeLow: "Interval fra (valgfri)",

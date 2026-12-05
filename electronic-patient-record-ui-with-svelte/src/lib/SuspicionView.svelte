@@ -143,6 +143,7 @@
       {#key c.version}
         <SuspicionAmend
           {patientId}
+          {siteZone}
           {referralId}
           version={c.version}
           current={c.suspicion as unknown as Record<string, unknown>}
@@ -161,6 +162,7 @@
 {:else if res.pathways.length > 0}
   <SuspicionRaise
     {patientId}
+    {siteZone}
     {referralId}
     pathways={res.pathways}
     done={() => reloads++}

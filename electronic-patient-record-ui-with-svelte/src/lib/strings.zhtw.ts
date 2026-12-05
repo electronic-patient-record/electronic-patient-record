@@ -370,7 +370,7 @@ export const ZH_TW: Strings = {
   raiseChoose: "選擇",
   raiseDraft: "（草稿）",
   raiseCondition: "疑似的病情，用您自己的話",
-  raisePoint: "疑似時間點（您裝置的時間）",
+  raisePoint: "疑似時間點",
   raiseSource: "提出者",
   raiseSources: {
     clinician: "臨床醫生",
@@ -580,6 +580,7 @@ export const ZH_TW: Strings = {
   vitalLabel: "生命體徵",
   vitalValueLabel: "數值",
   vitalMeasuredAt: "測量時間（場所時間，{zone}）",
+  siteTimeLabel: "{label}（場所時間，{zone}）",
   vitalNoValueTick: "無數值",
   vitalReasonLabel: "為何沒有數值",
   vitalRangeLow: "範圍下限（可選）",

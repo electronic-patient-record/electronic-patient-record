@@ -4,15 +4,18 @@ import {
   EMPTY_OUTCOME,
   buildAmendment,
   buildOutcome,
-  localInput,
   buildSuspicion,
   outcomeText,
   targetMark,
   type Due,
   type Pathway,
 } from "../../src/lib/suspicions";
+import { siteInput } from "../../src/lib/vitals";
 import { STRINGS } from "../../src/lib/strings";
 import { CY } from "../../src/lib/strings.cy";
+
+// The site's zone; the tests' own process zone is not used (XP-18).
+const ZONE = "America/New_York";
 
 const due = (overdue: boolean): Due => ({
   id: "diagnosis",
@@ -103,24 +106,30 @@ describe("raising a suspicion", () => {
   };
 
   it("defaults nothing a clinician must decide", () => {
-    const { problems } = buildSuspicion({ ...filled, told: "", subtype: "" }, [
-      WALES,
-    ]);
+    const { problems } = buildSuspicion(
+      { ...filled, told: "", subtype: "" },
+      [WALES],
+      ZONE,
+    );
     expect(problems).toEqual(["told", "subtype"]);
-    expect(buildSuspicion(EMPTY_FORM, [WALES]).problems).toContain("pathway");
+    expect(buildSuspicion(EMPTY_FORM, [WALES], ZONE).problems).toContain(
+      "pathway",
+    );
     expect(
-      buildSuspicion({ ...filled, pathway: "dementia", subtype: "" }, [
-        WALES,
-        DEMENTIA,
-      ]).problems,
+      buildSuspicion(
+        { ...filled, pathway: "dementia", subtype: "" },
+        [WALES, DEMENTIA],
+        ZONE,
+      ).problems,
     ).toEqual(["agreed"]);
     expect(
-      buildSuspicion({ ...filled, groundsKind: "result" }, [WALES]).problems,
+      buildSuspicion({ ...filled, groundsKind: "result" }, [WALES], ZONE)
+        .problems,
     ).toEqual(["result"]);
   });
 
   it("sends the pathway's version, the subtype with its list, and the time as UTC", () => {
-    const { body, problems } = buildSuspicion(filled, [WALES]);
+    const { body, problems } = buildSuspicion(filled, [WALES], ZONE);
     expect(problems).toEqual([]);
     const s = (body as { suspicion: Record<string, unknown> }).suspicion;
     expect(s.pathway_version).toBe(2);
@@ -135,6 +144,7 @@ describe("raising a suspicion", () => {
     const declined = buildSuspicion(
       { ...filled, pathway: "dementia", subtype: "", agreed: "no" },
       [WALES, DEMENTIA],
+      ZONE,
     ).body as { suspicion: Record<string, unknown> };
     expect(declined.suspicion.agreed).toBe(false);
     expect(declined.suspicion.subtype).toBeUndefined();
@@ -179,31 +189,41 @@ describe("correcting a suspicion", () => {
   };
   const unchanged = {
     told: "not-told" as const,
-    point: localInput(current.point_of_suspicion),
+    point: siteInput(current.point_of_suspicion, ZONE),
     instruction: "",
     reason: "",
   };
 
   it("needs a reason and a change", () => {
-    expect(buildAmendment(current, 1, unchanged).problems).toEqual([
+    expect(buildAmendment(current, 1, unchanged, ZONE).problems).toEqual([
       "reason",
       "unchanged",
     ]);
     expect(
-      buildAmendment(current, 1, {
-        ...unchanged,
-        point: "nonsense",
-        reason: "x",
-      }).problems,
+      buildAmendment(
+        current,
+        1,
+        {
+          ...unchanged,
+          point: "nonsense",
+          reason: "x",
+        },
+        ZONE,
+      ).problems,
     ).toEqual(["point"]);
   });
 
   it("sends the whole suspicion with only the changed field, the version seen and the reason", () => {
-    const { body, problems } = buildAmendment(current, 2, {
-      ...unchanged,
-      told: "told",
-      reason: "discussed in clinic",
-    });
+    const { body, problems } = buildAmendment(
+      current,
+      2,
+      {
+        ...unchanged,
+        told: "told",
+        reason: "discussed in clinic",
+      },
+      ZONE,
+    );
     expect(problems).toEqual([]);
     expect(body).toEqual({
       suspicion: { ...current, patient_told: "told" },
@@ -212,19 +232,67 @@ describe("correcting a suspicion", () => {
     });
   });
 
-  it("round-trips the shown time, so an untouched point is not moved", () => {
-    const shown = localInput("2026-11-09T09:30:00Z");
-    expect(new Date(shown).toISOString()).toBe("2026-11-09T09:30:00.000Z");
-    expect(localInput("not a time")).toBe("");
+  it("shows the point on the site's clock, and leaves an untouched one exactly as it was", () => {
+    expect(siteInput("2026-11-09T09:30:45.5Z", ZONE)).toBe("2026-11-09T04:30");
+    expect(siteInput("not a time", ZONE)).toBe("");
+    const withSeconds = {
+      ...current,
+      point_of_suspicion: "2026-11-09T09:30:45.5Z",
+    };
+    const { body } = buildAmendment(
+      withSeconds,
+      1,
+      {
+        ...unchanged,
+        point: "2026-11-09T04:30",
+        told: "told",
+        reason: "told",
+      },
+      ZONE,
+    );
+    expect(
+      (body as { suspicion: Record<string, unknown> }).suspicion
+        .point_of_suspicion,
+    ).toBe("2026-11-09T09:30:45.5Z");
+  });
+
+  it("reads an edited point in the site's zone, and asks about a time the clock skipped or repeated (XP-18)", () => {
+    const edit = (point: string, pointInstant?: string) =>
+      buildAmendment(
+        current,
+        1,
+        { ...unchanged, point, pointInstant, reason: "x" },
+        ZONE,
+      );
+    const at = (r: ReturnType<typeof edit>) =>
+      (r.body as { suspicion: Record<string, unknown> }).suspicion
+        .point_of_suspicion;
+    expect(at(edit("2026-11-10T10:15"))).toBe("2026-11-10T15:15:00Z");
+    expect(edit("2026-03-08T02:30")).toMatchObject({
+      problems: ["point"],
+      time: STRINGS.vitalTimeSkipped,
+    });
+    expect(edit("2026-11-01T01:30")).toMatchObject({
+      problems: ["point"],
+      time: STRINGS.vitalTimeRepeated,
+    });
+    expect(at(edit("2026-11-01T01:30", "2026-11-01T06:30:00Z"))).toBe(
+      "2026-11-01T06:30:00Z",
+    );
   });
 
   it("updates point_of_suspicion and instruction when edited, and requires a band when the pathway defines bands", () => {
-    const amended = buildAmendment(current, 3, {
-      ...unchanged,
-      point: "2026-11-10T10:15",
-      instruction: "Urgent endoscopy",
-      reason: "corrected onset",
-    });
+    const amended = buildAmendment(
+      current,
+      3,
+      {
+        ...unchanged,
+        point: "2026-11-10T10:15",
+        instruction: "Urgent endoscopy",
+        reason: "corrected onset",
+      },
+      ZONE,
+    );
     expect(amended.problems).toEqual([]);
     expect(
       (amended.body as { suspicion: Record<string, unknown> }).suspicion
@@ -253,6 +321,7 @@ describe("correcting a suspicion", () => {
         told: "told",
       },
       [bandedPathway],
+      ZONE,
     );
     expect(missingBand.problems).toEqual(["band"]);
 
@@ -272,6 +341,7 @@ describe("correcting a suspicion", () => {
         instruction: "Fast track",
       },
       [bandedPathway],
+      ZONE,
     );
     expect(withBand.problems).toEqual([]);
     expect(
@@ -297,6 +367,7 @@ describe("correcting a suspicion", () => {
         band: "high",
       },
       [bandedPathway],
+      ZONE,
     );
     expect(withResult.problems).toEqual([]);
     expect(
@@ -342,19 +413,29 @@ describe("correcting a suspicion", () => {
     });
 
     expect(
-      buildAmendment({ patient_told: "not-told" }, 1, {
-        told: "told",
-        point: "",
-        instruction: "",
-        reason: "told",
-      }).problems,
+      buildAmendment(
+        { patient_told: "not-told" },
+        1,
+        {
+          told: "told",
+          point: "",
+          instruction: "",
+          reason: "told",
+        },
+        ZONE,
+      ).problems,
     ).toEqual([]);
     expect(
-      buildAmendment(current, 1, {
-        ...unchanged,
-        point: "",
-        reason: "cleared",
-      }).problems,
+      buildAmendment(
+        current,
+        1,
+        {
+          ...unchanged,
+          point: "",
+          reason: "cleared",
+        },
+        ZONE,
+      ).problems,
     ).toEqual(["point"]);
   });
 });

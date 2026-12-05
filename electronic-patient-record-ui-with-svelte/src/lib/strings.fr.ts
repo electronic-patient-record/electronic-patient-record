@@ -427,7 +427,7 @@ export const FR: Strings = {
   raiseChoose: "Choisir",
   raiseDraft: "(brouillon)",
   raiseCondition: "Maladie suspectée, dans vos mots",
-  raisePoint: "Moment de la suspicion (heure de votre appareil)",
+  raisePoint: "Moment de la suspicion",
   raiseSource: "Émise par",
   raiseSources: {
     clinician: "Un clinicien",
@@ -653,6 +653,7 @@ export const FR: Strings = {
   vitalLabel: "Signe vital",
   vitalValueLabel: "Valeur",
   vitalMeasuredAt: "Mesuré à (heure du site, {zone})",
+  siteTimeLabel: "{label} (heure du site, {zone})",
   vitalNoValueTick: "Aucune valeur",
   vitalReasonLabel: "Pourquoi il n'y a pas de valeur",
   vitalRangeLow: "Plage à partir de (facultatif)",

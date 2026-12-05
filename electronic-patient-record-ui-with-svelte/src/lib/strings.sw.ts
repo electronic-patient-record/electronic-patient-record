@@ -417,7 +417,7 @@ export const SW: Strings = {
   raiseChoose: "Chagua",
   raiseDraft: "(rasimu)",
   raiseCondition: "Hali inayoshukiwa, kwa maneno yako",
-  raisePoint: "Wakati wa shaka (saa ya kifaa chako)",
+  raisePoint: "Wakati wa shaka",
   raiseSource: "Imeibuliwa na",
   raiseSources: {
     clinician: "Tabibu",
@@ -641,6 +641,7 @@ export const SW: Strings = {
   vitalLabel: "Dalili muhimu ya mwili",
   vitalValueLabel: "Thamani",
   vitalMeasuredAt: "Ilipimwa saa (saa ya eneo, {zone})",
+  siteTimeLabel: "{label} (saa ya eneo, {zone})",
   vitalNoValueTick: "Hakuna thamani",
   vitalReasonLabel: "Kwa nini hakuna thamani",
   vitalRangeLow: "Kiwango kuanzia (si lazima)",

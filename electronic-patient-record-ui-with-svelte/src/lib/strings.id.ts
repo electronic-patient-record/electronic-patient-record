@@ -426,7 +426,7 @@ export const ID: Strings = {
   raiseChoose: "Pilih",
   raiseDraft: "(draf)",
   raiseCondition: "Kondisi yang diduga, dengan kata-kata Anda sendiri",
-  raisePoint: "Titik dugaan (waktu perangkat Anda)",
+  raisePoint: "Titik dugaan",
   raiseSource: "Diajukan oleh",
   raiseSources: {
     clinician: "Seorang klinisi",
@@ -650,6 +650,7 @@ export const ID: Strings = {
   vitalLabel: "Tanda vital",
   vitalValueLabel: "Nilai",
   vitalMeasuredAt: "Diukur pada (waktu lokasi, {zone})",
+  siteTimeLabel: "{label} (waktu lokasi, {zone})",
   vitalNoValueTick: "Tidak ada nilai",
   vitalReasonLabel: "Mengapa tidak ada nilai",
   vitalRangeLow: "Rentang dari (opsional)",

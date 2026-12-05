@@ -398,7 +398,7 @@ export const STRINGS = {
   raiseChoose: "Choose",
   raiseDraft: "(draft)",
   raiseCondition: "Suspected condition, in your words",
-  raisePoint: "Point of suspicion (your device's time)",
+  raisePoint: "Point of suspicion",
   raiseSource: "Raised by",
   raiseSources: {
     clinician: "A clinician",
@@ -621,6 +621,7 @@ export const STRINGS = {
   vitalLabel: "Vital sign",
   vitalValueLabel: "Value",
   vitalMeasuredAt: "Measured at (site time, {zone})",
+  siteTimeLabel: "{label} (site time, {zone})",
   vitalNoValueTick: "No value",
   vitalReasonLabel: "Why there is no value",
   vitalRangeLow: "Range from (optional)",

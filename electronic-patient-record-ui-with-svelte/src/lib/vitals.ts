@@ -358,6 +358,35 @@ export function wallTimes(wall: string, zone: string): WallTimes {
   }
 }
 
+/**
+ * The instant a typed wall time names in the site's zone, or the sentence saying what to fix. Every form with a typed
+ * time reads it this way (XP-18). `instant` is the one chosen for a time the clock repeats.
+ */
+export function typedInstant(
+  wall: string,
+  zone: string,
+  instant?: string,
+): { at: string } | { problem: string } {
+  const times = wallTimes(wall, zone);
+  switch (times.kind) {
+    case "invalid":
+      return { problem: TEXT.vitalTimeInvalid };
+    case "skipped":
+      return { problem: TEXT.vitalTimeSkipped };
+    case "one":
+      return { at: times.at };
+    case "repeated": {
+      const chosen = times.choices.find((c) => c.at === instant);
+      return chosen ? { at: chosen.at } : { problem: TEXT.vitalTimeRepeated };
+    }
+  }
+}
+
+/** The wall time in the site's zone to show for a stored instant, or "" for something that is not one. */
+export function siteInput(at: string, zone: string): string {
+  return Number.isNaN(Date.parse(at)) ? "" : nowInZone(new Date(at), zone);
+}
+
 /** An instant and the wall time the form shows for it. */
 export interface KeptInstant {
   at: string;
@@ -410,19 +439,7 @@ export interface VitalForm {
 /** The measured instant the form names, or the sentence saying what to fix. */
 function measuredInstant(f: VitalForm): { at: string } | { problem: string } {
   if (f.kept && f.kept.measuredAt === f.measuredAt) return { at: f.kept.at };
-  const times = wallTimes(f.measuredAt, f.siteZone);
-  switch (times.kind) {
-    case "invalid":
-      return { problem: TEXT.vitalTimeInvalid };
-    case "skipped":
-      return { problem: TEXT.vitalTimeSkipped };
-    case "one":
-      return { at: times.at };
-    case "repeated": {
-      const chosen = times.choices.find((c) => c.at === f.instant);
-      return chosen ? { at: chosen.at } : { problem: TEXT.vitalTimeRepeated };
-    }
-  }
+  return typedInstant(f.measuredAt, f.siteZone, f.instant);
 }
 
 /** The request body for the form, or the sentence saying what to fix. Nothing is sent as 0 by default. */

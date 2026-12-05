@@ -431,7 +431,7 @@ export const DE: Strings = {
   raiseChoose: "Wählen",
   raiseDraft: "(Entwurf)",
   raiseCondition: "Vermutete Erkrankung, in Ihren Worten",
-  raisePoint: "Zeitpunkt des Verdachts (Zeit Ihres Geräts)",
+  raisePoint: "Zeitpunkt des Verdachts",
   raiseSource: "Geäußert von",
   raiseSources: {
     clinician: "Einer Klinikerin oder einem Kliniker",
@@ -662,6 +662,7 @@ export const DE: Strings = {
   vitalLabel: "Vitalwert",
   vitalValueLabel: "Wert",
   vitalMeasuredAt: "Gemessen um (Ortszeit des Standorts, {zone})",
+  siteTimeLabel: "{label} (Ortszeit des Standorts, {zone})",
   vitalNoValueTick: "Kein Wert",
   vitalReasonLabel: "Warum es keinen Wert gibt",
   vitalRangeLow: "Bereich ab (optional)",

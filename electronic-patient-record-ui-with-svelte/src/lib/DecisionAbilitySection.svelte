@@ -9,6 +9,8 @@
   import { call, commonProblem } from "./api.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
+  import SiteTimeInput from "./SiteTimeInput.svelte";
+  import { typedInstant } from "./vitals.js";
   import { gapText } from "./decision-ability.js";
 
   type Known = "yes" | "no" | "not-known";
@@ -47,7 +49,12 @@
   let {
     patientId,
     refresh = null,
-  }: { patientId: string; refresh?: string | null } = $props();
+    siteZone = "UTC",
+  }: {
+    patientId: string;
+    refresh?: string | null;
+    siteZone?: string;
+  } = $props();
   let ticket = 0;
 
   const KNOWN: Known[] = ["yes", "no", "not-known"];
@@ -78,6 +85,7 @@
 
   let about = $state("");
   let at = $state("");
+  let atInstant = $state("");
   let conscious = $state<Known | "">("");
   let communicates = $state<Communicates | "">("");
   let decides = $state<Decides | "">("");
@@ -151,10 +159,10 @@
 
   async function recordNow() {
     message = null;
-    const when = at ? new Date(at) : null;
+    const when = typedInstant(at, siteZone, atInstant);
     const unanswered = [
       [about.trim(), TEXT.daAbout],
-      [when && !Number.isNaN(when.getTime()) ? "set" : "", TEXT.daAt],
+      [at, TEXT.daAt],
       [conscious, TEXT.daConscious],
       [communicates, TEXT.daCommunicates],
       [decides, TEXT.daDecides],
@@ -168,9 +176,13 @@
       message = TEXT.rfUnanswered.replace("{fields}", unanswered.join(", "));
       return;
     }
+    if ("problem" in when) {
+      message = when.problem;
+      return;
+    }
     const judgement = {
       about: about.trim(),
-      at: when!.toISOString(),
+      at: when.at,
       conscious,
       communicates,
       decides,
@@ -319,8 +331,13 @@
       <form onsubmit={record}>
         <label for="da-about">{TEXT.daAbout}</label>
         <input id="da-about" bind:value={about} autocomplete="off" />
-        <label for="da-at">{TEXT.daAt}</label>
-        <input id="da-at" type="datetime-local" bind:value={at} />
+        <SiteTimeInput
+          id="da-at"
+          label={TEXT.daAt}
+          zone={siteZone}
+          bind:value={at}
+          bind:instant={atInstant}
+        />
         {@render choose(
           "da-conscious",
           TEXT.daConscious,

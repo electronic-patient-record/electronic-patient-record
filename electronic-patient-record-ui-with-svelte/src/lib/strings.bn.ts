@@ -417,7 +417,7 @@ export const BN: Strings = {
   raiseChoose: "বেছে নিন",
   raiseDraft: "(খসড়া)",
   raiseCondition: "সন্দেহ করা অবস্থা, আপনার নিজের কথায়",
-  raisePoint: "সন্দেহের মুহূর্ত (আপনার যন্ত্রের সময়)",
+  raisePoint: "সন্দেহের মুহূর্ত",
   raiseSource: "যিনি তুলেছেন",
   raiseSources: {
     clinician: "একজন চিকিৎসাকর্মী",
@@ -639,6 +639,7 @@ export const BN: Strings = {
   vitalLabel: "গুরুত্বপূর্ণ লক্ষণ",
   vitalValueLabel: "মান",
   vitalMeasuredAt: "মাপার সময় (স্থানীয় সময়, {zone})",
+  siteTimeLabel: "{label} (স্থানীয় সময়, {zone})",
   vitalNoValueTick: "কোনো মান নেই",
   vitalReasonLabel: "কেন কোনো মান নেই",
   vitalRangeLow: "সীমা শুরু (ঐচ্ছিক)",

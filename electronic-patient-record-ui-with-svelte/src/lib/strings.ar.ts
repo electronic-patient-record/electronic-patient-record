@@ -399,7 +399,7 @@ export const AR: Strings = {
   raiseChoose: "اختر",
   raiseDraft: "(مسودة)",
   raiseCondition: "الحالة المشتبه بها، بكلماتك",
-  raisePoint: "نقطة الاشتباه (توقيت جهازك)",
+  raisePoint: "نقطة الاشتباه",
   raiseSource: "أثاره",
   raiseSources: {
     clinician: "ممارس سريري",
@@ -617,6 +617,7 @@ export const AR: Strings = {
   vitalLabel: "العلامة الحيوية",
   vitalValueLabel: "القيمة",
   vitalMeasuredAt: "قيست في (توقيت الموقع، {zone})",
+  siteTimeLabel: "{label} (توقيت الموقع، {zone})",
   vitalNoValueTick: "لا قيمة",
   vitalReasonLabel: "سبب عدم وجود قيمة",
   vitalRangeLow: "النطاق من (اختياري)",

@@ -416,7 +416,7 @@ export const JA: Strings = {
   raiseChoose: "選択",
   raiseDraft: "（草案）",
   raiseCondition: "疑われる病態（ご自身の言葉で）",
-  raisePoint: "疑いの時点（お使いの端末の時刻）",
+  raisePoint: "疑いの時点",
   raiseSource: "提起元",
   raiseSources: {
     clinician: "臨床医",
@@ -639,6 +639,7 @@ export const JA: Strings = {
   vitalLabel: "バイタルサイン",
   vitalValueLabel: "値",
   vitalMeasuredAt: "測定時刻（施設の時刻、{zone}）",
+  siteTimeLabel: "{label}（施設の時刻、{zone}）",
   vitalNoValueTick: "値なし",
   vitalReasonLabel: "値がない理由",
   vitalRangeLow: "範囲の下限（任意）",

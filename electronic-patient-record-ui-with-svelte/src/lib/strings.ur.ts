@@ -416,7 +416,7 @@ export const UR: Strings = {
   raiseChoose: "چنیں",
   raiseDraft: "(مسودہ)",
   raiseCondition: "مشتبہ بیماری، آپ کے الفاظ میں",
-  raisePoint: "شبہ کا نقطہ (آپ کے آلے کا وقت)",
+  raisePoint: "شبہ کا نقطہ",
   raiseSource: "اٹھانے والا",
   raiseSources: {
     clinician: "ایک معالج",
@@ -640,6 +640,7 @@ export const UR: Strings = {
   vitalLabel: "علامتِ حیات",
   vitalValueLabel: "قدر",
   vitalMeasuredAt: "ناپنے کا وقت (مقام کا وقت، {zone})",
+  siteTimeLabel: "{label} (مقام کا وقت، {zone})",
   vitalNoValueTick: "کوئی قدر نہیں",
   vitalReasonLabel: "کوئی قدر کیوں نہیں ہے",
   vitalRangeLow: "حد کہاں سے (اختیاری)",

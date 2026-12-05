@@ -4,6 +4,7 @@
 // not on a screen yet.
 import { call } from "./api.js";
 import type { Priority } from "./referrals.js";
+import { siteInput, typedInstant } from "./vitals.js";
 
 export type OutcomeKind = "confirmed" | "ruled-out" | "withdrawn";
 
@@ -122,7 +123,9 @@ export interface Pathway {
 export interface RaiseForm {
   pathway: string;
   condition: string;
-  point: string; // a datetime-local value, in the reader's own time
+  point: string; // a datetime-local value, in the site's zone
+  /** The instant chosen for a time the clock repeats. */
+  pointInstant?: string;
   source: "" | "clinician" | "screening-programme" | "result";
   by: string;
   groundsKind: "" | "criterion" | "result" | "judgement";
@@ -170,18 +173,21 @@ export type RaiseProblem =
 /**
  * The body of `POST …/suspicion`, or what is missing. Nothing is defaulted that a clinician must decide:
  * whether the patient was told, the band, a required subtype, and the person's agreement are chosen or
- * the form says so. The point of suspicion is read in the reader's own time and sent as UTC.
+ * the form says so. The point of suspicion is read in the site's zone (XP-18) and sent as UTC.
  */
 export function buildSuspicion(
   f: RaiseForm,
   pathways: Pathway[],
-): { body: unknown; problems: RaiseProblem[] } {
+  zone: string,
+): { body: unknown; problems: RaiseProblem[]; time?: string } {
   const problems: RaiseProblem[] = [];
   const p = pathways.find((x) => x.id === f.pathway);
   if (!p) problems.push("pathway");
   if (!f.condition.trim()) problems.push("condition");
-  const at = f.point ? new Date(f.point) : null;
-  if (!at || Number.isNaN(at.getTime())) problems.push("point");
+  const at = typedInstant(f.point, zone, f.pointInstant);
+  if ("problem" in at) problems.push("point");
+  // Why a time that was typed names no instant.
+  const time = f.point && "problem" in at ? at.problem : undefined;
   if (!f.source) problems.push("source");
   if (!f.by.trim()) problems.push("by");
   if (!f.groundsKind || !f.groundsDetail.trim()) problems.push("grounds");
@@ -191,10 +197,11 @@ export function buildSuspicion(
     problems.push("band");
   if (p?.subtypes?.required && !f.subtype) problems.push("subtype");
   if (p?.needs_agreement && !f.agreed) problems.push("agreed");
-  if (problems.length > 0 || !p || !at) return { body: null, problems };
+  if (problems.length > 0 || !p || "problem" in at)
+    return { body: null, problems, time };
   const suspicion: Record<string, unknown> = {
     condition: f.condition.trim(),
-    point_of_suspicion: at.toISOString(),
+    point_of_suspicion: at.at,
     source: f.source,
     by: f.by.trim(),
     grounds: {
@@ -260,17 +267,11 @@ export function buildOutcome(
 /** What the amend form holds: the fields a clinician most often corrects, and the reason. */
 export interface AmendForm {
   told: "told" | "not-told";
-  point: string; // a datetime-local value, in the reader's own time
+  point: string; // a datetime-local value, in the site's zone
+  /** The instant chosen for a time the clock repeats. */
+  pointInstant?: string;
   instruction: string;
   reason: string;
-}
-
-/** A datetime-local value for an RFC 3339 time, in the reader's own time. */
-export function localInput(at: string): string {
-  const d = new Date(at);
-  if (Number.isNaN(d.getTime())) return "";
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
 export type AmendProblem = "reason" | "point" | "unchanged";
@@ -284,15 +285,19 @@ export function buildAmendment(
   current: Record<string, unknown>,
   version: number,
   f: AmendForm,
-): { body: unknown; problems: AmendProblem[] } {
+  zone: string,
+): { body: unknown; problems: AmendProblem[]; time?: string } {
   const problems: AmendProblem[] = [];
   if (!f.reason.trim()) problems.push("reason");
   const next: Record<string, unknown> = { ...current, patient_told: f.told };
   const wasPoint = String(current.point_of_suspicion ?? "");
-  if (f.point !== localInput(wasPoint)) {
-    const at = f.point ? new Date(f.point) : null;
-    if (!at || Number.isNaN(at.getTime())) problems.push("point");
-    else next.point_of_suspicion = at.toISOString();
+  let time: string | undefined;
+  if (f.point !== siteInput(wasPoint, zone)) {
+    const at = typedInstant(f.point, zone, f.pointInstant);
+    if ("problem" in at) {
+      problems.push("point");
+      if (f.point) time = at.problem;
+    } else next.point_of_suspicion = at.at;
   }
   const instruction = f.instruction.trim();
   if (instruction) next.instruction = instruction;
@@ -302,7 +307,7 @@ export function buildAmendment(
     next.point_of_suspicion === current.point_of_suspicion &&
     (next.instruction ?? null) === (current.instruction ?? null);
   if (same && !problems.includes("point")) problems.push("unchanged");
-  if (problems.length > 0) return { body: null, problems };
+  if (problems.length > 0) return { body: null, problems, time };
   return {
     body: {
       suspicion: next,
