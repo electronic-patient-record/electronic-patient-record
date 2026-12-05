@@ -34,8 +34,15 @@
   let {
     patientId,
     siteZone = "UTC",
+    entryZone = undefined,
     refresh = null,
-  }: { patientId: string; siteZone?: string; refresh?: unknown } = $props();
+  }: {
+    patientId: string;
+    siteZone?: string;
+    /** The zone a typed time is read in; absent when none is set, and none can then be typed (CQ-48). */
+    entryZone?: string;
+    refresh?: unknown;
+  } = $props();
 
   let status = $state<number | null>(null);
   let rows = $state<StoredObservation[]>([]);
@@ -52,10 +59,14 @@
   // The instant the form started from: sent back exactly unless the time is edited (AG-4, H-034).
   let kept = $state<KeptInstant | null>(null);
   let instant = $state("");
-  function startAt(at: string) {
-    const from = keepInstant(at, siteZone);
+  /**
+   * With no site zone a stored entry's instant is still kept, so it can be corrected; a new entry gets none, because
+   * its time could not be seen or changed (CQ-48).
+   */
+  function startAt(at: string, onRecord = false) {
+    const from = entryZone || onRecord ? keepInstant(at, entryZone) : null;
     kept = from;
-    measuredAt = from.measuredAt;
+    measuredAt = from?.measuredAt ?? "";
     instant = "";
   }
   /** Now, to the minute: a new entry claims no seconds. */
@@ -63,8 +74,8 @@
     new Date(Math.floor(Date.now() / 60_000) * 60_000).toISOString();
   // The two instants of a time the clock repeats, once the time is edited to one.
   const choices = $derived.by(() => {
-    if (kept?.measuredAt === measuredAt) return [];
-    const times = wallTimes(measuredAt, siteZone);
+    if (!entryZone || kept?.measuredAt === measuredAt) return [];
+    const times = wallTimes(measuredAt, entryZone);
     return times.kind === "repeated" ? times.choices : [];
   });
   let why = $state("");
@@ -173,7 +184,7 @@
     absentReason = o.absent_reason ?? "";
     low = o.range?.low != null ? String(o.range.low) : "";
     high = o.range?.high != null ? String(o.range.high) : "";
-    startAt(o.effective_at);
+    startAt(o.effective_at, true);
     why = "";
   }
 
@@ -195,7 +206,7 @@
       low,
       high,
       measuredAt,
-      siteZone,
+      siteZone: entryZone,
       kept,
       instant,
     });
@@ -476,15 +487,19 @@
           {/each}
         </select>
       {/if}
-      <label for="vs-at">
-        {TEXT.vitalMeasuredAt.replace("{zone}", siteZone)}
-      </label>
-      <input
-        id="vs-at"
-        type="datetime-local"
-        bind:value={measuredAt}
-        required
-      />
+      {#if entryZone}
+        <label for="vs-at">
+          {TEXT.vitalMeasuredAt.replace("{zone}", entryZone)}
+        </label>
+        <input
+          id="vs-at"
+          type="datetime-local"
+          bind:value={measuredAt}
+          required
+        />
+      {:else}
+        <p id="vs-at" role="note">{TEXT.siteTimeNoZone}</p>
+      {/if}
       {#if choices.length}
         <label for="vs-instant">{TEXT.vitalTimeWhich}</label>
         <select id="vs-instant" bind:value={instant} required>

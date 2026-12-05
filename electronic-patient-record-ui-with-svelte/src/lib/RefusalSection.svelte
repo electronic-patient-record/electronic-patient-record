@@ -22,14 +22,14 @@
     patientId,
     data,
     onchange,
-    siteZone = "UTC",
+    entryZone = undefined,
   }: {
     patientId: string;
     // The refusals on record, as the banner read them.
     data: RefusalData;
     // Called after a refusal is recorded, so the page reloads the banner.
     onchange: () => void | Promise<void>;
-    siteZone?: string;
+    entryZone?: string;
   } = $props();
 
   const KINDS: Kind[] = [
@@ -111,11 +111,11 @@
     if (action === "doubt") {
       next = { ...base, state: "doubted", doubt: why.trim() };
     } else if (action === "withdrawal") {
-      if (!noticedBy.trim() || !heardAt) {
+      if (!noticedBy.trim() || (entryZone && !heardAt)) {
         message = TEXT.rfWithdrawalNeeded;
         return;
       }
-      const heard = typedInstant(heardAt, siteZone, heardInstant);
+      const heard = typedInstant(heardAt, entryZone, heardInstant);
       if ("problem" in heard) {
         message = heard.problem;
         return;
@@ -289,7 +289,7 @@
                 <SiteTimeInput
                   id="rf-at"
                   label={TEXT.rfHeardAt}
-                  zone={siteZone}
+                  zone={entryZone}
                   bind:value={heardAt}
                   bind:instant={heardInstant}
                 />

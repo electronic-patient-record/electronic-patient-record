@@ -96,6 +96,8 @@ pub struct Runtime {
     pub(crate) permission_required: OnceLock<bool>,
     /// The site's time zone, checked at start (`site::init`).
     pub(crate) site_zone: OnceLock<String>,
+    /// Whether the zone was set by the operator, or is the default (CQ-48).
+    pub(crate) site_zone_set: OnceLock<bool>,
     /// The site's holidays, checked at start (`site::init`).
     pub(crate) site_holidays: OnceLock<Arc<std::collections::BTreeSet<jiff::civil::Date>>>,
 }
@@ -139,6 +141,7 @@ impl Runtime {
             auth_token_db: OnceLock::new(),
             permission_required: OnceLock::new(),
             site_zone: OnceLock::new(),
+            site_zone_set: OnceLock::new(),
             site_holidays: OnceLock::new(),
         }
     }

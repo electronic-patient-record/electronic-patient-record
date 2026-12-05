@@ -655,6 +655,8 @@ export const IT: Strings = {
   vitalValueLabel: "Valore",
   vitalMeasuredAt: "Rilevato alle (ora della sede, {zone})",
   siteTimeLabel: "{label} (ora della sede, {zone})",
+  siteTimeNoZone:
+    "non è possibile inserire alcun orario, perché per questo servizio non è impostato il fuso orario della sede. Chiedete a chi lo gestisce di impostare EPR_SITE_TIME_ZONE.",
   vitalNoValueTick: "Nessun valore",
   vitalReasonLabel: "Perché non c'è alcun valore",
   vitalRangeLow: "Intervallo da (facoltativo)",

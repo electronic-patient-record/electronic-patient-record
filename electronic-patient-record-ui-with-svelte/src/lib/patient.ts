@@ -42,6 +42,8 @@ export interface Stored extends Saved {
   photo_record_version?: number | null;
   /** The site's time zone, whose calendar day the age is counted on (`EPR_SITE_TIME_ZONE`); absent from an older API. */
   site_time_zone?: string;
+  /** False when the operator set no zone and `site_time_zone` is only the default; absent from an older API. */
+  site_time_zone_set?: boolean;
   /** Set when this record was merged away: the surviving record's id. */
   replaced_by?: string | null;
   /** The records merged into this one and still merged. */

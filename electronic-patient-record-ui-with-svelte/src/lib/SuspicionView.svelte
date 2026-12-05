@@ -19,7 +19,13 @@
     patientId,
     referralId,
     siteZone = "UTC",
-  }: { patientId: string; referralId: string; siteZone?: string } = $props();
+    entryZone = undefined,
+  }: {
+    patientId: string;
+    referralId: string;
+    siteZone?: string;
+    entryZone?: string;
+  } = $props();
 
   let res = $state<SuspicionLoad | null>(null);
   let reloads = $state(0);
@@ -140,10 +146,10 @@
       </p>
     {/if}
     {#if !h.outcome}
-      {#key c.version}
+      {#key `${c.version} ${entryZone}`}
         <SuspicionAmend
           {patientId}
-          {siteZone}
+          {entryZone}
           {referralId}
           version={c.version}
           current={c.suspicion as unknown as Record<string, unknown>}
@@ -162,7 +168,7 @@
 {:else if res.pathways.length > 0}
   <SuspicionRaise
     {patientId}
-    {siteZone}
+    {entryZone}
     {referralId}
     pathways={res.pathways}
     done={() => reloads++}

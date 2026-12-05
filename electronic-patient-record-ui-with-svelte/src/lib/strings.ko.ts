@@ -636,6 +636,8 @@ export const KO: Strings = {
   vitalValueLabel: "값",
   vitalMeasuredAt: "측정 시각(현장 시간, {zone})",
   siteTimeLabel: "{label}(현장 시간, {zone})",
+  siteTimeNoZone:
+    "이 서비스에 사이트 시간대가 설정되어 있지 않아 시간을 입력할 수 없습니다. 서비스 운영자에게 EPR_SITE_TIME_ZONE 설정을 요청하세요.",
   vitalNoValueTick: "값 없음",
   vitalReasonLabel: "값이 없는 이유",
   vitalRangeLow: "범위 시작(선택)",

@@ -178,7 +178,7 @@ export type RaiseProblem =
 export function buildSuspicion(
   f: RaiseForm,
   pathways: Pathway[],
-  zone: string,
+  zone: string | undefined,
 ): { body: unknown; problems: RaiseProblem[]; time?: string } {
   const problems: RaiseProblem[] = [];
   const p = pathways.find((x) => x.id === f.pathway);
@@ -187,7 +187,7 @@ export function buildSuspicion(
   const at = typedInstant(f.point, zone, f.pointInstant);
   if ("problem" in at) problems.push("point");
   // Why a time that was typed names no instant.
-  const time = f.point && "problem" in at ? at.problem : undefined;
+  const time = (!zone || f.point) && "problem" in at ? at.problem : undefined;
   if (!f.source) problems.push("source");
   if (!f.by.trim()) problems.push("by");
   if (!f.groundsKind || !f.groundsDetail.trim()) problems.push("grounds");
@@ -285,7 +285,7 @@ export function buildAmendment(
   current: Record<string, unknown>,
   version: number,
   f: AmendForm,
-  zone: string,
+  zone: string | undefined,
 ): { body: unknown; problems: AmendProblem[]; time?: string } {
   const problems: AmendProblem[] = [];
   if (!f.reason.trim()) problems.push("reason");

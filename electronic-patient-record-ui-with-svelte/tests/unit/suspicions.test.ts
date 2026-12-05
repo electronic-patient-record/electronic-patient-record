@@ -11,6 +11,7 @@ import {
   type Pathway,
 } from "../../src/lib/suspicions";
 import { siteInput } from "../../src/lib/vitals";
+import { STRINGS as STRINGS_EN } from "../../src/lib/strings";
 import { STRINGS } from "../../src/lib/strings";
 import { CY } from "../../src/lib/strings.cy";
 
@@ -437,5 +438,36 @@ describe("correcting a suspicion", () => {
         ZONE,
       ).problems,
     ).toEqual(["point"]);
+  });
+});
+
+// CQ-48: with no site zone set nothing typed is read, and a stored point is left alone.
+describe("with no site time zone set", () => {
+  it("refuses a new suspicion, saying why", () => {
+    const built = buildSuspicion(EMPTY_FORM, [WALES], undefined);
+    expect(built.problems).toContain("point");
+    expect(built.time).toBe(STRINGS_EN.siteTimeNoZone);
+  });
+  it("amends other fields and sends the stored point unchanged", () => {
+    const current = {
+      patient_told: "not-told",
+      point_of_suspicion: "2026-11-09T09:30:45.5Z",
+    };
+    const { body, problems } = buildAmendment(
+      current,
+      1,
+      {
+        told: "told",
+        point: siteInput(current.point_of_suspicion, undefined),
+        instruction: "",
+        reason: "told today",
+      },
+      undefined,
+    );
+    expect(problems).toEqual([]);
+    expect(
+      (body as { suspicion: { point_of_suspicion: string } }).suspicion
+        .point_of_suspicion,
+    ).toBe(current.point_of_suspicion);
   });
 });

@@ -186,6 +186,7 @@ async fn fhir_refusals_are_operation_outcomes_and_never_carry_candidates() {
         let view = server.get(&format!("/api/patients/{id}")).await;
         assert_eq!(view.status_code(), StatusCode::OK);
         assert_eq!(view.json::<serde_json::Value>()["site_time_zone"], "UTC");
+        assert_eq!(view.json::<serde_json::Value>()["site_time_zone_set"], false);
 
         // Update without If-Match: 428 OperationOutcome.
         let read = server.get(&format!("/fhir/R4/Patient/{id}")).await;

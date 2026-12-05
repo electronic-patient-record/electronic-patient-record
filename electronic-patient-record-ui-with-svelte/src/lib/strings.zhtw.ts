@@ -581,6 +581,8 @@ export const ZH_TW: Strings = {
   vitalValueLabel: "數值",
   vitalMeasuredAt: "測量時間（場所時間，{zone}）",
   siteTimeLabel: "{label}（場所時間，{zone}）",
+  siteTimeNoZone:
+    "無法輸入時間，因為本服務尚未設定機構時區。請讓服務的維運人員設定 EPR_SITE_TIME_ZONE。",
   vitalNoValueTick: "無數值",
   vitalReasonLabel: "為何沒有數值",
   vitalRangeLow: "範圍下限（可選）",

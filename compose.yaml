@@ -11,6 +11,9 @@
 # service REFUSES TO START, which is the safe failure. It also refuses to start in `production`
 # with login off.
 #
+# Set EPR_SITE_TIME_ZONE too (for example Europe/London, or UTC): without it the clinician UI refuses
+# typed times, so vital signs and other timed records cannot be entered there.
+#
 # NOT FOR CLINICAL USE. This is a scaffold. Authorization is built beyond "has a valid token": a role gate on every
 # route, record-level decisions with care relationship, purpose and consent, and break-the-glass (service spec/index.md).
 # See spec/14-implementation-status.md and tasks.md for what is built and what is not.
@@ -45,7 +48,8 @@ x-api-environment: &api-environment
   EPR_INTEGRITY_MAC_KEY: ${EPR_INTEGRITY_MAC_KEY:-}
   EPR_TOKEN_ISSUER: ${EPR_TOKEN_ISSUER:-authentication-service}
   EPR_TOKEN_AUDIENCE: ${EPR_TOKEN_AUDIENCE:-electronic-patient-record}
-  # The site's IANA time zone, whose calendar day a patient's age is counted on; blank means UTC.
+  # The site's IANA time zone, whose calendar day a patient's age is counted on; blank means UTC, and then
+  # the clinician UI refuses typed times (CQ-48). A site that is on UTC writes UTC.
   EPR_SITE_TIME_ZONE: ${EPR_SITE_TIME_ZONE:-}
   EPR_SITE_HOLIDAYS: ${EPR_SITE_HOLIDAYS:-}
   # Minutes between runs of the task reminder sender (1 to 1440); blank is off, and no reminder is decided.

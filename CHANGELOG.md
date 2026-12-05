@@ -3,6 +3,14 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - No site time zone, no typed time (CQ-48, H-087)
+
+- **Before upgrading: set `EPR_SITE_TIME_ZONE`** (an IANA name; `UTC` if the site is on UTC). Without it the clinician UI now refuses typed times, so new vital signs, asking-now records, decision-ability judgements, heard withdrawals and suspicions cannot be recorded there.
+- **Clinical risk:** a deployment with no zone set loses that recording until it is set; with it, a local time is no longer silently read as UTC. H-087 stays open; its scores are unchanged.
+- **Decided (maintainer):** block time entry when no zone is set.
+- **Changed:** `GET /api/patients/{id}` also answers `site_time_zone_set`; the UI shows a note in place of each time field when it is false or absent; stored times are kept when a vital sign or a suspicion is corrected; start-up logs a warning. The API accepts instants as before.
+- **Not done / not verified:** the browser tests use a stubbed API; no run of the real UI against a real service without a zone; the suspicion forms with no zone are covered by unit tests only; times are still shown, and days counted, in UTC when unset; the new message in 22 languages is machine-written, not reviewed.
+
 ## 2026-12-05 - Typed times are all read in the site's zone (XP-18, H-087)
 
 - **Clinical risk:** changes what an entered time means on four forms. H-087 stays open; its scores are unchanged.

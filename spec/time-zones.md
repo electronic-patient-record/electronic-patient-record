@@ -11,12 +11,12 @@
 
 | Where | Zone used | With several zones |
 |---|---|---|
-| Setting (`site.rs`) | One `EPR_SITE_TIME_ZONE` for the whole service; unset or blank is UTC | There is nowhere to say that a clinic, team, clinician or patient is elsewhere |
+| Setting (`site.rs`) | One `EPR_SITE_TIME_ZONE` for the whole service; unset or blank is UTC for counting and showing, and no time can be typed (CQ-48) | There is nowhere to say that a clinic, team, clinician or patient is elsewhere |
 | Banner age, task due days, referral suspicion due days | The calendar day in that one zone; one list of holidays | An age or a due day may be a day out; another place's holidays are not skipped |
 | Feed health windows (day, evening, weekend) | That one zone | A feed from elsewhere is judged by the wrong working day |
 | Some times shown (break-glass, "no known allergies", refused HL7 messages) | That one zone, with UTC beside it | The zone named may be neither the reader's nor the place of care |
 | The patient's access log | The reader's own zone | |
-| Every typed time (vital signs, asking now, decision ability, a withdrawal heard, a point of suspicion) | The site's zone (UTC when unset), named in the label; since 2026-12-05 (XP-18) | A clinician elsewhere who types their own clock records another instant |
+| Every typed time (vital signs, asking now, decision ability, a withdrawal heard, a point of suspicion) | The site's zone, named in the label (XP-18); with none set, nothing can be typed (CQ-48); both since 2026-12-05 | A clinician elsewhere who types their own clock records another instant |
 
 This list is from reading for where the site's zone and typed times are used. It is not a full audit of every time shown, of the FHIR and HL7 paths, or of the matcher's dates.
 
@@ -26,7 +26,7 @@ This list is from reading for where the site's zone and typed times are used. It
 2. **A zone belongs to a place, a person or a piece of work**, not to the deployment.
 3. **A calendar day says whose day it is**: age, due days, "today's" list, holidays.
 4. **A time is never shown or accepted without its zone being clear** to the person reading or typing it.
-5. **No zone is assumed.** Where it is not known, the page says so rather than meaning UTC (see CQ-48).
+5. **No zone is assumed.** Where it is not known, the page says so rather than meaning UTC. Decided and built for typed times (CQ-48, 2026-12-05); counting and showing still use UTC when unset.
 6. A change of zone (travel, or a clock change) never reorders the record or changes what happened first.
 
 ## To decide

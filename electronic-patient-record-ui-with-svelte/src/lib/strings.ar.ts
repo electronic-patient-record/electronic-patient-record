@@ -618,6 +618,8 @@ export const AR: Strings = {
   vitalValueLabel: "القيمة",
   vitalMeasuredAt: "قيست في (توقيت الموقع، {zone})",
   siteTimeLabel: "{label} (توقيت الموقع، {zone})",
+  siteTimeNoZone:
+    "لا يمكن إدخال أي وقت، لأن هذه الخدمة لم تُضبط لها منطقة زمنية للموقع. اطلب من مشغّل الخدمة ضبط EPR_SITE_TIME_ZONE.",
   vitalNoValueTick: "لا قيمة",
   vitalReasonLabel: "سبب عدم وجود قيمة",
   vitalRangeLow: "النطاق من (اختياري)",

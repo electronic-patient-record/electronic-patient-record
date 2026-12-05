@@ -171,7 +171,7 @@ fn identity_schemas() -> Value {
         },
         "PatientView": {
             "type": "object",
-            "required": ["id", "version", "author", "patient", "replaces", "merges", "site_time_zone"],
+            "required": ["id", "version", "author", "patient", "replaces", "merges", "site_time_zone", "site_time_zone_set"],
             "description": "A patient as read: the stored version plus the photo version, merge status and the site time zone.",
             "properties": {
                 "id": {"type": "string"},
@@ -184,7 +184,8 @@ fn identity_schemas() -> Value {
                 "replaced_by": {"type": ["string", "null"], "description": "The surviving record, when this one was merged away."},
                 "replaces": {"type": "array", "items": {"type": "string"}},
                 "merges": {"type": "array", "description": "The active merges behind replaces, link by link, nearest this record first: what can be undone, at /api/patients/{target}/unmerge.", "items": {"type": "object", "required": ["source", "target"], "properties": {"source": {"type": "string"}, "target": {"type": "string"}}}},
-                "site_time_zone": {"type": "string"}
+                "site_time_zone": {"type": "string"},
+                "site_time_zone_set": {"type": "boolean", "description": "False when EPR_SITE_TIME_ZONE is unset and site_time_zone is only the default, UTC: a typed time must not be read in it."}
             }
         },
         "PatientSearchResults": {
@@ -3786,6 +3787,7 @@ mod tests {
                 target: "x".into(),
             }],
             site_time_zone: "UTC".into(),
+            site_time_zone_set: false,
         })
         .unwrap();
         assert_eq!(keys(&view), properties("PatientView"));

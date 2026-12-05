@@ -18,13 +18,13 @@
     patientId,
     referralId,
     pathways,
-    siteZone,
+    entryZone,
     done,
   }: {
     patientId: string;
     referralId: string;
     pathways: Pathway[];
-    siteZone: string;
+    entryZone: string | undefined;
     done: () => void;
   } = $props();
 
@@ -36,7 +36,7 @@
 
   async function send(event: SubmitEvent) {
     event.preventDefault();
-    const built = buildSuspicion(f, pathways, siteZone);
+    const built = buildSuspicion(f, pathways, entryZone);
     if (built.problems.length > 0) {
       message = TEXT.raiseMissing.replace(
         "{fields}",
@@ -90,7 +90,7 @@
     <SiteTimeInput
       id={id("point")}
       label={TEXT.raisePoint}
-      zone={siteZone}
+      zone={entryZone}
       bind:value={f.point}
       bind:instant={f.pointInstant}
     />

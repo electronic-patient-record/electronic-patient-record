@@ -364,9 +364,11 @@ export function wallTimes(wall: string, zone: string): WallTimes {
  */
 export function typedInstant(
   wall: string,
-  zone: string,
+  zone: string | undefined,
   instant?: string,
 ): { at: string } | { problem: string } {
+  // No site zone is set: nothing typed is read, and UTC is not assumed (CQ-48).
+  if (!zone) return { problem: TEXT.siteTimeNoZone };
   const times = wallTimes(wall, zone);
   switch (times.kind) {
     case "invalid":
@@ -383,8 +385,10 @@ export function typedInstant(
 }
 
 /** The wall time in the site's zone to show for a stored instant, or "" for something that is not one. */
-export function siteInput(at: string, zone: string): string {
-  return Number.isNaN(Date.parse(at)) ? "" : nowInZone(new Date(at), zone);
+export function siteInput(at: string, zone: string | undefined): string {
+  return !zone || Number.isNaN(Date.parse(at))
+    ? ""
+    : nowInZone(new Date(at), zone);
 }
 
 /** An instant and the wall time the form shows for it. */
@@ -394,8 +398,8 @@ export interface KeptInstant {
 }
 
 /** The instant a form starts from. While its wall time is not edited, the instant is sent back exactly (AG-4). */
-export function keepInstant(at: string, zone: string): KeptInstant {
-  return { at, measuredAt: nowInZone(new Date(at), zone) };
+export function keepInstant(at: string, zone: string | undefined): KeptInstant {
+  return { at, measuredAt: siteInput(at, zone) };
 }
 
 /** Now as the site's wall-clock "YYYY-MM-DDTHH:mm", for the form's default. */
@@ -429,7 +433,8 @@ export interface VitalForm {
   high: string;
   /** Wall time in the site's zone. */
   measuredAt: string;
-  siteZone: string;
+  /** Absent when no site zone is set: only a kept instant can then be sent. */
+  siteZone: string | undefined;
   /** What the form started from: sent as it is while `measuredAt` is not edited. */
   kept?: KeptInstant | null;
   /** The instant chosen for a wall time the clock repeats. */

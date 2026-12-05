@@ -14,21 +14,21 @@
     referralId,
     version,
     current,
-    siteZone,
+    entryZone,
     done,
   }: {
     patientId: string;
     referralId: string;
     version: number;
     current: Record<string, unknown>;
-    siteZone: string;
+    entryZone: string | undefined;
     done: () => void;
   } = $props();
 
   const busy = new Busy();
   const start = (): AmendForm => ({
     told: current.patient_told === "told" ? "told" : "not-told",
-    point: siteInput(String(current.point_of_suspicion ?? ""), siteZone),
+    point: siteInput(String(current.point_of_suspicion ?? ""), entryZone),
     instruction: String(current.instruction ?? ""),
     reason: "",
   });
@@ -38,7 +38,7 @@
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
-    const built = buildAmendment(current, version, f, siteZone);
+    const built = buildAmendment(current, version, f, entryZone);
     if (built.problems.length > 0) {
       message = TEXT.amendSuspicionMissing.replace(
         "{problems}",
@@ -88,7 +88,7 @@
     <SiteTimeInput
       id={id("point")}
       label={TEXT.raisePoint}
-      zone={siteZone}
+      zone={entryZone}
       kept={start().point}
       bind:value={f.point}
       bind:instant={f.pointInstant}

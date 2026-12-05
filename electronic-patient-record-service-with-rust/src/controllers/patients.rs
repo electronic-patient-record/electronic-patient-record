@@ -205,6 +205,8 @@ pub struct PatientView {
     pub merges: Vec<links::DirectLink>,
     /// The site's time zone (`EPR_SITE_TIME_ZONE`), whose calendar day the banner's age is counted on.
     pub site_time_zone: String,
+    /// Whether the operator set that zone. False means `site_time_zone` is only the default (CQ-48).
+    pub site_time_zone_set: bool,
 }
 
 /// Register a patient: the duplicate check, the new version and its audit row are one transaction.
@@ -440,6 +442,7 @@ pub(super) async fn read_service(
                 replaces,
                 merges,
                 site_time_zone: crate::site::time_zone(),
+                site_time_zone_set: crate::site::time_zone_set(),
             })
         }
         Err(StoreError::NotFound) => {

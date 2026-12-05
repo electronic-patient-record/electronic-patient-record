@@ -1,6 +1,6 @@
 <script lang="ts">
   // A typed date and time, read in the site's zone, which the label names (XP-18, H-087). A time the clock repeats
-  // asks which of the two.
+  // asks which of the two. With no site zone set there is nothing to type into (CQ-48).
   import { TEXT } from "./i18n.js";
   import { wallTimes } from "./vitals.js";
 
@@ -14,7 +14,7 @@
   }: {
     id: string;
     label: string;
-    zone: string;
+    zone: string | undefined;
     /** The wall time the form started from: while it is unchanged nothing is asked. */
     kept?: string | null;
     value: string;
@@ -22,16 +22,20 @@
   } = $props();
 
   const choices = $derived.by(() => {
-    if (value === kept) return [];
+    if (!zone || value === kept) return [];
     const times = wallTimes(value, zone);
     return times.kind === "repeated" ? times.choices : [];
   });
 </script>
 
-<label for={id}>
-  {TEXT.siteTimeLabel.replace("{label}", label).replace("{zone}", zone)}
-</label>
-<input {id} type="datetime-local" bind:value />
+{#if zone}
+  <label for={id}>
+    {TEXT.siteTimeLabel.replace("{label}", label).replace("{zone}", zone)}
+  </label>
+  <input {id} type="datetime-local" bind:value />
+{:else}
+  <p {id} role="note">{label}: {TEXT.siteTimeNoZone}</p>
+{/if}
 {#if choices.length}
   <label for={`${id}-which`}>{TEXT.vitalTimeWhich}</label>
   <select id={`${id}-which`} bind:value={instant}>

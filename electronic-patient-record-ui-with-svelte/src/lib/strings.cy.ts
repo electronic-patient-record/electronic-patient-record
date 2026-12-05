@@ -664,6 +664,8 @@ export const CY: Strings = {
   vitalValueLabel: "Gwerth",
   vitalMeasuredAt: "Mesurwyd am (amser y safle, {zone})",
   siteTimeLabel: "{label} (amser y safle, {zone})",
+  siteTimeNoZone:
+    "ni ellir nodi unrhyw amser, oherwydd nad oes cylchfa amser safle wedi'i gosod ar gyfer y gwasanaeth hwn. Gofynnwch i bwy bynnag sy'n ei redeg osod EPR_SITE_TIME_ZONE.",
   vitalNoValueTick: "Dim gwerth",
   vitalReasonLabel: "Pam nad oes gwerth",
   vitalRangeLow: "Ystod o (dewisol)",

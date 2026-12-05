@@ -49,11 +49,11 @@
   let {
     patientId,
     refresh = null,
-    siteZone = "UTC",
+    entryZone = undefined,
   }: {
     patientId: string;
     refresh?: string | null;
-    siteZone?: string;
+    entryZone?: string;
   } = $props();
   let ticket = 0;
 
@@ -159,10 +159,11 @@
 
   async function recordNow() {
     message = null;
-    const when = typedInstant(at, siteZone, atInstant);
+    const when = typedInstant(at, entryZone, atInstant);
     const unanswered = [
       [about.trim(), TEXT.daAbout],
-      [at, TEXT.daAt],
+      // With no site zone there is no box to answer; the zone's own message says so below.
+      [entryZone ? at : "no-zone", TEXT.daAt],
       [conscious, TEXT.daConscious],
       [communicates, TEXT.daCommunicates],
       [decides, TEXT.daDecides],
@@ -334,7 +335,7 @@
         <SiteTimeInput
           id="da-at"
           label={TEXT.daAt}
-          zone={siteZone}
+          zone={entryZone}
           bind:value={at}
           bind:instant={atInstant}
         />

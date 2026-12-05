@@ -622,6 +622,8 @@ export const STRINGS = {
   vitalValueLabel: "Value",
   vitalMeasuredAt: "Measured at (site time, {zone})",
   siteTimeLabel: "{label} (site time, {zone})",
+  siteTimeNoZone:
+    "No time can be entered: this service has no site time zone set. Ask whoever runs it to set EPR_SITE_TIME_ZONE.",
   vitalNoValueTick: "No value",
   vitalReasonLabel: "Why there is no value",
   vitalRangeLow: "Range from (optional)",

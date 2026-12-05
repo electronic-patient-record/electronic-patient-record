@@ -26,6 +26,9 @@ const ANN = {
     addresses: [],
     telecom: [{ system: "email", value: "ann@example.org" }],
   },
+  // A site that has set its zone; without this no time can be typed (CQ-48).
+  site_time_zone: "UTC",
+  site_time_zone_set: true,
 };
 const CANDIDATE = {
   existing: ANN,
@@ -7095,4 +7098,133 @@ test("on a narrow window a search result is a card that says what each value is,
   expect(
     await cells.nth(1).evaluate((e) => getComputedStyle(e, "::before").content),
   ).toBe("none");
+});
+
+// CQ-48: the service sends "UTC" when nobody set a zone. Nothing typed may then be read as UTC.
+test.describe("with no site time zone set, no time can be typed", () => {
+  test.use({ timezoneId: "Pacific/Auckland" });
+  const NO_ZONE = { ...ANN, site_time_zone_set: false };
+  const note = /no site time zone set/;
+
+  test("vital signs: no new entry, and a correction keeps the instant it has", async ({
+    page,
+  }) => {
+    await stubAllergies(page);
+    await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+      json(route, 200, NO_ZONE),
+    );
+    const mine = OBS({ id: "o-3", version: 1 });
+    const sent: Json[] = [];
+    await page.route(
+      "**/api/proxy/api/patients/*/observations/o-3",
+      (route) => {
+        sent.push(route.request().postDataJSON());
+        return json(route, 200, mine);
+      },
+    );
+    await page.route("**/api/proxy/api/patients/*/observations", (route) => {
+      if (route.request().method() === "POST") {
+        sent.push(route.request().postDataJSON());
+        return json(route, 201, mine);
+      }
+      return json(route, 200, { observations: [mine] });
+    });
+    await page.goto(`/en-001/patients/${ANN.id}`);
+    const section = page.getByRole("region", { name: "Vital signs" });
+    await expect(section.getByText(note)).toBeVisible();
+    await expect(section.getByLabel(/^Measured at/)).toHaveCount(0);
+    await section.getByLabel("Value (/min)").fill("80");
+    await section.getByRole("button", { name: "Record vital sign" }).click();
+    await expect(section.getByRole("status")).toContainText(note);
+    expect(sent).toHaveLength(0);
+    await section.getByRole("button", { name: "Correct", exact: true }).click();
+    await section.getByLabel("Value (/min)").fill("82");
+    await section
+      .getByLabel("Reason for this entry (needed for an old reading)")
+      .fill("misread");
+    await section.getByRole("button", { name: "Save correction" }).click();
+    await expect(
+      section.getByText("Correction saved as a new version."),
+    ).toBeVisible();
+    expect((sent[0] as { observation: Json }).observation).toMatchObject({
+      effective_at: "2026-10-26T13:30:00.000000Z",
+      value: 82,
+    });
+  });
+
+  test("asking now, decision ability and a withdrawal heard send nothing", async ({
+    page,
+  }) => {
+    await stubAllergies(page);
+    await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+      json(route, 200, NO_ZONE),
+    );
+    const sent: string[] = [];
+    const stub = (pattern: string, body: unknown) =>
+      page.route(pattern, (route) => {
+        if (route.request().method() !== "GET")
+          sent.push(route.request().url());
+        return json(route, 200, body);
+      });
+    await stub("**/api/proxy/api/patients/*/asking-now**", {
+      records: [],
+      left_against_advice: 0,
+    });
+    await stub("**/api/proxy/api/patients/*/decision-ability**", {
+      judgements: [],
+    });
+    await stub("**/api/proxy/api/patients/*/treatment-refusals**", {
+      summary: { state: "recorded" },
+      refusals: [
+        {
+          id: "r1",
+          version: 1,
+          from_merged_record: false,
+          refusal: {
+            kind: "spoken-now",
+            treatment: "blood products",
+            if_life_at_risk: "not-stated",
+            form: {
+              written: "no",
+              signed: "no",
+              witnessed: "no",
+              seen: "not-seen",
+            },
+            said_by: "patient",
+            identity: "certain",
+            state: "stands",
+          },
+        },
+      ],
+    });
+    await page.goto(`/en-001/patients/${ANN.id}`);
+
+    const asking = page.getByRole("region", {
+      name: "Asked now, or leaving against advice",
+    });
+    await expect(asking.locator("#an-at")).toContainText(note);
+    await asking.getByLabel("What was offered").fill("admission");
+    await asking.getByLabel("Risks explained").selectOption("yes");
+    await asking.getByRole("button", { name: /^Mark every question/ }).click();
+    await asking.getByLabel(/^Who asked/).fill("Dr A");
+    await asking.getByRole("button", { name: "Record it" }).click();
+    await expect(asking.getByRole("status")).toContainText(note);
+
+    await expect(page.locator("#da-at")).toContainText(note);
+
+    const refusals = page.getByRole("region", {
+      name: "Record a refusal of treatment",
+    });
+    const item = refusals
+      .getByRole("listitem")
+      .filter({ hasText: "blood products" });
+    await item.getByRole("button", { name: "A withdrawal was heard" }).click();
+    await expect(item.locator("#rf-at")).toContainText(note);
+    await item.getByLabel(/^Who heard, read or saw it/).fill("the night nurse");
+    await item.getByLabel(/^Why/).fill("heard overnight");
+    await item.getByRole("button", { name: "Save the change" }).click();
+    await expect(refusals.getByRole("status")).toContainText(note);
+    expect(sent).toHaveLength(0);
+    await axe(page);
+  });
 });

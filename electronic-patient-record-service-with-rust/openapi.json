@@ -4155,6 +4155,10 @@
           "site_time_zone": {
             "type": "string"
           },
+          "site_time_zone_set": {
+            "description": "False when EPR_SITE_TIME_ZONE is unset and site_time_zone is only the default, UTC: a typed time must not be read in it.",
+            "type": "boolean"
+          },
           "version": {
             "type": "integer"
           }
@@ -4166,7 +4170,8 @@
           "patient",
           "replaces",
           "merges",
-          "site_time_zone"
+          "site_time_zone",
+          "site_time_zone_set"
         ],
         "type": "object"
       },

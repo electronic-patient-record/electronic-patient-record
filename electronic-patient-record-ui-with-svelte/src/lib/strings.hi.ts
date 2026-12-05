@@ -632,6 +632,8 @@ export const HI: Strings = {
   vitalValueLabel: "मान",
   vitalMeasuredAt: "मापा गया (स्थल का समय, {zone})",
   siteTimeLabel: "{label} (स्थल का समय, {zone})",
+  siteTimeNoZone:
+    "कोई समय दर्ज नहीं किया जा सकता, क्योंकि इस सेवा में साइट का समय क्षेत्र तय नहीं है। इसे चलाने वाले से EPR_SITE_TIME_ZONE तय करने को कहें।",
   vitalNoValueTick: "कोई मान नहीं",
   vitalReasonLabel: "कोई मान क्यों नहीं है",
   vitalRangeLow: "सीमा आरंभ (वैकल्पिक)",

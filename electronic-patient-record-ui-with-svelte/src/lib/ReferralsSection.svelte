@@ -22,8 +22,14 @@
   let {
     patientId,
     siteZone = "UTC",
+    entryZone = undefined,
     refresh = null,
-  }: { patientId: string; siteZone?: string; refresh?: unknown } = $props();
+  }: {
+    patientId: string;
+    siteZone?: string;
+    entryZone?: string;
+    refresh?: unknown;
+  } = $props();
 
   let status = $state<number | null>(null);
   let rows = $state<StoredReferral[]>([]);
@@ -167,7 +173,12 @@
             {/if}
             <p>{TEXT.referralReason}: {r.referral.reason}</p>
             <p>{TEXT.referralQuestion}: {r.referral.question}</p>
-            <SuspicionView {patientId} referralId={r.id} {siteZone} />
+            <SuspicionView
+              {patientId}
+              referralId={r.id}
+              {siteZone}
+              {entryZone}
+            />
             {#each r.next as n (n.event)}
               <button
                 disabled={busy.on}

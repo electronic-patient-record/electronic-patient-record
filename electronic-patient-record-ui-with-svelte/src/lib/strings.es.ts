@@ -654,6 +654,8 @@ export const ES: Strings = {
   vitalValueLabel: "Valor",
   vitalMeasuredAt: "Medido a las (hora del centro, {zone})",
   siteTimeLabel: "{label} (hora del centro, {zone})",
+  siteTimeNoZone:
+    "no se puede introducir ninguna hora, porque este servicio no tiene configurada la zona horaria del centro. Pida a quien lo administra que configure EPR_SITE_TIME_ZONE.",
   vitalNoValueTick: "Sin valor",
   vitalReasonLabel: "Por qué no hay valor",
   vitalRangeLow: "Rango desde (opcional)",

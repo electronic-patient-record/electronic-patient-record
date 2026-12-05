@@ -39,6 +39,10 @@
   const id = $derived(page.params.id);
 
   let stored = $state<Stored | null>(null);
+  // The zone a typed time is read in: only one the operator set. An API that does not say is treated as none (CQ-48).
+  const entryZone = $derived(
+    stored?.site_time_zone_set ? stored.site_time_zone : undefined,
+  );
   let form = $state(emptyForm());
   let reason = $state("");
   let loading = $state(true);
@@ -241,6 +245,7 @@
         replaces: res.body.replaces,
         merges: res.body.merges,
         site_time_zone: res.body.site_time_zone,
+        site_time_zone_set: res.body.site_time_zone_set,
       };
       if (
         (Object.keys(view) as (keyof typeof view)[]).some(
@@ -501,21 +506,22 @@
     {/if}
     {#if refusals?.status === 200 && refusals.data}
       <RefusalSection
+        {entryZone}
         patientId={stored.id}
         data={refusals.data}
         onchange={reloadRefusals}
-        siteZone={stored.site_time_zone ?? "UTC"}
       />
     {/if}
     <AskingNowSection
+      {entryZone}
       patientId={stored.id}
       refresh={glassUntil}
       siteZone={stored.site_time_zone}
     />
     <DecisionAbilitySection
+      {entryZone}
       patientId={stored.id}
       refresh={glassUntil}
-      siteZone={stored.site_time_zone ?? "UTC"}
     />
     <SpeakersSection patientId={stored.id} refresh={glassUntil} />
     {#if allergies?.status === 200 && allergies.data}
@@ -527,11 +533,13 @@
     {/if}
     <!-- Reloads when emergency access is opened: a refusal under no care relationship may lift. -->
     <VitalsSection
+      {entryZone}
       patientId={stored.id}
       siteZone={stored.site_time_zone ?? "UTC"}
       refresh={glassUntil}
     />
     <ReferralsSection
+      {entryZone}
       patientId={stored.id}
       siteZone={stored.site_time_zone ?? "UTC"}
       refresh={glassUntil}

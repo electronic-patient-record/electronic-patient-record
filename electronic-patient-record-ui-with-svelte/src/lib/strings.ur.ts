@@ -641,6 +641,8 @@ export const UR: Strings = {
   vitalValueLabel: "قدر",
   vitalMeasuredAt: "ناپنے کا وقت (مقام کا وقت، {zone})",
   siteTimeLabel: "{label} (مقام کا وقت، {zone})",
+  siteTimeNoZone:
+    "کوئی وقت درج نہیں کیا جا سکتا، کیونکہ اس سروس میں سائٹ کا ٹائم زون مقرر نہیں ہے۔ اسے چلانے والے سے EPR_SITE_TIME_ZONE مقرر کرنے کو کہیں۔",
   vitalNoValueTick: "کوئی قدر نہیں",
   vitalReasonLabel: "کوئی قدر کیوں نہیں ہے",
   vitalRangeLow: "حد کہاں سے (اختیاری)",
