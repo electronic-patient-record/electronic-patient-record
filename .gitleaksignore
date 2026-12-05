@@ -18,3 +18,7 @@ faa5d2f97efcedc9398b322e47ea7acbae55dd64:electronic-patient-record-service-with-
 # made-up value as the entry above. It keys nothing: no deployment has it. The test now builds its key at run time;
 # the old line stays in history.
 5fce464e1cf65d5f3074a456f4a2c4108befb09d:electronic-patient-record-service-with-rust/src/runtime.rs:generic-api-key:201
+
+# 2026-12-05: in 78d5321 (operations/backup/README.md) the dump file name `keycloak18.dump`, after the word
+# `keycloak`, was read as a key. It is a file name in a command, not a credential. The file is now `signin18.dump`.
+78d532139a70b030f01b2d9f7763c3aaf1e6e79d:operations/backup/README.md:generic-api-key:32

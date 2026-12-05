@@ -29,7 +29,7 @@ PostgreSQL 19 does not read a data directory written by 18. The official 19 imag
 export POSTGRES_PASSWORD=...                     # the one the stack was started with
 podman compose --profile ui --profile keycloak stop api ui keycloak     # nothing may write after the dump
 podman compose exec -T postgres pg_dump -U epr -Fc electronic_patient_record > epr18.dump
-podman compose exec -T postgres pg_dump -U epr -Fc keycloak > keycloak18.dump
+podman compose exec -T postgres pg_dump -U epr -Fc keycloak > signin18.dump
 # check that both files are there and not empty, and copy them somewhere safe
 podman compose --profile ui --profile keycloak down
 podman volume create epr-postgres-data-18         # keep a copy of the 18 files
@@ -40,7 +40,7 @@ podman volume rm electronic-patient-record_postgres-data
 # now with the postgres:19-alpine image
 podman compose up -d --wait postgres
 podman compose exec -T postgres pg_restore -U epr -d electronic_patient_record --exit-on-error < epr18.dump
-podman compose exec -T postgres pg_restore -U epr -d keycloak --exit-on-error < keycloak18.dump
+podman compose exec -T postgres pg_restore -U epr -d keycloak --exit-on-error < signin18.dump
 podman compose up -d --wait
 ```
 
