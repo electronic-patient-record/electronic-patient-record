@@ -209,6 +209,51 @@ test("a search follows the API's next link with Show more, and stops when there 
   expect(asked).toEqual(["?family=Smi", "?family=Smi&cursor=c1"]);
 });
 
+// CQ-49: a page can be empty with more to follow (the API stops after so many rows it may not show).
+test("an empty page with a next link offers it and says nothing matches only on an empty last page", async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  let last: unknown[] = [ANN];
+  await page.route("**/api/proxy/api/patients?**", (route) => {
+    const url = new URL(route.request().url());
+    asked.push(url.search);
+    if (url.searchParams.get("cursor") === "c1")
+      return json(route, 200, { results: last, limit: 50 });
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { link: '</api/patients?family=Smi&cursor=c1>; rel="next"' },
+      body: JSON.stringify({ results: [], limit: 50 }),
+    });
+  });
+  await page.goto("/en-001/patients");
+  await page.getByLabel("Family name").fill("Smi");
+  const search = page.getByRole("button", { name: "Search", exact: true });
+  const more = page.getByRole("button", { name: "Show more results" });
+  const nothing = page.getByText("No patient matches.");
+  await search.click();
+  await expect(more).toBeVisible();
+  await expect(page.getByText(/More may match than are shown/)).toBeVisible();
+  await expect(nothing).toHaveCount(0);
+  await expect(page.getByRole("table")).toHaveCount(0);
+  await axe(page);
+  await more.click();
+  await expect(
+    page.getByRole("cell", { name: "Smith, Ann", exact: true }),
+  ).toBeVisible();
+  await expect(more).toHaveCount(0);
+  await expect(nothing).toHaveCount(0);
+
+  last = [];
+  await search.click();
+  await expect(nothing).toHaveCount(0);
+  await more.click();
+  await expect(nothing).toBeVisible();
+  await expect(more).toHaveCount(0);
+  expect(asked).toHaveLength(4);
+});
+
 test("the banner names a refusal of treatment in its words, says none recorded and never none, and is loud when it cannot read", async ({
   page,
 }) => {

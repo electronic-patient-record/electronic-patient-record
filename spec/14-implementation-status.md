@@ -25,7 +25,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | Service tests | 1162, plus 300 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
 | Matcher tests | 154, plus 0 `#[ignore]`d | the same patterns in the matcher |
 | Front-end unit tests (vitest) | 442 | `it(` / `test(` lines in `tests/unit` |
-| Front-end end-to-end tests (Playwright) | 139 | `test(` lines in `tests/e2e` |
+| Front-end end-to-end tests (Playwright) | 140 | `test(` lines in `tests/e2e` |
 | Hazards | 85, of which 64 open and 0 accepted or closed; 55 name a test | `scripts/check-hazard-log.py --counts` |
 | Locales | 52 | entries of `LOCALES` in `src/lib/locales.ts` |
 
@@ -43,7 +43,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | IO | 1 | 18 |
 | CA | 0 | 8 |
 | AS | 0 | 18 |
-| CQ | 30 | 29 |
+| CQ | 31 | 28 |
 | TR | 2 | 11 |
 | PN | 0 | 11 |
 | EM | 0 | 16 |
@@ -97,6 +97,6 @@ no network, database or compilation; counts are source lines, not test runs):
 | DR | 1 | 11 |
 | DM | 0 | 5 |
 | PQ | 0 | 3 |
-| **Total** | **174** | **585** |
+| **Total** | **175** | **584** |
 
 <!-- generated:end -->

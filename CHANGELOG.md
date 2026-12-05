@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - Search offers the next page when the first is empty (CQ-49, H-002)
+
+- **Clinical risk:** reduces it, and changes what a clinician sees. Before, a first page that came back empty said "No patient matches." and offered no way on, although the API had more to give; a person could then be registered twice.
+- **Changed:** that message is shown only when nothing is listed and there is no next page; "Show more results" is offered whenever there is one. The wording says nothing about consent.
+- **Verified:** a browser test that failed before; the UI unit and browser tests.
+- **Not done / not verified:** the browser test uses a stubbed API; the mobile apps have no search screen yet (MP-7).
+
 ## 2026-12-05 - Undo is offered only for a merge that exists (CQ-51, H-075, H-020)
 
 - **Clinical risk:** reduces it, and changes what a clinician sees. Before, separating A from B while B was merged into C did not ask about a refusal of treatment recorded on C since, which may be A's; and the chart offered to undo "A into C", which is no link and was refused.

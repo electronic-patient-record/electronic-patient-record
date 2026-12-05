@@ -102,9 +102,10 @@
 {#if found}
   <section aria-live="polite">
     <h2>{TEXT.results}</h2>
-    {#if found.length === 0}
+    <!-- A page can be empty with more to follow, so nothing is said to be absent while there is a next page (CQ-49). -->
+    {#if found.length === 0 && !next}
       <p>{TEXT.noResults}</p>
-    {:else}
+    {:else if found.length > 0}
       <!-- The roles are kept when the layout is not a table (XP-2, `app.css`). -->
       <!-- svelte-ignore a11y_no_redundant_roles -->
       <table class="stack" role="table">
@@ -143,12 +144,12 @@
           {/each}
         </tbody>
       </table>
-      {#if next}
-        <p>{TEXT.resultsCapped}</p>
-        <button type="button" onclick={more} disabled={busy.on}>
-          {TEXT.searchMore}
-        </button>
-      {/if}
+    {/if}
+    {#if next}
+      <p>{TEXT.resultsCapped}</p>
+      <button type="button" onclick={more} disabled={busy.on}>
+        {TEXT.searchMore}
+      </button>
     {/if}
   </section>
 {/if}
