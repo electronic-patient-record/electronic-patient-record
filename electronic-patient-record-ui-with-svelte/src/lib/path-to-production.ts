@@ -78,9 +78,10 @@ export const PRODUCTION_STEPS: readonly ProductionStep[] = [
   {
     area: "Data",
     question: "Backups taken and a restore tried; recovery time known",
-    today: "**No backup procedure exists**",
-    estimate: 0,
-    why: "Nothing is written.",
+    today:
+      "A drill script (`scripts/backup-restore-drill.sh`) passed once on synthetic data on a developer's machine, not witnessed. **No scheduled backup, no point-in-time recovery, no backup retention**; the recovery time of a real service is not known",
+    estimate: 10,
+    why: "A restore can be checked; nothing takes the backups.",
   },
   {
     area: "Audit",

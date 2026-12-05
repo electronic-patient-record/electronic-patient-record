@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - A restore drill that checks what came back (CQ-58, H-086)
+
+- **Clinical risk:** new hazard H-086 (a restored record missing or altered, unnoticed), open; severity and likelihood are the author's proposal. No change to what a clinician sees.
+- **Changed:** `scripts/backup-restore-drill.sh` compared row counts of a few tables, one of them dropped, could never have verified the audit chain (it looked for a field the service does not send, and needed a service on a database it had not yet restored), and could overwrite any database not spelled like the source. It now refuses a target that is not empty, compares contents, sequences, triggers and functions, and starts the service on the restored copy (`--service-binary`, replacing `--verify-api-url`). `production-readiness.md`, and the UI page that copies it, say what exists.
+- **Verified:** its test on a throwaway Postgres 18, with a damaged copy failing five ways; one drill on synthetic data with signatures and pending deliveries, audit chain intact; a keyed verification of unkeyed rows failed, as it should.
+- **Not done / not verified:** not witnessed; no passing run with a keyed chain; no scheduled backup or point-in-time recovery; in CI only the checks that need no database run.
+
 ## 2026-12-05 - Release tags only after the checks (CQ-57)
 
 - **Clinical risk:** none to what a clinician sees; it is about which image can be fetched by name.

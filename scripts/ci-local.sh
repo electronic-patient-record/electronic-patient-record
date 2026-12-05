@@ -190,6 +190,7 @@ gate_script docs-locale-sitemaps
 gate_script docs-preflight
 gate_script docs-ci-changes
 gate_script docs-release
+gate_script docs-backup-drill
 gate_script docs-gate-record
 gate_script docs-gates
 gate_script docs-load-harness
