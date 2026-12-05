@@ -63,6 +63,8 @@ repositories read the same way.
 
 Topics that span several numbered chapters and are kept whole:
 
+- [Time zones](time-zones.md) — organisations, clinicians and patients in more than one zone; what assumes one today.
+  Spans §5, §7, §9.
 - [Clinical safety](clinical-safety/index.md) — hazard log, safety case, the
   clinical safety officer's sign-off, safety-enhanced design. Spans §6, §7,
   §11, §12, §18.

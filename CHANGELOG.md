@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-05 - Spec: more than one time zone (NFR-13)
+
+- **Clinical risk:** no change in behaviour; new hazard H-087. Writing it down showed an existing risk: typed times are read in the site's zone on one form and in the browser's on four (XP-18), so they differ whenever the two zones do.
+- **Changed:** `spec/time-zones.md` (new): organisations, clinicians and patients may be in different zones; NFR-13; OQ-TZ1 to OQ-TZ3; tasks XP-17 and XP-18.
+- **Not done / not verified:** nothing is built or tested; the mismatch was found by reading, not run; new hazard H-087 is open, its severity and likelihood the author's proposal, with no control built.
+
 ## 2026-12-05 - PostgreSQL 19 (H-086)
 
 - **Clinical risk:** an upgrade that lost or hid rows would be one; no change to what a clinician sees. H-086 gains a control; its scores and status are unchanged.

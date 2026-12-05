@@ -207,5 +207,8 @@
 | OQ-DM3 | Which laboratory system and registry, in what format? | customer, laboratory |
 | OQ-DM4 | Which law governs donor consent, anonymity and living donation? | legal |
 | OQ-DM5 | May a relative be referred for typing without this record linking two people? | transplant team, legal |
+| OQ-TZ1 | Which zone does each calendar rule follow: the patient's, the place of care's, or the responsible team's? See [time zones](time-zones.md). | clinical lead, Clinical Safety Officer |
+| OQ-TZ2 | In which zone is a typed time read, and how does the form say so, when clinician and patient differ? | clinical lead |
+| OQ-TZ3 | How are places, their zones and holidays listed, and who keeps them? | maintainer, operations |
 
 No answers recorded yet, except where a row says decided or proposed.
