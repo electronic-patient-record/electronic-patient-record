@@ -50,7 +50,7 @@ sha2 = "0.11"
 toml = "1"
 electronic-patient-record-matcher = "0.9.0"
 # The shared service plumbing.
-axa = { version = "0.24.2", features = ["api-tokens", "cursor-pagination", "idempotency", "outbox", "postgres-sqlx", "problem", "ratelimit"] }
+axa = { version = "0.25.0", features = ["api-tokens", "cursor-pagination", "idempotency", "outbox", "postgres-sqlx", "problem", "ratelimit"] }
 
 [dependencies]
 axa = { workspace = true }
@@ -68,14 +68,15 @@ async-trait = { version = "0.1" }
 axum = { version = "0.8" }
 tracing = { workspace = true }
 # TLS on the MLLP listener (IH-10) and the process's provider (`crypto.rs`, PQ-3): aws-lc-rs, which has the hybrid
-# post-quantum key exchange X25519MLKEM768, preferred by `prefer-post-quantum`. ring is still compiled in by axa and
-# authentication-verifier, and sqlx uses it for the database connection while axa asks for it (PQ-11).
+# post-quantum key exchange X25519MLKEM768, preferred by `prefer-post-quantum`. The database connection uses it too,
+# since axa 0.25 (PQ-11): any crate turning on a ring TLS feature of sqlx would put it back on ring. ring is still
+# compiled in by authentication-verifier, jsonwebtoken and rusty_paseto.
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
 rustls-pki-types = { version = "1", features = ["std"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws-lc-rs", "tls12"] }
 # The name on a sender's client certificate (IH-6): webpki is already in the tree through rustls; no crypto needed.
 rustls-webpki = { version = "0.103", default-features = false, features = ["std"] }
-sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "json", "macros", "migrate"] }
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-aws-lc-rs", "json", "macros", "migrate"] }
 # Keyed integrity MACs for the audit hash chain; SHA-256 for the unkeyed fallback.
 integrity-mac = "0.2.0"
 sha2 = { workspace = true }
@@ -96,7 +97,7 @@ snomed = "0.56.1"
 
 [dev-dependencies]
 authentication-verifier = { version = "0.9.4", default-features = false, features = ["test-idp"] }
-axa-test = "0.15.1"
+axa-test = "0.16.0"
 criterion = { workspace = true }
 tower = { version = "0.5", features = ["util"] }
 # Captures log lines in tests, so a test can check that no message value reaches one (IH-4). Already in the tree.

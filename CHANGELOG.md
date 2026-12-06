@@ -3,6 +3,15 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-06 - axa 0.25; the database connection offers the post-quantum hybrid (AX-20, PQ-11)
+
+- **Before upgrading:** run `db migrate` (migration 54, the outbox). Replace every running copy: an older relay sets no send mark.
+- **Cooldown exception (maintainer):** axa 0.25.0, axa-test 0.16.0 and the axa crates beside them, taken on the day they were published.
+- **Clinical risk:** no screen or rule changes. A database server or equipment on the way that cannot take a larger TLS first message would stop the service connecting, so nobody could open a record. H-084 now names the database connection; it stays open and its scores are unchanged.
+- **Changed:** the database connection uses aws-lc-rs and offers `X25519MLKEM768` first; `cargo deny` refuses `sqlx`'s ring features. axa 0.25 also tightens which request ids it keeps and some header checks. ring is still compiled in, for Keycloak token signatures (`jsonwebtoken`), `rusty_paseto` and `authentication-verifier`.
+- **Verified:** format, clippy, tests, `cargo deny`, the database tests on PostgreSQL 19; a database allowing only the hybrid was migrated by the binary, and refused it with `sqlx` back on ring.
+- **Not done / not verified:** no CI test connects to a TLS database; no deployment measured; migration 54 was not run on a database holding outbox events; no container image was run against a TLS peer.
+
 ## 2026-12-05 - Every time entry offers "Now", saved as UTC (CQ-48, H-087)
 
 - **Clinical risk:** something that happened earlier could be recorded as now. "Now" is never ticked for the reader; nothing else stops it. H-087 stays open; its scores are unchanged.

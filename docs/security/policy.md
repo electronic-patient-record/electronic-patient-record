@@ -99,7 +99,7 @@ that adds it.
 ## 7. Cryptography
 
 - TLS through rustls only; TLS 1.2 or 1.3. The provider is aws-lc-rs, which prefers the hybrid post-quantum key exchange,
-  except for the database connection, which is on ring ([post-quantum](../../spec/post-quantum-cryptography/project.md)). No hand-written cryptography.
+  the database connection included. ring is still compiled in for token signatures ([post-quantum](../../spec/post-quantum-cryptography/project.md)). No hand-written cryptography.
 - Audit rows are hash-chained, keyed by `EPR_INTEGRITY_MAC_KEY` (HMAC-SHA-256) when set; identifiers that must not be
   readable (an HL7 control id) are kept only as a keyed digest under a subkey.
 - Tokens are verified, never only decoded: signature, issuer, audience and expiry (`tests/keycloak_guard.rs`).

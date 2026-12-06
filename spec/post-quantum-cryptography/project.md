@@ -9,23 +9,23 @@
 | HL7 feed over TLS (inbound) | Yes, for a sender that lists it **first**. A sender that lists a classical group first, or speaks TLS 1.2, gets a classical one and is served | `tests/mllp_feed.rs` |
 | Sign-in key fetches (outbound) | Offered first | PASETO fetch of the real binary: `tests/start_binary.rs`. The Keycloak fetch takes the same default provider; not observed |
 | UI server's outbound TLS | Offered by Node's default | `tests/unit/post-quantum-tls.test.ts`, a local server, not each real peer |
-| **Service to PostgreSQL** | **No.** `ring`, which offers `X25519`, `secp256r1` and `secp384r1` | Read in `sqlx-core` 0.9.1; see below |
+| Service to PostgreSQL, over TLS | Offered first, since 2026-12-06 (PQ-11) | By hand, once: a PostgreSQL 19.0 that accepted only the hybrid was migrated by the service's binary; see below |
 | Browser to UI, and anything behind a proxy | The deployment's | Not known |
 | Mobile apps | They make no connection yet | Read |
 
-**The database connection carries the whole record and is the biggest gap.** `sqlx` uses `ring` whenever any crate enables its `ring` TLS feature, whatever provider the process has installed, and `axa` 0.24.2 enables it. Nothing in this repository can change that. It needs an `axa` release that lets a service choose (PQ-11).
+**The database connection carries the whole record.** `sqlx` uses `ring` whenever any crate enables its `ring` TLS feature, whatever provider the process has installed. Since `axa` 0.25 no crate here does, and [`deny.toml`](../../electronic-patient-record-service-with-rust/deny.toml) refuses those features, because the loss would be silent. Checked on 2026-12-06 against a PostgreSQL 19.0 with `ssl_groups = 'X25519MLKEM768'`, TLS 1.3 only and `sslmode=verify-full`: `db migrate` succeeded, and with `sqlx` put back on `ring` it failed with `HandshakeFailure`. No test in CI repeats this.
 
 ## What was done
 
 - **Inventory** (PQ-1): [`governance/crypto-inventory.csv`](../../governance/crypto-inventory.csv). `tests/crypto_inventory.rs` fails when a locked crate that looks cryptographic is in no row. It goes by name, and it reads the service's lock file only.
-- **Provider** (PQ-3): `aws-lc-rs` in `src/crypto.rs`, installed before anything connects. `ring` stays compiled in, for `axa`, `authentication-verifier`, `jsonwebtoken`, `rusty_paseto` and `sqlx`, so the guidance's check that fails when `ring` returns cannot be used yet.
+- **Provider** (PQ-3): `aws-lc-rs` in `src/crypto.rs`, installed before anything connects. `ring` stays compiled in, for `authentication-verifier`, `jsonwebtoken` (Keycloak token signatures, through `axum-keycloak-auth`) and `rusty_paseto`, so the guidance's check that fails when `ring` returns cannot cover the whole build; it covers `sqlx`.
 - **Seen** (PQ-5): `epr_mllp_tls_hybrid_total` and `epr_mllp_tls_classical_total`, and measure M-18. The outbound and database connections are not counted.
 - **Preferred, never required.** No peer is refused for being old, and no group list is written in code: the library's default is used.
 
 ## For a deploying organisation
 
 - **Proxy:** offer `X25519MLKEM768` to browsers, and check each hop behind it, which is a separate connection. Measure with the `openssl s_client` command in [the guidance](index.md#standards).
-- **PostgreSQL 19:** its default `ssl_groups` is `X25519:prime256v1`. With OpenSSL 3.5 or later (the `postgres:19-alpine` image had 3.5.9 on 2026-12-05, and its default `ssl_groups` was still the same as 18's) set `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'`. It helps other clients, such as backup and administration tools, **and not this service until PQ-11**. Until then, put the service and its database on a network that nobody can record, or tunnel the connection. Not tried here: the development stack's database has no TLS.
+- **PostgreSQL 19:** its default `ssl_groups` is `X25519:prime256v1`. With OpenSSL 3.5 or later (the `postgres:19-alpine` image had 3.5.9 on 2026-12-05, and its default `ssl_groups` was still the same as 18's) set `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'`. The service then gets the hybrid when the connection uses TLS (`sslmode=verify-full` in `DB_URL`); so do other clients built to offer it. The development stack's database has no TLS.
 - **HL7 senders:** ask each for TLS 1.3 with the hybrid listed first, and watch the classical count.
 - **Theirs entirely:** certificates, disks, backups and how their keys are wrapped, Keycloak, SSH and VPN, network devices.
 
@@ -39,7 +39,7 @@ A larger first message can meet old equipment that drops it (H-084). On the HL7 
 |---|---|---|
 | PQ-1 | Inventory and a test over the lock file | Done; the UI's and the matcher's dependencies are not covered |
 | PQ-2 | Measure what each connection negotiates | Part: the table above. No deployment was measured |
-| PQ-3 | `aws-lc-rs`, hybrid preferred | Done for the feed and the fetches; the database waits for PQ-11 |
+| PQ-3 | `aws-lc-rs`, hybrid preferred | Done for the feed, the fetches and the database |
 | PQ-4 | Database and proxy settings | Advice above; no setting is shipped or tried |
 | PQ-5 | Count connections without the hybrid | Done for the feed |
 | PQ-6 | The audit chain verifies across a change of scheme | Not done here (SE-12's acceptance) |
@@ -47,7 +47,7 @@ A larger first message can meet old equipment that drops it (H-084). On the HL7 
 | PQ-8 | Keycloak ML-DSA | Waits for a release and a verifier |
 | PQ-9 | A migration plan for a deploying hospital, reviewed | Not done; by 2028 |
 | PQ-10 | Commit and release signing | Watch |
-| PQ-11 | `axa`: let a service choose `sqlx`'s TLS provider | **Next.** Not raised upstream yet |
+| PQ-11 | The database connection offers the hybrid | Done 2026-12-06 with `axa` 0.25 |
 
 ## Open questions
 

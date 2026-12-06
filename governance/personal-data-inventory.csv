@@ -300,6 +300,7 @@ axa_outbox_owed,retry_at,none,When it may be tried again,transient
 axa_outbox_owed,held_since,none,When a hold began,transient
 axa_outbox_owed,recheck_at,none,When a hold is decided again,transient
 axa_outbox_owed,tenant,none,The owed event's tenant; always empty here,transient
+axa_outbox_owed,sending_since,none,When publishing a claimed event began,transient
 axa_outbox_leases,claim,none,A live claim,transient
 axa_outbox_leases,relay,none,The relay holding it,transient
 axa_outbox_leases,heard_at,none,When the relay last reported in,transient

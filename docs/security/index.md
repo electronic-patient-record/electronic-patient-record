@@ -58,7 +58,7 @@ Cross-checks used here: OWASP ASVS for verification requirements ([OWASP ASVS](h
 - No independent assessment; ASVS, DSPT and DTAC are not mapped.
 - At-rest encryption and TLS are left to the deployer without a tested reference deployment.
 - Per-process limits mean N replicas allow N times the limit; a front-end server hides client addresses.
-- Post-quantum key exchange is built for the HL7 listener and key fetches, not the database connection (SE-12, PQ-11); key rotation is only planned (untested end to end).
+- Post-quantum key exchange is built for the HL7 listener, the key fetches and a TLS database connection, and measured in no deployment (SE-12); key rotation is only planned (untested end to end).
 - Sensitive-label masking (SE-4) and tenant isolation (SE-5) are not built, so a multi-tenant deployment is not safe yet.
 
 ## Ideas

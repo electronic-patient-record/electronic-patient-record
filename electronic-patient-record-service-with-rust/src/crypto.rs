@@ -3,7 +3,8 @@
 //! being older. The groups are the library's default and are not listed here.
 //!
 //! It covers the MLLP listener and the connections that take the process's default provider (the sign-in key
-//! fetches). **It does not cover the database connection**: `sqlx` builds that on ring while `axa` asks it to (PQ-11).
+//! fetches). The database connection is `sqlx`'s own: it takes aws-lc-rs because no crate turns on a ring TLS feature
+//! of `sqlx`, which `deny.toml` refuses (PQ-11).
 
 use std::sync::Arc;
 

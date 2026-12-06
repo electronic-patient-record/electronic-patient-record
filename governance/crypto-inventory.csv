@@ -1,7 +1,7 @@
 id,use,where,libraries,algorithm,post_quantum,at_risk,harm,other_end
 CR-01,HL7 feed over TLS (inbound),service mllp.rs,rustls; tokio-rustls; aws-lc-rs; aws-lc-sys; rustls-webpki; rustls-pki-types,TLS 1.2 and 1.3,hybrid when the sender offers it first; counted,key exchange now when classical,recorded messages read later,sending hospital system
 CR-02,Sign-in key fetches (outbound),authentication-verifier and axum-keycloak-auth through reqwest,rustls; hyper-rustls; aws-lc-rs; rustls-platform-verifier; rustls-platform-verifier-android; webpki-roots; webpki-root-certs; rustls-native-certs; openssl-probe,TLS,hybrid offered,low: public keys,none of the record,identity provider
-CR-03,Service to PostgreSQL,sqlx,ring; rustls; rustls-webpki; webpki-roots,TLS,no (PQ-11),key exchange now,the whole record in transit,database server
+CR-03,Service to PostgreSQL,sqlx,aws-lc-rs; rustls; rustls-webpki; webpki-roots,TLS,hybrid offered,key exchange now,the whole record in transit,database server
 CR-04,Sign-in tokens (PASETO v4.public),auth.rs,rusty_paseto; ed25519-dalek; ed25519; curve25519-dalek; curve25519-dalek-derive; signature; ring,Ed25519,no,later,forged sign-in,authentication service
 CR-05,Sign-in tokens (Keycloak),authentication-verifier,jsonwebtoken; ring,RSA or elliptic curve as the realm signs,no,later,forged sign-in,identity provider
 CR-06,Audit chain and keyed identifiers,audit.rs,integrity-mac; hmac; hkdf; sha2,HMAC-SHA-256 or SHA-256,not needed,no,,none

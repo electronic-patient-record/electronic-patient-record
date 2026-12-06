@@ -20,7 +20,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | Service version | 0.1.0 | `version` in the service `Cargo.toml` |
 | Matcher version | 0.9.0 | `version` in the matcher `Cargo.toml` |
 | Front-end version | 0.1.0 | `version` in the front-end `package.json` |
-| Migrations | 53 | files named `*.sql` in `migrations` |
+| Migrations | 54 | files named `*.sql` in `migrations` |
 | Route registrations | 142 | `.add(` calls in `src/controllers/*.rs` |
 | Service tests | 1162, plus 300 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
 | Matcher tests | 154, plus 0 `#[ignore]`d | the same patterns in the matcher |
@@ -73,7 +73,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | PX | 6 | 0 |
 | WL | 11 | 1 |
 | RS | 6 | 2 |
-| AX | 9 | 0 |
+| AX | 10 | 0 |
 | IW | 0 | 8 |
 | SC | 0 | 7 |
 | CN | 0 | 7 |
@@ -96,7 +96,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | RF | 2 | 10 |
 | DR | 1 | 11 |
 | DM | 0 | 5 |
-| PQ | 0 | 3 |
-| **Total** | **178** | **583** |
+| PQ | 1 | 2 |
+| **Total** | **180** | **582** |
 
 <!-- generated:end -->

@@ -59,6 +59,11 @@ private = { ignore = true }
 # not a hard failure, so the gate stays green while still surfacing bloat.
 multiple-versions = "warn"
 wildcards = "warn"
+# PQ-11: sqlx picks ring for the database connection whenever any crate turns a ring TLS feature of it on, and the
+# connection then loses the hybrid post-quantum key exchange without anything failing.
+features = [
+    { crate = "sqlx", deny = ["tls-rustls", "tls-rustls-ring", "tls-rustls-ring-native-roots", "tls-rustls-ring-webpki"] },
+]
 
 [sources]
 unknown-registry = "deny"
