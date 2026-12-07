@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-07 - Dec 7 Codex audits assessed into tasks CQ-60 to CQ-66 and LC-20 to LC-24
+
+`docs/audits/codex/2026-12-07.md` and `docs/audits/codex/testing.md` were checked against the code, moved into `tasks.md`, and deleted (git history, `04ef4a474`). Review also noted an analogous `entryZone` shift hazard in `SuspicionAmend.svelte` / `SiteTimeInput.svelte` (added to `CQ-61`).
+
+- **Clinical risk:** nothing changes in the software yet. Findings `CQ-60` to `CQ-65` are clinical and open; no hazard row is altered until its fix lands.
+- **Not done / not verified:** nothing is fixed or executed in this commit; only task recording, audit file removal, and status regeneration.
+
 ## 2026-12-07 - Published to crates.io; handoff
 
 - **Published (maintainer asked):** `electronic-patient-record-matcher` 0.10.0, `electronic-patient-record-domain` 0.2.0 and `electronic-patient-record` 0.1.0 (its first release), from `2da8e01dc`. Cargo's two-day minimum was lifted for the publish command, which needed the crates published a moment before.
