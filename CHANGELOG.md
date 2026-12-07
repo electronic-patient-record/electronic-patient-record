@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-07 - Matcher 0.10.0 prepared for crates.io
+
+- **Clinical risk:** none to the running service, which still builds the published 0.9.0. A user of 0.10.0 gets different match decisions (its changelog). CQ-52 stays open.
+- **Changed:** the matcher's version and changelog.
+- **Not done / not verified:** not reviewed by a clinician; the Clinical Safety Officer's decision in CQ-52 is not made.
+
 ## 2026-12-06 - axa 0.25; the database connection offers the post-quantum hybrid (AX-20, PQ-11)
 
 - **Before upgrading:** run `db migrate` (migration 54, the outbox). Replace every running copy: an older relay sets no send mark.

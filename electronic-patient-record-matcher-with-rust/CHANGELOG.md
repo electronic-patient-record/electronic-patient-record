@@ -2,7 +2,14 @@
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-07
+
+- **Breaking:** two records that both carry national numbers (or IHIs) and do not carry the **same set** are `NonMatch`; before, one number in common was enough. Both conflict codes are listed when both clash.
+- **Breaking:** birth dates contradict on any part both carry (a year against a full date included), not only between two full dates; with a shared number a partial date below the minimum blocks `AutoLink`, and swapped or extra given names are listed as conflicts, in `Review` too.
+- **Changed:** phones are compared with phones and emails with emails, so one of each is absent evidence, not zero; other telecom systems and unusable email values are ignored. A parenthesised `(0)` after any country code is dropped. `parse_date` takes only `YYYY`, `YYYY-MM` and `YYYY-MM-DD` with all digits written.
+- **Changed:** multi-word given names are split; a name made only of placeholder words is absent; combining marks after a Latin letter are ignored; a one-character name in another script is not an initial.
 - **Added:** `messages` module: `ConflictCode::message_in(locale)` gives a conflict's sentence in any of the 52 locales (`messages::LOCALES`), machine-written and not reviewed by a speaker; an unknown locale reads English. `message()` is unchanged.
+- **Not done / not verified:** not reviewed by a clinician; no site's own data; how many pairs change decision was not measured. Whether differing number sets should be `NonMatch` or `Review` is still open (the project's CQ-52), so this may change again.
 
 ## [0.9.0] - 2026-11-25
 

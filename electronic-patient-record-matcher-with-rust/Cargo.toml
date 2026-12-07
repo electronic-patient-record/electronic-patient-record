@@ -1,6 +1,6 @@
 [package]
 name = "electronic-patient-record-matcher"
-version = "0.9.0"
+version = "0.10.0"
 # Generated, with paths of the machine it was made on; and an editor's settings.
 exclude = ["lcov.info", ".vibe"]
 edition = "2024"
