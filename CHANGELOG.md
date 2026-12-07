@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-07 - Published to crates.io; handoff
+
+- **Published (maintainer asked):** `electronic-patient-record-matcher` 0.10.0, `electronic-patient-record-domain` 0.2.0 and `electronic-patient-record` 0.1.0 (its first release), from `2da8e01dc`. Cargo's two-day minimum was lifted for the publish command, which needed the crates published a moment before.
+- **Added:** a handoff section and HO-1 to HO-8 in `tasks.md`.
+- **Not done / not verified:** no deployment, tag or GitHub release; no published crate was installed from crates.io and run; the service builds matcher 0.9.0.
+
 ## 2026-12-07 - Matcher 0.10.0 prepared for crates.io
 
 - **Clinical risk:** none to the running service, which still builds the published 0.9.0. A user of 0.10.0 gets different match decisions (its changelog). CQ-52 stays open.

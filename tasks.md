@@ -29,7 +29,7 @@ IDs are grouped by prefix so they do not collide with the numbered build-out in
 | `LC-` | Local CI/CD: more of the checking on the author's machine, less waiting on GitHub (research 2026-11-04) | LC-1 first; the rest in plan.md §26.8 order |
 | `MP-` | Native mobile apps: iOS (Swift, SwiftUI) and Android (Kotlin, Jetpack Compose), both on Lily Design System (user request 2026-11-23) | MP-1 first; the rest in plan.md §39 order |
 
-`PQ-` is post-quantum cryptography (SE-12), in the order of [its page](spec/post-quantum-cryptography/project.md#order-of-work).
+`HO-` is work left at a handoff. `PQ-` is post-quantum cryptography (SE-12), in the order of [its page](spec/post-quantum-cryptography/project.md#order-of-work).
 
 Sizes: S ≈ one business day, M ≈ a few business days, L ≈ a business week or
 more.
@@ -49,6 +49,34 @@ Conventions:
 - The clinical record is append-only.
 - Every item that changes clinical behaviour updates the hazard log
   (`AS-1`).
+
+---
+
+## Handoff 2026-12-07
+
+**Where things stand.** `main` is on GitHub, GitLab, Codeberg and CodeFloe. On crates.io: `electronic-patient-record` 0.1.0
+(first release), `-domain` 0.2.0 and `-matcher` 0.10.0, published 2026-12-07; **the service and the domain crate still
+build matcher 0.9.0** (CQ-52). Nothing is deployed; there is no tag or GitHub release. `axa` is 0.25.0. Not for clinical
+use.
+
+**Next, in this order** (HO items are new; the rest are listed where they live):
+
+- [ ] **HO-1 (S) — The nightly CI run is green again.** Failing since at least 2026-11-30: `scripts/gates/service-load-smoke.sh` stops while seeding, as a registration answers 409 `possible duplicate`, so the benchmarks after it never run. Push runs skip this job. Some earlier nights also failed `cargo deny`, `pnpm audit` and browser tests, not seen since 2026-12-05. **Acceptance:** a scheduled run passes.
+- [ ] **HO-2 (S) — Open dependency updates.** Pull requests #24 (five cargo crates; its "API (fmt, clippy, database-free tests)" job fails, not looked into), #23 (`svelte-check`) and #21 (Rust 1.100.1 image). Also `pin-project-lite` 0.2.18 in the service's lock file has been yanked. A Gradle wrapper update branch has no pull request. **Acceptance:** each is taken or closed with a reason.
+- [ ] **HO-3 (S) — "As at a time" tests on PostgreSQL in Podman.** `entries_store::as_at_a_time_follows_the_merges_that_stood_then` (and once `a_write_in_progress_at_the_time_...`) fail against the container and pass on a native PostgreSQL 19 and in CI. Clock drift in the Podman VM is the guess, not shown. **Acceptance:** the cause is shown, and fixed or recorded.
+- [ ] **HO-4 (S) — A TLS database in CI (PQ-11).** The post-quantum check was by hand. **Acceptance:** a job connects the service to a PostgreSQL that allows only `X25519MLKEM768`.
+- [ ] **HO-5 (S) — Migration 54 on a database that holds outbox events.** Only run on empty outboxes. **Acceptance:** upgraded with events owed, and they are delivered.
+- [ ] **HO-6 (S) — "Now" and no-zone cases not yet tested (CQ-48, H-087).** No browser test ticks "Now" for decision ability or a suspicion; no run of the real UI against a real service without a zone; a form re-sent after a lost answer in a later minute carries a new time under the old idempotency key, untried. **Acceptance:** each is tested.
+- [ ] **HO-7 (M) — `ring` out of the build.** Left through `authentication-verifier` (ours), `jsonwebtoken` 9 through `axum-keycloak-auth` (third party; Keycloak token signatures) and `rusty_paseto` (third party). **Acceptance:** `cargo tree -i ring` finds nothing, or a decision to stay.
+- [ ] **HO-8 (S) — Crate pages.** The published manifests have no `repository`, `homepage` or `documentation`, and the READMEs' relative links do not resolve on crates.io. **Acceptance:** set for the next release.
+
+**Waiting for a person:** CQ-52 (the Clinical Safety Officer: is `{X,Y}` against `{X}` `NonMatch` or `Review`; then move the
+service to the matcher), CQ-54 (does a section's 403 clear the chart), CQ-57 (the release workflow has never run on
+GitHub), CQ-58 (a witnessed restore), OQ-TZ1 to OQ-TZ3 before XP-17, and the scores proposed for H-085 to H-087.
+
+**Working notes.** Gates: `sh scripts/ci-local.sh --fast`. The maintainer's cargo settings hold back releases for two days;
+an exception is theirs to approve and is recorded here. Branch `audit/gpt-6.2-astra-high-20261125` has one commit not on
+`main`; the worktree `.claude/worktrees/fold` is behind `main` and has nothing of its own.
 
 ---
 
@@ -2217,7 +2245,7 @@ Two audits by other models, `docs/audits/codex-2026-12-03.md` (revision `0b3b417
 - [x] **CQ-49 (S, clinical, H-002, H-006) — Search offers the next page when the first is empty (codex 4).** `noResults` only when there is no next link; the continuation button outside the non-empty branch. The wording stays neutral about consent. The mobile apps need the same rule when they search (MP-7). **Acceptance:** an empty page with a next link shows the button and no "No patient matches."; the next page shows the patient; a last empty page shows the message. **Landed 2026-12-05** for the web UI. **Left:** the mobile apps (MP-7).
 - [x] **CQ-50 (S, clinical, H-020, H-008) — A merge that could not be read is refused (codex 6).** The reader stops past 16 links and the writer does not look. Refuse inside the transaction when the deepest path would pass 16 (`chain_too_long`, with UI words); `tests/links_store.rs` asserts today that the 17th merge succeeds and must change. The same read error also breaks the write guard, `death_store` and `adjustments_store`. Find chains already too long (unmerge still works on them). **Acceptance:** the 16th succeeds, the 17th is refused with nothing appended, also from a deep branch; every record still reads. **Landed 2026-12-05.** **Left:** finding chains already too long.
 - [x] **CQ-51 (M, clinical, H-020, H-075) — Undo is offered only for a link that exists (codex 5).** With A into B into C the chart offers to undo "A into C", which is 422. Return the group's direct links and offer one action each, naming both records. **First**, a gap the audit did not report: `unseen_on_unmerge` looks at refusals on the immediate target only, so separating A from B while B is under C does not ask about refusals recorded on C. **Acceptance:** each offered action succeeds and separates the groups it names; a refusal on C stops the A-from-B unmerge until looked at. **Landed 2026-12-05:** the refusal gap reproduced first. **Left:** records are named by id, not by person; an unmerge deeper in a chain does not stop for anything other than refusals of treatment recorded higher up (allergies and other entries written since may be the other person's too, as before).
-- [ ] **CQ-52 (S, clinical, H-001, H-020) — The service runs the matcher fix for conflicting numbers and years (astra 1).** The source in this repository refuses the automatic link; the service builds the published 0.9.0, which does not: `{X,Y}` against `{X}`, and 1980 against 1990-05-01 with a shared number, are still `AutoLink`. Publish 0.10.0 with a changelog entry (the maintainer's act) and move the service to it. **Decide** (Clinical Safety Officer): `{X,Y}` against `{X}` becomes `NonMatch`, so a true duplicate with a superseded number cannot be merged; or `Review` with a conflict. A contradictory year in the review band still carries no conflict code. **Acceptance:** both cases, both orders, through the matcher and through compare and merge, return the conflict.
+- [ ] **CQ-52 (S, clinical, H-001, H-020) — The service runs the matcher fix for conflicting numbers and years (astra 1).** The source in this repository refuses the automatic link; the service builds the published 0.9.0, which does not: `{X,Y}` against `{X}`, and 1980 against 1990-05-01 with a shared number, are still `AutoLink`. **0.10.0 was published 2026-12-07** with these rules; left: move the service (and the domain crate) to it. **Decide** (Clinical Safety Officer): `{X,Y}` against `{X}` becomes `NonMatch`, so a true duplicate with a superseded number cannot be merged; or `Review` with a conflict. A contradictory year in the review band still carries no conflict code. **Acceptance:** both cases, both orders, through the matcher and through compare and merge, return the conflict.
 - [x] **CQ-53 (S, clinical, H-017) — A photo can be added again after one is withdrawn (astra 4).** The read gives `photo_version: null` after a withdrawal, the UI sends `expected_version=0`, and the store holds the withdrawal's number: 409 every time. Add a field with the latest photo record version; keep `photo_version` meaning there is a photo. The e2e stub restarts numbering and hides it. **Acceptance:** upload, withdraw, reload, upload succeeds (database test and browser test); a stale writer still gets 409. **Landed 2026-12-04:** `photo_record_version` on the read; both tests failed first.
 - [ ] **CQ-54 (S, clinical, H-005, H-006, H-016) — A background 403 stays cleared (astra 2).** The patient page clears; `my-record` clears but `load()` has no request ticket, so an older 200 can put the records back. No browser test sends a look into a 403. **Decide** whether a section's 403 clears the chart. **Acceptance:** on both pages a 403 removes the name and every action, and a late 200 does not restore them. **Landed 2026-12-05:** reproduced first on both pages. **Left, for a human:** the Decide (a section's 403 leaves the chart as it is).
 - [x] **CQ-55 (M, clinical, H-043, H-005, H-006) — A replayed response is authorized again (astra 5).** The idempotency layer sits inside the route's role gate only, so after a relationship ends or consent is refused the same caller, key and body get the stored patient data for up to 24 hours, and a replayed create is audited with no patient. Run the record-level decision again before releasing the body; do not change the key (the write would run twice). **Acceptance:** after revoking, a retry is 403 with no body, no second write, and an audit row naming the patient. **Landed 2026-12-05:** reproduced first (a 201 with the observation after the relationship ended). **Left:** routes that name no patient, the second record of a merge, labels added since.
