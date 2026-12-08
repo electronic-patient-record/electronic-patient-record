@@ -5,10 +5,10 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 ## 2026-12-07 - Dec 7 Codex audits assessed into tasks CQ-60 to CQ-66 and LC-20 to LC-24
 
-`docs/audits/codex/2026-12-07.md` and `docs/audits/codex/testing.md` were checked against the code, moved into `tasks.md`, and deleted (git history, `04ef4a474`). Review also noted an analogous `entryZone` shift hazard in `SuspicionAmend.svelte` / `SiteTimeInput.svelte` (added to `CQ-61`).
+`docs/audits/codex/2026-12-07.md` and `docs/audits/codex/testing.md` were checked against the code, moved into `tasks.md`, and deleted (git history, `04ef4a474`). Review also noted an analogous `entryZone` shift hazard in `SuspicionAmend.svelte` / `SiteTimeInput.svelte` (added to `CQ-61`), and recorded proven root causes and implementation plans in `tasks.md` for `HO-1`, `HO-3`, `HO-4`, `HO-5`, `HO-6`, `HO-8`, and `CQ-60` to `CQ-66` (including an `Idempotency-Key` + `"Now"` next-minute retry defect in `AskingNowSection.svelte` and `DecisionAbilitySection.svelte`).
 
 - **Clinical risk:** nothing changes in the software yet. Findings `CQ-60` to `CQ-65` are clinical and open; no hazard row is altered until its fix lands.
-- **Not done / not verified:** nothing is fixed or executed in this commit; only task recording, audit file removal, and status regeneration.
+- **Not done / not verified:** nothing is fixed or executed in code; only task recording, audit file removal, and status regeneration. Commit `e10aea84f` reached GitHub and GitLab, while Codeberg refused SSH (`Permission denied (publickey)`), leaving Codeberg and CodeFloe at `04ef4a474`.
 
 ## 2026-12-07 - Published to crates.io; handoff
 
