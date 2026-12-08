@@ -926,6 +926,9 @@ pub fn routes() -> Routes {
             "/{id}/disclosures/{disclosure_id}/entered-in-error",
             post(super::disclosures::entered_in_error),
         )
+        .add("/{id}/implants", post(super::implants::create))
+        .add("/{id}/implants", get(super::implants::list))
+        .add("/{id}/implants/{implant_id}", put(super::implants::update))
         .add("/{id}/speakers", post(super::speakers::create))
         .add("/{id}/speakers", get(super::speakers::list))
         .add("/{id}/speakers/{speaker_id}", put(super::speakers::update))

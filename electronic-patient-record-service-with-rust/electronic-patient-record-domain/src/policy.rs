@@ -186,6 +186,8 @@ pub enum Resource {
     /// A disclosure to a body outside the organisation (OM-4, DR-9, `disclosures_store.rs`). Not clinical, as `Consent` is
     /// not: what went, to whom, on what basis, and whether the patient was told.
     Disclosure,
+    /// An implantable device (OM-8, `implants_store.rs`). Clinical: what is in the body, and whether it may be scanned.
+    Implant,
     /// Who speaks for a person who cannot, for a decision (RF-9, `speakers_store.rs`). Clinical: whose word counts in care.
     Speakers,
     /// FHIR `Observation`.
@@ -260,7 +262,7 @@ pub enum Resource {
 
 impl Resource {
     /// Every resource kind, in a fixed order.
-    pub const ALL: [Resource; 36] = [
+    pub const ALL: [Resource; 37] = [
         Resource::PatientIdentity,
         Resource::Encounter,
         Resource::Condition,
@@ -271,6 +273,7 @@ impl Resource {
         Resource::AskingNow,
         Resource::DeclinedRefusal,
         Resource::Disclosure,
+        Resource::Implant,
         Resource::Speakers,
         Resource::Observation,
         Resource::DiagnosticReport,
@@ -313,6 +316,7 @@ impl Resource {
             Resource::AskingNow => "AskingNow",
             Resource::DeclinedRefusal => "DeclinedRefusal",
             Resource::Disclosure => "Disclosure",
+            Resource::Implant => "Implant",
             Resource::Speakers => "Speakers",
             Resource::Observation => "Observation",
             Resource::DiagnosticReport => "DiagnosticReport",
@@ -717,7 +721,7 @@ fn permitted(role: Role, resource: Resource) -> &'static [Action] {
         CompatibilityTyping as Typing, Condition, Consent as Cons, DeathAssertion as Death,
         DeathReports as Deaths, DecisionAbility as Ability, DeclinedRefusal as Declined,
         DiagnosticReport as Results, Disclosure as Disclosed, Document, Encounter,
-        FeedQueue as Queue, Hazard, MedicationRequest as Meds, Observation,
+        FeedQueue as Queue, Hazard, Implant as Implants, MedicationRequest as Meds, Observation,
         OverdueReviews as Overdue, OwnWatchList as OwnWatch, PatientIdentity as Identity,
         PatientLink as Link, QuestionnaireResponse as Assess, Referral, ReferralQueue as RefQueue,
         ReferralWorklist as Worklist, RelativeHistory as Relatives, Speakers, Tasks,
@@ -766,6 +770,11 @@ fn permitted(role: Role, resource: Resource) -> &'static [Action] {
         (Role::Patient, Disclosed) => &[Read, Search],
         // Who speaks for a person (RF-9, unreviewed): those who treat record and change entries; only a clinician marks one
         // entered in error; a pharmacist reads.
+        // Implants (OM-8, unreviewed): those who treat record and change them; only a clinician marks one entered in
+        // error; a pharmacist reads; the patient and a proxy read their own.
+        (Role::Clinician, Implants) => &[Read, Search, Create, Update, Eie],
+        (Role::Nurse | Role::AlliedHealth, Implants) => &[Read, Search, Create, Update],
+        (Role::Pharmacist | Role::Patient | Role::Proxy, Implants) => &[Read, Search],
         (Role::Clinician, Speakers) => &[Read, Search, Create, Update, Eie],
         (Role::Nurse | Role::AlliedHealth, Speakers) => &[Read, Search, Create, Update],
         (Role::Pharmacist, Speakers) => &[Read, Search],
@@ -1771,7 +1780,7 @@ mod tests {
             }
         }
         // 17 roles × 36 resources × 6 × 8 × 5 × 3 × 7 × 2: guard against the loops silently shrinking.
-        assert_eq!(cells, 17 * 36 * 6 * 8 * 5 * 3 * 7 * 2);
+        assert_eq!(cells, 17 * 37 * 6 * 8 * 5 * 3 * 7 * 2);
         assert!(allows > 0);
     }
 

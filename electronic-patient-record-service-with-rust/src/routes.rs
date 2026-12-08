@@ -149,6 +149,24 @@ pub const TABLE: &[(&str, &str, Resource, Action)] = &[
     ),
     (
         "POST",
+        "/api/patients/{id}/implants",
+        Resource::Implant,
+        Action::Create,
+    ),
+    (
+        "GET",
+        "/api/patients/{id}/implants",
+        Resource::Implant,
+        Action::Read,
+    ),
+    (
+        "PUT",
+        "/api/patients/{id}/implants/{implant_id}",
+        Resource::Implant,
+        Action::Update,
+    ),
+    (
+        "POST",
         "/api/patients/{id}/asking-now",
         Resource::AskingNow,
         Action::Create,

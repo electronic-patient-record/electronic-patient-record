@@ -697,3 +697,21 @@ disclosure_current,state,none,Recorded or entered in error,record
 disclosure_current,basis,preference,The basis on which information was disclosed outside,record
 disclosure_current,told,preference,Whether the patient was told of a disclosure,record
 disclosure_current,body,free-text,What was disclosed outside and to whom and why; who decided; whether the patient was told or why not,record
+implant_versions,implant_id,none,Random record id,record
+implant_versions,version,none,Version counter,record
+implant_versions,patient_id,identifier,Links a record to the patient,record
+implant_versions,recorded_at,none,When the version was written,record
+implant_versions,author,staff-identifier,Who wrote the version,record
+implant_versions,reason,free-text,Why the version was written as typed,record
+implant_versions,state,none,Stands or entered in error,record
+implant_versions,mri,health,The MRI safety of an implanted device as recorded,record
+implant_versions,body,health,An implanted device: what it is and its UDI; where it is; when it went in and out; its MRI safety; where that is known from,record
+implant_current,implant_id,none,Random record id,record
+implant_current,version,none,Version counter,record
+implant_current,patient_id,identifier,Links a record to the patient,record
+implant_current,recorded_at,none,When the version was written,record
+implant_current,author,staff-identifier,Who wrote the version,record
+implant_current,reason,free-text,Why the version was written as typed,record
+implant_current,state,none,Stands or entered in error,record
+implant_current,mri,health,The MRI safety of an implanted device as recorded,record
+implant_current,body,health,An implanted device: what it is and its UDI; where it is; when it went in and out; its MRI safety; where that is known from,record

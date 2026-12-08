@@ -4,7 +4,7 @@ Every table and view the service's migrations create. **Generated** by [`scripts
 
 Not listed: tables made by a statement built at run time (the monthly `audit_events` partitions), and what a column means (the migrations carry few comments, so only the name and SQL type are shown). The clinical tables are append-only: a change is a new row, and triggers refuse `UPDATE`, `DELETE` and `TRUNCATE`.
 
-55 tables, 30 views.
+56 tables, 31 views.
 
 ## Tables
 
@@ -40,6 +40,7 @@ Not listed: tables made by a statement built at run time (the monthly `audit_eve
 | `feed_refusal_resolutions` | `20261021000009_feed_refusals` | `refusal_id` UUID, `resolved_at` TIMESTAMPTZ, `resolved_by` TEXT, `outcome` TEXT, `reason` TEXT |
 | `feed_refusals` | `20261021000009_feed_refusals` | `refusal_id` UUID, `received_at` TIMESTAMPTZ, `agent` TEXT, `peer` TEXT, `event` TEXT, `control_id` TEXT, `kind` TEXT, `reasons` JSONB, `message` TEXT |
 | `hazard_versions` | `20261028000016_hazard_events` | `hazard_id` UUID, `version` INTEGER, `recorded_at` TIMESTAMPTZ, `author` TEXT, `state` TEXT, `event` JSONB, `body` JSONB |
+| `implant_versions` | `20261208000056_implants` | `implant_id` UUID, `version` INTEGER, `patient_id` UUID, `recorded_at` TIMESTAMPTZ, `author` TEXT, `reason` TEXT, `state` TEXT, `mri` TEXT, `body` JSONB |
 | `observation_versions` | `20261026000014_observations` | `observation_id` UUID, `version` INTEGER, `patient_id` UUID, `recorded_at` TIMESTAMPTZ, `author` TEXT, `reason` TEXT, `status` TEXT, `effective_at` TIMESTAMPTZ, `site_zone` TEXT, `body` JSONB |
 | `outbox_attempts` | `20261030000017_outbox` | `id` BIGSERIAL, `event_id` UUID, `attempted_at` TIMESTAMPTZ, `outcome` TEXT, `reason` TEXT |
 | `outbox_events` | `20261030000017_outbox` | `id` UUID, `created_at` TIMESTAMPTZ, `kind` TEXT, `recipient` TEXT, `recipient_roles` TEXT[], `purpose` TEXT, `resource` TEXT, `patient_id` UUID, `payload` JSONB |
@@ -84,6 +85,7 @@ Not listed: tables made by a statement built at run time (the monthly `audit_eve
 | `declined_refusal_current` | `20261127000052_declined_refusals` |
 | `disclosure_current` | `20261208000055_disclosures` |
 | `hazard_current` | `20261028000016_hazard_events` |
+| `implant_current` | `20261208000056_implants` |
 | `observation_current` | `20261026000014_observations` |
 | `patient_current` | `20261021000002_patient_versions`, `20261021000012_patient_search_indexes`, `20261024000013_patient_drill`, `20261125000046_name_keys` |
 | `patient_link_current` | `20261021000008_patient_links`, `20261021000011_current_views_seek` |

@@ -19,6 +19,7 @@ clinician,clinical,DecisionAbility,create entered-in-error read search
 clinician,clinical,AskingNow,create entered-in-error read search
 clinician,resource,DeclinedRefusal,read search
 clinician,resource,Disclosure,create read search
+clinician,clinical,Implant,create entered-in-error read search update
 clinician,clinical,Speakers,create entered-in-error read search update
 clinician,clinical,Observation,create entered-in-error read search update
 clinician,clinical,DiagnosticReport,create entered-in-error read search update
@@ -54,6 +55,7 @@ nurse,clinical,CompatibilityTyping,read search
 nurse,clinical,TreatmentRefusal,create read search update
 nurse,clinical,DecisionAbility,create read search
 nurse,clinical,AskingNow,create read search
+nurse,clinical,Implant,create read search update
 nurse,clinical,Speakers,create read search update
 nurse,clinical,Observation,create read search update
 nurse,clinical,DiagnosticReport,read search
@@ -82,6 +84,7 @@ pharmacist,clinical,Condition,read search
 pharmacist,clinical,TreatmentRefusal,read search
 pharmacist,clinical,DecisionAbility,read search
 pharmacist,clinical,AskingNow,read search
+pharmacist,clinical,Implant,read search
 pharmacist,clinical,Speakers,read search
 pharmacist,clinical,Observation,read search
 pharmacist,clinical,DiagnosticReport,read search
@@ -105,6 +108,7 @@ allied-health,clinical,RelativeHistory,create read search update
 allied-health,clinical,TreatmentRefusal,create read search update
 allied-health,clinical,DecisionAbility,create read search
 allied-health,clinical,AskingNow,create read search
+allied-health,clinical,Implant,create read search update
 allied-health,clinical,Speakers,create read search update
 allied-health,clinical,Observation,create read search update
 allied-health,clinical,DiagnosticReport,read search
@@ -151,6 +155,7 @@ patient,clinical,Encounter,read search
 patient,clinical,Condition,read search
 patient,resource,DeclinedRefusal,read search
 patient,resource,Disclosure,read search
+patient,clinical,Implant,read search
 patient,clinical,Observation,read search
 patient,clinical,MedicationRequest,read search
 patient,clinical,Amendment,create read search update
@@ -164,6 +169,7 @@ proxy,purpose,patient-access,yes
 proxy,resource,PatientIdentity,read
 proxy,clinical,Encounter,read search
 proxy,clinical,Condition,read search
+proxy,clinical,Implant,read search
 proxy,clinical,Observation,read search
 proxy,clinical,MedicationRequest,read search
 proxy,resource,Adjustment,read search

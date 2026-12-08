@@ -17,8 +17,8 @@ use std::collections::BTreeSet;
 
 use electronic_patient_record::{
     adjustments, allergies, consent, death, decision_ability, declined_refusal, disclosure,
-    emergency, problem, referral, relative_history, results, speakers_store, suspicion,
-    treatment_refusal, typing, watch_list, who_speaks,
+    emergency, implant, implants_store, problem, referral, relative_history, results,
+    speakers_store, suspicion, treatment_refusal, typing, watch_list, who_speaks,
 };
 
 async fn db() -> PgPool {
@@ -217,6 +217,14 @@ fn columns() -> Vec<(&'static str, Words)> {
             Code(words!(epr::labelling::Basis: Clinical, PatientAsked, Custody)),
         ),
         ("entry_labels.kind", Literal("entries_store.rs")),
+        (
+            "implant_versions.state",
+            Code(words!(implants_store::State: Stands, EnteredInError)),
+        ),
+        (
+            "implant_versions.mri",
+            Code(words!(implant::MriSafety: Safe, Conditional, Unsafe, NotKnown)),
+        ),
         (
             "speaker_versions.state",
             Code(words!(speakers_store::State: Stands, EnteredInError)),

@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-08 - Implants are recorded with their MRI safety, and none recorded is not none (OM-8 first slice, H-092)
+
+- **Added:** migration 56, `implant_versions` (append-only, triggers); `implant.rs` in the domain crate; `implants_store.rs`; routes under `/api/patients/{id}/implants` to record, list and change as a new version; policy resource `Implant` (clinical). The list's summary says `none-recorded` when nothing stands and names the implants in place that are MR unsafe or not known. Hazard H-092 (open). The service spec, `openapi.json`, `spec/schema-map.md` and the personal-data inventory follow.
+- **Clinical risk:** no screen shows implants yet. When one does, a clinician will decide on a scan from it.
+- **Not done / not verified:** no FHIR `Device`; nothing on the summary page or the emergency sheet; no statement that the patient has none; MRI safety and UDI are not checked against a register; the roles are unreviewed.
+
 ## 2026-12-08 - An average of readings names its inputs and its rule (OM-10 first slice, H-091)
 
 - **Added:** `derived_average.rs` in the domain crate: averages readings under a named, versioned rule with its source; the answer names the readings used and those dropped with why (missing, time not readable, first day), gives no value with a reason when there are too few days, and counts days in the site's zone. The first rule is NICE NG136's home blood pressure monitoring. Spec: `spec/device-readings`. Hazard H-091 (open).

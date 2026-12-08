@@ -29,6 +29,7 @@ pub mod emergency;
 pub mod gate;
 pub mod hazard;
 pub mod ids;
+pub mod implant;
 pub mod labelling;
 pub mod link_token;
 pub mod masking;

@@ -127,6 +127,8 @@ mod http_hazards;
 mod http_idempotency;
 #[path = "http_idempotency_roles.rs"]
 mod http_idempotency_roles;
+#[path = "http_implants.rs"]
+mod http_implants;
 #[path = "http_lockout.rs"]
 mod http_lockout;
 #[path = "http_observations.rs"]

@@ -1547,6 +1547,59 @@ fn disclosure_schemas() -> Value {
     })
 }
 
+/// The schemas for implantable devices (OM-8).
+fn implant_schemas() -> Value {
+    json!({
+        "Implant": {
+            "type": "object", "required": ["device", "site", "mri", "source"], "additionalProperties": false,
+            "description": "An implantable device. implanted_on or implanted_on_not_known_because, exactly one; mri_conditions exactly when mri is conditional (422 otherwise). Days are YYYY-MM-DD, not in the future; removed_on not before implanted_on.",
+            "properties": {
+                "device": {"type": "string", "maxLength": 500}, "udi": {"type": ["string", "null"], "maxLength": 200},
+                "site": {"type": "string", "maxLength": 500},
+                "implanted_on": {"type": ["string", "null"]},
+                "implanted_on_not_known_because": {"type": ["string", "null"], "maxLength": 500},
+                "removed_on": {"type": ["string", "null"]},
+                "mri": {"enum": ["safe", "conditional", "unsafe", "not-known"], "description": "As recorded (ASTM F2503 terms); never inferred."},
+                "mri_conditions": {"type": ["string", "null"], "maxLength": 500},
+                "source": {"type": "string", "maxLength": 500, "description": "Where this is known from."}
+            }
+        },
+        "StoredImplant": {
+            "type": "object", "required": ["id", "patient_id", "version", "author", "state", "reason", "implant"],
+            "properties": {
+                "id": {"type": "string"}, "patient_id": {"type": "string"}, "version": {"type": "integer"},
+                "author": {"type": "string"}, "state": {"enum": ["stands", "entered-in-error"]},
+                "reason": {"type": ["string", "null"]}, "implant": {"$ref": "#/components/schemas/Implant"}
+            }
+        },
+        "CreateImplant": {
+            "type": "object", "required": ["implant"],
+            "properties": {"implant": {"$ref": "#/components/schemas/Implant"}, "reason": {"type": ["string", "null"]}}
+        },
+        "UpdateImplant": {
+            "type": "object", "required": ["implant", "expected_version"],
+            "properties": {"implant": {"$ref": "#/components/schemas/Implant"}, "expected_version": {"type": "integer"},
+                "state": {"enum": ["stands", "entered-in-error"], "description": "entered-in-error is a clinician's act, with a reason, and ends changes."},
+                "reason": {"type": ["string", "null"]}}
+        },
+        "ImplantList": {
+            "type": "object", "required": ["implants", "summary"],
+            "properties": {
+                "implants": {"type": "array", "items": {"allOf": [{"$ref": "#/components/schemas/StoredImplant"}],
+                    "required": ["from_merged_record"], "properties": {"from_merged_record": {"type": "boolean"}}}},
+                "summary": {"type": "object",
+                    "required": ["state", "in_place", "mri_unsafe_in_place", "mri_not_known_in_place"],
+                    "description": "What the implants that stand amount to, by id. none-recorded is not none. It decides nothing about a scan.",
+                    "properties": {
+                        "state": {"enum": ["none-recorded", "recorded"]},
+                        "in_place": {"type": "array", "items": {"type": "string"}},
+                        "mri_unsafe_in_place": {"type": "array", "items": {"type": "string"}},
+                        "mri_not_known_in_place": {"type": "array", "items": {"type": "string"}}}}
+            }
+        }
+    })
+}
+
 /// The schemas for records of asking a person now, and of leaving against advice (RF-10).
 fn asking_now_schemas() -> Value {
     let known = json!({"enum": ["yes", "no", "not-known"]});
@@ -2463,6 +2516,7 @@ fn patient_schemas() -> Value {
         asking_now_schemas(),
         declined_refusal_schemas(),
         disclosure_schemas(),
+        implant_schemas(),
         speaker_schemas(),
         relationship_schemas(),
     ] {
@@ -2748,6 +2802,22 @@ const BODIES: &[(&str, &str, &str, &str, &str, &str)] = &[
         "UpdateSpeaker",
         "200",
         "StoredSpeaker",
+        "VersionConflict",
+    ),
+    (
+        "POST",
+        "/api/patients/{id}/implants",
+        "CreateImplant",
+        "201",
+        "StoredImplant",
+        "",
+    ),
+    (
+        "PUT",
+        "/api/patients/{id}/implants/{implant_id}",
+        "UpdateImplant",
+        "200",
+        "StoredImplant",
         "VersionConflict",
     ),
     (
@@ -3151,6 +3221,7 @@ const READS: &[(&str, &str, &str, &[&str])] = &[
         &[],
     ),
     ("GET", "/api/patients/{id}/speakers", "SpeakerList", &[]),
+    ("GET", "/api/patients/{id}/implants", "ImplantList", &[]),
     ("GET", "/api/patients/{id}/amendments", "AmendmentList", &[]),
     (
         "GET",

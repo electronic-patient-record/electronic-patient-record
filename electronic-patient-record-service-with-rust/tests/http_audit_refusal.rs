@@ -983,6 +983,34 @@ async fn a_write_whose_audit_row_cannot_be_written_is_refused_on_every_covered_r
         )
         .await;
 
+        // An implant, and a change to it (OM-8).
+        let implant = json!({ "device": "hip prosthesis", "site": "left hip", "implanted_on": "2020-05-01",
+            "mri": "safe", "source": "operation note" });
+        refused_then_accepted(db, "POST /api/patients/{id}/implants", || async {
+            let r = server
+                .post(&format!("/api/patients/{id}/implants"))
+                .json(&json!({ "implant": implant }))
+                .await;
+            (r.status_code(), r.text())
+        })
+        .await;
+        let implants = server
+            .get(&format!("/api/patients/{id}/implants"))
+            .await
+            .json::<Value>();
+        let implant_id = implants["implants"][0]["id"]
+            .as_str()
+            .expect("an implant id")
+            .to_string();
+        refused_then_accepted(db, "PUT /api/patients/{id}/implants/{implant_id}", || async {
+            let r = server
+                .put(&format!("/api/patients/{id}/implants/{implant_id}"))
+                .json(&json!({ "implant": implant, "expected_version": 1, "reason": "checked" }))
+                .await;
+            (r.status_code(), r.text())
+        })
+        .await;
+
         // Who speaks, and a change to it (RF-9).
         let speaker = json!({ "role": "relative", "name": "their sister", "views": [] });
         refused_then_accepted(db, "POST /api/patients/{id}/speakers", || async {
