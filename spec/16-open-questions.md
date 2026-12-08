@@ -212,3 +212,7 @@
 | OQ-TZ3 | How are places, their zones and holidays listed, and who keeps them? | maintainer, operations |
 
 No answers recorded yet, except where a row says decided or proposed.
+| OQ-OM1 | Which OpenEMR-derived features does a regulation require, and where? Keep a list by place, so that ONC's rules are not taken as good practice everywhere. See [OpenEMR](openemr/index.md). | maintainer, legal |
+| OQ-OM2 | Who may raise a health concern, may a patient raise one from the portal, and how is a concern turned into a problem or closed? (OM-3) | clinical lead, Clinical Safety Officer |
+| OQ-OM3 | Which growth reference, by place and age, and are its data licensed for use in software? (OM-7) | paediatric lead, legal |
+| OQ-OM4 | Which social-needs instruments, who may see the answers, and how does a patient decline without it being recorded against them? (OM-11) | clinical lead, privacy lead, patients |

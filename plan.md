@@ -2383,3 +2383,68 @@ one page of research taken for advice.
 **Not done.** No lawyer, clinician, patient, young person, parent or privacy officer was asked. Case law was hardly read. About
 thirty places by automated readers; many official sites refused them and were left alone. No code, schema or screen was
 made or tried. True tenancy (SE-5) is not built, so a tenant is a deployment.
+
+## 43. Research pass 2026-12-08: OpenEMR's release features
+
+Asked for on 2026-12-08: research OpenEMR's [Release Features](https://www.open-emr.org/wiki/index.php/Release_Features) page, assess and
+advise. Spec: [`spec/openemr`](spec/openemr/index.md), with a table of features by area against this project. Tasks OM-1 to OM-16; open
+questions OQ-OM1 to OQ-OM4. **One wiki page was read** (revision 37617, last edited 2026-07-10); OpenEMR's GitHub releases and changelog,
+which hold 8.0.0 and later, were not. Nothing was run, nobody who uses OpenEMR was asked, and no code was changed.
+
+### 43.1 Assessment
+
+OpenEMR is already a comparator here (§3.2, §22, [`spec/benchmark.md`](spec/benchmark.md)); §22 took its engineering patterns (semgrep,
+OpenAPI freshness, Redis sessions, Inferno). Its feature list adds something else: what a long-lived open-source EHR found it needed,
+release by release. Three things stand out.
+
+- **Most of 7.0.x is regulation.** ONC (b)(10) EHI export, (b)(11) decision support interventions, US Core 8.0 and USCDI v5, SMART 2.2,
+  Bulk Data 2.0, eCQM periods. This project already plans the interoperability half (IO-2, IO-3, IO-4, IO-8). The (b)(11) idea, that every
+  intervention states its source, is worth taking without the law.
+- **Small record features that this project lacks, each with a UK use:** health concerns apart from problems, social needs, growth charts,
+  implants, occupation, averaged readings, a related person, a clinic flow board.
+- **Old governance features this project assumed and never built:** a record of disclosures to outside bodies, and a log of what was
+  printed or downloaded (OpenEMR 4.0.0 and 4.1.2). DR-6, DR-9 and the protected-information page assume both.
+
+The dashboard context manager (7.0.4) is the one idea that is also a hazard: a layout that shows only a context's widgets can hide an
+allergy or a refusal. Take it only with a census that nothing safety-critical can be hidden by a layout.
+
+### 43.2 Ideas, ranked
+
+| Rank | Idea | From OpenEMR | Value here | Cost and risk |
+|---|---|---|---|---|
+| 1 | **Source attributes on every rule and score** (OM-1) | ONC (b)(11) DSI, 7.0.3 | The Clinical Safety Officer cannot govern a rule that cannot say who wrote it, on what evidence, for whom, reviewed when | S; a census over existing scores (EM-3). Risk: attributes copied without being read |
+| 2 | **Record of disclosures outside** (OM-4) | "Recording disclosures", 4.0.0 | A patient's right to know recipients (UK GDPR Art. 15(1)(c), HIPAA §164.528); DR-9's compelled disclosures need a home | M; a census over every outbound path. Risk: a path left out looks like no disclosure |
+| 3 | **Print and download log** (OM-5) | Print logging, 4.1.2 | A printout escapes a hidden label today; nobody can say what left on paper | S. Risk: a watermark that leaks what it marks |
+| 4 | **A summary layout may never hide safety** (OM-2) | Dashboard Context Manager, 7.0.4 | Care-setting packs already allow a layout ([care settings](spec/care-settings.md)) | S for the census, before any layout ships. Clinical |
+| 5 | **Health concerns apart from problems** (OM-3) | Health Concerns, 7.0.4; US Core | A worry stops being coded as a disease | M; clinical; a category on the problem list, not a new list |
+| 6 | **One related person** (OM-6) | Related Persons service, 7.0.4 | Proxy, next of kin, attorney, deputy and carer as one person, mapped to FHIR `RelatedPerson` | M; touches PA-5 and RF-9. Risk: merging two people's roles |
+| 7 | **Named standard versions and conformance evidence per release** (OM-14, OM-15) | SMART 2.2.0, Bulk 2.0, US Core 8.0; v7 certification retired 2026-02-27 | A claim names what it was tested on | S each |
+| 8 | **Children's growth charts** (OM-7) | Growth charts, 4.0.0 | Paediatrics needs centiles, with correction for prematurity | M; clinical; reference data licences **[uncertain]** |
+| 9 | **Averaged readings with their inputs** (OM-10) | Average blood pressure observation, 7.0.4 | Home blood-pressure averages diagnose hypertension (NICE NG136, not re-read) | S; clinical; with [device readings](spec/device-readings/index.md) |
+| 10 | **Implantable devices** (OM-8) | 6.1.0; USCDI | MRI safety, the cause-of-death certificate ([bereavement](spec/bereavement/index.md)) | M; clinical |
+| 11 | **Social needs screening** (OM-11) | SDOH, social screening tool, 7.0.0 to 7.0.4 | Social prescribing; the equity audit | M; needs DO-4. Risk: a score used to ration care |
+| 12 | **Clinic flow board** (OM-12) | Patient Flow Board, 4.2.1 | The outpatient twin of TR-8 | M; with the scheduling port |
+| 13 | **Address and professional-number checks with their source** (OM-13) | USPS and NPI verification | Fewer duplicate identities; the matcher reads addresses | S; never rewrite the patient's words |
+| 14 | **Occupation and employment** (OM-9) | Employer, industry, occupation, 7.0.4 | Occupational exposure; also a re-identification risk in research data | S |
+| 15 | **Who may send by which channel** (OM-16) | Fax/SMS/email/voice permissions, 7.0.4 | An SMS is a disclosure | S; after outbound messaging exists |
+
+Rejected, with reasons in the spec: billing and claims, US e-prescribing networks, a general rule engine, Track Anything, birthday
+reminders, an in-product translation editor, Google Sign-In, multisite in one install.
+
+### 43.3 Order of work
+
+OM-1, OM-2 and OM-5 first: each is a census over what exists, and OM-2 must land before any layout does. Then OM-4 with DR-9 and VC-6.
+OM-14 and OM-15 with IO-3. The record features (OM-3, OM-6 to OM-11) wait for a clinician's review of each and go in the milestone of the
+module they extend.
+
+### 43.4 Risks
+
+- A rule's attributes filled in by rote; a disclosure log with a missing path that reads as "nothing left"; a layout that hides; a
+  related-person record that joins two different people's roles; a growth chart drawn on the wrong reference; a social-needs answer used
+  against the patient.
+- Taking US regulation as good practice everywhere. Each OM task says which place requires it, if any.
+
+### 43.5 Not done, not verified
+
+Only one page was read, and it stops at 7.0.4. Nothing in OpenEMR was run or seen working. The UK analogues named were not re-read. No
+hazard row was added: OM-1, OM-2, OM-3, OM-6, OM-7, OM-8, OM-10 and OM-11 are clinical and are candidates for the Clinical Safety Officer.

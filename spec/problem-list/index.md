@@ -25,6 +25,7 @@
 
 - A **suspicion** (RS-1) is what a referrer suspects on one referral, with a pathway and an outcome. It is not put on this list, and an outcome of "confirmed" does not add a problem: a clinician does (OQ-EH3).
 - An **observation** is a measurement; an **allergy** has its own list and banner.
+- A **health concern** (what worries the patient or the team, not a diagnosis; US Core's `health-concern` category of `Condition`) has no place yet: it would be coded as a disease or lost. Proposed as its own category in OM-3 ([OpenEMR comparison](../openemr/index.md)).
 
 ## Not done
 

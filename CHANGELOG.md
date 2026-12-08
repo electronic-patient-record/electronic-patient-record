@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-08 - OpenEMR's release features assessed (OM)
+
+- **Added:** `spec/openemr/index.md` (OpenEMR's features by area against this project, what to take, what not, lessons); plan.md §43 with 15 ranked ideas; tasks OM-1 to OM-16; open questions OQ-OM1 to OQ-OM4; references; a health-concern note on the problem-list spec.
+- **Clinical risk:** nothing changes in the software. OM-1, OM-2, OM-3, OM-6, OM-7, OM-8, OM-10 and OM-11 are clinical; no hazard row was added, as nothing is built.
+- **Not done / not verified:** only OpenEMR's wiki page was read (to 7.0.4); its GitHub releases and changelog, which hold 8.x, were not. Nothing in OpenEMR was run; nobody who uses it was asked; the UK analogues named were not re-read. No code.
+
 ## 2026-12-07 - Dec 7 Codex audits assessed into tasks CQ-60 to CQ-66 and LC-20 to LC-24
 
 `docs/audits/codex/2026-12-07.md` and `docs/audits/codex/testing.md` were checked against the code, moved into `tasks.md`, and deleted (git history, `04ef4a474`). Review also noted an analogous `entryZone` shift hazard in `SuspicionAmend.svelte` / `SiteTimeInput.svelte` (added to `CQ-61`), and recorded proven root causes and implementation plans in `tasks.md` for `HO-1`, `HO-3`, `HO-4`, `HO-5`, `HO-6`, `HO-8`, and `CQ-60` to `CQ-66` (including an `Idempotency-Key` + `"Now"` next-minute retry defect in `AskingNowSection.svelte` and `DecisionAbilitySection.svelte`).

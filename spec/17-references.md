@@ -119,3 +119,6 @@ Clinical modules, patient portal, analytics, population health and research data
     `docs/deviation-sign-off.md`. Not public as far as this pass knows; cited by path.
   - GitHub Pages, data collection (visitor IP addresses logged for security), cited by the project site's privacy page:
     https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#data-collection
+- OpenEMR release features (OM, 2026-12-08; [spec](openemr/index.md)):
+  - OpenEMR Project Wiki, Release Features, revision 37617: https://www.open-emr.org/wiki/index.php/Release_Features
+  - Pointed to by that page and not read: https://github.com/openemr/openemr/releases and https://github.com/openemr/openemr/blob/master/CHANGELOG.md
