@@ -214,7 +214,10 @@ pub(super) async fn list(
 }
 
 /// Write one step of a disclosure, with its own policy action and audit action.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the two step routes share one body; each argument is an extractor's value"
+)]
 async fn write_step(
     ctx: &AppContext,
     agent: &Agent,
