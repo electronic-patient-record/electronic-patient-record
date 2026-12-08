@@ -1491,6 +1491,62 @@ fn declined_refusal_schemas() -> Value {
     })
 }
 
+/// The schemas for a disclosure to a body outside the organisation (OM-4, DR-9).
+fn disclosure_schemas() -> Value {
+    json!({
+        "Disclosure": {
+            "type": "object",
+            "required": ["what", "to", "why", "basis", "compelled", "decided_by", "disclosed_at", "told"],
+            "additionalProperties": false,
+            "description": "What went to a body outside the organisation. told_at is given exactly when told is yes; not_told_because and review_on exactly when it is no or not-yet (422 otherwise).",
+            "properties": {
+                "what": {"type": "string", "maxLength": 500}, "to": {"type": "string", "maxLength": 500},
+                "why": {"type": "string", "maxLength": 500},
+                "basis": {"enum": ["consent", "law", "court-order", "vital-interests", "public-interest"]},
+                "compelled": {"type": "boolean", "description": "Whether the law compelled it."},
+                "decided_by": {"type": "string", "maxLength": 500},
+                "disclosed_at": {"type": "string", "description": "RFC 3339, not in the future."},
+                "told": {"enum": ["yes", "no", "not-yet"]},
+                "told_at": {"type": ["string", "null"], "description": "RFC 3339, not in the future."},
+                "not_told_because": {"type": ["string", "null"], "maxLength": 500},
+                "review_on": {"type": ["string", "null"], "description": "YYYY-MM-DD: when to look at not telling again."}
+            }
+        },
+        "StoredDisclosure": {
+            "type": "object", "required": ["id", "patient_id", "version", "author", "state", "reason", "disclosure"],
+            "properties": {
+                "id": {"type": "string"}, "patient_id": {"type": "string"},
+                "version": {"type": "integer", "description": "1 when recorded; one more for each later step."},
+                "author": {"type": "string"},
+                "state": {"enum": ["recorded", "entered-in-error"]},
+                "reason": {"type": ["string", "null"], "description": "Why it was marked entered in error."},
+                "disclosure": {"$ref": "#/components/schemas/Disclosure"}
+            }
+        },
+        "RecordDisclosure": {
+            "type": "object", "required": ["disclosure"],
+            "properties": {"disclosure": {"$ref": "#/components/schemas/Disclosure"}}
+        },
+        "DisclosureTold": {
+            "type": "object", "required": ["expected_version", "told_at"],
+            "properties": {"expected_version": {"type": "integer"}, "told_at": {"type": "string", "description": "RFC 3339."}}
+        },
+        "MarkDisclosureInError": {
+            "type": "object", "required": ["expected_version", "reason"],
+            "properties": {"expected_version": {"type": "integer"}, "reason": {"type": "string", "maxLength": 500}}
+        },
+        "DisclosureList": {
+            "type": "object", "required": ["disclosures"],
+            "description": "A patient's own list holds only the disclosures they were told about, and none marked entered in error.",
+            "properties": {
+                "disclosures": {"type": "array", "items": {"allOf": [{"$ref": "#/components/schemas/StoredDisclosure"}],
+                    "required": ["from_merged_record"],
+                    "properties": {"from_merged_record": {"type": "boolean"}}}}
+            }
+        }
+    })
+}
+
 /// The schemas for records of asking a person now, and of leaving against advice (RF-10).
 fn asking_now_schemas() -> Value {
     let known = json!({"enum": ["yes", "no", "not-known"]});
@@ -2406,6 +2462,7 @@ fn patient_schemas() -> Value {
         decision_ability_schemas(),
         asking_now_schemas(),
         declined_refusal_schemas(),
+        disclosure_schemas(),
         speaker_schemas(),
         relationship_schemas(),
     ] {
@@ -2707,6 +2764,30 @@ const BODIES: &[(&str, &str, &str, &str, &str, &str)] = &[
         "MarkDeclineInError",
         "200",
         "StoredDecline",
+        "VersionConflict",
+    ),
+    (
+        "POST",
+        "/api/patients/{id}/disclosures",
+        "RecordDisclosure",
+        "201",
+        "StoredDisclosure",
+        "",
+    ),
+    (
+        "POST",
+        "/api/patients/{id}/disclosures/{disclosure_id}/told",
+        "DisclosureTold",
+        "200",
+        "StoredDisclosure",
+        "VersionConflict",
+    ),
+    (
+        "POST",
+        "/api/patients/{id}/disclosures/{disclosure_id}/entered-in-error",
+        "MarkDisclosureInError",
+        "200",
+        "StoredDisclosure",
         "VersionConflict",
     ),
     (
@@ -3061,6 +3142,12 @@ const READS: &[(&str, &str, &str, &[&str])] = &[
         "GET",
         "/api/patients/{id}/declined-refusals",
         "DeclineList",
+        &[],
+    ),
+    (
+        "GET",
+        "/api/patients/{id}/disclosures",
+        "DisclosureList",
         &[],
     ),
     ("GET", "/api/patients/{id}/speakers", "SpeakerList", &[]),

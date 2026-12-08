@@ -916,6 +916,16 @@ pub fn routes() -> Routes {
             "/{id}/declined-refusals/{decline_id}/entered-in-error",
             post(super::declined_refusals::entered_in_error),
         )
+        .add("/{id}/disclosures", post(super::disclosures::create))
+        .add("/{id}/disclosures", get(super::disclosures::list))
+        .add(
+            "/{id}/disclosures/{disclosure_id}/told",
+            post(super::disclosures::told),
+        )
+        .add(
+            "/{id}/disclosures/{disclosure_id}/entered-in-error",
+            post(super::disclosures::entered_in_error),
+        )
         .add("/{id}/speakers", post(super::speakers::create))
         .add("/{id}/speakers", get(super::speakers::list))
         .add("/{id}/speakers/{speaker_id}", put(super::speakers::update))

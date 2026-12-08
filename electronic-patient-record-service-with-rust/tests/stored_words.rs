@@ -16,9 +16,9 @@ use sqlx::{PgPool, Row};
 use std::collections::BTreeSet;
 
 use electronic_patient_record::{
-    adjustments, allergies, consent, death, decision_ability, declined_refusal, emergency, problem,
-    referral, relative_history, results, speakers_store, suspicion, treatment_refusal, typing,
-    watch_list, who_speaks,
+    adjustments, allergies, consent, death, decision_ability, declined_refusal, disclosure,
+    emergency, problem, referral, relative_history, results, speakers_store, suspicion,
+    treatment_refusal, typing, watch_list, who_speaks,
 };
 
 async fn db() -> PgPool {
@@ -224,6 +224,20 @@ fn columns() -> Vec<(&'static str, Words)> {
         (
             "speaker_versions.role",
             Code(words!(who_speaks::Role: Attorney, Guardian, Court, Parent, Relative, Nobody)),
+        ),
+        (
+            "disclosure_versions.state",
+            Code(words!(decision_ability::State: Recorded, EnteredInError)),
+        ),
+        (
+            "disclosure_versions.basis",
+            Code(
+                words!(disclosure::Basis: Consent, Law, CourtOrder, VitalInterests, PublicInterest),
+            ),
+        ),
+        (
+            "disclosure_versions.told",
+            Code(words!(disclosure::Told: Yes, No, NotYet)),
         ),
         (
             "declined_refusal_versions.state",

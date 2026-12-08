@@ -162,7 +162,7 @@ An addition to today's consent provision, all optional, all closed lists:
 }
 ```
 
-`people` is the staff token subject and is as protected as the entry: the person refused is not told. Compelled disclosures are their own append-only record (`what`, `to`, `basis`, `told`, `not_told_because`, `review_on`). **Decision explained:** an access decision keeps the ids of the provisions and the version of the rules it used, and not their words.
+`people` is the staff token subject and is as protected as the entry: the person refused is not told. Compelled disclosures are their own append-only record (`what`, `to`, `basis`, `told`, `not_told_because`, `review_on`). **Built 2026-12-08 (OM-4, service only):** `disclosure_versions` holds every disclosure to a body outside, compelled or not (`compelled`), with `why`, `decided_by` and `disclosed_at` besides; routes under `/api/patients/{id}/disclosures` (see the [service spec](../../electronic-patient-record-service-with-rust/spec/index.md)). `review_on` is required whenever the patient was not told; nothing reminds anyone of it yet. **Decision explained:** an access decision keeps the ids of the provisions and the version of the rules it used, and not their words.
 
 ## Screens, proposed
 

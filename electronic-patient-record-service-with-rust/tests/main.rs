@@ -113,6 +113,8 @@ mod http_deaths;
 mod http_decision_ability;
 #[path = "http_declined_refusals.rs"]
 mod http_declined_refusals;
+#[path = "http_disclosures.rs"]
+mod http_disclosures;
 #[path = "http_entries.rs"]
 mod http_entries;
 #[path = "http_entry_labels.rs"]

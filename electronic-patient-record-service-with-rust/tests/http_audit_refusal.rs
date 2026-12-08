@@ -937,6 +937,52 @@ async fn a_write_whose_audit_row_cannot_be_written_is_refused_on_every_covered_r
         )
         .await;
 
+        // A disclosure outside, the patient told later, and one marked entered in error (OM-4).
+        let withheld = json!({ "what": "the March discharge summary", "to": "the police", "why": "a serious crime",
+            "basis": "public-interest", "compelled": false, "decided_by": "Dr F, Caldicott guardian",
+            "disclosed_at": "2026-01-01T10:00:00Z", "told": "not-yet",
+            "not_told_because": "it would prejudice the investigation", "review_on": "2026-06-01" });
+        refused_then_accepted(db, "POST /api/patients/{id}/disclosures", || async {
+            let r = server
+                .post(&format!("/api/patients/{id}/disclosures"))
+                .json(&json!({ "disclosure": withheld }))
+                .await;
+            (r.status_code(), r.text())
+        })
+        .await;
+        let disclosures = server
+            .get(&format!("/api/patients/{id}/disclosures"))
+            .await
+            .json::<Value>();
+        let disclosure_id = disclosures["disclosures"][0]["id"]
+            .as_str()
+            .expect("a disclosure id")
+            .to_string();
+        refused_then_accepted(
+            db,
+            "POST /api/patients/{id}/disclosures/{disclosure_id}/told",
+            || async {
+                let r = server
+                    .post(&format!("/api/patients/{id}/disclosures/{disclosure_id}/told"))
+                    .json(&json!({ "expected_version": 1, "told_at": "2026-06-01T09:00:00Z" }))
+                    .await;
+                (r.status_code(), r.text())
+            },
+        )
+        .await;
+        refused_then_accepted(
+            db,
+            "POST /api/patients/{id}/disclosures/{disclosure_id}/entered-in-error",
+            || async {
+                let r = server
+                    .post(&format!("/api/patients/{id}/disclosures/{disclosure_id}/entered-in-error"))
+                    .json(&json!({ "expected_version": 2, "reason": "wrong patient" }))
+                    .await;
+                (r.status_code(), r.text())
+            },
+        )
+        .await;
+
         // Who speaks, and a change to it (RF-9).
         let speaker = json!({ "role": "relative", "name": "their sister", "views": [] });
         refused_then_accepted(db, "POST /api/patients/{id}/speakers", || async {

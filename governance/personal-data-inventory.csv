@@ -677,3 +677,23 @@ speaker_current,reason,free-text,Why the version was written as typed,record
 speaker_current,state,none,Stands or entered in error,record
 speaker_current,role,none,What the person is to the patient: attorney or guardian or court or parent or relative or nobody,record
 speaker_current,body,health,Who speaks for the patient: a name; what paper was seen and by whom; what it covers; their views on decisions,record
+disclosure_versions,disclosure_id,none,Random record id,record
+disclosure_versions,version,none,Version counter,record
+disclosure_versions,patient_id,identifier,Links a record to the patient,record
+disclosure_versions,recorded_at,none,When the version was written,record
+disclosure_versions,author,staff-identifier,Who wrote the version,record
+disclosure_versions,reason,free-text,Why it was marked entered in error as typed,record
+disclosure_versions,state,none,Recorded or entered in error,record
+disclosure_versions,basis,preference,The basis on which information was disclosed outside,record
+disclosure_versions,told,preference,Whether the patient was told of a disclosure,record
+disclosure_versions,body,free-text,What was disclosed outside and to whom and why; who decided; whether the patient was told or why not,record
+disclosure_current,disclosure_id,none,Random record id,record
+disclosure_current,version,none,Version counter,record
+disclosure_current,patient_id,identifier,Links a record to the patient,record
+disclosure_current,recorded_at,none,When the version was written,record
+disclosure_current,author,staff-identifier,Who wrote the version,record
+disclosure_current,reason,free-text,Why it was marked entered in error as typed,record
+disclosure_current,state,none,Recorded or entered in error,record
+disclosure_current,basis,preference,The basis on which information was disclosed outside,record
+disclosure_current,told,preference,Whether the patient was told of a disclosure,record
+disclosure_current,body,free-text,What was disclosed outside and to whom and why; who decided; whether the patient was told or why not,record

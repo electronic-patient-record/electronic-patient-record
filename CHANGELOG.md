@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-08 - Disclosures outside are recorded, and the patient reads those they were told about (OM-4, first slice, DR-9, H-090)
+
+- **Added:** migration 55, `disclosure_versions` (append-only, triggers); `disclosure.rs` in the domain crate; `disclosures_store.rs`; routes under `/api/patients/{id}/disclosures` to record one, list them, record that the patient was told, and mark one entered in error; policy resource `Disclosure` (clinical administrator: record, tell, mark; clinician: record, read; patient: read their own). The patient's list holds only those they were told about, and none marked entered in error. Hazard H-090 (open). Specs: the service spec, the refusal-of-disclosure spec; `openapi.json`, `spec/schema-map.md` and the personal-data inventory follow.
+- **Clinical risk:** nothing a clinician sees on screen changes (no screen yet). The patient's API answer gains a list.
+- **Not done / not verified:** no census over outbound paths (the outbox sends nothing yet); no screen for staff or patient; nothing reminds anyone on a review day; the roles are unreviewed.
+
 ## 2026-12-08 - A print of a patient's page is recorded, and the paper says so (OM-5, first slice, H-089)
 
 - **Added:** `POST /api/patients/{id}/printed` (`controllers/prints.rs`): one audit row per print of the record, summary or emergency page; the patient's access log reads it as `printed`. In the UI, `PrintNote.svelte` on those three pages: the emergency sheet's Print button records first, the browser's own print is caught by `beforeprint`, and a line on paper says when it was printed, that it does not change with the record, and whether the print was recorded. A print is never stopped. New words in English and machine-written in the 21 other tables, unreviewed. Hazard H-089 (open). Specs: the service and UI specs; `openapi.json` follows.

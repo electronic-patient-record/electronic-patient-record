@@ -18,6 +18,7 @@ clinician,clinical,TreatmentRefusal,create entered-in-error read search update
 clinician,clinical,DecisionAbility,create entered-in-error read search
 clinician,clinical,AskingNow,create entered-in-error read search
 clinician,resource,DeclinedRefusal,read search
+clinician,resource,Disclosure,create read search
 clinician,clinical,Speakers,create entered-in-error read search update
 clinician,clinical,Observation,create entered-in-error read search update
 clinician,clinical,DiagnosticReport,create entered-in-error read search update
@@ -127,6 +128,7 @@ clinical-admin,purpose,treatment,yes
 clinical-admin,purpose,operations,yes
 clinical-admin,resource,PatientIdentity,create read search update
 clinical-admin,resource,DeclinedRefusal,create entered-in-error read search
+clinical-admin,resource,Disclosure,create entered-in-error read search update
 clinical-admin,resource,Adjustment,create read search update
 clinical-admin,resource,DeathAssertion,create read
 clinical-admin,resource,DeathReports,search
@@ -148,6 +150,7 @@ patient,resource,PatientIdentity,read
 patient,clinical,Encounter,read search
 patient,clinical,Condition,read search
 patient,resource,DeclinedRefusal,read search
+patient,resource,Disclosure,read search
 patient,clinical,Observation,read search
 patient,clinical,MedicationRequest,read search
 patient,clinical,Amendment,create read search update
