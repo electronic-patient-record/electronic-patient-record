@@ -19,7 +19,7 @@ Cinco projetos vivem num só repositório:
 
 ## Executar
 
-É preciso Podman com Compose (não Docker), ou Rust 1.100.0 mais PostgreSQL 19; Node 26 e pnpm para a interface.
+É preciso Podman com Compose (não Docker), ou Rust 1.100.1 mais PostgreSQL 19; Node 26 e pnpm para a interface.
 
 ```sh
 # API with its database and cache. Login is ON: the API refuses to start without the keys that verify tokens.

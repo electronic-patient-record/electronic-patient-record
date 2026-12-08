@@ -26,7 +26,7 @@ permissions:
 
 env:
   # Must equal `channel` in rust-toolchain.toml (the fresh-clone job checks it).
-  RUST_TOOLCHAIN: "1.100.0"
+  RUST_TOOLCHAIN: "1.100.1"
   CARGO_TERM_COLOR: always
   API: electronic-patient-record-service-with-rust
   MATCHER: electronic-patient-record-matcher-with-rust
@@ -84,8 +84,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.100.0
+      # The action has no 1.100.1 branch; @master with an explicit toolchain.
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: 1.100.1
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
         with:
@@ -107,8 +109,10 @@ jobs:
       CARGO_PROFILE_DEV_DEBUG: line-tables-only
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.100.0
+      # The action has no 1.100.1 branch; @master with an explicit toolchain.
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: 1.100.1
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
         with:
@@ -132,7 +136,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.100.0
+      # The action has no 1.100.1 branch; @master with an explicit toolchain.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ${{ env.API }}
@@ -170,7 +177,10 @@ jobs:
       DB_URL: postgres://loco:loco@localhost:5432/electronic_patient_record_test
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.100.0
+      # The action has no 1.100.1 branch; @master with an explicit toolchain.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ${{ env.API }}
@@ -297,7 +307,10 @@ jobs:
       DB_URL: postgres://loco:loco@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.100.0
+      # The action has no 1.100.1 branch; @master with an explicit toolchain.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
@@ -416,8 +429,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # cargo-llvm-cov needs the llvm-tools component to merge and read the profiles.
-      - uses: dtolnay/rust-toolchain@1.100.0
+      # The action has no 1.100.1 branch; @master with an explicit toolchain.
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: 1.100.1
           components: llvm-tools
       - uses: taiki-e/install-action@v2
         with:

@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-08 - Rust 1.100.1; serde_json 1.0.157 and fhir 4.2.9 (the maintainer approved their newness)
+
+- **Changed:** `rust-toolchain.toml`, `RUST_TOOLCHAIN` in CI, the Containerfile's builder image and the docs that name the pin are 1.100.1. `dtolnay/rust-toolchain` has no `1.100.1` branch, so CI and release use `@master` with `toolchain: 1.100.1`.
+- **Updated:** `serde_json` 1.0.154 to 1.0.157 in the matcher's and the service's lockfiles, which clears the three advisories that failed `cargo deny` on `main` since `e10aea84f`; `fhir` 4.2.5 to 4.2.9 in the service (the maintainer's change to `Cargo.toml`). Each was published under cargo's two-day minimum age; the maintainer approved that on 2026-12-08, and the lockfiles were resolved with `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow`.
+- **Clinical risk:** none expected; no behaviour was meant to change.
+- **Not done / not verified:** the other serde crates had no newer version. `@master` of the toolchain action is not pinned to a commit. The UI's `package.json` and `pnpm-lock.yaml` changes in the working tree are not part of this commit. The container image was not built.
+
 ## 2026-12-08 - Every task rule says where it comes from (OM-1, first slice, H-059)
 
 - **Added:** `source_attributes.rs` in the domain crate. Every task rule, built in or in a site's `EPR_TASK_RULES_FILE`, must carry `[rule.source]` (author, evidence, evidence_on, population, limits, predictive), none empty, `not-known` allowed; a file without it does not load, so the service does not start. `POST /api/tasks/dry-run` returns each planned task's `source`; `openapi.json` follows. Specs: `spec/clinical-workflows/task-rules.md`, `spec/09-api-surface.md`.

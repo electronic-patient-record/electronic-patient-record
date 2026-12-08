@@ -19,7 +19,7 @@
 
 ## 執行
 
-需要帶 Compose 的 Podman(不是 Docker),或 Rust 1.100.0 加 PostgreSQL 19;介面需要 Node 26 和 pnpm。
+需要帶 Compose 的 Podman(不是 Docker),或 Rust 1.100.1 加 PostgreSQL 19;介面需要 Node 26 和 pnpm。
 
 ```sh
 # API with its database and cache. Login is ON: the API refuses to start without the keys that verify tokens.

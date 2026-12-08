@@ -17,7 +17,7 @@ Project site: <https://electronic-patient-record.github.io> (source: [electronic
 | [`electronic-patient-record-mobile-app-with-swift`](electronic-patient-record-mobile-app-with-swift) | iOS app: Swift 6, SwiftUI, Lily Design System for Swift; a scaffold | `sh scripts/fetch-lily.sh`, then open `App/ElectronicPatientRecord.xcodeproj` | `swift test`; the iOS Simulator build |
 | [`electronic-patient-record-mobile-app-with-kotlin`](electronic-patient-record-mobile-app-with-kotlin) | Android app: Kotlin, Jetpack Compose, Lily Design System for Kotlin; a scaffold | `sh scripts/fetch-lily.sh && ./gradlew :app:installDebug` | `./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug` |
 
-The Rust toolchain is pinned in [`rust-toolchain.toml`](rust-toolchain.toml) (1.100.0). The UI needs Node 26 and
+The Rust toolchain is pinned in [`rust-toolchain.toml`](rust-toolchain.toml) (1.100.1). The UI needs Node 26 and
 pnpm; its browser tests stub the backend, so they do not need the service.
 
 ## Run the API from a fresh clone
