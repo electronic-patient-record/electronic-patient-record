@@ -1210,18 +1210,28 @@ fn capability() -> serde_json::Value {
             resource
         })
         .collect();
-    serde_json::json!({
+    let mut statement = serde_json::json!({
         "resourceType": "CapabilityStatement",
         "status": "draft",
         "experimental": true,
         "date": "2026-10-21",
         "kind": "instance",
         "software": { "name": "electronic-patient-record", "version": env!("CARGO_PKG_VERSION") },
-        "fhirVersion": "4.0.1",
+        "fhirVersion": crate::standards::FHIR_VERSION,
         "format": ["json"],
-        "description": "NOT FOR CLINICAL USE. Patient identity (read, search-type, create and update with If-Match), allergies (search by patient, read-only) and audit events. No history, delete, conditional create, paging or search prefixes.",
+        "description": format!("NOT FOR CLINICAL USE. Patient identity (read, search-type, create and update with If-Match), allergies (search by patient, read-only) and audit events. No history, delete, conditional create, paging or search prefixes. {}", crate::standards::targets_sentence()),
         "rest": [{ "mode": "server", "resource": resources }],
-    })
+    });
+    // A guide is listed only once claimed (OM-15); FHIR JSON allows no empty array.
+    let guides = crate::standards::claimed_guides();
+    if !guides.is_empty() {
+        crate::json::set(
+            &mut statement,
+            "implementationGuide",
+            serde_json::json!(guides),
+        );
+    }
+    statement
 }
 
 async fn metadata() -> Response {
@@ -1330,6 +1340,22 @@ mod tests {
             },
             flag: None,
         }
+    }
+
+    #[test]
+    fn the_capability_statement_claims_only_what_the_standards_table_claims() {
+        let c = capability();
+        assert_eq!(c["fhirVersion"], crate::standards::FHIR_VERSION);
+        // Nothing is claimed, so the field is absent (FHIR JSON allows no empty array).
+        assert!(crate::standards::claimed_guides().is_empty());
+        assert!(c.get("implementationGuide").is_none());
+
+        assert!(
+            c["description"]
+                .as_str()
+                .unwrap()
+                .contains(&crate::standards::targets_sentence())
+        );
     }
 
     #[test]

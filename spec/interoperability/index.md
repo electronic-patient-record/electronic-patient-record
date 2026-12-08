@@ -1,8 +1,41 @@
 # Interoperability
 
-FHIR R4 (4.0.1) with UK Core and US Core 6.1.0 (tracking 8.x), IPS; SMART App Launch 2.2; CDS Hooks 2.0; Bulk Data 2.0; HL7 v2.5.1 inbound (ADT, ORU, SIU); C-CDA only when a US network requires it (HTI-5 would drop it, not final). Tasks IO-1 to IO-8, OR-3.
+FHIR R4 (4.0.1) with UK Core 2.0.1 and US Core 6.1.0 (newest 9.0.0), IPS; SMART App Launch 2.2.0; CDS Hooks 2.0; Bulk Data 2.0.0 (newest 3.0.0, OQ-OM5); the versions are fixed in [Standard versions targeted](#standard-versions-targeted-om-15); HL7 v2.5.1 inbound (ADT, ORU, SIU); C-CDA only when a US network requires it (HTI-5 would drop it, not final). Tasks IO-1 to IO-8, OR-3.
 
 Planned; nothing here is built yet unless stated. **Built (2026-10-21):** `/fhir/R4/Patient`, a read-only `/fhir/R4/AllergyIntolerance?patient=` and `/fhir/R4/metadata` (controller `controllers/fhir.rs`; see the service spec) over `interop::fhir_patient` (FHIR R4 `Patient` <-> the identity record, via the `fhir` crate), `interop::fhir_allergy` (an allergy out as `AllergyIntolerance`; empty is never "none"; one entered in error is sent only to a receiver that asks for those alone, `verification-status=entered-in-error`, and says only that it is withdrawn; a vital sign the same with `status`), `mllp` and `adt_feed` (an MLLP listener for ADT feeds, off by default; see [`operations/hl7`](../../operations/hl7/README.md)) over `interop::hl7_adt` (HL7 v2 ADT A01/A04/A08/A28/A31 to an identity record, with `AA`/`AE`/`AR` acknowledgements, via `er7` and `hl7`) and `interop::terminology` (SNOMED CT identifier check, via `snomed`). See also [the `openehr` crate compared with this project](openehr-comparison.md) and the draft [closed-loop referral state model](closed-loop-referral.md) (CA-3, PA-14, plan.md §24). Proposed hardening of the HL7 v2 feed (acknowledgements, ordering, privacy of the control id, feed health): [HL7 v2 feed hardening](hl7-v2-feed-hardening.md) (IH, plan.md §36, not built). Source: [`../../plan.md`](../../plan.md).
+
+## Standard versions targeted (OM-15)
+
+Each standard below is named with the version this project builds towards. **Claimed** means the service's
+`/fhir/R4/metadata` says it conforms: only FHIR R4 itself is, and no guide is, because none is built and validated yet
+(IO-2 to IO-4). A target is not a claim: the CapabilityStatement names every target in its `description` as a target
+and lists in `implementationGuide` only those claimed. This table, `src/standards.rs` and the CapabilityStatement are
+held together by `standards::tests` in the service: a change to one fails the test until the others follow.
+
+| Standard | Package | Version | Claimed | Tasks |
+| --- | --- | --- | --- | --- |
+| FHIR R4 | hl7.fhir.r4.core | 4.0.1 | yes | IO-1 |
+| UK Core | fhir.r4.ukcore.stu2 | 2.0.1 | no | IO-3 |
+| US Core | hl7.fhir.us.core | 6.1.0 | no | IO-3 |
+| USCDI | - | v3 | no | IO-3 |
+| SMART App Launch | hl7.fhir.uv.smart-app-launch | 2.2.0 | no | IO-2 |
+| Bulk Data Access | hl7.fhir.uv.bulkdata | 2.0.0 | no | IO-4 |
+
+Why these versions, read 2026-12-08:
+
+- **UK Core 2.0.1** (STU2, 16 July 2024) is the newest release on HL7 UK's version history; the "STU3" entries there are
+  development builds (`fhir.r4.ukcore.stu3.currentbuild`), not releases. The Wales package read on 2026-11-09 depends on
+  `fhir.r4.ukcore.stu2` 2.0.2, which the history page does not list ([Wales](../wales/index.md)).
+- **US Core 6.1.0 and USCDI v3** are what US certification requires from 1 January 2026 (plan §5). The newest published
+  US Core is 9.0.0 (USCDI v6); the project tracks it but does not target it until a market needs it.
+- **SMART App Launch 2.2.0** (STU 2.2) is the current published version.
+- **Bulk Data Access 2.0.0** (STU2) is what the plan and IO-4 name. 3.0.0 (STU3, trial use, active as of 2025-12-11) is now
+  the current published version: which to build is OQ-OM5.
+- IPS and CDS Hooks are not in the table yet: their versions were not checked on this pass.
+
+Sources: [UK Core version history](https://simplifier.net/guide/ukcoreversionhistory),
+[US Core](https://hl7.org/fhir/us/core/), [SMART App Launch](https://hl7.org/fhir/smart-app-launch/),
+[Bulk Data Access](https://hl7.org/fhir/uv/bulkdata/en/), all read 2026-12-08.
 
 ## National standards
 

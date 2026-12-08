@@ -37,6 +37,7 @@ pub mod crypto;
 pub mod cursor;
 pub use electronic_patient_record_domain::treatment_refusal;
 pub mod controllers;
+pub mod standards;
 pub mod treatment_refusals_store;
 pub use electronic_patient_record_domain::dates;
 pub use electronic_patient_record_domain::death;

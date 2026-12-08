@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-08 - The standard versions targeted are named, and metadata claims only what is claimed (OM-15)
+
+- **Added:** a table of standard versions in `spec/interoperability` (FHIR R4 4.0.1 claimed; UK Core 2.0.1, US Core 6.1.0, USCDI v3, SMART App Launch 2.2.0, Bulk Data Access 2.0.0 targeted, not claimed), read from the publishers on 2026-12-08; `src/standards.rs`; `/fhir/R4/metadata` takes its FHIR version from it and its description names the targets as targets. A test holds the spec table, the code and the CapabilityStatement together. OQ-OM5 asks whether Bulk Data should be 2.0.0 or the newer 3.0.0.
+- **Clinical risk:** none; no clinical screen or record changes.
+- **Not done / not verified:** IPS and CDS Hooks versions were not checked and are not in the table; the R5 statement is not under the test (it claims no guide); the UK Core version history lists 2.0.1 while the Wales package depends on 2.0.2, which is not explained; whether US certification accepts Bulk Data 3.0.0 was not checked.
+
 ## 2026-12-08 - Disclosures outside are recorded, and the patient reads those they were told about (OM-4, first slice, DR-9, H-090)
 
 - **Added:** migration 55, `disclosure_versions` (append-only, triggers); `disclosure.rs` in the domain crate; `disclosures_store.rs`; routes under `/api/patients/{id}/disclosures` to record one, list them, record that the patient was told, and mark one entered in error; policy resource `Disclosure` (clinical administrator: record, tell, mark; clinician: record, read; patient: read their own). The patient's list holds only those they were told about, and none marked entered in error. Hazard H-090 (open). Specs: the service spec, the refusal-of-disclosure spec; `openapi.json`, `spec/schema-map.md` and the personal-data inventory follow.
