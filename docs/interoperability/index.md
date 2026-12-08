@@ -18,7 +18,7 @@ Failures of exchange become safety events when a record cannot be found at the p
 
 ## What the project says today
 
-- **Standards plan** (`spec/interoperability/index.md`): FHIR R4 with UK Core and US Core, IPS, SMART App Launch 2.2, CDS Hooks 2.0, Bulk Data 2.0, HL7 v2.5.1 inbound (ADT, ORU, SIU), C-CDA only if a US network requires it. Tasks IO-1 to IO-19, OR-3.
+- **Standards plan** (`spec/interoperability/index.md`): FHIR R4 with UK Core and US Core, IPS, SMART App Launch 2.2, CDS Hooks 2.0, Bulk Data 3.0.0, HL7 v2.5.1 inbound (ADT, ORU, SIU), C-CDA only if a US network requires it. Tasks IO-1 to IO-19, OR-3.
 - **Built:** `/fhir/R4/metadata`, `Patient`, `AllergyIntolerance`, read-only `Observation` search; a census test that the stated interactions equal the mounted routes (IO-1); `interop::fhir_patient` and `fhir_allergy` via the `fhir` crate; a read-only R5 facade, where conversion loss fails the response (IO-16); an HL7 v2 reader for ADT A01, A04, A08, A28 and A31 with `AA`/`AE`/`AR` acknowledgements, and an MLLP listener that is off unless `EPR_MLLP_BIND` is set (OR-3); an OpenAPI 3.1 document derived from the routes (OS-7).
 - **Test oracle:** the HL7 FHIR validator, in `tests/fhir_validator.rs` and the CI job `fhir-validator`, with a control that must fail. This proves only what the validator checks.
 - **Not built:** SMART App Launch (IO-2), conformance via Inferno (after IO-2 and IO-4), Bulk `$export` (IO-4), IPS `$summary` (IO-5), Subscriptions (IO-6), SQL-on-FHIR (IO-7), EHI export (IO-8), UK national health APIs (IO-9), SMART Health Links (IO-10), national profile packs (IO-18, a design only: OS-10 "Pack mechanism", proposed and not confirmed by the maintainer), outbound HL7 or an outbox sink (OS-3, partly landed; no worker).

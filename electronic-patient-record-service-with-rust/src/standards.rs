@@ -51,7 +51,7 @@ pub const TARGETS: [Target; 6] = [
     Target {
         name: "Bulk Data Access",
         package: "hl7.fhir.uv.bulkdata",
-        version: "2.0.0",
+        version: "3.0.0",
         claimed: false,
     },
 ];

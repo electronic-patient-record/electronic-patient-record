@@ -216,4 +216,4 @@ No answers recorded yet, except where a row says decided or proposed.
 | OQ-OM2 | Who may raise a health concern, may a patient raise one from the portal, and how is a concern turned into a problem or closed? (OM-3) | clinical lead, Clinical Safety Officer |
 | OQ-OM3 | Which growth reference, by place and age, and are its data licensed for use in software? (OM-7) | paediatric lead, legal |
 | OQ-OM4 | Which social-needs instruments, who may see the answers, and how does a patient decline without it being recorded against them? (OM-11) | clinical lead, privacy lead, patients |
-| OQ-OM5 | Bulk Data Access 2.0.0, which the plan names, or 3.0.0, the current published version since 2025-12-11? Which does US certification accept? (OM-15, IO-4) | interoperability lead |
+| OQ-OM5 | Bulk Data Access 2.0.0, which the plan names, or 3.0.0, the current published version since 2025-12-11? Which does US certification accept? **Decided 2026-12-08: 3.0.0**; US certification's acceptance not checked (OM-15, IO-4) | interoperability lead |

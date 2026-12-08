@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-08 - Bulk Data Access 3.0.0 is the version targeted (OQ-OM5)
+
+- **Changed:** the maintainer chose Bulk Data Access 3.0.0 (STU3, current since 2025-12-11) over 2.0.0. The table of standard versions, `src/standards.rs` (and so `/fhir/R4/metadata`'s list of targets), the plan, the agent and docs pages follow; OQ-OM5 is decided.
+- **Clinical risk:** none.
+- **Not done / not verified:** whether US certification accepts 3.0.0 was not checked; what changed between 2.0.0 and 3.0.0 was not read, and `spec/data-exchange` still describes the 2.0.0 text; `$export` is not built (IO-4).
+
 ## 2026-12-08 - The standard versions targeted are named, and metadata claims only what is claimed (OM-15)
 
 - **Added:** a table of standard versions in `spec/interoperability` (FHIR R4 4.0.1 claimed; UK Core 2.0.1, US Core 6.1.0, USCDI v3, SMART App Launch 2.2.0, Bulk Data Access 2.0.0 targeted, not claimed), read from the publishers on 2026-12-08; `src/standards.rs`; `/fhir/R4/metadata` takes its FHIR version from it and its description names the targets as targets. A test holds the spec table, the code and the CapabilityStatement together. OQ-OM5 asks whether Bulk Data should be 2.0.0 or the newer 3.0.0.

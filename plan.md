@@ -157,7 +157,7 @@ with a small dependency tree, is the product.
 | Profiles | **UK Core** and **US Core 6.1.0** (USCDI v3, required from 1 January 2026), tracking US Core 8.x (USCDI v5); **IPS** for patient summaries | These are the two first markets. IPS is the cross-border summary format. **[uncertain]** current UK Core and IPS release numbers. |
 | App platform | **SMART App Launch 2.2** (EHR launch, standalone launch, PKCE, granular scopes, backend services) | ONC (g)(10). It also makes ambient scribes and specialty tools pluggable. |
 | Decision support | **CDS Hooks 2.0** (`patient-view`, `order-select`, `order-sign`) plus an internal rule engine; CQL later | External CDS services are the norm. Do not build a drug knowledge base ourselves. |
-| Population export | **Bulk Data 2.0** `$export` (NDJSON); **SQL-on-FHIR v2** ViewDefinitions for analytics | Keeps analytics off the clinical database. |
+| Population export | **Bulk Data 3.0.0** `$export` (NDJSON); **SQL-on-FHIR v2** ViewDefinitions for analytics | Keeps analytics off the clinical database. |
 | Legacy feeds | **HL7 v2.5.1** inbound ADT / ORU / SIU through an adapter; outbound VXU later | Labs, ADT and devices still use v2. |
 | Documents | IPS document `$summary`; **C-CDA R2.1** export only when a US network requires it | HTI-5 (proposed, not final) would drop C-CDA criteria. Do not invest early. |
 | Terminology | SNOMED CT, LOINC, UCUM, ICD-10 / ICD-11, RxNorm (US), dm+d (UK), CVX. External terminology server (Snowstorm or Ontoserver) behind a `TerminologyService` trait, with an embedded subset for tests | Licensing and size make embedding the full content wrong. SNOMED is free in member countries. CPT needs an AMA licence. |
