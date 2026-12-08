@@ -24,6 +24,24 @@ reason, a unit and ranges. It has no source, no device, no capture time apart fr
 validated or rejected state. EM-11 and RC-11 add them; no score is computed anywhere yet, so nothing counts an
 unvalidated reading today.
 
+## An average names its inputs (OM-10)
+
+**Built 2026-12-08, the rule only** (`derived_average.rs` in the domain crate; no route, store or screen yet). A derived
+value, such as the average of a week of home blood pressure readings, carries everything needed to recompute it:
+
+1. **The readings used**, by id, in time order, and **the readings dropped**, each with why: `missing` (no value; it is
+   never counted as zero), `not-finite`, `time-not-readable`, or `first-day` where the rule discards the first day.
+2. **The rule and its version** (`id@version`), with where it comes from (OM-1's source attributes). A change to what a
+   rule counts is a new version.
+3. **No value with a reason** when the readings fall on too few days (`too-few-days`), never a smaller average.
+4. **Days are the site's local days**, so a reading late in the evening falls on the day the patient lived it.
+
+The first rule is NICE NG136's home blood pressure monitoring: readings on at least 4 days, the first day's discarded,
+the mean of the rest ([NICE NG136, recommendations](https://www.nice.org.uk/guidance/NG136/chapter/Recommendations),
+read 2026-12-08). Systolic and diastolic are averaged by a call each. The rule does not check that two readings a day
+were taken a minute apart, seated, morning and evening: that is in its `limits`. Ambulatory monitoring (at least 14
+waking readings) is not a rule yet.
+
 ## Not decided
 
 - How long an unvalidated reading may wait before it is flagged as unvalidated on a handover (a unit's policy).

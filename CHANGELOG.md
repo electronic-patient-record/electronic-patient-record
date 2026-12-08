@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-08 - An average of readings names its inputs and its rule (OM-10 first slice, H-091)
+
+- **Added:** `derived_average.rs` in the domain crate: averages readings under a named, versioned rule with its source; the answer names the readings used and those dropped with why (missing, time not readable, first day), gives no value with a reason when there are too few days, and counts days in the site's zone. The first rule is NICE NG136's home blood pressure monitoring. Spec: `spec/device-readings`. Hazard H-091 (open).
+- **Clinical risk:** none on screen yet: nothing calls the rule. When something does, it decides an average a clinician may diagnose from.
+- **Not done / not verified:** no route, store or screen; no ambulatory rule; the rule does not check two readings a minute apart, seated, morning and evening; NICE's text was read through a search summary of its recommendations page, not the page itself.
+
 ## 2026-12-08 - Bulk Data Access 3.0.0 is the version targeted (OQ-OM5)
 
 - **Changed:** the maintainer chose Bulk Data Access 3.0.0 (STU3, current since 2025-12-11) over 2.0.0. The table of standard versions, `src/standards.rs` (and so `/fhir/R4/metadata`'s list of targets), the plan, the agent and docs pages follow; OQ-OM5 is decided.
