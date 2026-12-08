@@ -30,7 +30,7 @@ Sources: examples of trusts choosing a mental-health or community system partly 
 
 A **specialty view** is how one specialty (renal, cardiology, diabetes) sees and works the same record. It is configuration, delivered as a **pack** (the pack mechanism of OS-10 and IO-18), not code in the core and not a separate record.
 A specialty pack can hold: the value sets of codes the specialty uses; a layout of widgets (trend charts, tables) for its summary page; forms (FHIR `Questionnaire`) and any registry data-set mapping; alert thresholds, each with a review status; and pathway templates ([pathway design](pathway-design.md)).
-Rules: a specialty view **adds, it never hides** the banner, allergies and alerts; permissions are those of the role, not the view; a clinician may switch views; the default view comes from the clinic or role; a view is clinician-reviewed before use and says who reviewed it (never claimed by the project).
+Rules: a specialty view **adds, it never hides** the banner, allergies and alerts; on the summary page a layout may reorder or hide only a movable section, and one that names a pinned section is refused whole (OM-2, H-088; the pinned list is in the [UI spec](../electronic-patient-record-ui-with-svelte/spec/index.md)); permissions are those of the role, not the view; a clinician may switch views; the default view comes from the clinic or role; a view is clinician-reviewed before use and says who reviewed it (never claimed by the project).
 
 ### Worked example: renal (draft, to be written with a renal clinician)
 

@@ -14,7 +14,7 @@
   import { loadRefusals, type RefusalLoad } from "#lib/treatment-refusals.js";
   import PatientBanner from "#lib/PatientBanner.svelte";
   import type { Stored } from "#lib/patient.js";
-  import { latestReadings } from "#lib/summary.js";
+  import { latestReadings, sectionsFor } from "#lib/summary.js";
   import { TEXT } from "#lib/i18n.js";
   import {
     assessmentText,
@@ -27,6 +27,9 @@
   } from "#lib/vitals.js";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
+  // OM-2: the sections in order. No care-setting layout is loaded yet, so this is the default; a layout that
+  // names a pinned section would be refused whole and the default shown.
+  const sections = sectionsFor(null);
   const id = $derived(page.params.id);
 
   let stored = $state<Stored | null>(null);
@@ -104,86 +107,90 @@
 {/if}
 
 {#if stored}
-  <PatientBanner {stored} {allergies} {death} {adjustments} {refusals} />
-
-  <section aria-labelledby="sum-allergies-h">
-    <h2 id="sum-allergies-h">{TEXT.summaryAllergies}</h2>
-    {#if allergies === null}
-      <p role="status">{TEXT.loading}</p>
-    {:else if allergies.status === 403}
-      <p>{TEXT.allergyNotShown}</p>
-    {:else if allergies.status !== 200 || !allergies.data}
-      <p role="alert">{TEXT.allergyLoadFailed}</p>
-    {:else}
-      {@const data = allergies.data}
-      {@const standing = data.allergies.filter(
-        (a) => a.allergy.status !== "entered-in-error",
-      )}
-      {#if standing.length === 0}
-        <p>{TEXT.allergyNone}</p>
-      {:else}
-        <ul>
-          {#each standing as a (a.id)}
-            <li>
-              {allergyLine(a)}
-              {#each data.amendment_notices?.[a.id] ?? [] as n, i (i)}
-                <p role="note">{noticeText(n)}</p>
+  {#each sections as section (section)}
+    {#if section === "banner"}
+      <PatientBanner {stored} {allergies} {death} {adjustments} {refusals} />
+    {:else if section === "allergies"}
+      <section aria-labelledby="sum-allergies-h">
+        <h2 id="sum-allergies-h">{TEXT.summaryAllergies}</h2>
+        {#if allergies === null}
+          <p role="status">{TEXT.loading}</p>
+        {:else if allergies.status === 403}
+          <p>{TEXT.allergyNotShown}</p>
+        {:else if allergies.status !== 200 || !allergies.data}
+          <p role="alert">{TEXT.allergyLoadFailed}</p>
+        {:else}
+          {@const data = allergies.data}
+          {@const standing = data.allergies.filter(
+            (a) => a.allergy.status !== "entered-in-error",
+          )}
+          {#if standing.length === 0}
+            <p>{TEXT.allergyNone}</p>
+          {:else}
+            <ul>
+              {#each standing as a (a.id)}
+                <li>
+                  {allergyLine(a)}
+                  {#each data.amendment_notices?.[a.id] ?? [] as n, i (i)}
+                    <p role="note">{noticeText(n)}</p>
+                  {/each}
+                </li>
               {/each}
-            </li>
+            </ul>
+          {/if}
+        {/if}
+      </section>
+    {:else if section === "vitals"}
+      <section aria-labelledby="sum-vitals-h">
+        <h2 id="sum-vitals-h">{TEXT.summaryVitals}</h2>
+        {#if vitals === null}
+          <p role="status">{TEXT.loading}</p>
+        {:else if vitals.status === 403}
+          <p>{TEXT.summaryVitalsNotShown}</p>
+        {:else if vitals.status !== 200 || !vitals.observations}
+          <p role="alert">{TEXT.summaryVitalsFailed}</p>
+        {:else if latest.length === 0}
+          <p>{TEXT.summaryVitalsNone}</p>
+        {:else}
+          <p>{TEXT.summaryVitalsNote}</p>
+          <ul>
+            {#each latest as o (o.id)}
+              <li>
+                {vitalName(o.code)} · {valueText(o)} · {assessmentText(o)} ·
+                <time datetime={o.effective_at}>
+                  {siteWhenText(o.effective_at, siteZone)}
+                </time>
+                · {writtenText(o, siteZone)}
+                {#each vitals.notices[o.id] ?? [] as n, i (i)}
+                  <p role="note">{noticeText(n)}</p>
+                {/each}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </section>
+    {:else if section === "elsewhere"}
+      <!-- Two lists, because they say different things (AG-5): what the system can hold and this page does not show, and
+           what it has no place for. `tests/unit/summary.test.ts` holds each to the service's routes. -->
+      <section aria-labelledby="sum-elsewhere-h">
+        <h2 id="sum-elsewhere-h">{TEXT.summaryElsewhere}</h2>
+        <p>{TEXT.summaryElsewhereNote}</p>
+        <ul>
+          {#each Object.values(TEXT.summaryElsewhereItems) as name (name)}
+            <li>{name}</li>
           {/each}
         </ul>
-      {/if}
+      </section>
+    {:else if section === "not-kept"}
+      <section aria-labelledby="sum-notkept-h">
+        <h2 id="sum-notkept-h">{TEXT.summaryNotKept}</h2>
+        <p>{TEXT.summaryNotKeptNote}</p>
+        <ul>
+          {#each Object.values(TEXT.summaryNotKeptItems) as name (name)}
+            <li>{name}</li>
+          {/each}
+        </ul>
+      </section>
     {/if}
-  </section>
-
-  <section aria-labelledby="sum-vitals-h">
-    <h2 id="sum-vitals-h">{TEXT.summaryVitals}</h2>
-    {#if vitals === null}
-      <p role="status">{TEXT.loading}</p>
-    {:else if vitals.status === 403}
-      <p>{TEXT.summaryVitalsNotShown}</p>
-    {:else if vitals.status !== 200 || !vitals.observations}
-      <p role="alert">{TEXT.summaryVitalsFailed}</p>
-    {:else if latest.length === 0}
-      <p>{TEXT.summaryVitalsNone}</p>
-    {:else}
-      <p>{TEXT.summaryVitalsNote}</p>
-      <ul>
-        {#each latest as o (o.id)}
-          <li>
-            {vitalName(o.code)} · {valueText(o)} · {assessmentText(o)} ·
-            <time datetime={o.effective_at}>
-              {siteWhenText(o.effective_at, siteZone)}
-            </time>
-            · {writtenText(o, siteZone)}
-            {#each vitals.notices[o.id] ?? [] as n, i (i)}
-              <p role="note">{noticeText(n)}</p>
-            {/each}
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </section>
-
-  <!-- Two lists, because they say different things (AG-5): what the system can hold and this page does not show, and
-       what it has no place for. `tests/unit/summary.test.ts` holds each to the service's routes. -->
-  <section aria-labelledby="sum-elsewhere-h">
-    <h2 id="sum-elsewhere-h">{TEXT.summaryElsewhere}</h2>
-    <p>{TEXT.summaryElsewhereNote}</p>
-    <ul>
-      {#each Object.values(TEXT.summaryElsewhereItems) as name (name)}
-        <li>{name}</li>
-      {/each}
-    </ul>
-  </section>
-
-  <section aria-labelledby="sum-notkept-h">
-    <h2 id="sum-notkept-h">{TEXT.summaryNotKept}</h2>
-    <p>{TEXT.summaryNotKeptNote}</p>
-    <ul>
-      {#each Object.values(TEXT.summaryNotKeptItems) as name (name)}
-        <li>{name}</li>
-      {/each}
-    </ul>
-  </section>
+  {/each}
 {/if}

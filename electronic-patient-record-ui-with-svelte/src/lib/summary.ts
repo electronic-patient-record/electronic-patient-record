@@ -12,3 +12,65 @@ export function latestReadings(
 ): StoredObservation[] {
   return trends(observations).flatMap((t) => (t.rows[0] ? [t.rows[0]] : []));
 }
+
+/**
+ * The summary page's sections (OM-2, `spec/care-settings.md` §3). A care-setting or specialty layout may
+ * reorder and hide the movable ones; it never reaches a pinned one. The banner (with refusals, adjustments
+ * and death) and the allergies stay first, and the two lists of what the page does not show stay last,
+ * because hiding them would make an absence look like "none". `tests/unit/summary.test.ts` holds this list
+ * to the sections the page renders.
+ */
+export const PINNED_FIRST = ["banner", "allergies"] as const;
+export const MOVABLE = ["vitals"] as const;
+export const PINNED_LAST = ["elsewhere", "not-kept"] as const;
+
+export type Movable = (typeof MOVABLE)[number];
+export type SummarySection =
+  (typeof PINNED_FIRST)[number] | Movable | (typeof PINNED_LAST)[number];
+
+/** A layout: the movable sections to show, in order. A movable section left out is hidden. */
+export type SummaryLayout = { show: string[] };
+
+export type LayoutResult =
+  { ok: true; sections: SummarySection[] } | { ok: false; problems: string[] };
+
+const PINNED: readonly string[] = [...PINNED_FIRST, ...PINNED_LAST];
+
+/**
+ * The sections to render under `layout`, or why the layout is refused. A layout that names a pinned
+ * section (even to keep it), an unknown section, or one twice is refused whole: nothing of it is used,
+ * and the caller shows the default. With no layout, every section shows in the default order.
+ */
+export function applyLayout(layout: SummaryLayout | null): LayoutResult {
+  const show = layout ? layout.show : [...MOVABLE];
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const name of show) {
+    if (PINNED.includes(name)) {
+      problems.push(`${name} is pinned: a layout may not move or hide it`);
+    } else if (!(MOVABLE as readonly string[]).includes(name)) {
+      problems.push(`${name} is not a summary section`);
+    } else if (seen.has(name)) {
+      problems.push(`${name} is named twice`);
+    }
+    seen.add(name);
+  }
+  if (problems.length > 0) return { ok: false, problems };
+  return {
+    ok: true,
+    sections: [...PINNED_FIRST, ...(show as Movable[]), ...PINNED_LAST],
+  };
+}
+
+/** Every section, in the default order: what shows with no layout. */
+export const DEFAULT_SECTIONS: SummarySection[] = [
+  ...PINNED_FIRST,
+  ...MOVABLE,
+  ...PINNED_LAST,
+];
+
+/** The sections to render: the layout's, or the default when there is none or it is refused. */
+export function sectionsFor(layout: SummaryLayout | null): SummarySection[] {
+  const r = applyLayout(layout);
+  return r.ok ? r.sections : DEFAULT_SECTIONS;
+}

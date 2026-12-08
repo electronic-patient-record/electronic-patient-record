@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-08 - The summary page's layout can never hide safety sections (OM-2, first slice, H-088)
+
+- **Added:** `sectionsFor` and `applyLayout` in `lib/summary.ts`; `/patients/[id]/summary` renders its sections through them. The banner and allergies are pinned first, the two lists of what the page does not show are pinned last, and vital signs are the one movable section. A layout naming a pinned, unknown or repeated section is refused whole. Hazard H-088 (open). Specs: the UI spec, `spec/care-settings.md`.
+- **Clinical risk:** what a clinician sees is unchanged today (no layout is loaded, so the default shows in the old order). The control is for layouts to come.
+- **Not done / not verified:** nothing loads a layout; the full patient page is not under the guard; which sections are safety-critical is the author's choice, unreviewed. Ran the UI's lint, check and unit tests (674), and the four browser tests that open the summary; the rest of the browser suite was not run.
+
 ## 2026-12-08 - Rust 1.100.1; serde_json 1.0.157 and fhir 4.2.9 (the maintainer approved their newness)
 
 - **Changed:** `rust-toolchain.toml`, `RUST_TOOLCHAIN` in CI, the Containerfile's builder image and the docs that name the pin are 1.100.1. `dtolnay/rust-toolchain` has no `1.100.1` branch, so CI and release use `@master` with `toolchain: 1.100.1`.

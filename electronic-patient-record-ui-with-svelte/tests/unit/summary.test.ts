@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { STRINGS } from "../../src/lib/strings";
-import { latestReadings } from "../../src/lib/summary";
+import {
+  applyLayout,
+  DEFAULT_SECTIONS,
+  latestReadings,
+  PINNED_FIRST,
+  PINNED_LAST,
+  sectionsFor,
+} from "../../src/lib/summary";
 import type { StoredObservation } from "../../src/lib/vitals";
 
 const o = (over: Partial<StoredObservation>): StoredObservation => ({
@@ -104,5 +111,74 @@ describe("what the summary says it does not show (AG-5)", () => {
       expect(words.toLowerCase()).not.toContain("nothing is held");
     }
     expect(STRINGS.summaryElsewhereNote).toContain("can hold");
+  });
+});
+
+describe("summary layout (OM-2)", () => {
+  const page = readFileSync(
+    "src/routes/patients/[id]/summary/+page.svelte",
+    "utf8",
+  );
+
+  it("knows every section the page renders, and the page renders every section it knows", () => {
+    const rendered = [...page.matchAll(/section === "([a-z-]+)"/g)].map(
+      (m) => m[1],
+    );
+    expect(rendered.sort()).toEqual([...DEFAULT_SECTIONS].sort());
+    // Every <section> on the page sits inside the layout loop's branches: none is outside it.
+    const loop = page.slice(page.indexOf("{#each sections as section"));
+    expect(page.split("<section").length).toBe(loop.split("<section").length);
+    expect(page).toContain("<PatientBanner");
+    expect(loop).toContain("<PatientBanner");
+  });
+
+  it("shows every section, in the default order, with no layout", () => {
+    expect(sectionsFor(null)).toEqual([
+      "banner",
+      "allergies",
+      "vitals",
+      "elsewhere",
+      "not-kept",
+    ]);
+  });
+
+  it("lets a layout hide or reorder a movable section only", () => {
+    expect(sectionsFor({ show: [] })).toEqual([
+      "banner",
+      "allergies",
+      "elsewhere",
+      "not-kept",
+    ]);
+  });
+
+  it("refuses a layout that names a pinned section, even to keep it, and shows the default", () => {
+    for (const pinned of [...PINNED_FIRST, ...PINNED_LAST]) {
+      const r = applyLayout({ show: [pinned] });
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.problems[0]).toContain("pinned");
+      expect(sectionsFor({ show: [pinned] })).toEqual(DEFAULT_SECTIONS);
+    }
+  });
+
+  it("refuses an unknown or repeated section", () => {
+    expect(applyLayout({ show: ["trends"] })).toEqual({
+      ok: false,
+      problems: ["trends is not a summary section"],
+    });
+    expect(applyLayout({ show: ["vitals", "vitals"] }).ok).toBe(false);
+  });
+
+  it("never lets a layout leave out the banner, allergies or the lists of what is not shown", () => {
+    for (const show of [
+      [],
+      ["vitals"],
+      ["allergies"],
+      ["banner", "vitals"],
+      ["x"],
+    ]) {
+      const got = sectionsFor({ show });
+      for (const pinned of [...PINNED_FIRST, ...PINNED_LAST])
+        expect(got).toContain(pinned);
+    }
   });
 });
