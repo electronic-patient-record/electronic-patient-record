@@ -1284,6 +1284,12 @@ export const SV: Strings = {
   emUnreviewed:
     "Ogranskat: bladets formulering har inte lästs eller tidtagits av en kliniker. Det säger vad som är registrerat, inte vad som ska göras.",
   emPrint: "Skriv ut",
+  printRecorded:
+    "Utskrivet {when}. Utskriften finns i journalens åtkomstlogg. Den här kopian ändras inte när journalen ändras.",
+  printNotRecorded:
+    "Utskrivet {when}. Utskriften kunde inte föras in i journalens åtkomstlogg. Den här kopian ändras inte när journalen ändras.",
+  printUnknown:
+    "Utskrivet {when}. Det är inte känt om utskriften finns i journalens åtkomstlogg. Den här kopian ändras inte när journalen ändras.",
   emRefusals: "Avböjanden av behandling",
   emNotShown: "Din roll visar inte avböjanden av behandling.",
   emLoadFailed:
@@ -1422,6 +1428,7 @@ export const SV: Strings = {
   accessLogPurpose: "Ändamål",
   accessLogBreakGlass: "Öppnad i en nödsituation.",
   accessLogDid: {
+    printed: "skrev ut",
     viewed: "tittade på",
     created: "skapade",
     changed: "ändrade",

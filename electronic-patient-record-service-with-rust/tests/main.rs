@@ -137,6 +137,8 @@ mod http_patient_search_pages;
 mod http_patients;
 #[path = "http_permission_basis.rs"]
 mod http_permission_basis;
+#[path = "http_prints.rs"]
+mod http_prints;
 #[path = "http_proxy_scopes.rs"]
 mod http_proxy_scopes;
 #[path = "http_rate_limit.rs"]

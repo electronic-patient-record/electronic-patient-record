@@ -427,6 +427,36 @@ test("the emergency sheet shows each refusal of treatment in full, says none rec
     await expect(card).toContainText(words);
   }
   await expect(page.getByRole("button", { name: "Print" })).toBeVisible();
+  // OM-5: the Print button records the print first; the paper says whether it was recorded.
+  let printedStatus = 201;
+  const printedBodies: unknown[] = [];
+  await page.route("**/api/proxy/api/patients/*/printed", (route) => {
+    printedBodies.push(route.request().postDataJSON());
+    return printedStatus === 201
+      ? json(route, 201, {
+          page: "emergency",
+          printed_at: "2026-12-08T10:00:00Z",
+        })
+      : json(route, 500, { code: "audit" });
+  });
+  await page.evaluate(() => {
+    window.print = () => {};
+  });
+  await page.getByRole("button", { name: "Print" }).click();
+  await page.emulateMedia({ media: "print" });
+  await expect(
+    page.getByText(/This print is recorded in the record's access log/),
+  ).toBeVisible();
+  expect(printedBodies).toEqual([{ page: "emergency" }]);
+  printedStatus = 500;
+  await page.emulateMedia({ media: "screen" });
+  await expect(page.getByText(/This print is recorded/)).toBeHidden();
+  await page.getByRole("button", { name: "Print" }).click();
+  await page.emulateMedia({ media: "print" });
+  await expect(
+    page.getByText(/could not be recorded in the record's access log/),
+  ).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
   await axe(page);
 
   answer = 1;

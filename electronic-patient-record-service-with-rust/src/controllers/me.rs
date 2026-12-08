@@ -173,8 +173,11 @@ pub(crate) fn entry(row: &PatientLogRow, caller: &str) -> serde_json::Value {
         r if r.starts_with("Patient") => "identity record",
         _ => "record",
     };
+    let printed = row.resource.as_deref() == Some(super::prints::RESOURCE);
     let did = match (refused, row.action.as_str()) {
         (true, _) => "was refused access to",
+        // OM-5: a print is a read, but the patient is told it left on paper.
+        (_, "R") if printed => "printed",
         (_, "C") => "created",
         (_, "R") => "viewed",
         (_, "U") => "changed",
@@ -397,6 +400,18 @@ mod tests {
             (consent["did"].clone(), consent["what"].clone()),
             ("changed".into(), "consent choices".into())
         );
+    }
+
+    /// OM-5: a print reads as printed, not viewed; a refused one is still refused.
+    #[test]
+    fn a_print_reads_as_printed_the_identity_record() {
+        let e = entry(&row("x", "R", 0, "Patient/print"), "patient-sub");
+        assert_eq!(
+            (e["did"].clone(), e["what"].clone()),
+            ("printed".into(), "identity record".into())
+        );
+        let refused = entry(&row("x", "R", 4, "Patient/print"), "patient-sub");
+        assert_eq!(refused["did"], "was refused access to");
     }
 }
 

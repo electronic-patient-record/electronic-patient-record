@@ -1263,6 +1263,12 @@ export const KO: Strings = {
   emUnreviewed:
     "검토되지 않음: 이 시트의 표현은 임상의가 읽거나 시간을 재어 본 적이 없습니다. 기록된 내용을 말할 뿐, 무엇을 해야 하는지는 말하지 않습니다.",
   emPrint: "인쇄",
+  printRecorded:
+    "{when}에 인쇄됨. 이 인쇄는 기록의 접근 기록에 남아 있습니다. 기록이 바뀌어도 이 사본은 바뀌지 않습니다.",
+  printNotRecorded:
+    "{when}에 인쇄됨. 이 인쇄를 기록의 접근 기록에 남기지 못했습니다. 기록이 바뀌어도 이 사본은 바뀌지 않습니다.",
+  printUnknown:
+    "{when}에 인쇄됨. 이 인쇄가 기록의 접근 기록에 남았는지 알 수 없습니다. 기록이 바뀌어도 이 사본은 바뀌지 않습니다.",
   emRefusals: "치료 거부",
   emNotShown: "회원님의 역할에는 치료 거부가 표시되지 않습니다.",
   emLoadFailed:
@@ -1398,6 +1404,7 @@ export const KO: Strings = {
   accessLogPurpose: "목적",
   accessLogBreakGlass: "응급 상황에서 열림.",
   accessLogDid: {
+    printed: "인쇄함",
     viewed: "열람함",
     created: "생성함",
     changed: "변경함",

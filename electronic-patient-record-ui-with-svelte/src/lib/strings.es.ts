@@ -1307,6 +1307,12 @@ export const ES: Strings = {
   emUnreviewed:
     "Sin revisar: la redacción de esta hoja no ha sido leída ni cronometrada por un profesional clínico. Dice lo que está registrado, no lo que hay que hacer.",
   emPrint: "Imprimir",
+  printRecorded:
+    "Impreso {when}. Esta impresión consta en el registro de accesos de la historia. Esta copia no cambia cuando cambia la historia.",
+  printNotRecorded:
+    "Impreso {when}. No se pudo anotar esta impresión en el registro de accesos de la historia. Esta copia no cambia cuando cambia la historia.",
+  printUnknown:
+    "Impreso {when}. No se sabe si esta impresión consta en el registro de accesos de la historia. Esta copia no cambia cuando cambia la historia.",
   emRefusals: "Rechazos de tratamiento",
   emNotShown: "Su rol no ve los rechazos de tratamiento.",
   emLoadFailed:
@@ -1446,6 +1452,7 @@ export const ES: Strings = {
   accessLogPurpose: "Finalidad",
   accessLogBreakGlass: "Abierto en una emergencia.",
   accessLogDid: {
+    printed: "imprimió",
     viewed: "consultó",
     created: "creó",
     changed: "cambió",

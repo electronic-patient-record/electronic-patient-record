@@ -1295,6 +1295,12 @@ export const SW: Strings = {
   emUnreviewed:
     "Haijakaguliwa: maneno ya karatasi hii hayajasomwa wala kupimwa muda na tabibu. Inasema kilichorekodiwa, si cha kufanya.",
   emPrint: "Chapisha",
+  printRecorded:
+    "Imechapishwa {when}. Uchapishaji huu umeandikwa katika kumbukumbu ya ufikiaji wa rekodi. Nakala hii haibadiliki rekodi inapobadilika.",
+  printNotRecorded:
+    "Imechapishwa {when}. Uchapishaji huu haukuweza kuandikwa katika kumbukumbu ya ufikiaji wa rekodi. Nakala hii haibadiliki rekodi inapobadilika.",
+  printUnknown:
+    "Imechapishwa {when}. Haijulikani kama uchapishaji huu umeandikwa katika kumbukumbu ya ufikiaji wa rekodi. Nakala hii haibadiliki rekodi inapobadilika.",
   emRefusals: "Kukataa matibabu",
   emNotShown: "Jukumu lako haliyaonyeshi kukataa matibabu.",
   emLoadFailed:
@@ -1432,6 +1438,7 @@ export const SW: Strings = {
   accessLogPurpose: "Madhumuni",
   accessLogBreakGlass: "Ilifunguliwa katika dharura.",
   accessLogDid: {
+    printed: "alichapisha",
     viewed: "aliangalia",
     created: "aliunda",
     changed: "alibadilisha",

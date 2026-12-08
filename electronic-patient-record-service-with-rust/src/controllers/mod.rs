@@ -24,6 +24,7 @@ pub mod metrics;
 pub mod observations;
 pub mod patients;
 pub mod photos;
+pub mod prints;
 pub mod referral_queue;
 pub mod referral_worklist;
 pub mod referrals;

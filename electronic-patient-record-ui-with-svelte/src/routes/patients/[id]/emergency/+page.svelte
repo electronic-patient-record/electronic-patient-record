@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PrintNote from "#lib/PrintNote.svelte";
   // The emergency sheet (RF-7): every refusal of treatment on the record, in large type, one key from the record, and
   // printable. What is refused and what is accepted, when it applies, who said it and when, its form and where the paper
   // is, any doubt and any withdrawal heard. "None recorded" is never "none", and a list that could not be read is louder
@@ -22,6 +23,7 @@
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
   const id = $derived(page.params.id);
+  let printNote = $state<ReturnType<typeof PrintNote> | undefined>();
 
   let stored = $state<Stored | null>(null);
   let loadedAt = $state<string | null>(null);
@@ -101,12 +103,20 @@
 <svelte:head><title>{TEXT.emTitle}</title></svelte:head>
 
 <div class="emergency">
+  {#if id}
+    <PrintNote
+      bind:this={printNote}
+      patientId={id}
+      page="emergency"
+      zone={stored?.site_time_zone ?? "UTC"}
+    />
+  {/if}
   <h1>{TEXT.emTitle}</h1>
   <p role="note">{TEXT.emUnreviewed}</p>
   <p class="no-print">
     <a href={localizePath(`/patients/${id}`, locale)}>{TEXT.summaryBack}</a>
     ·
-    <button type="button" disabled={!stored} onclick={() => window.print()}>
+    <button type="button" disabled={!stored} onclick={() => printNote?.print()}>
       {TEXT.emPrint}
     </button>
   </p>

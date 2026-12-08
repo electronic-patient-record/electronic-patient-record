@@ -1314,6 +1314,12 @@ export const IT: Strings = {
   emUnreviewed:
     "Non rivista: la formulazione di questa scheda non è stata letta né cronometrata da un clinico. Dice cosa è registrato, non cosa fare.",
   emPrint: "Stampa",
+  printRecorded:
+    "Stampato {when}. Questa stampa è registrata nel registro degli accessi della cartella. Questa copia non cambia quando cambia la cartella.",
+  printNotRecorded:
+    "Stampato {when}. Non è stato possibile registrare questa stampa nel registro degli accessi della cartella. Questa copia non cambia quando cambia la cartella.",
+  printUnknown:
+    "Stampato {when}. Non si sa se questa stampa sia registrata nel registro degli accessi della cartella. Questa copia non cambia quando cambia la cartella.",
   emRefusals: "Rifiuti di cure",
   emNotShown: "Il tuo ruolo non mostra i rifiuti di cure.",
   emLoadFailed:
@@ -1451,6 +1457,7 @@ export const IT: Strings = {
   accessLogPurpose: "Finalità",
   accessLogBreakGlass: "Aperto in un'emergenza.",
   accessLogDid: {
+    printed: "ha stampato",
     viewed: "ha visualizzato",
     created: "ha creato",
     changed: "ha modificato",

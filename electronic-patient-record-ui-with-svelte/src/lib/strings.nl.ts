@@ -1304,6 +1304,12 @@ export const NL: Strings = {
   emUnreviewed:
     "Niet beoordeeld: de formulering van dit blad is niet gelezen of getimed door een clinicus. Het zegt wat is vastgelegd, niet wat te doen.",
   emPrint: "Afdrukken",
+  printRecorded:
+    "Afgedrukt {when}. Deze afdruk staat in het toegangslogboek van het dossier. Deze kopie verandert niet als het dossier verandert.",
+  printNotRecorded:
+    "Afgedrukt {when}. Deze afdruk kon niet in het toegangslogboek van het dossier worden vastgelegd. Deze kopie verandert niet als het dossier verandert.",
+  printUnknown:
+    "Afgedrukt {when}. Niet bekend of deze afdruk in het toegangslogboek van het dossier staat. Deze kopie verandert niet als het dossier verandert.",
   emRefusals: "Weigeringen van behandeling",
   emNotShown: "Uw rol toont geen weigeringen van behandeling.",
   emLoadFailed:
@@ -1445,6 +1451,7 @@ export const NL: Strings = {
   accessLogPurpose: "Doel",
   accessLogBreakGlass: "In een noodgeval geopend.",
   accessLogDid: {
+    printed: "heeft afgedrukt",
     viewed: "bekeken",
     created: "aangemaakt",
     changed: "gewijzigd",

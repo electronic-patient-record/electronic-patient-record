@@ -1253,6 +1253,12 @@ export const STRINGS = {
   emUnreviewed:
     "Unreviewed: this sheet's wording has not been read or timed by a clinician. It says what is recorded, not what to do.",
   emPrint: "Print",
+  printRecorded:
+    "Printed {when}. This print is recorded in the record's access log. This copy does not change when the record does.",
+  printNotRecorded:
+    "Printed {when}. This print could not be recorded in the record's access log. This copy does not change when the record does.",
+  printUnknown:
+    "Printed {when}. Not known whether this print was recorded in the record's access log. This copy does not change when the record does.",
   emRefusals: "Refusals of treatment",
   emNotShown: "Your role does not show refusals of treatment.",
   emLoadFailed:
@@ -1389,6 +1395,7 @@ export const STRINGS = {
   accessLogPurpose: "Purpose",
   accessLogBreakGlass: "Opened in an emergency.",
   accessLogDid: {
+    printed: "printed",
     viewed: "viewed",
     created: "created",
     changed: "changed",

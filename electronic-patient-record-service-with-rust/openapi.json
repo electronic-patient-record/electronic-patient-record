@@ -4191,6 +4191,44 @@
         ],
         "type": "object"
       },
+      "Printed": {
+        "additionalProperties": false,
+        "description": "Which page of the patient's record is being printed. The browser prints whatever the answer; the screen says on the paper when it was not recorded.",
+        "properties": {
+          "page": {
+            "enum": [
+              "record",
+              "summary",
+              "emergency"
+            ]
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "type": "object"
+      },
+      "PrintedAnswer": {
+        "description": "The print is in the audit log, and so in the patient's access log.",
+        "properties": {
+          "page": {
+            "enum": [
+              "record",
+              "summary",
+              "emergency"
+            ]
+          },
+          "printed_at": {
+            "description": "UTC.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "printed_at"
+        ],
+        "type": "object"
+      },
       "ProblemAsAt": {
         "description": "The list as it stood at `as_at`. It is not the record as it stands now.",
         "properties": {
@@ -15081,6 +15119,99 @@
           "patients"
         ],
         "x-epr-action": "Update",
+        "x-epr-resource": "PatientIdentity"
+      }
+    },
+    "/api/patients/{id}/printed": {
+      "post": {
+        "operationId": "postApiPatientsIdPrinted",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 128 letters, digits or . _ : -. A retry with the same key and the same request returns the first answer (header `Idempotent-Replayed: true`) and writes nothing; the same key for a different request is a 422; a key whose first request is unfinished is a 409. Only a success is kept; keys expire after 24 hours.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9._:-]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Printed"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintedAnswer"
+                }
+              }
+            },
+            "description": "The stored record."
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No valid token."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The policy engine refused the request; the refusal is audited."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorList"
+                }
+              }
+            },
+            "description": "The record was refused, one line per reason."
+          },
+          "default": {
+            "description": "Bodies are not described in this document; see spec/09-api-surface.md."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "POST /api/patients/{id}/printed",
+        "tags": [
+          "patients"
+        ],
+        "x-epr-action": "Read",
         "x-epr-resource": "PatientIdentity"
       }
     },

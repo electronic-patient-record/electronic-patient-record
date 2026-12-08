@@ -1303,6 +1303,12 @@ export const ID: Strings = {
   emUnreviewed:
     "Belum ditinjau: redaksi lembar ini belum dibaca atau diukur waktunya oleh klinisi. Lembar ini menyatakan apa yang dicatat, bukan apa yang harus dilakukan.",
   emPrint: "Cetak",
+  printRecorded:
+    "Dicetak {when}. Cetakan ini tercatat di log akses rekam medis. Salinan ini tidak berubah saat rekam medis berubah.",
+  printNotRecorded:
+    "Dicetak {when}. Cetakan ini tidak dapat dicatat di log akses rekam medis. Salinan ini tidak berubah saat rekam medis berubah.",
+  printUnknown:
+    "Dicetak {when}. Tidak diketahui apakah cetakan ini tercatat di log akses rekam medis. Salinan ini tidak berubah saat rekam medis berubah.",
   emRefusals: "Penolakan pengobatan",
   emNotShown: "Peran Anda tidak menampilkan penolakan pengobatan.",
   emLoadFailed:
@@ -1439,6 +1445,7 @@ export const ID: Strings = {
   accessLogPurpose: "Tujuan",
   accessLogBreakGlass: "Dibuka dalam keadaan darurat.",
   accessLogDid: {
+    printed: "mencetak",
     viewed: "melihat",
     created: "membuat",
     changed: "mengubah",

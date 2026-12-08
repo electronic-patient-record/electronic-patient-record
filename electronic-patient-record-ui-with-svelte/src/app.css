@@ -413,7 +413,13 @@ pre {
 .emergency dd {
   margin: 0 0 0.25rem;
 }
+.print-only {
+  display: none;
+}
 @media print {
+  .print-only {
+    display: block !important;
+  }
   :root,
   html[data-theme="dark"] {
     --bg: #ffffff;

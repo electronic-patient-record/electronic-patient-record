@@ -1284,6 +1284,12 @@ export const DA: Strings = {
   emUnreviewed:
     "Ugennemgået: dette arks formulering er ikke læst eller tidsmålt af en kliniker. Det siger, hvad der er registreret, ikke hvad man skal gøre.",
   emPrint: "Udskriv",
+  printRecorded:
+    "Udskrevet {when}. Udskriften står i journalens adgangslog. Denne kopi ændrer sig ikke, når journalen ændres.",
+  printNotRecorded:
+    "Udskrevet {when}. Udskriften kunne ikke registreres i journalens adgangslog. Denne kopi ændrer sig ikke, når journalen ændres.",
+  printUnknown:
+    "Udskrevet {when}. Det vides ikke, om udskriften står i journalens adgangslog. Denne kopi ændrer sig ikke, når journalen ændres.",
   emRefusals: "Afvisninger af behandling",
   emNotShown: "Din rolle viser ikke afvisninger af behandling.",
   emLoadFailed:
@@ -1422,6 +1428,7 @@ export const DA: Strings = {
   accessLogPurpose: "Formål",
   accessLogBreakGlass: "Åbnet i en nødsituation.",
   accessLogDid: {
+    printed: "udskrev",
     viewed: "så",
     created: "oprettede",
     changed: "ændrede",

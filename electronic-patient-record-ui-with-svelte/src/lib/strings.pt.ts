@@ -1298,6 +1298,12 @@ export const PT: Strings = {
   emUnreviewed:
     "Sem revisão: o texto desta ficha não foi lido nem cronometrado por um clínico. Diz o que está registrado, não o que fazer.",
   emPrint: "Imprimir",
+  printRecorded:
+    "Impresso {when}. Esta impressão consta do registro de acessos do prontuário. Esta cópia não muda quando o prontuário muda.",
+  printNotRecorded:
+    "Impresso {when}. Não foi possível anotar esta impressão no registro de acessos do prontuário. Esta cópia não muda quando o prontuário muda.",
+  printUnknown:
+    "Impresso {when}. Não se sabe se esta impressão consta do registro de acessos do prontuário. Esta cópia não muda quando o prontuário muda.",
   emRefusals: "Recusas de tratamento",
   emNotShown: "O seu papel não mostra recusas de tratamento.",
   emLoadFailed:
@@ -1436,6 +1442,7 @@ export const PT: Strings = {
   accessLogPurpose: "Finalidade",
   accessLogBreakGlass: "Aberto numa emergência.",
   accessLogDid: {
+    printed: "imprimiu",
     viewed: "viu",
     created: "criou",
     changed: "alterou",

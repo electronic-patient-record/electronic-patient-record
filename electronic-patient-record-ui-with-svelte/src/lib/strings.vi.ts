@@ -1283,6 +1283,12 @@ export const VI: Strings = {
   emUnreviewed:
     "Chưa được xem xét: lời văn của phiếu này chưa được bác sĩ lâm sàng đọc hay bấm giờ. Nó nói điều gì đã được ghi nhận, không nói phải làm gì.",
   emPrint: "In",
+  printRecorded:
+    "In lúc {when}. Lần in này đã được ghi vào nhật ký truy cập hồ sơ. Bản này không thay đổi khi hồ sơ thay đổi.",
+  printNotRecorded:
+    "In lúc {when}. Không thể ghi lần in này vào nhật ký truy cập hồ sơ. Bản này không thay đổi khi hồ sơ thay đổi.",
+  printUnknown:
+    "In lúc {when}. Không rõ lần in này đã được ghi vào nhật ký truy cập hồ sơ hay chưa. Bản này không thay đổi khi hồ sơ thay đổi.",
   emRefusals: "Từ chối điều trị",
   emNotShown: "Vai trò của quý vị không hiển thị các lần từ chối điều trị.",
   emLoadFailed:
@@ -1420,6 +1426,7 @@ export const VI: Strings = {
   accessLogPurpose: "Mục đích",
   accessLogBreakGlass: "Được mở trong trường hợp khẩn cấp.",
   accessLogDid: {
+    printed: "đã in",
     viewed: "đã xem",
     created: "đã tạo",
     changed: "đã thay đổi",

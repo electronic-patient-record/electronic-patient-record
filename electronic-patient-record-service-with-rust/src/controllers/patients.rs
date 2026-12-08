@@ -883,6 +883,7 @@ pub fn routes() -> Routes {
         .add("/{id}/photo", get(super::photos::read))
         .add("/{id}/photo", put(super::photos::put))
         .add("/{id}/photo/withdraw", post(super::photos::withdraw))
+        .add("/{id}/printed", post(super::prints::printed))
         .add("/{id}/consents", post(super::consents::create))
         .add("/{id}/consents", get(super::consents::list))
         .add("/{id}/consents/{consent_id}", put(super::consents::update))

@@ -1333,6 +1333,12 @@ export const DE: Strings = {
   emUnreviewed:
     "Ungeprüft: Die Formulierung dieses Blatts wurde von keiner Klinikerin und keinem Kliniker gelesen oder zeitlich erprobt. Es sagt, was erfasst ist, nicht was zu tun ist.",
   emPrint: "Drucken",
+  printRecorded:
+    "Gedruckt {when}. Dieser Druck steht im Zugriffsprotokoll der Akte. Diese Kopie ändert sich nicht, wenn sich die Akte ändert.",
+  printNotRecorded:
+    "Gedruckt {when}. Dieser Druck konnte nicht im Zugriffsprotokoll der Akte erfasst werden. Diese Kopie ändert sich nicht, wenn sich die Akte ändert.",
+  printUnknown:
+    "Gedruckt {when}. Unbekannt, ob dieser Druck im Zugriffsprotokoll der Akte steht. Diese Kopie ändert sich nicht, wenn sich die Akte ändert.",
   emRefusals: "Behandlungsablehnungen",
   emNotShown: "Ihre Rolle zeigt keine Behandlungsablehnungen an.",
   emLoadFailed:
@@ -1474,6 +1480,7 @@ export const DE: Strings = {
   accessLogPurpose: "Zweck",
   accessLogBreakGlass: "Im Notfall geöffnet.",
   accessLogDid: {
+    printed: "gedruckt",
     viewed: "angesehen",
     created: "erstellt",
     changed: "geändert",

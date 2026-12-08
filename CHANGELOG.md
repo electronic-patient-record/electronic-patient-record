@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-08 - A print of a patient's page is recorded, and the paper says so (OM-5, first slice, H-089)
+
+- **Added:** `POST /api/patients/{id}/printed` (`controllers/prints.rs`): one audit row per print of the record, summary or emergency page; the patient's access log reads it as `printed`. In the UI, `PrintNote.svelte` on those three pages: the emergency sheet's Print button records first, the browser's own print is caught by `beforeprint`, and a line on paper says when it was printed, that it does not change with the record, and whether the print was recorded. A print is never stopped. New words in English and machine-written in the 21 other tables, unreviewed. Hazard H-089 (open). Specs: the service and UI specs; `openapi.json` follows.
+- **Clinical risk:** printouts now carry a line they did not before; nothing on screen changes. The patient's access log shows prints.
+- **Not done / not verified:** the versions printed are not named; a print under a hidden label is not redacted (DR-6); other pages are not covered. Downloads were already audited and are unchanged. Ran: service fmt, clippy, docs, unit tests (401), the suite's other tests (119) and the whole database suite (295) on a throwaway Postgres 19; UI lint, check, unit tests (677) and every browser test (310).
+
 ## 2026-12-08 - The summary page's layout can never hide safety sections (OM-2, first slice, H-088)
 
 - **Added:** `sectionsFor` and `applyLayout` in `lib/summary.ts`; `/patients/[id]/summary` renders its sections through them. The banner and allergies are pinned first, the two lists of what the page does not show are pinned last, and vital signs are the one movable section. A layout naming a pinned, unknown or repeated section is refused whole. Hazard H-088 (open). Specs: the UI spec, `spec/care-settings.md`.

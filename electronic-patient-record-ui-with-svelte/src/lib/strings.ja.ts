@@ -1272,6 +1272,12 @@ export const JA: Strings = {
   emUnreviewed:
     "未確認：このシートの文言は、臨床医による確認や所要時間の測定を受けていません。記録されている内容を示すもので、何をすべきかを示すものではありません。",
   emPrint: "印刷",
+  printRecorded:
+    "{when} に印刷。この印刷は記録のアクセスログに記録されています。記録が変わってもこの写しは変わりません。",
+  printNotRecorded:
+    "{when} に印刷。この印刷を記録のアクセスログに記録できませんでした。記録が変わってもこの写しは変わりません。",
+  printUnknown:
+    "{when} に印刷。この印刷が記録のアクセスログに記録されたかどうかは不明です。記録が変わってもこの写しは変わりません。",
   emRefusals: "治療の拒否",
   emNotShown: "お客様の役割には、治療の拒否は表示されません。",
   emLoadFailed:
@@ -1409,6 +1415,7 @@ export const JA: Strings = {
   accessLogPurpose: "目的",
   accessLogBreakGlass: "緊急時に開かれました。",
   accessLogDid: {
+    printed: "印刷しました",
     viewed: "閲覧",
     created: "作成",
     changed: "変更",

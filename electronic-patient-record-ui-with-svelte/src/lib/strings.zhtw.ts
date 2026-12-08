@@ -1190,6 +1190,12 @@ export const ZH_TW: Strings = {
   emUnreviewed:
     "未經稽核：此單的措辭沒有經過臨床醫生閱讀或計時。它說明的是已記錄的內容，而不是該怎麼做。",
   emPrint: "列印",
+  printRecorded:
+    "列印於 {when}。此次列印已記入紀錄的存取日誌。紀錄變更時，此副本不會隨之變更。",
+  printNotRecorded:
+    "列印於 {when}。此次列印未能記入紀錄的存取日誌。紀錄變更時，此副本不會隨之變更。",
+  printUnknown:
+    "列印於 {when}。不知道此次列印是否已記入紀錄的存取日誌。紀錄變更時，此副本不會隨之變更。",
   emRefusals: "拒絕治療",
   emNotShown: "您的角色不顯示拒絕治療。",
   emLoadFailed: "無法讀取拒絕治療。請將拒絕視為不詳，而不是沒有。",
@@ -1321,6 +1327,7 @@ export const ZH_TW: Strings = {
   accessLogPurpose: "目的",
   accessLogBreakGlass: "在緊急情況下開啟。",
   accessLogDid: {
+    printed: "列印了",
     viewed: "檢視了",
     created: "建立了",
     changed: "更改了",

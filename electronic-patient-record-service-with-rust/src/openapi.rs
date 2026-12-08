@@ -956,6 +956,23 @@ fn watch_list_schemas() -> Value {
 }
 
 /// The schemas for integration tokens (TL-1). No schema ever holds a token's hash; only `IssuedToken` holds the token.
+/// A print of a patient's page (OM-5).
+fn print_schemas() -> Value {
+    let page = json!({"enum": crate::controllers::prints::PAGES});
+    json!({
+        "Printed": {
+            "type": "object", "required": ["page"], "additionalProperties": false,
+            "description": "Which page of the patient's record is being printed. The browser prints whatever the answer; the screen says on the paper when it was not recorded.",
+            "properties": {"page": page.clone()}
+        },
+        "PrintedAnswer": {
+            "type": "object", "required": ["page", "printed_at"],
+            "description": "The print is in the audit log, and so in the patient's access log.",
+            "properties": {"page": page, "printed_at": {"type": "string", "description": "UTC."}}
+        }
+    })
+}
+
 fn api_token_schemas() -> Value {
     let scope = json!({"enum": crate::api_tokens_store::scope_words()});
     let view = json!({
@@ -2382,6 +2399,7 @@ fn patient_schemas() -> Value {
         pathway_schemas(),
         watch_list_schemas(),
         task_schemas(),
+        print_schemas(),
         api_token_schemas(),
         consent_schemas(),
         treatment_refusal_schemas(),
@@ -2898,6 +2916,14 @@ const BODIES: &[(&str, &str, &str, &str, &str, &str)] = &[
         "200",
         "Adjustment",
         "VersionConflict",
+    ),
+    (
+        "POST",
+        "/api/patients/{id}/printed",
+        "Printed",
+        "201",
+        "PrintedAnswer",
+        "",
     ),
     (
         "POST",

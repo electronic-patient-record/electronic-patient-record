@@ -1315,6 +1315,12 @@ export const CY: Strings = {
   emUnreviewed:
     "Heb ei adolygu: nid yw clinigwr wedi darllen nac amseru geiriad y daflen hon. Mae'n dweud beth a gofnodwyd, nid beth i'w wneud.",
   emPrint: "Argraffu",
+  printRecorded:
+    "Argraffwyd {when}. Mae'r argraffiad hwn wedi'i gofnodi yng nghofnod mynediad y cofnod. Nid yw'r copi hwn yn newid pan fydd y cofnod yn newid.",
+  printNotRecorded:
+    "Argraffwyd {when}. Ni ellid cofnodi'r argraffiad hwn yng nghofnod mynediad y cofnod. Nid yw'r copi hwn yn newid pan fydd y cofnod yn newid.",
+  printUnknown:
+    "Argraffwyd {when}. Nid yw'n hysbys a gofnodwyd yr argraffiad hwn yng nghofnod mynediad y cofnod. Nid yw'r copi hwn yn newid pan fydd y cofnod yn newid.",
   emRefusals: "Gwrthod triniaeth",
   emNotShown: "Nid yw eich rôl yn dangos gwrthod triniaeth.",
   emLoadFailed:
@@ -1456,6 +1462,7 @@ export const CY: Strings = {
   accessLogPurpose: "Pwrpas",
   accessLogBreakGlass: "Agorwyd mewn argyfwng.",
   accessLogDid: {
+    printed: "argraffodd",
     viewed: "wedi gweld",
     created: "wedi creu",
     changed: "wedi newid",

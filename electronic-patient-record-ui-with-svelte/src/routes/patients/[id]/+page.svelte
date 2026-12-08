@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PrintNote from "#lib/PrintNote.svelte";
   import { untrack } from "svelte";
   import { page } from "$app/state";
   import { call, commonProblem, sendBytes } from "#lib/api.js";
@@ -411,6 +412,14 @@
 </script>
 
 <svelte:head><title>{TEXT.patientTitle}</title></svelte:head>
+
+{#if id}
+  <PrintNote
+    patientId={id}
+    page="record"
+    zone={stored?.site_time_zone ?? "UTC"}
+  />
+{/if}
 
 <h1>{TEXT.patientTitle}</h1>
 <p><a href={localizePath("/patients", locale)}>{TEXT.backToSearch}</a></p>

@@ -1314,6 +1314,12 @@ export const FR: Strings = {
   emUnreviewed:
     "Non relue : la formulation de cette fiche n'a été ni lue ni chronométrée par un clinicien. Elle indique ce qui est enregistré, non ce qu'il faut faire.",
   emPrint: "Imprimer",
+  printRecorded:
+    "Imprimé {when}. Cette impression figure dans le journal des accès au dossier. Cette copie ne change pas quand le dossier change.",
+  printNotRecorded:
+    "Imprimé {when}. Cette impression n'a pas pu être inscrite dans le journal des accès au dossier. Cette copie ne change pas quand le dossier change.",
+  printUnknown:
+    "Imprimé {when}. On ne sait pas si cette impression figure dans le journal des accès au dossier. Cette copie ne change pas quand le dossier change.",
   emRefusals: "Refus de traitement",
   emNotShown: "Votre rôle n'affiche pas les refus de traitement.",
   emLoadFailed:
@@ -1453,6 +1459,7 @@ export const FR: Strings = {
   accessLogPurpose: "Finalité",
   accessLogBreakGlass: "Ouvert en urgence.",
   accessLogDid: {
+    printed: "a imprimé",
     viewed: "a consulté",
     created: "a créé",
     changed: "a modifié",

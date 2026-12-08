@@ -27,8 +27,10 @@ const PNG: &[u8] = &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
 /// A read in write clothing: it audits, but it changes nothing.
 // A POST that keeps nothing but its own audit row: the comparison, the feed's dry run (IH-11, rolled back), and the
 // task rules' dry run (TL-3, which writes nothing).
-const NOT_A_WRITE: [&str; 3] = [
+const NOT_A_WRITE: [&str; 4] = [
     "POST /api/patients/compare",
+    // Writes only its audit row; `http_prints.rs` holds that a print whose row cannot be written is refused (OM-5).
+    "POST /api/patients/{id}/printed",
     "POST /api/feed/dry-run",
     "POST /api/tasks/dry-run",
 ];

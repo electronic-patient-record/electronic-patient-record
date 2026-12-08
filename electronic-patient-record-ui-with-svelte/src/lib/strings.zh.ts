@@ -1204,6 +1204,12 @@ export const ZH: Strings = {
   emUnreviewed:
     "未经审核：此单的措辞没有经过临床医生阅读或计时。它说明的是已记录的内容，而不是该怎么做。",
   emPrint: "打印",
+  printRecorded:
+    "打印于 {when}。此次打印已记入记录的访问日志。记录更改时，此副本不会随之更改。",
+  printNotRecorded:
+    "打印于 {when}。此次打印未能记入记录的访问日志。记录更改时，此副本不会随之更改。",
+  printUnknown:
+    "打印于 {when}。不知道此次打印是否已记入记录的访问日志。记录更改时，此副本不会随之更改。",
   emRefusals: "拒绝治疗",
   emNotShown: "您的角色不显示拒绝治疗。",
   emLoadFailed: "无法读取拒绝治疗。请将拒绝视为不详，而不是没有。",
@@ -1335,6 +1341,7 @@ export const ZH: Strings = {
   accessLogPurpose: "目的",
   accessLogBreakGlass: "在紧急情况下打开。",
   accessLogDid: {
+    printed: "打印了",
     viewed: "查看了",
     created: "创建了",
     changed: "更改了",
