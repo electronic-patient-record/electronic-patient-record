@@ -7726,6 +7726,43 @@
                 "rule": {
                   "type": "string"
                 },
+                "source": {
+                  "description": "Where the rule comes from (OM-1). Every attribute is given; `not-known` is a value, shown as written.",
+                  "properties": {
+                    "author": {
+                      "type": "string"
+                    },
+                    "evidence": {
+                      "type": "string"
+                    },
+                    "evidence_on": {
+                      "description": "A YYYY-MM-DD day, or `not-known`.",
+                      "type": "string"
+                    },
+                    "limits": {
+                      "type": "string"
+                    },
+                    "population": {
+                      "type": "string"
+                    },
+                    "predictive": {
+                      "enum": [
+                        "yes",
+                        "no",
+                        "not-known"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "author",
+                    "evidence",
+                    "evidence_on",
+                    "population",
+                    "limits",
+                    "predictive"
+                  ],
+                  "type": "object"
+                },
                 "team": {
                   "type": "string"
                 },
@@ -7745,7 +7782,8 @@
                 "due_on",
                 "reminders",
                 "late_reminder",
-                "cancel_on"
+                "cancel_on",
+                "source"
               ],
               "type": "object"
             },

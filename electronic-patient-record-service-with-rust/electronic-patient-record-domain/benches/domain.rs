@@ -151,6 +151,13 @@ any_of = ["{value}"]
 [[rule.when]]
 fact = "test"
 any_of = ["test-{i}"]
+[rule.source]
+author = "test"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "test"
+limits = "not-known"
+predictive = "no"
 [rule.task]
 team = "team-{i}"
 title = "Review"

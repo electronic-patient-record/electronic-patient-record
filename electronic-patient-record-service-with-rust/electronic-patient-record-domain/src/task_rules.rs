@@ -17,6 +17,10 @@
 //! it. When the service was down past a reminder's day, the rule says whether the late reminder is still sent once or
 //! dropped with the reason recorded ([`Late`]); never both, never repeated.
 //!
+//! **Where it comes from (OM-1).** Every rule carries its source attributes ([`SourceAttributes`]): author, evidence
+//! and its day, population, limits, and whether it predicts. A rule without them, or with one empty, does not load;
+//! `not-known` is allowed and shown. The dry run shows them beside each planned task.
+//!
 //! **No duplicates (TL-14).** Two rules with the same event, conditions and task would make two tasks for one thing;
 //! reading such a file fails, naming both.
 
@@ -34,6 +38,8 @@ use jiff::civil::{Date, Weekday};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
+
+use crate::source_attributes::SourceAttributes;
 
 /// The catalogue, as built in.
 pub const SOURCE: &str = include_str!("task_rules.toml");
@@ -178,6 +184,8 @@ pub struct Rule {
     /// Events on the same subject that cancel its open tasks.
     #[serde(default)]
     pub cancel_on: Vec<Event>,
+    /// Where it comes from (OM-1): required, every attribute given or `not-known`.
+    pub source: SourceAttributes,
 }
 
 impl Rule {
@@ -244,6 +252,7 @@ pub fn parse(text: &str, name: &str) -> Result<Vec<Rule>, String> {
         if r.task.team.trim().is_empty() || r.task.title.trim().is_empty() {
             return Err(format!("{at}: the task needs a team and a title"));
         }
+        r.source.check().map_err(|e| format!("{at}: {e}"))?;
         let by = r.approved_by.trim().is_empty();
         let on = r.approved_on.trim();
         if by != on.is_empty() || (!on.is_empty() && crate::clock::parse_day(on).is_none()) {
@@ -410,6 +419,8 @@ pub struct Planned {
     pub late_reminder: Late,
     /// The events that cancel it.
     pub cancel_on: Vec<Event>,
+    /// Where the rule comes from (OM-1), so a reader can ask why.
+    pub source: SourceAttributes,
 }
 
 /// What `event`, with `facts`, on site day `day`, would create under the latest version of each rule in `rules`,
@@ -446,6 +457,7 @@ pub fn plan(
                 reminders,
                 late_reminder: r.task.late_reminder,
                 cancel_on: r.cancel_on.clone(),
+                source: r.source.clone(),
             })
         })
         .collect()
@@ -513,6 +525,13 @@ cancel_on = ["result-signed-off"]
 [[rule.when]]
 fact = "abnormal"
 any_of = ["true"]
+[rule.source]
+author = "test"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "test"
+limits = "not-known"
+predictive = "no"
 [rule.task]
 team = "clinician"
 title = "Review the abnormal result"
@@ -526,6 +545,42 @@ late_reminder = "send-once"
         let rules = catalogue().unwrap();
         assert!(!rules.is_empty(), "a draft example ships, for the dry run");
         assert!(rules.iter().all(|r| !r.approved()), "OQ-TL1: none approved");
+    }
+
+    /// OM-1: the census. Every rule built in says where it comes from, and a rule that does not, or leaves an
+    /// attribute empty, does not load; `not-known` is a value.
+    #[test]
+    fn every_rule_says_where_it_comes_from_and_one_that_does_not_is_refused() {
+        for r in catalogue().unwrap() {
+            assert_eq!(r.source.check(), Ok(()), "{} {}", r.id, r.version);
+        }
+        let (head, rest) = GOOD.split_once("[rule.source]").unwrap();
+        let (_, tail) = rest.split_once("[rule.task]").unwrap();
+        let without = format!("{head}[rule.task]{tail}");
+        assert!(parse(&without, "t").unwrap_err().contains("source"));
+        let empty = GOOD.replace("author = \"test\"", "author = \"\"");
+        assert!(parse(&empty, "t").unwrap_err().contains("author"));
+        let unread = GOOD.replace("predictive = \"no\"", "predictive = \"maybe\"");
+        assert!(parse(&unread, "t").is_err());
+    }
+
+    /// OM-1: the dry run shows each planned task's source, so a reader can ask why.
+    #[test]
+    fn a_planned_task_carries_its_rules_source() {
+        let rules = parse(GOOD, "t").unwrap();
+        let planned = plan(
+            &rules,
+            Event::ResultFiled,
+            &facts(&[("abnormal", "true")]),
+            d("2026-12-07"),
+            &BTreeSet::new(),
+        )
+        .unwrap();
+        assert_eq!(planned.len(), 1);
+        assert_eq!(planned[0].source, rules[0].source);
+        let json = serde_json::to_value(&planned[0]).unwrap();
+        assert_eq!(json["source"]["predictive"], "no");
+        assert_eq!(json["source"]["evidence_on"], "not-known");
     }
 
     #[test]

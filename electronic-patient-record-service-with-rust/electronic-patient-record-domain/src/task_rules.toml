@@ -17,6 +17,8 @@
 # - reminders are distinct working days before the due day, at most five, none beyond the due period;
 # - late_reminder says what a reminder whose day passed while reminders were not running does: send-once or skip;
 # - a rule is not cancelled by the event that starts it;
+# - a rule says where it comes from in [rule.source] (OM-1): author, evidence, evidence_on (YYYY-MM-DD), population,
+#   limits and predictive (yes, no, not-known); none may be empty, and not-known is written, never left blank;
 # - no two rules are the same event, conditions and task.
 
 [[rule]]
@@ -31,6 +33,14 @@ cancel_on = ["result-signed-off", "result-entered-in-error"]
 [[rule.when]]
 fact = "abnormal"
 any_of = ["true"]
+
+[rule.source]
+author = "This project's maintainers, as an example for the task engine"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "Any patient with a result filed here, in any setting"
+limits = "A draft no clinician has reviewed. It trusts the sender's abnormal flag as given: a result with no flag raises no task, and a normal flag on an abnormal value is not caught."
+predictive = "no"
 
 [rule.task]
 team = "clinician"
@@ -50,6 +60,14 @@ approved_by = ""
 approved_on = ""
 event = "treatment-refusal-doubted"
 cancel_on = ["treatment-refusal-resolved"]
+
+[rule.source]
+author = "This project's maintainers (RF-7)"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "Any patient with a refusal of treatment recorded here"
+limits = "A draft no clinician has reviewed. It sees only refusals recorded here, and only when the record marks one doubted; a doubt said aloud and not recorded raises nothing."
+predictive = "no"
 
 [rule.task]
 team = "clinician"

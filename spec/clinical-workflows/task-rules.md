@@ -18,10 +18,16 @@ place for another action; an unknown key stops it loading.
 **Approval.** A rule with no approver and day is a draft: the dry run shows what it would make, and nothing is made.
 Every rule built in is a draft until it is decided who approves one (OQ-TL1).
 
+**Where it comes from (OM-1).** Every rule version carries `[rule.source]`: its **author**, the **evidence** it rests on
+and the evidence's day (`evidence_on`, `YYYY-MM-DD`), the **population** it is for, its known **limits**, and whether it
+is **predictive** (`yes`, `no`, `not-known`). The idea is ONC's (b)(11) source attributes, taken without the law
+([OpenEMR](../openemr/index.md)). Every attribute is required and none may be empty: `not-known` is written, and shown as
+written. Who reviewed it, and when, is its approval. The dry run shows each planned task's source.
+
 **Checks when the file is read:** versions of a rule run 1, 2, 3 ... with none missing; approver and day both or
 neither; a condition only on a fact its event carries, with values; due in 0 to 60 working days; at most five distinct
 reminders within the due period; never cancelled by its own event; no two rules the same event, conditions and task
-(TL-14).
+(TL-14); source attributes all given, `evidence_on` a day or `not-known` (OM-1).
 
 ## Where the rules come from
 
@@ -91,7 +97,7 @@ with the reason and who: a person, or `event:<word>`. `task_current` is the late
 |---|---|---|
 | `GET /api/tasks?team=<role>` | staff who hold the team's role | the team's open tasks, due first, up to 200, with `more` |
 | `POST /api/tasks/{task_id}/close` | staff who hold the task's team role | `{expected_version, status, reason}`: done or cancelled, with a reason, at the version read |
-| `POST /api/tasks/dry-run` | a clinician, the on-duty clinician, the Clinical Safety Officer | `{event, facts, day?}`: what the service's rules would make, drafts marked `approved: false`; writes nothing |
+| `POST /api/tasks/dry-run` | a clinician, the on-duty clinician, the Clinical Safety Officer | `{event, facts, day?}`: what the service's rules would make, drafts marked `approved: false`, each with its rule's `source`; writes nothing |
 
 Policy resource `Tasks`, not clinical: a task is a pointer, and the record opens through the patient's routes. Every
 list, close and dry run is audited with ids and counts; a refused list or close is audited too. **Assumed, awaiting the
@@ -102,4 +108,4 @@ any care team. The service starts only if every built-in rule's team is a role w
 
 An observation with no value, no range, or a range that
 makes no sense has no flag and raises nothing (never read as normal or abnormal); a result amended from abnormal back to normal cancels nothing (no event says so); results from an HL7 feed (none is built);
-an alert beyond the list (nobody is paged or messaged when a reminder is sent); who approves a rule (OQ-TL1); teams finer than a role (OQ-TL3).
+an alert beyond the list (nobody is paged or messaged when a reminder is sent); who approves a rule (OQ-TL1); teams finer than a role (OQ-TL3); a task in a team's list does not carry its rule's source (only the dry run does), and no screen shows it (OM-1).

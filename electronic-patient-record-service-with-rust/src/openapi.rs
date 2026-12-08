@@ -1041,6 +1041,15 @@ fn task_schemas() -> Value {
 
 /// The task schemas other than the list item, which [`task_schemas`] builds from `Task`.
 fn task_schema_list(event: &Value) -> Value {
+    // OM-1: where a rule comes from, built apart to keep the dry run's schema within the macro's recursion limit.
+    let rule_source = json!({"type": "object",
+        "description": "Where the rule comes from (OM-1). Every attribute is given; `not-known` is a value, shown as written.",
+        "required": ["author", "evidence", "evidence_on", "population", "limits", "predictive"],
+        "properties": {
+            "author": {"type": "string"}, "evidence": {"type": "string"},
+            "evidence_on": {"type": "string", "description": "A YYYY-MM-DD day, or `not-known`."},
+            "population": {"type": "string"}, "limits": {"type": "string"},
+            "predictive": {"enum": ["yes", "no", "not-known"]}}});
     json!({
         "Task": {
             "type": "object",
@@ -1099,13 +1108,14 @@ fn task_schema_list(event: &Value) -> Value {
             "properties": {
                 "event": event, "day": {"type": "string"},
                 "planned": {"type": "array", "items": {"type": "object",
-                    "required": ["rule", "version", "approved", "team", "title", "due_on", "reminders", "late_reminder", "cancel_on"],
+                    "required": ["rule", "version", "approved", "team", "title", "due_on", "reminders", "late_reminder", "cancel_on", "source"],
                     "properties": {
                         "rule": {"type": "string"}, "version": {"type": "integer"}, "approved": {"type": "boolean"},
                         "team": {"type": "string"}, "title": {"type": "string"}, "due_on": {"type": "string"},
                         "reminders": {"type": "array", "items": {"type": "string"}},
                         "late_reminder": {"enum": ["send-once", "skip"]},
-                        "cancel_on": {"type": "array", "items": event}}}},
+                        "cancel_on": {"type": "array", "items": event},
+                        "source": rule_source}}},
                 "site_time_zone": {"type": "string"},
                 "site_holidays": {"type": "integer", "description": "How many holidays EPR_SITE_HOLIDAYS lists."}
             }

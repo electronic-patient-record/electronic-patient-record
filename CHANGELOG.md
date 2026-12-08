@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-08 - Every task rule says where it comes from (OM-1, first slice, H-059)
+
+- **Added:** `source_attributes.rs` in the domain crate. Every task rule, built in or in a site's `EPR_TASK_RULES_FILE`, must carry `[rule.source]` (author, evidence, evidence_on, population, limits, predictive), none empty, `not-known` allowed; a file without it does not load, so the service does not start. `POST /api/tasks/dry-run` returns each planned task's `source`; `openapi.json` follows. Specs: `spec/clinical-workflows/task-rules.md`, `spec/09-api-surface.md`.
+- **Clinical risk:** what the Clinical Safety Officer and a clinician see in the dry run changes; no task is made differently. H-059's controls are extended; its status is unchanged.
+- **Breaking for a site:** a site rules file written before this needs a `[rule.source]` for each rule. The domain crate's `Rule` and `Planned` gain a public field (a breaking change for the published 0.2.0; no release cut).
+- **Not done / not verified:** suspicion pathways, observation flags and any future score are not yet covered; a team's task list does not carry the source; no screen shows it; the two built-in rules' attributes were written by the project, not a clinician. Tested in a worktree at HEAD (the working tree's uncommitted `fhir` 4.2.9 bump does not resolve under cargo's two-day minimum age); there, on toolchain 1.100.1: fmt, clippy, docs, domain and service unit tests, the OpenAPI census, and the database tests matching `tasks` and `refusal_roles` (18) on a throwaway Postgres 19; the rest of the database suite was not run.
+
 ## 2026-12-08 - OpenEMR's release features assessed (OM)
 
 - **Added:** `spec/openemr/index.md` (OpenEMR's features by area against this project, what to take, what not, lessons); plan.md §43 with 15 ranked ideas; tasks OM-1 to OM-16; open questions OQ-OM1 to OQ-OM4; references; a health-concern note on the problem-list spec.

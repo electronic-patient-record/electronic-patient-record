@@ -141,6 +141,13 @@ title = "Review"
 approved_by = "A Clinician"
 approved_on = "2026-11-18"
 event = "result-filed"
+[rule.source]
+author = "test"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "test"
+limits = "not-known"
+predictive = "no"
 [rule.task]
 team = "clinician"
 title = "Review the result"

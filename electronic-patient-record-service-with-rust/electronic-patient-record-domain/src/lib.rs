@@ -48,6 +48,7 @@ pub mod relative_history;
 pub mod results;
 pub mod role_views;
 pub mod site;
+pub mod source_attributes;
 pub mod suspicion;
 pub mod task_rules;
 pub mod treatment_refusal;

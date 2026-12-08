@@ -77,6 +77,13 @@ cancel_on = ["result-signed-off"]
 [[rule.when]]
 fact = "abnormal"
 any_of = ["true"]
+[rule.source]
+author = "test"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "test"
+limits = "not-known"
+predictive = "no"
 [rule.task]
 team = "{team}"
 title = "Review the abnormal result"
@@ -89,6 +96,13 @@ id = "draft-review"
 version = 1
 title = "Draft"
 event = "result-filed"
+[rule.source]
+author = "test"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "test"
+limits = "not-known"
+predictive = "no"
 [rule.task]
 team = "{team}"
 title = "A draft would also ask"
@@ -523,6 +537,13 @@ cancel_on = ["observation-entered-in-error"]
 [[rule.when]]
 fact = "flag"
 any_of = ["high", "critical-high"]
+[rule.source]
+author = "test"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "test"
+limits = "not-known"
+predictive = "no"
 [rule.task]
 team = "{team}"
 title = "Review the heart rate"
@@ -666,6 +687,13 @@ cancel_on = ["observation-entered-in-error"]
 [[rule.when]]
 fact = "flag"
 any_of = ["critical-high"]
+[rule.source]
+author = "test"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "test"
+limits = "not-known"
+predictive = "no"
 [rule.task]
 team = "{team}"
 title = "Act on the observation"
@@ -820,6 +848,13 @@ any_of = ["requested"]
 [[rule.when]]
 fact = "priority"
 any_of = ["urgent", "stat"]
+[rule.source]
+author = "test"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "test"
+limits = "not-known"
+predictive = "no"
 [rule.task]
 team = "{team}"
 title = "Triage the referral"
@@ -1110,6 +1145,13 @@ cancel_on = ["result-entered-in-error"]
 [[rule.when]]
 fact = "abnormal"
 any_of = ["true"]
+[rule.source]
+author = "test"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "test"
+limits = "not-known"
+predictive = "no"
 [rule.task]
 team = "{team}"
 title = "Review the result"
@@ -1198,6 +1240,13 @@ title = "First"
 approved_by = "A Clinician"
 approved_on = "2026-11-18"
 event = "result-filed"
+[rule.source]
+author = "test"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "test"
+limits = "not-known"
+predictive = "no"
 [rule.task]
 team = "{team}"
 title = "The first task"
@@ -1211,6 +1260,13 @@ title = "Second"
 approved_by = "A Clinician"
 approved_on = "2026-11-18"
 event = "result-filed"
+[rule.source]
+author = "test"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "test"
+limits = "not-known"
+predictive = "no"
 [rule.task]
 team = "{team}"
 title = "The second task"
@@ -1311,6 +1367,13 @@ cancel_on = ["result-signed-off", "result-entered-in-error"]
 [[rule.when]]
 fact = "{fact}"
 any_of = ["true"]
+[rule.source]
+author = "test"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "test"
+limits = "not-known"
+predictive = "no"
 [rule.task]
 team = "{team}"
 title = "Review the result"
