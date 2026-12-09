@@ -1573,6 +1573,8 @@ export const ES: Strings = {
     "Se muestran las {n} más antiguas. Hay más pendientes y no se muestran los días más recientes.",
   dvDue: "Revisión pendiente el {day}",
   printBy: "Impreso por {who}.",
+  dcTreatingTeamOnly:
+    "Solo el equipo que trata al paciente puede decidir no decírselo. No se guardó nada: regístrelo como informado o pídaselo a alguien del equipo que lo trata.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

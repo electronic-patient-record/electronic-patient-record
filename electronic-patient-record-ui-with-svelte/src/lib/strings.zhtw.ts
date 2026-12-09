@@ -1439,6 +1439,8 @@ export const ZH_TW: Strings = {
   dvMore: "顯示最早的 {n} 項。還有更多，最近的日期未顯示。",
   dvDue: "應於 {day} 檢視",
   printBy: "列印者：{who}。",
+  dcTreatingTeamOnly:
+    "只有病人的治療團隊可以決定不告知病人。未儲存任何內容：請記錄為已告知，或請治療團隊中的人員處理。",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

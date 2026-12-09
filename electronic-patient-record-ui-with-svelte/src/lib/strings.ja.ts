@@ -1535,6 +1535,8 @@ export const JA: Strings = {
     "古い順に {n} 件を表示しています。ほかにもあり、最新の日付は表示されていません。",
   dvDue: "{day} に見直し",
   printBy: "印刷者: {who}。",
+  dcTreatingTeamOnly:
+    "患者に伝えないと決められるのは、その患者の治療チームだけです。何も保存されていません。伝えたとして記録するか、治療チームの誰かに依頼してください。",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

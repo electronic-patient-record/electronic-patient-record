@@ -1522,6 +1522,8 @@ export const KO: Strings = {
     "가장 오래된 {n}건을 표시합니다. 더 있으며 가장 최근 날짜는 표시되지 않습니다.",
   dvDue: "{day} 검토 예정",
   printBy: "인쇄한 사람: {who}.",
+  dcTreatingTeamOnly:
+    "환자에게 알리지 않기로 결정할 수 있는 것은 환자의 치료팀뿐입니다. 아무것도 저장되지 않았습니다. 알린 것으로 기록하거나 치료팀의 구성원에게 요청하세요.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

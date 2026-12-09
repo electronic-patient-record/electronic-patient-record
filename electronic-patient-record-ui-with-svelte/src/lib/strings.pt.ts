@@ -1564,6 +1564,8 @@ export const PT: Strings = {
     "São mostradas as {n} mais antigas. Há mais por rever e os dias mais recentes não são mostrados.",
   dvDue: "Revisão devida a {day}",
   printBy: "Impresso por {who}.",
+  dcTreatingTeamOnly:
+    "Apenas a equipa que trata o doente pode decidir não lhe dizer. Nada foi guardado: registe como informado ou peça a alguém da equipa que o trata.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

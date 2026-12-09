@@ -1582,6 +1582,8 @@ export const FR: Strings = {
     "Les {n} plus anciennes sont affichées. D’autres sont dues, et les jours les plus récents ne sont pas affichés.",
   dvDue: "À réexaminer le {day}",
   printBy: "Imprimé par {who}.",
+  dcTreatingTeamOnly:
+    "Seule l'équipe soignante du patient peut décider de ne pas l'en informer. Rien n'a été enregistré : enregistrez-le comme informé, ou demandez à un membre de l'équipe soignante.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

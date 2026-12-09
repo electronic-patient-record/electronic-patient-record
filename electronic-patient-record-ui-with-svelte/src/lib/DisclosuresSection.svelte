@@ -203,6 +203,12 @@
         undefined,
         { idempotencyKey },
       );
+      // Only the treating team decides not to tell (decided 2026-12-09): the service refuses anyone else, and the
+      // form says why rather than a bare "not allowed". What was typed stays, so it can be recorded as told instead.
+      if (res.status === 403 && told !== "yes") {
+        message = TEXT.dcTreatingTeamOnly;
+        return;
+      }
       if (await answered(res)) {
         what = to = why = decidedBy = at = toldAt = "";
         notToldBecause = reviewOn = "";

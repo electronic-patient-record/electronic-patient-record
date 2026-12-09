@@ -1548,6 +1548,8 @@ export const VI: Strings = {
     "Đang hiển thị {n} lần cũ nhất. Còn nữa, và những ngày gần nhất không được hiển thị.",
   dvDue: "Cần xem ngày {day}",
   printBy: "Người in: {who}.",
+  dcTreatingTeamOnly:
+    "Chỉ nhóm điều trị của bệnh nhân mới có thể quyết định không cho họ biết. Chưa có gì được lưu: hãy ghi là đã báo, hoặc nhờ một người trong nhóm điều trị.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

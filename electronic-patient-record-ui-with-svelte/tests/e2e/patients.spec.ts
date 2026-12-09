@@ -3277,8 +3277,23 @@ test("disclosures: the record page lists each with whether the patient was told,
     json(route, 200, ANN),
   );
   const sent: { method: string; url: string; body: Json }[] = [];
+  // The service takes a disclosure not told only from the treating team (decided 2026-12-09): this reader is not on it.
+  let refusedNotTold = 0;
   await page.route("**/api/proxy/api/patients/*/disclosures**", (route) => {
     const method = route.request().method();
+    const posted = route.request().postDataJSON() as {
+      disclosure?: { told?: string };
+    } | null;
+    if (
+      method === "POST" &&
+      posted?.disclosure &&
+      posted.disclosure.told !== "yes"
+    ) {
+      refusedNotTold += 1;
+      return json(route, 403, {
+        error: "only the patient's treating team decides not to tell them",
+      });
+    }
     if (method !== "GET") {
       sent.push({
         method,
@@ -3344,6 +3359,19 @@ test("disclosures: the record page lists each with whether the patient was told,
     "Day to look at that again",
   );
   expect(sent).toHaveLength(0);
+  // Answered in full, the service refuses it: the form says only the treating team decides, and keeps what was typed.
+  await section
+    .getByLabel("Why they were not told")
+    .fill("it would put someone at risk");
+  await section.getByLabel("Day to look at that again").fill("2027-03-01");
+  await section.getByRole("button", { name: "Record the disclosure" }).click();
+  await expect(section.getByRole("status")).toContainText(
+    "Only the patient's treating team can decide not to tell them",
+  );
+  expect(refusedNotTold).toBe(1);
+  await expect(section.getByLabel("What was disclosed")).toHaveValue(
+    "a blood result",
+  );
   await section.getByLabel("Was the patient told").selectOption("yes");
   await section.locator("#dc-told-at-now").check();
   await section.getByRole("button", { name: "Record the disclosure" }).click();

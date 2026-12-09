@@ -1549,6 +1549,8 @@ export const DA: Strings = {
     "De ældste {n} vises. Flere skal vurderes, og de nyeste dage vises ikke.",
   dvDue: "Vurdering forfalden {day}",
   printBy: "Udskrevet af {who}.",
+  dcTreatingTeamOnly:
+    "Kun patientens behandlende team kan beslutte ikke at fortælle det. Intet blev gemt: registrér det som fortalt, eller spørg en fra det behandlende team.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

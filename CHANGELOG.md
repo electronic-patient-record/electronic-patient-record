@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - The disclosure form says why a "not told" is refused (OM-4)
+
+- **Changed:** when the service refuses a disclosure recorded as not told because the reader is not on the patient's treating team, the record page's form says "Only the patient's treating team can decide not to tell them. Nothing was saved: record it as told, or ask someone on the treating team." instead of the common "not allowed", and keeps what was typed. One string in all 22 tables, machine-written and unreviewed. The browser test answers a not-told disclosure with 403 and checks the words and that the form keeps its values.
+- **Clinical risk:** H-090: what a clinician is told when a withholding is refused. Its controls say so.
+- **Not done / not verified:** the form still offers "not told" to everyone, since the page does not know the reader's relationship before it asks; any 403 to a not-told save is read as this one. Ran: UI lint, check, unit tests and every browser test.
+
 ## 2026-12-09 - A FHIR search set's fullUrl is absolute on the public base
 
 - **Added:** `EPR_PUBLIC_BASE_URL` (`public_base.rs`), the address clients reach the service at, checked at start-up: an absolute `http` or `https` URL with a host and no user, query or fragment, or the service stops. With it set, every FHIR search set, R4 and R5 (Patient, AllergyIntolerance, Observation, Flag, AuditEvent, Device, DeviceAssociation and the retracted-entry sets), writes each entry's `fullUrl` on it, as base FHIR requires; the R5 view keeps the base when it points an R4 URL at R5. Unset, a `fullUrl` stays relative as before and start-up logs a warning that base FHIR refuses it. `compose.yaml` passes it through. Unit tests for the check and the R5 rewrite; a database test boots with it set and reads absolute `fullUrl`s from four searches.

@@ -1602,6 +1602,8 @@ export const DE: Strings = {
     "Die ältesten {n} werden angezeigt. Weitere sind fällig; die neuesten Tage werden nicht angezeigt.",
   dvDue: "Prüfung fällig am {day}",
   printBy: "Gedruckt von {who}.",
+  dcTreatingTeamOnly:
+    "Nur das behandelnde Team des Patienten kann entscheiden, es ihm nicht zu sagen. Nichts wurde gespeichert: Erfassen Sie es als mitgeteilt oder fragen Sie jemanden aus dem behandelnden Team.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

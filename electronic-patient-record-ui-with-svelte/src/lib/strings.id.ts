@@ -1565,6 +1565,8 @@ export const ID: Strings = {
     "Menampilkan {n} yang tertua. Masih ada lagi, dan hari-hari terbaru tidak ditampilkan.",
   dvDue: "Perlu ditinjau pada {day}",
   printBy: "Dicetak oleh {who}.",
+  dcTreatingTeamOnly:
+    "Hanya tim yang merawat pasien yang dapat memutuskan untuk tidak memberi tahu pasien. Tidak ada yang disimpan: catat sebagai sudah diberi tahu, atau minta anggota tim yang merawat.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

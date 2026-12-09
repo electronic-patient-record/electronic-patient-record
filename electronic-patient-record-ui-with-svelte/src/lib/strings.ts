@@ -1515,6 +1515,8 @@ export const STRINGS = {
     "Showing the oldest {n}. More are due, and the most recent days are not shown.",
   dvDue: "Due a look on {day}",
   printBy: "Printed by {who}.",
+  dcTreatingTeamOnly:
+    "Only the patient's treating team can decide not to tell them. Nothing was saved: record it as told, or ask someone on the treating team.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

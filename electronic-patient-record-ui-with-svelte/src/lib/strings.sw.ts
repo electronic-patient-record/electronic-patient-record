@@ -1558,6 +1558,8 @@ export const SW: Strings = {
     "Inaonyesha {n} wa zamani zaidi. Wapo zaidi, na siku za karibuni hazionyeshwi.",
   dvDue: "Kuangaliwa {day}",
   printBy: "Imechapishwa na {who}.",
+  dcTreatingTeamOnly:
+    "Ni timu inayomtibu mgonjwa pekee inayoweza kuamua kutomwambia. Hakuna kilichohifadhiwa: kirekodi kama ameambiwa, au mwombe mtu wa timu inayomtibu.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

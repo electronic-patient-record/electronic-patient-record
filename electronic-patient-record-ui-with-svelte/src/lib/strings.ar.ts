@@ -1494,6 +1494,8 @@ export const AR: Strings = {
   dvMore: "تُعرض أقدم {n}. هناك المزيد، ولا تُعرض الأيام الأحدث.",
   dvDue: "تستحق المراجعة في {day}",
   printBy: "طبعه {who}.",
+  dcTreatingTeamOnly:
+    "فريق العلاج المعالج للمريض وحده يمكنه أن يقرر عدم إخباره. لم يُحفظ شيء: سجّله على أنه أُخبر، أو اطلب ذلك من أحد أعضاء فريق العلاج.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

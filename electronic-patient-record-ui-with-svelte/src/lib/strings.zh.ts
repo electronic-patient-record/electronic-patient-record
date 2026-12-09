@@ -1453,6 +1453,8 @@ export const ZH: Strings = {
   dvMore: "显示最早的 {n} 项。还有更多，最近的日期未显示。",
   dvDue: "应于 {day} 审视",
   printBy: "打印人：{who}。",
+  dcTreatingTeamOnly:
+    "只有患者的治疗团队可以决定不告知患者。未保存任何内容：请记录为已告知，或请治疗团队中的人员处理。",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

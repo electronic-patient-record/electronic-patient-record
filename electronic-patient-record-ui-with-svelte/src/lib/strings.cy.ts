@@ -1584,6 +1584,8 @@ export const CY: Strings = {
     "Yn dangos yr {n} hynaf. Mae rhagor i edrych arnynt, ac nid yw’r diwrnodau diweddaraf yn cael eu dangos.",
   dvDue: "I edrych arno ar {day}",
   printBy: "Argraffwyd gan {who}.",
+  dcTreatingTeamOnly:
+    "Dim ond tîm trin y claf all benderfynu peidio â dweud wrthynt. Ni chadwyd dim: cofnodwch ei fod wedi'i ddweud, neu gofynnwch i rywun yn y tîm trin.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",
