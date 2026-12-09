@@ -58,6 +58,9 @@ x-api-environment: &api-environment
   # Export jobs (OF-4): the key that seals each export file, 32+ bytes of hex, held outside the database (or a file
   # naming it); blank means no export job is taken. How many hours a job lives before its file is deleted (1 to 168;
   # blank is 24).
+  # Months of audit rows kept in audit_events before they move to the archive schema (OQ-OS7): blank is 12; never
+  # keeps them all online. Moved rows are still listed by the access log and the audit search.
+  EPR_AUDIT_ARCHIVE_AFTER_MONTHS: ${EPR_AUDIT_ARCHIVE_AFTER_MONTHS:-}
   EPR_EXPORT_KEY: ${EPR_EXPORT_KEY:-}
   EPR_EXPORT_KEY_FILE: ${EPR_EXPORT_KEY_FILE:-}
   EPR_EXPORT_HOURS: ${EPR_EXPORT_HOURS:-}

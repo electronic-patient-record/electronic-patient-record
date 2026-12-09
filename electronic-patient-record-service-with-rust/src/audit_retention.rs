@@ -1,8 +1,9 @@
 //! Audit retention (task OS-13): monthly partitions of `audit_events` and an archive step that moves, never
 //! deletes (migration 18 holds the SQL). The maintenance loop makes the partitions ahead of time, because
-//! an insert with no partition fails and an access that cannot be audited does not happen. Archiving is
-//! off unless `EPR_AUDIT_ARCHIVE_AFTER_MONTHS` is set: archived rows leave `audit_events`, and a patient's
-//! access log and the audit search still list them through the `audit_events_all` view (hazard H-042).
+//! an insert with no partition fails and an access that cannot be audited does not happen. Rows older than
+//! `EPR_AUDIT_ARCHIVE_AFTER_MONTHS` (12 when unset: OQ-OS7, decided 2026-12-09; `never` turns it off) are archived:
+//! they leave `audit_events`, and a patient's access log and the audit search still list them through the
+//! `audit_events_all` view (hazard H-042).
 
 use crate::pool::Db;
 use sqlx::{PgPool, Row};
@@ -12,6 +13,9 @@ pub const MONTHS_AHEAD: i32 = 24;
 
 /// How often the maintenance loop runs.
 const EVERY: std::time::Duration = std::time::Duration::from_secs(6 * 60 * 60);
+
+/// The months of audit rows kept online when `EPR_AUDIT_ARCHIVE_AFTER_MONTHS` is unset (OQ-OS7: one year).
+pub const DEFAULT_MONTHS: u32 = 12;
 
 /// The most months of audit rows `EPR_AUDIT_ARCHIVE_AFTER_MONTHS` may keep online.
 const MAX_MONTHS: u32 = 1200;
@@ -62,18 +66,20 @@ pub async fn archive_older_than(db: impl Into<Db<'_>>, months: u32) -> Result<Ve
     row.try_get("moved").map_err(err)
 }
 
-/// `EPR_AUDIT_ARCHIVE_AFTER_MONTHS`: unset means never archive; otherwise 1 to 1200.
+/// `EPR_AUDIT_ARCHIVE_AFTER_MONTHS`: unset or blank is [`DEFAULT_MONTHS`]; `never` is never archive (`None`);
+/// otherwise 1 to 1200.
 ///
 /// # Errors
 ///
-/// A value that is not a whole number from 1 to 1200.
+/// A value that is not `never` or a whole number from 1 to 1200.
 pub fn parse_archive_months(value: Option<&str>) -> Result<Option<u32>, String> {
     match value.map(str::trim) {
-        None => Ok(None),
+        None | Some("") => Ok(Some(DEFAULT_MONTHS)),
+        Some("never") => Ok(None),
         Some(v) => match v.parse::<u32>() {
             Ok(n) if (1..=MAX_MONTHS).contains(&n) => Ok(Some(n)),
             _ => Err(format!(
-                "EPR_AUDIT_ARCHIVE_AFTER_MONTHS must be a whole number from 1 to {MAX_MONTHS}, not {v:?}"
+                "EPR_AUDIT_ARCHIVE_AFTER_MONTHS must be never or a whole number from 1 to {MAX_MONTHS}, not {v:?}"
             )),
         },
     }
@@ -167,10 +173,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn archiving_is_off_unless_set_and_refuses_nonsense() {
-        assert_eq!(parse_archive_months(None), Ok(None));
-        assert_eq!(parse_archive_months(Some(" 12 ")), Ok(Some(12)));
-        for bad in ["0", "1201", "-1", "a year", ""] {
+    fn archiving_is_after_a_year_unless_set_never_turns_it_off_and_nonsense_is_refused() {
+        assert_eq!(parse_archive_months(None), Ok(Some(12)));
+        assert_eq!(parse_archive_months(Some("  ")), Ok(Some(12)));
+        assert_eq!(parse_archive_months(Some(" 24 ")), Ok(Some(24)));
+        assert_eq!(parse_archive_months(Some(" never ")), Ok(None));
+        for bad in ["0", "1201", "-1", "a year", "Never", "off"] {
             assert!(parse_archive_months(Some(bad)).is_err(), "{bad:?}");
         }
     }

@@ -322,8 +322,8 @@ impl App {
             // of the batch goes back.
             crate::outbox::keep(crate::outbox::Running::start(outbox, sinks, every)).await;
         }
-        // Audit partitions are made ahead and, when `EPR_AUDIT_ARCHIVE_AFTER_MONTHS` is set, old ones are
-        // moved to the archive schema (OS-13). A bad setting stops the service starting.
+        // Audit partitions are made ahead and those older than `EPR_AUDIT_ARCHIVE_AFTER_MONTHS` (12 when unset,
+        // OQ-OS7; `never` for none) are moved to the archive schema (OS-13). A bad setting stops the service starting.
         let archive_after =
             crate::audit_retention::archive_months_from_env().map_err(Error::Message)?;
         tokio::spawn(crate::audit_retention::run_loop(ctx.pool(), archive_after));

@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - Audit rows are archived after a year unless set otherwise (OQ-OS7)
+
+- **Changed:** `EPR_AUDIT_ARCHIVE_AFTER_MONTHS` unset or blank now means 12 months (it meant never archive), as the maintainer decided: configurable, default one year. `never` keeps every row in `audit_events`; 1 to 1200 sets the months; anything else still stops the start. Archiving moves whole old partitions to `audit_archive` and deletes nothing: the patient access log and the audit search still list moved rows through `audit_events_all` (H-042). `compose.yaml` passes the setting through, blank. The unit test covers the default, blank, `never`, a number and nonsense.
+- **Clinical risk:** H-042 (an archived row missed by a reader that does not use the all-rows view): a deployment that left the setting unset now archives after a year, so that reader matters by default. Its evidence says so.
+- **Not done / not verified:** a deployment upgraded with more than a year of audit rows archives them at the next maintenance run (every six hours) with no warning beyond the log; nothing asks the controller or the Clinical Safety Officer to confirm the period; who may read the archive is unchanged (the auditor, through `audit_events_all`). Ran: service fmt, clippy, unit tests and the whole database suite on a fresh Postgres 19.
+
 ## 2026-12-09 - Four open questions decided: OQ-1, OQ-2, OQ-PR1, OQ-OS7
 
 - **Decided** by the maintainer: **OQ-1** keep the licence choice; **OQ-2** the Clinical Safety Officer is site configurable (each deploying site names its own and gives them the `clinical-safety-officer` role; the project names none); **OQ-PR1** yes to `ETag` and `If-Match` on REST, beside `expected_version` (PR-6 builds it); **OQ-OS7** audit archiving is configurable with a default of one year. Recorded in `spec/16-open-questions.md`, `plan.md`, `tasks.md` and the risk management plan.
