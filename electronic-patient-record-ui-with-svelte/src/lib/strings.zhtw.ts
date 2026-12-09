@@ -1366,6 +1366,21 @@ export const ZH_TW: Strings = {
   summaryVitalsNone: "此係統中沒有生命體徵記錄。這並不表示沒有測量過。",
   summaryVitalsNotShown: "生命體徵不向您的角色或目的顯示。",
   summaryVitalsFailed: "無法載入生命體徵。",
+  summaryImplants: "植入物",
+  implantsNotShown: "依您的角色或目的，不顯示植入物。",
+  implantsLoadFailed: "無法載入植入物。這並不表示沒有植入物。",
+  implantsNoneRecorded: "本系統中沒有記錄植入物。這並不表示病人沒有植入物。",
+  implantsNoneInPlace: "沒有記錄仍在體內的植入物。這並不表示病人沒有植入物。",
+  implantsMriCheck:
+    "部分仍在體內的植入物被記錄為 MR Unsafe，或其 MRI 安全性未知。",
+  implantSince: "自 {day} 起植入",
+  implantSinceNotKnown: "植入日期未知",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "MRI 安全性未知",
+  },
   summaryElsewhere: "此摘要未顯示",
   summaryElsewhereNote:
     "此係統可以儲存這些內容，而此摘要不顯示它們。此患者可能記錄了其中一些。目前沒有任何介面顯示它們：在認為沒有之前，請詢問負責的團隊。",

@@ -1484,6 +1484,25 @@ export const PT: Strings = {
   summaryVitalsNotShown:
     "Os sinais vitais não são mostrados ao seu papel ou finalidade.",
   summaryVitalsFailed: "Não foi possível carregar os sinais vitais.",
+  summaryImplants: "Implantes",
+  implantsNotShown:
+    "Os implantes não são mostrados para a sua função ou finalidade.",
+  implantsLoadFailed:
+    "Não foi possível carregar os implantes. Isto não significa que não existam.",
+  implantsNoneRecorded:
+    "Nenhum implante registado neste sistema. Isto não significa que o doente não tenha nenhum.",
+  implantsNoneInPlace:
+    "Nenhum implante registado como ainda colocado. Isto não significa que o doente não tenha nenhum.",
+  implantsMriCheck:
+    "Alguns implantes colocados estão registados como MR Unsafe, ou a sua segurança em RM não é conhecida.",
+  implantSince: "colocado desde {day}",
+  implantSinceNotKnown: "data de colocação desconhecida",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "segurança em RM desconhecida",
+  },
   summaryElsewhere: "Não mostrado neste resumo",
   summaryElsewhereNote:
     "Este sistema pode guardar estes itens e este resumo não os mostra. Alguns podem estar registrados para este paciente. Nenhuma tela os mostra ainda: pergunte à equipe responsável antes de confiar em que não existam.",

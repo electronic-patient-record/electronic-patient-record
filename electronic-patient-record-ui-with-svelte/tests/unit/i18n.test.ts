@@ -39,6 +39,14 @@ const slots = (s: string) => (s.match(/\{[^}]*\}/g) ?? []).sort();
 
 const english = new Map(leaves(STRINGS) as [string, string][]);
 
+// Words kept the same in every language: the ASTM F2503 MRI labels, as printed on a device and its card
+// (OM-8). A reader must match the words on the card, so they are not translated.
+const SAME_IN_EVERY_LANGUAGE = new Set([
+  "implantMri.safe",
+  "implantMri.conditional",
+  "implantMri.unsafe",
+]);
+
 // Words that are the same in a language as in English (a loanword or a name). Anything else equal
 // to English is untranslated.
 const SAME_IN_LANGUAGE: Record<string, Set<string>> = {
@@ -83,6 +91,7 @@ const SAME_IN_LANGUAGE: Record<string, Set<string>> = {
     "roleNames.auditor",
   ]),
   "fr-001": new Set([
+    "summaryImplants",
     "navPatients",
     "privacyPlaces.cookie",
     "patientA",
@@ -173,7 +182,9 @@ describe.each(Object.entries(TABLES))(
       const same = [...english]
         .filter(
           ([key, en]) =>
-            own.get(key) === en && !SAME_IN_LANGUAGE[locale]?.has(key),
+            own.get(key) === en &&
+            !SAME_IN_EVERY_LANGUAGE.has(key) &&
+            !SAME_IN_LANGUAGE[locale]?.has(key),
         )
         .map(([key]) => key);
       expect(same).toEqual([]);

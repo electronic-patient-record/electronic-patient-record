@@ -1502,6 +1502,25 @@ export const FR: Strings = {
   summaryVitalsNotShown:
     "Les signes vitaux ne sont pas affichés pour votre rôle ou votre finalité.",
   summaryVitalsFailed: "Les signes vitaux n'ont pas pu être chargés.",
+  summaryImplants: "Implants",
+  implantsNotShown:
+    "Les implants ne sont pas affichés pour votre rôle ou votre finalité.",
+  implantsLoadFailed:
+    "Les implants n’ont pas pu être chargés. Cela ne veut pas dire qu’il n’y en a pas.",
+  implantsNoneRecorded:
+    "Aucun implant n’est enregistré dans ce système. Cela ne veut pas dire que le patient n’en a pas.",
+  implantsNoneInPlace:
+    "Aucun implant n’est enregistré comme encore en place. Cela ne veut pas dire que le patient n’en a pas.",
+  implantsMriCheck:
+    "Certains implants en place sont enregistrés comme MR Unsafe, ou leur sécurité IRM n’est pas connue.",
+  implantSince: "en place depuis le {day}",
+  implantSinceNotKnown: "date de pose inconnue",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "sécurité IRM inconnue",
+  },
   summaryElsewhere: "Non affiché dans cette synthèse",
   summaryElsewhereNote:
     "Ce système peut contenir ces éléments et cette synthèse ne les affiche pas. Certains peuvent être enregistrés pour ce patient. Aucun écran ne les affiche encore : demandez à l'équipe responsable avant de vous fier à leur absence.",

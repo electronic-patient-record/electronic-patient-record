@@ -1380,6 +1380,21 @@ export const ZH: Strings = {
   summaryVitalsNone: "此系统中没有生命体征记录。这并不表示没有测量过。",
   summaryVitalsNotShown: "生命体征不向您的角色或目的显示。",
   summaryVitalsFailed: "无法加载生命体征。",
+  summaryImplants: "植入物",
+  implantsNotShown: "根据您的角色或用途，不显示植入物。",
+  implantsLoadFailed: "无法加载植入物。这并不表示没有植入物。",
+  implantsNoneRecorded: "本系统中没有记录植入物。这并不表示患者没有植入物。",
+  implantsNoneInPlace: "没有记录仍在体内的植入物。这并不表示患者没有植入物。",
+  implantsMriCheck:
+    "部分仍在体内的植入物被记录为 MR Unsafe，或其 MRI 安全性未知。",
+  implantSince: "自 {day} 起植入",
+  implantSinceNotKnown: "植入日期未知",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "MRI 安全性未知",
+  },
   summaryElsewhere: "此摘要未显示",
   summaryElsewhereNote:
     "此系统可以保存这些内容，而此摘要不显示它们。此患者可能记录了其中一些。目前没有任何界面显示它们：在认为没有之前，请询问负责的团队。",

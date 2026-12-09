@@ -1464,6 +1464,24 @@ export const UR: Strings = {
   summaryVitalsNotShown:
     "علامات حیات آپ کے کردار یا مقصد کو نہیں دکھائی جاتیں۔",
   summaryVitalsFailed: "علامات حیات لوڈ نہیں ہو سکیں۔",
+  summaryImplants: "امپلانٹس",
+  implantsNotShown: "آپ کے کردار یا مقصد کے لیے امپلانٹس نہیں دکھائے جاتے۔",
+  implantsLoadFailed:
+    "امپلانٹس لوڈ نہیں ہو سکے۔ اس کا مطلب یہ نہیں کہ کوئی نہیں ہے۔",
+  implantsNoneRecorded:
+    "اس سسٹم میں کوئی امپلانٹ درج نہیں۔ اس کا مطلب یہ نہیں کہ مریض کے پاس کوئی نہیں ہے۔",
+  implantsNoneInPlace:
+    "کوئی امپلانٹ ابھی تک لگا ہوا درج نہیں۔ اس کا مطلب یہ نہیں کہ مریض کے پاس کوئی نہیں ہے۔",
+  implantsMriCheck:
+    "کچھ لگے ہوئے امپلانٹس MR Unsafe درج ہیں، یا ان کی MRI حفاظت معلوم نہیں۔",
+  implantSince: "{day} سے لگا ہوا",
+  implantSinceNotKnown: "لگانے کی تاریخ معلوم نہیں",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "MRI حفاظت معلوم نہیں",
+  },
   summaryElsewhere: "اس خلاصے پر نہیں دکھایا گیا",
   summaryElsewhereNote:
     "یہ نظام انہیں رکھ سکتا ہے اور یہ خلاصہ انہیں نہیں دکھاتا۔ ہو سکتا ہے کچھ اس مریض کے لیے درج ہوں۔ ابھی کوئی اسکرین انہیں نہیں دکھاتی: ان کے نہ ہونے پر بھروسا کرنے سے پہلے ذمہ دار ٹیم سے پوچھیں۔",

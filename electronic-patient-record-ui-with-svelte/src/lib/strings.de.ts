@@ -1522,6 +1522,25 @@ export const DE: Strings = {
   summaryVitalsNotShown:
     "Vitalwerte werden für Ihre Rolle oder Ihren Zweck nicht angezeigt.",
   summaryVitalsFailed: "Vitalwerte konnten nicht geladen werden.",
+  summaryImplants: "Implantate",
+  implantsNotShown:
+    "Implantate werden für Ihre Rolle oder Ihren Zweck nicht angezeigt.",
+  implantsLoadFailed:
+    "Implantate konnten nicht geladen werden. Das heißt nicht, dass es keine gibt.",
+  implantsNoneRecorded:
+    "In diesem System ist kein Implantat erfasst. Das heißt nicht, dass die Person keines hat.",
+  implantsNoneInPlace:
+    "Kein Implantat ist als noch vorhanden erfasst. Das heißt nicht, dass die Person keines hat.",
+  implantsMriCheck:
+    "Einige vorhandene Implantate sind als MR Unsafe erfasst, oder ihre MRT-Sicherheit ist nicht bekannt.",
+  implantSince: "vorhanden seit {day}",
+  implantSinceNotKnown: "Einsetzdatum nicht bekannt",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "MRT-Sicherheit nicht bekannt",
+  },
   summaryElsewhere: "Auf dieser Zusammenfassung nicht angezeigt",
   summaryElsewhereNote:
     "Dieses System kann diese Angaben enthalten, und diese Zusammenfassung zeigt sie nicht. Für diese Patientin oder diesen Patienten können welche erfasst sein. Noch kein Bildschirm zeigt sie an: Fragen Sie das zuständige Team, bevor Sie sich darauf verlassen, dass es keine gibt.",

@@ -1470,6 +1470,24 @@ export const SV: Strings = {
   summaryVitalsNotShown:
     "Vitala värden visas inte för din roll eller ditt ändamål.",
   summaryVitalsFailed: "Vitala värden kunde inte läsas in.",
+  summaryImplants: "Implantat",
+  implantsNotShown: "Implantat visas inte för din roll eller ditt syfte.",
+  implantsLoadFailed:
+    "Implantat kunde inte laddas. Det betyder inte att det inte finns några.",
+  implantsNoneRecorded:
+    "Inget implantat är registrerat i det här systemet. Det betyder inte att patienten inte har något.",
+  implantsNoneInPlace:
+    "Inget implantat är registrerat som fortfarande på plats. Det betyder inte att patienten inte har något.",
+  implantsMriCheck:
+    "Vissa implantat på plats är registrerade som MR Unsafe, eller så är deras MR-säkerhet inte känd.",
+  implantSince: "på plats sedan {day}",
+  implantSinceNotKnown: "insättningsdatum inte känt",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "MR-säkerhet inte känd",
+  },
   summaryElsewhere: "Visas inte i den här sammanfattningen",
   summaryElsewhereNote:
     "Det här systemet kan innehålla dessa och sammanfattningen visar dem inte. Vissa kan vara registrerade för den här patienten. Ingen skärm visar dem ännu: fråga det ansvariga teamet innan du förlitar dig på att det inte finns några.",

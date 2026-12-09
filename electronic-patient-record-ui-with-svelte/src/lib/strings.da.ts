@@ -1470,6 +1470,24 @@ export const DA: Strings = {
   summaryVitalsNotShown:
     "Vitale tegn vises ikke for din rolle eller dit formål.",
   summaryVitalsFailed: "Vitale tegn kunne ikke indlæses.",
+  summaryImplants: "Implantater",
+  implantsNotShown: "Implantater vises ikke for din rolle eller dit formål.",
+  implantsLoadFailed:
+    "Implantater kunne ikke indlæses. Det betyder ikke, at der ingen er.",
+  implantsNoneRecorded:
+    "Der er ikke registreret noget implantat i dette system. Det betyder ikke, at patienten ikke har nogen.",
+  implantsNoneInPlace:
+    "Der er ikke registreret noget implantat som stadig siddende. Det betyder ikke, at patienten ikke har nogen.",
+  implantsMriCheck:
+    "Nogle siddende implantater er registreret som MR Unsafe, eller deres MR-sikkerhed er ikke kendt.",
+  implantSince: "siddet siden {day}",
+  implantSinceNotKnown: "indsættelsesdato ikke kendt",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "MR-sikkerhed ikke kendt",
+  },
   summaryElsewhere: "Vises ikke i dette resumé",
   summaryElsewhereNote:
     "Dette system kan indeholde disse, og dette resumé viser dem ikke. Nogle kan være registreret for denne patient. Ingen skærm viser dem endnu: spørg det ansvarlige team, før du regner med, at der ingen er.",

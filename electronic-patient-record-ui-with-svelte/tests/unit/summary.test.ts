@@ -136,6 +136,7 @@ describe("summary layout (OM-2)", () => {
     expect(sectionsFor(null)).toEqual([
       "banner",
       "allergies",
+      "implants",
       "vitals",
       "elsewhere",
       "not-kept",
@@ -146,6 +147,7 @@ describe("summary layout (OM-2)", () => {
     expect(sectionsFor({ show: [] })).toEqual([
       "banner",
       "allergies",
+      "implants",
       "elsewhere",
       "not-kept",
     ]);

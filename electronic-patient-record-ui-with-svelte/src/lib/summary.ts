@@ -16,11 +16,11 @@ export function latestReadings(
 /**
  * The summary page's sections (OM-2, `spec/care-settings.md` §3). A care-setting or specialty layout may
  * reorder and hide the movable ones; it never reaches a pinned one. The banner (with refusals, adjustments
- * and death) and the allergies stay first, and the two lists of what the page does not show stay last,
+ * and death), the allergies and the implants (OM-8: what must be known before a scan) stay first, and the two lists of what the page does not show stay last,
  * because hiding them would make an absence look like "none". `tests/unit/summary.test.ts` holds this list
  * to the sections the page renders.
  */
-export const PINNED_FIRST = ["banner", "allergies"] as const;
+export const PINNED_FIRST = ["banner", "allergies", "implants"] as const;
 export const MOVABLE = ["vitals"] as const;
 export const PINNED_LAST = ["elsewhere", "not-kept"] as const;
 

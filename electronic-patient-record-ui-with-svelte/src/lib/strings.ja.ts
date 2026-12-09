@@ -1457,6 +1457,25 @@ export const JA: Strings = {
   summaryVitalsNotShown:
     "バイタルサインは、お客様の役割または目的には表示されません。",
   summaryVitalsFailed: "バイタルサインを読み込めませんでした。",
+  summaryImplants: "インプラント",
+  implantsNotShown:
+    "あなたの役割または目的では、インプラントは表示されません。",
+  implantsLoadFailed:
+    "インプラントを読み込めませんでした。ないという意味ではありません。",
+  implantsNoneRecorded:
+    "このシステムにはインプラントが記録されていません。患者にないという意味ではありません。",
+  implantsNoneInPlace:
+    "現在も留置中として記録されたインプラントはありません。患者にないという意味ではありません。",
+  implantsMriCheck:
+    "留置中のインプラントの一部が MR Unsafe と記録されているか、MRI の安全性が不明です。",
+  implantSince: "{day} から留置",
+  implantSinceNotKnown: "留置日不明",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "MRI の安全性は不明",
+  },
   summaryElsewhere: "このサマリーには表示されないもの",
   summaryElsewhereNote:
     "このシステムはこれらを保持できますが、このサマリーには表示されません。この患者について記録されているものがあるかもしれません。まだこれらを表示する画面はありません。ないものと信じる前に、責任のあるチームに尋ねてください。",

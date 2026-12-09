@@ -1480,6 +1480,24 @@ export const SW: Strings = {
   summaryVitalsNotShown:
     "Dalili muhimu za mwili hazionyeshwi kwa jukumu au madhumuni yako.",
   summaryVitalsFailed: "Dalili muhimu za mwili hazikuweza kupakiwa.",
+  summaryImplants: "Vipandikizi",
+  implantsNotShown: "Vipandikizi havionyeshwi kwa jukumu au madhumuni yako.",
+  implantsLoadFailed:
+    "Vipandikizi havikuweza kupakiwa. Hii haimaanishi kwamba hakuna.",
+  implantsNoneRecorded:
+    "Hakuna kipandikizi kilichorekodiwa katika mfumo huu. Hii haimaanishi kwamba mgonjwa hana.",
+  implantsNoneInPlace:
+    "Hakuna kipandikizi kilichorekodiwa kuwa bado kipo. Hii haimaanishi kwamba mgonjwa hana.",
+  implantsMriCheck:
+    "Baadhi ya vipandikizi vilivyopo vimerekodiwa kama MR Unsafe, au usalama wao wa MRI haujulikani.",
+  implantSince: "kipo tangu {day}",
+  implantSinceNotKnown: "tarehe ya kuwekwa haijulikani",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "usalama wa MRI haujulikani",
+  },
   summaryElsewhere: "Hazionyeshwi kwenye muhtasari huu",
   summaryElsewhereNote:
     "Mfumo huu unaweza kushikilia haya na muhtasari huu hauyaonyeshi. Baadhi yanaweza kuwa yamerekodiwa kwa mgonjwa huyu. Hakuna skrini inayoyaonyesha bado: uliza timu inayohusika kabla ya kutegemea kwamba hakuna.",

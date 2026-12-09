@@ -5565,6 +5565,84 @@ test("the summary shows the allergies, the latest reading of each vital with its
   await axe(page);
 });
 
+test("the summary shows implants in place with their MRI status, flags those unsafe or not known, and never says none (OM-8)", async ({
+  page,
+}) => {
+  await stubAllergies(page);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  const implant = (id: string, over: Record<string, unknown>) => ({
+    id,
+    patient_id: ANN.id,
+    version: 1,
+    author: "dr",
+    state: "stands",
+    reason: null,
+    from_merged_record: false,
+    implant: {
+      device: "dual-chamber pacemaker",
+      site: "left chest",
+      implanted_on: "2024-03-14",
+      mri: "conditional",
+      mri_conditions: "1.5 T only",
+      source: "implant card",
+      ...over,
+    },
+  });
+  let answer: unknown = {
+    implants: [
+      implant("i-1", {}),
+      implant("i-2", {
+        device: "aneurysm clip",
+        site: "brain",
+        implanted_on: null,
+        implanted_on_not_known_because: "fitted abroad",
+        mri: "not-known",
+        mri_conditions: null,
+      }),
+      implant("i-3", { device: "old stimulator", removed_on: "2026-01-01" }),
+    ],
+    summary: {
+      state: "recorded",
+      in_place: ["i-1", "i-2"],
+      mri_unsafe_in_place: [],
+      mri_not_known_in_place: ["i-2"],
+    },
+  };
+  await page.route("**/api/proxy/api/patients/*/implants", (route) =>
+    json(route, 200, answer),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}/summary`);
+  const section = page.getByRole("region", { name: "Implants" });
+  await expect(section.getByRole("listitem")).toHaveCount(2);
+  await expect(section).toContainText("MR Conditional: 1.5 T only");
+  await expect(section).toContainText(
+    "aneurysm clip · brain · date in not known · MRI safety not known",
+  );
+  await expect(section.getByRole("note")).toContainText(
+    "MRI safety is not known",
+  );
+  await expect(section).not.toContainText("old stimulator");
+  await expect(section).not.toContainText("implant card");
+  await axe(page);
+
+  answer = {
+    implants: [],
+    summary: {
+      state: "none-recorded",
+      in_place: [],
+      mri_unsafe_in_place: [],
+      mri_not_known_in_place: [],
+    },
+  };
+  await page.reload();
+  await expect(section).toContainText(
+    "This does not mean the patient has none",
+  );
+  await expect(section.getByRole("note")).toHaveCount(0);
+});
+
 test("the summary says so when vital signs are refused or fail, never that there are none", async ({
   page,
 }) => {

@@ -1468,6 +1468,25 @@ export const VI: Strings = {
   summaryVitalsNotShown:
     "Dấu hiệu sinh tồn không được hiển thị cho vai trò hoặc mục đích của quý vị.",
   summaryVitalsFailed: "Không tải được các dấu hiệu sinh tồn.",
+  summaryImplants: "Thiết bị cấy ghép",
+  implantsNotShown:
+    "Thiết bị cấy ghép không được hiển thị cho vai trò hoặc mục đích của bạn.",
+  implantsLoadFailed:
+    "Không tải được thiết bị cấy ghép. Điều này không có nghĩa là không có.",
+  implantsNoneRecorded:
+    "Không có thiết bị cấy ghép nào được ghi nhận trong hệ thống này. Điều này không có nghĩa là bệnh nhân không có.",
+  implantsNoneInPlace:
+    "Không có thiết bị cấy ghép nào được ghi nhận là vẫn còn trong cơ thể. Điều này không có nghĩa là bệnh nhân không có.",
+  implantsMriCheck:
+    "Một số thiết bị cấy ghép hiện có được ghi nhận là MR Unsafe, hoặc chưa biết mức an toàn MRI của chúng.",
+  implantSince: "có từ {day}",
+  implantSinceNotKnown: "không rõ ngày cấy",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "không rõ mức an toàn MRI",
+  },
   summaryElsewhere: "Không hiển thị trên bản tóm tắt này",
   summaryElsewhereNote:
     "Hệ thống này có thể lưu những mục này và bản tóm tắt này không hiển thị chúng. Một số có thể đã được ghi nhận cho bệnh nhân này. Chưa có màn hình nào hiển thị chúng: hãy hỏi nhóm chịu trách nhiệm trước khi quý vị dựa vào việc không có.",

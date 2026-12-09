@@ -1446,6 +1446,23 @@ export const KO: Strings = {
   summaryVitalsNotShown:
     "활력 징후는 회원님의 역할이나 목적에는 표시되지 않습니다.",
   summaryVitalsFailed: "활력 징후를 불러오지 못했습니다.",
+  summaryImplants: "임플란트",
+  implantsNotShown: "귀하의 역할이나 목적에는 임플란트가 표시되지 않습니다.",
+  implantsLoadFailed: "임플란트를 불러올 수 없습니다. 없다는 뜻은 아닙니다.",
+  implantsNoneRecorded:
+    "이 시스템에 기록된 임플란트가 없습니다. 환자에게 없다는 뜻은 아닙니다.",
+  implantsNoneInPlace:
+    "아직 삽입된 상태로 기록된 임플란트가 없습니다. 환자에게 없다는 뜻은 아닙니다.",
+  implantsMriCheck:
+    "삽입된 임플란트 일부가 MR Unsafe로 기록되어 있거나 MRI 안전성을 알 수 없습니다.",
+  implantSince: "{day}부터 삽입",
+  implantSinceNotKnown: "삽입 날짜 알 수 없음",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "MRI 안전성 알 수 없음",
+  },
   summaryElsewhere: "이 요약에 표시되지 않는 것",
   summaryElsewhereNote:
     "이 시스템은 이것들을 보관할 수 있지만 이 요약에는 표시되지 않습니다. 이 환자에 대해 기록된 것이 있을 수 있습니다. 아직 이를 보여 주는 화면이 없습니다. 없다고 믿기 전에 담당 팀에 문의하십시오.",

@@ -1448,6 +1448,23 @@ export const BN: Strings = {
   summaryVitalsNotShown:
     "আপনার ভূমিকা বা উদ্দেশ্যের জন্য গুরুত্বপূর্ণ লক্ষণ দেখানো হয় না।",
   summaryVitalsFailed: "গুরুত্বপূর্ণ লক্ষণ লোড করা যায়নি।",
+  summaryImplants: "ইমপ্ল্যান্ট",
+  implantsNotShown: "আপনার ভূমিকা বা উদ্দেশ্যের জন্য ইমপ্ল্যান্ট দেখানো হয় না।",
+  implantsLoadFailed: "ইমপ্ল্যান্ট লোড করা যায়নি। এর মানে এই নয় যে কোনোটি নেই।",
+  implantsNoneRecorded:
+    "এই সিস্টেমে কোনো ইমপ্ল্যান্ট নথিভুক্ত নেই। এর মানে এই নয় যে রোগীর কোনোটি নেই।",
+  implantsNoneInPlace:
+    "কোনো ইমপ্ল্যান্ট এখনও বসানো অবস্থায় নথিভুক্ত নেই। এর মানে এই নয় যে রোগীর কোনোটি নেই।",
+  implantsMriCheck:
+    "কিছু বসানো ইমপ্ল্যান্ট MR Unsafe হিসেবে নথিভুক্ত, অথবা তাদের MRI নিরাপত্তা জানা নেই।",
+  implantSince: "{day} থেকে বসানো",
+  implantSinceNotKnown: "বসানোর তারিখ জানা নেই",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "MRI নিরাপত্তা জানা নেই",
+  },
   summaryElsewhere: "এই সারাংশে দেখানো হয় না",
   summaryElsewhereNote:
     "এই ব্যবস্থা এগুলি রাখতে পারে এবং এই সারাংশ সেগুলি দেখায় না। এই রোগীর জন্য কিছু নথিভুক্ত থাকতে পারে। এখনও কোনো পর্দা এগুলি দেখায় না: কিছু নেই ধরে নেওয়ার আগে দায়িত্বপ্রাপ্ত দলকে জিজ্ঞাসা করুন।",

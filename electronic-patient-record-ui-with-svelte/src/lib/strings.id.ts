@@ -1487,6 +1487,23 @@ export const ID: Strings = {
   summaryVitalsNotShown:
     "Tanda vital tidak ditampilkan untuk peran atau tujuan Anda.",
   summaryVitalsFailed: "Tanda vital tidak dapat dimuat.",
+  summaryImplants: "Implan",
+  implantsNotShown: "Implan tidak ditampilkan untuk peran atau tujuan Anda.",
+  implantsLoadFailed: "Implan tidak dapat dimuat. Ini tidak berarti tidak ada.",
+  implantsNoneRecorded:
+    "Tidak ada implan yang tercatat di sistem ini. Ini tidak berarti pasien tidak memilikinya.",
+  implantsNoneInPlace:
+    "Tidak ada implan yang tercatat masih terpasang. Ini tidak berarti pasien tidak memilikinya.",
+  implantsMriCheck:
+    "Beberapa implan yang terpasang tercatat sebagai MR Unsafe, atau keamanan MRI-nya tidak diketahui.",
+  implantSince: "terpasang sejak {day}",
+  implantSinceNotKnown: "tanggal pemasangan tidak diketahui",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "keamanan MRI tidak diketahui",
+  },
   summaryElsewhere: "Tidak ditampilkan pada ringkasan ini",
   summaryElsewhereNote:
     "Sistem ini dapat menyimpan hal-hal ini dan ringkasan ini tidak menampilkannya. Sebagian mungkin dicatat untuk pasien ini. Belum ada layar yang menampilkannya: tanyakan kepada tim yang bertanggung jawab sebelum Anda mengandalkan bahwa tidak ada.",

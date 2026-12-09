@@ -1436,6 +1436,24 @@ export const STRINGS = {
     "No vital signs recorded in this system. This does not mean none were taken.",
   summaryVitalsNotShown: "Vital signs are not shown for your role or purpose.",
   summaryVitalsFailed: "Vital signs could not be loaded.",
+  summaryImplants: "Implants",
+  implantsNotShown: "Implants are not shown for your role or purpose.",
+  implantsLoadFailed:
+    "Implants could not be loaded. This does not mean there are none.",
+  implantsNoneRecorded:
+    "No implant recorded in this system. This does not mean the patient has none.",
+  implantsNoneInPlace:
+    "No implant recorded as still in place. This does not mean the patient has none.",
+  implantsMriCheck:
+    "Some implants in place are recorded as MR Unsafe, or their MRI safety is not known.",
+  implantSince: "in since {day}",
+  implantSinceNotKnown: "date in not known",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "MRI safety not known",
+  },
   summaryElsewhere: "Not shown on this summary",
   summaryElsewhereNote:
     "This system can hold these and this summary does not show them. Some may be recorded for this patient. No screen shows them yet: ask the team responsible before you rely on there being none.",

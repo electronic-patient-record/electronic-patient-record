@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - Implants on the patient summary, pinned, with their MRI status (OM-8)
+
+- **Added:** an "Implants" section on `/patients/[id]/summary`, pinned after the allergies so no layout can hide it (`lib/implants.ts`): the implants in place, each with site, day in and MRI status as recorded; a note when any in place is MR unsafe or not known; "none recorded", never "none". Strings in all 22 tables (machine-written; the ASTM terms MR Safe, MR Conditional and MR Unsafe stay in English). H-092's controls and evidence updated. The translation test gains `SAME_IN_EVERY_LANGUAGE`, holding only those three labels, so it still refuses any other English left in a table.
+- **Clinical risk:** yes: a clinician now sees implants and their MRI status on the summary, and may decide on a scan from it. The page decides nothing.
+- **Not done / not verified:** not on the full patient page or the emergency sheet; translations not reviewed by a speaker; no screen to record or change an implant.
+
 ## 2026-12-09 - Implants as FHIR R4 Device (OM-8)
 
 - **Added:** `GET /fhir/R4/Device?patient=`, read-only, through the same list function as `/api/patients/{id}/implants` (one permission check, one audit row); `interop::fhir_device` maps an implant to `Device` (status from in place, removed or entered in error; MRI safety in `safety` with the project's own code; site and days as a note; the source is not sent), checked by the `fhir` crate's R4 model. An empty search carries a warning that none recorded is not none. The CapabilityStatement lists `Device`. The audit-coverage and label censuses include the route.

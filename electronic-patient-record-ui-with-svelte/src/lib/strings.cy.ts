@@ -1504,6 +1504,25 @@ export const CY: Strings = {
   summaryVitalsNotShown:
     "Nid yw arwyddion hanfodol yn cael eu dangos i'ch rôl na'ch pwrpas.",
   summaryVitalsFailed: "Nid oedd modd llwytho arwyddion hanfodol.",
+  summaryImplants: "Mewnblaniadau",
+  implantsNotShown:
+    "Nid yw mewnblaniadau’n cael eu dangos ar gyfer eich rôl neu’ch diben.",
+  implantsLoadFailed:
+    "Nid oedd modd llwytho’r mewnblaniadau. Nid yw hyn yn golygu nad oes rhai.",
+  implantsNoneRecorded:
+    "Nid oes mewnblaniad wedi’i gofnodi yn y system hon. Nid yw hyn yn golygu nad oes gan y claf un.",
+  implantsNoneInPlace:
+    "Nid oes mewnblaniad wedi’i gofnodi fel un sy’n dal yn ei le. Nid yw hyn yn golygu nad oes gan y claf un.",
+  implantsMriCheck:
+    "Mae rhai mewnblaniadau yn eu lle wedi’u cofnodi fel MR Unsafe, neu nid yw eu diogelwch MRI yn hysbys.",
+  implantSince: "yn ei le ers {day}",
+  implantSinceNotKnown: "dyddiad gosod ddim yn hysbys",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "diogelwch MRI ddim yn hysbys",
+  },
   summaryElsewhere: "Heb eu dangos ar y crynodeb hwn",
   summaryElsewhereNote:
     "Gall y system hon gadw'r rhain ac nid yw'r crynodeb hwn yn eu dangos. Efallai fod rhai wedi'u cofnodi ar gyfer y claf hwn. Nid oes sgrin yn eu dangos eto: gofynnwch i'r tîm cyfrifol cyn dibynnu ar nad oes rhai.",

@@ -1493,6 +1493,24 @@ export const NL: Strings = {
   summaryVitalsNotShown:
     "Vitale waarden worden niet getoond voor uw rol of doel.",
   summaryVitalsFailed: "Vitale waarden konden niet worden geladen.",
+  summaryImplants: "Implantaten",
+  implantsNotShown: "Implantaten worden voor uw rol of doel niet getoond.",
+  implantsLoadFailed:
+    "Implantaten konden niet worden geladen. Dat betekent niet dat er geen zijn.",
+  implantsNoneRecorded:
+    "Er is in dit systeem geen implantaat vastgelegd. Dat betekent niet dat de patiënt er geen heeft.",
+  implantsNoneInPlace:
+    "Er is geen implantaat vastgelegd als nog aanwezig. Dat betekent niet dat de patiënt er geen heeft.",
+  implantsMriCheck:
+    "Sommige aanwezige implantaten zijn vastgelegd als MR Unsafe, of hun MRI-veiligheid is niet bekend.",
+  implantSince: "aanwezig sinds {day}",
+  implantSinceNotKnown: "datum van plaatsing niet bekend",
+  implantMri: {
+    safe: "MR Safe",
+    conditional: "MR Conditional",
+    unsafe: "MR Unsafe",
+    "not-known": "MRI-veiligheid niet bekend",
+  },
   summaryElsewhere: "Niet getoond in deze samenvatting",
   summaryElsewhereNote:
     "Dit systeem kan deze gegevens bevatten en deze samenvatting toont ze niet. Sommige kunnen voor deze patiënt zijn vastgelegd. Geen scherm toont ze nog: vraag het aan het verantwoordelijke team voordat u erop vertrouwt dat er geen zijn.",
