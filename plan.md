@@ -352,9 +352,10 @@ because compliance belongs to a deployment. Deliverables in `governance/`:
 
 - **OQ-1** Licence: keep the five-way permissive/copyleft choice from the
   reference, or pick Apache-2.0 alone (the norm for HAPI, Medplum and
-  EHRbase)?
+  EHRbase)? **Decided 2026-12-09: keep the choice.**
 - **OQ-2** Who is the named Clinical Safety Officer (a registered clinician),
-  and is there a clinical advisory group?
+  and is there a clinical advisory group? **Decided 2026-12-09: site
+  configurable**: each deploying site names its own.
 - **OQ-3** Is the SMART authorisation server part of this service or the
   shared authentication service?
 - **OQ-4** First market: UK (UK Core, PDS, DCB0129) or US (US Core, ONC)? The

@@ -1311,7 +1311,7 @@ Ranked in plan.md §25. Each item was checked against this repository's code; a 
   name. **Acceptance:** a test runs the job body twice at once and sees one effect and no error.
 - [x] **PR-5 (M) — A controllable clock.** *(Slices 2026-11-04: `Clock`, `SystemClock`, `FixedClock` and idempotency expiry; then the referral timeouts. **Done 2026-11-25:** break-glass expiry and review-overdue take a time in tests and the database's own in the service, so that replicas agree.)* `Clock` and `FixedClock` in the service, used by idempotency expiry, break-glass expiry and
   referral timeouts. **Do with PC-3.** **Acceptance:** the idempotency 24-hour expiry is tested by moving the clock, not a row.
-- [ ] **PR-6 (M, a decision) — `ETag` and `If-Match` on REST.** After OQ-PR1. Additive: a REST `GET` of a versioned record sends its version
+- [ ] **PR-6 (M) — `ETag` and `If-Match` on REST.** OQ-PR1 decided 2026-12-09: yes. Additive: a REST `GET` of a versioned record sends its version
   as `ETag`; a write may send `If-Match` and a mismatch is the same 409 as a stale `expected_version`. **Acceptance:** the decision in
   `spec/16-open-questions.md`; if yes, a test per versioned route.
 - [x] **PR-7 (S each) — Four governance documents.** *(Built 2026-11-04 as drafts, each saying what it has not checked.)* `governance/data-flow.md` (who sends what to whom, from the routes and the feed),

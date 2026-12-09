@@ -1,8 +1,9 @@
 # Clinical risk management plan (template)
 
 **Status: a DRAFT template, written by an AI coding agent. It is not signed, not reviewed by a clinician, and not a
-claim of compliance with DCB0129 or any other standard.** The Clinical Safety Officer (CSO) is **not named** (open
-question OQ-2); until one is, nothing in this folder can be accepted or closed.
+claim of compliance with DCB0129 or any other standard.** The Clinical Safety Officer (CSO) is named by each deploying
+site (OQ-2, decided 2026-12-09: site configurable); the project names none, and until a site's CSO does, nothing in this
+folder can be accepted or closed.
 
 ## What this plan covers
 
@@ -16,7 +17,7 @@ content" until 2026-11-25; the audit of that day found it.) What is built is in 
 
 | Role | Who | Notes |
 |---|---|---|
-| Clinical Safety Officer | *not named (OQ-2)* | A registered clinician trained in clinical risk management. Owns this plan, accepts or rejects each hazard, signs the safety case report. |
+| Clinical Safety Officer | *named by each deploying site (OQ-2): the person given the `clinical-safety-officer` role* | A registered clinician trained in clinical risk management. Owns this plan, accepts or rejects each hazard, signs the safety case report. |
 | Maintainer | the repository owner | Keeps the hazard log current in the same change that alters behaviour. |
 | Privacy officer | *not named* | Reviews the permission table, purposes and consent rules. |
 
