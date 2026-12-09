@@ -319,6 +319,21 @@ async fn search_device_associations(
         .await
 }
 
+/// `GET /fhir/R5/Device/{id}`: one implant's device (OM-8), written as R5. Its link to the patient is the
+/// `DeviceAssociation` the search returns.
+async fn read_device(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Response {
+    if let Some(refused) = wrong_release(&headers) {
+        return refused;
+    }
+    r4::read_device_r5(&ctx, &agent, &subject, &headers, &id).await
+}
+
 /// The R5 capability statement: base R5, reads only, no UK Core or US Core claim.
 fn capability() -> serde_json::Value {
     let read_search = |kind: &str, interactions: &[&str]| {
@@ -335,13 +350,14 @@ fn capability() -> serde_json::Value {
         "software": { "name": "electronic-patient-record", "version": env!("CARGO_PKG_VERSION") },
         "fhirVersion": "5.0.0",
         "format": ["json"],
-        "description": "NOT FOR CLINICAL USE. A read-only R5 view derived from the R4 record: Patient (read, search-type), AllergyIntolerance, Observation and Flag (search-type, by patient), and DeviceAssociation (search-type, by patient, with each Device included), written as R5 since R5 Device has no patient. Base R5 only: no UK Core or US Core conformance is claimed. A resource that cannot be converted without losing something is not served.",
+        "description": "NOT FOR CLINICAL USE. A read-only R5 view derived from the R4 record: Patient (read, search-type), AllergyIntolerance, Observation and Flag (search-type, by patient), DeviceAssociation (search-type, by patient, with each Device included) and Device (read), written as R5 since R5 Device has no patient. Base R5 only: no UK Core or US Core conformance is claimed. A resource that cannot be converted without losing something is not served.",
         "rest": [{ "mode": "server", "resource": [
             read_search("Patient", &["read", "search-type"]),
             read_search("AllergyIntolerance", &["search-type"]),
             read_search("Observation", &["search-type"]),
             read_search("Flag", &["search-type"]),
             read_search("DeviceAssociation", &["search-type"]),
+            read_search("Device", &["read"]),
         ] }],
     })
 }
@@ -366,6 +382,7 @@ pub fn routes() -> Routes {
         .add("/Observation", get(search_observations))
         .add("/Flag", get(search_flags))
         .add("/DeviceAssociation", get(search_device_associations))
+        .add("/Device/{id}", get(read_device))
 }
 
 #[cfg(test)]

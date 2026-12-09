@@ -1059,6 +1059,68 @@ pub(super) async fn search_device_associations_r5(
     .await
 }
 
+/// `GET /fhir/R4/Device/{id}`: one implant. The record it is on is looked up by its id, then the list service function
+/// decides and audits as for the search; an id on no record, or not on the list the caller is given, is 404.
+pub(super) async fn read_device(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Response {
+    implant_as(&ctx, &agent, &subject, &headers, &id, |patient, one| {
+        crate::interop::fhir_device::to_fhir(one, patient)
+    })
+    .await
+}
+
+/// `GET /fhir/R5/Device/{id}` (OM-8): as the R4 read, written as R5 directly (`fhir_device::to_fhir_r5`).
+pub(super) async fn read_device_r5(
+    ctx: &AppContext,
+    agent: &Agent,
+    subject: &Subject,
+    headers: &HeaderMap,
+    id: &str,
+) -> Response {
+    implant_as(ctx, agent, subject, headers, id, |patient, one| {
+        crate::interop::fhir_device::to_fhir_r5(one, patient).map(|(device, _)| device)
+    })
+    .await
+}
+
+/// One implant by its id, through the list service function, written by `build`.
+async fn implant_as(
+    ctx: &AppContext,
+    agent: &Agent,
+    subject: &Subject,
+    headers: &HeaderMap,
+    id: &str,
+    build: impl FnOnce(&str, &crate::implants_store::StoredImplant) -> Result<serde_json::Value, String>,
+) -> Response {
+    let not_found = || outcome(StatusCode::NOT_FOUND, "not-found", "no such Device");
+    let patient = match crate::implants_store::patient_of(&ctx.pool(), id).await {
+        Ok(Some(p)) => p,
+        Ok(None) => return not_found(),
+        Err(e) => return refusal(&ApiError::from(&e), false),
+    };
+    let found = match super::implants::list_service(ctx, agent, subject, headers, &patient).await {
+        Ok(found) => found,
+        Err(e) => {
+            if e.status() == StatusCode::FORBIDDEN {
+                return outcome(e.status(), "forbidden", "forbidden");
+            }
+            return refusal(&e, false);
+        }
+    };
+    let Some(one) = found.implants.iter().find(|i| i.id == id) else {
+        return not_found();
+    };
+    match build(&found.known_id, one) {
+        Ok(b) => fhir(StatusCode::OK, &b, None),
+        Err(e) => internal(&e),
+    }
+}
+
 /// A patient's implants through the implants service function, written by `build`.
 async fn implants_as(
     ctx: &AppContext,
@@ -1284,7 +1346,7 @@ fn resource_notes(kind: &str) -> serde_json::Value {
             ],
         }),
         "Device" => serde_json::json!({
-            "documentation": "Implants; search by patient only; read-only. An implant in place is active, one removed inactive, one entered in error entered-in-error. MRI safety is in safety with this project's own code, as recorded, never inferred; the site and the days in and out are a note. A result with none in it carries a warning that this does not mean the patient has none.",
+            "documentation": "Implants; read by id, or search by patient; read-only. A read is decided and audited as a read of the patient's list. An implant in place is active, one removed inactive, one entered in error entered-in-error. MRI safety is in safety with this project's own code, as recorded, never inferred; the site and the days in and out are a note. A result with none in it carries a warning that this does not mean the patient has none.",
             "searchParam": [
                 { "name": "patient", "type": "reference", "documentation": "required" },
             ],
@@ -1364,6 +1426,7 @@ pub fn routes() -> Routes {
         .add("/Observation", get(search_observations))
         .add("/Flag", get(search_flags))
         .add("/Device", get(search_devices))
+        .add("/Device/{id}", get(read_device))
         .add("/AuditEvent", get(search_audit_events))
 }
 

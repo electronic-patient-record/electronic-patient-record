@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - One implant read by its id in FHIR R4 and R5 (OM-8)
+
+- **Added:** `GET /fhir/R4/Device/{id}` and `GET /fhir/R5/Device/{id}`. The record the implant is on is looked up by its id (`implants_store::patient_of`), then the implants list's service function decides and audits, so the gate, care relationship, purpose of use and consent are the search's, and the read is audited as a read of the patient's list. An id on no record, not an id, or not on the list the caller is given is 404; a refused caller is told nothing of the device; a database failure is 503. R4 names the patient; R5 is the `Device` alone, written directly, its link being the `DeviceAssociation`. Both capability statements list the read. Route table, label census and audit coverage rows; `openapi.json` regenerated. A database test reads one in each release, 404s an unknown id and a non-id, and counts one audited read for each; the role test has a clinician read it and reception refused, without a word of the device.
+- **Clinical risk:** H-092: who reads a device by its id. The same decision as the list.
+- **Not done / not verified:** the audit row is the list's, counting every implant on the record, not the one read; an implant on a record since merged into another is read through the record it was made on, which was not tested; the HL7 validator was not run on a single read (the same resource is validated inside the bundles). Ran: service fmt, clippy, docs, unit tests, the HL7 validator gate and the whole database suite on a fresh throwaway Postgres 19.
+
 ## 2026-12-09 - My record's introduction speaks of both when a reader holds their own record and a proxy one
 
 - **Changed:** on `/my-record`, a reader with their own record and one held as a proxy reads "The details held about you, and about the people whose records you hold as a proxy. To correct them, ask the practice that holds each record." instead of "The details held about you". One string in all 22 tables, machine-written and unreviewed. The browser test with both records checks it.

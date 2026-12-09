@@ -132,6 +132,25 @@ pub async fn list_with_merged(
     rows.iter().map(row_to_stored).collect()
 }
 
+/// The record an entry is on, by its id alone, for a read that names no patient (`GET /fhir/R4/Device/{id}`). Says
+/// nothing of the entry: the caller passes the record to the gate, which decides and audits.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn patient_of(db: &PgPool, implant_id: &str) -> Result<Option<String>, StoreError> {
+    let Some(implant_id) = ids::uuid(implant_id) else {
+        return Ok(None);
+    };
+    sqlx::query_scalar::<_, String>(
+        "SELECT patient_id::text FROM implant_current WHERE implant_id = $1::uuid",
+    )
+    .bind(implant_id)
+    .fetch_optional(db)
+    .await
+    .map_err(db_err)
+}
+
 /// The current version of one entry on one patient record.
 ///
 /// # Errors

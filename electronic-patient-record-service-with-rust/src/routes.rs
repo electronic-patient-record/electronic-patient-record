@@ -618,6 +618,18 @@ pub const TABLE: &[(&str, &str, Resource, Action)] = &[
     ("GET", "/fhir/R4/Device", Resource::Implant, Action::Read),
     (
         "GET",
+        "/fhir/R4/Device/{id}",
+        Resource::Implant,
+        Action::Read,
+    ),
+    (
+        "GET",
+        "/fhir/R5/Device/{id}",
+        Resource::Implant,
+        Action::Read,
+    ),
+    (
+        "GET",
         "/fhir/R5/DeviceAssociation",
         Resource::Implant,
         Action::Read,

@@ -61,6 +61,7 @@ fn patient_scoped(template: &str) -> bool {
         || template.starts_with("/fhir/R4/Flag")
         || template.starts_with("/fhir/R4/Device")
         || template.starts_with("/fhir/R5/DeviceAssociation")
+        || template.starts_with("/fhir/R5/Device/")
         || template.starts_with("/fhir/R5/Flag")
 }
 
@@ -166,6 +167,17 @@ async fn a_successful_read_of_a_patient_record_leaves_an_audit_row() {
                     .to_string(),
             );
         }
+        // An implant, for the reads of one device by its id.
+        let made = server
+            .post(&format!("/api/patients/{id}/implants"))
+            .json(&serde_json::json!({ "implant": { "device": "a pacemaker", "site": "left chest",
+                "implanted_on": "2024-03-14", "mri": "not-known", "source": "implant card" } }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let implant_id = made.json::<serde_json::Value>()["id"]
+            .as_str()
+            .expect("implant id")
+            .to_string();
         // A time in the past, for the reads as at a time.
         let time = electronic_patient_record::clock::rfc3339_micros(jiff::Timestamp::now());
 
@@ -180,6 +192,7 @@ async fn a_successful_read_of_a_patient_record_leaves_an_audit_row() {
             }
             let path = if template.contains("{id}") {
                 template
+                    .replace("/Device/{id}", &format!("/Device/{implant_id}"))
                     .replace("{id}", &id)
                     .replace("{observation_id}", &observation_id)
                     .replace("{problem_id}", &entries[0])

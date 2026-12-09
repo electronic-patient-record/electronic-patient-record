@@ -255,6 +255,16 @@ async fn those_who_treat_record_a_pharmacist_and_the_patient_read_and_reception_
             assert_eq!(serde_json::from_str::<Value>(&text).unwrap()["implants"].as_array().unwrap().len(), 1);
         }
         assert_eq!(call(&desk, "operations", "GET", list.clone(), None).await.0, StatusCode::FORBIDDEN);
+        // One device by its id, in R4 and R5: the same gate as the list; reception is refused, and says nothing of it.
+        for release in ["R4", "R5"] {
+            let one = format!("/fhir/{release}/Device/{id}");
+            let (status, text) = call(&doctor, "treatment", "GET", one.clone(), None).await;
+            assert_eq!(status, StatusCode::OK, "{one}: {text}");
+            assert_eq!(serde_json::from_str::<Value>(&text).unwrap()["id"], id.as_str());
+            let (status, text) = call(&desk, "operations", "GET", one, None).await;
+            assert_eq!(status, StatusCode::FORBIDDEN);
+            assert!(!text.contains("QUOKKA"), "{text}");
+        }
         let (status, text) = call(&doctor, "treatment", "PUT", format!("{list}/{id}"), Some(eie)).await;
         assert_eq!(status, StatusCode::OK, "{text}");
     })
@@ -314,6 +324,59 @@ async fn with_a_public_base_every_full_url_is_absolute() {
         }
         let r5 = server.get(&format!("/fhir/R5/DeviceAssociation?patient={pid}")).await.json::<Value>();
         assert_eq!(r5["entry"][0]["resource"]["subject"]["reference"], format!("Patient/{pid}"));
+    })
+    .await;
+}
+
+/// One implant read by id, in R4 and R5: R4 names the patient, R5 does not (its link is the `DeviceAssociation`); an id on
+/// no record, or not an id at all, is 404; the read is audited as a read of the patient's list.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn one_device_is_read_by_its_id_in_r4_and_r5() {
+    let settings = vec![("DB_URL", db_url()), ("EPR_REQUIRE_AUTH", "false")];
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        let made = server
+            .post("/api/patients")
+            .json(&json!({ "patient": { "names": [{ "family": format!("im{}", letters()), "given": ["G"] }], "birth_date": "1970-01-01" },
+                "override_reason": "test setup" }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let pid = made.json::<Value>()["id"].as_str().unwrap().to_string();
+        let r = server
+            .post(&format!("/api/patients/{pid}/implants"))
+            .json(&json!({ "implant": pacemaker() }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+        let id = r.json::<Value>()["id"].as_str().unwrap().to_string();
+        let r4 = server.get(&format!("/fhir/R4/Device/{id}")).await;
+        assert_eq!(r4.status_code(), StatusCode::OK, "{}", r4.text());
+        let r4 = r4.json::<Value>();
+        assert_eq!(r4["resourceType"], "Device");
+        assert_eq!(r4["id"], id.as_str());
+        assert_eq!(r4["patient"]["reference"], format!("Patient/{pid}"));
+        let r5 = server.get(&format!("/fhir/R5/Device/{id}")).await;
+        assert_eq!(r5.status_code(), StatusCode::OK, "{}", r5.text());
+        let r5 = r5.json::<Value>();
+        assert_eq!(r5["resourceType"], "Device");
+        assert_eq!(r5["id"], id.as_str());
+        assert!(r5.get("patient").is_none(), "{r5}");
+        assert_eq!(r5["name"][0]["value"], "QUOKKA pacemaker");
+        for missing in ["00000000-0000-4000-8000-000000000000", "not-an-id"] {
+            for release in ["R4", "R5"] {
+                let r = server.get(&format!("/fhir/{release}/Device/{missing}")).await;
+                assert_eq!(r.status_code(), StatusCode::NOT_FOUND, "{release} {missing}: {}", r.text());
+                assert_eq!(r.json::<Value>()["resourceType"], "OperationOutcome");
+            }
+        }
+        let reads: i64 = sqlx::query(
+            "SELECT count(*) AS n FROM audit_events WHERE patient_ref = $1 AND action = 'R' AND resource_ref LIKE 'Implant%'",
+        )
+        .bind(format!("Patient/{pid}"))
+        .fetch_one(&ctx.pool())
+        .await
+        .unwrap()
+        .get("n");
+        assert_eq!(reads, 2, "one audited read for each release");
     })
     .await;
 }
