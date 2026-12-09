@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - CeCILL-B is offered as an eighth licence
+
+- **Added:** [CeCILL-B](https://spdx.org/licenses/CECILL-B.html) to the licence choice: the SPDX expression is now `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 OR CC-BY-SA-4.0 OR CECILL-B` in every `Cargo.toml`, the UI's `package.json`, both `Containerfile` image labels, `LICENSE.md`, `README.md`, `CITATION.cff`, `GOVERNANCE.md`, `plan.md` and `spec/licenses/index.md`. The text is in `LICENSES/cecill-b/index.md` (and `README.md` beside it, as for the others), version 1.0 of 2006-09-05, copied from SPDX's license-list-data.
+- **Clinical risk:** none.
+- **Not done / not verified:** the text was taken from SPDX's copy, not from cecill.info, whose certificate did not verify here; it has not been compared word for word with the official page. The English text is the one given; the French version is equally authentic under the licence and is not included. Nobody has checked with a lawyer how CeCILL-B's French-law and Paris-courts terms sit beside the other seven. The matcher on crates.io keeps its old expression until its next release. The mobile-apps branch is not changed. Ran: the licence-files test, `cargo deny check licenses` for the service and matcher, `cargo package --list` for the matcher, and the docs gates.
+
 ## 2026-12-09 - The paper names who printed it (OM-5)
 
 - **Added:** the line on a printed record, summary or emergency page ends "Printed by" and the signed-in name, the one the header shows after "Signed in as" (`printLine` in `lib/print.ts`, used by `PrintNote.svelte`). With sign-in off, or a blank name, it names nobody. One string in all 22 tables, machine-written and unreviewed. Unit tests for the line; the emergency-sheet browser test checks that nobody is named with sign-in off.

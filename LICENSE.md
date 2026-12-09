@@ -7,7 +7,7 @@ holder, Joel Parker Henderson, joel@joelparkerhenderson.com).
 The SPDX expression, used in every `Cargo.toml` and `package.json`, is:
 
 ```
-MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 OR CC-BY-SA-4.0
+MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 OR CC-BY-SA-4.0 OR CECILL-B
 ```
 
 | Licence | SPDX identifier | Text |
@@ -19,6 +19,7 @@ MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 
 | [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0-standalone.html) | [`GPL-3.0-only`](https://spdx.org/licenses/GPL-3.0-only.html) | [`LICENSES/gpl-3.0-only/index.md`](LICENSES/gpl-3.0-only/index.md) |
 | [UK Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | [`OGL-UK-3.0`](https://spdx.org/licenses/OGL-UK-3.0.html) | [`LICENSES/ogl-uk-3.0/index.md`](LICENSES/ogl-uk-3.0/index.md) |
 | [Creative Commons Attribution Share Alike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/) | [`CC-BY-SA-4.0`](https://spdx.org/licenses/CC-BY-SA-4.0.html) | [`LICENSES/cc-by-sa-4.0/index.md`](LICENSES/cc-by-sa-4.0/index.md) |
+| [CeCILL-B Free Software License Agreement](https://cecill.info/licences/Licence_CeCILL-B_V1-en.html) | [`CECILL-B`](https://spdx.org/licenses/CECILL-B.html) | [`LICENSES/cecill-b/index.md`](LICENSES/cecill-b/index.md) |
 
 ## Why a choice, and why a directory
 
@@ -28,7 +29,8 @@ patent grant. The GNU licences suit those who want copyleft. The UK Open
 Government Licence v3.0 suits public-sector reuse in the UK, and CC BY-SA 4.0
 suits documents, data and other non-code material that must be shared alike
 (Creative Commons itself advises against its licences for software, so for code
-the other six are the usual choice). Offering all seven lets each user take the one that fits their own constraints. Custom terms are
+the others are the usual choice). CeCILL-B is a permissive licence written for French law, close to BSD,
+with a strong duty to credit the authors; it suits French public bodies and research institutes. Offering all eight lets each user take the one that fits their own constraints. Custom terms are
 for cases none of them fits.
 
 All licence texts live in the [`LICENSES/`](LICENSES) directory, one
@@ -52,3 +54,4 @@ The full text of each license is in its own directory:
 - [GPL-3.0-only](LICENSES/gpl-3.0-only/index.md)
 - [OGL-UK-3.0](LICENSES/ogl-uk-3.0/index.md)
 - [CC-BY-SA-4.0](LICENSES/cc-by-sa-4.0/index.md)
+- [CECILL-B](LICENSES/cecill-b/index.md)
