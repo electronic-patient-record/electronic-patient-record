@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - Disclosures outside are recorded on the patient record page (OM-4)
+
+- **Added:** `DisclosuresSection.svelte` on `/patients/[id]`: each disclosure outside with whether the patient was told, or why not and the day to look again; a form to record one that sends nothing until each answer is given; "Record that they were told" and "Entered in error" as the API's steps. 29 strings in all 22 tables (machine-written). H-090 updated.
+- **Clinical risk:** no change to clinical data shown; H-090 (disclosure governance) updated all the same.
+- **Not done / not verified:** no screen for the patient; nothing reminds anyone on the review day; no census of outbound paths; translations not reviewed.
+
 ## 2026-12-09 - Implants are recorded on the patient record page (OM-8)
 
 - **Added:** `ImplantsSection.svelte` on `/patients/[id]`: every implant (removed and entered in error too); a form to record one with its MRI safety as recorded (safe, conditional with conditions, unsafe, not known) and where it is known from, sending nothing until each answer is given; "Record removal" as a new version; "Entered in error" with a reason. 15 strings in all 22 tables (machine-written). H-092 updated.

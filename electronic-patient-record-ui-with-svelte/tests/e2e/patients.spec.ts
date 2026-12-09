@@ -3181,6 +3181,126 @@ test("a record merged away says so everywhere and cannot be edited; the survivin
   await axe(page);
 });
 
+test("disclosures: the record page lists each with whether the patient was told, records one, a telling later, and an entry in error (OM-4)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  const sent: { method: string; url: string; body: Json }[] = [];
+  await page.route("**/api/proxy/api/patients/*/disclosures**", (route) => {
+    const method = route.request().method();
+    if (method !== "GET") {
+      sent.push({
+        method,
+        url: route.request().url(),
+        body: route.request().postDataJSON() as Json,
+      });
+      return json(route, method === "POST" ? 201 : 200, {
+        id: "d9",
+        version: 2,
+      });
+    }
+    return json(route, 200, {
+      disclosures: [
+        {
+          id: "d1",
+          patient_id: ANN.id,
+          version: 1,
+          author: "dr",
+          state: "recorded",
+          reason: null,
+          from_merged_record: false,
+          disclosure: {
+            what: "the discharge summary",
+            to: "the coroner",
+            why: "an inquest",
+            basis: "court-order",
+            compelled: true,
+            decided_by: "Dr Caldicott",
+            disclosed_at: "2026-11-02T09:00:00Z",
+            told: "not-yet",
+            not_told_because: "the inquest has not opened",
+            review_on: "2027-01-10",
+          },
+        },
+      ],
+    });
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Disclosures outside" });
+  const item = section.getByRole("listitem");
+  await expect(item).toContainText(
+    "the coroner · the discharge summary · a court order · compelled by law",
+  );
+  await expect(item).toContainText(
+    "Patient not told yet: the inquest has not opened; look again on 2027-01-10",
+  );
+  await axe(page);
+
+  // Nothing is sent until each answer is given; not told needs why and a day to look again.
+  await section.getByLabel("What was disclosed").fill("a blood result");
+  await section.getByLabel("To whom").fill("the health protection team");
+  await section.getByLabel("Why", { exact: true }).fill("a notifiable disease");
+  await section.getByLabel("On what basis").selectOption("law");
+  await section.getByLabel("The law compelled it").check();
+  await section.getByLabel("Who decided").fill("Dr B");
+  await section.locator("#dc-at-now").check();
+  await section.getByLabel("Was the patient told").selectOption("no");
+  await section.getByRole("button", { name: "Record the disclosure" }).click();
+  await expect(section.getByRole("status")).toContainText(
+    "Why they were not told",
+  );
+  await expect(section.getByRole("status")).toContainText(
+    "Day to look at that again",
+  );
+  expect(sent).toHaveLength(0);
+  await section.getByLabel("Was the patient told").selectOption("yes");
+  await section.locator("#dc-told-at-now").check();
+  await section.getByRole("button", { name: "Record the disclosure" }).click();
+  await expect(section.getByRole("status")).toHaveText("Recorded.");
+  expect(sent[0]).toMatchObject({
+    method: "POST",
+    body: {
+      disclosure: {
+        what: "a blood result",
+        to: "the health protection team",
+        why: "a notifiable disease",
+        basis: "law",
+        compelled: true,
+        decided_by: "Dr B",
+        told: "yes",
+      },
+    },
+  });
+  const made = (sent[0]?.body as { disclosure: Record<string, unknown> })
+    .disclosure;
+  expect(made.disclosed_at).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d/);
+  expect(made.told_at).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d/);
+  expect(made).not.toHaveProperty("not_told_because");
+
+  await section
+    .getByRole("button", { name: "Record that they were told" })
+    .click();
+  await section.locator("#dc-later").fill("2026-12-01T10:30");
+  await section.getByRole("button", { name: "Save the change" }).click();
+  expect(sent[1]?.url).toMatch(/\/disclosures\/d1\/told$/);
+  expect(sent[1]?.body).toEqual({
+    expected_version: 1,
+    told_at: "2026-12-01T10:30:00Z",
+  });
+  await section.getByRole("button", { name: "Entered in error" }).click();
+  await section
+    .getByLabel(/^Why it was entered in error/)
+    .fill("wrong patient");
+  await section.getByRole("button", { name: "Save the change" }).click();
+  expect(sent[2]?.url).toMatch(/\/disclosures\/d1\/entered-in-error$/);
+  expect(sent[2]?.body).toEqual({
+    expected_version: 1,
+    reason: "wrong patient",
+  });
+});
+
 test("implants: the record page lists every one, records one with its MRI status as found, a removal, and an entry in error (OM-8)", async ({
   page,
 }) => {
