@@ -231,6 +231,44 @@ jobs:
           path: sbom/*.cdx.json
           if-no-files-found: error
 
+  # Conformance evidence (OM-14): the HL7 validator on what the service writes, kept as a report that the release
+  # carries. A failed or missing check fails this job, and so no release is created.
+  conformance:
+    name: Conformance report (FHIR validator)
+    needs: [verify, deny]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The action has no 1.100.1 branch; @master with an explicit toolchain.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ env.API }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: actions/cache@v6
+        with:
+          path: .cache/fhir-validator
+          key: fhir-validator-${{ hashFiles('scripts/fhir-validator.sh') }}
+      - name: Validate and keep the reports
+        env:
+          FHIR_VALIDATOR_REPORT_DIR: ${{ github.workspace }}/conformance/kept
+        run: sh scripts/gates/fhir-validator.sh
+      - name: Write the report
+        run: |
+          set -euo pipefail
+          sh scripts/conformance-report.sh conformance/kept "${{ needs.verify.outputs.version }}" > conformance/conformance-report.md
+          cat conformance/conformance-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: conformance
+          path: conformance/conformance-report.md
+          if-no-files-found: error
+
   # The only job that gives the image a name, after every check (CQ-57).
   promote:
     name: Tag the image
@@ -259,7 +297,7 @@ jobs:
 
   release:
     name: Create the GitHub release
-    needs: [verify, image, sbom, promote]
+    needs: [verify, image, sbom, promote, conformance]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -269,6 +307,10 @@ jobs:
         with:
           name: sbom
           path: sbom
+      - uses: actions/download-artifact@v8
+        with:
+          name: conformance
+          path: conformance
       - name: Extract notes from CHANGELOG.md
         run: scripts/release-notes.sh "$GITHUB_REF_NAME" "$API/CHANGELOG.md" > release-notes.md
       - name: Publish
@@ -278,6 +320,8 @@ jobs:
           {
             echo
             echo "Container image: \`ghcr.io/${{ github.repository }}:${{ needs.verify.outputs.version }}\` (digest \`${{ needs.image.outputs.digest }}\`)"
+            echo
+            sh scripts/release-conformance-note.sh conformance/conformance-report.md
           } >> release-notes.md
-          gh release create "$GITHUB_REF_NAME" sbom/*.cdx.json \
+          gh release create "$GITHUB_REF_NAME" sbom/*.cdx.json conformance/conformance-report.md \
             --title "$GITHUB_REF_NAME" --notes-file release-notes.md --verify-tag

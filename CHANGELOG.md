@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - Each release carries a conformance report (OM-14)
+
+- **Added:** a `conformance` job in `release.yml` runs the HL7 FHIR validator on what the service writes and keeps its output (`FHIR_VALIDATOR_REPORT_DIR` in `tests/fhir_validator.rs`, only for checks that must pass); `scripts/conformance-report.sh` writes `conformance-report.md` and fails on a failed or missing check; the release needs the job, attaches the report, and `scripts/release-conformance-note.sh` puts a line in the notes saying it is attached, or that none is. `scripts/test_release.sh` checks the order, the report and both notes. A local run wrote the report: R4 base 19 resources, BALP 4, R5 base 15, all pass.
+- **Clinical risk:** no.
+- **Not done / not verified:** the release workflow has never run (CQ-57), so the job has not run on GitHub; `actionlint` was not available locally; Inferno and the UK Core validator are not run, and the report says so.
+
 ## 2026-12-09 - The FHIR validator checks the implant `Device`
 
 - **Added:** `tests/fhir_validator.rs` now sends three `Device` resources as `/fhir/R4/Device` writes them (in place and MR Conditional, removed with MRI not known, entered in error) to the official HL7 validator (7.0.3, base R4 4.0.1); all pass. They are left out of the R5 check, as `Device` is not served in R5. H-092's evidence names the test.

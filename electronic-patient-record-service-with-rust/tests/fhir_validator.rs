@@ -305,6 +305,26 @@ fn resources() -> Vec<(&'static str, Value)> {
     ]
 }
 
+/// Keeps the validator's report for a release (OM-14): with `FHIR_VALIDATOR_REPORT_DIR` set, the text is written to
+/// `<dir>/<name>.txt` for `scripts/conformance-report.sh`. Only the checks that must pass are kept, so a refusal the test
+/// expects is never read as a failure of what ships.
+fn keep(name: &str, files: &[PathBuf], ok: bool, text: &str) {
+    let Ok(dir) = std::env::var("FHIR_VALIDATOR_REPORT_DIR") else {
+        return;
+    };
+    std::fs::create_dir_all(&dir).unwrap();
+    let names: Vec<String> = files
+        .iter()
+        .filter_map(|f| f.file_name().map(|n| n.to_string_lossy().into_owned()))
+        .collect();
+    let body = format!(
+        "result: {}\nfiles: {}\n\n{text}",
+        if ok { "pass" } else { "fail" },
+        names.join(" ")
+    );
+    std::fs::write(Path::new(&dir).join(format!("{name}.txt")), body).unwrap();
+}
+
 fn jar() -> PathBuf {
     let jar = std::env::var("FHIR_VALIDATOR_JAR")
         .expect("set FHIR_VALIDATOR_JAR (sh scripts/fhir-validator.sh prints the path)");
@@ -410,6 +430,7 @@ fn fhir_validator_accepts_every_event_that_claims_a_balp_profile() {
     })
     .collect();
     let (ok, text) = validate_balp(&jar, &files);
+    keep("r4-audit-event-balp", &files, ok, &text);
     assert!(ok, "the validator refused a claim:\n{text}");
     assert!(
         !text.contains("Error @"),
@@ -451,6 +472,7 @@ fn fhir_validator_accepts_every_resource_the_service_writes() {
         files.push(path);
     }
     let (ok, text) = validate(&jar, &files);
+    keep("r4-base", &files, ok, &text);
     assert!(ok, "the validator reported errors:\n{text}");
     assert!(
         !text.contains("Error @"),
@@ -499,6 +521,7 @@ fn fhir_validator_accepts_every_resource_the_r5_facade_serves() {
         files.push(path);
     }
     let (ok, text) = validate_as(&jar, "5.0.0", true, &files);
+    keep("r5-base", &files, ok, &text);
     assert!(ok, "the validator reported errors:\n{text}");
     assert!(
         !text.contains("Error @"),

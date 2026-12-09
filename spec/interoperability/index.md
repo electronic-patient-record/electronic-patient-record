@@ -217,6 +217,14 @@ described for unsupported formats only). The service's 406 for another `fhirVers
 **Profiles.** UK Core and US Core are R4 guides; I found no R5 release of either: UK Core's published releases (STU2 line) and US Core 9.0.0 ("based on FHIR 4.0.1") are R4. So `/fhir/R5` is **base R5 only**, with no
 claim of UK Core or US Core conformance, and says so in its capability statement.
 
+**Conformance evidence per release (OM-14).** A release carries `conformance-report.md`: the HL7 validator's result on
+what the service writes (R4 base, the BALP audit events, and R5 base), each check with its resource count and the
+validator's own output. The `conformance` job in `release.yml` runs `scripts/gates/fhir-validator.sh` with
+`FHIR_VALIDATOR_REPORT_DIR` set; `tests/fhir_validator.rs` keeps only the checks that must pass, and
+`scripts/conformance-report.sh` fails on a failed or missing check, so no release is created without the report. The
+notes say it is attached (`scripts/release-conformance-note.sh`), or that none is. The report names what is not run:
+Inferno and the UK Core validator.
+
 **Clinical risk.** Serving a second shape of the same record can change what a clinician or a partner's system sees. Treat
 the change that builds it as `clinical-impact` and add a hazard row first (AS-1). Tasks IO-16 and IO-17.
 

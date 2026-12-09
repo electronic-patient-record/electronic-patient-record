@@ -94,13 +94,37 @@ check "image starts it" yes "$(has image 'sh scripts/smoke-image.sh')"
 check "image publishes by digest" yes "$(has image 'release-publish.sh digest')"
 check "image attests" yes "$(has image 'attest-build-provenance')"
 check "promote waits" yes "$(has promote 'needs: \[verify, image, sbom\]')"
-check "release waits" yes "$(has release 'needs: \[verify, image, sbom, promote\]')"
+check "release waits" yes "$(has release 'needs: \[verify, image, sbom, promote, conformance\]')"
+# Conformance evidence (OM-14): the validator runs for the release, the report is attached, and the notes say so.
+check "conformance validates" yes "$(has conformance 'sh scripts/gates/fhir-validator.sh')"
+check "conformance keeps the reports" yes "$(has conformance 'FHIR_VALIDATOR_REPORT_DIR')"
+check "release attaches the report" yes "$(has release 'cdx.json conformance/conformance-report.md')"
+check "release notes name it" yes "$(has release 'release-conformance-note.sh')"
 check "one place tags" 1 "$(grep -c 'release-publish.sh tag' "$yml")"
 check "and it is promote" yes "$(has promote 'release-publish.sh tag')"
 # The only push by podman is into the runner's own registry.
 check "one podman push" 1 "$(grep -c 'podman.* push' "$yml")"
 check "to the runner" yes "$(has image 'docker://127.0.0.1:5000/epr:candidate')"
 check "nothing else copies" 0 "$(grep -c 'skopeo copy' "$yml" || true)"
+
+# --- conformance-report.sh and release-conformance-note.sh
+mkdir -p "$work/kept" "$work/none"
+printf 'result: pass\nfiles: a.json b.json\n\nSuccess: 0 errors\n' >"$work/kept/r4-base.txt"
+code=0
+sh "$root/scripts/conformance-report.sh" "$work/kept" 9.9.9 >"$work/report.md" || code=$?
+check "report passes" 0 "$code"
+check "report row" "| r4-base | pass | 2 |" "$(grep '^| r4-base' "$work/report.md")"
+check "report names what is not run" 1 "$(grep -c 'Inferno' "$work/report.md")"
+printf 'result: fail\nfiles: c.json\n\nError @ x\n' >"$work/kept/r5-base.txt"
+code=0
+sh "$root/scripts/conformance-report.sh" "$work/kept" 9.9.9 >/dev/null || code=$?
+check "a failed check fails the report" 1 "$code"
+code=0
+sh "$root/scripts/conformance-report.sh" "$work/none" 9.9.9 >"$work/empty.md" || code=$?
+check "no output fails the report" 1 "$code"
+check "and says so" 1 "$(grep -c 'not evidence of conformance' "$work/empty.md")"
+check "note with a report" 1 "$(sh "$root/scripts/release-conformance-note.sh" "$work/report.md" | grep -c 'attached as .report.md.')"
+check "note with none" 1 "$(sh "$root/scripts/release-conformance-note.sh" "$work/missing.md" | grep -c 'no conformance report is attached')"
 
 [ "$fails" -eq 0 ] || { echo "$fails release check(s) failed"; exit 1; }
 echo "release checks passed"
