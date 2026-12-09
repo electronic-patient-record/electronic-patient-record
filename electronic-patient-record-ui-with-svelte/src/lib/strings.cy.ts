@@ -1583,6 +1583,7 @@ export const CY: Strings = {
   dvMore:
     "Yn dangos yr {n} hynaf. Mae rhagor i edrych arnynt, ac nid yw’r diwrnodau diweddaraf yn cael eu dangos.",
   dvDue: "I edrych arno ar {day}",
+  printBy: "Argraffwyd gan {who}.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

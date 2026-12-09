@@ -1601,6 +1601,7 @@ export const DE: Strings = {
   dvMore:
     "Die ältesten {n} werden angezeigt. Weitere sind fällig; die neuesten Tage werden nicht angezeigt.",
   dvDue: "Prüfung fällig am {day}",
+  printBy: "Gedruckt von {who}.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

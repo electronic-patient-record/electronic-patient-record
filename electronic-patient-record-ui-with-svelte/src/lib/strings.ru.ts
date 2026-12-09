@@ -1554,6 +1554,7 @@ export const RU: Strings = {
   dvMore:
     "Показаны {n} самых старых. Есть и другие, самые поздние дни не показаны.",
   dvDue: "Пересмотр {day}",
+  printBy: "Напечатал(а): {who}.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

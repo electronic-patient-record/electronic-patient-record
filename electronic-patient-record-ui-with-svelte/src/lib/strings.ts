@@ -1514,6 +1514,7 @@ export const STRINGS = {
   dvMore:
     "Showing the oldest {n}. More are due, and the most recent days are not shown.",
   dvDue: "Due a look on {day}",
+  printBy: "Printed by {who}.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

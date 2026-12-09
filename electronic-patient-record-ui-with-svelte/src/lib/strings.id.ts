@@ -1564,6 +1564,7 @@ export const ID: Strings = {
   dvMore:
     "Menampilkan {n} yang tertua. Masih ada lagi, dan hari-hari terbaru tidak ditampilkan.",
   dvDue: "Perlu ditinjau pada {day}",
+  printBy: "Dicetak oleh {who}.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

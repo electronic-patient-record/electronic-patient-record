@@ -1571,6 +1571,7 @@ export const NL: Strings = {
   dvMore:
     "De oudste {n} worden getoond. Er zijn er meer, en de recentste dagen worden niet getoond.",
   dvDue: "Opnieuw bekijken op {day}",
+  printBy: "Afgedrukt door {who}.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

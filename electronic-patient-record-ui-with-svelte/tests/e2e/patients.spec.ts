@@ -448,6 +448,8 @@ test("the emergency sheet shows each refusal of treatment in full, says none rec
     page.getByText(/This print is recorded in the record's access log/),
   ).toBeVisible();
   expect(printedBodies).toEqual([{ page: "emergency" }]);
+  // Sign-in is off here, so the paper names nobody.
+  await expect(page.getByText(/Printed by/)).toHaveCount(0);
   printedStatus = 500;
   await page.emulateMedia({ media: "screen" });
   await expect(page.getByText(/This print is recorded/)).toBeHidden();

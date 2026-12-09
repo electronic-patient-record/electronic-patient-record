@@ -1521,6 +1521,7 @@ export const KO: Strings = {
   dvMore:
     "가장 오래된 {n}건을 표시합니다. 더 있으며 가장 최근 날짜는 표시되지 않습니다.",
   dvDue: "{day} 검토 예정",
+  printBy: "인쇄한 사람: {who}.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

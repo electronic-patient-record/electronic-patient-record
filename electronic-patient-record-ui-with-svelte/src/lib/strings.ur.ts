@@ -1541,6 +1541,7 @@ export const UR: Strings = {
   dvMore:
     "سب سے پرانے {n} دکھائے جا رہے ہیں۔ مزید باقی ہیں، اور تازہ ترین دن نہیں دکھائے گئے۔",
   dvDue: "{day} کو دیکھنا ہے",
+  printBy: "{who} نے پرنٹ کیا۔",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

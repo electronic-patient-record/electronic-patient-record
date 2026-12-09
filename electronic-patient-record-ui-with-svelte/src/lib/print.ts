@@ -38,3 +38,33 @@ export async function recordPrint(
   }
   return { kind: "not-recorded", at };
 }
+
+/** The words the paper's line is made from, in the reader's language. */
+export interface PrintWords {
+  printRecorded: string;
+  printNotRecorded: string;
+  printUnknown: string;
+  printBy: string;
+}
+
+/**
+ * The line on paper: when, whether the print was recorded, and who printed when someone is signed
+ * in. `when` is already written in the site's zone. Empty when nothing has been printed.
+ */
+export function printLine(
+  state: PrintState,
+  when: string,
+  who: string | null,
+  words: PrintWords,
+): string {
+  if (state.kind === "none") return "";
+  const base =
+    state.kind === "recorded"
+      ? words.printRecorded
+      : state.kind === "not-recorded"
+        ? words.printNotRecorded
+        : words.printUnknown;
+  const line = base.replace("{when}", when);
+  const name = who?.trim();
+  return name ? `${line} ${words.printBy.replace("{who}", name)}` : line;
+}

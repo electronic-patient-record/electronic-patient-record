@@ -1,10 +1,17 @@
 <script lang="ts">
-  // OM-5: a line that only shows on paper, saying when the page was printed and whether the print is
-  // in the record's access log. The browser's own print (a menu or a key) is caught by `beforeprint`;
-  // the page's Print button calls `print()`, which records first so the paper can say it was.
+  // OM-5: a line that only shows on paper, saying when the page was printed, by whom when someone is
+  // signed in, and whether the print is in the record's access log. The browser's own print (a menu or
+  // a key) is caught by `beforeprint`; the page's Print button calls `print()`, which records first so
+  // the paper can say it was.
   import { siteWhenText } from "#lib/access-log.js";
   import { TEXT } from "#lib/i18n.js";
-  import { recordPrint, type PrintPage, type PrintState } from "#lib/print.js";
+  import {
+    printLine,
+    recordPrint,
+    type PrintPage,
+    type PrintState,
+  } from "#lib/print.js";
+  import { page as appPage } from "$app/state";
   import { tick } from "svelte";
 
   let {
@@ -32,17 +39,16 @@
     void recordPrint(patientId, page).then((s) => (state = s));
   }
 
-  const line = $derived.by(() => {
-    if (state.kind === "none") return "";
-    const when = siteWhenText(state.at, zone);
-    const words =
-      state.kind === "recorded"
-        ? TEXT.printRecorded
-        : state.kind === "not-recorded"
-          ? TEXT.printNotRecorded
-          : TEXT.printUnknown;
-    return words.replace("{when}", when);
-  });
+  // Who printed: the signed-in name, or nobody when sign-in is off.
+  const who = $derived<string | null>(
+    (appPage.data as { signIn?: { name?: string | null } }).signIn?.name ??
+      null,
+  );
+  const line = $derived(
+    state.kind === "none"
+      ? ""
+      : printLine(state, siteWhenText(state.at, zone), who, TEXT),
+  );
 </script>
 
 <svelte:window {onbeforeprint} />

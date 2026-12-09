@@ -1547,6 +1547,7 @@ export const VI: Strings = {
   dvMore:
     "Đang hiển thị {n} lần cũ nhất. Còn nữa, và những ngày gần nhất không được hiển thị.",
   dvDue: "Cần xem ngày {day}",
+  printBy: "Người in: {who}.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

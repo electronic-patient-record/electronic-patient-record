@@ -1557,6 +1557,7 @@ export const SW: Strings = {
   dvMore:
     "Inaonyesha {n} wa zamani zaidi. Wapo zaidi, na siku za karibuni hazionyeshwi.",
   dvDue: "Kuangaliwa {day}",
+  printBy: "Imechapishwa na {who}.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

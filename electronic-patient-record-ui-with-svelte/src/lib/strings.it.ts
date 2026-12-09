@@ -1578,6 +1578,7 @@ export const IT: Strings = {
   dvMore:
     "Sono mostrate le {n} più vecchie. Altre sono dovute e i giorni più recenti non sono mostrati.",
   dvDue: "Da riesaminare il {day}",
+  printBy: "Stampato da {who}.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

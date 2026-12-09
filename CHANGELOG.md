@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - The paper names who printed it (OM-5)
+
+- **Added:** the line on a printed record, summary or emergency page ends "Printed by" and the signed-in name, the one the header shows after "Signed in as" (`printLine` in `lib/print.ts`, used by `PrintNote.svelte`). With sign-in off, or a blank name, it names nobody. One string in all 22 tables, machine-written and unreviewed. Unit tests for the line; the emergency-sheet browser test checks that nobody is named with sign-in off.
+- **Clinical risk:** H-089: printouts carry a name they did not before; nothing on screen changes.
+- **Not done / not verified:** no browser test with sign-in on, so the name on paper is checked by the unit test alone; when the sign-in gives no name the paper shows the subject identifier, as the header does; the versions printed are still not named; a print under a hidden label is still not redacted (DR-6).
+
 ## 2026-12-09 - A need's date to check is judged on the site's day (PA-6)
 
 - **Changed:** reasonable adjustments judge "today" on the site's day (`EPR_SITE_TIME_ZONE`), not the UTC day: whether a need is overdue on the record and on `GET /api/overdue-reviews` and `/count`, and whether a new date to check is "today or later". On a site behind UTC, a date to check of today was refused as passed in the evening; on a site ahead, a need showed overdue a day late. A new database test boots the app at Pago Pago (UTC-11) and at Kiritimati (UTC+14) and fails against the old code. The existing overdue-reviews test now sends `override_reason`, so a second run on one database no longer fails as a possible duplicate patient.

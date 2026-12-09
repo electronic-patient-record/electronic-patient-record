@@ -1523,6 +1523,7 @@ export const BN: Strings = {
   dvMore:
     "সবচেয়ে পুরোনো {n}টি দেখানো হচ্ছে। আরও বাকি আছে, এবং সাম্প্রতিকতম দিনগুলি দেখানো হয়নি।",
   dvDue: "{day} তারিখে দেখার কথা",
+  printBy: "মুদ্রণ করেছেন {who}।",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

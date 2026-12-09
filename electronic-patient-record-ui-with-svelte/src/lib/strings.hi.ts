@@ -1508,6 +1508,7 @@ export const HI: Strings = {
   dvMore:
     "सबसे पुराने {n} दिखाए जा रहे हैं। और भी बाकी हैं, और सबसे हाल के दिन नहीं दिखाए गए।",
   dvDue: "{day} को देखना है",
+  printBy: "{who} द्वारा मुद्रित।",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { recordPrint } from "../../src/lib/print";
+import { printLine, recordPrint } from "../../src/lib/print";
 
 const at = () => new Date("2026-12-08T10:00:00Z");
 
@@ -43,5 +43,39 @@ describe("recordPrint (OM-5)", () => {
       vi.fn(async () => Promise.reject(new Error("offline"))),
     );
     expect((await recordPrint("p", "record", at)).kind).toBe("not-recorded");
+  });
+});
+
+describe("printLine (OM-5)", () => {
+  const words = {
+    printRecorded: "Printed {when}. Recorded.",
+    printNotRecorded: "Printed {when}. Not recorded.",
+    printUnknown: "Printed {when}. Not known.",
+    printBy: "Printed by {who}.",
+  };
+  const at = "2026-12-08T10:00:00Z";
+
+  it("says nothing before a print", () => {
+    expect(printLine({ kind: "none" }, "now", "Dr A", words)).toBe("");
+  });
+
+  it("names who printed when someone is signed in", () => {
+    expect(printLine({ kind: "recorded", at }, "10:00", "Dr A", words)).toBe(
+      "Printed 10:00. Recorded. Printed by Dr A.",
+    );
+    expect(
+      printLine({ kind: "not-recorded", at }, "10:00", "Dr A", words),
+    ).toBe("Printed 10:00. Not recorded. Printed by Dr A.");
+    expect(printLine({ kind: "unknown", at }, "10:00", "Dr A", words)).toBe(
+      "Printed 10:00. Not known. Printed by Dr A.",
+    );
+  });
+
+  it("names nobody when sign-in is off or the name is blank", () => {
+    for (const who of [null, "", "  "]) {
+      expect(printLine({ kind: "recorded", at }, "10:00", who, words)).toBe(
+        "Printed 10:00. Recorded.",
+      );
+    }
   });
 });

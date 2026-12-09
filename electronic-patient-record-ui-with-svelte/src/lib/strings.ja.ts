@@ -1534,6 +1534,7 @@ export const JA: Strings = {
   dvMore:
     "古い順に {n} 件を表示しています。ほかにもあり、最新の日付は表示されていません。",
   dvDue: "{day} に見直し",
+  printBy: "印刷者: {who}。",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

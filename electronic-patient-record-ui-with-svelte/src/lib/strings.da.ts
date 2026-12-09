@@ -1548,6 +1548,7 @@ export const DA: Strings = {
   dvMore:
     "De ældste {n} vises. Flere skal vurderes, og de nyeste dage vises ikke.",
   dvDue: "Vurdering forfalden {day}",
+  printBy: "Udskrevet af {who}.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1493,6 +1493,7 @@ export const AR: Strings = {
   dvCount: "{n} مستحقة",
   dvMore: "تُعرض أقدم {n}. هناك المزيد، ولا تُعرض الأيام الأحدث.",
   dvDue: "تستحق المراجعة في {day}",
+  printBy: "طبعه {who}.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",
