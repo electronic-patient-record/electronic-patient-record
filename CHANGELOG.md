@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - The FHIR validator checks the implant `Device`
+
+- **Added:** `tests/fhir_validator.rs` now sends three `Device` resources as `/fhir/R4/Device` writes them (in place and MR Conditional, removed with MRI not known, entered in error) to the official HL7 validator (7.0.3, base R4 4.0.1); all pass. They are left out of the R5 check, as `Device` is not served in R5. H-092's evidence names the test.
+- **Clinical risk:** no change to behaviour; evidence for H-092.
+- **Not done / not verified:** the search bundle with its "none recorded is not none" `OperationOutcome` is not sent to the validator; R5 `Device` is not built.
+
 ## 2026-12-09 - Implants and disclosures move to the end of the record page
 
 - **Fixed:** CI failed again in chromium-dark: the "Record missed appointment" button never stayed still. The implants and disclosures sections, placed above referrals, each load on their own; where a test does not answer them they appear late and push everything below down. They now come last on the page, after the edit form, so a late one moves nothing. All 316 browser tests pass locally; the CI failure was not reproduced locally (20 of 20 passes before the move), so the cause is inferred.

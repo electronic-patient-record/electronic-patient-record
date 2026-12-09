@@ -16,7 +16,7 @@ use electronic_patient_record::allergies::{
 };
 use electronic_patient_record::audit::AuditRow;
 use electronic_patient_record::interop::{
-    fhir_allergy, fhir_audit, fhir_flag, fhir_observation, fhir_patient,
+    fhir_allergy, fhir_audit, fhir_device, fhir_flag, fhir_observation, fhir_patient,
 };
 use electronic_patient_record::observations::{AbsentReason, Flag, Range};
 use electronic_patient_record::observations_store::{
@@ -127,6 +127,35 @@ fn audit_row() -> AuditRow {
         digest: None,
         prev_digest: None,
     }
+}
+
+/// An implant as `/fhir/R4/Device` serves it (OM-8): in place, removed, or entered in error.
+fn device(
+    state: electronic_patient_record::implants_store::State,
+    removed_on: Option<&str>,
+    mri: electronic_patient_record::implant::MriSafety,
+) -> Value {
+    use electronic_patient_record::implant::{Implant, MriSafety};
+    let stored = electronic_patient_record::implants_store::StoredImplant {
+        id: "55555555-5555-4555-8555-555555555555".into(),
+        patient_id: PATIENT.into(),
+        version: 1,
+        author: "someone".into(),
+        state,
+        reason: None,
+        implant: Implant {
+            device: "dual-chamber pacemaker".into(),
+            udi: Some("(01)00643169001763".into()),
+            site: "left chest".into(),
+            implanted_on: Some("2024-03-14".into()),
+            implanted_on_not_known_because: None,
+            removed_on: removed_on.map(str::to_string),
+            mri,
+            mri_conditions: (mri == MriSafety::Conditional).then(|| "1.5 T only".to_string()),
+            source: "the implant card".into(),
+        },
+    };
+    fhir_device::to_fhir(&stored, PATIENT).unwrap()
 }
 
 fn value<T: serde::Serialize>(r: &T) -> Value {
@@ -249,6 +278,30 @@ fn resources() -> Vec<(&'static str, Value)> {
         ("observation-retracted", vital_retracted),
         ("patient-searchset", bundle),
         ("patient-searchset-paged", paged),
+        (
+            "device-in-place",
+            device(
+                electronic_patient_record::implants_store::State::Stands,
+                None,
+                electronic_patient_record::implant::MriSafety::Conditional,
+            ),
+        ),
+        (
+            "device-removed",
+            device(
+                electronic_patient_record::implants_store::State::Stands,
+                Some("2026-11-01"),
+                electronic_patient_record::implant::MriSafety::NotKnown,
+            ),
+        ),
+        (
+            "device-entered-in-error",
+            device(
+                electronic_patient_record::implants_store::State::EnteredInError,
+                None,
+                electronic_patient_record::implant::MriSafety::Unsafe,
+            ),
+        ),
     ]
 }
 
@@ -423,7 +476,7 @@ fn fhir_validator_refuses_a_broken_patient() {
 }
 
 /// `/fhir/R5` serves the R4 body converted (IO-16). Every resource it can serve is converted exactly
-/// as the route does and checked against base R5 (5.0.0). `AuditEvent` is not served in R5.
+/// as the route does and checked against base R5 (5.0.0). `AuditEvent` and `Device` are not served in R5.
 #[test]
 #[ignore = "needs Java and the validator jar: set FHIR_VALIDATOR_JAR"]
 fn fhir_validator_accepts_every_resource_the_r5_facade_serves() {
@@ -432,7 +485,8 @@ fn fhir_validator_accepts_every_resource_the_r5_facade_serves() {
     std::fs::create_dir_all(&dir).unwrap();
     let mut files = Vec::new();
     for (name, v) in resources() {
-        if name == "audit-event" {
+        // Neither is served in R5: `AuditEvent` by design, `Device` not yet (OM-8).
+        if name == "audit-event" || name.starts_with("device-") {
             continue;
         }
         let converted = electronic_patient_record::controllers::fhir_r5::to_r5(
