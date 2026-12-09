@@ -2514,6 +2514,65 @@
         ],
         "type": "object"
       },
+      "DisclosureReviewItem": {
+        "description": "One disclosure outside the patient was not told of, whose day to look again has come (OM-4). A pointer: no words of what went, to whom or why; open the disclosure through the patient's route.",
+        "properties": {
+          "disclosure_id": {
+            "type": "string"
+          },
+          "patient_id": {
+            "description": "The record to open: the surviving record if it was recorded on one merged away.",
+            "type": "string"
+          },
+          "review_on": {
+            "description": "YYYY-MM-DD: today or before, in UTC.",
+            "type": "string"
+          },
+          "told": {
+            "enum": [
+              "no",
+              "not-yet"
+            ]
+          },
+          "version": {
+            "description": "The version a step would be taken on.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "disclosure_id",
+          "patient_id",
+          "version",
+          "review_on",
+          "told"
+        ],
+        "type": "object"
+      },
+      "DisclosureReviewList": {
+        "description": "Every disclosure not told whose day to look again is today or before, oldest day first, up to `limit`. The day is worked out in UTC.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DisclosureReviewItem"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "more": {
+            "description": "True when more are due than `limit` allowed: the list is cut short and the most recent days are not shown.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "limit",
+          "more"
+        ],
+        "type": "object"
+      },
       "DisclosureTold": {
         "properties": {
           "expected_version": {
@@ -10262,6 +10321,108 @@
         ],
         "x-epr-action": "Search",
         "x-epr-resource": "DeathReports"
+      }
+    },
+    "/api/disclosure-reviews": {
+      "get": {
+        "operationId": "getApiDisclosure-reviews",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisclosureReviewList"
+                }
+              }
+            },
+            "description": "OK."
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No valid token."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The policy engine refused the request; the refusal is audited."
+          },
+          "default": {
+            "description": "Bodies are not described in this document; see spec/09-api-surface.md."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "GET /api/disclosure-reviews",
+        "tags": [
+          "disclosure-reviews"
+        ],
+        "x-epr-action": "Search",
+        "x-epr-resource": "DisclosureReviews"
+      }
+    },
+    "/api/disclosure-reviews/count": {
+      "get": {
+        "operationId": "getApiDisclosure-reviewsCount",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferralQueueCount"
+                }
+              }
+            },
+            "description": "OK."
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No valid token."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The policy engine refused the request; the refusal is audited."
+          },
+          "default": {
+            "description": "Bodies are not described in this document; see spec/09-api-surface.md."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "GET /api/disclosure-reviews/count",
+        "tags": [
+          "disclosure-reviews"
+        ],
+        "x-epr-action": "Search",
+        "x-epr-resource": "DisclosureReviews"
       }
     },
     "/api/feed/dry-run": {

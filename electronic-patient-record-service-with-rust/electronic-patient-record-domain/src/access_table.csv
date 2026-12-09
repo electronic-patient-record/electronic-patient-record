@@ -133,6 +133,7 @@ clinical-admin,purpose,operations,yes
 clinical-admin,resource,PatientIdentity,create read search update
 clinical-admin,resource,DeclinedRefusal,create entered-in-error read search
 clinical-admin,resource,Disclosure,create entered-in-error read search update
+clinical-admin,resource,DisclosureReviews,search
 clinical-admin,resource,Adjustment,create read search update
 clinical-admin,resource,DeathAssertion,create read
 clinical-admin,resource,DeathReports,search

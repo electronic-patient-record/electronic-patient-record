@@ -7,6 +7,8 @@
 use crate::decision_ability::State;
 use crate::disclosure::{self, Disclosure};
 use crate::ids;
+use crate::links;
+use crate::page::Page;
 use crate::patients_store::{self, StoreError};
 use crate::pool::Db;
 use serde::Serialize;
@@ -232,4 +234,82 @@ pub async fn step(
     let stored = row_to_stored(&row)?;
     tx.commit().await.map_err(db_err)?;
     Ok(stored)
+}
+
+/// The most disclosures to look at again in one answer.
+pub const DUE_LIMIT: u64 = 50;
+
+/// A disclosure the patient was not told of whose day to look again has come, across patients (OM-4). A pointer: no
+/// words of what went, to whom or why, which open with the record.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct DueDisclosure {
+    /// The disclosure.
+    pub disclosure_id: String,
+    /// The record to open: the surviving record, if it was recorded on one merged away.
+    pub patient_id: String,
+    /// The version a step would be taken on.
+    pub version: i32,
+    /// The day to look again, `YYYY-MM-DD`; today or before.
+    pub review_on: String,
+    /// `no` or `not-yet`.
+    pub told: String,
+}
+
+/// Recorded, not told, and the day to look again is today or before.
+const DUE: &str = "state = 'recorded' AND told <> 'yes' AND body->>'review_on' <= $1";
+
+/// Every disclosure due a look, the oldest day first, up to [`DUE_LIMIT`].
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn due(
+    db: impl Into<Db<'_>>,
+    today: jiff::civil::Date,
+) -> Result<Page<DueDisclosure>, StoreError> {
+    let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let db = &mut *conn;
+    let rows = sqlx::query(AssertSqlSafe(format!(
+        "SELECT disclosure_id::text AS id, patient_id::text AS patient_id, version, told,
+                body->>'review_on' AS review_on
+         FROM disclosure_current WHERE {DUE}
+         ORDER BY body->>'review_on', disclosure_id LIMIT $2"
+    )))
+    .bind(today.to_string())
+    .bind(i64::try_from(DUE_LIMIT + 1).map_err(db_err)?)
+    .fetch_all(&mut *db)
+    .await
+    .map_err(db_err)?;
+    let mut items = Vec::with_capacity(rows.len());
+    for row in rows {
+        let patient_id: String = row.try_get("patient_id").map_err(db_err)?;
+        let live = links::merged_into(&mut *db, &patient_id)
+            .await?
+            .unwrap_or(patient_id);
+        items.push(DueDisclosure {
+            disclosure_id: row.try_get("id").map_err(db_err)?,
+            patient_id: live,
+            version: row.try_get("version").map_err(db_err)?,
+            review_on: row.try_get("review_on").map_err(db_err)?,
+            told: row.try_get("told").map_err(db_err)?,
+        });
+    }
+    Ok(Page::cut(items, DUE_LIMIT))
+}
+
+/// How many disclosures are due a look.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn due_count(db: impl Into<Db<'_>>, today: jiff::civil::Date) -> Result<i64, StoreError> {
+    let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let row = sqlx::query(AssertSqlSafe(format!(
+        "SELECT count(*)::bigint AS n FROM disclosure_current WHERE {DUE}"
+    )))
+    .bind(today.to_string())
+    .fetch_one(&mut *conn)
+    .await
+    .map_err(db_err)?;
+    row.try_get("n").map_err(db_err)
 }

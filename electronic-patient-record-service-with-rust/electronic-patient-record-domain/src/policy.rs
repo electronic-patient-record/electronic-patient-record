@@ -186,6 +186,9 @@ pub enum Resource {
     /// A disclosure to a body outside the organisation (OM-4, DR-9, `disclosures_store.rs`). Not clinical, as `Consent` is
     /// not: what went, to whom, on what basis, and whether the patient was told.
     Disclosure,
+    /// The list across patients of disclosures the patient was not told of whose day to look again has come (OM-4):
+    /// pointers and days, never what went or why.
+    DisclosureReviews,
     /// An implantable device (OM-8, `implants_store.rs`). Clinical: what is in the body, and whether it may be scanned.
     Implant,
     /// Who speaks for a person who cannot, for a decision (RF-9, `speakers_store.rs`). Clinical: whose word counts in care.
@@ -262,7 +265,7 @@ pub enum Resource {
 
 impl Resource {
     /// Every resource kind, in a fixed order.
-    pub const ALL: [Resource; 37] = [
+    pub const ALL: [Resource; 38] = [
         Resource::PatientIdentity,
         Resource::Encounter,
         Resource::Condition,
@@ -273,6 +276,7 @@ impl Resource {
         Resource::AskingNow,
         Resource::DeclinedRefusal,
         Resource::Disclosure,
+        Resource::DisclosureReviews,
         Resource::Implant,
         Resource::Speakers,
         Resource::Observation,
@@ -316,6 +320,7 @@ impl Resource {
             Resource::AskingNow => "AskingNow",
             Resource::DeclinedRefusal => "DeclinedRefusal",
             Resource::Disclosure => "Disclosure",
+            Resource::DisclosureReviews => "DisclosureReviews",
             Resource::Implant => "Implant",
             Resource::Speakers => "Speakers",
             Resource::Observation => "Observation",
@@ -365,6 +370,7 @@ impl Resource {
                 | Resource::Consent
                 | Resource::DeclinedRefusal
                 | Resource::Disclosure
+                | Resource::DisclosureReviews
                 | Resource::AuditLog
                 | Resource::CareRelationship
                 | Resource::PatientLink
@@ -720,10 +726,11 @@ fn permitted(role: Role, resource: Resource) -> &'static [Action] {
         AskingNow as Asking, AuditLog, BreakGlass as Glass, CareRelationship as Rel,
         CompatibilityTyping as Typing, Condition, Consent as Cons, DeathAssertion as Death,
         DeathReports as Deaths, DecisionAbility as Ability, DeclinedRefusal as Declined,
-        DiagnosticReport as Results, Disclosure as Disclosed, Document, Encounter,
-        FeedQueue as Queue, Hazard, Implant as Implants, MedicationRequest as Meds, Observation,
-        OverdueReviews as Overdue, OwnWatchList as OwnWatch, PatientIdentity as Identity,
-        PatientLink as Link, QuestionnaireResponse as Assess, Referral, ReferralQueue as RefQueue,
+        DiagnosticReport as Results, Disclosure as Disclosed, DisclosureReviews as DisclosedDue,
+        Document, Encounter, FeedQueue as Queue, Hazard, Implant as Implants,
+        MedicationRequest as Meds, Observation, OverdueReviews as Overdue,
+        OwnWatchList as OwnWatch, PatientIdentity as Identity, PatientLink as Link,
+        QuestionnaireResponse as Assess, Referral, ReferralQueue as RefQueue,
         ReferralWorklist as Worklist, RelativeHistory as Relatives, Speakers, Tasks,
         TreatmentRefusal as Refusal, WatchList as Watch,
     };
@@ -768,6 +775,8 @@ fn permitted(role: Role, resource: Resource) -> &'static [Action] {
         (Role::ClinicalAdmin, Disclosed) => &[Read, Search, Create, Update, Eie],
         (Role::Clinician, Disclosed) => &[Read, Search, Create],
         (Role::Patient, Disclosed) => &[Read, Search],
+        // Disclosures to look at again (OM-4): the clinical administrator, who alone records that a patient was told.
+        (Role::ClinicalAdmin, DisclosedDue) => &[Search],
         // Who speaks for a person (RF-9, unreviewed): those who treat record and change entries; only a clinician marks one
         // entered in error; a pharmacist reads.
         // Implants (OM-8, unreviewed): those who treat record and change them; only a clinician marks one entered in
@@ -1136,6 +1145,22 @@ fn evaluate_role(role: Role, r: &Request) -> Decision {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_clinical_administrator_lists_disclosures_to_look_at_again() {
+        for role in Role::ALL {
+            assert_eq!(
+                gate(
+                    &subject(&[role]),
+                    Resource::DisclosureReviews,
+                    Action::Search
+                ),
+                role == Role::ClinicalAdmin,
+                "{role:?}"
+            );
+        }
+        assert!(!Resource::DisclosureReviews.clinical());
+    }
 
     #[test]
     fn only_the_on_duty_clinician_reads_overdue_checks_and_can_act_on_them() {
@@ -1780,7 +1805,7 @@ mod tests {
             }
         }
         // 17 roles × 36 resources × 6 × 8 × 5 × 3 × 7 × 2: guard against the loops silently shrinking.
-        assert_eq!(cells, 17 * 37 * 6 * 8 * 5 * 3 * 7 * 2);
+        assert_eq!(cells, 17 * 38 * 6 * 8 * 5 * 3 * 7 * 2);
         assert!(allows > 0);
     }
 

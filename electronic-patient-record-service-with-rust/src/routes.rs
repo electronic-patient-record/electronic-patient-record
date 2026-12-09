@@ -305,6 +305,18 @@ pub const TABLE: &[(&str, &str, Resource, Action)] = &[
     ),
     (
         "GET",
+        "/api/disclosure-reviews",
+        Resource::DisclosureReviews,
+        Action::Search,
+    ),
+    (
+        "GET",
+        "/api/disclosure-reviews/count",
+        Resource::DisclosureReviews,
+        Action::Search,
+    ),
+    (
+        "GET",
         "/api/overdue-reviews",
         Resource::OverdueReviews,
         Action::Search,

@@ -1,6 +1,7 @@
 //! Endpoints for disclosures to bodies outside the organisation (OM-4, DR-9): record one, list them, record that the
 //! patient was told, and mark one entered in error. Registered by `patients::routes` under
-//! `/api/patients/{id}/disclosures`.
+//! `/api/patients/{id}/disclosures`. Across patients, [`routes`] serves `GET /api/disclosure-reviews` and its count: those
+//! not told whose day to look again has come.
 //!
 //! A disclosure is never changed. The patient reads their own, but only those they were told about: one kept from them
 //! (`told` is `no` or `not-yet`), or marked entered in error, is not in their list, and nothing in the answer says it
@@ -13,7 +14,7 @@ use crate::auth::Agent;
 use crate::disclosure::{self, Disclosure};
 use crate::disclosures_store::{self as store, Step};
 use crate::patients_store::{self, StoreError};
-use crate::policy::{self, Resource, Subject};
+use crate::policy::{self, Purpose, Resource, Subject};
 use crate::pool::Pool;
 use axa::extract::{Json, Path};
 use axa::prelude::*;
@@ -368,4 +369,101 @@ async fn refused(
         StoreError::BadQuery(m) => invalid(std::slice::from_ref(m)),
         other => store_failure(other),
     }
+}
+
+/// Read the purpose and authorise the list across patients, with no patient named: it holds pointers and days.
+async fn due_guard(
+    ctx: &AppContext,
+    agent: &Agent,
+    subject: &Subject,
+    headers: &HeaderMap,
+) -> Result<Purpose, ApiError> {
+    let purpose = purpose_of(headers)?;
+    authorize(
+        &ctx.pool(),
+        agent,
+        subject,
+        Resource::DisclosureReviews,
+        policy::Action::Search,
+        purpose,
+        None,
+    )
+    .await?;
+    Ok(purpose)
+}
+
+/// Audit a look at the list, with the count and never an id of a patient.
+async fn audit_due(
+    ctx: &AppContext,
+    agent: &Agent,
+    purpose: Purpose,
+    due: i64,
+) -> Result<(), ApiError> {
+    audit_resource(
+        &ctx.pool(),
+        agent,
+        Access {
+            action: Action::Read,
+            outcome: 0,
+            purpose,
+            resource: "DisclosureReviews",
+            patient_id: None,
+        },
+        serde_json::json!({ "due": due }),
+    )
+    .await
+}
+
+/// `GET /api/disclosure-reviews`: disclosures not told whose day to look again has come, the oldest day first. Today
+/// is the UTC day. Audited with the count.
+pub(super) async fn due(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+) -> Response {
+    let purpose = match due_guard(&ctx, &agent, &subject, &headers).await {
+        Ok(p) => p,
+        Err(r) => return r.into_response(),
+    };
+    let page = match store::due(&ctx.pool(), crate::clock::utc_date(jiff::Timestamp::now())).await {
+        Ok(p) => p,
+        Err(e) => return store_failure(&e),
+    };
+    let seen = i64::try_from(page.len()).unwrap_or(i64::MAX);
+    if let Err(r) = audit_due(&ctx, &agent, purpose, seen).await {
+        return r.into_response();
+    }
+    Json(serde_json::json!({ "items": page.rows, "limit": store::DUE_LIMIT, "more": page.more }))
+        .into_response()
+}
+
+/// `GET /api/disclosure-reviews/count`: how many. Audited like the list.
+pub(super) async fn due_count(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+) -> Response {
+    let purpose = match due_guard(&ctx, &agent, &subject, &headers).await {
+        Ok(p) => p,
+        Err(r) => return r.into_response(),
+    };
+    let open =
+        match store::due_count(&ctx.pool(), crate::clock::utc_date(jiff::Timestamp::now())).await {
+            Ok(n) => n,
+            Err(e) => return store_failure(&e),
+        };
+    if let Err(r) = audit_due(&ctx, &agent, purpose, open).await {
+        return r.into_response();
+    }
+    Json(serde_json::json!({ "open": open })).into_response()
+}
+
+/// The routes that name no patient. The rest are mounted with the patient's routes.
+#[must_use]
+pub fn routes() -> Routes {
+    Routes::new()
+        .add("/api/disclosure-reviews", get(due))
+        .add("/api/disclosure-reviews/count", get(due_count))
 }

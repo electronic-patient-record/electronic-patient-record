@@ -1,0 +1,194 @@
+//! DB-gated, through the real router with login **on** (OM-4, H-090): the list across patients of disclosures the
+//! patient was not told of whose day to look again has come. The app is booted with its own settings, so this file
+//! runs inside `main.rs`.
+//!
+//! Covered: a disclosure not told with a day passed shows, oldest day first; one with a day ahead, one told, and one
+//! entered in error do not; telling the patient takes one off; the item is a pointer with no words; the count; only the
+//! clinical administrator reads it (403 for every other role tried, the patient included); the audit rows hold the count
+//! and no words. Not covered: a disclosure on a record merged away, and a list that is cut short.
+//!
+//! ```text
+//! DB_URL=postgres://loco:loco@localhost:5543/electronic_patient_record_test \
+//!   cargo test --test main http_disclosure_reviews:: -- --ignored --test-threads=1
+//! ```
+
+use authentication_verifier::test_idp::{AUDIENCE, REALM, TestIdp};
+use axa_test::prelude::request_with;
+use axum::http::{HeaderName, HeaderValue, StatusCode};
+use electronic_patient_record::app::App;
+use electronic_patient_record::pool::Pool;
+use serde_json::{Value, json};
+use sqlx::Row;
+
+fn nanos() -> u128 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos()
+}
+
+fn bearer(token: &str) -> (HeaderName, HeaderValue) {
+    (
+        HeaderName::from_static("authorization"),
+        HeaderValue::from_str(&format!("Bearer {token}")).unwrap(),
+    )
+}
+
+const SECRET: &str = "Secret-words-shoebill";
+
+/// Kept from the patient until `review_on`.
+fn withheld(review_on: &str) -> Value {
+    json!({ "disclosure": { "what": SECRET, "to": SECRET, "why": SECRET, "basis": "public-interest",
+        "compelled": false, "decided_by": "Dr F", "disclosed_at": "2026-12-01T09:00:00Z",
+        "told": "not-yet", "not_told_because": SECRET, "review_on": review_on } })
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn the_clinical_administrator_alone_sees_disclosures_due_a_look() {
+    let idp = TestIdp::start().await;
+    let roles = [
+        "clinical-admin",
+        "clinician",
+        "nurse",
+        "on-duty-clinician",
+        "receptionist",
+        "auditor",
+        "patient",
+    ];
+    let map: Value = roles
+        .iter()
+        .map(|r| ((*r).to_string(), json!({ "role": [r] })))
+        .collect();
+    let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let role_map = map.to_string();
+    let settings: Vec<(&str, &str)> = vec![
+        ("DB_URL", &db_url),
+        ("EPR_REQUIRE_AUTH", "true"),
+        ("EPR_KEYCLOAK_URL", &idp.base_url),
+        ("EPR_KEYCLOAK_REALM", REALM),
+        ("EPR_KEYCLOAK_AUDIENCES", AUDIENCE),
+        ("EPR_KEYCLOAK_ROLE_MAP", &role_map),
+    ];
+    let token = |role: &str, n: u8| {
+        idp.token(|c| {
+            c["realm_access"] = json!({ "roles": [role] });
+            c["sub"] = json!(format!("0c4f1e2a-0000-4000-8000-0000000002{n:02}"));
+        })
+    };
+    let admin = bearer(&token("clinical-admin", 10));
+    let refused = [
+        bearer(&token("clinician", 11)),
+        bearer(&token("nurse", 12)),
+        bearer(&token("on-duty-clinician", 13)),
+        bearer(&token("receptionist", 14)),
+        bearer(&token("auditor", 15)),
+        bearer(&token("patient", 16)),
+    ];
+
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        let n = nanos();
+        let family = format!("disclosurereviews{n}");
+        let born = format!("19{:02}-0{}-1{}", n % 100, n % 9 + 1, n % 9);
+        let made = server
+            .post("/api/patients")
+            .add_header(admin.0.clone(), admin.1.clone())
+            .json(&json!({ "patient": {
+                "names": [{ "family": family, "given": [family] }], "birth_date": born },
+                "override_reason": "test setup: a repeat run on one database" }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let pid = made.json::<Value>()["id"].as_str().unwrap().to_string();
+        let path = format!("/api/patients/{pid}/disclosures");
+        let record = |body: Value| {
+            let (server, admin, path) = (&server, admin.clone(), path.clone());
+            async move {
+                let r = server.post(&path).add_header(admin.0, admin.1).json(&body).await;
+                assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+                r.json::<Value>()["id"].as_str().unwrap().to_string()
+            }
+        };
+        // Days that sort before any other test's, so a long list cannot cut them off.
+        let newer = record(withheld("2001-02-01")).await;
+        let older = record(withheld("2001-01-01")).await;
+        let ahead = record(withheld("2999-01-01")).await;
+        let mistaken = record(withheld("2001-01-15")).await;
+        let mut told = withheld("2001-01-01");
+        told["disclosure"]["told"] = json!("yes");
+        told["disclosure"]["told_at"] = json!("2026-12-02T09:00:00Z");
+        told["disclosure"]["not_told_because"] = Value::Null;
+        told["disclosure"]["review_on"] = Value::Null;
+        let told = record(told).await;
+        let r = server
+            .post(&format!("{path}/{mistaken}/entered-in-error"))
+            .add_header(admin.0.clone(), admin.1.clone())
+            .json(&json!({ "expected_version": 1, "reason": "the wrong patient" }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+
+        let list = || {
+            let (server, admin) = (&server, admin.clone());
+            async move {
+                let r = server.get("/api/disclosure-reviews").add_header(admin.0, admin.1).await;
+                assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+                assert!(!r.text().contains(SECRET), "a pointer, with no words");
+                r.json::<Value>()
+            }
+        };
+        let mine = |body: &Value| -> Vec<String> {
+            body["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|i| i["patient_id"] == json!(pid))
+                .map(|i| i["disclosure_id"].as_str().unwrap().to_string())
+                .collect()
+        };
+        let body = list().await;
+        assert_eq!(mine(&body), vec![older.clone(), newer.clone()], "oldest day first; not ahead, told or in error");
+        for id in [&ahead, &mistaken, &told] {
+            assert!(!mine(&body).contains(id));
+        }
+        let item = body["items"].as_array().unwrap().iter().find(|i| i["disclosure_id"] == json!(older)).unwrap();
+        assert_eq!(item["review_on"], "2001-01-01");
+        assert_eq!(item["told"], "not-yet");
+        assert_eq!(item["version"], 1);
+
+        let count = server
+            .get("/api/disclosure-reviews/count")
+            .add_header(admin.0.clone(), admin.1.clone())
+            .await;
+        assert_eq!(count.status_code(), StatusCode::OK);
+        assert!(count.json::<Value>()["open"].as_i64().unwrap() >= 2);
+
+        for who in &refused {
+            for route in ["/api/disclosure-reviews", "/api/disclosure-reviews/count"] {
+                let r = server.get(route).add_header(who.0.clone(), who.1.clone()).await;
+                assert_eq!(r.status_code(), StatusCode::FORBIDDEN, "{route}: {}", r.text());
+            }
+        }
+
+        // Telling the patient takes it off.
+        let r = server
+            .post(&format!("{path}/{older}/told"))
+            .add_header(admin.0.clone(), admin.1.clone())
+            .json(&json!({ "expected_version": 1, "told_at": "2026-12-05T09:00:00Z" }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+        assert_eq!(mine(&list().await), vec![newer.clone()]);
+
+        let rows = sqlx::query(
+            "SELECT detail::text AS d FROM audit_events_all WHERE resource_ref = 'DisclosureReviews'",
+        )
+        .fetch_all(&ctx.pool())
+        .await
+        .unwrap();
+        assert!(!rows.is_empty());
+        for row in rows {
+            let d = row.get::<String, _>("d");
+            assert!(d.contains("\"due\""), "{d}");
+            assert!(!d.contains(SECRET));
+        }
+    })
+    .await;
+}

@@ -2217,6 +2217,26 @@ fn referral_queue_schemas() -> Value {
                 "accountable_role": {"enum": ["on-duty-clinician"], "description": "The role that owns this list. It names no person: the rota belongs to workforce planning."}
             }
         },
+        "DisclosureReviewItem": {
+            "type": "object", "required": ["disclosure_id", "patient_id", "version", "review_on", "told"],
+            "description": "One disclosure outside the patient was not told of, whose day to look again has come (OM-4). A pointer: no words of what went, to whom or why; open the disclosure through the patient's route.",
+            "properties": {
+                "disclosure_id": {"type": "string"},
+                "patient_id": {"type": "string", "description": "The record to open: the surviving record if it was recorded on one merged away."},
+                "version": {"type": "integer", "description": "The version a step would be taken on."},
+                "review_on": {"type": "string", "description": "YYYY-MM-DD: today or before, in UTC."},
+                "told": {"enum": ["no", "not-yet"]}
+            }
+        },
+        "DisclosureReviewList": {
+            "type": "object", "required": ["items", "limit", "more"],
+            "description": "Every disclosure not told whose day to look again is today or before, oldest day first, up to `limit`. The day is worked out in UTC.",
+            "properties": {
+                "items": {"type": "array", "items": {"$ref": "#/components/schemas/DisclosureReviewItem"}},
+                "limit": {"type": "integer"},
+                "more": {"type": "boolean", "description": "True when more are due than `limit` allowed: the list is cut short and the most recent days are not shown."}
+            }
+        },
         "ReferralWorklistItem": {
             "type": "object", "required": ["referral_id", "patient_id", "version", "state", "why", "recorded_at"],
             "description": "One referral the caller sent that waits for them. A pointer: no recipient, reason, question or note; open the referral through the patient's route.",
@@ -3259,6 +3279,18 @@ const READS: &[(&str, &str, &str, &[&str])] = &[
     ("GET", "/api/referral-queue/{id}", "ReferralQueueEntry", &[]),
     ("GET", "/api/death-reports", "DeathReportList", &[]),
     ("GET", "/api/death-reports/count", "ReferralQueueCount", &[]),
+    (
+        "GET",
+        "/api/disclosure-reviews",
+        "DisclosureReviewList",
+        &[],
+    ),
+    (
+        "GET",
+        "/api/disclosure-reviews/count",
+        "ReferralQueueCount",
+        &[],
+    ),
     ("GET", "/api/overdue-reviews", "OverdueReviewList", &[]),
     (
         "GET",

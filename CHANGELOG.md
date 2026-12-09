@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - Disclosures due a look are listed for the clinical administrator (OM-4)
+
+- **Added:** `GET /api/disclosure-reviews` and `/count`: disclosures not told (`no` or `not-yet`), not entered in error, whose `review_on` is today or before (UTC), across patients, oldest first, up to 50; ids, version, day and `told` only. New policy resource `DisclosureReviews` (not clinical), Search for the clinical administrator alone; `access_table.csv`, the route table, OpenAPI (`DisclosureReviewList`), the label and audit-search censuses updated. Each look is audited with the count. `tests/http_disclosure_reviews.rs` (DB, login on): what shows and what does not, telling takes one off, every other role 403, audit rows without words. All 300 DB tests passed on a fresh Postgres 19. H-090 updated.
+- **Clinical risk:** no clinical data; H-090's control for an unreviewed withholding.
+- **Not done / not verified:** no UI screen or count for the list, so nobody is reminded unless they ask; the day is UTC, not the site's; who may decide not to tell is still not settled. Running the DB suite twice on one database fails `http_overdue_reviews` with a possible duplicate (its generated names and birth date repeat on macOS); that was there before, and is not fixed here.
+
 ## 2026-12-09 - The patient sees what was shared outside that they were told about (OM-4)
 
 - **Added:** `PatientDisclosures.svelte` on `/my-record`, above the access log: each disclosure the patient was told about, with to whom, what, why, the basis, compelled by law, who decided, when and when they were told. The page shows only told-yes entries not entered in error, though the API already sends only those, and its empty text says nothing of others. A proxy gets 403 and no section. 5 strings in all 22 tables (machine-written). H-090 updated.

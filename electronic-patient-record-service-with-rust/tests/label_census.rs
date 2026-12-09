@@ -115,6 +115,12 @@ const OUTPUT: &[(&str, &str, Label)] = &[
     ("GET", "/api/patients/{id}/watch-list", NotApplied),
     ("GET", "/api/death-reports", NotApplied),
     ("GET", "/api/death-reports/count", NoPatientData("a number")),
+    ("GET", "/api/disclosure-reviews", NotApplied),
+    (
+        "GET",
+        "/api/disclosure-reviews/count",
+        NoPatientData("a number"),
+    ),
     ("GET", "/api/overdue-reviews", NotApplied),
     (
         "GET",

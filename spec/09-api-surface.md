@@ -24,6 +24,8 @@ All routes except the three probes require a valid bearer token (built). Tests k
 
 ### Overdue checks of a need (PX-2, OQ-PX2)
 
+`GET /api/disclosure-reviews` lists every disclosure outside that the patient was not told of (`told` is `no` or `not-yet`), not entered in error, whose day to look again (`review_on`) is today or before in UTC, across patients, oldest day first, up to 50 (`{items: [{disclosure_id, patient_id, version, review_on, told}], limit, more}`), and `GET /api/disclosure-reviews/count` gives `{open}`. For the clinical administrator only (resource `DisclosureReviews`, OM-4, H-090). Ids and days, never what went, to whom or why; each look is audited with the count.
+
 `GET /api/overdue-reviews` lists every active need whose date to check has passed, across patients, oldest date first, up to 50 (`{items: [{adjustment_id, patient_id, version, review_by, contact_held}], limit, more, accountable_role}`), and `GET /api/overdue-reviews/count` gives `{open}`. For the on-duty clinician only. Ids and dates, never a code, note or reason. [Overdue checks](reasonable-adjustments/index.md#overdue-checks-across-patients).
 
 ### Reports of a death that wait (BV-9, OQ-BV4)
