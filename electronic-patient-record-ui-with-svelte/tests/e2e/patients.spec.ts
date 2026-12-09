@@ -3259,6 +3259,7 @@ test("disclosures: the record page lists each with whether the patient was told,
   await section.locator("#dc-told-at-now").check();
   await section.getByRole("button", { name: "Record the disclosure" }).click();
   await expect(section.getByRole("status")).toHaveText("Recorded.");
+  await expect.poll(() => sent.length).toBeGreaterThan(0);
   expect(sent[0]).toMatchObject({
     method: "POST",
     body: {
@@ -3284,6 +3285,7 @@ test("disclosures: the record page lists each with whether the patient was told,
     .click();
   await section.locator("#dc-later").fill("2026-12-01T10:30");
   await section.getByRole("button", { name: "Save the change" }).click();
+  await expect.poll(() => sent.length).toBeGreaterThan(1);
   expect(sent[1]?.url).toMatch(/\/disclosures\/d1\/told$/);
   expect(sent[1]?.body).toEqual({
     expected_version: 1,
@@ -3294,6 +3296,7 @@ test("disclosures: the record page lists each with whether the patient was told,
     .getByLabel(/^Why it was entered in error/)
     .fill("wrong patient");
   await section.getByRole("button", { name: "Save the change" }).click();
+  await expect.poll(() => sent.length).toBeGreaterThan(2);
   expect(sent[2]?.url).toMatch(/\/disclosures\/d1\/entered-in-error$/);
   expect(sent[2]?.body).toEqual({
     expected_version: 1,
@@ -3375,6 +3378,7 @@ test("implants: the record page lists every one, records one with its MRI status
   await section.getByLabel("Where this is known from").fill("the patient");
   await section.getByRole("button", { name: "Record the implant" }).click();
   await expect(section.getByRole("status")).toHaveText("Recorded.");
+  await expect.poll(() => sent.length).toBeGreaterThan(0);
   expect(sent[0]).toEqual({
     method: "POST",
     body: {
@@ -3391,6 +3395,7 @@ test("implants: the record page lists every one, records one with its MRI status
   await section.getByRole("button", { name: "Record removal" }).click();
   await section.getByLabel("Day it came out").fill("2026-11-01");
   await section.getByRole("button", { name: "Save the change" }).click();
+  await expect.poll(() => sent.length).toBeGreaterThan(1);
   expect(sent[1]).toEqual({
     method: "PUT",
     body: {
@@ -3401,6 +3406,7 @@ test("implants: the record page lists every one, records one with its MRI status
   await section.getByRole("button", { name: "Entered in error" }).click();
   await section.getByLabel(/^Why it was entered in error/).fill("duplicate");
   await section.getByRole("button", { name: "Save the change" }).click();
+  await expect.poll(() => sent.length).toBeGreaterThan(2);
   expect(sent[2]).toEqual({
     method: "PUT",
     body: {
@@ -3502,6 +3508,7 @@ test("who speaks shows a power seen apart from one claimed, says where powers di
   await section.getByLabel("What they say").selectOption("undecided");
   await section.getByRole("button", { name: "Record who speaks" }).click();
   await expect(section.getByRole("status")).toHaveText("Recorded.");
+  await expect.poll(() => sent.length).toBeGreaterThan(0);
   expect(sent[0]).toEqual({
     method: "POST",
     body: {
@@ -3520,6 +3527,7 @@ test("who speaks shows a power seen apart from one claimed, says where powers di
     .getByLabel(/^Why it was entered in error/)
     .fill("not a relative");
   await section.getByRole("button", { name: "Save the change" }).click();
+  await expect.poll(() => sent.length).toBeGreaterThan(1);
   expect(sent[1]).toEqual({
     method: "PUT",
     body: {

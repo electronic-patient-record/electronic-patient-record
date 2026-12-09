@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - Browser tests wait for the request they check
+
+- **Fixed:** the record-page test for who speaks failed once in CI (chromium-dark): it read the second request the moment the button was clicked, before it was sent. It, and the new implants and disclosures tests, now wait for each request before checking it. Passed 5 times in a row locally.
+- **Clinical risk:** no.
+- **Not done / not verified:** other tests in `patients.spec.ts` read requests the same way after a status line appears; those wait on the status and were left alone.
+
 ## 2026-12-09 - Disclosures outside are recorded on the patient record page (OM-4)
 
 - **Added:** `DisclosuresSection.svelte` on `/patients/[id]`: each disclosure outside with whether the patient was told, or why not and the day to look again; a form to record one that sends nothing until each answer is given; "Record that they were told" and "Entered in error" as the API's steps. 29 strings in all 22 tables (machine-written). H-090 updated.
