@@ -1525,6 +1525,15 @@ export const JA: Strings = {
   pdNone: "ここに表示するものはありません。",
   pdLoadFailed: "この一覧を読み込めませんでした。",
   pdToldAt: "あなたに伝えた日時",
+  navDisclosureReviews: "見直す開示",
+  dvTitle: "再検討する開示",
+  dvIntro:
+    "患者に伝えておらず、再検討の日が来た外部への開示。何がなぜ出たかはカルテを開いて確認し、伝えられるようになったら伝えたことを記録してください。",
+  dvNone: "見直す開示はありません。",
+  dvCount: "{n} 件",
+  dvMore:
+    "古い順に {n} 件を表示しています。ほかにもあり、最新の日付は表示されていません。",
+  dvDue: "{day} に見直し",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1572,6 +1572,15 @@ export const FR: Strings = {
   pdNone: "Il n’y a rien à afficher ici.",
   pdLoadFailed: "Cette liste n’a pas pu être chargée.",
   pdToldAt: "Quand vous avez été informé",
+  navDisclosureReviews: "Divulgations à réexaminer",
+  dvTitle: "Divulgations à réexaminer",
+  dvIntro:
+    "Divulgations à l’extérieur dont le patient n’a pas été informé et dont le jour du réexamen est arrivé. Ouvrez le dossier pour lire ce qui est parti et pourquoi, et enregistrez qu’il a été informé s’il peut l’être maintenant.",
+  dvNone: "Aucune n’est à réexaminer.",
+  dvCount: "{n} à réexaminer",
+  dvMore:
+    "Les {n} plus anciennes sont affichées. D’autres sont dues, et les jours les plus récents ne sont pas affichés.",
+  dvDue: "À réexaminer le {day}",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

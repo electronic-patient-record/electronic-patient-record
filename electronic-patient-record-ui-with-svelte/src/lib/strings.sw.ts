@@ -1548,6 +1548,15 @@ export const SW: Strings = {
   pdNone: "Hakuna cha kuonyesha hapa.",
   pdLoadFailed: "Orodha hii haikuweza kupakiwa.",
   pdToldAt: "Uliambiwa lini",
+  navDisclosureReviews: "Ufichuzi wa kuangalia",
+  dvTitle: "Ufichuzi wa kuangalia tena",
+  dvIntro:
+    "Ufichuzi nje ambao mgonjwa hakuambiwa na siku yake ya kuangalia tena imefika. Fungua rekodi kusoma kilichotoka na kwa nini, na rekodi kwamba aliambiwa ikiwa sasa inawezekana.",
+  dvNone: "Hakuna wa kuangalia.",
+  dvCount: "{n} wa kuangalia",
+  dvMore:
+    "Inaonyesha {n} wa zamani zaidi. Wapo zaidi, na siku za karibuni hazionyeshwi.",
+  dvDue: "Kuangaliwa {day}",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

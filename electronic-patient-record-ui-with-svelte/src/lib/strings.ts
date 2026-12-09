@@ -1505,6 +1505,15 @@ export const STRINGS = {
   pdNone: "There is nothing to show here.",
   pdLoadFailed: "This list could not be loaded.",
   pdToldAt: "When you were told",
+  navDisclosureReviews: "Disclosures to look at",
+  dvTitle: "Disclosures to look at again",
+  dvIntro:
+    "Disclosures outside that the patient was not told of, whose day to look again has come. Open the record to read what went and why, and record that they were told if they now may be.",
+  dvNone: "None are due a look.",
+  dvCount: "{n} due",
+  dvMore:
+    "Showing the oldest {n}. More are due, and the most recent days are not shown.",
+  dvDue: "Due a look on {day}",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

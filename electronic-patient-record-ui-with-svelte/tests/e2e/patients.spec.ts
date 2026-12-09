@@ -7087,6 +7087,45 @@ test("a role refused the overdue checks is told so, and it does not read as none
   await expect(page.getByText("No checks are overdue.")).toHaveCount(0);
 });
 
+test("disclosures due a look are listed with their day and link to the record, with no words (OM-4)", async ({
+  page,
+}) => {
+  await page.route("**/api/proxy/api/disclosure-reviews", (route) =>
+    json(route, 200, {
+      items: [
+        {
+          disclosure_id: "33333333-3333-4333-8333-333333333333",
+          patient_id: ANN.id,
+          version: 1,
+          review_on: "2026-12-01",
+          told: "not-yet",
+        },
+      ],
+      limit: 50,
+      more: true,
+    }),
+  );
+  await page.goto("/en-001/disclosure-reviews");
+  await expect(page.getByText("Due a look on 2026-12-01")).toBeVisible();
+  await expect(page.getByRole("listitem")).toContainText("not told yet");
+  await expect(page.getByText("Showing the oldest 50")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Open the patient" }),
+  ).toHaveAttribute("href", new RegExp(`/patients/${ANN.id}#disclosures-h$`));
+  await axe(page);
+});
+
+test("a role refused the disclosures due a look is told so, and it does not read as none due", async ({
+  page,
+}) => {
+  await page.route("**/api/proxy/api/disclosure-reviews", (route) =>
+    json(route, 403, {}),
+  );
+  await page.goto("/en-001/disclosure-reviews");
+  await expect(page.getByRole("status")).toBeVisible();
+  await expect(page.getByText("None are due a look.")).toHaveCount(0);
+});
+
 test("a team's tasks show what is due, overdue and reminded, link to the record, and close with a reason", async ({
   page,
 }) => {

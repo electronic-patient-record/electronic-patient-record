@@ -1554,6 +1554,15 @@ export const PT: Strings = {
   pdNone: "Não há nada a mostrar aqui.",
   pdLoadFailed: "Não foi possível carregar esta lista.",
   pdToldAt: "Quando foi informado",
+  navDisclosureReviews: "Divulgações a rever",
+  dvTitle: "Divulgações a rever de novo",
+  dvIntro:
+    "Divulgações para o exterior de que o doente não foi informado e cujo dia de revisão chegou. Abra o processo para ler o que saiu e porquê, e registe que foi informado se agora for possível.",
+  dvNone: "Nenhuma está por rever.",
+  dvCount: "{n} por rever",
+  dvMore:
+    "São mostradas as {n} mais antigas. Há mais por rever e os dias mais recentes não são mostrados.",
+  dvDue: "Revisão devida a {day}",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

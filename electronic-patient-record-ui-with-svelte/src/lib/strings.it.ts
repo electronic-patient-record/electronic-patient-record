@@ -1569,6 +1569,15 @@ export const IT: Strings = {
   pdNone: "Non c’è nulla da mostrare qui.",
   pdLoadFailed: "Impossibile caricare questo elenco.",
   pdToldAt: "Quando è stato informato",
+  navDisclosureReviews: "Comunicazioni da riesaminare",
+  dvTitle: "Comunicazioni da riesaminare",
+  dvIntro:
+    "Comunicazioni all’esterno di cui il paziente non è stato informato e il cui giorno di riesame è arrivato. Apra la cartella per leggere che cosa è uscito e perché, e registri che è stato informato se ora è possibile.",
+  dvNone: "Nessuna è da riesaminare.",
+  dvCount: "{n} da riesaminare",
+  dvMore:
+    "Sono mostrate le {n} più vecchie. Altre sono dovute e i giorni più recenti non sono mostrati.",
+  dvDue: "Da riesaminare il {day}",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

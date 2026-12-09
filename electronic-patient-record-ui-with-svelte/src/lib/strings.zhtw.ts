@@ -1430,6 +1430,14 @@ export const ZH_TW: Strings = {
   pdNone: "這裡沒有可顯示的內容。",
   pdLoadFailed: "無法載入此清單。",
   pdToldAt: "告知您的時間",
+  navDisclosureReviews: "待檢視的揭露",
+  dvTitle: "待再次檢視的揭露",
+  dvIntro:
+    "尚未告知病人、且再次檢視日期已到的對外揭露。開啟病歷閱讀揭露的內容和原因；如現在可以告知，請記錄已告知。",
+  dvNone: "沒有待檢視的揭露。",
+  dvCount: "{n} 項待檢視",
+  dvMore: "顯示最早的 {n} 項。還有更多，最近的日期未顯示。",
+  dvDue: "應於 {day} 檢視",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

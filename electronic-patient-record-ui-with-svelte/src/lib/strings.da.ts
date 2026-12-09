@@ -1539,6 +1539,15 @@ export const DA: Strings = {
   pdNone: "Der er intet at vise her.",
   pdLoadFailed: "Listen kunne ikke indlæses.",
   pdToldAt: "Hvornår du fik besked",
+  navDisclosureReviews: "Videregivelser at se på",
+  dvTitle: "Videregivelser at se på igen",
+  dvIntro:
+    "Videregivelser udadtil, som patienten ikke har fået besked om, og hvor dagen for ny vurdering er kommet. Åbn journalen for at læse, hvad der blev videregivet og hvorfor, og registrér at de fik besked, hvis de nu kan.",
+  dvNone: "Ingen skal vurderes.",
+  dvCount: "{n} skal vurderes",
+  dvMore:
+    "De ældste {n} vises. Flere skal vurderes, og de nyeste dage vises ikke.",
+  dvDue: "Vurdering forfalden {day}",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

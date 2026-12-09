@@ -1538,6 +1538,15 @@ export const VI: Strings = {
   pdNone: "Không có gì để hiển thị ở đây.",
   pdLoadFailed: "Không tải được danh sách này.",
   pdToldAt: "Khi nào bạn được báo",
+  navDisclosureReviews: "Tiết lộ cần xem",
+  dvTitle: "Tiết lộ cần xem lại",
+  dvIntro:
+    "Các lần tiết lộ ra ngoài mà bệnh nhân chưa được báo và đã đến ngày xem lại. Mở hồ sơ để đọc thông tin gì đã ra ngoài và vì sao, và ghi rằng đã báo nếu giờ có thể.",
+  dvNone: "Không có lần nào cần xem.",
+  dvCount: "{n} cần xem",
+  dvMore:
+    "Đang hiển thị {n} lần cũ nhất. Còn nữa, và những ngày gần nhất không được hiển thị.",
+  dvDue: "Cần xem ngày {day}",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

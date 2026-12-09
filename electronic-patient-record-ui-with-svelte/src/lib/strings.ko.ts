@@ -1512,6 +1512,15 @@ export const KO: Strings = {
   pdNone: "여기에 표시할 내용이 없습니다.",
   pdLoadFailed: "이 목록을 불러오지 못했습니다.",
   pdToldAt: "귀하에게 알린 때",
+  navDisclosureReviews: "검토할 공개",
+  dvTitle: "다시 검토할 공개",
+  dvIntro:
+    "환자에게 알리지 않았고 다시 검토할 날이 된 외부 공개입니다. 무엇이 왜 나갔는지는 기록을 열어 읽고, 이제 알릴 수 있다면 알렸음을 기록하세요.",
+  dvNone: "검토할 공개가 없습니다.",
+  dvCount: "{n}건",
+  dvMore:
+    "가장 오래된 {n}건을 표시합니다. 더 있으며 가장 최근 날짜는 표시되지 않습니다.",
+  dvDue: "{day} 검토 예정",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

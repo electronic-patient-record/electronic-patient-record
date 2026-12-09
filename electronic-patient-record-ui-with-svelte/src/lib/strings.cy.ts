@@ -1574,6 +1574,15 @@ export const CY: Strings = {
   pdNone: "Does dim i’w ddangos yma.",
   pdLoadFailed: "Nid oedd modd llwytho’r rhestr hon.",
   pdToldAt: "Pryd y dywedwyd wrthych",
+  navDisclosureReviews: "Datgeliadau i edrych arnynt",
+  dvTitle: "Datgeliadau i edrych arnynt eto",
+  dvIntro:
+    "Datgeliadau allanol na ddywedwyd wrth y claf amdanynt, y mae’r diwrnod i edrych eto arnynt wedi dod. Agorwch y cofnod i ddarllen beth aeth a pham, a chofnodwch y dywedwyd wrthynt os gallant gael gwybod nawr.",
+  dvNone: "Does dim un i edrych arno.",
+  dvCount: "{n} i edrych arnynt",
+  dvMore:
+    "Yn dangos yr {n} hynaf. Mae rhagor i edrych arnynt, ac nid yw’r diwrnodau diweddaraf yn cael eu dangos.",
+  dvDue: "I edrych arno ar {day}",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

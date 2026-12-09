@@ -1539,6 +1539,15 @@ export const SV: Strings = {
   pdNone: "Det finns inget att visa här.",
   pdLoadFailed: "Listan kunde inte läsas in.",
   pdToldAt: "När du fick veta",
+  navDisclosureReviews: "Utlämnanden att se över",
+  dvTitle: "Utlämnanden att se över igen",
+  dvIntro:
+    "Utlämnanden utåt som patienten inte har fått veta om och där dagen för ny prövning har kommit. Öppna journalen för att läsa vad som lämnades ut och varför, och registrera att de fick veta om de nu kan.",
+  dvNone: "Inga ska prövas.",
+  dvCount: "{n} att pröva",
+  dvMore:
+    "De äldsta {n} visas. Fler ska prövas, och de senaste dagarna visas inte.",
+  dvDue: "Prövning förfallen {day}",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

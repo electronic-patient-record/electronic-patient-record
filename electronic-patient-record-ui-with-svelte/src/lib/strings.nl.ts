@@ -1562,6 +1562,15 @@ export const NL: Strings = {
   pdNone: "Er is hier niets te tonen.",
   pdLoadFailed: "Deze lijst kon niet worden geladen.",
   pdToldAt: "Wanneer u bent ingelicht",
+  navDisclosureReviews: "Te herbekijken verstrekkingen",
+  dvTitle: "Opnieuw te bekijken verstrekkingen",
+  dvIntro:
+    "Verstrekkingen naar buiten waarover de patiënt niet is ingelicht en waarvan de dag om opnieuw te bekijken is gekomen. Open het dossier om te lezen wat is verstrekt en waarom, en leg vast dat de patiënt is ingelicht als dat nu kan.",
+  dvNone: "Geen enkele is aan de beurt.",
+  dvCount: "{n} aan de beurt",
+  dvMore:
+    "De oudste {n} worden getoond. Er zijn er meer, en de recentste dagen worden niet getoond.",
+  dvDue: "Opnieuw bekijken op {day}",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

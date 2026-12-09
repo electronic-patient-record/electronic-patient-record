@@ -1555,6 +1555,15 @@ export const ID: Strings = {
   pdNone: "Tidak ada yang dapat ditampilkan di sini.",
   pdLoadFailed: "Daftar ini tidak dapat dimuat.",
   pdToldAt: "Kapan Anda diberi tahu",
+  navDisclosureReviews: "Pengungkapan untuk ditinjau",
+  dvTitle: "Pengungkapan untuk ditinjau lagi",
+  dvIntro:
+    "Pengungkapan ke luar yang belum diberitahukan kepada pasien dan hari peninjauannya telah tiba. Buka rekam medis untuk membaca apa yang keluar dan mengapa, lalu catat bahwa pasien diberi tahu jika kini memungkinkan.",
+  dvNone: "Tidak ada yang perlu ditinjau.",
+  dvCount: "{n} perlu ditinjau",
+  dvMore:
+    "Menampilkan {n} yang tertua. Masih ada lagi, dan hari-hari terbaru tidak ditampilkan.",
+  dvDue: "Perlu ditinjau pada {day}",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1592,6 +1592,15 @@ export const DE: Strings = {
   pdNone: "Hier gibt es nichts anzuzeigen.",
   pdLoadFailed: "Diese Liste konnte nicht geladen werden.",
   pdToldAt: "Wann Sie informiert wurden",
+  navDisclosureReviews: "Zu prüfende Offenlegungen",
+  dvTitle: "Erneut zu prüfende Offenlegungen",
+  dvIntro:
+    "Offenlegungen nach außen, über die die Person nicht informiert wurde und deren Prüftag gekommen ist. Öffnen Sie die Akte, um zu lesen, was weitergegeben wurde und warum, und erfassen Sie, dass sie informiert wurde, wenn das jetzt möglich ist.",
+  dvNone: "Keine ist zur Prüfung fällig.",
+  dvCount: "{n} fällig",
+  dvMore:
+    "Die ältesten {n} werden angezeigt. Weitere sind fällig; die neuesten Tage werden nicht angezeigt.",
+  dvDue: "Prüfung fällig am {day}",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

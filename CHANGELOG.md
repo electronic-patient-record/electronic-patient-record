@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - A page lists the disclosures due a look (OM-4)
+
+- **Added:** `/disclosure-reviews`, linked from the main navigation: each disclosure not told whose day to look again has come, with the day, "not told" or "not told yet", and a link to the record's disclosures section; a refused role sees the common message, never "None are due a look". 7 strings in all 22 tables (machine-written). Two browser tests, one with axe. H-090's residual updated.
+- **Clinical risk:** no clinical data.
+- **Not done / not verified:** no count beside the link, and nothing sends the list to anyone; the link shows to every role, as the overdue-checks link does, and the API refuses all but the clinical administrator; translations not reviewed.
+
 ## 2026-12-09 - Disclosures due a look are listed for the clinical administrator (OM-4)
 
 - **Added:** `GET /api/disclosure-reviews` and `/count`: disclosures not told (`no` or `not-yet`), not entered in error, whose `review_on` is today or before (UTC), across patients, oldest first, up to 50; ids, version, day and `told` only. New policy resource `DisclosureReviews` (not clinical), Search for the clinical administrator alone; `access_table.csv`, the route table, OpenAPI (`DisclosureReviewList`), the label and audit-search censuses updated. Each look is audited with the count. `tests/http_disclosure_reviews.rs` (DB, login on): what shows and what does not, telling takes one off, every other role 403, audit rows without words. All 300 DB tests passed on a fresh Postgres 19. H-090 updated.
