@@ -1549,6 +1549,12 @@ export const ID: Strings = {
     no: "tidak diberi tahu",
     "not-yet": "belum diberi tahu",
   },
+  pdTitle: "Dibagikan ke luar",
+  pdIntro:
+    "Ke mana informasi Anda dibagikan di luar organisasi, dengan siapa, dan mengapa.",
+  pdNone: "Tidak ada yang dapat ditampilkan di sini.",
+  pdLoadFailed: "Daftar ini tidak dapat dimuat.",
+  pdToldAt: "Kapan Anda diberi tahu",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

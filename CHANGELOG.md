@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - The patient sees what was shared outside that they were told about (OM-4)
+
+- **Added:** `PatientDisclosures.svelte` on `/my-record`, above the access log: each disclosure the patient was told about, with to whom, what, why, the basis, compelled by law, who decided, when and when they were told. The page shows only told-yes entries not entered in error, though the API already sends only those, and its empty text says nothing of others. A proxy gets 403 and no section. 5 strings in all 22 tables (machine-written). H-090 updated.
+- **Clinical risk:** no clinical data; H-090 (a disclosure shown too soon) updated all the same.
+- **Not done / not verified:** whether a proxy should see these is not settled (the API refuses them); the wording is the author's and unreviewed; translations not reviewed.
+
 ## 2026-12-09 - Each release carries a conformance report (OM-14)
 
 - **Added:** a `conformance` job in `release.yml` runs the HL7 FHIR validator on what the service writes and keeps its output (`FHIR_VALIDATOR_REPORT_DIR` in `tests/fhir_validator.rs`, only for checks that must pass); `scripts/conformance-report.sh` writes `conformance-report.md` and fails on a failed or missing check; the release needs the job, attaches the report, and `scripts/release-conformance-note.sh` puts a line in the notes saying it is attached, or that none is. `scripts/test_release.sh` checks the order, the report and both notes. A local run wrote the report: R4 base 19 resources, BALP 4, R5 base 15, all pass.

@@ -1539,6 +1539,12 @@ export const RU: Strings = {
     no: "не уведомлён",
     "not-yet": "ещё не уведомлён",
   },
+  pdTitle: "Передано вовне",
+  pdIntro:
+    "Куда ваша информация была передана за пределы организации, кому и зачем.",
+  pdNone: "Здесь нечего показать.",
+  pdLoadFailed: "Не удалось загрузить этот список.",
+  pdToldAt: "Когда вам сообщили",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

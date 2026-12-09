@@ -1568,6 +1568,12 @@ export const CY: Strings = {
     no: "heb gael gwybod",
     "not-yet": "heb gael gwybod eto",
   },
+  pdTitle: "Wedi’i rannu y tu allan",
+  pdIntro:
+    "Ble y rhannwyd eich gwybodaeth y tu allan i’r sefydliad, gyda phwy, a pham.",
+  pdNone: "Does dim i’w ddangos yma.",
+  pdLoadFailed: "Nid oedd modd llwytho’r rhestr hon.",
+  pdToldAt: "Pryd y dywedwyd wrthych",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

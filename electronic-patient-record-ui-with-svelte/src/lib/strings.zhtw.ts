@@ -1425,6 +1425,11 @@ export const ZH_TW: Strings = {
     no: "未告知",
     "not-yet": "尚未告知",
   },
+  pdTitle: "對外分享",
+  pdIntro: "您的資訊在本機構以外與誰分享、分享到哪裡以及原因。",
+  pdNone: "這裡沒有可顯示的內容。",
+  pdLoadFailed: "無法載入此清單。",
+  pdToldAt: "告知您的時間",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

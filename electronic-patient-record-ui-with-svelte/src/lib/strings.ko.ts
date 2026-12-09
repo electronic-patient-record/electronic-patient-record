@@ -1507,6 +1507,11 @@ export const KO: Strings = {
     no: "알리지 않음",
     "not-yet": "아직 알리지 않음",
   },
+  pdTitle: "외부 공유",
+  pdIntro: "귀하의 정보가 기관 밖 어디로, 누구에게, 왜 공유되었는지.",
+  pdNone: "여기에 표시할 내용이 없습니다.",
+  pdLoadFailed: "이 목록을 불러오지 못했습니다.",
+  pdToldAt: "귀하에게 알린 때",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

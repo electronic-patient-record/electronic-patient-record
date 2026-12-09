@@ -1499,6 +1499,12 @@ export const STRINGS = {
     no: "not told",
     "not-yet": "not told yet",
   },
+  pdTitle: "Shared outside",
+  pdIntro:
+    "Where your information was shared outside the organisation, with whom, and why.",
+  pdNone: "There is nothing to show here.",
+  pdLoadFailed: "This list could not be loaded.",
+  pdToldAt: "When you were told",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

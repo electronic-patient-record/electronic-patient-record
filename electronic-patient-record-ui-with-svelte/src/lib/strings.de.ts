@@ -1586,6 +1586,12 @@ export const DE: Strings = {
     no: "nicht informiert",
     "not-yet": "noch nicht informiert",
   },
+  pdTitle: "Nach außen weitergegeben",
+  pdIntro:
+    "Wohin Ihre Informationen außerhalb der Organisation weitergegeben wurden, an wen und warum.",
+  pdNone: "Hier gibt es nichts anzuzeigen.",
+  pdLoadFailed: "Diese Liste konnte nicht geladen werden.",
+  pdToldAt: "Wann Sie informiert wurden",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

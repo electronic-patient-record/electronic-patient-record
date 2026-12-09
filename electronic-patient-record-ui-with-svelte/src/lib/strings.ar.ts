@@ -1480,6 +1480,11 @@ export const AR: Strings = {
     no: "لم يُبلَّغ",
     "not-yet": "لم يُبلَّغ بعد",
   },
+  pdTitle: "ما شورك خارجيًا",
+  pdIntro: "أين شوركت معلوماتك خارج المؤسسة، ومع من، ولماذا.",
+  pdNone: "لا يوجد ما يُعرض هنا.",
+  pdLoadFailed: "تعذّر تحميل هذه القائمة.",
+  pdToldAt: "متى أُبلغت",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

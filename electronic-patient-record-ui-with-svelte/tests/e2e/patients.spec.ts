@@ -1132,6 +1132,81 @@ test("a restricted candidate blocks registration without showing the record", as
   await axe(page);
 });
 
+test("my record lists what was shared outside that the patient was told about, and nothing of the rest (OM-4, H-090)", async ({
+  page,
+}) => {
+  const SAM = "44444444-4444-4444-8444-444444444444";
+  await page.route("**/api/proxy/api/me/patients", (route) =>
+    json(route, 200, {
+      records: [
+        { relationship: "self", patient: ANN },
+        {
+          relationship: "proxy",
+          patient: {
+            ...ANN,
+            id: SAM,
+            patient: {
+              ...ANN.patient,
+              names: [{ family: "Young", given: ["Sam"] }],
+              identifiers: [],
+            },
+          },
+        },
+      ],
+    }),
+  );
+  const told = {
+    what: "the discharge summary",
+    to: "the coroner",
+    why: "an inquest",
+    basis: "court-order",
+    compelled: true,
+    decided_by: "Dr Caldicott",
+    disclosed_at: "2026-11-02T09:00:00Z",
+    told: "yes",
+    told_at: "2026-11-20T15:00:00Z",
+  };
+  const entry = (id: string, state: string, disclosure: object) => ({
+    id,
+    patient_id: ANN.id,
+    version: 1,
+    author: "dr",
+    state,
+    reason: null,
+    from_merged_record: false,
+    disclosure,
+  });
+  await page.route("**/api/proxy/api/patients/*/disclosures", (route) =>
+    route.request().url().includes(SAM)
+      ? json(route, 403, { error: "forbidden" })
+      : json(route, 200, {
+          disclosures: [
+            entry("d1", "recorded", told),
+            // The API never sends these to a patient; if it did, the page would still not show them.
+            entry("d2", "recorded", {
+              ...told,
+              to: "the police",
+              told: "not-yet",
+              told_at: null,
+              not_told_because: "an investigation",
+              review_on: "2027-01-10",
+            }),
+            entry("d3", "entered-in-error", { ...told, to: "a newspaper" }),
+          ],
+        }),
+  );
+  await page.goto("/en-001/my-record");
+  const shared = page.getByRole("region", { name: "Shared outside" });
+  await expect(shared).toHaveCount(1);
+  await expect(shared).toContainText("the coroner");
+  await expect(shared).toContainText("a court order · compelled by law");
+  await expect(shared).toContainText("When you were told");
+  await expect(shared).not.toContainText("the police");
+  await expect(shared).not.toContainText("an investigation");
+  await expect(shared).not.toContainText("a newspaper");
+  await axe(page);
+});
+
 test("my record asks for patient-access and shows the linked record read-only", async ({
   page,
 }) => {

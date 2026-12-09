@@ -1556,6 +1556,12 @@ export const NL: Strings = {
     no: "niet ingelicht",
     "not-yet": "nog niet ingelicht",
   },
+  pdTitle: "Buiten gedeeld",
+  pdIntro:
+    "Waar uw gegevens buiten de organisatie zijn gedeeld, met wie en waarom.",
+  pdNone: "Er is hier niets te tonen.",
+  pdLoadFailed: "Deze lijst kon niet worden geladen.",
+  pdToldAt: "Wanneer u bent ingelicht",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1542,6 +1542,12 @@ export const SW: Strings = {
     no: "hakuambiwa",
     "not-yet": "bado hajaambiwa",
   },
+  pdTitle: "Iliyoshirikiwa nje",
+  pdIntro:
+    "Taarifa zako zilishirikiwa wapi nje ya shirika, na nani, na kwa nini.",
+  pdNone: "Hakuna cha kuonyesha hapa.",
+  pdLoadFailed: "Orodha hii haikuweza kupakiwa.",
+  pdToldAt: "Uliambiwa lini",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

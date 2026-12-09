@@ -1526,6 +1526,12 @@ export const UR: Strings = {
     no: "نہیں بتایا گیا",
     "not-yet": "ابھی نہیں بتایا گیا",
   },
+  pdTitle: "باہر شیئر کیا گیا",
+  pdIntro:
+    "آپ کی معلومات ادارے سے باہر کہاں، کس کے ساتھ اور کیوں شیئر کی گئیں۔",
+  pdNone: "یہاں دکھانے کو کچھ نہیں۔",
+  pdLoadFailed: "یہ فہرست لوڈ نہیں ہو سکی۔",
+  pdToldAt: "آپ کو کب بتایا گیا",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

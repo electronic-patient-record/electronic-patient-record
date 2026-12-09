@@ -1494,6 +1494,11 @@ export const HI: Strings = {
     no: "नहीं बताया गया",
     "not-yet": "अभी नहीं बताया गया",
   },
+  pdTitle: "बाहर साझा किया गया",
+  pdIntro: "आपकी जानकारी संगठन के बाहर कहाँ, किसके साथ और क्यों साझा की गई।",
+  pdNone: "यहाँ दिखाने को कुछ नहीं है।",
+  pdLoadFailed: "यह सूची लोड नहीं हो सकी।",
+  pdToldAt: "आपको कब बताया गया",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

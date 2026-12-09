@@ -1509,6 +1509,11 @@ export const BN: Strings = {
     no: "জানানো হয়নি",
     "not-yet": "এখনও জানানো হয়নি",
   },
+  pdTitle: "বাইরে ভাগ করা হয়েছে",
+  pdIntro: "আপনার তথ্য প্রতিষ্ঠানের বাইরে কোথায়, কার সঙ্গে এবং কেন ভাগ করা হয়েছে।",
+  pdNone: "এখানে দেখানোর কিছু নেই।",
+  pdLoadFailed: "এই তালিকা লোড করা যায়নি।",
+  pdToldAt: "আপনাকে কখন জানানো হয়েছে",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

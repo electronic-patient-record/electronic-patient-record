@@ -4,6 +4,7 @@
   import { loadAdjustments, type AdjustmentLoad } from "#lib/adjustments.js";
   import AdjustmentsSection from "#lib/AdjustmentsSection.svelte";
   import PatientAmendments from "#lib/PatientAmendments.svelte";
+  import PatientDisclosures from "#lib/PatientDisclosures.svelte";
   import PatientBanner from "#lib/PatientBanner.svelte";
   import {
     describe,
@@ -302,6 +303,10 @@
       </dl>
       <p>{TEXT.version}: {entry.patient.version}</p>
       <PatientAmendments
+        patientId={entry.patient.id}
+        siteZone={entry.patient.site_time_zone ?? "UTC"}
+      />
+      <PatientDisclosures
         patientId={entry.patient.id}
         siteZone={entry.patient.site_time_zone ?? "UTC"}
       />

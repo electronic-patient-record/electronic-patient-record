@@ -1548,6 +1548,12 @@ export const PT: Strings = {
     no: "não informado",
     "not-yet": "ainda não informado",
   },
+  pdTitle: "Partilhado fora",
+  pdIntro:
+    "Onde a sua informação foi partilhada fora da organização, com quem e porquê.",
+  pdNone: "Não há nada a mostrar aqui.",
+  pdLoadFailed: "Não foi possível carregar esta lista.",
+  pdToldAt: "Quando foi informado",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

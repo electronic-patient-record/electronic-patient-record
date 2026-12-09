@@ -1533,6 +1533,12 @@ export const SV: Strings = {
     no: "fick inte veta",
     "not-yet": "har ännu inte fått veta",
   },
+  pdTitle: "Delat utåt",
+  pdIntro:
+    "Var dina uppgifter har delats utanför organisationen, med vem och varför.",
+  pdNone: "Det finns inget att visa här.",
+  pdLoadFailed: "Listan kunde inte läsas in.",
+  pdToldAt: "När du fick veta",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

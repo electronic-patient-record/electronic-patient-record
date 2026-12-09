@@ -1533,6 +1533,12 @@ export const DA: Strings = {
     no: "fik ikke besked",
     "not-yet": "har endnu ikke fået besked",
   },
+  pdTitle: "Delt udadtil",
+  pdIntro:
+    "Hvor dine oplysninger er delt uden for organisationen, med hvem og hvorfor.",
+  pdNone: "Der er intet at vise her.",
+  pdLoadFailed: "Listen kunne ikke indlæses.",
+  pdToldAt: "Hvornår du fik besked",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1532,6 +1532,12 @@ export const VI: Strings = {
     no: "không được báo",
     "not-yet": "chưa được báo",
   },
+  pdTitle: "Đã chia sẻ ra bên ngoài",
+  pdIntro:
+    "Thông tin của bạn đã được chia sẻ ra ngoài tổ chức ở đâu, với ai và vì sao.",
+  pdNone: "Không có gì để hiển thị ở đây.",
+  pdLoadFailed: "Không tải được danh sách này.",
+  pdToldAt: "Khi nào bạn được báo",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

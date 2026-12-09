@@ -1520,6 +1520,11 @@ export const JA: Strings = {
     no: "未伝達",
     "not-yet": "まだ伝えていない",
   },
+  pdTitle: "外部への共有",
+  pdIntro: "あなたの情報が組織の外のどこに、誰に、なぜ共有されたか。",
+  pdNone: "ここに表示するものはありません。",
+  pdLoadFailed: "この一覧を読み込めませんでした。",
+  pdToldAt: "あなたに伝えた日時",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",
