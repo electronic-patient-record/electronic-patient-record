@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - A FHIR search set's fullUrl is absolute on the public base
+
+- **Added:** `EPR_PUBLIC_BASE_URL` (`public_base.rs`), the address clients reach the service at, checked at start-up: an absolute `http` or `https` URL with a host and no user, query or fragment, or the service stops. With it set, every FHIR search set, R4 and R5 (Patient, AllergyIntolerance, Observation, Flag, AuditEvent, Device, DeviceAssociation and the retracted-entry sets), writes each entry's `fullUrl` on it, as base FHIR requires; the R5 view keeps the base when it points an R4 URL at R5. Unset, a `fullUrl` stays relative as before and start-up logs a warning that base FHIR refuses it. `compose.yaml` passes it through. Unit tests for the check and the R5 rewrite; a database test boots with it set and reads absolute `fullUrl`s from four searches.
+- **Clinical risk:** none: what a resource says is unchanged.
+- **Not done / not verified:** nothing sets it in CI or in `compose.yaml` by default, so a deployment that leaves it blank still serves relative `fullUrl`s; the HL7 validator checks the hand-built and directly built bundles, not one fetched through a route; a paging link (`Bundle.link`) and a reference inside a resource stay relative, which base FHIR allows; the `Location` header is unchanged. Ran: service fmt, clippy, docs, unit tests, the HL7 validator gate and the whole database suite on a throwaway Postgres 19.
+
 ## 2026-12-09 - Implants in FHIR R5, as DeviceAssociation and Device (OM-8)
 
 - **Added:** `GET /fhir/R5/DeviceAssociation?patient=`: the same list, decision and audit row as `/fhir/R4/Device`, written as R5 directly (`interop::fhir_device::r5_bundle`), not converted: R5 `Device` has no `patient`, the converter reports `deviceName` and the UDI as lost. Each implant is a `DeviceAssociation` to the patient (`implanted`, `explanted` or `entered-in-error`, with the days in and out as its `period`) and its `Device` is included (`name`; the UDI as printed in `identifier` with the text "UDI as printed"; the same `safety` and note). With none recorded, `Bundle.issues` warns that this does not mean the patient has none. The R5 capability statement lists it. The HL7 validator (base R5) passes the search set of an implant in place, removed and entered in error, and the empty one; unit tests and the implants database test cover it. Decided by the maintainer on 2026-12-09.

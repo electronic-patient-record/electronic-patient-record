@@ -245,6 +245,9 @@ impl App {
         // Integration tokens (TL-1) sign in against the database; before this, every one is refused.
         crate::auth::init_tokens(ctx.pool());
         crate::site::init().map_err(Error::Message)?;
+        // The public base URL (`EPR_PUBLIC_BASE_URL`), for a FHIR search set's absolute `fullUrl`: one that is not an
+        // absolute http or https URL stops the service.
+        crate::public_base::init().map_err(Error::Message)?;
         // The task rules (TL-3): the site's file (`EPR_TASK_RULES_FILE`) or the built-in catalogue, and the site's
         // holidays (`EPR_SITE_HOLIDAYS`, read by `site::init`). Rules that do not load stop the service here, not at
         // the first result filed; the start says what runs.

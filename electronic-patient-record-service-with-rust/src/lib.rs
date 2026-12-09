@@ -92,6 +92,7 @@ pub mod pg_time;
 pub mod photos_store;
 pub use electronic_patient_record_domain::policy;
 pub mod pool;
+pub mod public_base;
 pub use electronic_patient_record_domain::privacy;
 pub use electronic_patient_record_domain::problem;
 pub use electronic_patient_record_domain::proxy;

@@ -104,20 +104,31 @@ fn retype(value: &mut serde_json::Value) {
     }
 }
 
-/// Point the links and references the R4 handlers wrote at this release without mutating free-text strings.
+/// Point the links and references the R4 handlers wrote at this release without mutating free-text strings. A `fullUrl`
+/// on the public base (`EPR_PUBLIC_BASE_URL`) keeps its base.
 fn rebase(value: &mut serde_json::Value) {
+    let base = crate::public_base::base();
+    rebase_on(value, base.as_deref());
+}
+
+fn rebase_on(value: &mut serde_json::Value, base: Option<&str>) {
     match value {
-        serde_json::Value::Array(items) => items.iter_mut().for_each(rebase),
+        serde_json::Value::Array(items) => items.iter_mut().for_each(|v| rebase_on(v, base)),
         serde_json::Value::Object(map) => {
             for (key, val) in map.iter_mut() {
                 if matches!(key.as_str(), "fullUrl" | "url" | "reference")
                     && let serde_json::Value::String(s) = val
-                    && let Some(rest) = s.strip_prefix(R4_BASE)
                 {
-                    *s = format!("{R5_BASE}{rest}");
-                    continue;
+                    let (prefix, rest) = match base.and_then(|b| Some((b, s.strip_prefix(b)?))) {
+                        Some((b, after)) => (b, after),
+                        None => ("", s.as_str()),
+                    };
+                    if let Some(rest) = rest.strip_prefix(R4_BASE) {
+                        *s = format!("{prefix}{R5_BASE}{rest}");
+                        continue;
+                    }
                 }
-                rebase(val);
+                rebase_on(val, base);
             }
         }
         _ => {}
@@ -424,6 +435,17 @@ mod tests {
         });
         let r5 = to_r5(&r4, "/fhir/R5/x").unwrap();
         assert_eq!(r5["entry"][0]["fullUrl"], "/fhir/R5/Patient/p1");
+        let mut absolute = serde_json::json!({ "fullUrl": "https://epr.example.org/fhir/R4/Patient/p1",
+            "note": "https://epr.example.org/fhir/R4/Patient/p1" });
+        rebase_on(&mut absolute, Some("https://epr.example.org"));
+        assert_eq!(
+            absolute["fullUrl"],
+            "https://epr.example.org/fhir/R5/Patient/p1"
+        );
+        assert_eq!(
+            absolute["note"], "https://epr.example.org/fhir/R4/Patient/p1",
+            "free text is left alone"
+        );
         let oo = json!({ "resourceType": "OperationOutcome", "issue": [{ "severity": "error", "code": "forbidden", "diagnostics": "forbidden" }] });
         assert_eq!(
             to_r5(&oo, "/fhir/R5/x").unwrap()["issue"][0]["code"],

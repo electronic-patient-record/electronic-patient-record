@@ -52,6 +52,9 @@ x-api-environment: &api-environment
   # the clinician UI refuses typed times (CQ-48). A site that is on UTC writes UTC.
   EPR_SITE_TIME_ZONE: ${EPR_SITE_TIME_ZONE:-}
   EPR_SITE_HOLIDAYS: ${EPR_SITE_HOLIDAYS:-}
+  # The address clients reach the service at (https://host[/path]), for the absolute fullUrl base FHIR requires on a
+  # search set's entries; blank leaves it relative, which base FHIR refuses, and start-up warns.
+  EPR_PUBLIC_BASE_URL: ${EPR_PUBLIC_BASE_URL:-}
   # Minutes between runs of the task reminder sender (1 to 1440); blank is off, and no reminder is decided.
   EPR_TASK_REMINDER_MINUTES: ${EPR_TASK_REMINDER_MINUTES:-}
   # A site's own task rules (TOML, the shape of task_rules.toml), replacing the built-in drafts; blank is the built-in.

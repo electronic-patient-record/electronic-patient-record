@@ -100,6 +100,8 @@ pub struct Runtime {
     pub(crate) site_zone_set: OnceLock<bool>,
     /// The site's holidays, checked at start (`site::init`).
     pub(crate) site_holidays: OnceLock<Arc<std::collections::BTreeSet<jiff::civil::Date>>>,
+    /// The service's public base URL, checked at start (`public_base::init`); `None` when unset.
+    pub(crate) public_base: OnceLock<Option<String>>,
 }
 
 impl std::fmt::Debug for Runtime {
@@ -143,6 +145,7 @@ impl Runtime {
             site_zone: OnceLock::new(),
             site_zone_set: OnceLock::new(),
             site_holidays: OnceLock::new(),
+            public_base: OnceLock::new(),
         }
     }
 

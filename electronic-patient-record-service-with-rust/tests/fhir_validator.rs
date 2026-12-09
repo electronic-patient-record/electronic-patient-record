@@ -569,9 +569,8 @@ fn fhir_validator_accepts_every_resource_the_r5_facade_serves() {
         ("device-association-none", &[][..]),
     ] {
         let mut bundle = fhir_device::r5_bundle(PATIENT, implants, &request).unwrap();
-        // Every search the service serves writes `fullUrl` relative to its base, which base FHIR refuses; as the
-        // patient search set above uses `urn:uuid`, this one is put on an example base. The relative URL is not fixed
-        // here (it is the same for every search).
+        // A `fullUrl` is absolute only on the public base (`EPR_PUBLIC_BASE_URL`), which a test with no runtime does
+        // not have: this one is put on an example base, as the route does when it is set.
         for entry in bundle
             .get_mut("entry")
             .and_then(Value::as_array_mut)

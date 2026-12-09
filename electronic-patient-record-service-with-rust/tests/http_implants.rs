@@ -260,3 +260,60 @@ async fn those_who_treat_record_a_pharmacist_and_the_patient_read_and_reception_
     })
     .await;
 }
+
+/// With `EPR_PUBLIC_BASE_URL` set, every search set's `fullUrl` is absolute on that base, as base FHIR requires, in R4
+/// and in R5; a reference inside a resource stays relative.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn with_a_public_base_every_full_url_is_absolute() {
+    let settings = vec![
+        ("DB_URL", db_url()),
+        ("EPR_REQUIRE_AUTH", "false"),
+        ("EPR_PUBLIC_BASE_URL", "https://epr.example.org/"),
+    ];
+    request_with::<App, _, _>(&settings, |server, _ctx| async move {
+        let family = format!("im{}", letters());
+        let made = server
+            .post("/api/patients")
+            .json(&json!({ "patient": { "names": [{ "family": family, "given": ["G"] }], "birth_date": "1970-01-01" },
+                "override_reason": "test setup" }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let pid = made.json::<Value>()["id"].as_str().unwrap().to_string();
+        let r = server
+            .post(&format!("/api/patients/{pid}/implants"))
+            .json(&json!({ "implant": pacemaker() }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+        for (path, kinds) in [
+            (format!("/fhir/R4/Patient?family={family}"), vec![("Patient", "/fhir/R4/")]),
+            (format!("/fhir/R5/Patient?family={family}"), vec![("Patient", "/fhir/R5/")]),
+            (format!("/fhir/R4/Device?patient={pid}"), vec![("Device", "/fhir/R4/")]),
+            (
+                format!("/fhir/R5/DeviceAssociation?patient={pid}"),
+                vec![("DeviceAssociation", "/fhir/R5/"), ("Device", "/fhir/R5/")],
+            ),
+        ] {
+            let r = server.get(&path).await;
+            assert_eq!(r.status_code(), StatusCode::OK, "{path}: {}", r.text());
+            let b = r.json::<Value>();
+            for (kind, release) in kinds {
+                let entry = b["entry"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|e| e["resource"]["resourceType"] == kind)
+                    .unwrap_or_else(|| panic!("{path}: no {kind}"));
+                let id = entry["resource"]["id"].as_str().unwrap();
+                assert_eq!(
+                    entry["fullUrl"],
+                    format!("https://epr.example.org{release}{kind}/{id}"),
+                    "{path}"
+                );
+            }
+        }
+        let r5 = server.get(&format!("/fhir/R5/DeviceAssociation?patient={pid}")).await.json::<Value>();
+        assert_eq!(r5["entry"][0]["resource"]["subject"]["reference"], format!("Patient/{pid}"));
+    })
+    .await;
+}

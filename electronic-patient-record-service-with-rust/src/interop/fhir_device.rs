@@ -172,12 +172,12 @@ pub fn r5_bundle(patient: &str, all: &[StoredImplant], request: &str) -> Result<
     for stored in all {
         let (device, association) = to_fhir_r5(stored, patient)?;
         entries.push(json!({
-            "fullUrl": format!("/fhir/R5/DeviceAssociation/{}", stored.id),
+            "fullUrl": crate::public_base::full_url(&format!("/fhir/R5/DeviceAssociation/{}", stored.id)),
             "resource": association,
             "search": { "mode": "match" },
         }));
         entries.push(json!({
-            "fullUrl": format!("/fhir/R5/Device/{}", stored.id),
+            "fullUrl": crate::public_base::full_url(&format!("/fhir/R5/Device/{}", stored.id)),
             "resource": device,
             "search": { "mode": "include" },
         }));

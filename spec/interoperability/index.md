@@ -210,6 +210,8 @@ pages compare R3, not R4, and were not used.
 | `Provenance` | `reason` renamed `authorization` as a `CodeableReference`; `recorded` becomes optional; `patient`, `encounter`, `basedOn` added; `entity.role` code `derivation` removed | Medium: not served in R5 |
 | Subscriptions | Topic-based subscription is native in R5 (R4 has a backport) | Not read from the specification; still `[uncertain]` |
 
+**`fullUrl` (2026-12-09).** Base FHIR requires each search set entry's `fullUrl` to be absolute. The service cannot know the address its clients reach it at, so the operator sets `EPR_PUBLIC_BASE_URL` and every search set, R4 and R5, writes `fullUrl` on it; unset, it stays relative to the server, which base FHIR refuses, and start-up warns.
+
 **`fhirVersion`.** The HTTP page defines it as a MIME parameter (`Accept: application/fhir+json; fhirVersion=5.0`) naming
 major and minor version, valid on `Accept`, `Content-Type` or both, and an `Accept` that disagrees with `Content-Type` is an
 error unless the call is a conversion operation. It states **no status code for an unsupported version** (406 and 415 are

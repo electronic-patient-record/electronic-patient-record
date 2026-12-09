@@ -320,7 +320,7 @@ fn bundle(
                 .into_iter()
                 .try_fold(patient_json(s)?, with_death)?;
             Ok(serde_json::json!({
-                "fullUrl": format!("{BASE}/Patient/{}", s.id),
+                "fullUrl": crate::public_base::full_url(&format!("{BASE}/Patient/{}", s.id)),
                 "resource": resource,
                 "search": { "mode": "match" },
             }))
@@ -655,7 +655,7 @@ async fn search_audit_events(
                 .map(|r| {
                     let resource = fhir_audit::to_fhir(r)?;
                     Ok(serde_json::json!({
-                        "fullUrl": format!("{BASE}/AuditEvent/{}", r.id),
+                        "fullUrl": crate::public_base::full_url(&format!("{BASE}/AuditEvent/{}", r.id)),
                         "resource": serde_json::to_value(resource).map_err(|e| e.to_string())?,
                         "search": { "mode": "match" },
                     }))
@@ -767,7 +767,7 @@ fn retracted_bundle(
         .into_iter()
         .map(|(id, resource)| {
             serde_json::json!({
-                "fullUrl": format!("{BASE}/{kind}/{id}"),
+                "fullUrl": crate::public_base::full_url(&format!("{BASE}/{kind}/{id}")),
                 "resource": resource,
                 "search": { "mode": "match" },
             })
@@ -837,7 +837,7 @@ fn allergy_bundle(patient: &str, body: &serde_json::Value) -> Result<serde_json:
             fhir_allergy::to_fhir(a, patient, notices.get(&a.id).map_or(&[], Vec::as_slice))?
         {
             entries.push(serde_json::json!({
-                "fullUrl": format!("{BASE}/AllergyIntolerance/{}", a.id),
+                "fullUrl": crate::public_base::full_url(&format!("{BASE}/AllergyIntolerance/{}", a.id)),
                 "resource": r,
                 "search": { "mode": "match" },
             }));
@@ -939,7 +939,7 @@ fn observation_bundle(
             fhir_observation::to_fhir(o, patient, notices.get(&o.id).map_or(&[], Vec::as_slice))?
         {
             entries.push(serde_json::json!({
-                "fullUrl": format!("{BASE}/Observation/{}", o.id),
+                "fullUrl": crate::public_base::full_url(&format!("{BASE}/Observation/{}", o.id)),
                 "resource": r,
                 "search": { "mode": "match" },
             }));
@@ -974,7 +974,7 @@ fn flag_bundle(
     let mut entries = Vec::new();
     for a in all {
         entries.push(serde_json::json!({
-            "fullUrl": format!("{BASE}/Flag/{}", a.id),
+            "fullUrl": crate::public_base::full_url(&format!("{BASE}/Flag/{}", a.id)),
             "resource": crate::interop::fhir_flag::to_fhir(a, patient)?,
             "search": { "mode": "match" },
         }));
@@ -1006,7 +1006,7 @@ fn device_bundle(
     let mut entries = Vec::new();
     for i in all {
         entries.push(serde_json::json!({
-            "fullUrl": format!("{BASE}/Device/{}", i.id),
+            "fullUrl": crate::public_base::full_url(&format!("{BASE}/Device/{}", i.id)),
             "resource": crate::interop::fhir_device::to_fhir(i, patient)?,
             "search": { "mode": "match" },
         }));
