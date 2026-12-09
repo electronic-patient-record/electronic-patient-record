@@ -52,6 +52,44 @@ Conventions:
 
 ---
 
+## Handoff 2026-12-09
+
+**Where things stand.** `main` is at `65dbf83b7`, pushed. Landed today, one item a commit: `EPR_PUBLIC_BASE_URL` (absolute
+FHIR URLs); the disclosure form's refused "not told" message (H-090); proxy wording on the patient's disclosures,
+amendments and intro; FHIR `Device` read by id in R4 and R5 (OM-8); the HO-1 load-harness fix; export jobs (OF-4: queued,
+AES-256-GCM sealed, expiring, audited); OQ-1, OQ-2, OQ-PR1 and OQ-OS7 decided; audit archiving after 12 months by
+default (`never` turns it off). **CI on `65dbf83b7`: every job green except "iOS app (tests, Simulator build)", cancelled
+three times with no step run** ("not acquired by Runner of type hosted": GitHub's macOS arm64 capacity, not our code).
+The maintainer chose to try later: run `gh run rerun 48366373304 --failed` and watch it (one watcher, polling 90 s or more).
+The iOS job runs at all because `scripts/load/*` falls into `scripts/ci-changes.sh`'s catch-all.
+
+**Decisions waiting for the maintainer** (explained to them 2026-12-09):
+
+- **OQ-OF1** (record holds; blocks OF-3): who places and lifts a hold, and does a hold stop archiving as well as disposal?
+  Recommendation: a new `records-governance` role, never a clinician; a hold stops both, and the archive step skips held
+  patients' rows. Explained; no answer yet.
+- **CI filter:** send `scripts/load/` changes to the service jobs only, so a harness edit needs no macOS runner.
+- **Exports (OF-4 follow-ons):** reading old files under a retired `EPR_EXPORT_KEY` after rotation (today they are
+  unreadable until they expire, 24 hours at most); a UI screen; moving Bulk Data `$export` (IO-4) and the EHI export
+  (IO-8) onto the jobs; the 200,000-row in-memory limit; OQ-DE (a second approver for bulk exports).
+- **"Not told" option:** keep offering it to everyone (the server refuses non-treating staff) or ask the server first.
+- **`EPR_PUBLIC_BASE_URL`:** should production refuse to start without it (today it warns)?
+- **OQ-LC4:** may locally green commits be pushed in a batch, with CI checked on the last? Rapid pushes cancel runs.
+- **OQ-2 nuance:** DCB0129 expects the manufacturer to have its own Clinical Safety Officer as well as each site's
+  (DCB0160); "site configurable" covers only the second.
+
+**Next, in this order:** PR-6 (`ETag` and `If-Match`, now decided yes); OF-3 once OQ-OF1 is answered; then the
+2026-12-07 list below (HO-1 stays open until a scheduled nightly run passes).
+
+**Working notes.** Database tests: a fresh database on the scratch Postgres 19 at `127.0.0.1:5561`
+(`DROP`/`CREATE DATABASE epr_fresh_test`, the `_test` suffix is needed by the chaos tests), then
+`DB_URL=postgres://loco:loco@127.0.0.1:5561/epr_fresh_test cargo test --test main -- --ignored --test-threads=1`
+(305 pass); the reused `electronic_patient_record_test` has leftover rows that fail three unrelated tests. Never commit
+`electronic-patient-record-matcher-with-rust/Cargo.lock`, `electronic-patient-record-ui-with-svelte/package.json` or
+`pnpm-lock.yaml`: they hold another person's changes.
+
+---
+
 ## Handoff 2026-12-07
 
 **Where things stand.** `main` is on GitHub and GitLab at `e10aea84f` (which assessed the two Dec 7 Codex audits into `CQ-60`–`CQ-66` and `LC-20`–`LC-24` and removed the raw audit files); **Codeberg and CodeFloe are still at `04ef4a474`** because `git push origin main` stopped when Codeberg answered `Permission denied (publickey)` over SSH. On crates.io: `electronic-patient-record` 0.1.0
