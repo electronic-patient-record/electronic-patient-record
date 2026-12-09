@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - Implants are recorded on the patient record page (OM-8)
+
+- **Added:** `ImplantsSection.svelte` on `/patients/[id]`: every implant (removed and entered in error too); a form to record one with its MRI safety as recorded (safe, conditional with conditions, unsafe, not known) and where it is known from, sending nothing until each answer is given; "Record removal" as a new version; "Entered in error" with a reason. 15 strings in all 22 tables (machine-written). H-092 updated.
+- **Clinical risk:** yes: clinicians can now record implants and their MRI status, which the summary shows.
+- **Not done / not verified:** no implant on the emergency sheet (a sheet of refusals; the maintainer's call); no change other than a removal (a wrong MRI status is entered in error and recorded again); translations not reviewed.
+
 ## 2026-12-09 - Implants on the patient summary, pinned, with their MRI status (OM-8)
 
 - **Added:** an "Implants" section on `/patients/[id]/summary`, pinned after the allergies so no layout can hide it (`lib/implants.ts`): the implants in place, each with site, day in and MRI status as recorded; a note when any in place is MR unsafe or not known; "none recorded", never "none". Strings in all 22 tables (machine-written; the ASTM terms MR Safe, MR Conditional and MR Unsafe stay in English). H-092's controls and evidence updated. The translation test gains `SAME_IN_EVERY_LANGUAGE`, holding only those three labels, so it still refuses any other English left in a table.

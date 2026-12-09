@@ -3181,6 +3181,117 @@ test("a record merged away says so everywhere and cannot be edited; the survivin
   await axe(page);
 });
 
+test("implants: the record page lists every one, records one with its MRI status as found, a removal, and an entry in error (OM-8)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  const sent: { method: string; body: Json }[] = [];
+  const pacemaker = {
+    device: "dual-chamber pacemaker",
+    site: "left chest",
+    implanted_on: "2024-03-14",
+    mri: "conditional",
+    mri_conditions: "1.5 T only",
+    source: "implant card",
+  };
+  await page.route("**/api/proxy/api/patients/*/implants**", (route) => {
+    const method = route.request().method();
+    if (method !== "GET") {
+      sent.push({ method, body: route.request().postDataJSON() as Json });
+      return json(route, method === "POST" ? 201 : 200, {
+        id: "i9",
+        version: 2,
+      });
+    }
+    return json(route, 200, {
+      implants: [
+        {
+          id: "i1",
+          patient_id: ANN.id,
+          version: 1,
+          author: "dr",
+          state: "stands",
+          reason: null,
+          from_merged_record: false,
+          implant: pacemaker,
+        },
+      ],
+      summary: {
+        state: "recorded",
+        in_place: ["i1"],
+        mri_unsafe_in_place: [],
+        mri_not_known_in_place: [],
+      },
+    });
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Implants" });
+  await expect(section.getByRole("listitem")).toContainText(
+    "dual-chamber pacemaker · left chest · in since 2024-03-14 · MR Conditional: 1.5 T only",
+  );
+  await axe(page);
+
+  // Nothing is sent until every answer is given; a conditional status needs its conditions.
+  await section.getByLabel("Device (kind, maker, model)").fill("aneurysm clip");
+  await section.getByLabel("Where it is in the body").fill("brain");
+  await section.getByLabel("The day it went in is known").uncheck();
+  await section
+    .getByLabel("MRI safety, as recorded")
+    .selectOption("conditional");
+  await section.getByRole("button", { name: "Record the implant" }).click();
+  await expect(section.getByRole("status")).toContainText(
+    "Why the day it went in is not known",
+  );
+  await expect(section.getByRole("status")).toContainText(
+    "Conditions for a scan",
+  );
+  expect(sent).toHaveLength(0);
+  await section.getByLabel("MRI safety, as recorded").selectOption("not-known");
+  await section
+    .getByLabel("Why the day it went in is not known")
+    .fill("fitted abroad");
+  await section.getByLabel("Where this is known from").fill("the patient");
+  await section.getByRole("button", { name: "Record the implant" }).click();
+  await expect(section.getByRole("status")).toHaveText("Recorded.");
+  expect(sent[0]).toEqual({
+    method: "POST",
+    body: {
+      implant: {
+        device: "aneurysm clip",
+        site: "brain",
+        implanted_on_not_known_because: "fitted abroad",
+        mri: "not-known",
+        source: "the patient",
+      },
+    },
+  });
+
+  await section.getByRole("button", { name: "Record removal" }).click();
+  await section.getByLabel("Day it came out").fill("2026-11-01");
+  await section.getByRole("button", { name: "Save the change" }).click();
+  expect(sent[1]).toEqual({
+    method: "PUT",
+    body: {
+      implant: { ...pacemaker, removed_on: "2026-11-01" },
+      expected_version: 1,
+    },
+  });
+  await section.getByRole("button", { name: "Entered in error" }).click();
+  await section.getByLabel(/^Why it was entered in error/).fill("duplicate");
+  await section.getByRole("button", { name: "Save the change" }).click();
+  expect(sent[2]).toEqual({
+    method: "PUT",
+    body: {
+      implant: pacemaker,
+      expected_version: 1,
+      state: "entered-in-error",
+      reason: "duplicate",
+    },
+  });
+});
+
 test("who speaks shows a power seen apart from one claimed, says where powers disagree, and records a parent with a view", async ({
   page,
 }) => {

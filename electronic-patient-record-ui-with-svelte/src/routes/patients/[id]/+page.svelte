@@ -11,6 +11,7 @@
   import AskingNowSection from "#lib/AskingNowSection.svelte";
   import DecisionAbilitySection from "#lib/DecisionAbilitySection.svelte";
   import SpeakersSection from "#lib/SpeakersSection.svelte";
+  import ImplantsSection from "#lib/ImplantsSection.svelte";
   import BreakGlassSection from "#lib/BreakGlassSection.svelte";
   import { siteWhenText } from "#lib/access-log.js";
   import { loadAllergies, type AllergyLoad } from "#lib/allergies.js";
@@ -533,6 +534,7 @@
       refresh={glassUntil}
     />
     <SpeakersSection patientId={stored.id} refresh={glassUntil} />
+    <ImplantsSection patientId={stored.id} refresh={glassUntil} />
     {#if allergies?.status === 200 && allergies.data}
       <AllergySection
         patientId={stored.id}
