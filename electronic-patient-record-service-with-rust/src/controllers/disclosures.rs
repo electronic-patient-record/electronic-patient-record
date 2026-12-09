@@ -415,7 +415,7 @@ async fn audit_due(
 }
 
 /// `GET /api/disclosure-reviews`: disclosures not told whose day to look again has come, the oldest day first. Today
-/// is the UTC day. Audited with the count.
+/// is the site's day (`EPR_SITE_TIME_ZONE`), as for tasks and the watch list. Audited with the count.
 pub(super) async fn due(
     State(ctx): State<AppContext>,
     Extension(agent): Extension<Agent>,
@@ -426,7 +426,7 @@ pub(super) async fn due(
         Ok(p) => p,
         Err(r) => return r.into_response(),
     };
-    let page = match store::due(&ctx.pool(), crate::clock::utc_date(jiff::Timestamp::now())).await {
+    let page = match store::due(&ctx.pool(), crate::site::today()).await {
         Ok(p) => p,
         Err(e) => return store_failure(&e),
     };
@@ -449,11 +449,10 @@ pub(super) async fn due_count(
         Ok(p) => p,
         Err(r) => return r.into_response(),
     };
-    let open =
-        match store::due_count(&ctx.pool(), crate::clock::utc_date(jiff::Timestamp::now())).await {
-            Ok(n) => n,
-            Err(e) => return store_failure(&e),
-        };
+    let open = match store::due_count(&ctx.pool(), crate::site::today()).await {
+        Ok(n) => n,
+        Err(e) => return store_failure(&e),
+    };
     if let Err(r) = audit_due(&ctx, &agent, purpose, open).await {
         return r.into_response();
     }

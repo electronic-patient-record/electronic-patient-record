@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - A disclosure's day to look again comes on the site's day (OM-4)
+
+- **Changed:** `GET /api/disclosure-reviews` and `/count` judge "today" on the site's day (`EPR_SITE_TIME_ZONE`), as tasks and the watch list do, not the UTC day. A site far from UTC no longer sees a disclosure come due a day early or a day late. A new database test boots the app at Kiritimati (UTC+14) and at Pago Pago (UTC-11), whose days always differ, and fails against the old code.
+- **Clinical risk:** H-090: when a withheld disclosure is put in front of the clinical administrator again. Its evidence names the new test.
+- **Not done / not verified:** the overdue checks of reasonable adjustments (`/api/adjustments/overdue`) and a refusal's day in force on the asking-now view still use the UTC day; not changed here. The test cannot run at the instant a day turns at either place. Nothing tells anyone when a review comes due.
+
 ## 2026-12-09 - A page lists the disclosures due a look (OM-4)
 
 - **Added:** `/disclosure-reviews`, linked from the main navigation: each disclosure not told whose day to look again has come, with the day, "not told" or "not told yet", and a link to the record's disclosures section; a refused role sees the common message, never "None are due a look". 7 strings in all 22 tables (machine-written). Two browser tests, one with axe. H-090's residual updated.
