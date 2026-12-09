@@ -3,7 +3,7 @@
 //! walks the policy table and holds each patient-scoped GET to it.
 //!
 //! Covered: every `GET` in `routes::TABLE` whose path is `/api/patients/{id}...` or
-//! `/fhir/{R4,R5}/Patient/{id}`, `/fhir/R4|R5/AllergyIntolerance` and `/Observation` (with a
+//! `/fhir/{R4,R5}/Patient/{id}`, `/fhir/R4|R5/AllergyIntolerance`, `/Observation` and `/fhir/R4/Device` (with a
 //! `patient` search). Not covered: writes, routes with an id other than the patient's, the
 //! audit, feed, break-glass and hazard routes (they read the system, not a record), `/api/me`.
 //! A route needing a fixture this test does not make is listed in `SKIPPED` with the reason (none now);
@@ -59,6 +59,7 @@ fn patient_scoped(template: &str) -> bool {
         || template.starts_with("/fhir/R4/Observation")
         || template.starts_with("/fhir/R5/Observation")
         || template.starts_with("/fhir/R4/Flag")
+        || template.starts_with("/fhir/R4/Device")
         || template.starts_with("/fhir/R5/Flag")
 }
 

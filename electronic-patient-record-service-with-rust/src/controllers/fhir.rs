@@ -999,6 +999,81 @@ fn flag_bundle(
     }))
 }
 
+fn device_bundle(
+    patient: &str,
+    all: &[crate::implants_store::StoredImplant],
+) -> Result<serde_json::Value, String> {
+    let mut entries = Vec::new();
+    for i in all {
+        entries.push(serde_json::json!({
+            "fullUrl": format!("{BASE}/Device/{}", i.id),
+            "resource": crate::interop::fhir_device::to_fhir(i, patient)?,
+            "search": { "mode": "match" },
+        }));
+    }
+    if entries.is_empty() {
+        entries.push(serde_json::json!({
+            "resource": {
+                "resourceType": "OperationOutcome",
+                "issue": [{
+                    "severity": "warning",
+                    "code": "incomplete",
+                    "diagnostics": "No implant has been recorded here. This does not mean the patient has none.",
+                }],
+            },
+            "search": { "mode": "outcome" },
+        }));
+    }
+    Ok(serde_json::json!({
+        "resourceType": "Bundle",
+        "type": "searchset",
+        "entry": entries,
+    }))
+}
+
+/// `GET /fhir/R4/Device?patient=`: the same service function, so the same gate, care relationship, purpose of use,
+/// consent and audit row as `/api/patients/{id}/implants` (OM-8).
+pub(super) async fn search_devices(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+    Query(params): Query<HashMap<String, String>>,
+) -> Response {
+    if let Err(m) = refuse_unknown(&params, &["patient"]) {
+        return outcome(StatusCode::BAD_REQUEST, "not-supported", &m);
+    }
+    let Some(patient) = params
+        .get("patient")
+        .map(|p| p.strip_prefix("Patient/").unwrap_or(p).to_string())
+        .filter(|p| !p.is_empty())
+    else {
+        return outcome(
+            StatusCode::BAD_REQUEST,
+            "required",
+            "the patient search parameter is required",
+        );
+    };
+    let found =
+        match super::implants::list_service(&ctx, &agent, &subject, &headers, &patient).await {
+            Ok(found) => found,
+            Err(e) => {
+                if e.status() == StatusCode::FORBIDDEN {
+                    return outcome(
+                        e.status(),
+                        "forbidden",
+                        "forbidden. This does not mean the patient has no implants.",
+                    );
+                }
+                return refusal(&e, false);
+            }
+        };
+    match device_bundle(&patient, &found.implants) {
+        Ok(b) => fhir(StatusCode::OK, &b, None),
+        Err(e) => internal(&e),
+    }
+}
+
 /// `GET /fhir/R4/Flag?patient=`: the same service function, so the same gate, purpose of use, consent and
 /// audit row as `/api/patients/{id}/adjustments`.
 pub(super) async fn search_flags(
@@ -1136,11 +1211,12 @@ fn mounted_interactions() -> std::collections::BTreeMap<String, Vec<String>> {
 /// what `resource_notes` has a case for) are those with something to say; a mounted type missing
 /// from it is still stated, with only its interactions.
 #[cfg(test)]
-const NOTED_TYPES: [&str; 5] = [
+const NOTED_TYPES: [&str; 6] = [
     "Patient",
     "AllergyIntolerance",
     "Observation",
     "Flag",
+    "Device",
     "AuditEvent",
 ];
 
@@ -1173,6 +1249,12 @@ fn resource_notes(kind: &str) -> serde_json::Value {
         }),
         "Flag" => serde_json::json!({
             "documentation": "Reasonable adjustments and communication needs; search by patient only; read-only. Codes are this project's own. Ended needs are returned as inactive. A result with none in it carries a warning that this does not mean the person has none.",
+            "searchParam": [
+                { "name": "patient", "type": "reference", "documentation": "required" },
+            ],
+        }),
+        "Device" => serde_json::json!({
+            "documentation": "Implants; search by patient only; read-only. An implant in place is active, one removed inactive, one entered in error entered-in-error. MRI safety is in safety with this project's own code, as recorded, never inferred; the site and the days in and out are a note. A result with none in it carries a warning that this does not mean the patient has none.",
             "searchParam": [
                 { "name": "patient", "type": "reference", "documentation": "required" },
             ],
@@ -1251,6 +1333,7 @@ pub fn routes() -> Routes {
         .add("/AllergyIntolerance", get(search_allergies))
         .add("/Observation", get(search_observations))
         .add("/Flag", get(search_flags))
+        .add("/Device", get(search_devices))
         .add("/AuditEvent", get(search_audit_events))
 }
 
@@ -1340,6 +1423,18 @@ mod tests {
             },
             flag: None,
         }
+    }
+
+    #[test]
+    fn an_empty_device_search_warns_that_none_recorded_is_not_none() {
+        let b = device_bundle("P1", &[]).unwrap();
+        assert_eq!(b["entry"][0]["search"]["mode"], "outcome");
+        assert!(
+            b["entry"][0]["resource"]["issue"][0]["diagnostics"]
+                .as_str()
+                .unwrap()
+                .contains("does not mean the patient has none")
+        );
     }
 
     #[test]
@@ -1865,6 +1960,7 @@ mod tests {
             }
         }
         assert_eq!(stated("Flag"), set(&["patient"]));
+        assert_eq!(stated("Device"), set(&["patient"]));
 
         // AuditEvent: each stated parameter is accepted; common FHIR ones that are not stated are refused.
         let audit = [

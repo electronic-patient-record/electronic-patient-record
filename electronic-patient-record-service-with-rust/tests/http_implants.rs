@@ -68,6 +68,8 @@ async fn implants_are_recorded_whole_changed_as_versions_and_none_recorded_is_no
         let empty = server.get(&list).await.json::<Value>();
         assert_eq!(empty["implants"], json!([]));
         assert_eq!(empty["summary"]["state"], "none-recorded");
+        let none = server.get(&format!("/fhir/R4/Device?patient={pid}")).await.json::<Value>();
+        assert_eq!(none["entry"][0]["search"]["mode"], "outcome");
 
         // Conditional with no conditions; no day in and no reason: each refused, nothing kept.
         let mut bare = pacemaker();
@@ -112,6 +114,19 @@ async fn implants_are_recorded_whole_changed_as_versions_and_none_recorded_is_no
         let shown = server.get(&list).await.json::<Value>();
         assert_eq!(shown["summary"]["mri_not_known_in_place"], json!([]));
         assert_eq!(shown["implants"].as_array().unwrap().len(), 3, "an entry in error stays listed");
+
+        // The same list as FHIR R4 Device: removed is inactive, in error says so, the MRI status goes in safety.
+        let fhir = server.get(&format!("/fhir/R4/Device?patient={pid}")).await;
+        assert_eq!(fhir.status_code(), StatusCode::OK, "{}", fhir.text());
+        let bundle = fhir.json::<Value>();
+        let by_id = |id: &str| {
+            bundle["entry"].as_array().unwrap().iter().find(|e| e["resource"]["id"] == id).unwrap()["resource"].clone()
+        };
+        assert_eq!(by_id(&ids[0])["status"], "active");
+        assert_eq!(by_id(&ids[0])["safety"][0]["coding"][0]["code"], "conditional");
+        assert_eq!(by_id(&ids[1])["status"], "entered-in-error");
+        assert_eq!(by_id(&ids[2])["status"], "inactive");
+        assert!(!bundle.to_string().contains("implant card"));
 
         // The table refuses a change made around the service.
         let changed = sqlx::query("UPDATE implant_versions SET author = 'x' WHERE implant_id = $1::uuid")

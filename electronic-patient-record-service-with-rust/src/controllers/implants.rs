@@ -212,6 +212,66 @@ pub(super) async fn create(
     }
 }
 
+/// What a list read found: the record asked for, after merges, and every implant on it and on records merged into it.
+pub(super) struct Found {
+    /// The record's id.
+    pub known_id: String,
+    /// The implants.
+    pub implants: Vec<store::StoredImplant>,
+}
+
+/// The list, as a value, for the JSON route and the FHIR search: one decision, one audit row.
+pub(super) async fn list_service(
+    ctx: &AppContext,
+    agent: &Agent,
+    subject: &Subject,
+    headers: &HeaderMap,
+    patient: &str,
+) -> Result<Found, ApiError> {
+    let purpose = purpose_of(headers)?;
+    authorize(
+        &ctx.pool(),
+        agent,
+        subject,
+        Resource::Implant,
+        policy::Action::Read,
+        purpose,
+        Some(patient),
+    )
+    .await?;
+    let known = match patients_store::current(&ctx.pool(), patient).await {
+        Ok(p) => p,
+        Err(e) => {
+            audit_refusal(ctx, agent, purpose, Action::Read, &e).await?;
+            return Err(ApiError::from(&e));
+        }
+    };
+    let implants = store::list_with_merged(&ctx.pool(), &known.id)
+        .await
+        .map_err(|e| ApiError::from(&e))?;
+    audit_resource(
+        &ctx.pool(),
+        agent,
+        Access {
+            action: Action::Read,
+            outcome: 0,
+            purpose,
+            resource: "Implant",
+            patient_id: Some(&known.id),
+        },
+        super::common::with_records(
+            serde_json::json!({ "implants": implants.len() }),
+            &known.id,
+            implants.iter().map(|s| s.patient_id.as_str()),
+        ),
+    )
+    .await?;
+    Ok(Found {
+        known_id: known.id,
+        implants,
+    })
+}
+
 /// `GET /api/patients/{id}/implants`: every implant on the record and on records merged into it, with what those that
 /// stand amount to. Audited with the count.
 pub(super) async fn list(
@@ -221,56 +281,20 @@ pub(super) async fn list(
     headers: HeaderMap,
     Path(patient): Path<String>,
 ) -> Response {
-    let purpose = match guard(
-        &ctx,
-        &agent,
-        &subject,
-        &headers,
-        policy::Action::Read,
-        &patient,
-    )
-    .await
-    {
-        Ok(p) => p,
-        Err(r) => return *r,
-    };
-    let known = match patients_store::current(&ctx.pool(), &patient).await {
-        Ok(p) => p,
-        Err(e) => return refused(&ctx, &agent, purpose, Action::Read, &e).await,
-    };
-    match store::list_with_merged(&ctx.pool(), &known.id).await {
+    match list_service(&ctx, &agent, &subject, &headers, &patient).await {
         Ok(found) => {
-            if let Err(r) = audit_resource(
-                &ctx.pool(),
-                &agent,
-                Access {
-                    action: Action::Read,
-                    outcome: 0,
-                    purpose,
-                    resource: "Implant",
-                    patient_id: Some(&known.id),
-                },
-                super::common::with_records(
-                    serde_json::json!({ "implants": found.len() }),
-                    &known.id,
-                    found.iter().map(|s| s.patient_id.as_str()),
-                ),
-            )
-            .await
-            {
-                return r.into_response();
-            }
             let implants: Vec<Listed<'_>> = found
+                .implants
                 .iter()
                 .map(|stored| Listed {
                     stored,
-                    from_merged_record: stored.patient_id != known.id,
+                    from_merged_record: stored.patient_id != found.known_id,
                 })
                 .collect();
-            Json(serde_json::json!({ "implants": implants, "summary": summary(&found) }))
+            Json(serde_json::json!({ "implants": implants, "summary": summary(&found.implants) }))
                 .into_response()
         }
-        Err(e) => store_failure(&e),
+        Err(e) => e.into_response(),
     }
 }
 
@@ -338,6 +362,35 @@ pub(super) async fn update(
     }
 }
 
+/// Audit a refused request, for a refusal the caller caused (not found, stale, bad).
+async fn audit_refusal(
+    ctx: &AppContext,
+    agent: &Agent,
+    purpose: policy::Purpose,
+    action: Action,
+    e: &StoreError,
+) -> Result<(), ApiError> {
+    if matches!(
+        e,
+        StoreError::NotFound | StoreError::Conflict { .. } | StoreError::BadQuery(_)
+    ) {
+        audit_resource(
+            &ctx.pool(),
+            agent,
+            Access {
+                action,
+                outcome: 4,
+                purpose,
+                resource: "Implant",
+                patient_id: None,
+            },
+            serde_json::json!({ "refused": e.refusal_kind() }),
+        )
+        .await?;
+    }
+    Ok(())
+}
+
 async fn refused(
     ctx: &AppContext,
     agent: &Agent,
@@ -345,23 +398,7 @@ async fn refused(
     action: Action,
     e: &StoreError,
 ) -> Response {
-    if matches!(
-        e,
-        StoreError::NotFound | StoreError::Conflict { .. } | StoreError::BadQuery(_)
-    ) && let Err(r) = audit_resource(
-        &ctx.pool(),
-        agent,
-        Access {
-            action,
-            outcome: 4,
-            purpose,
-            resource: "Implant",
-            patient_id: None,
-        },
-        serde_json::json!({ "refused": e.refusal_kind() }),
-    )
-    .await
-    {
+    if let Err(r) = audit_refusal(ctx, agent, purpose, action, e).await {
         return r.into_response();
     }
     match e {

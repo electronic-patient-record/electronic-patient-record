@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - Implants as FHIR R4 Device (OM-8)
+
+- **Added:** `GET /fhir/R4/Device?patient=`, read-only, through the same list function as `/api/patients/{id}/implants` (one permission check, one audit row); `interop::fhir_device` maps an implant to `Device` (status from in place, removed or entered in error; MRI safety in `safety` with the project's own code; site and days as a note; the source is not sent), checked by the `fhir` crate's R4 model. An empty search carries a warning that none recorded is not none. The CapabilityStatement lists `Device`. The audit-coverage and label censuses include the route.
+- **Clinical risk:** a system reading `Device` sees the MRI status as recorded; nothing on screen changes.
+- **Not done / not verified:** no R5 `Device`; not checked against US Core's Implantable Device profile or the HL7 validator; the project's own MRI code system is not a national one.
+
 ## 2026-12-08 - Implants are recorded with their MRI safety, and none recorded is not none (OM-8 first slice, H-092)
 
 - **Added:** migration 56, `implant_versions` (append-only, triggers); `implant.rs` in the domain crate; `implants_store.rs`; routes under `/api/patients/{id}/implants` to record, list and change as a new version; policy resource `Implant` (clinical). The list's summary says `none-recorded` when nothing stands and names the implants in place that are MR unsafe or not known. Hazard H-092 (open). The service spec, `openapi.json`, `spec/schema-map.md` and the personal-data inventory follow.
