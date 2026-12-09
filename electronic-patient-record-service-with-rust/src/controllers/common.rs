@@ -115,6 +115,8 @@ fn scope_of(resource: Resource) -> Option<Scope> {
         Resource::PatientIdentity => Some(Scope::Identity),
         Resource::AllergyIntolerance => Some(Scope::Allergies),
         Resource::Adjustment => Some(Scope::Adjustments),
+        // What went outside is read beside who looked (OM-4, decided 2026-12-09).
+        Resource::Disclosure => Some(Scope::AccessLog),
         _ => None,
     }
 }

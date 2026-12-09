@@ -170,6 +170,7 @@ proxy,purpose,patient-access,yes
 proxy,resource,PatientIdentity,read
 proxy,clinical,Encounter,read search
 proxy,clinical,Condition,read search
+proxy,resource,Disclosure,read search
 proxy,clinical,Implant,read search
 proxy,clinical,Observation,read search
 proxy,clinical,MedicationRequest,read search

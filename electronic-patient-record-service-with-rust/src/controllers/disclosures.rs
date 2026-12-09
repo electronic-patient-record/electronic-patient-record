@@ -78,7 +78,62 @@ fn as_patient(subject: &Subject) -> bool {
             .all(|r| matches!(r, policy::Role::Patient | policy::Role::Proxy))
 }
 
-/// `POST /api/patients/{id}/disclosures`: record a disclosure to a body outside the organisation.
+/// Whether this caller is on the patient's treating team, who alone decide not to tell the patient (`told` is `no` or
+/// `not-yet`; decided by the maintainer 2026-12-09, H-090): a role that treats, with a treating relationship to this
+/// patient (the care team's, or an active encounter's). A proxy's scopes are not asked for, so a proxy is never one.
+/// With login off (development only) everyone is.
+async fn treating_team(
+    db: &sqlx::PgPool,
+    agent: &Agent,
+    subject: &Subject,
+    patient: &str,
+) -> Result<bool, ApiError> {
+    if !crate::auth::authentication_enforced() {
+        return Ok(true);
+    }
+    if !subject.roles.iter().any(|r| r.treats()) {
+        return Ok(false);
+    }
+    let relationship =
+        crate::relationships::lookup(db, patient, &agent.0, super::common::time_now(), None)
+            .await
+            .map_err(|e| ApiError::from(&e))?;
+    Ok(relationship.treating())
+}
+
+/// The refusal of a disclosure not told, from someone not on the treating team: a 403 that says why, audited with the
+/// kind and no words.
+async fn not_treating(
+    ctx: &AppContext,
+    agent: &Agent,
+    purpose: Purpose,
+    patient: &str,
+) -> Response {
+    if let Err(r) = audit_resource(
+        &ctx.pool(),
+        agent,
+        Access {
+            action: Action::Create,
+            outcome: 4,
+            purpose,
+            resource: "Disclosure",
+            patient_id: Some(patient),
+        },
+        serde_json::json!({ "refused": "not-treating-team" }),
+    )
+    .await
+    {
+        return r.into_response();
+    }
+    ApiError::new(
+        StatusCode::FORBIDDEN,
+        "only the patient's treating team decides not to tell them",
+    )
+    .into_response()
+}
+
+/// `POST /api/patients/{id}/disclosures`: record a disclosure to a body outside the organisation. One the patient was
+/// not told of is recorded only by their treating team ([`treating_team`]).
 pub(super) async fn create(
     State(ctx): State<AppContext>,
     Extension(agent): Extension<Agent>,
@@ -107,6 +162,13 @@ pub(super) async fn create(
     let problems = disclosure::validate(&request.disclosure, jiff::Timestamp::now());
     if !problems.is_empty() {
         return invalid(&problems);
+    }
+    if request.disclosure.told != disclosure::Told::Yes {
+        match treating_team(&ctx.pool(), &agent, &subject, &patient).await {
+            Ok(true) => {}
+            Ok(false) => return not_treating(&ctx, &agent, purpose, &patient).await,
+            Err(e) => return e.into_response(),
+        }
     }
     let mut tx = match begin(&ctx.pool()).await {
         Ok(t) => t,

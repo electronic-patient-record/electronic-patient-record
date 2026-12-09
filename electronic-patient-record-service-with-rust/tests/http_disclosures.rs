@@ -135,7 +135,7 @@ async fn a_disclosure_is_recorded_whole_told_later_or_marked_in_error_and_never_
 #[ignore = "needs Postgres: set DB_URL"]
 async fn staff_record_and_the_patient_reads_only_what_they_were_told() {
     let idp = TestIdp::start().await;
-    let map: Value = ["clinical-admin", "clinician", "nurse", "patient"]
+    let map: Value = ["clinical-admin", "clinician", "nurse", "patient", "proxy"]
         .iter()
         .map(|r| ((*r).to_string(), json!({ "role": [r] })))
         .collect();
@@ -162,6 +162,8 @@ async fn staff_record_and_the_patient_reads_only_what_they_were_told() {
         token("nurse", 2),
         token("patient", 3),
     );
+    // A proxy whose terms list the access log, one whose terms do not, and a clinician with no care relationship.
+    let (proxy, narrow, stranger) = (token("proxy", 4), token("proxy", 5), token("clinician", 6));
     request_with::<App, _, _>(&settings, |server, _ctx| async move {
         let server = &server;
         let call = |token: &str, purpose: &'static str, path: String, body: Option<Value>| {
@@ -188,13 +190,28 @@ async fn staff_record_and_the_patient_reads_only_what_they_were_told() {
                 Some(json!({ "relationship": { "subject": sub(n), "kind": kind, "status": "active" }, "reason": "test" }))).await;
             assert_eq!(status, StatusCode::CREATED, "{text}");
         }
+        let expires = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() + 3600;
+        for (n, scopes) in [(4, json!(["access-log"])), (5, json!(["identity"]))] {
+            let (status, text) = call(&admin, "operations", format!("/api/patients/{pid}/relationships"),
+                Some(json!({ "relationship": { "subject": sub(n), "kind": "proxy", "status": "active",
+                    "proxy": { "basis": "parental-responsibility", "scopes": scopes, "expires_at": expires } },
+                    "reason": "test" }))).await;
+            assert_eq!(status, StatusCode::CREATED, "{text}");
+        }
         let list = format!("/api/patients/{pid}/disclosures");
         // A nurse may not record one; a clinician and the administrator may; the patient may not.
         assert_eq!(call(&nurse, "treatment", list.clone(), Some(json!({ "disclosure": told() }))).await.0, StatusCode::FORBIDDEN);
         assert_eq!(call(&own, "patient-access", list.clone(), Some(json!({ "disclosure": told() }))).await.0, StatusCode::FORBIDDEN);
         let (status, text) = call(&doctor, "treatment", list.clone(), Some(json!({ "disclosure": told() }))).await;
         assert_eq!(status, StatusCode::CREATED, "{text}");
+        // Only the treating team decides not to tell (decided 2026-12-09): not the administrator, not a clinician with
+        // no care relationship; the clinician on the care team may.
         let (status, text) = call(&admin, "operations", list.clone(), Some(json!({ "disclosure": withheld() }))).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{text}");
+        assert!(text.contains("treating team"), "{text}");
+        let (status, text) = call(&stranger, "treatment", list.clone(), Some(json!({ "disclosure": withheld() }))).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{text}");
+        let (status, text) = call(&doctor, "treatment", list.clone(), Some(json!({ "disclosure": withheld() }))).await;
         assert_eq!(status, StatusCode::CREATED, "{text}");
         let withheld_id = serde_json::from_str::<Value>(&text).unwrap()["id"].as_str().unwrap().to_string();
 
@@ -208,6 +225,14 @@ async fn staff_record_and_the_patient_reads_only_what_they_were_told() {
         assert_eq!(mine["disclosures"].as_array().unwrap().len(), 1, "{mine}");
         assert_eq!(mine["disclosures"][0]["disclosure"]["to"], "the coroner");
         assert!(!text.contains("WOMBAT") && !text.contains(&withheld_id), "{text}");
+        // A proxy whose terms list the access log reads what the patient reads (decided 2026-12-09); one whose terms
+        // do not is refused.
+        let (status, text) = call(&proxy, "patient-access", list.clone(), None).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        assert_eq!(serde_json::from_str::<Value>(&text).unwrap()["disclosures"].as_array().unwrap().len(), 1, "{text}");
+        assert!(!text.contains("WOMBAT") && !text.contains(&withheld_id), "{text}");
+        assert_eq!(call(&narrow, "patient-access", list.clone(), None).await.0, StatusCode::FORBIDDEN);
+        assert_eq!(call(&proxy, "patient-access", list.clone(), Some(json!({ "disclosure": told() }))).await.0, StatusCode::FORBIDDEN);
 
         // Only the administrator records that the patient was told; then the patient reads it.
         let tell = format!("{list}/{withheld_id}/told");

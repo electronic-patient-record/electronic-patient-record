@@ -78,6 +78,8 @@ async fn the_clinical_administrator_alone_sees_disclosures_due_a_look() {
         })
     };
     let admin = bearer(&token("clinical-admin", 10));
+    // The treating team records a disclosure not told (decided 2026-12-09): a clinician on the care team.
+    let doctor = bearer(&token("clinician", 11));
     let refused = [
         bearer(&token("clinician", 11)),
         bearer(&token("nurse", 12)),
@@ -100,11 +102,18 @@ async fn the_clinical_administrator_alone_sees_disclosures_due_a_look() {
             .await;
         assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
         let pid = made.json::<Value>()["id"].as_str().unwrap().to_string();
+        let r = server
+            .post(&format!("/api/patients/{pid}/relationships"))
+            .add_header(admin.0.clone(), admin.1.clone())
+            .json(&json!({ "relationship": { "subject": "0c4f1e2a-0000-4000-8000-000000000211",
+                "kind": "care-team", "status": "active" }, "reason": "test" }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
         let path = format!("/api/patients/{pid}/disclosures");
         let record = |body: Value| {
-            let (server, admin, path) = (&server, admin.clone(), path.clone());
+            let (server, doctor, path) = (&server, doctor.clone(), path.clone());
             async move {
-                let r = server.post(&path).add_header(admin.0, admin.1).json(&body).await;
+                let r = server.post(&path).add_header(doctor.0, doctor.1).json(&body).await;
                 assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
                 r.json::<Value>()["id"].as_str().unwrap().to_string()
             }
@@ -201,11 +210,17 @@ async fn the_clinical_administrator_alone_sees_disclosures_due_a_look() {
 #[ignore = "needs Postgres: set DB_URL"]
 async fn the_day_to_look_again_comes_on_the_site_s_day() {
     let idp = TestIdp::start().await;
-    let role_map = json!({ "clinical-admin": { "role": ["clinical-admin"] } }).to_string();
+    let role_map = json!({ "clinical-admin": { "role": ["clinical-admin"] }, "clinician": { "role": ["clinician"] } })
+        .to_string();
     let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
     let admin = bearer(&idp.token(|c| {
         c["realm_access"] = json!({ "roles": ["clinical-admin"] });
         c["sub"] = json!("0c4f1e2a-0000-4000-8000-000000000230");
+    }));
+    const DOCTOR: &str = "0c4f1e2a-0000-4000-8000-000000000231";
+    let doctor = bearer(&idp.token(|c| {
+        c["realm_access"] = json!({ "roles": ["clinician"] });
+        c["sub"] = json!(DOCTOR);
     }));
     let east_today = jiff::tz::TimeZone::get("Pacific/Kiritimati")
         .unwrap()
@@ -225,7 +240,7 @@ async fn the_day_to_look_again_comes_on_the_site_s_day() {
     };
     let listed = |zone: &'static str, pid: Option<String>| {
         let owned = settings(zone);
-        let (admin, east_today) = (admin.clone(), east_today.clone());
+        let (admin, doctor, east_today) = (admin.clone(), doctor.clone(), east_today.clone());
         async move {
             let pairs: Vec<(&str, &str)> = owned
                 .iter()
@@ -250,8 +265,15 @@ async fn the_day_to_look_again_comes_on_the_site_s_day() {
                         assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
                         let pid = made.json::<Value>()["id"].as_str().unwrap().to_string();
                         let r = server
-                            .post(&format!("/api/patients/{pid}/disclosures"))
+                            .post(&format!("/api/patients/{pid}/relationships"))
                             .add_header(admin.0.clone(), admin.1.clone())
+                            .json(&json!({ "relationship": { "subject": DOCTOR, "kind": "care-team",
+                                "status": "active" }, "reason": "test" }))
+                            .await;
+                        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+                        let r = server
+                            .post(&format!("/api/patients/{pid}/disclosures"))
+                            .add_header(doctor.0.clone(), doctor.1.clone())
                             .json(&withheld(&east_today))
                             .await;
                         assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());

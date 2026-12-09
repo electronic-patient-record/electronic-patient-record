@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - Only the treating team decides not to tell; a proxy reads what the patient reads (OM-4)
+
+- **Changed:** a disclosure recorded as not told (`told` is `no` or `not-yet`) is taken only from the patient's treating team: a role that treats with a care-team or active-encounter relationship to the patient. The clinical administrator, and a clinician with no care relationship, get 403 "only the patient's treating team decides not to tell them", audited as `not-treating-team` with no words. A disclosure the patient was told of is recorded as before. With login off (development only) the check is skipped. Decided by the maintainer on 2026-12-09.
+- **Added:** a proxy reads the patient's disclosures when their terms list the access log (`Disclosure` now needs the `access-log` proxy scope), and sees only what the patient sees: those told, none entered in error. A proxy without that scope gets 403. The policy grants `proxy` Read and Search on `Disclosure`; `access_table.csv` follows. `/my-record` already shows the section on a 200, so the page is unchanged. Decided by the maintainer on 2026-12-09.
+- **Clinical risk:** H-090: who may keep a disclosure from the patient, and who reads what was shared. Its controls, evidence and residual say so; it stays open.
+- **Not done / not verified:** the staff screen does not hide "Not told" from a reader who is not on the treating team, so the 403 is the first they hear of it; the clinical administrator still records that the patient was told and reviews the due list, without the treating team being asked again; no browser test for a proxy who reads disclosures. Ran: service fmt, clippy, docs, unit tests and the whole database suite (302) on a fresh throwaway Postgres 19.
+
 ## 2026-12-09 - The emergency sheet shows implants (OM-8)
 
 - **Added:** the emergency sheet (`/patients/[id]/emergency`) shows the implants in place below the refusals, with their MRI status as recorded, as the summary does; a failure to read them and the MRI note are in the sheet's large type. Implants load apart from the refusals, so a failure in one never hides the other. The section is `ImplantsGlance.svelte`, now shared by the summary and the sheet. The sheet's title becomes "Emergency sheet: refusals of treatment and implants" in all 22 tables (machine-written, unreviewed). Decided by the maintainer on 2026-12-09.

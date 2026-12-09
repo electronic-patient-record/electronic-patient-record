@@ -771,10 +771,12 @@ fn permitted(role: Role, resource: Resource) -> &'static [Action] {
         (Role::Patient | Role::Clinician, Declined) => &[Read, Search],
         // A disclosure outside (OM-4, unreviewed): the clinical administrator records one, records that the patient was
         // told (an `Update`) and marks one entered in error; a clinician records and reads, since a clinician may make
-        // one (safeguarding); the patient reads their own, and the route shows them only those they were told about.
+        // one (safeguarding); the patient, and a proxy whose terms list the access log (decided 2026-12-09), read their
+        // own, and the route shows them only those the patient was told about. Only the treating team records one not
+        // told: the route asks, not this table.
         (Role::ClinicalAdmin, Disclosed) => &[Read, Search, Create, Update, Eie],
         (Role::Clinician, Disclosed) => &[Read, Search, Create],
-        (Role::Patient, Disclosed) => &[Read, Search],
+        (Role::Patient | Role::Proxy, Disclosed) => &[Read, Search],
         // Disclosures to look at again (OM-4): the clinical administrator, who alone records that a patient was told.
         (Role::ClinicalAdmin, DisclosedDue) => &[Search],
         // Who speaks for a person (RF-9, unreviewed): those who treat record and change entries; only a clinician marks one
