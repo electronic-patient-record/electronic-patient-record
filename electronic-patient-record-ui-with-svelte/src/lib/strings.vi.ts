@@ -1279,7 +1279,7 @@ export const VI: Strings = {
   rfUnanswered: "Hãy trả lời, hoặc đánh dấu là không rõ: {fields}.",
   rfSaved: "Đã ghi nhận.",
   emOpen: "Mở phiếu khẩn cấp (từ chối điều trị)",
-  emTitle: "Phiếu khẩn cấp: từ chối điều trị",
+  emTitle: "Phiếu khẩn cấp: từ chối điều trị và thiết bị cấy ghép",
   emUnreviewed:
     "Chưa được xem xét: lời văn của phiếu này chưa được bác sĩ lâm sàng đọc hay bấm giờ. Nó nói điều gì đã được ghi nhận, không nói phải làm gì.",
   emPrint: "In",

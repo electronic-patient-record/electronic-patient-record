@@ -1200,7 +1200,7 @@ export const ZH: Strings = {
   rfUnanswered: "请回答，或标记为不详：{fields}。",
   rfSaved: "已记录。",
   emOpen: "打开紧急单（拒绝治疗）",
-  emTitle: "紧急单：拒绝治疗",
+  emTitle: "紧急单：拒绝治疗与植入物",
   emUnreviewed:
     "未经审核：此单的措辞没有经过临床医生阅读或计时。它说明的是已记录的内容，而不是该怎么做。",
   emPrint: "打印",

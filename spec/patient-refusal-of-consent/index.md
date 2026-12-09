@@ -179,7 +179,7 @@ A grant of break-glass (PI-10) gains: `threat`, `time`, `can_be_asked` (`yes`, `
 ## Screens, proposed
 
 1. **The banner** says "Refusal of treatment recorded: blood products" and not "has an advance decision". Words only from the record. Colour is not the only sign.
-2. **The emergency sheet**, one key away: what is refused and accepted, for whom and in what state, when confirmed, who heard what, where the paper is, the place's rule and its date, whom to call. Large type, printable, readable on a phone and offline in the downtime extract.
+2. **The emergency sheet**, one key away: what is refused and accepted, for whom and in what state, when confirmed, who heard what, where the paper is, the place's rule and its date, whom to call. Large type, printable, readable on a phone and offline in the downtime extract. Below the refusals, the implants in place with their MRI status (OM-8, decided by the maintainer 2026-12-09).
 3. **Recording one** asks one thing at a time, starts with the person's own words, and lets "not known" be chosen everywhere in one step. It can be finished later. It shows what the place's form would still need.
 4. **The interruption** on an order that the words may cover: once, with "withdrawn now", "not satisfied that it applies (why)", "does not cover this", "agreed now", "not mine to decide: call". Never a block.
 5. **Asking now:** explained what, in which language, with whose help, refused what, accepted what, may change their mind, in private or with whom.

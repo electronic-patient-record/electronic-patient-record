@@ -1249,7 +1249,7 @@ export const STRINGS = {
   rfUnanswered: "Answer, or mark as not known: {fields}.",
   rfSaved: "Recorded.",
   emOpen: "Open the emergency sheet (refusals of treatment)",
-  emTitle: "Emergency sheet: refusals of treatment",
+  emTitle: "Emergency sheet: refusals of treatment and implants",
   emUnreviewed:
     "Unreviewed: this sheet's wording has not been read or timed by a clinician. It says what is recorded, not what to do.",
   emPrint: "Print",

@@ -1259,7 +1259,7 @@ export const KO: Strings = {
   rfUnanswered: "답하거나 알 수 없음으로 표시하십시오: {fields}.",
   rfSaved: "기록되었습니다.",
   emOpen: "응급 시트 열기(치료 거부)",
-  emTitle: "응급 시트: 치료 거부",
+  emTitle: "응급 시트: 치료 거부 및 이식 기기",
   emUnreviewed:
     "검토되지 않음: 이 시트의 표현은 임상의가 읽거나 시간을 재어 본 적이 없습니다. 기록된 내용을 말할 뿐, 무엇을 해야 하는지는 말하지 않습니다.",
   emPrint: "인쇄",

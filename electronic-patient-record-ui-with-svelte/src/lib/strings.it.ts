@@ -1310,7 +1310,7 @@ export const IT: Strings = {
   rfUnanswered: "Rispondi, o segna come non noto: {fields}.",
   rfSaved: "Registrato.",
   emOpen: "Apri la scheda di emergenza (rifiuti di cure)",
-  emTitle: "Scheda di emergenza: rifiuti di cure",
+  emTitle: "Scheda di emergenza: rifiuti di cure e impianti",
   emUnreviewed:
     "Non rivista: la formulazione di questa scheda non è stata letta né cronometrata da un clinico. Dice cosa è registrato, non cosa fare.",
   emPrint: "Stampa",

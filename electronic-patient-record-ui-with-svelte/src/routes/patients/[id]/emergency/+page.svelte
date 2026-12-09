@@ -1,9 +1,12 @@
 <script lang="ts">
+  import ImplantsGlance from "#lib/ImplantsGlance.svelte";
   import PrintNote from "#lib/PrintNote.svelte";
   // The emergency sheet (RF-7): every refusal of treatment on the record, in large type, one key from the record, and
   // printable. What is refused and what is accepted, when it applies, who said it and when, its form and where the paper
   // is, any doubt and any withdrawal heard. "None recorded" is never "none", and a list that could not be read is louder
-  // than an empty one. The wording is the author's and UNREVIEWED, and the page says so.
+  // than an empty one. Below them, the implants in place with their MRI status (OM-8, decided 2026-12-09), loaded on
+  // their own so that a failure there never hides a refusal. The wording is the author's and UNREVIEWED, and the page
+  // says so.
   import { untrack } from "svelte";
   import { page } from "$app/state";
   import { siteWhenText } from "#lib/access-log.js";
@@ -20,6 +23,7 @@
     type RefusalLoad,
   } from "#lib/treatment-refusals.js";
   import { TEXT } from "#lib/i18n.js";
+  import { loadImplants, type ImplantLoad } from "#lib/implants.js";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
   const id = $derived(page.params.id);
@@ -28,6 +32,7 @@
   let stored = $state<Stored | null>(null);
   let loadedAt = $state<string | null>(null);
   let refusals = $state<RefusalLoad | null>(null);
+  let implants = $state<ImplantLoad | null>(null);
   let message = $state<string | null>(null);
   // The page is reused when the address moves to another patient (CQ-6, H-016).
   let ticket = 0;
@@ -38,10 +43,12 @@
     stored = null;
     loadedAt = null;
     refusals = null;
+    implants = null;
     message = null;
-    const [p, r] = await Promise.all([
+    const [p, r, i] = await Promise.all([
       call<Stored>("GET", `/api/patients/${forId}`),
       loadRefusals(forId),
+      loadImplants(forId),
     ]);
     if (mine !== ticket) return;
     const common = commonProblem(p.status);
@@ -53,6 +60,7 @@
       loadedAt = new Date().toISOString();
     }
     refusals = r;
+    implants = i;
   }
 
   $effect(() => {
@@ -233,5 +241,7 @@
         {/each}
       {/if}
     </section>
+
+    <ImplantsGlance {implants} headingId="em-implants-h" loud />
   {/if}
 </div>

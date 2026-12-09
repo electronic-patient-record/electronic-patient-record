@@ -1294,7 +1294,7 @@ export const PT: Strings = {
   rfUnanswered: "Responda, ou marque como desconhecido: {fields}.",
   rfSaved: "Registrada.",
   emOpen: "Abrir a ficha de emergência (recusas de tratamento)",
-  emTitle: "Ficha de emergência: recusas de tratamento",
+  emTitle: "Ficha de emergência: recusas de tratamento e implantes",
   emUnreviewed:
     "Sem revisão: o texto desta ficha não foi lido nem cronometrado por um clínico. Diz o que está registrado, não o que fazer.",
   emPrint: "Imprimir",

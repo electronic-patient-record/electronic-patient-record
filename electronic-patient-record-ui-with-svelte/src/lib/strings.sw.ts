@@ -1291,7 +1291,7 @@ export const SW: Strings = {
   rfUnanswered: "Jibu, au tia alama kuwa haijulikani: {fields}.",
   rfSaved: "Imerekodiwa.",
   emOpen: "Fungua karatasi ya dharura (kukataa matibabu)",
-  emTitle: "Karatasi ya dharura: kukataa matibabu",
+  emTitle: "Karatasi ya dharura: kukataa matibabu na vipandikizi",
   emUnreviewed:
     "Haijakaguliwa: maneno ya karatasi hii hayajasomwa wala kupimwa muda na tabibu. Inasema kilichorekodiwa, si cha kufanya.",
   emPrint: "Chapisha",

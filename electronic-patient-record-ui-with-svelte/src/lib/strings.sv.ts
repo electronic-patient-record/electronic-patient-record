@@ -1280,7 +1280,7 @@ export const SV: Strings = {
   rfUnanswered: "Svara, eller markera som okänt: {fields}.",
   rfSaved: "Registrerat.",
   emOpen: "Öppna nödbladet (avböjanden av behandling)",
-  emTitle: "Nödblad: avböjanden av behandling",
+  emTitle: "Nödblad: avböjanden av behandling och implantat",
   emUnreviewed:
     "Ogranskat: bladets formulering har inte lästs eller tidtagits av en kliniker. Det säger vad som är registrerat, inte vad som ska göras.",
   emPrint: "Skriv ut",

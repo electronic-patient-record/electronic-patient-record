@@ -1310,7 +1310,7 @@ export const FR: Strings = {
   rfUnanswered: "Répondez, ou marquez comme inconnu : {fields}.",
   rfSaved: "Enregistré.",
   emOpen: "Ouvrir la fiche d'urgence (refus de traitement)",
-  emTitle: "Fiche d'urgence : refus de traitement",
+  emTitle: "Fiche d'urgence : refus de traitement et implants",
   emUnreviewed:
     "Non relue : la formulation de cette fiche n'a été ni lue ni chronométrée par un clinicien. Elle indique ce qui est enregistré, non ce qu'il faut faire.",
   emPrint: "Imprimer",

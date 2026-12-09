@@ -1329,7 +1329,7 @@ export const DE: Strings = {
   rfUnanswered: "Beantworten oder als nicht bekannt markieren: {fields}.",
   rfSaved: "Erfasst.",
   emOpen: "Das Notfallblatt öffnen (Behandlungsablehnungen)",
-  emTitle: "Notfallblatt: Behandlungsablehnungen",
+  emTitle: "Notfallblatt: Behandlungsablehnungen und Implantate",
   emUnreviewed:
     "Ungeprüft: Die Formulierung dieses Blatts wurde von keiner Klinikerin und keinem Kliniker gelesen oder zeitlich erprobt. Es sagt, was erfasst ist, nicht was zu tun ist.",
   emPrint: "Drucken",

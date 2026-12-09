@@ -1300,7 +1300,7 @@ export const NL: Strings = {
   rfUnanswered: "Beantwoord, of markeer als niet bekend: {fields}.",
   rfSaved: "Vastgelegd.",
   emOpen: "Open het noodblad (weigeringen van behandeling)",
-  emTitle: "Noodblad: weigeringen van behandeling",
+  emTitle: "Noodblad: weigeringen van behandeling en implantaten",
   emUnreviewed:
     "Niet beoordeeld: de formulering van dit blad is niet gelezen of getimed door een clinicus. Het zegt wat is vastgelegd, niet wat te doen.",
   emPrint: "Afdrukken",

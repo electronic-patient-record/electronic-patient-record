@@ -1186,7 +1186,7 @@ export const ZH_TW: Strings = {
   rfUnanswered: "請回答，或標記為不詳：{fields}。",
   rfSaved: "已記錄。",
   emOpen: "開啟緊急單（拒絕治療）",
-  emTitle: "緊急單：拒絕治療",
+  emTitle: "緊急單：拒絕治療與植入物",
   emUnreviewed:
     "未經稽核：此單的措辭沒有經過臨床醫生閱讀或計時。它說明的是已記錄的內容，而不是該怎麼做。",
   emPrint: "列印",

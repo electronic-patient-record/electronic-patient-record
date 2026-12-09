@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - The emergency sheet shows implants (OM-8)
+
+- **Added:** the emergency sheet (`/patients/[id]/emergency`) shows the implants in place below the refusals, with their MRI status as recorded, as the summary does; a failure to read them and the MRI note are in the sheet's large type. Implants load apart from the refusals, so a failure in one never hides the other. The section is `ImplantsGlance.svelte`, now shared by the summary and the sheet. The sheet's title becomes "Emergency sheet: refusals of treatment and implants" in all 22 tables (machine-written, unreviewed). Decided by the maintainer on 2026-12-09.
+- **Clinical risk:** H-092: what a clinician sees on the sheet in an emergency. Its controls, evidence and residual say so.
+- **Not done / not verified:** the downtime extract does not carry implants; the sheet's wording, implants included, is still unreviewed by a clinician; nothing says whether to scan. Ran: UI lint, check, unit tests and every browser test.
+
 ## 2026-12-09 - CeCILL-B is offered as an eighth licence
 
 - **Added:** [CeCILL-B](https://spdx.org/licenses/CECILL-B.html) to the licence choice: the SPDX expression is now `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 OR CC-BY-SA-4.0 OR CECILL-B` in every `Cargo.toml`, the UI's `package.json`, both `Containerfile` image labels, `LICENSE.md`, `README.md`, `CITATION.cff`, `GOVERNANCE.md`, `plan.md` and `spec/licenses/index.md`. The text is in `LICENSES/cecill-b/index.md` (and `README.md` beside it, as for the others), version 1.0 of 2006-09-05, copied from SPDX's license-list-data.

@@ -1280,7 +1280,7 @@ export const DA: Strings = {
   rfUnanswered: "Besvar, eller markér som ikke kendt: {fields}.",
   rfSaved: "Registreret.",
   emOpen: "Åbn nødarket (afvisninger af behandling)",
-  emTitle: "Nødark: afvisninger af behandling",
+  emTitle: "Nødark: afvisninger af behandling og implantater",
   emUnreviewed:
     "Ugennemgået: dette arks formulering er ikke læst eller tidsmålt af en kliniker. Det siger, hvad der er registreret, ikke hvad man skal gøre.",
   emPrint: "Udskriv",

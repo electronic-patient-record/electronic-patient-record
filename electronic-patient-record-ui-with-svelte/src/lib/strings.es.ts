@@ -1303,7 +1303,7 @@ export const ES: Strings = {
   rfUnanswered: "Responda, o marque como «no se sabe»: {fields}.",
   rfSaved: "Registrado.",
   emOpen: "Abrir la hoja de emergencia (rechazos de tratamiento)",
-  emTitle: "Hoja de emergencia: rechazos de tratamiento",
+  emTitle: "Hoja de emergencia: rechazos de tratamiento e implantes",
   emUnreviewed:
     "Sin revisar: la redacción de esta hoja no ha sido leída ni cronometrada por un profesional clínico. Dice lo que está registrado, no lo que hay que hacer.",
   emPrint: "Imprimir",

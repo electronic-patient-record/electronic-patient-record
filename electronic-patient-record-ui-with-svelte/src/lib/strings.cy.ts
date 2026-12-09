@@ -1311,7 +1311,7 @@ export const CY: Strings = {
   rfUnanswered: "Atebwch, neu marciwch fel ddim yn hysbys: {fields}.",
   rfSaved: "Wedi'i gofnodi.",
   emOpen: "Agor y daflen argyfwng (gwrthod triniaeth)",
-  emTitle: "Taflen argyfwng: gwrthod triniaeth",
+  emTitle: "Taflen argyfwng: gwrthod triniaeth a mewnblaniadau",
   emUnreviewed:
     "Heb ei adolygu: nid yw clinigwr wedi darllen nac amseru geiriad y daflen hon. Mae'n dweud beth a gofnodwyd, nid beth i'w wneud.",
   emPrint: "Argraffu",

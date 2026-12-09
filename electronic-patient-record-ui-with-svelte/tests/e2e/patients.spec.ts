@@ -391,6 +391,18 @@ test("the emergency sheet shows each refusal of treatment in full, says none rec
     [500, {}],
     [403, { detail: "forbidden" }],
   ];
+  // Implants are their own section (OM-8), answered here so that only the refusals speak.
+  await page.route("**/api/proxy/api/patients/*/implants", (route) =>
+    json(route, 200, {
+      implants: [],
+      summary: {
+        state: "none-recorded",
+        in_place: [],
+        mri_unsafe_in_place: [],
+        mri_not_known_in_place: [],
+      },
+    }),
+  );
   let answer = 0;
   await page.route(
     "**/api/proxy/api/patients/*/treatment-refusals",
@@ -5957,6 +5969,101 @@ test("the summary shows implants in place with their MRI status, flags those uns
     "This does not mean the patient has none",
   );
   await expect(section.getByRole("note")).toHaveCount(0);
+});
+
+test("the emergency sheet shows the implants in place with their MRI status, below the refusals, and a failure there hides no refusal (OM-8)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  await page.route("**/api/proxy/api/patients/*/treatment-refusals", (route) =>
+    json(route, 200, {
+      summary: { state: "recorded" },
+      refusals: [
+        {
+          id: "r1",
+          from_merged_record: false,
+          refusal: {
+            treatment: "blood products",
+            state: "stands",
+            identity: "certain",
+          },
+        },
+      ],
+    }),
+  );
+  let status = 200;
+  let answer: unknown = {
+    implants: [
+      {
+        id: "i-1",
+        patient_id: ANN.id,
+        version: 1,
+        author: "dr",
+        state: "stands",
+        reason: null,
+        from_merged_record: false,
+        implant: {
+          device: "aneurysm clip",
+          site: "brain",
+          implanted_on: null,
+          implanted_on_not_known_because: "fitted abroad",
+          mri: "not-known",
+          mri_conditions: null,
+          source: "the patient",
+        },
+      },
+    ],
+    summary: {
+      state: "recorded",
+      in_place: ["i-1"],
+      mri_unsafe_in_place: [],
+      mri_not_known_in_place: ["i-1"],
+    },
+  };
+  await page.route("**/api/proxy/api/patients/*/implants", (route) =>
+    json(route, status, answer),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}/emergency`);
+  await expect(
+    page.getByRole("heading", {
+      name: "Emergency sheet: refusals of treatment and implants",
+    }),
+  ).toBeVisible();
+  const section = page.getByRole("region", { name: "Implants" });
+  await expect(section).toContainText(
+    "aneurysm clip · brain · date in not known · MRI safety not known",
+  );
+  await expect(section.getByRole("note")).toContainText(
+    "MRI safety is not known",
+  );
+  await expect(section.getByRole("note")).toHaveClass(/loud/);
+  await expect(section).not.toContainText("the patient");
+  await axe(page);
+
+  status = 500;
+  answer = {};
+  await page.reload();
+  await expect(section.getByRole("alert")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "blood products" }),
+  ).toBeVisible();
+
+  status = 200;
+  answer = {
+    implants: [],
+    summary: {
+      state: "none-recorded",
+      in_place: [],
+      mri_unsafe_in_place: [],
+      mri_not_known_in_place: [],
+    },
+  };
+  await page.reload();
+  await expect(section).toContainText(
+    "This does not mean the patient has none",
+  );
 });
 
 test("the summary says so when vital signs are refused or fail, never that there are none", async ({

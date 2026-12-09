@@ -11,12 +11,8 @@
     type AllergyLoad,
   } from "#lib/allergies.js";
   import { loadDeath, type DeathLoad } from "#lib/death.js";
-  import {
-    implantLine,
-    inPlace,
-    loadImplants,
-    type ImplantLoad,
-  } from "#lib/implants.js";
+  import { loadImplants, type ImplantLoad } from "#lib/implants.js";
+  import ImplantsGlance from "#lib/ImplantsGlance.svelte";
   import { loadAdjustments, type AdjustmentLoad } from "#lib/adjustments.js";
   import { loadRefusals, type RefusalLoad } from "#lib/treatment-refusals.js";
   import PatientBanner from "#lib/PatientBanner.svelte";
@@ -160,33 +156,7 @@
         {/if}
       </section>
     {:else if section === "implants"}
-      <section aria-labelledby="sum-implants-h">
-        <h2 id="sum-implants-h">{TEXT.summaryImplants}</h2>
-        {#if implants === null}
-          <p role="status">{TEXT.loading}</p>
-        {:else if implants.status === 403}
-          <p>{TEXT.implantsNotShown}</p>
-        {:else if implants.status !== 200 || !implants.data}
-          <p role="alert">{TEXT.implantsLoadFailed}</p>
-        {:else if implants.data.summary.state === "none-recorded"}
-          <p>{TEXT.implantsNoneRecorded}</p>
-        {:else}
-          {@const here = inPlace(implants.data)}
-          {@const s = implants.data.summary}
-          {#if s.mri_unsafe_in_place.length + s.mri_not_known_in_place.length > 0}
-            <p role="note"><strong>{TEXT.implantsMriCheck}</strong></p>
-          {/if}
-          {#if here.length === 0}
-            <p>{TEXT.implantsNoneInPlace}</p>
-          {:else}
-            <ul>
-              {#each here as i (i.id)}
-                <li>{implantLine(i)}</li>
-              {/each}
-            </ul>
-          {/if}
-        {/if}
-      </section>
+      <ImplantsGlance {implants} headingId="sum-implants-h" />
     {:else if section === "vitals"}
       <section aria-labelledby="sum-vitals-h">
         <h2 id="sum-vitals-h">{TEXT.summaryVitals}</h2>

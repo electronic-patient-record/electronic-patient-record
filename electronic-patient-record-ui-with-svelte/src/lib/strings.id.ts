@@ -1299,7 +1299,7 @@ export const ID: Strings = {
   rfUnanswered: "Jawab, atau tandai sebagai tidak diketahui: {fields}.",
   rfSaved: "Dicatat.",
   emOpen: "Buka lembar darurat (penolakan pengobatan)",
-  emTitle: "Lembar darurat: penolakan pengobatan",
+  emTitle: "Lembar darurat: penolakan pengobatan dan implan",
   emUnreviewed:
     "Belum ditinjau: redaksi lembar ini belum dibaca atau diukur waktunya oleh klinisi. Lembar ini menyatakan apa yang dicatat, bukan apa yang harus dilakukan.",
   emPrint: "Cetak",
