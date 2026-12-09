@@ -535,13 +535,6 @@
       refresh={glassUntil}
     />
     <SpeakersSection patientId={stored.id} refresh={glassUntil} />
-    <ImplantsSection patientId={stored.id} refresh={glassUntil} />
-    <DisclosuresSection
-      {entryZone}
-      patientId={stored.id}
-      refresh={glassUntil}
-      siteZone={stored.site_time_zone}
-    />
     {#if allergies?.status === 200 && allergies.data}
       <AllergySection
         patientId={stored.id}
@@ -619,6 +612,14 @@
       <input id="e-reason" bind:value={reason} autocomplete="off" />
       <button type="submit" disabled={saving}>{TEXT.save}</button>
     </form>
+    <!-- Last on the page: each loads on its own, and a late one pushes nothing below it. -->
+    <ImplantsSection patientId={stored.id} refresh={glassUntil} />
+    <DisclosuresSection
+      {entryZone}
+      patientId={stored.id}
+      refresh={glassUntil}
+      siteZone={stored.site_time_zone}
+    />
   {/if}
 {/if}
 

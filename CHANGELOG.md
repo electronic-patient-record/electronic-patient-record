@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - Implants and disclosures move to the end of the record page
+
+- **Fixed:** CI failed again in chromium-dark: the "Record missed appointment" button never stayed still. The implants and disclosures sections, placed above referrals, each load on their own; where a test does not answer them they appear late and push everything below down. They now come last on the page, after the edit form, so a late one moves nothing. All 316 browser tests pass locally; the CI failure was not reproduced locally (20 of 20 passes before the move), so the cause is inferred.
+- **Clinical risk:** low: the two sections are further down the full record. The summary still pins implants after allergies.
+- **Not done / not verified:** the record page does not reserve space for a section still loading; other sections that load on their own can still move those below them.
+
 ## 2026-12-09 - Browser tests wait for the request they check
 
 - **Fixed:** the record-page test for who speaks failed once in CI (chromium-dark): it read the second request the moment the button was clicked, before it was sent. It, and the new implants and disclosures tests, now wait for each request before checking it. Passed 5 times in a row locally.
