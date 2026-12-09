@@ -77,6 +77,8 @@ tokio-rustls = { version = "0.26", default-features = false, features = ["aws-lc
 # The name on a sender's client certificate (IH-6): webpki is already in the tree through rustls; no crypto needed.
 rustls-webpki = { version = "0.103", default-features = false, features = ["std"] }
 sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-aws-lc-rs", "json", "macros", "migrate"] }
+# Export jobs (OF-4): AES-256-GCM and HKDF from aws-lc-rs, already in the tree as rustls's provider.
+aws-lc-rs = { version = "1.19", default-features = false, features = ["aws-lc-sys"] }
 # Keyed integrity MACs for the audit hash chain; SHA-256 for the unkeyed fallback.
 integrity-mac = "0.2.0"
 sha2 = { workspace = true }

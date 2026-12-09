@@ -7,6 +7,10 @@
 //! `GET /api/audit` searches the trail (task AU-2), newest first, 50 per page. Auditor only. A
 //! search is an access to the audit log, so it writes its own row naming which criteria were used
 //! and how many rows came back, not their values.
+//!
+//! `POST /api/audit/exports` queues an export of the trail (OF-4, decided 2026-12-09: a large export is queued,
+//! encrypted, expires and is logged); `GET /api/audit/exports/{id}` says where it stands and
+//! `GET /api/audit/exports/{id}/file` fetches it until it expires. Only the auditor who asked sees the job.
 
 use super::common::authorize;
 use crate::api_error::ApiError;
@@ -17,7 +21,7 @@ use crate::pool::Pool;
 use axa::prelude::*;
 use axum::{
     Extension,
-    extract::{Query, rejection::QueryRejection},
+    extract::{Path, Query, rejection::QueryRejection},
     http::StatusCode,
     response::{IntoResponse, Response},
 };
@@ -261,7 +265,8 @@ fn cell(value: &Option<String>) -> String {
     value.as_deref().unwrap_or("").to_string()
 }
 
-fn to_csv(rows: &[audit::AuditRow]) -> String {
+/// The rows as CSV, with the header: the synchronous export and the export job write the same file.
+pub(crate) fn to_csv(rows: &[audit::AuditRow]) -> String {
     let mut out = String::from(CSV_HEADER);
     for r in rows {
         let cells = [
@@ -295,7 +300,7 @@ fn to_csv(rows: &[audit::AuditRow]) -> String {
 
 /// The rows as newline-delimited JSON, one object per line. A row that cannot be written is an
 /// error: an export that drops a row looks complete and breaks the chain for whoever re-verifies it.
-fn to_ndjson<T: serde::Serialize>(rows: &[T]) -> Result<String, serde_json::Error> {
+pub(crate) fn to_ndjson<T: serde::Serialize>(rows: &[T]) -> Result<String, serde_json::Error> {
     let mut out = String::new();
     for r in rows {
         out.push_str(&serde_json::to_string(r)?);
@@ -406,6 +411,206 @@ async fn export(
     response
 }
 
+/// `POST /api/audit/exports?…`: queue an export of the trail, with the criteria and `format` of the synchronous export
+/// and no cap but the job's. Answers 202 with the job and its address. With no export key it answers 404 (not offered)
+/// and queues nothing; the request and its audit row are one transaction.
+async fn request_export(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    Query(pairs): Query<Vec<(String, String)>>,
+) -> Response {
+    if let Err(r) = authorize(
+        &ctx.pool(),
+        &agent,
+        &subject,
+        Resource::AuditLog,
+        policy::Action::Export,
+        Purpose::Audit,
+        None,
+    )
+    .await
+    {
+        return r.into_response();
+    }
+    let format = pairs
+        .iter()
+        .find(|(k, _)| k == "format")
+        .map_or("csv", |(_, v)| v.as_str())
+        .to_string();
+    if !crate::exports::FORMATS.contains(&format.as_str()) {
+        return ApiError::bad_request("format must be csv or ndjson").into_response();
+    }
+    let criteria: Vec<(String, String)> =
+        pairs.into_iter().filter(|(k, _)| k != "format").collect();
+    let used = match audit::AuditQuery::from_pairs(&criteria) {
+        Ok(c) => c.normalized().used(),
+        Err(m) => return ApiError::bad_request(m).into_response(),
+    };
+    match crate::exports::key() {
+        Ok(Some(_)) => {}
+        // Not offered, as if the route were not there: no export key is set (no route answers 5xx to a request it
+        // was never going to serve).
+        Ok(None) | Err(_) => {
+            return ApiError::new(
+                StatusCode::NOT_FOUND,
+                "export jobs are not offered by this service: no export key is set",
+            )
+            .into_response();
+        }
+    }
+    let job = match crate::exports::request(
+        &ctx.pool(),
+        "audit",
+        &format,
+        &serde_json::json!(criteria),
+        &used,
+        &agent.0,
+        Purpose::Audit.code(),
+    )
+    .await
+    {
+        Ok(job) => job,
+        Err(e) => return ApiError::from(&e).into_response(),
+    };
+    let mut response = (StatusCode::ACCEPTED, Json(&job)).into_response();
+    if let Ok(v) = axum::http::HeaderValue::from_str(&format!("/api/audit/exports/{}", job.id)) {
+        response
+            .headers_mut()
+            .insert(axum::http::header::CONTENT_LOCATION, v);
+    }
+    response
+}
+
+/// The job, if it exists, is an audit export, and was asked for by this caller; otherwise 404, the same for each, so
+/// one auditor learns nothing of another's jobs.
+async fn own_job(
+    ctx: &AppContext,
+    agent: &Agent,
+    subject: &Subject,
+    id: &str,
+) -> Result<crate::exports::Job, Box<Response>> {
+    authorize(
+        &ctx.pool(),
+        agent,
+        subject,
+        Resource::AuditLog,
+        policy::Action::Export,
+        Purpose::Audit,
+        None,
+    )
+    .await
+    .map_err(|r| Box::new(r.into_response()))?;
+    match crate::exports::get(&ctx.pool(), id).await {
+        Ok(Some(job)) if job.kind == "audit" && job.requested_by == agent.0 => Ok(job),
+        Ok(_) => Err(Box::new(ApiError::not_found().into_response())),
+        Err(e) => Err(Box::new(ApiError::from(&e).into_response())),
+    }
+}
+
+/// `GET /api/audit/exports/{id}`: where the caller's export job stands. Not audited: it says nothing of the trail.
+async fn export_job(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    Path(id): Path<String>,
+) -> Response {
+    match own_job(&ctx, &agent, &subject, &id).await {
+        Ok(job) => (StatusCode::OK, Json(&job)).into_response(),
+        Err(r) => *r,
+    }
+}
+
+/// `GET /api/audit/exports/{id}/file`: the caller's export, decrypted, while it is ready. 409 before it is, 410 once it
+/// has failed or expired. Every fetch is an audit row, written before the file leaves; a file that does not open under
+/// the key is a 500 and is not sent.
+async fn export_file(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    Path(id): Path<String>,
+) -> Response {
+    let job = match own_job(&ctx, &agent, &subject, &id).await {
+        Ok(job) => job,
+        Err(r) => return *r,
+    };
+    match job.state {
+        crate::exports::State::Ready => {}
+        crate::exports::State::Queued | crate::exports::State::Running => {
+            return ApiError::conflict("the export is not ready yet").into_response();
+        }
+        crate::exports::State::Failed | crate::exports::State::Expired => {
+            return ApiError::new(
+                StatusCode::GONE,
+                "the export has failed or expired: ask again",
+            )
+            .into_response();
+        }
+    }
+    // A ready job with no key to open it: the key was taken away after it was written. The service's fault, and it
+    // passes when the key is put back.
+    let Ok(Some(master)) = crate::exports::key() else {
+        return ApiError::new(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "export jobs are not configured on this service: no export key",
+        )
+        .into_response();
+    };
+    let (nonce, sealed) = match crate::exports::sealed_file(&ctx.pool(), &job.id).await {
+        Ok(Some(f)) => f,
+        // Expired between the two reads.
+        Ok(None) => {
+            return ApiError::new(
+                StatusCode::GONE,
+                "the export has failed or expired: ask again",
+            )
+            .into_response();
+        }
+        Err(e) => return ApiError::from(&e).into_response(),
+    };
+    let body = match crate::exports::open(&master, &job.id, &nonce, sealed) {
+        Ok(b) => b,
+        Err(e) => {
+            tracing::error!(job = %job.id, error = %e, "an export file does not open");
+            return ApiError::internal().into_response();
+        }
+    };
+    let mut event = Event::new(Action::Read, agent.0.clone());
+    event.resource_ref = Some(format!("ExportJob/{}", job.id));
+    event.purpose_of_use = Some(Purpose::Audit.code().to_string());
+    event.detail = Some(serde_json::json!({
+        "export": job.kind, "rows": job.rows, "bytes": body.len(),
+    }));
+    if let Err(e) = audit::append(&ctx.pool(), &audit::chain(), &event).await {
+        return super::common::audit_failed(&e).into_response();
+    }
+    let (content_type, ext) = if job.format == "csv" {
+        ("text/csv; charset=utf-8", "csv")
+    } else {
+        ("application/x-ndjson", "ndjson")
+    };
+    let mut response = (StatusCode::OK, body).into_response();
+    let h = response.headers_mut();
+    h.insert(
+        axum::http::header::CONTENT_TYPE,
+        axum::http::HeaderValue::from_static(content_type),
+    );
+    h.insert(
+        axum::http::header::CONTENT_DISPOSITION,
+        axum::http::HeaderValue::from_str(&format!("attachment; filename=\"audit-export.{ext}\""))
+            .unwrap_or_else(|_| axum::http::HeaderValue::from_static("attachment")),
+    );
+    h.insert(
+        axum::http::header::HeaderName::from_static("x-content-type-options"),
+        axum::http::HeaderValue::from_static("nosniff"),
+    );
+    h.insert(
+        axum::http::header::CACHE_CONTROL,
+        axum::http::HeaderValue::from_static("no-store"),
+    );
+    response
+}
+
 /// `GET /api/audit/verify`: recompute the hash chain and report whether it is intact. Auditor only. Verifying is itself
 /// an access and writes its own audit row; if that cannot be written the answer is a 500 with no result.
 async fn verify(
@@ -452,6 +657,9 @@ pub fn routes() -> Routes {
         .add("/", get(search))
         .add_with_timeout("/export", get(export), EXPORT_LIMIT)
         .add("/verify", get(verify))
+        .add("/exports", post(request_export))
+        .add("/exports/{id}", get(export_job))
+        .add_with_timeout("/exports/{id}/file", get(export_file), EXPORT_LIMIT)
 }
 
 #[cfg(test)]

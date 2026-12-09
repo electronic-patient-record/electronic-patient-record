@@ -74,6 +74,11 @@ async fn break_glass_and_the_feed_queue_refuse_when_their_audit_row_cannot_be_wr
         ("EPR_KEYCLOAK_REALM", REALM),
         ("EPR_KEYCLOAK_AUDIENCES", AUDIENCE),
         ("EPR_KEYCLOAK_ROLE_MAP", &role_map),
+        // An export key, so an export job can be asked for (OF-4).
+        (
+            "EPR_EXPORT_KEY",
+            "5f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        ),
     ];
     let token = |role: &str, sub: &str| {
         idp.token(|c| {
@@ -219,6 +224,17 @@ late_reminder = "skip"
                 .post(&format!("/api/feed/refusals/{refusal_id}/resolve"))
                 .add_header(ah.clone(), av.clone())
                 .json(&json!({ "outcome": "dismissed", "reason": "test message" }))
+                .await;
+            (r.status_code(), r.text())
+        })
+        .await;
+
+        // Ask for an export of the trail, as an auditor: no job without its audit row (OF-4).
+        refused_then_accepted(db, "POST /api/audit/exports", || async {
+            let r = server
+                .post("/api/audit/exports?format=csv")
+                .add_header(uh.clone(), uv.clone())
+                .add_header(audit_purpose.0.clone(), audit_purpose.1.clone())
                 .await;
             (r.status_code(), r.text())
         })

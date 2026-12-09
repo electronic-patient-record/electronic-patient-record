@@ -80,18 +80,19 @@ pub const LOGIN_OFF: [&str; 67] = [
 ];
 
 /// The write routes driven with login on (`http_audit_refusal_roles.rs`).
-pub const LOGIN_ON: [&str; 4] = [
+pub const LOGIN_ON: [&str; 5] = [
     "POST /api/patients/{id}/break-glass",
     "POST /api/break-glass/reviews/{id}",
     "POST /api/feed/refusals/{id}/resolve",
     "POST /api/tasks/{task_id}/close",
+    "POST /api/audit/exports",
 ];
 
 /// The routes `refused_then_accepted` has been called with.
 pub static DRIVEN: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
 /// Every table a write route changes.
-pub const STORES: [&str; 39] = [
+pub const STORES: [&str; 40] = [
     "patient_versions",
     "consent_versions",
     "relationship_versions",
@@ -131,6 +132,7 @@ pub const STORES: [&str; 39] = [
     "disclosure_versions",
     "speaker_versions",
     "implant_versions",
+    "export_jobs",
 ];
 
 pub async fn sql(db: &PgPool, text: &str) {

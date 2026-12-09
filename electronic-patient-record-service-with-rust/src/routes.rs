@@ -63,6 +63,24 @@ pub const TABLE: &[(&str, &str, Resource, Action)] = &[
         Action::Export,
     ),
     (
+        "POST",
+        "/api/audit/exports",
+        Resource::AuditLog,
+        Action::Export,
+    ),
+    (
+        "GET",
+        "/api/audit/exports/{id}",
+        Resource::AuditLog,
+        Action::Export,
+    ),
+    (
+        "GET",
+        "/api/audit/exports/{id}/file",
+        Resource::AuditLog,
+        Action::Export,
+    ),
+    (
         "GET",
         "/fhir/R4/AuditEvent",
         Resource::AuditLog,

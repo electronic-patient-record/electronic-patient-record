@@ -1248,8 +1248,15 @@ opened). Items are **Not clinical** unless they say otherwise.
   Append-only `record_holds` (placed, lifted, by whom, why) and `retention_decisions` (what, cutoff, by whom); the OS-13
   archive step skips a held patient; both audited; a role for governance only. Blocked on OQ-OF1. Hazard row first.
   **Acceptance:** a held patient's rows are not archived; lifting the hold is a new row, not an edit.
-- [ ] **OF-4 (M) — Expiring, encrypted export jobs.** The audit export is synchronous and capped at 10000 rows with `x-next-before`. A job
-  that writes an encrypted file, expires, and is audited at request, creation and download. Blocked on OQ-OF2.
+- [x] **OF-4 (M) — Expiring, encrypted export jobs.** **Landed 2026-12-09** (OQ-OF2 decided the same day: a large export is
+  queued, encrypted, expires and is logged): `exports.rs`, migration 57, `POST /api/audit/exports`, `GET …/{id}` and
+  `GET …/{id}/file`; AES-256-GCM under a key held outside the database, 24 hours by default, audited at request, creation
+  or failure, every download and expiry; `http_exports` (DB, login on) and the audit-refusal census. **Not built:** a
+  screen for it; other kinds (Bulk Data `$export`, IO-4, and the EHI export, IO-8, are to use it); key rotation (a file
+  sealed under a key no longer set cannot be opened, and is lost until it expires); files of more than 200,000 rows, or
+  written without holding the whole file in memory; a job interrupted mid-run is not retried and expires. The
+  synchronous audit export is kept. Original: The audit export is synchronous and capped at 10000 rows with
+  `x-next-before`. A job that writes an encrypted file, expires, and is audited at request, creation and download.
 - [ ] **OF-5 (S) — Design notes for CA-1 and PA-8.** When the bed board (CA-1) is built: bed occupancy as append-only events,
   a reservation that expires, and the arrival queue arriving from the PAS check-in event (PA-8). Nothing is built here; the notes are
   the task. **Acceptance:** CA-1 and PA-8 each carry the note.

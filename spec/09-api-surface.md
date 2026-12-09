@@ -78,6 +78,10 @@ middleware walks a JSON request recursively and refuses an array over 1,000 with
 continue to be checked by their domain rule. This is a structural guard, not a promise that every response page contains
 1,000 items: list endpoints may state and enforce smaller page sizes.
 
+### Export jobs (OF-4)
+
+A large export is queued, encrypted, expires and is logged (decided 2026-12-09). `POST /api/audit/exports` takes the audit export's criteria and `format`, and answers 202 with a job (`id`, `state`, `requested_at`, `expires_at`) and its address in `Content-Location`. `GET /api/audit/exports/{id}` says where it stands; once `ready` it gives `rows`, `truncated`, `next_before`, `bytes` and `sha256`. `GET /api/audit/exports/{id}/file` serves the file while it is ready: 409 before, 410 after it fails or expires. A job is seen only by whoever asked for it (404 for anyone else), and with no export key set the request answers 404, not offered. The synchronous `GET /api/audit/export` stays, capped at 10,000 rows. Bulk Data `$export` (IO-4) is to use the same jobs.
+
 ### Error bodies
 
 Every refusal and failure is built by `api_error::ApiError`, never by hand (`tests/error_census.rs`):

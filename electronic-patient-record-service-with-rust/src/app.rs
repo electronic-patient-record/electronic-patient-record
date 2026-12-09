@@ -327,6 +327,13 @@ impl App {
         let archive_after =
             crate::audit_retention::archive_months_from_env().map_err(Error::Message)?;
         tokio::spawn(crate::audit_retention::run_loop(ctx.pool(), archive_after));
+        // Export jobs (OF-4): a bad key or lifetime stops the start; with no key none is taken. The worker expires
+        // jobs past their time whether or not there is a key.
+        crate::exports::init().map_err(Error::Message)?;
+        tokio::spawn(Runtime::scope(
+            Runtime::current(),
+            crate::exports::run_loop(ctx.pool()),
+        ));
         // The task reminder sender (TL-3, TL-4), off unless `EPR_TASK_REMINDER_MINUTES` is set; a bad value stops
         // the start. Off, no reminder is decided, so the start says so.
         match crate::task_reminders::interval_from(

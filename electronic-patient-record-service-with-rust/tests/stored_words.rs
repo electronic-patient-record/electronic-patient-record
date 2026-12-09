@@ -217,6 +217,15 @@ fn columns() -> Vec<(&'static str, Words)> {
             Code(words!(epr::labelling::Basis: Clinical, PatientAsked, Custody)),
         ),
         ("entry_labels.kind", Literal("entries_store.rs")),
+        ("export_jobs.format", Literal("exports.rs")),
+        (
+            "export_jobs.state",
+            Code(owned(
+                electronic_patient_record::exports::State::ALL
+                    .iter()
+                    .map(|s| s.word()),
+            )),
+        ),
         (
             "implant_versions.state",
             Code(words!(implants_store::State: Stands, EnteredInError)),

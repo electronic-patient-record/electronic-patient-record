@@ -58,6 +58,7 @@ pub mod refusal_pack;
 pub use electronic_patient_record_domain::refusal_rules;
 pub mod entries_store;
 pub mod entry_labels;
+pub mod exports;
 pub mod feed_health;
 pub mod feed_queue;
 pub use electronic_patient_record_domain::gate;

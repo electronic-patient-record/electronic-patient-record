@@ -104,6 +104,12 @@ const OUTPUT: &[(&str, &str, Label)] = &[
     ("GET", "/api/me/patients/{id}/access-log", NotApplied),
     ("GET", "/api/audit", NotApplied),
     ("GET", "/api/audit/export", NotApplied),
+    (
+        "GET",
+        "/api/audit/exports/{id}",
+        NoPatientData("where an export job stands"),
+    ),
+    ("GET", "/api/audit/exports/{id}/file", NotApplied),
     ("GET", "/api/referrals/worklist", NotApplied),
     ("GET", "/api/tasks", NotApplied),
     (

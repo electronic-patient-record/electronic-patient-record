@@ -55,6 +55,12 @@ x-api-environment: &api-environment
   # The address clients reach the service at (https://host[/path]), for the absolute fullUrl base FHIR requires on a
   # search set's entries; blank leaves it relative, which base FHIR refuses, and start-up warns.
   EPR_PUBLIC_BASE_URL: ${EPR_PUBLIC_BASE_URL:-}
+  # Export jobs (OF-4): the key that seals each export file, 32+ bytes of hex, held outside the database (or a file
+  # naming it); blank means no export job is taken. How many hours a job lives before its file is deleted (1 to 168;
+  # blank is 24).
+  EPR_EXPORT_KEY: ${EPR_EXPORT_KEY:-}
+  EPR_EXPORT_KEY_FILE: ${EPR_EXPORT_KEY_FILE:-}
+  EPR_EXPORT_HOURS: ${EPR_EXPORT_HOURS:-}
   # Minutes between runs of the task reminder sender (1 to 1440); blank is off, and no reminder is decided.
   EPR_TASK_REMINDER_MINUTES: ${EPR_TASK_REMINDER_MINUTES:-}
   # A site's own task rules (TOML, the shape of task_rules.toml), replacing the built-in drafts; blank is the built-in.

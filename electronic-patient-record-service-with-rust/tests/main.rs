@@ -121,6 +121,8 @@ mod http_disclosures;
 mod http_entries;
 #[path = "http_entry_labels.rs"]
 mod http_entry_labels;
+#[path = "http_exports.rs"]
+mod http_exports;
 #[path = "http_feed_health.rs"]
 mod http_feed_health;
 #[path = "http_hazards.rs"]

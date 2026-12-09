@@ -715,3 +715,23 @@ implant_current,reason,free-text,Why the version was written as typed,record
 implant_current,state,none,Stands or entered in error,record
 implant_current,mri,health,The MRI safety of an implanted device as recorded,record
 implant_current,body,health,An implanted device: what it is and its UDI; where it is; when it went in and out; its MRI safety; where that is known from,record
+export_jobs,id,none,Random job id,transient
+export_jobs,kind,none,What is exported,transient
+export_jobs,format,none,CSV or NDJSON,transient
+export_jobs,criteria,identifier,The criteria asked for; may name a patient or a staff member,transient
+export_jobs,requested_by,staff-identifier,Who asked for the export,transient
+export_jobs,purpose,none,The purpose of use,transient
+export_jobs,requested_at,none,When it was asked for,transient
+export_jobs,expires_at,none,When its file is deleted,transient
+export_jobs,state,none,Queued; running; ready; failed or expired,transient
+export_jobs,started_at,none,When the worker took it,transient
+export_jobs,finished_at,none,When it was written or failed,transient
+export_jobs,expired_at,none,When it expired,transient
+export_jobs,row_count,none,Rows in the file,transient
+export_jobs,truncated,none,Whether it stopped at the job's limit,transient
+export_jobs,next_before,none,Where the next export starts,transient
+export_jobs,byte_count,none,Size of the file,transient
+export_jobs,sha256,none,Digest of the file as fetched,transient
+export_files,job_id,none,The job the file belongs to,transient
+export_files,nonce,none,The AES-GCM nonce,transient
+export_files,ciphertext,health,The export sealed under a key held outside the database; deleted at expiry,transient

@@ -4,7 +4,7 @@ Every table and view the service's migrations create. **Generated** by [`scripts
 
 Not listed: tables made by a statement built at run time (the monthly `audit_events` partitions), and what a column means (the migrations carry few comments, so only the name and SQL type are shown). The clinical tables are append-only: a change is a new row, and triggers refuse `UPDATE`, `DELETE` and `TRUNCATE`.
 
-56 tables, 31 views.
+58 tables, 31 views.
 
 ## Tables
 
@@ -35,6 +35,8 @@ Not listed: tables made by a statement built at run time (the monthly `audit_eve
 | `declined_refusal_versions` | `20261127000052_declined_refusals` | `decline_id` UUID, `version` INTEGER, `patient_id` UUID, `consent_id` UUID, `recorded_at` TIMESTAMPTZ, `author` TEXT, `reason` TEXT, `state` TEXT, `ground` TEXT, `pack_version` TEXT, `body` JSONB |
 | `disclosure_versions` | `20261208000055_disclosures` | `disclosure_id` UUID, `version` INTEGER, `patient_id` UUID, `recorded_at` TIMESTAMPTZ, `author` TEXT, `reason` TEXT, `state` TEXT, `basis` TEXT, `told` TEXT, `body` JSONB |
 | `entry_labels` | `20261125000047_entry_labels` | `kind` TEXT, `entry_id` UUID, `seq` INTEGER, `patient_id` UUID, `recorded_at` TIMESTAMPTZ, `act` TEXT, `label` TEXT, `author` TEXT, `basis` TEXT, `reason` TEXT |
+| `export_files` | `20261209000057_export_jobs` | `job_id` UUID, `nonce` BYTEA, `ciphertext` BYTEA |
+| `export_jobs` | `20261209000057_export_jobs` | `id` UUID, `kind` TEXT, `format` TEXT, `criteria` JSONB, `requested_by` TEXT, `purpose` TEXT, `requested_at` TIMESTAMPTZ, `expires_at` TIMESTAMPTZ, `state` TEXT, `started_at` TIMESTAMPTZ, `finished_at` TIMESTAMPTZ, `expired_at` TIMESTAMPTZ, `row_count` BIGINT, `truncated` BOOLEAN, `next_before` BIGINT, `byte_count` BIGINT, `sha256` TEXT |
 | `feed_alarm_states` | `20261117000039_feed_alarm_states` | `seq` BIGSERIAL, `agent` TEXT, `state` TEXT, `reasons` JSONB, `recorded_at` TIMESTAMPTZ |
 | `feed_message_times` | `20261117000038_feed_message_times` | `agent` TEXT, `patient_id` UUID, `message_time` TIMESTAMPTZ, `control_id` TEXT, `recorded_at` TIMESTAMPTZ |
 | `feed_refusal_resolutions` | `20261021000009_feed_refusals` | `refusal_id` UUID, `resolved_at` TIMESTAMPTZ, `resolved_by` TEXT, `outcome` TEXT, `reason` TEXT |
