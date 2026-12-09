@@ -1558,6 +1558,8 @@ export const DA: Strings = {
     "Du kan ikke bede om en rettelse i en journal, du har adgang til som stedfortræder. Det betyder ikke, at journalen er korrekt.",
   myRecordIntroProxy:
     "Oplysningerne om de personer, hvis journaler du har som stedfortræder. Bed deres praksis om at rette dem.",
+  myRecordIntroBoth:
+    "Oplysningerne om dig og om de personer, hvis journaler du har som stedfortræder. Bed den praksis, der har hver journal, om at rette dem.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

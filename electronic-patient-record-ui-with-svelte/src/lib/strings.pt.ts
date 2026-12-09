@@ -1573,6 +1573,8 @@ export const PT: Strings = {
     "Não é possível pedir uma correção num registo que consulta como representante. Isto não significa que o registo esteja correto.",
   myRecordIntroProxy:
     "Os dados guardados sobre as pessoas cujos registos consulta como representante. Para os corrigir, peça ao seu centro de saúde.",
+  myRecordIntroBoth:
+    "Os dados guardados sobre si e sobre as pessoas cujos registos consulta como representante. Para os corrigir, peça ao centro de saúde que guarda cada registo.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

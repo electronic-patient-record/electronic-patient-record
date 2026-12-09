@@ -247,10 +247,10 @@
 
 <h1>{TEXT.myRecordTitle}</h1>
 <p>
-  {records &&
-  records.length > 0 &&
-  records.every((e) => e.relationship === "proxy")
-    ? TEXT.myRecordIntroProxy
+  {records?.some((e) => e.relationship === "proxy")
+    ? records.some((e) => e.relationship === "self")
+      ? TEXT.myRecordIntroBoth
+      : TEXT.myRecordIntroProxy
     : TEXT.myRecordIntro}
 </p>
 

@@ -1218,6 +1218,12 @@ test("my record lists what was shared outside that the patient was told about, a
   await expect(shared).not.toContainText("the police");
   await expect(shared).not.toContainText("an investigation");
   await expect(shared).not.toContainText("a newspaper");
+  // Their own record and one held as a proxy: the introduction speaks of both.
+  await expect(
+    page.getByText(
+      "The details held about you, and about the people whose records you hold as a proxy",
+    ),
+  ).toBeVisible();
   await axe(page);
 });
 

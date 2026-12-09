@@ -1588,6 +1588,8 @@ export const IT: Strings = {
     "Non è possibile chiedere una correzione per una cartella che consulti come delegato. Ciò non significa che la cartella sia corretta.",
   myRecordIntroProxy:
     "I dati conservati sulle persone di cui consulti la cartella come delegato. Per correggerli, rivolgiti al loro ambulatorio.",
+  myRecordIntroBoth:
+    "I dati conservati su di te e sulle persone di cui consulti la cartella come delegato. Per correggerli, rivolgiti all'ambulatorio che conserva ciascuna cartella.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

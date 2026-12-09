@@ -1461,6 +1461,8 @@ export const ZH: Strings = {
     "以代理人身份查看的记录无法申请更正。这并不表示该记录正确。",
   myRecordIntroProxy:
     "您以代理人身份查看其记录的人员的资料。如需更正，请联系他们的诊所。",
+  myRecordIntroBoth:
+    "关于您本人以及您以代理人身份查看其记录的人员的资料。如需更正，请联系保管各份记录的诊所。",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1574,6 +1574,8 @@ export const ID: Strings = {
     "Meminta koreksi tidak tersedia untuk catatan yang Anda pegang sebagai wakil. Ini tidak berarti catatan itu benar.",
   myRecordIntroProxy:
     "Rincian yang disimpan tentang orang-orang yang catatannya Anda pegang sebagai wakil. Untuk mengoreksinya, minta ke praktik mereka.",
+  myRecordIntroBoth:
+    "Rincian yang disimpan tentang Anda, dan tentang orang-orang yang catatannya Anda pegang sebagai wakil. Untuk mengoreksinya, minta ke praktik yang menyimpan setiap catatan.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1582,6 +1582,8 @@ export const ES: Strings = {
     "No se puede pedir una corrección de un historial que usted consulta como representante. Esto no significa que el historial sea correcto.",
   myRecordIntroProxy:
     "Los datos de las personas cuyos historiales consulta como representante. Para corregirlos, pídaselo a su centro.",
+  myRecordIntroBoth:
+    "Los datos sobre usted y sobre las personas cuyos historiales consulta como representante. Para corregirlos, pídaselo al centro que guarda cada historial.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1543,6 +1543,8 @@ export const JA: Strings = {
     "代理人として閲覧している記録については、訂正を依頼できません。記録が正しいという意味ではありません。",
   myRecordIntroProxy:
     "代理人として閲覧している方々について保管されている情報です。訂正は、その方の診療所に依頼してください。",
+  myRecordIntroBoth:
+    "あなたご自身と、代理人として閲覧している方々について保管されている情報です。訂正は、それぞれの記録を保管している診療所に依頼してください。",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

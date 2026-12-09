@@ -1611,6 +1611,8 @@ export const DE: Strings = {
     "Für eine Akte, die Sie als Bevollmächtigte Person einsehen, kann keine Korrektur beantragt werden. Das bedeutet nicht, dass die Akte richtig ist.",
   myRecordIntroProxy:
     "Die Angaben zu den Personen, deren Akten Sie als bevollmächtigte Person einsehen. Für Korrekturen wenden Sie sich an deren Praxis.",
+  myRecordIntroBoth:
+    "Die Angaben zu Ihnen und zu den Personen, deren Akten Sie als bevollmächtigte Person einsehen. Für Korrekturen wenden Sie sich an die Praxis, die die jeweilige Akte führt.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

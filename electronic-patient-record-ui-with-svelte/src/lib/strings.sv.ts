@@ -1558,6 +1558,8 @@ export const SV: Strings = {
     "Du kan inte begära en rättelse i en journal som du har som ombud. Det betyder inte att journalen är korrekt.",
   myRecordIntroProxy:
     "Uppgifterna om de personer vars journaler du har som ombud. Be deras mottagning att rätta dem.",
+  myRecordIntroBoth:
+    "Uppgifterna om dig och om de personer vars journaler du har som ombud. Be den mottagning som har varje journal att rätta dem.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1530,6 +1530,8 @@ export const KO: Strings = {
     "대리인으로 보는 기록에는 정정을 요청할 수 없습니다. 기록이 정확하다는 뜻은 아닙니다.",
   myRecordIntroProxy:
     "대리인으로 기록을 보는 사람들에 대해 보관된 정보입니다. 정정하려면 그분의 진료소에 요청하세요.",
+  myRecordIntroBoth:
+    "본인과, 대리인으로 기록을 보는 사람들에 대해 보관된 정보입니다. 정정하려면 각 기록을 보관한 진료소에 요청하세요.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

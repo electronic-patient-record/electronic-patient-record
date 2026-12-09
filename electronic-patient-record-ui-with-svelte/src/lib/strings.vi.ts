@@ -1557,6 +1557,8 @@ export const VI: Strings = {
     "Không thể yêu cầu sửa hồ sơ mà bạn xem với tư cách người đại diện. Điều này không có nghĩa là hồ sơ đúng.",
   myRecordIntroProxy:
     "Thông tin được lưu về những người mà bạn xem hồ sơ với tư cách người đại diện. Để sửa, hãy hỏi phòng khám của họ.",
+  myRecordIntroBoth:
+    "Thông tin được lưu về bạn, và về những người mà bạn xem hồ sơ với tư cách người đại diện. Để sửa, hãy hỏi phòng khám giữ từng hồ sơ.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

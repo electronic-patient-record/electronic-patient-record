@@ -1581,6 +1581,8 @@ export const NL: Strings = {
     "Om een correctie vragen kan niet voor een dossier dat u als gemachtigde inziet. Dit betekent niet dat het dossier klopt.",
   myRecordIntroProxy:
     "De gegevens over de mensen van wie u het dossier als gemachtigde inziet. Vraag hun praktijk om ze te corrigeren.",
+  myRecordIntroBoth:
+    "De gegevens over u en over de mensen van wie u het dossier als gemachtigde inziet. Vraag de praktijk die elk dossier bewaart om ze te corrigeren.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

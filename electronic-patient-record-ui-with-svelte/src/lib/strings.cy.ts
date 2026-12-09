@@ -1593,6 +1593,8 @@ export const CY: Strings = {
     "Nid oes modd gofyn am gywiriad i gofnod sydd gennych fel dirprwy. Nid yw hyn yn golygu bod y cofnod yn gywir.",
   myRecordIntroProxy:
     "Y manylion a gedwir am y bobl y mae eu cofnodion gennych fel dirprwy. I'w cywiro, gofynnwch i'w meddygfa.",
+  myRecordIntroBoth:
+    "Y manylion a gedwir amdanoch chi, ac am y bobl y mae eu cofnodion gennych fel dirprwy. I'w cywiro, gofynnwch i'r feddygfa sy'n cadw pob cofnod.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

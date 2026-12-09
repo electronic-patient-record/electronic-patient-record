@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - My record's introduction speaks of both when a reader holds their own record and a proxy one
+
+- **Changed:** on `/my-record`, a reader with their own record and one held as a proxy reads "The details held about you, and about the people whose records you hold as a proxy. To correct them, ask the practice that holds each record." instead of "The details held about you". One string in all 22 tables, machine-written and unreviewed. The browser test with both records checks it.
+- **Clinical risk:** H-090: a proxy misreading another person's record as their own.
+- **Not done / not verified:** nothing else on the page was changed. Ran: UI lint, check, unit tests and every browser test.
+
 ## 2026-12-09 - My record no longer tells a proxy that the record is theirs
 
 - **Changed:** on `/my-record`, a reader who holds only proxy records reads "The details held about the people whose records you hold as a proxy. To correct them, ask their practice." instead of "The details held about you"; and on a record held as a proxy the correction section, which the API refuses a proxy, says "Asking for a correction is not available for a record you hold as a proxy. This does not mean the record is correct." instead of "…This does not mean your record is correct." (`PatientAmendments.svelte` takes `proxy`). Two strings in all 22 tables, machine-written and unreviewed. The proxy browser test checks both and that the "you" wording is absent.

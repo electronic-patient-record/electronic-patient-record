@@ -1524,6 +1524,8 @@ export const STRINGS = {
     "Asking for a correction is not available for a record you hold as a proxy. This does not mean the record is correct.",
   myRecordIntroProxy:
     "The details held about the people whose records you hold as a proxy. To correct them, ask their practice.",
+  myRecordIntroBoth:
+    "The details held about you, and about the people whose records you hold as a proxy. To correct them, ask the practice that holds each record.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",
