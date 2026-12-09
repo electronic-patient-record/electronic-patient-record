@@ -1578,6 +1578,10 @@ export const ES: Strings = {
   pdIntroProxy:
     "Dónde se compartió la información de esta persona fuera de la organización, con quién y por qué.",
   pdToldAtProxy: "Cuándo se le informó",
+  askNotAvailableProxy:
+    "No se puede pedir una corrección de un historial que usted consulta como representante. Esto no significa que el historial sea correcto.",
+  myRecordIntroProxy:
+    "Los datos de las personas cuyos historiales consulta como representante. Para corregirlos, pídaselo a su centro.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

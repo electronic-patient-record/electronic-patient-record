@@ -1554,6 +1554,10 @@ export const DA: Strings = {
   pdIntroProxy:
     "Hvor denne persons oplysninger blev delt uden for organisationen, med hvem og hvorfor.",
   pdToldAtProxy: "Hvornår personen fik det at vide",
+  askNotAvailableProxy:
+    "Du kan ikke bede om en rettelse i en journal, du har adgang til som stedfortræder. Det betyder ikke, at journalen er korrekt.",
+  myRecordIntroProxy:
+    "Oplysningerne om de personer, hvis journaler du har som stedfortræder. Bed deres praksis om at rette dem.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

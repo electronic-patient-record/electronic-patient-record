@@ -1584,6 +1584,10 @@ export const IT: Strings = {
   pdIntroProxy:
     "Dove le informazioni di questa persona sono state condivise fuori dall'organizzazione, con chi e perché.",
   pdToldAtProxy: "Quando le è stato detto",
+  askNotAvailableProxy:
+    "Non è possibile chiedere una correzione per una cartella che consulti come delegato. Ciò non significa che la cartella sia corretta.",
+  myRecordIntroProxy:
+    "I dati conservati sulle persone di cui consulti la cartella come delegato. Per correggerli, rivolgiti al loro ambulatorio.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1570,6 +1570,10 @@ export const ID: Strings = {
   pdIntroProxy:
     "Di mana informasi orang ini dibagikan di luar organisasi, dengan siapa, dan mengapa.",
   pdToldAtProxy: "Kapan orang tersebut diberi tahu",
+  askNotAvailableProxy:
+    "Meminta koreksi tidak tersedia untuk catatan yang Anda pegang sebagai wakil. Ini tidak berarti catatan itu benar.",
+  myRecordIntroProxy:
+    "Rincian yang disimpan tentang orang-orang yang catatannya Anda pegang sebagai wakil. Untuk mengoreksinya, minta ke praktik mereka.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

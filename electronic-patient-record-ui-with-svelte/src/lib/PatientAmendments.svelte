@@ -32,10 +32,12 @@
 
   const PURPOSE = "patient-access";
   const busy = new Busy();
+  // A proxy may not ask for a correction (the API answers 403): its words speak of the person, not "your record".
   let {
     patientId,
     siteZone = "UTC",
-  }: { patientId: string; siteZone?: string } = $props();
+    proxy = false,
+  }: { patientId: string; siteZone?: string; proxy?: boolean } = $props();
 
   let status = $state<number | null>(null);
   let rows = $state<AmendmentView[]>([]);
@@ -156,7 +158,7 @@
 {#if status === null}
   <p>{TEXT.loading}</p>
 {:else if status === 403}
-  <p>{TEXT.askNotAvailable}</p>
+  <p>{proxy ? TEXT.askNotAvailableProxy : TEXT.askNotAvailable}</p>
 {:else if status !== 200}
   <p>{TEXT.askCouldNot}</p>
 {:else}

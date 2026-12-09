@@ -1457,6 +1457,10 @@ export const ZH: Strings = {
     "只有患者的治疗团队可以决定不告知患者。未保存任何内容：请记录为已告知，或请治疗团队中的人员处理。",
   pdIntroProxy: "此人的信息在机构以外与谁共享、在何处共享以及原因。",
   pdToldAtProxy: "告知本人的时间",
+  askNotAvailableProxy:
+    "以代理人身份查看的记录无法申请更正。这并不表示该记录正确。",
+  myRecordIntroProxy:
+    "您以代理人身份查看其记录的人员的资料。如需更正，请联系他们的诊所。",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1539,6 +1539,10 @@ export const JA: Strings = {
     "患者に伝えないと決められるのは、その患者の治療チームだけです。何も保存されていません。伝えたとして記録するか、治療チームの誰かに依頼してください。",
   pdIntroProxy: "この方の情報が組織の外のどこに、誰と、なぜ共有されたか。",
   pdToldAtProxy: "本人に伝えた日時",
+  askNotAvailableProxy:
+    "代理人として閲覧している記録については、訂正を依頼できません。記録が正しいという意味ではありません。",
+  myRecordIntroProxy:
+    "代理人として閲覧している方々について保管されている情報です。訂正は、その方の診療所に依頼してください。",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

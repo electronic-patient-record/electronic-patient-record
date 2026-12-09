@@ -1607,6 +1607,10 @@ export const DE: Strings = {
   pdIntroProxy:
     "Wo die Informationen dieser Person außerhalb der Organisation weitergegeben wurden, an wen und warum.",
   pdToldAtProxy: "Wann es der Person gesagt wurde",
+  askNotAvailableProxy:
+    "Für eine Akte, die Sie als Bevollmächtigte Person einsehen, kann keine Korrektur beantragt werden. Das bedeutet nicht, dass die Akte richtig ist.",
+  myRecordIntroProxy:
+    "Die Angaben zu den Personen, deren Akten Sie als bevollmächtigte Person einsehen. Für Korrekturen wenden Sie sich an deren Praxis.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

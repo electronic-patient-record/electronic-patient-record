@@ -1563,6 +1563,10 @@ export const SW: Strings = {
   pdIntroProxy:
     "Mahali taarifa za mtu huyu zilipotolewa nje ya shirika, kwa nani, na kwa nini.",
   pdToldAtProxy: "Lini aliambiwa",
+  askNotAvailableProxy:
+    "Kuomba marekebisho hakupatikani kwa rekodi unayoshikilia kama mwakilishi. Hii haimaanishi kwamba rekodi ni sahihi.",
+  myRecordIntroProxy:
+    "Taarifa zinazohifadhiwa kuhusu watu ambao rekodi zao unazishikilia kama mwakilishi. Ili kuzirekebisha, waombe kituo chao cha afya.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1553,6 +1553,10 @@ export const VI: Strings = {
   pdIntroProxy:
     "Thông tin của người này đã được chia sẻ ra ngoài tổ chức ở đâu, với ai và vì sao.",
   pdToldAtProxy: "Thời điểm người đó được báo",
+  askNotAvailableProxy:
+    "Không thể yêu cầu sửa hồ sơ mà bạn xem với tư cách người đại diện. Điều này không có nghĩa là hồ sơ đúng.",
+  myRecordIntroProxy:
+    "Thông tin được lưu về những người mà bạn xem hồ sơ với tư cách người đại diện. Để sửa, hãy hỏi phòng khám của họ.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1589,6 +1589,10 @@ export const CY: Strings = {
   pdIntroProxy:
     "Lle rhannwyd gwybodaeth y person hwn y tu allan i'r sefydliad, gyda phwy, a pham.",
   pdToldAtProxy: "Pryd y dywedwyd wrthynt",
+  askNotAvailableProxy:
+    "Nid oes modd gofyn am gywiriad i gofnod sydd gennych fel dirprwy. Nid yw hyn yn golygu bod y cofnod yn gywir.",
+  myRecordIntroProxy:
+    "Y manylion a gedwir am y bobl y mae eu cofnodion gennych fel dirprwy. I'w cywiro, gofynnwch i'w meddygfa.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

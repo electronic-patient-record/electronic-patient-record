@@ -1243,6 +1243,10 @@ test("a proxy whose terms list the access log reads what was shared, worded abou
       ],
     }),
   );
+  // The API takes no correction request from a proxy.
+  await page.route("**/api/proxy/api/patients/*/amendments", (route) =>
+    json(route, 403, { error: "forbidden" }),
+  );
   await page.route("**/api/proxy/api/patients/*/disclosures", (route) =>
     json(route, 200, {
       disclosures: [
@@ -1277,6 +1281,21 @@ test("a proxy whose terms list the access log reads what was shared, worded abou
   await expect(shared).toContainText("When they were told");
   await expect(shared).not.toContainText("your information");
   await expect(shared).not.toContainText("When you were told");
+  // A reader who holds only proxy records is not told the details are about them, nor that "your record" is correct.
+  await expect(
+    page.getByText(
+      "The details held about the people whose records you hold as a proxy",
+    ),
+  ).toBeVisible();
+  await expect(page.getByText("The details held about you")).toHaveCount(0);
+  await expect(
+    page.getByText(
+      "Asking for a correction is not available for a record you hold as a proxy",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText("This does not mean your record is correct"),
+  ).toHaveCount(0);
   await axe(page);
 });
 

@@ -246,7 +246,13 @@
 <svelte:head><title>{TEXT.myRecordTitle}</title></svelte:head>
 
 <h1>{TEXT.myRecordTitle}</h1>
-<p>{TEXT.myRecordIntro}</p>
+<p>
+  {records &&
+  records.length > 0 &&
+  records.every((e) => e.relationship === "proxy")
+    ? TEXT.myRecordIntroProxy
+    : TEXT.myRecordIntro}
+</p>
 
 {#if loading}
   <p role="status" aria-busy="true">{TEXT.loading}</p>
@@ -304,6 +310,7 @@
       <p>{TEXT.version}: {entry.patient.version}</p>
       <PatientAmendments
         patientId={entry.patient.id}
+        proxy={entry.relationship === "proxy"}
         siteZone={entry.patient.site_time_zone ?? "UTC"}
       />
       <PatientDisclosures

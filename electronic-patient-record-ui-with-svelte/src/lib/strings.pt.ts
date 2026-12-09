@@ -1569,6 +1569,10 @@ export const PT: Strings = {
   pdIntroProxy:
     "Onde a informação desta pessoa foi partilhada fora da organização, com quem e porquê.",
   pdToldAtProxy: "Quando lhe foi dito",
+  askNotAvailableProxy:
+    "Não é possível pedir uma correção num registo que consulta como representante. Isto não significa que o registo esteja correto.",
+  myRecordIntroProxy:
+    "Os dados guardados sobre as pessoas cujos registos consulta como representante. Para os corrigir, peça ao seu centro de saúde.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

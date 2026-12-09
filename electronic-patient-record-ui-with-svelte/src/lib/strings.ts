@@ -1520,6 +1520,10 @@ export const STRINGS = {
   pdIntroProxy:
     "Where this person's information was shared outside the organisation, with whom, and why.",
   pdToldAtProxy: "When they were told",
+  askNotAvailableProxy:
+    "Asking for a correction is not available for a record you hold as a proxy. This does not mean the record is correct.",
+  myRecordIntroProxy:
+    "The details held about the people whose records you hold as a proxy. To correct them, ask their practice.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

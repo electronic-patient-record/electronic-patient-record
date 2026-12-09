@@ -1554,6 +1554,10 @@ export const SV: Strings = {
   pdIntroProxy:
     "Var den här personens uppgifter delades utanför organisationen, med vem och varför.",
   pdToldAtProxy: "När personen fick veta",
+  askNotAvailableProxy:
+    "Du kan inte begära en rättelse i en journal som du har som ombud. Det betyder inte att journalen är korrekt.",
+  myRecordIntroProxy:
+    "Uppgifterna om de personer vars journaler du har som ombud. Be deras mottagning att rätta dem.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

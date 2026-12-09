@@ -1526,6 +1526,10 @@ export const KO: Strings = {
     "환자에게 알리지 않기로 결정할 수 있는 것은 환자의 치료팀뿐입니다. 아무것도 저장되지 않았습니다. 알린 것으로 기록하거나 치료팀의 구성원에게 요청하세요.",
   pdIntroProxy: "이 사람의 정보가 기관 외부의 어디에, 누구와, 왜 공유되었는지.",
   pdToldAtProxy: "본인에게 알린 시점",
+  askNotAvailableProxy:
+    "대리인으로 보는 기록에는 정정을 요청할 수 없습니다. 기록이 정확하다는 뜻은 아닙니다.",
+  myRecordIntroProxy:
+    "대리인으로 기록을 보는 사람들에 대해 보관된 정보입니다. 정정하려면 그분의 진료소에 요청하세요.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

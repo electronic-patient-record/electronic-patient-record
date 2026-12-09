@@ -1577,6 +1577,10 @@ export const NL: Strings = {
   pdIntroProxy:
     "Waar de gegevens van deze persoon buiten de organisatie zijn gedeeld, met wie en waarom.",
   pdToldAtProxy: "Wanneer het de persoon is verteld",
+  askNotAvailableProxy:
+    "Om een correctie vragen kan niet voor een dossier dat u als gemachtigde inziet. Dit betekent niet dat het dossier klopt.",
+  myRecordIntroProxy:
+    "De gegevens over de mensen van wie u het dossier als gemachtigde inziet. Vraag hun praktijk om ze te corrigeren.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

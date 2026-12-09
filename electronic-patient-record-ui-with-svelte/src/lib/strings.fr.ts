@@ -1587,6 +1587,10 @@ export const FR: Strings = {
   pdIntroProxy:
     "Où les informations de cette personne ont été partagées hors de l'organisation, avec qui et pourquoi.",
   pdToldAtProxy: "Quand la personne en a été informée",
+  askNotAvailableProxy:
+    "Demander une correction n'est pas possible pour un dossier que vous consultez en tant que mandataire. Cela ne signifie pas que le dossier est exact.",
+  myRecordIntroProxy:
+    "Les informations détenues sur les personnes dont vous consultez le dossier en tant que mandataire. Pour les corriger, adressez-vous à leur cabinet.",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",
