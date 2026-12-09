@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - A need's date to check is judged on the site's day (PA-6)
+
+- **Changed:** reasonable adjustments judge "today" on the site's day (`EPR_SITE_TIME_ZONE`), not the UTC day: whether a need is overdue on the record and on `GET /api/overdue-reviews` and `/count`, and whether a new date to check is "today or later". On a site behind UTC, a date to check of today was refused as passed in the evening; on a site ahead, a need showed overdue a day late. A new database test boots the app at Pago Pago (UTC-11) and at Kiritimati (UTC+14) and fails against the old code. The existing overdue-reviews test now sends `override_reason`, so a second run on one database no longer fails as a possible duplicate patient.
+- **Clinical risk:** H-048: when a stale need is put in front of the on-duty clinician. Its controls and evidence say so.
+- **Not done / not verified:** the asking-now view still judges whether a refusal is in force on the UTC day; not changed here, as its days are the patient's. The test cannot run at the instant a day turns at either place. The clinician UI's date picker sets no lower limit, so the refusal is still the service's.
+
 ## 2026-12-09 - A disclosure's day to look again comes on the site's day (OM-4)
 
 - **Changed:** `GET /api/disclosure-reviews` and `/count` judge "today" on the site's day (`EPR_SITE_TIME_ZONE`), as tasks and the watch list do, not the UTC day. A site far from UTC no longer sees a disclosure come due a day early or a day late. A new database test boots the app at Kiritimati (UTC+14) and at Pago Pago (UTC-11), whose days always differ, and fails against the old code.

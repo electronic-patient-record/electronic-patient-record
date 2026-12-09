@@ -30,7 +30,7 @@ The codes are this project's own. **No national code list is used**, because the
 2. **Every version has a reason.** Who is acting is the token, never the body.
 3. **Nothing is deleted.** Ending one is a new version, and the time that version was written is the end date.
 4. **The same need twice is refused while the first stands**, unless the note differs, so that a person can need two languages. Two writers at the same moment can both succeed; a person can end the duplicate.
-5. **Overdue means active, with a date that has passed.** The day itself is in time. "Overdue" is worked out on each read from UTC, so near midnight it can differ from the site's day. An adjustment with no date is never overdue, which says only that no date was set.
+5. **Overdue means active, with a date that has passed.** The day itself is in time. "Overdue" is worked out on each read on the site's day (`EPR_SITE_TIME_ZONE`), and so is "today or later" for a new date, as for tasks and the watch list (2026-12-09; before then it was the UTC day). An adjustment with no date is never overdue, which says only that no date was set.
 
 ## Who may do what
 

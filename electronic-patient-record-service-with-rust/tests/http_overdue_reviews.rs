@@ -4,7 +4,8 @@
 //! Covered: one overdue need shows and one in time does not, oldest date first; the item is a pointer with no
 //! code, note or reason; the count; the list names the owning role; only the on-duty clinician reads it (403 for
 //! every other staff role tried); the on-duty clinician alone can review and end a need, and each leaves the list;
-//! a standing report of a death marks the item; the audit rows hold the count and no note.
+//! a standing report of a death marks the item; the audit rows hold the count and no note; the day is the site's
+//! day, both for the list and for refusing a date to check that has passed.
 //! Not covered: a need on a record merged away, a list that is cut short, and who holds the on-duty role, which
 //! the service does not know.
 //!
@@ -90,7 +91,8 @@ async fn the_on_duty_clinician_alone_sees_what_is_overdue() {
             .post("/api/patients")
             .add_header(admin.0.clone(), admin.1.clone())
             .json(&json!({ "patient": {
-                "names": [{ "family": family, "given": [family] }], "birth_date": born } }))
+                "names": [{ "family": family, "given": [family] }], "birth_date": born },
+                "override_reason": "test setup: a repeat run on one database" }))
             .await;
         assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
         let pid = made.json::<Value>()["id"].as_str().unwrap().to_string();
@@ -231,4 +233,109 @@ async fn the_on_duty_clinician_alone_sees_what_is_overdue() {
         }
     })
     .await;
+}
+
+/// Today is the site's day (`EPR_SITE_TIME_ZONE`), not the UTC day. Kiritimati (UTC+14) and Pago Pago (UTC-11) are
+/// 25 hours apart, so Kiritimati's day is always after Pago Pago's: a date to check that is today at Pago Pago can be
+/// written there and is in time there, is refused as passed at Kiritimati, and is overdue there, at any hour.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn the_date_to_check_is_judged_on_the_site_s_day() {
+    let idp = TestIdp::start().await;
+    let roles = ["receptionist", "on-duty-clinician"];
+    let map: Value = roles
+        .iter()
+        .map(|r| ((*r).to_string(), json!({ "role": [r] })))
+        .collect();
+    let role_map = map.to_string();
+    let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let token = |role: &str, n: u8| {
+        bearer(&idp.token(|c| {
+            c["realm_access"] = json!({ "roles": [role] });
+            c["sub"] = json!(format!("0c4f1e2a-0000-4000-8000-0000000001{n:02}"));
+        }))
+    };
+    let reception = token("receptionist", 30);
+    let on_duty = token("on-duty-clinician", 31);
+    let west_today = jiff::tz::TimeZone::get("Pacific/Pago_Pago")
+        .unwrap()
+        .to_datetime(jiff::Timestamp::now())
+        .date()
+        .to_string();
+    let settings = |zone: &'static str| -> Vec<(String, String)> {
+        vec![
+            ("DB_URL".into(), db_url.clone()),
+            ("EPR_REQUIRE_AUTH".into(), "true".into()),
+            ("EPR_KEYCLOAK_URL".into(), idp.base_url.clone()),
+            ("EPR_KEYCLOAK_REALM".into(), REALM.into()),
+            ("EPR_KEYCLOAK_AUDIENCES".into(), AUDIENCE.into()),
+            ("EPR_KEYCLOAK_ROLE_MAP".into(), role_map.clone()),
+            ("EPR_SITE_TIME_ZONE".into(), zone.into()),
+        ]
+    };
+    // At `zone`: write a need with the date to check `west_today` (on a new patient when `pid` is None), and say
+    // whether the write was taken and whether the need is on the overdue list.
+    let at = |zone: &'static str, pid: Option<String>| {
+        let owned = settings(zone);
+        let (reception, on_duty, west_today) =
+            (reception.clone(), on_duty.clone(), west_today.clone());
+        async move {
+            let pairs: Vec<(&str, &str)> = owned
+                .iter()
+                .map(|(k, v)| (k.as_str(), v.as_str()))
+                .collect();
+            let found = std::sync::Arc::new(std::sync::Mutex::new((String::new(), false, false)));
+            let out = found.clone();
+            request_with::<App, _, _>(&pairs, |server, _ctx| async move {
+                let purpose = HeaderName::from_static("x-purpose-of-use");
+                let ops = HeaderValue::from_static("operations");
+                let pid = match pid {
+                    Some(p) => p,
+                    None => {
+                        let n = nanos();
+                        let family = format!("overduezone{n}");
+                        let made = server
+                            .post("/api/patients")
+                            .add_header(reception.0.clone(), reception.1.clone())
+                            .add_header(purpose.clone(), ops.clone())
+                            .json(&json!({ "patient": {
+                                "names": [{ "family": family, "given": [family] }],
+                                "birth_date": format!("19{:02}-0{}-1{}", n % 100, n % 9 + 1, n % 9) },
+                                "override_reason": "test setup: a repeat run on one database" }))
+                            .await;
+                        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+                        made.json::<Value>()["id"].as_str().unwrap().to_string()
+                    }
+                };
+                let r = server
+                    .post(&format!("/api/patients/{pid}/adjustments"))
+                    .add_header(reception.0.clone(), reception.1.clone())
+                    .add_header(purpose, ops)
+                    .json(&json!({ "code": "braille", "review_by": west_today, "reason": "they asked" }))
+                    .await;
+                let taken = match r.status_code() {
+                    StatusCode::CREATED => true,
+                    StatusCode::UNPROCESSABLE_ENTITY => false,
+                    other => panic!("{other}: {}", r.text()),
+                };
+                let r = server.get("/api/overdue-reviews").add_header(on_duty.0, on_duty.1).await;
+                assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+                let body = r.json::<Value>();
+                let listed = body["items"].as_array().unwrap().iter().any(|i| i["patient_id"] == json!(pid));
+                assert!(listed || body["more"] == json!(false), "a list cut short cannot say");
+                *out.lock().unwrap() = (pid, taken, listed);
+            })
+            .await;
+            found.lock().unwrap().clone()
+        }
+    };
+    let (pid, taken, listed) = at("Pacific/Pago_Pago", None).await;
+    assert!(
+        taken,
+        "today at Pago Pago is not a date that has passed there"
+    );
+    assert!(!listed, "and it is in time there");
+    let (_, taken, listed) = at("Pacific/Kiritimati", Some(pid)).await;
+    assert!(!taken, "a day or two gone at Kiritimati: refused");
+    assert!(listed, "and the one written at Pago Pago is overdue there");
 }
