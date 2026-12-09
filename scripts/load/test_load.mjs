@@ -170,8 +170,15 @@ test("synthetic patients are distinct and look like no one", () => {
     const key = `${p.names[0].family}|${p.birth_date}`;
     assert.ok(!seen.has(key), key);
     seen.add(key);
-    assert.match(p.birth_date, /^(19|20)\d\d-(0[1-9]|1[0-2])-(0[1-9]|1\d|2[0-8])$/);
+    assert.match(p.birth_date, /^(19|20)\d\d-(0[1-9]|1[0-2])-(1[3-9]|2[0-8])$/);
     assert.ok(p.names[0].family.startsWith("Load"));
+  }
+  // No birth date has a day of 12 or less, so none reads as another with day and month swapped (HO-1).
+  const dates = new Set([...Array(19200).keys()].map((n) => newPatient("t", n).birth_date));
+  assert.equal(dates.size, 19200);
+  for (const d of dates) {
+    const [y, m, day] = d.split("-");
+    assert.ok(!dates.has(`${y}-${day}-${m}`), d);
   }
   assert.equal(word(0), "a");
   assert.equal(word(26), "ba");

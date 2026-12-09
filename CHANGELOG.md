@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - The load harness's synthetic patients are no longer refused as duplicates (HO-1)
+
+- **Fixed:** the nightly load smoke stopped while seeding: since the duplicate check looks up a birth date with day and month swapped (AG-12), synthetic patient 3 (1920-01-04) found patient 84 (1920-04-01), and their shared `Load<stamp>` names scored above the review threshold, so registration answered 409. Synthetic birth days are now 13 to 28 (`scripts/load/scenarios.mjs`), so no date has a swap, and each is distinct for up to 19,200 patients. The harness test checks both across all 19,200. `spec/performance-testing.md` says why.
+- **Clinical risk:** none: test data only.
+- **Not done / not verified:** a scheduled CI run has not run it yet, so HO-1 stays open; the names were not changed to syllables as the task's plan suggested, since with no swap they are not compared; `hl7-update` failed once in 1,616 in the local run, within its budget, and was not looked into. Ran: the load harness tests and the load smoke gate against a scratch Postgres 19 (passed).
+
 ## 2026-12-09 - One implant read by its id in FHIR R4 and R5 (OM-8)
 
 - **Added:** `GET /fhir/R4/Device/{id}` and `GET /fhir/R5/Device/{id}`. The record the implant is on is looked up by its id (`implants_store::patient_of`), then the implants list's service function decides and audits, so the gate, care relationship, purpose of use and consent are the search's, and the read is audited as a read of the patient's list. An id on no record, not an id, or not on the list the caller is given is 404; a refused caller is told nothing of the device; a database failure is 503. R4 names the patient; R5 is the `Device` alone, written directly, its link being the `DeviceAssociation`. Both capability statements list the read. Route table, label census and audit coverage rows; `openapi.json` regenerated. A database test reads one in each release, 404s an unknown id and a non-id, and counts one audited read for each; the role test has a clinician read it and reception refused, without a word of the device.

@@ -20,11 +20,16 @@ export function word(n) {
   return s;
 }
 
-/** A synthetic patient for registration number `n`. */
+/**
+ * A synthetic patient for registration number `n`. The day is 13 to 28, so no birth date reads as another with day and
+ * month swapped: the duplicate check looks up that swap (AG-12), and two synthetic names sharing `Load<stamp>` score
+ * high enough to be refused as a possible duplicate (HO-1). Distinct for `n` below 19,200 (16 days, 12 months, 100
+ * years).
+ */
 export function newPatient(stamp, n) {
-  const day = String((n % 28) + 1).padStart(2, "0");
-  const month = String((Math.floor(n / 28) % 12) + 1).padStart(2, "0");
-  const year = 1920 + (Math.floor(n / 336) % 100);
+  const day = String((n % 16) + 13).padStart(2, "0");
+  const month = String((Math.floor(n / 16) % 12) + 1).padStart(2, "0");
+  const year = 1920 + (Math.floor(n / 192) % 100);
   return {
     names: [{ family: `Load${stamp}${word(n)}`, given: [`G${word(n * 7 + 3)}`] }],
     birth_date: `${year}-${month}-${day}`,

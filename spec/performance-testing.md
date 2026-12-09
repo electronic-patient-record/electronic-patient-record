@@ -80,7 +80,9 @@ REST ones (at least one) for `hl7-update`. Message times are now, to the second,
 update. NFR-2 names no feed target, so the budget is no failures only. The feed's messages are not in `mixed`.
 
 **Data.** Before the timed steps the harness registers synthetic patients (`Load<stamp><letters>`, birth dates
-spread so the duplicate check refuses none, no identifier), each with an allergy and three observations, so a chart
+spread so the duplicate check refuses none, no identifier). Each birth date is distinct (for up to 19,200 patients) and
+its day is 13 to 28, so none reads as another with day and month swapped: the duplicate check looks for that swap
+(AG-12), and two synthetic names that share `Load<stamp>` score high enough to be refused (HO-1, 2026-12-09), each with an allergy and three observations, so a chart
 has something in it. A refused seed stops the run with exit 3: numbers about refusals would mean nothing.
 
 **Two ways to drive load.**
