@@ -1551,6 +1551,9 @@ export const DA: Strings = {
   printBy: "Udskrevet af {who}.",
   dcTreatingTeamOnly:
     "Kun patientens behandlende team kan beslutte ikke at fortælle det. Intet blev gemt: registrér det som fortalt, eller spørg en fra det behandlende team.",
+  pdIntroProxy:
+    "Hvor denne persons oplysninger blev delt uden for organisationen, med hvem og hvorfor.",
+  pdToldAtProxy: "Hvornår personen fik det at vide",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

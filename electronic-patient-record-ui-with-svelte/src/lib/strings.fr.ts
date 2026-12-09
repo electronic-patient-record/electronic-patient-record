@@ -1584,6 +1584,9 @@ export const FR: Strings = {
   printBy: "Imprimé par {who}.",
   dcTreatingTeamOnly:
     "Seule l'équipe soignante du patient peut décider de ne pas l'en informer. Rien n'a été enregistré : enregistrez-le comme informé, ou demandez à un membre de l'équipe soignante.",
+  pdIntroProxy:
+    "Où les informations de cette personne ont été partagées hors de l'organisation, avec qui et pourquoi.",
+  pdToldAtProxy: "Quand la personne en a été informée",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

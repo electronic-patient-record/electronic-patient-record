@@ -1524,6 +1524,8 @@ export const KO: Strings = {
   printBy: "인쇄한 사람: {who}.",
   dcTreatingTeamOnly:
     "환자에게 알리지 않기로 결정할 수 있는 것은 환자의 치료팀뿐입니다. 아무것도 저장되지 않았습니다. 알린 것으로 기록하거나 치료팀의 구성원에게 요청하세요.",
+  pdIntroProxy: "이 사람의 정보가 기관 외부의 어디에, 누구와, 왜 공유되었는지.",
+  pdToldAtProxy: "본인에게 알린 시점",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

@@ -1560,6 +1560,9 @@ export const SW: Strings = {
   printBy: "Imechapishwa na {who}.",
   dcTreatingTeamOnly:
     "Ni timu inayomtibu mgonjwa pekee inayoweza kuamua kutomwambia. Hakuna kilichohifadhiwa: kirekodi kama ameambiwa, au mwombe mtu wa timu inayomtibu.",
+  pdIntroProxy:
+    "Mahali taarifa za mtu huyu zilipotolewa nje ya shirika, kwa nani, na kwa nini.",
+  pdToldAtProxy: "Lini aliambiwa",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

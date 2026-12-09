@@ -1586,6 +1586,9 @@ export const CY: Strings = {
   printBy: "Argraffwyd gan {who}.",
   dcTreatingTeamOnly:
     "Dim ond tîm trin y claf all benderfynu peidio â dweud wrthynt. Ni chadwyd dim: cofnodwch ei fod wedi'i ddweud, neu gofynnwch i rywun yn y tîm trin.",
+  pdIntroProxy:
+    "Lle rhannwyd gwybodaeth y person hwn y tu allan i'r sefydliad, gyda phwy, a pham.",
+  pdToldAtProxy: "Pryd y dywedwyd wrthynt",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

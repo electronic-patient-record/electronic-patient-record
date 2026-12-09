@@ -1537,6 +1537,8 @@ export const JA: Strings = {
   printBy: "印刷者: {who}。",
   dcTreatingTeamOnly:
     "患者に伝えないと決められるのは、その患者の治療チームだけです。何も保存されていません。伝えたとして記録するか、治療チームの誰かに依頼してください。",
+  pdIntroProxy: "この方の情報が組織の外のどこに、誰と、なぜ共有されたか。",
+  pdToldAtProxy: "本人に伝えた日時",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

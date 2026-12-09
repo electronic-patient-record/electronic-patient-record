@@ -1581,6 +1581,9 @@ export const IT: Strings = {
   printBy: "Stampato da {who}.",
   dcTreatingTeamOnly:
     "Solo l'équipe curante del paziente può decidere di non dirglielo. Non è stato salvato nulla: registralo come comunicato, oppure chiedi a qualcuno dell'équipe curante.",
+  pdIntroProxy:
+    "Dove le informazioni di questa persona sono state condivise fuori dall'organizzazione, con chi e perché.",
+  pdToldAtProxy: "Quando le è stato detto",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

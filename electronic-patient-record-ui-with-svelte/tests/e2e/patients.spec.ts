@@ -1221,6 +1221,65 @@ test("my record lists what was shared outside that the patient was told about, a
   await axe(page);
 });
 
+test("a proxy whose terms list the access log reads what was shared, worded about the person, not you (OM-4, decided 2026-12-09)", async ({
+  page,
+}) => {
+  const SAM = "44444444-4444-4444-8444-444444444444";
+  await page.route("**/api/proxy/api/me/patients", (route) =>
+    json(route, 200, {
+      records: [
+        {
+          relationship: "proxy",
+          patient: {
+            ...ANN,
+            id: SAM,
+            patient: {
+              ...ANN.patient,
+              names: [{ family: "Young", given: ["Sam"] }],
+              identifiers: [],
+            },
+          },
+        },
+      ],
+    }),
+  );
+  await page.route("**/api/proxy/api/patients/*/disclosures", (route) =>
+    json(route, 200, {
+      disclosures: [
+        {
+          id: "d1",
+          patient_id: SAM,
+          version: 1,
+          author: "dr",
+          state: "recorded",
+          reason: null,
+          from_merged_record: false,
+          disclosure: {
+            what: "the vaccination record",
+            to: "the school nurse",
+            why: "an outbreak",
+            basis: "law",
+            compelled: true,
+            decided_by: "Dr Caldicott",
+            disclosed_at: "2026-11-02T09:00:00Z",
+            told: "yes",
+            told_at: "2026-11-20T15:00:00Z",
+          },
+        },
+      ],
+    }),
+  );
+  await page.goto("/en-001/my-record");
+  const shared = page.getByRole("region", { name: "Shared outside" });
+  await expect(shared).toHaveCount(1);
+  await expect(shared).toContainText("the school nurse");
+  await expect(shared).toContainText("this person's information");
+  await expect(shared).toContainText("When they were told");
+  await expect(shared).not.toContainText("your information");
+  await expect(shared).not.toContainText("When you were told");
+  await axe(page);
+});
+
 test("my record asks for patient-access and shows the linked record read-only", async ({
   page,
 }) => {

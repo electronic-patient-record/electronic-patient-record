@@ -308,6 +308,7 @@
       />
       <PatientDisclosures
         patientId={entry.patient.id}
+        proxy={entry.relationship === "proxy"}
         siteZone={entry.patient.site_time_zone ?? "UTC"}
       />
       <h3 id="log-{entry.patient.id}">{TEXT.accessLogTitle}</h3>

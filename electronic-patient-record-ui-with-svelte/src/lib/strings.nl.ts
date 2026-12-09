@@ -1574,6 +1574,9 @@ export const NL: Strings = {
   printBy: "Afgedrukt door {who}.",
   dcTreatingTeamOnly:
     "Alleen het behandelteam van de patiënt kan besluiten het niet te vertellen. Er is niets opgeslagen: leg het vast als verteld, of vraag iemand van het behandelteam.",
+  pdIntroProxy:
+    "Waar de gegevens van deze persoon buiten de organisatie zijn gedeeld, met wie en waarom.",
+  pdToldAtProxy: "Wanneer het de persoon is verteld",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

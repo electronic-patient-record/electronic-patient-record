@@ -1441,6 +1441,8 @@ export const ZH_TW: Strings = {
   printBy: "列印者：{who}。",
   dcTreatingTeamOnly:
     "只有病人的治療團隊可以決定不告知病人。未儲存任何內容：請記錄為已告知，或請治療團隊中的人員處理。",
+  pdIntroProxy: "此人的資訊在機構以外與誰分享、在何處分享以及原因。",
+  pdToldAtProxy: "告知本人的時間",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

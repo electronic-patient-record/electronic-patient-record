@@ -1550,6 +1550,9 @@ export const VI: Strings = {
   printBy: "Người in: {who}.",
   dcTreatingTeamOnly:
     "Chỉ nhóm điều trị của bệnh nhân mới có thể quyết định không cho họ biết. Chưa có gì được lưu: hãy ghi là đã báo, hoặc nhờ một người trong nhóm điều trị.",
+  pdIntroProxy:
+    "Thông tin của người này đã được chia sẻ ra ngoài tổ chức ở đâu, với ai và vì sao.",
+  pdToldAtProxy: "Thời điểm người đó được báo",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

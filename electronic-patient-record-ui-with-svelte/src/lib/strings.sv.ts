@@ -1551,6 +1551,9 @@ export const SV: Strings = {
   printBy: "Utskrivet av {who}.",
   dcTreatingTeamOnly:
     "Endast patientens behandlande team kan besluta att inte berätta. Inget sparades: registrera det som berättat, eller be någon i det behandlande teamet.",
+  pdIntroProxy:
+    "Var den här personens uppgifter delades utanför organisationen, med vem och varför.",
+  pdToldAtProxy: "När personen fick veta",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

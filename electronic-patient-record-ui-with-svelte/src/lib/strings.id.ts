@@ -1567,6 +1567,9 @@ export const ID: Strings = {
   printBy: "Dicetak oleh {who}.",
   dcTreatingTeamOnly:
     "Hanya tim yang merawat pasien yang dapat memutuskan untuk tidak memberi tahu pasien. Tidak ada yang disimpan: catat sebagai sudah diberi tahu, atau minta anggota tim yang merawat.",
+  pdIntroProxy:
+    "Di mana informasi orang ini dibagikan di luar organisasi, dengan siapa, dan mengapa.",
+  pdToldAtProxy: "Kapan orang tersebut diberi tahu",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

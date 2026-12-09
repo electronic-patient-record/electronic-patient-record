@@ -1511,6 +1511,9 @@ export const HI: Strings = {
   printBy: "{who} द्वारा मुद्रित।",
   dcTreatingTeamOnly:
     "रोगी को न बताने का निर्णय केवल उसकी उपचार करने वाली टीम ले सकती है। कुछ भी सहेजा नहीं गया: इसे बताया गया के रूप में दर्ज करें, या उपचार टीम के किसी सदस्य से कहें।",
+  pdIntroProxy:
+    "इस व्यक्ति की जानकारी संगठन के बाहर कहाँ, किसके साथ और क्यों साझा की गई।",
+  pdToldAtProxy: "उन्हें कब बताया गया",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

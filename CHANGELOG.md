@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - A proxy's view of what was shared speaks of the person, not "you" (OM-4)
+
+- **Changed:** on `/my-record`, the "Shared outside" section of a record held as a proxy says "Where this person's information was shared outside the organisation, with whom, and why." and "When they were told", not "your information" and "When you were told" (`PatientDisclosures.svelte` takes `proxy`). Two strings in all 22 tables, machine-written and unreviewed. A new browser test, with axe, has a proxy whose terms list the access log read a told disclosure.
+- **Clinical risk:** H-090: a proxy is not told that the record is theirs.
+- **Not done / not verified:** no browser test signs in through Keycloak as a proxy; the other sections on a proxy's view were not reread for "you". Ran: UI lint, check, unit tests and every browser test.
+
 ## 2026-12-09 - The disclosure form says why a "not told" is refused (OM-4)
 
 - **Changed:** when the service refuses a disclosure recorded as not told because the reader is not on the patient's treating team, the record page's form says "Only the patient's treating team can decide not to tell them. Nothing was saved: record it as told, or ask someone on the treating team." instead of the common "not allowed", and keeps what was typed. One string in all 22 tables, machine-written and unreviewed. The browser test answers a not-told disclosure with 403 and checks the words and that the form keeps its values.

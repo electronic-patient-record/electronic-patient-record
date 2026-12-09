@@ -1496,6 +1496,8 @@ export const AR: Strings = {
   printBy: "طبعه {who}.",
   dcTreatingTeamOnly:
     "فريق العلاج المعالج للمريض وحده يمكنه أن يقرر عدم إخباره. لم يُحفظ شيء: سجّله على أنه أُخبر، أو اطلب ذلك من أحد أعضاء فريق العلاج.",
+  pdIntroProxy: "أين شوركت معلومات هذا الشخص خارج المؤسسة، ومع من، ولماذا.",
+  pdToldAtProxy: "متى أُخبر",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

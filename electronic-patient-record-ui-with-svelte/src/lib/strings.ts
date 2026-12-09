@@ -1517,6 +1517,9 @@ export const STRINGS = {
   printBy: "Printed by {who}.",
   dcTreatingTeamOnly:
     "Only the patient's treating team can decide not to tell them. Nothing was saved: record it as told, or ask someone on the treating team.",
+  pdIntroProxy:
+    "Where this person's information was shared outside the organisation, with whom, and why.",
+  pdToldAtProxy: "When they were told",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",

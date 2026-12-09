@@ -1544,6 +1544,9 @@ export const UR: Strings = {
   printBy: "{who} نے پرنٹ کیا۔",
   dcTreatingTeamOnly:
     "مریض کو نہ بتانے کا فیصلہ صرف اس کی علاج کرنے والی ٹیم کر سکتی ہے۔ کچھ بھی محفوظ نہیں ہوا: اسے بتایا گیا کے طور پر درج کریں، یا علاج کرنے والی ٹیم کے کسی رکن سے کہیں۔",
+  pdIntroProxy:
+    "اس شخص کی معلومات ادارے سے باہر کہاں، کس کے ساتھ اور کیوں شیئر کی گئیں۔",
+  pdToldAtProxy: "انہیں کب بتایا گیا",
   implantMri: {
     safe: "MR Safe",
     conditional: "MR Conditional",
