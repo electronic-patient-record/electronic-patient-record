@@ -135,9 +135,28 @@ fn device(
     removed_on: Option<&str>,
     mri: electronic_patient_record::implant::MriSafety,
 ) -> Value {
+    fhir_device::to_fhir(
+        &implant(
+            "55555555-5555-4555-8555-555555555555",
+            state,
+            removed_on,
+            mri,
+        ),
+        PATIENT,
+    )
+    .unwrap()
+}
+
+/// A stored implant, for R4 and R5 alike.
+fn implant(
+    id: &str,
+    state: electronic_patient_record::implants_store::State,
+    removed_on: Option<&str>,
+    mri: electronic_patient_record::implant::MriSafety,
+) -> electronic_patient_record::implants_store::StoredImplant {
     use electronic_patient_record::implant::{Implant, MriSafety};
-    let stored = electronic_patient_record::implants_store::StoredImplant {
-        id: "55555555-5555-4555-8555-555555555555".into(),
+    electronic_patient_record::implants_store::StoredImplant {
+        id: id.into(),
         patient_id: PATIENT.into(),
         version: 1,
         author: "someone".into(),
@@ -154,8 +173,7 @@ fn device(
             mri_conditions: (mri == MriSafety::Conditional).then(|| "1.5 T only".to_string()),
             source: "the implant card".into(),
         },
-    };
-    fhir_device::to_fhir(&stored, PATIENT).unwrap()
+    }
 }
 
 fn value<T: serde::Serialize>(r: &T) -> Value {
@@ -498,7 +516,8 @@ fn fhir_validator_refuses_a_broken_patient() {
 }
 
 /// `/fhir/R5` serves the R4 body converted (IO-16). Every resource it can serve is converted exactly
-/// as the route does and checked against base R5 (5.0.0). `AuditEvent` and `Device` are not served in R5.
+/// as the route does and checked against base R5 (5.0.0). `AuditEvent` is not served in R5; implants are written as R5
+/// directly, as `DeviceAssociation` and `Device`.
 #[test]
 #[ignore = "needs Java and the validator jar: set FHIR_VALIDATOR_JAR"]
 fn fhir_validator_accepts_every_resource_the_r5_facade_serves() {
@@ -507,7 +526,7 @@ fn fhir_validator_accepts_every_resource_the_r5_facade_serves() {
     std::fs::create_dir_all(&dir).unwrap();
     let mut files = Vec::new();
     for (name, v) in resources() {
-        // Neither is served in R5: `AuditEvent` by design, `Device` not yet (OM-8).
+        // `AuditEvent` is not served in R5, by design; the R4 `Device` is not converted, implants are written below.
         if name == "audit-event" || name.starts_with("device-") {
             continue;
         }
@@ -518,6 +537,53 @@ fn fhir_validator_accepts_every_resource_the_r5_facade_serves() {
         .unwrap_or_else(|e| panic!("{name} does not convert to R5 without loss: {e:?}"));
         let path = dir.join(format!("{name}.json"));
         std::fs::write(&path, serde_json::to_string_pretty(&converted).unwrap()).unwrap();
+        files.push(path);
+    }
+    // Implants are written as R5 directly (OM-8, decided 2026-12-09): the search set of each association with its
+    // device, in place, removed and entered in error, and the warning when none is recorded.
+    use electronic_patient_record::implant::MriSafety;
+    use electronic_patient_record::implants_store::State;
+    let all = [
+        implant(
+            "55555555-5555-4555-8555-555555555551",
+            State::Stands,
+            None,
+            MriSafety::Conditional,
+        ),
+        implant(
+            "55555555-5555-4555-8555-555555555552",
+            State::Stands,
+            Some("2026-11-01"),
+            MriSafety::NotKnown,
+        ),
+        implant(
+            "55555555-5555-4555-8555-555555555553",
+            State::EnteredInError,
+            None,
+            MriSafety::Unsafe,
+        ),
+    ];
+    let request = format!("/fhir/R5/DeviceAssociation?patient={PATIENT}");
+    for (name, implants) in [
+        ("device-association-searchset", &all[..]),
+        ("device-association-none", &[][..]),
+    ] {
+        let mut bundle = fhir_device::r5_bundle(PATIENT, implants, &request).unwrap();
+        // Every search the service serves writes `fullUrl` relative to its base, which base FHIR refuses; as the
+        // patient search set above uses `urn:uuid`, this one is put on an example base. The relative URL is not fixed
+        // here (it is the same for every search).
+        for entry in bundle
+            .get_mut("entry")
+            .and_then(Value::as_array_mut)
+            .into_iter()
+            .flatten()
+        {
+            if let Some(url) = entry.get("fullUrl").and_then(Value::as_str) {
+                entry["fullUrl"] = json!(format!("https://epr.example.org{url}"));
+            }
+        }
+        let path = dir.join(format!("{name}.json"));
+        std::fs::write(&path, serde_json::to_string_pretty(&bundle).unwrap()).unwrap();
         files.push(path);
     }
     let (ok, text) = validate_as(&jar, "5.0.0", true, &files);

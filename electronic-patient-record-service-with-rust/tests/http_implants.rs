@@ -70,6 +70,9 @@ async fn implants_are_recorded_whole_changed_as_versions_and_none_recorded_is_no
         assert_eq!(empty["summary"]["state"], "none-recorded");
         let none = server.get(&format!("/fhir/R4/Device?patient={pid}")).await.json::<Value>();
         assert_eq!(none["entry"][0]["search"]["mode"], "outcome");
+        let none = server.get(&format!("/fhir/R5/DeviceAssociation?patient={pid}")).await.json::<Value>();
+        assert_eq!(none["issues"]["issue"][0]["severity"], "warning");
+        assert!(none.to_string().contains("does not mean the patient has none"));
 
         // Conditional with no conditions; no day in and no reason: each refused, nothing kept.
         let mut bare = pacemaker();
@@ -127,6 +130,23 @@ async fn implants_are_recorded_whole_changed_as_versions_and_none_recorded_is_no
         assert_eq!(by_id(&ids[1])["status"], "entered-in-error");
         assert_eq!(by_id(&ids[2])["status"], "inactive");
         assert!(!bundle.to_string().contains("implant card"));
+
+        // And as FHIR R5 (decided 2026-12-09): each implant a DeviceAssociation to the patient, its Device included.
+        let r5 = server.get(&format!("/fhir/R5/DeviceAssociation?patient={pid}")).await;
+        assert_eq!(r5.status_code(), StatusCode::OK, "{}", r5.text());
+        let r5 = r5.json::<Value>();
+        let of = |kind: &str, id: &str| {
+            r5["entry"].as_array().unwrap().iter()
+                .find(|e| e["resource"]["resourceType"] == kind && e["resource"]["id"] == id)
+                .unwrap()["resource"].clone()
+        };
+        assert_eq!(of("DeviceAssociation", &ids[0])["status"]["coding"][0]["code"], "implanted");
+        assert_eq!(of("DeviceAssociation", &ids[0])["subject"]["reference"], format!("Patient/{pid}"));
+        assert_eq!(of("DeviceAssociation", &ids[1])["status"]["coding"][0]["code"], "entered-in-error");
+        assert_eq!(of("DeviceAssociation", &ids[2])["status"]["coding"][0]["code"], "explanted");
+        assert_eq!(of("Device", &ids[0])["safety"][0]["coding"][0]["code"], "conditional");
+        assert!(of("Device", &ids[0]).get("patient").is_none());
+        assert!(!r5.to_string().contains("implant card"));
 
         // The table refuses a change made around the service.
         let changed = sqlx::query("UPDATE implant_versions SET author = 'x' WHERE implant_id = $1::uuid")

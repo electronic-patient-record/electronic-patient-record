@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-09 - Implants in FHIR R5, as DeviceAssociation and Device (OM-8)
+
+- **Added:** `GET /fhir/R5/DeviceAssociation?patient=`: the same list, decision and audit row as `/fhir/R4/Device`, written as R5 directly (`interop::fhir_device::r5_bundle`), not converted: R5 `Device` has no `patient`, the converter reports `deviceName` and the UDI as lost. Each implant is a `DeviceAssociation` to the patient (`implanted`, `explanted` or `entered-in-error`, with the days in and out as its `period`) and its `Device` is included (`name`; the UDI as printed in `identifier` with the text "UDI as printed"; the same `safety` and note). With none recorded, `Bundle.issues` warns that this does not mean the patient has none. The R5 capability statement lists it. The HL7 validator (base R5) passes the search set of an implant in place, removed and entered in error, and the empty one; unit tests and the implants database test cover it. Decided by the maintainer on 2026-12-09.
+- **Clinical risk:** H-092: what another system reads about a patient's implants. Its residual says what R5 still lacks.
+- **Not done / not verified:** no `/fhir/R5/Device` read and no search of `Device` alone; the UDI is not parsed into `udiCarrier`; the body site is still words in the note, not a `BodyStructure`. Every search set the service serves, R4 and R5, writes `fullUrl` relative to its base, which base FHIR refuses; the validator test puts this one on an example base, as it uses `urn:uuid` for the patient search set, and the relative URL is not fixed here. Ran: service fmt, clippy, docs, unit tests, the HL7 validator gate, and the implants, audit and FHIR database tests.
+
 ## 2026-12-09 - Only the treating team decides not to tell; a proxy reads what the patient reads (OM-4)
 
 - **Changed:** a disclosure recorded as not told (`told` is `no` or `not-yet`) is taken only from the patient's treating team: a role that treats with a care-team or active-encounter relationship to the patient. The clinical administrator, and a clinician with no care relationship, get 403 "only the patient's treating team decides not to tell them", audited as `not-treating-team` with no words. A disclosure the patient was told of is recorded as before. With login off (development only) the check is skipped. Decided by the maintainer on 2026-12-09.

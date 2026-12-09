@@ -1040,7 +1040,38 @@ pub(super) async fn search_devices(
     headers: HeaderMap,
     Query(params): Query<HashMap<String, String>>,
 ) -> Response {
-    if let Err(m) = refuse_unknown(&params, &["patient"]) {
+    implants_as(&ctx, &agent, &subject, &headers, &params, device_bundle).await
+}
+
+/// `GET /fhir/R5/DeviceAssociation?patient=` (OM-8, decided 2026-12-09): the same service function as the R4 search,
+/// written as R5 directly (`fhir_device::r5_bundle`), not converted. `request` is the search set's self link.
+pub(super) async fn search_device_associations_r5(
+    ctx: &AppContext,
+    agent: &Agent,
+    subject: &Subject,
+    headers: &HeaderMap,
+    params: &HashMap<String, String>,
+    request: &str,
+) -> Response {
+    implants_as(ctx, agent, subject, headers, params, |patient, all| {
+        crate::interop::fhir_device::r5_bundle(patient, all, request)
+    })
+    .await
+}
+
+/// A patient's implants through the implants service function, written by `build`.
+async fn implants_as(
+    ctx: &AppContext,
+    agent: &Agent,
+    subject: &Subject,
+    headers: &HeaderMap,
+    params: &HashMap<String, String>,
+    build: impl FnOnce(
+        &str,
+        &[crate::implants_store::StoredImplant],
+    ) -> Result<serde_json::Value, String>,
+) -> Response {
+    if let Err(m) = refuse_unknown(params, &["patient"]) {
         return outcome(StatusCode::BAD_REQUEST, "not-supported", &m);
     }
     let Some(patient) = params
@@ -1054,21 +1085,20 @@ pub(super) async fn search_devices(
             "the patient search parameter is required",
         );
     };
-    let found =
-        match super::implants::list_service(&ctx, &agent, &subject, &headers, &patient).await {
-            Ok(found) => found,
-            Err(e) => {
-                if e.status() == StatusCode::FORBIDDEN {
-                    return outcome(
-                        e.status(),
-                        "forbidden",
-                        "forbidden. This does not mean the patient has no implants.",
-                    );
-                }
-                return refusal(&e, false);
+    let found = match super::implants::list_service(ctx, agent, subject, headers, &patient).await {
+        Ok(found) => found,
+        Err(e) => {
+            if e.status() == StatusCode::FORBIDDEN {
+                return outcome(
+                    e.status(),
+                    "forbidden",
+                    "forbidden. This does not mean the patient has no implants.",
+                );
             }
-        };
-    match device_bundle(&patient, &found.implants) {
+            return refusal(&e, false);
+        }
+    };
+    match build(&patient, &found.implants) {
         Ok(b) => fhir(StatusCode::OK, &b, None),
         Err(e) => internal(&e),
     }

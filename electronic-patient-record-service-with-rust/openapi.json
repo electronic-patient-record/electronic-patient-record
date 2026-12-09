@@ -21535,6 +21535,47 @@
         "x-epr-resource": "AllergyIntolerance"
       }
     },
+    "/fhir/R5/DeviceAssociation": {
+      "get": {
+        "operationId": "getFhirR5DeviceAssociation",
+        "responses": {
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "No valid token."
+          },
+          "403": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "The policy engine refused the request; the refusal is audited."
+          },
+          "default": {
+            "description": "Bodies are not described in this document; see spec/09-api-surface.md."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "GET /fhir/R5/DeviceAssociation",
+        "tags": [
+          "fhir-r5"
+        ],
+        "x-epr-action": "Read",
+        "x-epr-resource": "Implant"
+      }
+    },
     "/fhir/R5/Flag": {
       "get": {
         "operationId": "getFhirR5Flag",
