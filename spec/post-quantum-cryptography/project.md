@@ -9,7 +9,7 @@
 | HL7 feed over TLS (inbound) | Yes, for a sender that lists it **first**. A sender that lists a classical group first, or speaks TLS 1.2, gets a classical one and is served | `tests/mllp_feed.rs` |
 | Sign-in key fetches (outbound) | Offered first | PASETO fetch of the real binary: `tests/start_binary.rs`. The Keycloak fetch takes the same default provider; not observed |
 | UI server's outbound TLS | Offered by Node's default | `tests/unit/post-quantum-tls.test.ts`, a local server, not each real peer |
-| Service to PostgreSQL, over TLS | Offered first, since 2026-12-06 (PQ-11) | By hand, once: a PostgreSQL 19.0 that accepted only the hybrid was migrated by the service's binary; see below |
+| Service to PostgreSQL, over TLS | Offered first, since 2026-12-06 (PQ-11) | In CI since 2026-12-10 (`service-pq-tls-db`, HO-4): a PostgreSQL 19 that accepts only the hybrid, and refuses a classical-only client, is migrated by the service's binary |
 | Browser to UI, and anything behind a proxy | The deployment's | Not known |
 | Mobile apps | They make no connection yet | Read |
 

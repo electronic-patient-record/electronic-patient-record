@@ -194,6 +194,10 @@ jobs:
       # leftover row in this job's database that neither may see.
       - name: Scratch database per local run
         run: sh scripts/gates/scratch-db-test.sh
+      # The service over TLS 1.3 to a PostgreSQL 19 that allows only X25519MLKEM768 (HO-4, PQ-11); Podman is on the
+      # runner image.
+      - name: Database connection with the hybrid key exchange only
+        run: sh scripts/gates/service-pq-tls-db.sh
 
   # Each crate builds on the oldest Rust its `rust-version` claims (QA-8): both 1.98 (axa 0.17 for the service).
   msrv:

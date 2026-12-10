@@ -221,6 +221,13 @@ if [ "$mode" != "--fast" ]; then
     skip scratch-db-test "no Postgres tools found"
   fi
 
+  # The service to a PostgreSQL 19 that allows only the hybrid key exchange (HO-4, PQ-11): a throwaway container.
+  if [ "$mode" = "--list" ] || { podman info >/dev/null 2>&1 && command -v openssl >/dev/null 2>&1; }; then
+    gate_script service-pq-tls-db
+  else
+    skip service-pq-tls-db "podman is not answering, or no openssl"
+  fi
+
   # Performance (spec/performance-testing.md): every load scenario briefly on a scratch database, and every
   # benchmark once. They check that it works and nothing fails; they measure nothing worth keeping.
   if [ "$mode" = "--list" ] || find_postgres || command -v psql >/dev/null 2>&1; then

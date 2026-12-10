@@ -3,7 +3,11 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
-## 2026-12-10 - rustls 0.23.48, sha2 0.11.3 and hl7-2-xml-lite-helper 0.2.3 (Dependabot #25)
+## 2026-12-10 - CI connects the service to a PostgreSQL that allows only the hybrid key exchange (HO-4, PQ-11)
+
+- **Added:** the gate `service-pq-tls-db` (`scripts/gates/service-pq-tls-db.sh`), run by `ci-local.sh --full` when Podman answers and by CI's `api-db` job. It starts a throwaway `postgres:19-alpine` with throwaway certificates, TLS 1.3 only, `ssl_groups = 'X25519MLKEM768'` and a `pg_hba.conf` that rejects TCP without TLS; checks that `openssl s_client` offering only `X25519` is refused in the handshake; and runs `electronic-patient-record db migrate` over `sslmode=verify-full`. The 57 migrations applied show the service offered the hybrid. The post-quantum project page and `spec/local-ci.md` say so. This replaces the check made once by hand on 2026-12-06.
+- **Clinical risk:** none: a test of the database connection.
+- **Not done / not verified:** not yet run on GitHub's runner (Podman is on its image, and its OpenSSL 3.0 can make the classical-only check, but neither was tried there); no deployment measured; the outbound and database connections are still not counted as hybrid or classical (PQ-5). Ran locally: the gate passed (OpenSSL 4.1.1, Podman), and a copy with `ssl_groups` widened to `X25519MLKEM768:X25519` failed it., sha2 0.11.3 and hl7-2-xml-lite-helper 0.2.3 (Dependabot #25)
 
 - **Changed:** the service's lock file takes Dependabot pull request #25: `rustls` 0.23.48 (always prefers the post-quantum key exchange, and deprecates its `ring` provider), `sha2` 0.11.3 and `hl7-2-xml-lite-helper` 0.2.3. The MLLP feed test's TLS client used `rustls::crypto::ring::default_provider()`, now deprecated, which failed clippy on the pull request; it uses `aws_lc_rs`, as the service does.
 - **Clinical risk:** none: dependencies and a test client.
