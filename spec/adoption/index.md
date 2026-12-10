@@ -60,7 +60,7 @@ job it is), **planned** (a task exists), **none** (nothing yet). "Built" never m
 |---|---|---|
 | England and Wales | DCB0129 and DCB0160, DTAC, the DSPT, UK GDPR: [compliance](../12-compliance.md); [Wales](../wales/index.md) | answers drafted against the DTAC form of 2026-02-24 (NA-10) |
 | United States | HIPAA, ONC criteria, information blocking: [compliance](../12-compliance.md) | any certification work |
-| European Union | [The European Health Data Space's requirements for a record system](european-health-data-space.md), from the regulation's text; refusal and disclosure by country ([refusal of disclosure](../patient-refusal-of-disclosure-of-records/index.md)) | NIS2 from a supplier's side (NA-8), the Cyber Resilience Act (NA-9), EN 301 549 (NA-6). Found missing on 2026-12-10. **A deployer in the EU is expected (decided 2026-12-10), so these are next** |
+| European Union | [The European Health Data Space's requirements for a record system](european-health-data-space.md), from the regulation's text; [where the project stands under the Cyber Resilience Act](cyber-resilience-act.md); refusal and disclosure by country ([refusal of disclosure](../patient-refusal-of-disclosure-of-records/index.md)) | NIS2 from a supplier's side (NA-8), EN 301 549 (NA-6). Found missing on 2026-12-10. **A deployer in the EU is expected (decided 2026-12-10), so these are next** |
 | Elsewhere | [national assumptions](../../governance/national-assumptions.md) | most of it |
 
 ## What a deployer must bring

@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - Where the project stands under the Cyber Resilience Act (NA-9)
+
+- **Added:** `spec/adoption/cyber-resilience-act.md`, a dated statement from the Official Journal text of Regulation (EU) 2024/2847 (Articles 2, 3, 24, 25, 64(10) and 71, recitals 15 to 20): scope, the medical device exclusion, what makes open-source supply commercial, the steward's duties, the dates, who the regulation does reach, and what the project offers a downstream manufacturer. Task NA-15, open question OQ-NA6. The security page, the adoption page and the compliance chapter point to it.
+- **Reading:** on the repository's facts the project is neither a manufacturer nor an open-source software steward; that changes if custom licence terms or support are sold, or a legal entity is formed. The text settles the date the search results disagreed on: a steward's duties apply from 2027-12-11.
+- **Clinical risk:** none: a document.
+- **Not done / not verified:** not legal advice and reviewed by no lawyer. Annex I, Articles 13 and 14 in detail, the conformity assessment chapters and the Commission's guidance were not read; software offered as a service was not settled. Ran: docs gates.
+
 ## 2026-12-10 - The European Health Data Space, read for what it asks of a record system (NA-7)
 
 - **Added:** `spec/adoption/european-health-data-space.md`: Regulation (EU) 2025/327 read from the Official Journal text (Article 2, Article 14, Chapter III, Annex II, Article 105): what an EHR system is, the two required components, the dates, who may be the manufacturer, the manufacturer's duties, and a row per Annex II requirement against this repository. Tasks NA-12 to NA-14; open questions OQ-NA4 and OQ-NA5. The adoption page, the compliance chapter and plan.md §44 point to it.

@@ -78,6 +78,8 @@ Cross-checks used here: OWASP ASVS for verification requirements ([OWASP ASVS](h
 - Who runs the identity provider in a small deployment, and does the equity rule allow a simpler authenticator where hardware keys are unaffordable?
 - Should integration accounts use mutual TLS or short-lived tokens?
 
+For the European Union's Cyber Resilience Act, see [where this project stands](../../spec/adoption/cyber-resilience-act.md): a dated reading, not legal advice.
+
 ## Not verified
 
 - ISO 25010:2023 definitions come from secondary summaries; wording not confirmed.

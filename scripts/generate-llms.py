@@ -68,6 +68,7 @@ SECTIONS = [
         ("Tutorials", "docs/tutorials/index.md", "Two tutorials run as written: match two records; run the whole record locally with made-up patients."),
         ("Adoption", "spec/adoption/index.md", "What a buyer asks before adoption, where each answer is, and its state; no claim of compliance."),
         ("European Health Data Space", "spec/adoption/european-health-data-space.md", "Regulation (EU) 2025/327 read for what it asks of an EHR system, with Annex II set against this repository; not legal advice."),
+        ("Cyber Resilience Act", "spec/adoption/cyber-resilience-act.md", "Where the project stands under Regulation (EU) 2024/2847, and what it offers a downstream manufacturer; not legal advice."),
         ("The newcomer's path", "spec/newcomers.md", "What a newcomer is offered, and the tests and rules that keep it working."),
         ("Roadmap", "spec/15-roadmap.md", "Milestones M0 onward."),
         ("Open questions", "spec/16-open-questions.md", "Decisions that need a maintainer, a clinician or the Clinical Safety Officer."),
