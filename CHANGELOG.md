@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - svelte-check 4.7.9 (Dependabot #23)
+
+- **Changed:** the UI's `svelte-check` 4.7.8 to 4.7.9, alone: the lock file changes only that package.
+- **Clinical risk:** none: a development tool.
+- **Not done / not verified:** the other UI updates waiting uncommitted in the working tree (Svelte 5.60.2, SvelteKit 3.5.0, Vite 8.4.1 and others) are not taken here. Ran: UI lint, check, check-tests, unit tests and every browser test (326 passed).
+
 ## 2026-12-10 - Release: service 0.2.0 and domain 0.3.0
 
 - **Changed:** `electronic-patient-record` 0.1.0 to 0.2.0 and `electronic-patient-record-domain` 0.2.0 to 0.3.0, for everything since the first publication on 2026-12-07 (the service's `CHANGELOG.md` lists it). `openapi.json`'s `info.version` follows; `AGENTS.md`, the status page and the risk management plan name the new version. The matcher stays at 0.10.0: only its documentation and build changed since, and the service still builds matcher 0.9.0 (CQ-52).
