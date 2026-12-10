@@ -136,3 +136,5 @@ Clinical modules, patient portal, analytics, population health and research data
     https://publications.europa.eu/resource/celex/32025R0327 (EUR-Lex refused automated reads that day)
   - Regulation (EU) 2024/2847, the Official Journal text, read 2026-12-10 for [the statement](adoption/cyber-resilience-act.md):
     https://publications.europa.eu/resource/celex/32024R2847
+  - Directive (EU) 2022/2555 (NIS2), the Official Journal text, read 2026-12-10 for [the supplier's answers](adoption/nis2-supplier-answers.md):
+    https://publications.europa.eu/resource/celex/32022L2555

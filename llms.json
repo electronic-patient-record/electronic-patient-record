@@ -180,6 +180,12 @@
           "description": "Where the project stands under Regulation (EU) 2024/2847, and what it offers a downstream manufacturer; not legal advice."
         },
         {
+          "title": "NIS2 supplier answers",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/adoption/nis2-supplier-answers.md",
+          "path": "spec/adoption/nis2-supplier-answers.md",
+          "description": "What a hospital's assessor would ask of this project under Directive (EU) 2022/2555, each answer with a file or 'not offered'; not legal advice."
+        },
+        {
           "title": "The newcomer's path",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/newcomers.md",
           "path": "spec/newcomers.md",

@@ -17,7 +17,9 @@ The software **supports** compliance; it cannot **be** compliant. No certificati
 - **EU**: the European Health Data Space, Regulation (EU) 2025/327, read for what it asks of an EHR system and set against
   this repository: [the reading](adoption/european-health-data-space.md) (not legal advice; no conformity claimed). The Cyber Resilience Act, Regulation (EU)
   2024/2847: [where the project stands](adoption/cyber-resilience-act.md) (on the repository's facts neither a manufacturer nor a
-  steward; not legal advice). NIS2 from a supplier's side and EN 301 549 were found missing on 2026-12-10 (tasks NA-6 to NA-9). A deployer in the EU is expected (OQ-NA1, decided 2026-12-10), so they are next.
+  steward; not legal advice). NIS2, Directive (EU) 2022/2555, from a
+  supplier's side: [the answers a hospital's assessor would ask for](adoption/nis2-supplier-answers.md) (one maintainer, no support
+  period and no notice within a time are what a direct supplier must take on). EN 301 549 was found missing on 2026-12-10 (task NA-6). A deployer in the EU is expected (OQ-NA1, decided 2026-12-10), so they are next.
 
 What a buyer asks, with where each answer is and its state: [adoption](adoption/index.md).
 

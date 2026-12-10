@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - A supplier's answers for a hospital under NIS2 (NA-8)
+
+- **Added:** `spec/adoption/nis2-supplier-answers.md`: Article 21, Article 23(1) to (4) and Annex I sector 5 of Directive (EU) 2022/2555, read from the Official Journal text, and twenty questions a hospital's assessor would ask of this project, each answered with a file or "not offered". Tasks NA-16 (an SBOM for the UI and the images) and NA-17 (how a deployer hears of a fix).
+- **Found:** taken as a supplier the project fails on one maintainer, no support period and no notice within a time; a hospital needs a direct supplier or its own team to take those on.
+- **Clinical risk:** none: a document.
+- **Not done / not verified:** not legal advice; reviewed by no lawyer and no assessor. ENISA's procurement guidelines and every national transposition were not read, so the questions are this project's reading of Article 21. Each answer was taken from the documents named, not re-tested. Ran: docs gates.
+
 ## 2026-12-10 - Eight pure unit suites run without a browser environment (LC-21)
 
 - **Changed (UI tests):** `data-age`, `next-link`, `axe-route-coverage`, `translation-register`, `no-api-error-text`, `links-use-localize-path`, `theme-contrast` and `locales` start with `// @vitest-environment node`: they read files or call pure functions and need no DOM.
