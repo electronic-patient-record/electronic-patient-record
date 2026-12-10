@@ -5,7 +5,7 @@ import { createServer } from "node:net";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { answer, fill, parse, run, VT, FS, CR } from "./send.mjs";
+import { answer, fill, open, parse, run, VT, FS, CR } from "./send.mjs";
 
 test("a file becomes one message: \\r between segments, placeholders filled", () => {
   assert.equal(
@@ -58,6 +58,20 @@ test("against a listener: each send has its own control id, one patient for the 
     assert.equal(new Set(controls).size, 4, "a new control id per send");
     const mrns = seen.filter((m) => m.includes("PID")).map((m) => m.split("PID|1||")[1].split("^")[0]);
     assert.equal(new Set(mrns).size, 1, "one patient for the run");
+  } finally {
+    server.close();
+  }
+});
+
+test("a connection the listener closed while idle refuses the next send, and says it is closed", async () => {
+  // The load harness keeps connections for reuse; the listener may close one between scenarios (the nightly run of
+  // 2026-12-09 then waited for ever on its next send, and Node exited with status 13).
+  const server = createServer((socket) => setTimeout(() => socket.end(), 20));
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  try {
+    const send = await open({ host: "127.0.0.1", port: server.address().port });
+    while (!send.closed) await new Promise((r) => setTimeout(r, 10));
+    await assert.rejects(send("MSH|^~\\&|A|B|C|D|t||ADT^A28|X1|P|2.5"), /closed/);
   } finally {
     server.close();
   }

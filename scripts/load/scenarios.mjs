@@ -114,7 +114,10 @@ export function adtMessage(stamp, event, n, mrn, control, { phone = "", at = hl7
 /** Send one message on a pooled MLLP connection: `AA` is 200, any other answer 422 (a failure), no answer throws. */
 async function mllpSend(ctx, message) {
   if (!ctx.mllp) throw new Error("this scenario needs the HL7 listener: --mllp host:port");
-  const send = ctx.feed.idle.pop() ?? (await open(ctx.mllp));
+  // A pooled connection the listener has closed (an idle timeout, between scenarios) is dropped, not reused.
+  let send = ctx.feed.idle.pop();
+  while (send?.closed) send = ctx.feed.idle.pop();
+  send ??= await open(ctx.mllp);
   let ack;
   try {
     ack = await send(message);

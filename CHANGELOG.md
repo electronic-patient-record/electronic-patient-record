@@ -3,7 +3,11 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
-## 2026-12-09 - Audit rows are archived after a year unless set otherwise (OQ-OS7)
+## 2026-12-10 - The nightly load run no longer hangs on an HL7 connection the listener closed (HO-1)
+
+- **Fixed:** the scheduled run of 2026-12-09 stopped with Node's status 13 ("unsettled top-level await") after `record-allergy` at 32 workers. The HL7 connections opened while seeding sat idle through the REST scenarios, longer than the listener's 60-second idle limit, so it closed them; the next `hl7-register` wrote to a closed socket, which raises no event, and its send waited for ever. `scripts/hl7/send.mjs` now marks a connection closed and refuses a send on it at once (and fails a send whose write errs); `scripts/load/scenarios.mjs` drops closed connections from the pool. A new test in `scripts/hl7/test_send.mjs` has a listener close an idle connection; it hangs on the old code and passes on the new. `spec/performance-testing.md` says so.
+- **Clinical risk:** none: test tooling only.
+- **Not done / not verified:** the standard profile was not run locally (about 25 minutes); HO-1 stays open until a scheduled run passes. Ran: `node --test` on the HL7 sender and the load harness. are archived after a year unless set otherwise (OQ-OS7)
 
 - **Changed:** `EPR_AUDIT_ARCHIVE_AFTER_MONTHS` unset or blank now means 12 months (it meant never archive), as the maintainer decided: configurable, default one year. `never` keeps every row in `audit_events`; 1 to 1200 sets the months; anything else still stops the start. Archiving moves whole old partitions to `audit_archive` and deletes nothing: the patient access log and the audit search still list moved rows through `audit_events_all` (H-042). `compose.yaml` passes the setting through, blank. The unit test covers the default, blank, `never`, a number and nonsense.
 - **Clinical risk:** H-042 (an archived row missed by a reader that does not use the all-rows view): a deployment that left the setting unset now archives after a year, so that reader matters by default. Its evidence says so.

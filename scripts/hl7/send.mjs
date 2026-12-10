@@ -53,6 +53,7 @@ export function open(opts) {
       : tcp({ host: opts.host, port: opts.port });
     let buffer = Buffer.alloc(0);
     let waiting = null;
+    let closed = false;
     socket.on("data", (chunk) => {
       buffer = Buffer.concat([buffer, chunk]);
       const end = buffer.indexOf(Buffer.from([FS, CR]));
@@ -70,14 +71,26 @@ export function open(opts) {
       else reject(e);
     };
     socket.on("error", fail);
-    socket.on("close", () => fail(new Error("the listener closed the connection")));
+    // A pooled connection the listener closed while it was idle must refuse the next send: a write to a closed socket
+    // raises no event, so the send would wait for ever and Node would exit (status 13) with the run unfinished.
+    socket.on("close", () => {
+      closed = true;
+      fail(new Error("the listener closed the connection"));
+    });
     socket.on(opts.tls ? "secureConnect" : "connect", () => {
       const send = (message) =>
         new Promise((res, rej) => {
+          if (closed) {
+            rej(new Error("the listener closed the connection"));
+            return;
+          }
           waiting = { resolve: res, reject: rej };
-          socket.write(Buffer.concat([Buffer.from([VT]), Buffer.from(message, "utf8"), Buffer.from([FS, CR])]));
+          socket.write(Buffer.concat([Buffer.from([VT]), Buffer.from(message, "utf8"), Buffer.from([FS, CR])]), (e) => {
+            if (e) fail(e);
+          });
         });
       send.close = () => socket.end();
+      Object.defineProperty(send, "closed", { get: () => closed });
       resolve(send);
     });
   });

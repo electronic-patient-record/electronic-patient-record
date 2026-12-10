@@ -75,7 +75,9 @@ audited, so every scenario also measures the audit chain.
 **The HL7 feed.** `run-local.sh` opens the listener on a free loopback port (`EPR_MLLP_BIND`, 64 connections,
 agent `mllp:load`; `EPR_LOAD_MLLP=0` leaves it off) and passes `--mllp host:port`; without it the `hl7-*` scenarios
 are left out of the default list, and naming one is refused. Connections are pooled and reused, as a sender keeps
-one open. `AA` is a success; `AE`, `AR` or no answer is a failure. Seeding registers a fifth as many feed patients as
+one open. The listener closes a connection silent for `EPR_MLLP_IDLE_SECONDS` (60), which the standard profile's
+earlier scenarios outlast; a closed connection is dropped from the pool and a new one opened, and a send on it is
+refused at once rather than left waiting. `AA` is a success; `AE`, `AR` or no answer is a failure. Seeding registers a fifth as many feed patients as
 REST ones (at least one) for `hl7-update`. Message times are now, to the second, so the order check applies every
 update. NFR-2 names no feed target, so the budget is no failures only. The feed's messages are not in `mixed`.
 
