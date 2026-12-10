@@ -3,6 +3,14 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - "Now" on a suspicion, tested (HO-6, part)
+
+- **Added (UI tests):** a suspicion raised with "Now" ticked sends the minute of sending, with a site zone (the time typed before is not sent) and with none set (nothing can be typed, the note says why, and nothing is sent until "Now" is ticked); a suspicion corrected with "Now" ticked does the same. The stubs for raising are one helper now.
+- **Fixed (UI test):** the text-size test of NA-18, pushed an hour earlier, measured the page twice and failed when a section loaded in between (seen once in a full local run). It measures in one step in the page now; it still fails with the 16 px rule put back, and passed eight times running.
+- **Found:** no fault in the application.
+- **Clinical risk:** none from the change: tests. H-087 cites the correction test; status unchanged.
+- **Not done / not verified:** the tests passed at once and were not seen failing. Still untried: the built UI against the real service with no zone set, and a replay against the real idempotency layer. The UI gates ran against the working tree's uncommitted dependency updates.
+
 ## 2026-12-10 - The page's text size is the browser's (NA-18)
 
 - **Fixed (UI):** `src/app.css` set `body` to 16 px, so a reader who had set a larger default text size in the browser got 16 px all the same (EN 301 549 clause 11.7, WCAG 1.4.4 in spirit). It is `1rem` now; at the default setting nothing changes.

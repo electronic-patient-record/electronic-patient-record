@@ -6770,15 +6770,14 @@ test("a referral shows its suspicion: draft pathway, not told, due days, overdue
 // XP-18: a device in another zone than the site.
 test.describe("typed point of suspicion", () => {
   test.use({ timezoneId: "Pacific/Auckland" });
-  test("a clinician records a suspicion: the pathway's own choices are offered and nothing is defaulted", async ({
-    page,
-  }) => {
+  // What a referral with no suspicion yet answers, and what is sent to record one.
+  async function raising(page: Page, patient: unknown) {
     const RID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
     const sent: Json[] = [];
     let current: unknown = null;
     await stubAllergies(page);
     await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
-      json(route, 200, { ...ANN, site_time_zone: "America/New_York" }),
+      json(route, 200, patient),
     );
     await page.route("**/api/proxy/api/patients/*/referrals", (route) =>
       json(route, 200, {
@@ -6869,6 +6868,16 @@ test.describe("typed point of suspicion", () => {
         });
       },
     );
+    return sent;
+  }
+
+  test("a clinician records a suspicion: the pathway's own choices are offered and nothing is defaulted", async ({
+    page,
+  }) => {
+    const sent = await raising(page, {
+      ...ANN,
+      site_time_zone: "America/New_York",
+    });
     await page.goto(`/en-001/patients/${ANN.id}`);
     await page.getByText("Record a suspicion on this referral").click();
     await page.getByLabel("Pathway").selectOption("suspected-cancer-wales");
@@ -6916,6 +6925,65 @@ test.describe("typed point of suspicion", () => {
       page.getByText(/has NOT been told what is suspected/),
     ).toBeVisible();
   });
+
+  // HO-6: "Now" is the minute of sending, whatever the device's zone, and is all that can be chosen when the service
+  // has no site zone set: nothing typed is sent, and the note says why.
+  for (const [title, patient, zoned] of [
+    ["with a site zone", { ...ANN, site_time_zone: "America/New_York" }, true],
+    ["with no site zone set", { ...ANN, site_time_zone_set: false }, false],
+  ] as const) {
+    test(`a suspicion raised at Now carries the minute it was sent, ${title} (HO-6)`, async ({
+      page,
+    }) => {
+      await page.clock.install({ time: new Date("2026-11-10T15:07:20Z") });
+      const sent = await raising(page, patient);
+      await page.goto(`/en-001/patients/${ANN.id}`);
+      await page.getByText("Record a suspicion on this referral").click();
+      await page.getByLabel("Pathway").selectOption("suspected-cancer-wales");
+      await page
+        .getByLabel("Suspected condition, in your words")
+        .fill("Suspected lower GI cancer");
+      const typed = page.getByLabel(
+        "Point of suspicion (site time, America/New_York)",
+      );
+      if (zoned) await typed.fill("2026-11-09T09:30");
+      else {
+        await expect(typed).toHaveCount(0);
+        await expect(
+          page.getByText(/Point of suspicion: No time can be typed/),
+        ).toBeVisible();
+      }
+      await page.getByLabel("Raised by").selectOption("clinician");
+      await page.getByLabel("Who or what, named").fill("Dr Gwen Hughes");
+      await page
+        .getByLabel("Grounds", { exact: true })
+        .selectOption("criterion");
+      await page.getByLabel("Grounds, in words").fill("NG12");
+      await page.getByLabel("No, not told").check();
+      await page.getByLabel("Primary cancer site").selectOption("03");
+      if (!zoned) {
+        // Without Now there is no time at all, and nothing is sent.
+        await page.getByRole("button", { name: "Record suspicion" }).click();
+        await expect(page.getByText(/Not sent\./)).toBeVisible();
+        expect(sent).toHaveLength(0);
+      }
+      // The one time input on the form: its "Now" box.
+      await page
+        .locator("form", {
+          has: page.getByRole("button", { name: "Record suspicion" }),
+        })
+        .getByRole("checkbox", { name: /^Now/ })
+        .check();
+      if (zoned) await expect(typed).toBeDisabled();
+      await page.getByRole("button", { name: "Record suspicion" }).click();
+      await expect(
+        page.getByText("Suspected: Suspected lower GI cancer"),
+      ).toBeVisible();
+      const body = sent[0] as { suspicion: Record<string, unknown> };
+      // The minute of sending, not the time typed before Now was ticked.
+      expect(body.suspicion.point_of_suspicion).toBe("2026-11-10T15:07:00Z");
+    });
+  }
 });
 
 test("a clinician records a suspicion's outcome, then marks it entered in error and it is open again", async ({
@@ -7166,6 +7234,21 @@ test.describe("typed point of suspicion, corrected", () => {
     expect(body.suspicion.patient_told).toBe("told");
     expect(body.suspicion.agreed).toBe(true);
     expect(body.suspicion.point_of_suspicion).toBe("2026-11-09T09:00:00Z");
+
+    // HO-6: corrected again with Now ticked, the point is the minute of sending.
+    await page.clock.setFixedTime(new Date("2026-11-10T15:07:20Z"));
+    await page.getByText("Correct this suspicion").click();
+    const again = page.locator("form", {
+      has: page.getByRole("button", { name: "Save correction" }),
+    });
+    await again.getByRole("checkbox", { name: /^Now/ }).check();
+    await again.getByLabel("Why it is corrected").fill("Suspected only today");
+    await again.getByRole("button", { name: "Save correction" }).click();
+    await expect.poll(() => sent.length).toBe(2);
+    expect(
+      (sent[1] as unknown as { suspicion: Record<string, unknown> }).suspicion
+        .point_of_suspicion,
+    ).toBe("2026-11-10T15:07:00Z");
   });
 });
 
@@ -8414,39 +8497,35 @@ test("the chart follows the browser's text size, forced colours and contrast pre
   });
   expect(fixed, "a root text size in pixels").toEqual([]);
 
-  const texts = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll("header *, main *")]
-        .filter((e) => {
-          const r = e.getBoundingClientRect();
-          return (
-            r.width > 0 &&
-            r.height > 0 &&
-            !e.closest(".sr-only") &&
-            [...e.childNodes].some(
-              (n) =>
-                n.nodeType === Node.TEXT_NODE &&
-                (n.textContent ?? "").trim() !== "",
-            )
-          );
-        })
-        .map((e) => ({
-          what: e.outerHTML.slice(0, 60),
-          size: parseFloat(getComputedStyle(e).fontSize),
-        })),
+  // One step in the page, so that nothing loads between the two measurements.
+  const sizes = await page.evaluate(() => {
+    const texts = [...document.querySelectorAll("header *, main *")].filter(
+      (e) => {
+        const r = e.getBoundingClientRect();
+        return (
+          r.width > 0 &&
+          r.height > 0 &&
+          !e.closest(".sr-only") &&
+          [...e.childNodes].some(
+            (n) =>
+              n.nodeType === Node.TEXT_NODE &&
+              (n.textContent ?? "").trim() !== "",
+          )
+        );
+      },
     );
-  const before = await texts();
-  expect(before.length).toBeGreaterThan(10);
-  await page.evaluate(() => {
+    const size = (e: Element) => parseFloat(getComputedStyle(e).fontSize);
+    const before = texts.map(size);
     document.documentElement.style.fontSize = "200%";
+    return {
+      count: texts.length,
+      same: texts
+        .filter((e, i) => Math.abs(size(e) / before[i] - 2) > 0.01)
+        .map((e) => `${e.outerHTML.slice(0, 60)} is ${size(e)} px`),
+    };
   });
-  const after = await texts();
-  expect(
-    after
-      .filter((a, i) => Math.abs(a.size / before[i].size - 2) > 0.01)
-      .map((a, i) => `${a.what} ${before[i]?.size} to ${a.size}`),
-    "text that did not double",
-  ).toEqual([]);
+  expect(sizes.count).toBeGreaterThan(10);
+  expect(sizes.same, "text that did not double").toEqual([]);
   const whole = await page.evaluate(() => {
     const doc = document.documentElement;
     const region = document.querySelector("[aria-label='Patient banner']");
