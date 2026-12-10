@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - The Cyber Resilience Act's Annex I, for a manufacturer who builds on this (NA-15)
+
+- **Added:** to `spec/adoption/cyber-resilience-act.md`, Annex I (both parts) and Article 13 read from the Official Journal text and set against the software: a row per requirement, what the software brings and what stays the manufacturer's.
+- **Found:** no update mechanism, no security-only releases or backports, no published advisory and no support period (a manufacturer owes five years); and two places where a health record and the regulation's wording pull apart: the audit trail has no opt-out, and the record has no delete.
+- **Clinical risk:** none: a document.
+- **Not done / not verified:** not legal advice, reviewed by no lawyer. Each "brings" cell was taken from `SECURITY.md` and the security policy as they stand, not re-tested. Article 14 and the conformity assessment chapters are still unread. Ran: docs gates.
+
 ## 2026-12-10 - "Now" sent again after a lost answer is the same moment (HO-6, part)
 
 - **Fixed (UI):** asking now, a decision-ability judgement and a disclosure are sent with an idempotency key, and "Now" was worked out again at every click. If the answer to the first send was lost and the form was sent again in a later minute, it carried a different time under the same key: the service refuses that, the form showed a general error, and the first might already be stored. Each "Now" field now keeps the minute it was first sent at until the service gives a success or a refusal (`SentNow`).
