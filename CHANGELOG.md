@@ -3,7 +3,11 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
-## 2026-12-10 - svelte-check 4.7.9 (Dependabot #23)
+## 2026-12-10 - The UI is version 0.2.0, with the service (HD-8)
+
+- **Changed:** the UI's `package.json` version 0.1.0 to 0.2.0: the release workflow requires the tag to equal both the service crate's and the UI's version, as they are released together. The status page follows.
+- **Clinical risk:** none: a version number.
+- **Not done / not verified:** the mobile apps keep their own versions. Ran: docs status, links, the release script test. (Dependabot #23)
 
 - **Changed:** the UI's `svelte-check` 4.7.8 to 4.7.9, alone: the lock file changes only that package.
 - **Clinical risk:** none: a development tool.
@@ -13,7 +17,7 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 - **Changed:** `electronic-patient-record` 0.1.0 to 0.2.0 and `electronic-patient-record-domain` 0.2.0 to 0.3.0, for everything since the first publication on 2026-12-07 (the service's `CHANGELOG.md` lists it). `openapi.json`'s `info.version` follows; `AGENTS.md`, the status page and the risk management plan name the new version. The matcher stays at 0.10.0: only its documentation and build changed since, and the service still builds matcher 0.9.0 (CQ-52).
 - **Clinical risk:** none from the version numbers. What the release holds carries the hazards named in each entry below (H-059, H-089 to H-092, H-042).
-- **Not done / not verified:** no git tag or GitHub release (CQ-57: the release workflow has never run on GitHub); the UI's `package.json` stays at 0.1.0 (it holds another person's uncommitted changes); nothing is deployed. Ran before the bump: `ci-local.sh --fast` (every gate passed), the whole database suite on a fresh Postgres 19 (305 passed), `rust-msrv` (1.98 and 1.99). names its repository, home page and documentation (HO-8)
+- **Not done / not verified:** no git tag or GitHub release (CQ-57: the release workflow has never run on GitHub); nothing is deployed. Ran before the bump: `ci-local.sh --fast` (every gate passed), the whole database suite on a fresh Postgres 19 (305 passed), `rust-msrv` (1.98 and 1.99). names its repository, home page and documentation (HO-8)
 
 - **Added:** `repository`, `homepage` and `documentation` (`https://docs.rs/<crate>`) in the service, domain and matcher manifests; the service and matcher READMEs' one relative link (`spec/index.md`) is now a full GitHub URL, since crates.io cannot follow a relative one. `tests/crate_pages.rs` (in the service's test program) fails when a manifest lacks one of the three or a README has a link that is not a full URL, and checks that it sees a planted relative link.
 - **Clinical risk:** none: package metadata.
