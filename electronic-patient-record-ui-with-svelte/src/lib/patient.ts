@@ -116,7 +116,8 @@ export const nationalNumberDisplay = (digits: string): string =>
 /**
  * Age on `today` from a stored birth date, which may be partial ("1980-03" or "1980"). A full date
  * gives whole years, or whole months under two years. A partial date gives only the year and is
- * marked approximate; nothing recorded, or nothing readable, or a date in the future gives `null`.
+ * marked approximate; nothing recorded, or nothing readable (a month 13 with or without a day), or
+ * a date or month in the future gives `null`.
  * Never a guess: a banner that shows a wrong age is a wrong-patient hazard.
  */
 export function ageOn(
@@ -129,18 +130,17 @@ export function ageOn(
   if (!m) return null;
   const year = Number(m[1]);
   if (year > ty) return null;
-  if (m[2] === undefined || m[3] === undefined) {
+  if (m[2] === undefined) return { years: ty - year, approximate: true };
+  const month = Number(m[2]);
+  if (month < 1 || month > 12) return null;
+  if (m[3] === undefined) {
+    // A year and month: the month must be a real one and not still to come (CQ-64).
+    if ((ty - year) * 12 + (tm - month) < 0) return null;
     return { years: ty - year, approximate: true };
   }
-  const month = Number(m[2]);
   const day = Number(m[3]);
   const probe = new Date(Date.UTC(year, month - 1, day));
-  if (
-    month < 1 ||
-    month > 12 ||
-    probe.getUTCMonth() !== month - 1 ||
-    probe.getUTCDate() !== day
-  )
+  if (probe.getUTCMonth() !== month - 1 || probe.getUTCDate() !== day)
     return null;
   const months = (ty - year) * 12 + (tm - month) - (td < day ? 1 : 0);
   if (months < 0) return null;

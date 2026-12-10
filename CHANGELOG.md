@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - A birth year and month is read at month precision (CQ-64)
+
+- **Fixed:** the banner's `ageOn` (`src/lib/patient.ts`) took any `YYYY-MM` as a year: `2026-13` and a month of this year still to come both read "about 0 years". A month outside 1 to 12, and a month after the site's current month, now give no age (the banner says the birth date is not recorded as readable), as a full date in the future already did. Reproduced first by a failing unit test.
+- **Clinical risk:** H-016 (the patient banner misleads): the control and its test are added. What a clinician sees changes only for a stored birth date the service should not hold.
+- **Not done / not verified:** the mobile apps' banners were not looked at for the same rule; the service's own validation of partial dates was not changed; no browser test, a unit test only. Ran: UI lint, check, check-tests and unit tests, against the working tree's uncommitted dependency updates, not the committed lock file.
+
 ## 2026-12-10 - A name that is only a combining mark is no name (CQ-60)
 
 - **Fixed:** the matcher's `fold_name` tested for a letter before it tested for a combining mark, and some marks are both (Devanagari vowel sign AA, `U+093E`). A given name holding only such a mark passed the name guard, so two records sharing a national health number could be `AutoLink` with no real given name. The mark test now comes first; such a pair is `Review` with the given name unavailable, in both orders. Reproduced first by two failing tests (`tests/main/marks.rs`).

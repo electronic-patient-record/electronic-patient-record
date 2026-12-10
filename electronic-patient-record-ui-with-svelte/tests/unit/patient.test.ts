@@ -297,6 +297,29 @@ describe("banner helpers", () => {
       expect(ageOn(bad, day("2026-10-21")), String(bad)).toBeNull();
     }
   });
+  it("reads a year and month at month precision: no month 13, no month still to come (CQ-64)", () => {
+    for (const bad of ["1980-13", "1980-00", "2026-13", "2026-11", "2026-12"]) {
+      expect(ageOn(bad, day("2026-10-21")), bad).toBeNull();
+    }
+    // The month before, the month itself: the year only, marked approximate.
+    for (const ok of ["2026-09", "2026-10", "2026-01"]) {
+      expect(ageOn(ok, day("2026-10-21")), ok).toEqual({
+        years: 0,
+        approximate: true,
+      });
+    }
+    expect(ageOn("2025-12", day("2026-10-21"))).toEqual({
+      years: 1,
+      approximate: true,
+    });
+    // The month is the site's month: 23:30 on 31 October in New York is already November in UTC.
+    const late = new Date("2026-11-01T03:30:00Z");
+    expect(ageOn("2026-11", late, "America/New_York")).toBeNull();
+    expect(ageOn("2026-11", late, "UTC")).toEqual({
+      years: 0,
+      approximate: true,
+    });
+  });
 });
 
 import { bannerAllergies, type AllergyData } from "../../src/lib/allergies";
