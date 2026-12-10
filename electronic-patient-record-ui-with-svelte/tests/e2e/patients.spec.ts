@@ -8371,3 +8371,135 @@ test('with a site zone, ticking "Now" sends the moment of sending, not what was 
     at: "2026-12-05T10:00:00Z",
   });
 });
+
+// NA-18, EN 301 549 clause 11.7 (user preferences): the chart follows what the browser is set to. Text size: nothing
+// fixes the page's size in pixels, and with the root size doubled every text on the chart doubles, the banner is not
+// cut and the page does not scroll sideways. Forced colours (Windows contrast themes) and a preference for more
+// contrast: every banner text still differs from what is behind it, and axe passes. The root size is set on the
+// element, which stands in for the browser's own setting; a real browser setting is not driven here.
+test("the chart follows the browser's text size, forced colours and contrast preference (NA-18)", async ({
+  page,
+}) => {
+  await stubAllergies(page);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const banner = page.getByRole("region", { name: "Patient banner" });
+  await expect(banner).toContainText("SMITH, Ann");
+
+  const fixed = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const sheet of document.styleSheets) {
+      let rules: CSSRuleList;
+      try {
+        rules = sheet.cssRules;
+      } catch {
+        continue;
+      }
+      for (const rule of rules) {
+        if (
+          rule instanceof CSSStyleRule &&
+          rule.selectorText
+            .split(",")
+            .some((s) => /^(html|:root|body)$/.test(s.trim())) &&
+          /px$/.test(rule.style.fontSize)
+        )
+          out.push(
+            `${rule.selectorText} { font-size: ${rule.style.fontSize} }`,
+          );
+      }
+    }
+    return out;
+  });
+  expect(fixed, "a root text size in pixels").toEqual([]);
+
+  const texts = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("header *, main *")]
+        .filter((e) => {
+          const r = e.getBoundingClientRect();
+          return (
+            r.width > 0 &&
+            r.height > 0 &&
+            !e.closest(".sr-only") &&
+            [...e.childNodes].some(
+              (n) =>
+                n.nodeType === Node.TEXT_NODE &&
+                (n.textContent ?? "").trim() !== "",
+            )
+          );
+        })
+        .map((e) => ({
+          what: e.outerHTML.slice(0, 60),
+          size: parseFloat(getComputedStyle(e).fontSize),
+        })),
+    );
+  const before = await texts();
+  expect(before.length).toBeGreaterThan(10);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  const after = await texts();
+  expect(
+    after
+      .filter((a, i) => Math.abs(a.size / before[i].size - 2) > 0.01)
+      .map((a, i) => `${a.what} ${before[i]?.size} to ${a.size}`),
+    "text that did not double",
+  ).toEqual([]);
+  const whole = await page.evaluate(() => {
+    const doc = document.documentElement;
+    const region = document.querySelector("[aria-label='Patient banner']");
+    return {
+      sideways: Math.max(0, doc.scrollWidth - doc.clientWidth - 1),
+      cut: region
+        ? [region, ...region.querySelectorAll("*")]
+            .filter(
+              (e) =>
+                e.scrollWidth > e.clientWidth + 1 &&
+                getComputedStyle(e).overflowX !== "visible" &&
+                !e.closest(".sr-only"),
+            )
+            .map((e) => e.outerHTML.slice(0, 60))
+        : ["no banner"],
+    };
+  });
+  expect(whole, "at twice the text size").toEqual({ sideways: 0, cut: [] });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "";
+  });
+
+  const unreadable = () =>
+    page.evaluate(() => {
+      const behind = (e: Element | null): string => {
+        for (; e; e = e.parentElement) {
+          const c = getComputedStyle(e).backgroundColor;
+          if (c !== "rgba(0, 0, 0, 0)" && c !== "transparent") return c;
+        }
+        return getComputedStyle(document.documentElement).backgroundColor;
+      };
+      const region = document.querySelector("[aria-label='Patient banner']");
+      return region
+        ? [...region.querySelectorAll("*")]
+            .filter(
+              (e) =>
+                !e.closest(".sr-only") &&
+                e.getBoundingClientRect().width > 0 &&
+                [...e.childNodes].some(
+                  (n) =>
+                    n.nodeType === Node.TEXT_NODE &&
+                    (n.textContent ?? "").trim() !== "",
+                ) &&
+                getComputedStyle(e).color === behind(e),
+            )
+            .map((e) => e.outerHTML.slice(0, 60))
+        : ["no banner"];
+    });
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(banner).toContainText("SMITH, Ann");
+  expect(await unreadable(), "in forced colours").toEqual([]);
+  await axe(page);
+  await page.emulateMedia({ forcedColors: "none", contrast: "more" });
+  expect(await unreadable(), "with more contrast asked for").toEqual([]);
+  await axe(page);
+});

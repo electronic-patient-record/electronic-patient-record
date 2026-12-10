@@ -45,7 +45,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font:
-    16px/1.5 system-ui,
+    1rem/1.5 system-ui,
     sans-serif;
 }
 .app-root {

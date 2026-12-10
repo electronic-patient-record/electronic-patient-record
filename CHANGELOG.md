@@ -3,6 +3,14 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - The page's text size is the browser's (NA-18)
+
+- **Fixed (UI):** `src/app.css` set `body` to 16 px, so a reader who had set a larger default text size in the browser got 16 px all the same (EN 301 549 clause 11.7, WCAG 1.4.4 in spirit). It is `1rem` now; at the default setting nothing changes.
+- **Added:** a browser test on the chart, in both themes: no stylesheet fixes the page's size in pixels; with the root size doubled every text doubles, the banner is not cut and the page does not scroll sideways; in forced colours and with more contrast asked for every banner text differs from what is behind it, and axe passes.
+- **Corrected:** `spec/adoption/en-301-549.md`, written earlier the same day, said reflow at 320 pixels was not tested. It is, wherever `patients.spec.ts` runs axe (XP-2).
+- **Clinical risk:** a reader with a larger text size set now sees larger text, and so a taller patient banner; H-070 records it (evidence and residual risk; status unchanged).
+- **Not done / not verified:** the test failed first on the 16 px rule and passed after; its forced-colours and contrast parts passed at once and were not seen failing. The browser's own text-size setting is not driven. Only the chart is covered. The banner's share of the screen at a larger size was not measured. The UI gates ran against the working tree's uncommitted dependency updates, which are not part of this commit.
+
 ## 2026-12-10 - EN 301 549 beside WCAG (NA-6)
 
 - **Added:** `spec/adoption/en-301-549.md`: the clauses of EN 301 549 that apply to the web UI and to the mobile apps, read from ETSI's copies of V3.2.1 and V4.1.1, each with the test that covers it or "none". Tasks NA-18 (the platform preferences, tested) and NA-19 (a list of the accessibility features).
