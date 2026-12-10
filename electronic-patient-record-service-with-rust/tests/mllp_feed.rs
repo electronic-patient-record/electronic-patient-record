@@ -1378,7 +1378,7 @@ impl Drop for Certs {
 fn tls_client(certs: &Certs, with_cert: bool) -> tokio_rustls::TlsConnector {
     use rustls_pki_types::pem::PemObject;
     use rustls_pki_types::{CertificateDer, PrivateKeyDer};
-    let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
+    let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let mut roots = rustls::RootCertStore::empty();
     for c in CertificateDer::pem_file_iter(certs.path("ca.pem")).unwrap() {
         roots.add(c.unwrap()).unwrap();

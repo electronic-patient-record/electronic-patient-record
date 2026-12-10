@@ -246,7 +246,7 @@ version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aa1a020cc5451b849150036b38b138558ce45d87b8a174ed81572809d895b3d9"
 dependencies = [
- "sha2 0.11.1",
+ "sha2 0.11.3",
  "thiserror 2.0.21",
  "uuid",
 ]
@@ -261,7 +261,7 @@ dependencies = [
  "base64 0.23.1",
  "hmac",
  "serde",
- "sha2 0.11.1",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -279,7 +279,7 @@ dependencies = [
  "axa-problem",
  "axum",
  "serde_json",
- "sha2 0.11.1",
+ "sha2 0.11.3",
  "sqlx",
  "tokio",
  "tracing",
@@ -1210,7 +1210,7 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_urlencoded",
- "sha2 0.11.1",
+ "sha2 0.11.3",
  "snomed",
  "sqlx",
  "tokio",
@@ -1232,7 +1232,7 @@ dependencies = [
  "jiff 1.1.0",
  "serde",
  "serde_json",
- "sha2 0.11.1",
+ "sha2 0.11.3",
  "toml",
  "tracing",
  "uuid",
@@ -1728,9 +1728,9 @@ dependencies = [
 
 [[package]]
 name = "hl7-2-xml-lite-helper"
-version = "0.2.1"
+version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a91eef4088fad4cbb1336bfbf1f5463ad77efccd314d9fe77939fe85028ba575"
+checksum = "f0b02503c86cbdc93afeaea59977cba0a5f6807a99df1c03088edc483bac1653"
 
 [[package]]
 name = "hl7-3"
@@ -2039,7 +2039,7 @@ dependencies = [
  "getrandom 0.4.3",
  "hkdf",
  "hmac",
- "sha2 0.11.1",
+ "sha2 0.11.3",
  "zeroize",
 ]
 
@@ -3071,9 +3071,9 @@ dependencies = [
 
 [[package]]
 name = "rustls"
-version = "0.23.46"
+version = "0.23.48"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
+checksum = "86c8de8f13bac4bb046743409c751e2343621c0293a805c143ede57c5c95c3f8"
 dependencies = [
  "aws-lc-rs",
  "once_cell",
@@ -3397,9 +3397,9 @@ dependencies = [
 
 [[package]]
 name = "sha2"
-version = "0.11.1"
+version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "47d7069beb7d6ac7b9acd1039986e73443f24234f41074da099d6f994ac9ad19"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
@@ -3660,7 +3660,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
- "sha2 0.11.1",
+ "sha2 0.11.3",
  "smallvec",
  "thiserror 2.0.21",
  "tokio",
@@ -3699,7 +3699,7 @@ dependencies = [
  "quote",
  "serde",
  "serde_json",
- "sha2 0.11.1",
+ "sha2 0.11.3",
  "sqlx-core",
  "sqlx-mysql",
  "sqlx-postgres",
@@ -3730,7 +3730,7 @@ dependencies = [
  "percent-encoding",
  "serde",
  "sha1",
- "sha2 0.11.1",
+ "sha2 0.11.3",
  "sqlx-core",
  "thiserror 2.0.21",
  "tracing",
@@ -3763,7 +3763,7 @@ dependencies = [
  "rand",
  "serde",
  "serde_json",
- "sha2 0.11.1",
+ "sha2 0.11.3",
  "smallvec",
  "sqlx-core",
  "stringprep",

@@ -3,7 +3,11 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
-## 2026-12-10 - The nightly load run no longer hangs on an HL7 connection the listener closed (HO-1)
+## 2026-12-10 - rustls 0.23.48, sha2 0.11.3 and hl7-2-xml-lite-helper 0.2.3 (Dependabot #25)
+
+- **Changed:** the service's lock file takes Dependabot pull request #25: `rustls` 0.23.48 (always prefers the post-quantum key exchange, and deprecates its `ring` provider), `sha2` 0.11.3 and `hl7-2-xml-lite-helper` 0.2.3. The MLLP feed test's TLS client used `rustls::crypto::ring::default_provider()`, now deprecated, which failed clippy on the pull request; it uses `aws_lc_rs`, as the service does.
+- **Clinical risk:** none: dependencies and a test client.
+- **Not done / not verified:** `ring` is still in the build through `jsonwebtoken` 9 (`authentication-verifier`, `axum-keycloak-auth`) and `rustls`'s `ring` feature enabled by a dependency (HO-7). Ran: service fmt, clippy, clippy arithmetic, checked arithmetic, unit tests, docs, and the 21 `mllp_feed` database tests on a fresh Postgres 19. no longer hangs on an HL7 connection the listener closed (HO-1)
 
 - **Fixed:** the scheduled run of 2026-12-09 stopped with Node's status 13 ("unsettled top-level await") after `record-allergy` at 32 workers. The HL7 connections opened while seeding sat idle through the REST scenarios, longer than the listener's 60-second idle limit, so it closed them; the next `hl7-register` wrote to a closed socket, which raises no event, and its send waited for ever. `scripts/hl7/send.mjs` now marks a connection closed and refuses a send on it at once (and fails a send whose write errs); `scripts/load/scenarios.mjs` drops closed connections from the pool. A new test in `scripts/hl7/test_send.mjs` has a listener close an idle connection; it hangs on the old code and passes on the new. `spec/performance-testing.md` says so.
 - **Clinical risk:** none: test tooling only.
