@@ -97,8 +97,8 @@ no network, database or compilation; counts are source lines, not test runs):
 | DR | 1 | 11 |
 | DM | 0 | 5 |
 | PQ | 1 | 2 |
-| HO | 2 | 6 |
+| HO | 2 | 7 |
 | OM | 1 | 15 |
-| **Total** | **184** | **614** |
+| **Total** | **184** | **615** |
 
 <!-- generated:end -->
