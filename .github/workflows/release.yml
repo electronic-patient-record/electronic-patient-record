@@ -138,7 +138,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # Podman and skopeo are preinstalled on ubuntu-latest. QEMU user emulation builds the arm64 image.
-      - run: sudo apt-get update && sudo apt-get install -y qemu-user-static
+      # Ubuntu 26.04 (ubuntu-latest from late 2026) folds qemu-user-static into qemu-user-binfmt, whose emulators are
+      # static and registered with the fix-binary flag, as builds for other architectures in a container need; the
+      # first run of this workflow (v0.2.0, 2026-12-10) stopped here. Older images still have qemu-user-static.
+      - run: sudo apt-get update && (sudo apt-get install -y qemu-user-binfmt || sudo apt-get install -y qemu-user-static)
       - id: build
         name: Build into a registry on this runner
         env:

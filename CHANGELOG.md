@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - The release workflow installs QEMU on Ubuntu 26.04
+
+- **Fixed:** the first run of the release workflow (tag `v0.2.0`, run 48544006487) stopped in the image job: `ubuntu-latest` is now Ubuntu 26.04, where `qemu-user-static` is a virtual package with no installation candidate. The step installs `qemu-user-binfmt` (static emulators, registered with the fix-binary flag), falling back to `qemu-user-static` on older images. Every other job of that run passed (tag and versions, cargo deny, SBOMs, the conformance report, the tests); nothing was published, no image tagged, no release made.
+- **Clinical risk:** none: release tooling.
+- **Not done / not verified:** the fixed step has not yet run on GitHub; the arm64 build under the new emulators is untried. Ran: the release script test and a YAML parse.
+
 ## 2026-12-10 - The UI is version 0.2.0, with the service (HD-8)
 
 - **Changed:** the UI's `package.json` version 0.1.0 to 0.2.0: the release workflow requires the tag to equal both the service crate's and the UI's version, as they are released together. The status page follows.
