@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - Decided: a deployer in the European Union is expected (OQ-NA1)
+
+- **Changed:** the open question is answered by the maintainer, so the tasks on the European Health Data Space, the Cyber Resilience Act, NIS2 and EN 301 549 (NA-7, NA-9, NA-8, NA-6) are next, in that order; the plan, the tasks, the compliance chapter and the adoption page say so.
+- **Clinical risk:** none: a decision about the order of work.
+- **Not done / not verified:** none of the four is started; each begins with reading the text, which has not been read.
+
 ## 2026-12-10 - The public site's tutorial shows the decision the matcher gives (NA-4)
 
 - **Fixed:** in the site repository (`electronic-patient-record.github.io`, commit `d98f57e`), the tutorial in all 52 locales showed `auto_link` for two records with a typing error and no shared identifier; it now shows `review` with the reason, and step 4 says the decision stays `review` with one more reason. Here: `tasks.md` and `spec/newcomers.md` say so.

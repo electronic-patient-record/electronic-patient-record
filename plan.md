@@ -2519,7 +2519,8 @@ each question, where the answer is, and its state, without one claim of complian
 ### 44.5 Order of work
 
 NA-3 and NA-4 first: they protect what was just fixed. Then OQ-NA1 (is an EU deployer expected?), which decides whether NA-6 to NA-9
-are next or parked. NA-10 with the first NHS deployer. NA-11 and NA-5 whenever there is a spare day.
+are next or parked. **Decided 2026-12-10 by the maintainer: a deployer in the European Union is expected**, so NA-7 (the European Health
+Data Space, the one that is about record systems), NA-9, NA-8 and NA-6 follow, in that order, each from the text. NA-10 with the first NHS deployer. NA-11 and NA-5 whenever there is a spare day.
 
 ### 44.6 Not done, not verified
 
