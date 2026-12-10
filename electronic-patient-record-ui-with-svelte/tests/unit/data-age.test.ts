@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { clock, dataAge, STALE_AFTER_MS } from "../../src/lib/data-age";
 

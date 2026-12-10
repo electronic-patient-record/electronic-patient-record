@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - Eight pure unit suites run without a browser environment (LC-21)
+
+- **Changed (UI tests):** `data-age`, `next-link`, `axe-route-coverage`, `translation-register`, `no-api-error-text`, `links-use-localize-path`, `theme-contrast` and `locales` start with `// @vitest-environment node`: they read files or call pure functions and need no DOM.
+- **Checked:** 710 tests pass and 2 are skipped, before and after; `scripts/gates/ui-unit.sh --coverage` passes.
+- **Clinical risk:** none.
+- **Not done / not verified:** the saving was seen in one run each (6.5 s to 5.7 s), not measured; coverage was not compared line by line.
+
 ## 2026-12-10 - A handoff commit no longer compiles every project in CI (LC-20)
 
 - **Changed (CI):** `scripts/ci-changes.sh` names a project's `CHANGELOG.md`, the generators (`scripts/generate-*.sh`, `.py`) and the docs gates (`scripts/gates/docs-*`) as inputs of the docs job only. They fell to the project directories or the catch-all, so a commit of a changelog and `generate-status.sh` ran every compile and container job.
