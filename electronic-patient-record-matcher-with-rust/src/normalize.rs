@@ -9,11 +9,15 @@ pub fn fold_name(s: &str) -> String {
     let mut folded = String::with_capacity(s.len());
     let mut after_letter = false;
     for c in s.nfkc().flat_map(char::to_lowercase) {
-        if c.is_alphabetic() {
+        // The mark test comes first: some marks are also alphabetic (Devanagari vowel sign AA,
+        // U+093E), and a mark alone must never pass as a letter (CQ-60).
+        if is_combining_mark(c) {
+            if after_letter {
+                folded.push(c);
+            }
+        } else if c.is_alphabetic() {
             folded.push(c);
             after_letter = true;
-        } else if after_letter && is_combining_mark(c) {
-            folded.push(c);
         } else {
             folded.push(' ');
             after_letter = false;

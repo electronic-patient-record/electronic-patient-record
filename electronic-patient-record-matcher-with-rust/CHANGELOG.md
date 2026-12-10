@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- **Fixed:** a combining mark that Unicode also counts as alphabetic (Devanagari vowel sign AA, `U+093E`, and others like it) passed as a letter when nothing came before it, so a given name that was only such a mark counted as a name and a shared national number could give `AutoLink`. `fold_name` now tests for a mark first: a mark with no letter before it is dropped, and the pair is `Review` with `field_unavailable` for the given name, in both orders. A mark after its letter is kept as before (the project's CQ-60).
+- **Not done / not verified:** 0.9.0 and 0.10.0 as published still have the slip; no release was made with this fix. Not reviewed by a clinician or a speaker of an Indic language.
+
 ## [0.10.0] - 2026-12-07
 
 - **Breaking:** two records that both carry national numbers (or IHIs) and do not carry the **same set** are `NonMatch`; before, one number in common was enough. Both conflict codes are listed when both clash.

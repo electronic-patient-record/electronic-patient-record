@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - A name that is only a combining mark is no name (CQ-60)
+
+- **Fixed:** the matcher's `fold_name` tested for a letter before it tested for a combining mark, and some marks are both (Devanagari vowel sign AA, `U+093E`). A given name holding only such a mark passed the name guard, so two records sharing a national health number could be `AutoLink` with no real given name. The mark test now comes first; such a pair is `Review` with the given name unavailable, in both orders. Reproduced first by two failing tests (`tests/main/marks.rs`).
+- **Clinical risk:** H-001 (two people linked as one): the control and its test are added, and the residual says the published crates still carry the slip.
+- **Not done / not verified:** the matcher is not released with this (0.10.0 is the latest on crates.io), and the service still builds 0.9.0 (CQ-52), so the running service is unchanged. No clinician or speaker of an Indic language reviewed it. Ran: the matcher's fmt, clippy, tests and docs.
+
 ## 2026-12-10 - An anonymous aggregates-only role, with its screen (AR-1)
 
 - **Added:** the role `aggregate-reporter`, for whole-application auditing, reporting, government compliance and a jurisdiction's legal requirements. It reads one new resource, `Aggregates`, under one new purpose, `reporting`, and nothing else; no other role reads `Aggregates` or claims `reporting`. `GET /api/aggregates` answers six whole-service counts (patients on record, registered in 12 months, audited and refused requests in 30 days, emergency access grants and disclosures outside in 12 months), never broken down by anything about a person. `electronic-patient-record-domain/src/aggregates.rs` shows zero as zero, suppresses 1 to 10 (`null` with a reason, never zero) and rounds the rest to the nearest 5. Each look is audited with the measures' names and no patient. The UI has an `/aggregates` screen (a link in the main navigation) that declares the `reporting` purpose itself, shows a suppressed count as not shown, and states the rule; its words are machine-written in all 22 tables and unreviewed. `openapi.json`, the route table, the label census and the access table follow. Spec: `spec/access-control/aggregate-reporting.md`; open question OQ-AR1.

@@ -23,7 +23,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | Migrations | 57 | files named `*.sql` in `migrations` |
 | Route registrations | 159 | `.add(` calls in `src/controllers/*.rs` |
 | Service tests | 1222, plus 312 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
-| Matcher tests | 154, plus 0 `#[ignore]`d | the same patterns in the matcher |
+| Matcher tests | 156, plus 0 `#[ignore]`d | the same patterns in the matcher |
 | Front-end unit tests (vitest) | 466 | `it(` / `test(` lines in `tests/unit` |
 | Front-end end-to-end tests (Playwright) | 158 | `test(` lines in `tests/e2e` |
 | Hazards | 93, of which 72 open and 0 accepted or closed; 63 name a test | `scripts/check-hazard-log.py --counts` |
@@ -43,7 +43,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | IO | 1 | 18 |
 | CA | 0 | 8 |
 | AS | 0 | 18 |
-| CQ | 33 | 33 |
+| CQ | 34 | 32 |
 | TR | 2 | 11 |
 | PN | 0 | 11 |
 | EM | 0 | 16 |
@@ -100,6 +100,6 @@ no network, database or compilation; counts are source lines, not test runs):
 | HO | 2 | 9 |
 | OM | 1 | 15 |
 | AR | 1 | 1 |
-| **Total** | **185** | **618** |
+| **Total** | **186** | **617** |
 
 <!-- generated:end -->
