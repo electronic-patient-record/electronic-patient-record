@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - "Now" sent again after a lost answer is the same moment (HO-6, part)
+
+- **Fixed (UI):** asking now, a decision-ability judgement and a disclosure are sent with an idempotency key, and "Now" was worked out again at every click. If the answer to the first send was lost and the form was sent again in a later minute, it carried a different time under the same key: the service refuses that, the form showed a general error, and the first might already be stored. Each "Now" field now keeps the minute it was first sent at until the service gives a success or a refusal (`SentNow`).
+- **Tests:** two browser tests (asking now; decision ability, which also had no test that ticks "Now"), the first seen to fail before the change; two unit tests.
+- **Clinical risk:** yes: the time recorded for these three entries. H-087 updated: control, evidence, residual risk. Status unchanged.
+- **Not done / not verified:** HO-6 stays open: no browser test ticks "Now" on a suspicion; the UI was not run against the real service with no site zone; the replay was tested against a stubbed API, not the real idempotency layer; a form changed in another field after a lost answer is still refused with a general error. The UI gates ran against the working tree's uncommitted dependency updates, which are not in this commit. No clinician reviewed it.
+
 ## 2026-12-10 - The mobile banners show every national health number (CQ-65)
 
 - **Fixed (iOS, Android):** `BannerText` in both apps showed the first national health number only; the web UI has shown every different one since CQ-47. Both now show each different number, in record order, a number written twice counted once, in `3 3 4` groups, separated by ", " (`NationalNumber.digits`, `.all`, `.text`); other identifiers stay on their own line.

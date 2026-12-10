@@ -8230,6 +8230,114 @@ test.describe("with no site time zone set, no time can be typed", () => {
   });
 });
 
+test('a "Now" sent again after a lost answer carries the first moment, under the same key (HO-6)', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-05T10:00:20Z") });
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, { ...ANN, site_time_zone: "America/New_York" }),
+  );
+  const sent: { at: string; key: string | undefined }[] = [];
+  await page.route("**/api/proxy/api/patients/*/asking-now**", (route) => {
+    const req = route.request();
+    if (req.method() === "POST") {
+      sent.push({
+        at: (req.postDataJSON() as { asked: { at: string } }).asked.at,
+        key: req.headers()["idempotency-key"],
+      });
+      // The first answer never arrives: the service may have stored the record.
+      return sent.length === 1
+        ? route.abort("connectionreset")
+        : json(route, 201, { id: "a1", version: 1 });
+    }
+    return json(route, 200, { records: [], left_against_advice: 0 });
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const asking = page.getByRole("region", {
+    name: "Asked now, or leaving against advice",
+  });
+  await asking.getByRole("checkbox", { name: /^Now/ }).check();
+  await asking.getByLabel("What was offered").fill("admission");
+  await asking.getByLabel("Risks explained").selectOption("yes");
+  await asking.getByRole("button", { name: /^Mark every question/ }).click();
+  await asking.getByLabel(/^Who asked/).fill("Dr A");
+  await asking.getByRole("button", { name: "Record it" }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  await expect(asking.getByRole("status")).toBeVisible();
+  // Two minutes later the same form is sent again.
+  await page.clock.fastForward("02:00");
+  await asking.getByRole("button", { name: "Record it" }).click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toEqual(sent[0]);
+  expect(sent[0]?.at).toBe("2026-12-05T10:00:00Z");
+  expect(sent[0]?.key).toBeTruthy();
+});
+
+test('a decision-ability judgement made "Now" is sent as the moment of sending, and again as that moment after a lost answer (HO-6)', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-05T10:00:20Z") });
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, { ...ANN, site_time_zone: "America/New_York" }),
+  );
+  const sent: { at: string; key: string | undefined }[] = [];
+  await page.route(
+    "**/api/proxy/api/patients/*/decision-ability**",
+    (route) => {
+      const req = route.request();
+      if (req.method() === "POST") {
+        sent.push({
+          at: (req.postDataJSON() as { judgement: { at: string } }).judgement
+            .at,
+          key: req.headers()["idempotency-key"],
+        });
+        return sent.length === 1
+          ? route.abort("connectionreset")
+          : json(route, 201, { id: "j1", version: 1 });
+      }
+      return json(route, 200, { judgements: [], disputed: [] });
+    },
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", {
+    name: "Whether they can make this decision, now",
+  });
+  await section.getByLabel("The decision it is about").fill("blood");
+  const when = section.getByLabel(
+    "When it was made (site time, America/New_York)",
+  );
+  await when.fill("2026-11-27T11:00");
+  await section.getByRole("checkbox", { name: /^Now/ }).check();
+  await expect(when).toBeDisabled();
+  await section.getByLabel("Conscious").selectOption("yes");
+  await section.getByLabel("How they communicated").selectOption("speaks");
+  await section.getByLabel("What the judge concluded").selectOption("can");
+  await section.getByLabel("Why", { exact: true }).fill("weighed it aloud");
+  await section.getByLabel(/^Who judged/).fill("Dr C, consultant");
+  await section.getByRole("button", { name: "Record the judgement" }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  // What was typed before "Now" was ticked is not what is sent.
+  expect(sent[0]?.at).toBe("2026-12-05T10:00:00Z");
+  await page.clock.fastForward("03:00");
+  await section.getByRole("button", { name: "Record the judgement" }).click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toEqual(sent[0]);
+  await expect(section.getByRole("status")).toHaveText("Recorded.");
+
+  // A new judgement after that is a new sending: its "Now" is the present minute, under a new key.
+  await section.getByLabel("The decision it is about").fill("surgery");
+  await section.getByRole("checkbox", { name: /^Now/ }).check();
+  await section.getByLabel("Conscious").selectOption("yes");
+  await section.getByLabel("How they communicated").selectOption("speaks");
+  await section.getByLabel("What the judge concluded").selectOption("can");
+  await section.getByLabel("Why", { exact: true }).fill("weighed it aloud");
+  await section.getByLabel(/^Who judged/).fill("Dr C, consultant");
+  await section.getByRole("button", { name: "Record the judgement" }).click();
+  await expect.poll(() => sent.length).toBe(3);
+  expect(sent[2]?.at).toBe("2026-12-05T10:03:00Z");
+  expect(sent[2]?.key).not.toBe(sent[0]?.key);
+});
+
 test('with a site zone, ticking "Now" sends the moment of sending, not what was typed', async ({
   page,
 }) => {

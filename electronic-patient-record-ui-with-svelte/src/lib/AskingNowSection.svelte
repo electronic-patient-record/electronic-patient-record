@@ -8,7 +8,7 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { siteWhenText } from "./access-log.js";
   import { call, commonProblem } from "./api.js";
-  import { newIdempotencyKey } from "./idempotency.js";
+  import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import { typedInstant } from "./vitals.js";
@@ -98,6 +98,8 @@
   let atNow = $state(false);
   let by = $state("");
   let idempotencyKey = newIdempotencyKey();
+  // "Now" as first sent under this key, kept while the answer is not known (HO-6).
+  const sentNow = new SentNow();
 
   let marking = $state<string | null>(null);
   let why = $state("");
@@ -152,6 +154,7 @@
   async function recordNow() {
     message = null;
     const when = typedInstant(at, entryZone, atInstant, atNow);
+    if (!atNow) sentNow.drop("at");
     const unanswered = [
       [offered.trim(), TEXT.anOffered],
       [risks, TEXT.anRisks],
@@ -195,7 +198,7 @@
       written,
       signed,
       witnessed,
-      at: when.at,
+      at: atNow ? sentNow.at("at") : when.at,
       by: by.trim(),
     };
     const res = await call(
@@ -205,6 +208,7 @@
       undefined,
       { idempotencyKey },
     );
+    sentNow.answered(res.status);
     const common = commonProblem(res.status);
     const body = res.body as { errors?: string[] } | null;
     if (common) message = TEXT[common];

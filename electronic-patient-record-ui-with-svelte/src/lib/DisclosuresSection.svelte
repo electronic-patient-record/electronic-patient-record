@@ -7,7 +7,7 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { siteWhenText } from "./access-log.js";
   import { call, commonProblem } from "./api.js";
-  import { newIdempotencyKey } from "./idempotency.js";
+  import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import { typedInstant } from "./vitals.js";
@@ -79,6 +79,8 @@
   let notToldBecause = $state("");
   let reviewOn = $state("");
   let idempotencyKey = newIdempotencyKey();
+  // "Now" as first sent under this key, kept while the answer is not known (HO-6).
+  const sentNow = new SentNow();
 
   let acting = $state<{ id: string; kind: "told" | "error" } | null>(null);
   let laterAt = $state("");
@@ -171,6 +173,8 @@
         return;
       }
       const disclosedAt = typedInstant(at, entryZone, atInstant, atNow);
+      if (!atNow) sentNow.drop("disclosed");
+      if (!toldNow || told !== "yes") sentNow.drop("told");
       if ("problem" in disclosedAt) {
         message = disclosedAt.problem;
         return;
@@ -190,10 +194,10 @@
         basis,
         compelled,
         decided_by: decidedBy.trim(),
-        disclosed_at: disclosedAt.at,
+        disclosed_at: atNow ? sentNow.at("disclosed") : disclosedAt.at,
         told,
         ...(toldWhen
-          ? { told_at: toldWhen.at }
+          ? { told_at: toldNow ? sentNow.at("told") : toldWhen.at }
           : { not_told_because: notToldBecause.trim(), review_on: reviewOn }),
       };
       const res = await call(
@@ -203,6 +207,7 @@
         undefined,
         { idempotencyKey },
       );
+      sentNow.answered(res.status);
       // Only the treating team decides not to tell (decided 2026-12-09): the service refuses anyone else, and the
       // form says why rather than a bare "not allowed". What was typed stays, so it can be recorded as told instead.
       if (res.status === 403 && told !== "yes") {
