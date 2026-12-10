@@ -1581,6 +1581,28 @@ export const FR: Strings = {
   dvMore:
     "Les {n} plus anciennes sont affichées. D’autres sont dues, et les jours les plus récents ne sont pas affichés.",
   dvDue: "À réexaminer le {day}",
+  navAggregates: "Agrégats",
+  agTitle: "Agrégats anonymes",
+  agIntro:
+    "Des comptages sur l'ensemble du service, pour les audits, les déclarations légales et gouvernementales et les obligations juridiques. Aucune personne, aucun dossier ni identifiant n'est affiché, et aucun n'est accessible d'ici.",
+  agRule:
+    "Les comptages de 1 à {max} ne sont pas affichés, car un petit nombre pourrait identifier une personne ; les autres sont arrondis au {step} le plus proche. Un zéro est un vrai zéro.",
+  agMeasure: "Mesure",
+  agCount: "Comptage",
+  agSuppressed: "Non affiché (petit nombre)",
+  agMeasures: {
+    "patients-on-record": "Patients enregistrés",
+    "patients-registered-last-12-months":
+      "Patients inscrits au cours des 12 derniers mois",
+    "audited-requests-last-30-days":
+      "Requêtes consignées dans la piste d'audit au cours des 30 derniers jours",
+    "refused-requests-last-30-days":
+      "Requêtes refusées au cours des 30 derniers jours",
+    "break-glass-grants-last-12-months":
+      "Accès d'urgence accordés au cours des 12 derniers mois",
+    "disclosures-outside-last-12-months":
+      "Divulgations hors de l'organisation au cours des 12 derniers mois",
+  },
   printBy: "Imprimé par {who}.",
   dcTreatingTeamOnly:
     "Seule l'équipe soignante du patient peut décider de ne pas l'en informer. Rien n'a été enregistré : enregistrez-le comme informé, ou demandez à un membre de l'équipe soignante.",

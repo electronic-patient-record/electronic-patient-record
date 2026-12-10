@@ -127,6 +127,11 @@ const OUTPUT: &[(&str, &str, Label)] = &[
         "/api/disclosure-reviews/count",
         NoPatientData("a number"),
     ),
+    (
+        "GET",
+        "/api/aggregates",
+        NoPatientData("anonymous counts across the application, small ones suppressed (AR-1)"),
+    ),
     ("GET", "/api/overdue-reviews", NotApplied),
     (
         "GET",

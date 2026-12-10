@@ -1548,6 +1548,27 @@ export const DA: Strings = {
   dvMore:
     "De ældste {n} vises. Flere skal vurderes, og de nyeste dage vises ikke.",
   dvDue: "Vurdering forfalden {day}",
+  navAggregates: "Aggregater",
+  agTitle: "Anonyme aggregater",
+  agIntro:
+    "Optællinger på tværs af hele tjenesten til revisioner, lovpligtige og offentlige indberetninger og retlige krav. Ingen person, journal eller identifikator vises, og ingen kan nås herfra.",
+  agRule:
+    "Optællinger fra 1 til {max} vises ikke, da et lille tal kan identificere en person; andre afrundes til nærmeste {step}. Et nul er et ægte nul.",
+  agMeasure: "Mål",
+  agCount: "Antal",
+  agSuppressed: "Ikke vist (lille tal)",
+  agMeasures: {
+    "patients-on-record": "Registrerede patienter",
+    "patients-registered-last-12-months":
+      "Patienter registreret de seneste 12 måneder",
+    "audited-requests-last-30-days":
+      "Forespørgsler logget i revisionssporet de seneste 30 dage",
+    "refused-requests-last-30-days": "Afviste forespørgsler de seneste 30 dage",
+    "break-glass-grants-last-12-months":
+      "Nødadgange givet de seneste 12 måneder",
+    "disclosures-outside-last-12-months":
+      "Videregivelser uden for organisationen de seneste 12 måneder",
+  },
   printBy: "Udskrevet af {who}.",
   dcTreatingTeamOnly:
     "Kun patientens behandlende team kan beslutte ikke at fortælle det. Intet blev gemt: registrér det som fortalt, eller spørg en fra det behandlende team.",

@@ -216,3 +216,5 @@ vaccinator,purpose,operations,yes
 vaccinator,resource,PatientIdentity,read search
 vaccinator,clinical,MedicationRequest,read search
 vaccinator,clinical,AllergyIntolerance,read search
+aggregate-reporter,purpose,reporting,yes
+aggregate-reporter,resource,Aggregates,read

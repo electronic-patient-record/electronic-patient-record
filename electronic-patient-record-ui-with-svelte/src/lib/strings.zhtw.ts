@@ -1438,6 +1438,23 @@ export const ZH_TW: Strings = {
   dvCount: "{n} 項待檢視",
   dvMore: "顯示最早的 {n} 項。還有更多，最近的日期未顯示。",
   dvDue: "應於 {day} 檢視",
+  navAggregates: "彙總資料",
+  agTitle: "匿名彙總資料",
+  agIntro:
+    "整個服務的計數，用於稽核、法定與政府申報以及法律要求。不顯示任何個人、紀錄或識別碼，也無法從這裡存取它們。",
+  agRule:
+    "1 到 {max} 的計數不予顯示，因為較小的數字可能識別出某個人；其他計數四捨五入到最接近的 {step} 的倍數。零就是真正的零。",
+  agMeasure: "指標",
+  agCount: "計數",
+  agSuppressed: "不顯示（數字較小）",
+  agMeasures: {
+    "patients-on-record": "在冊病人",
+    "patients-registered-last-12-months": "過去 12 個月登記的病人",
+    "audited-requests-last-30-days": "過去 30 天記入稽核軌跡的請求",
+    "refused-requests-last-30-days": "過去 30 天被拒絕的請求",
+    "break-glass-grants-last-12-months": "過去 12 個月授予的緊急存取",
+    "disclosures-outside-last-12-months": "過去 12 個月向組織外部的揭露",
+  },
   printBy: "列印者：{who}。",
   dcTreatingTeamOnly:
     "只有病人的治療團隊可以決定不告知病人。未儲存任何內容：請記錄為已告知，或請治療團隊中的人員處理。",

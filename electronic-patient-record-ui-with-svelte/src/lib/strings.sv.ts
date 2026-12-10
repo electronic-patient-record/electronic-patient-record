@@ -1548,6 +1548,28 @@ export const SV: Strings = {
   dvMore:
     "De äldsta {n} visas. Fler ska prövas, och de senaste dagarna visas inte.",
   dvDue: "Prövning förfallen {day}",
+  navAggregates: "Aggregat",
+  agTitle: "Anonyma aggregat",
+  agIntro:
+    "Räkningar över hela tjänsten, för revisioner, lagstadgad och myndighetsrapportering och rättsliga krav. Ingen person, journal eller identifierare visas, och ingen kan nås härifrån.",
+  agRule:
+    "Räkningar från 1 till {max} visas inte, eftersom ett litet tal kan identifiera en person; andra avrundas till närmaste {step}. En nolla är en verklig nolla.",
+  agMeasure: "Mått",
+  agCount: "Antal",
+  agSuppressed: "Visas inte (litet tal)",
+  agMeasures: {
+    "patients-on-record": "Registrerade patienter",
+    "patients-registered-last-12-months":
+      "Patienter registrerade de senaste 12 månaderna",
+    "audited-requests-last-30-days":
+      "Förfrågningar loggade i granskningsloggen de senaste 30 dagarna",
+    "refused-requests-last-30-days":
+      "Nekade förfrågningar de senaste 30 dagarna",
+    "break-glass-grants-last-12-months":
+      "Beviljade nödåtkomster de senaste 12 månaderna",
+    "disclosures-outside-last-12-months":
+      "Utlämnanden utanför organisationen de senaste 12 månaderna",
+  },
   printBy: "Utskrivet av {who}.",
   dcTreatingTeamOnly:
     "Endast patientens behandlande team kan besluta att inte berätta. Inget sparades: registrera det som berättat, eller be någon i det behandlande teamet.",

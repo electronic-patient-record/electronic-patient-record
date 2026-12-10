@@ -1557,6 +1557,28 @@ export const SW: Strings = {
   dvMore:
     "Inaonyesha {n} wa zamani zaidi. Wapo zaidi, na siku za karibuni hazionyeshwi.",
   dvDue: "Kuangaliwa {day}",
+  navAggregates: "Takwimu za jumla",
+  agTitle: "Takwimu za jumla zisizo na majina",
+  agIntro:
+    "Hesabu za huduma nzima, kwa ukaguzi, ripoti za kisheria na za serikali, na mahitaji ya kisheria. Hakuna mtu, rekodi wala kitambulisho kinachoonyeshwa, na hakuna kinachoweza kufikiwa kutoka hapa.",
+  agRule:
+    "Hesabu kuanzia 1 hadi {max} hazionyeshwi, kwa sababu idadi ndogo inaweza kumtambulisha mtu; nyingine zinakadiriwa hadi kigawe cha {step} kilicho karibu. Sifuri ni sifuri halisi.",
+  agMeasure: "Kipimo",
+  agCount: "Idadi",
+  agSuppressed: "Haionyeshwi (idadi ndogo)",
+  agMeasures: {
+    "patients-on-record": "Wagonjwa waliorekodiwa",
+    "patients-registered-last-12-months":
+      "Wagonjwa waliosajiliwa katika miezi 12 iliyopita",
+    "audited-requests-last-30-days":
+      "Maombi yaliyoandikwa kwenye kumbukumbu za ukaguzi katika siku 30 zilizopita",
+    "refused-requests-last-30-days":
+      "Maombi yaliyokataliwa katika siku 30 zilizopita",
+    "break-glass-grants-last-12-months":
+      "Ufikiaji wa dharura uliotolewa katika miezi 12 iliyopita",
+    "disclosures-outside-last-12-months":
+      "Ufichuzi nje ya shirika katika miezi 12 iliyopita",
+  },
   printBy: "Imechapishwa na {who}.",
   dcTreatingTeamOnly:
     "Ni timu inayomtibu mgonjwa pekee inayoweza kuamua kutomwambia. Hakuna kilichohifadhiwa: kirekodi kama ameambiwa, au mwombe mtu wa timu inayomtibu.",

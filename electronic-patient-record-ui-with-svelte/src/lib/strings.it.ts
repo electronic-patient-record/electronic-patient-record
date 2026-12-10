@@ -1578,6 +1578,28 @@ export const IT: Strings = {
   dvMore:
     "Sono mostrate le {n} più vecchie. Altre sono dovute e i giorni più recenti non sono mostrati.",
   dvDue: "Da riesaminare il {day}",
+  navAggregates: "Aggregati",
+  agTitle: "Aggregati anonimi",
+  agIntro:
+    "Conteggi sull'intero servizio, per audit, comunicazioni obbligatorie e governative e requisiti di legge. Non viene mostrata alcuna persona, cartella o identificativo, e nessuno è raggiungibile da qui.",
+  agRule:
+    "I conteggi da 1 a {max} non sono mostrati, perché un numero piccolo potrebbe identificare una persona; gli altri sono arrotondati al {step} più vicino. Uno zero è uno zero reale.",
+  agMeasure: "Misura",
+  agCount: "Conteggio",
+  agSuppressed: "Non mostrato (numero piccolo)",
+  agMeasures: {
+    "patients-on-record": "Pazienti registrati",
+    "patients-registered-last-12-months":
+      "Pazienti iscritti negli ultimi 12 mesi",
+    "audited-requests-last-30-days":
+      "Richieste registrate nella traccia di audit negli ultimi 30 giorni",
+    "refused-requests-last-30-days":
+      "Richieste rifiutate negli ultimi 30 giorni",
+    "break-glass-grants-last-12-months":
+      "Accessi di emergenza concessi negli ultimi 12 mesi",
+    "disclosures-outside-last-12-months":
+      "Comunicazioni all'esterno dell'organizzazione negli ultimi 12 mesi",
+  },
   printBy: "Stampato da {who}.",
   dcTreatingTeamOnly:
     "Solo l'équipe curante del paziente può decidere di non dirglielo. Non è stato salvato nulla: registralo come comunicato, oppure chiedi a qualcuno dell'équipe curante.",

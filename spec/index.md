@@ -126,6 +126,7 @@ Topics that span several numbered chapters and are kept whole:
 - [Training](training/index.md) and the [training overlay](training-overlay/index.md) — what training will be available, and learning on the real screens safely apart from real patients; a design, not built (TO).
 - [System quality attributes](../docs/index.md) — twelve pages under `docs/`, from ISO/IEC 25010:2023 plus interoperability, privacy and auditability (QA, plan.md §30).
 - [Roles and assignments](access-control/roles-and-assignments.md) and [protected information](access-control/protected-information.md) — who holds access and how it ends; sexual health, HIV, gender history, violence and other especially sensitive information, and every route it can leak by (RA, PI, plan.md §31).
+- [Aggregate reporting](access-control/aggregate-reporting.md) — the `aggregate-reporter` role: anonymous whole-service counts, small numbers suppressed, for audits, government returns and legal requirements (AR-1).
 - [Care homes](care-homes/index.md) — integration, handover and medicines at the boundary (HM).
 - [Virtual ward](virtual-ward/index.md) and [step-down facility](step-down-facility/index.md) — discharge into either, one workflow with a destination (VW).
 - [Welsh national health systems](wales/index.md) — the Welsh Clinical Portal, GP Record, Immunisation, Intensive Care, Nursing Care and Community Care systems, and what this project can learn (WL, plan.md §34).

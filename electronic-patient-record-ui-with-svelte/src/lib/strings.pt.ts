@@ -1563,6 +1563,27 @@ export const PT: Strings = {
   dvMore:
     "São mostradas as {n} mais antigas. Há mais por rever e os dias mais recentes não são mostrados.",
   dvDue: "Revisão devida a {day}",
+  navAggregates: "Agregados",
+  agTitle: "Agregados anónimos",
+  agIntro:
+    "Contagens de todo o serviço, para auditorias, declarações legais e governamentais e requisitos legais. Nenhuma pessoa, registo ou identificador é mostrado, e nenhum pode ser alcançado a partir daqui.",
+  agRule:
+    "As contagens de 1 a {max} não são mostradas, porque um número pequeno poderia identificar uma pessoa; as outras são arredondadas ao {step} mais próximo. Um zero é um zero verdadeiro.",
+  agMeasure: "Medida",
+  agCount: "Contagem",
+  agSuppressed: "Não mostrado (número pequeno)",
+  agMeasures: {
+    "patients-on-record": "Doentes registados",
+    "patients-registered-last-12-months":
+      "Doentes inscritos nos últimos 12 meses",
+    "audited-requests-last-30-days":
+      "Pedidos registados na trilha de auditoria nos últimos 30 dias",
+    "refused-requests-last-30-days": "Pedidos recusados nos últimos 30 dias",
+    "break-glass-grants-last-12-months":
+      "Acessos de emergência concedidos nos últimos 12 meses",
+    "disclosures-outside-last-12-months":
+      "Divulgações fora da organização nos últimos 12 meses",
+  },
   printBy: "Impresso por {who}.",
   dcTreatingTeamOnly:
     "Apenas a equipa que trata o doente pode decidir não lhe dizer. Nada foi guardado: registe como informado ou peça a alguém da equipa que o trata.",

@@ -1583,6 +1583,28 @@ export const CY: Strings = {
   dvMore:
     "Yn dangos yr {n} hynaf. Mae rhagor i edrych arnynt, ac nid yw’r diwrnodau diweddaraf yn cael eu dangos.",
   dvDue: "I edrych arno ar {day}",
+  navAggregates: "Cyfansymiau",
+  agTitle: "Cyfansymiau dienw",
+  agIntro:
+    "Cyfrifon ar draws y gwasanaeth cyfan, ar gyfer archwiliadau, ffurflenni statudol a llywodraeth a gofynion cyfreithiol. Ni ddangosir unrhyw berson, cofnod na dynodwr, ac ni ellir cyrraedd yr un ohonynt o'r fan hon.",
+  agRule:
+    "Ni ddangosir cyfrifon o 1 i {max}, gan y gallai rhif bach adnabod person; caiff cyfrifon eraill eu talgrynnu i'r {step} agosaf. Sero go iawn yw sero.",
+  agMeasure: "Mesur",
+  agCount: "Cyfrif",
+  agSuppressed: "Heb ei ddangos (rhif bach)",
+  agMeasures: {
+    "patients-on-record": "Cleifion ar gofnod",
+    "patients-registered-last-12-months":
+      "Cleifion a gofrestrwyd yn ystod y 12 mis diwethaf",
+    "audited-requests-last-30-days":
+      "Ceisiadau a gofnodwyd yn y trywydd archwilio yn ystod y 30 diwrnod diwethaf",
+    "refused-requests-last-30-days":
+      "Ceisiadau a wrthodwyd yn ystod y 30 diwrnod diwethaf",
+    "break-glass-grants-last-12-months":
+      "Mynediad brys a ganiatawyd yn ystod y 12 mis diwethaf",
+    "disclosures-outside-last-12-months":
+      "Datgeliadau y tu allan i'r sefydliad yn ystod y 12 mis diwethaf",
+  },
   printBy: "Argraffwyd gan {who}.",
   dcTreatingTeamOnly:
     "Dim ond tîm trin y claf all benderfynu peidio â dweud wrthynt. Ni chadwyd dim: cofnodwch ei fod wedi'i ddweud, neu gofynnwch i rywun yn y tîm trin.",

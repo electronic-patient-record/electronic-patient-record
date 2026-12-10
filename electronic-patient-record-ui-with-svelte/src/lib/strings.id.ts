@@ -1564,6 +1564,28 @@ export const ID: Strings = {
   dvMore:
     "Menampilkan {n} yang tertua. Masih ada lagi, dan hari-hari terbaru tidak ditampilkan.",
   dvDue: "Perlu ditinjau pada {day}",
+  navAggregates: "Agregat",
+  agTitle: "Agregat anonim",
+  agIntro:
+    "Hitungan di seluruh layanan, untuk audit, laporan wajib dan pemerintah, serta persyaratan hukum. Tidak ada orang, rekam, atau pengenal yang ditampilkan, dan tidak ada yang dapat dijangkau dari sini.",
+  agRule:
+    "Hitungan 1 sampai {max} tidak ditampilkan, karena angka kecil dapat mengenali seseorang; hitungan lain dibulatkan ke kelipatan {step} terdekat. Nol adalah nol yang sebenarnya.",
+  agMeasure: "Ukuran",
+  agCount: "Jumlah",
+  agSuppressed: "Tidak ditampilkan (angka kecil)",
+  agMeasures: {
+    "patients-on-record": "Pasien yang tercatat",
+    "patients-registered-last-12-months":
+      "Pasien yang didaftarkan dalam 12 bulan terakhir",
+    "audited-requests-last-30-days":
+      "Permintaan yang tercatat di jejak audit dalam 30 hari terakhir",
+    "refused-requests-last-30-days":
+      "Permintaan yang ditolak dalam 30 hari terakhir",
+    "break-glass-grants-last-12-months":
+      "Akses darurat yang diberikan dalam 12 bulan terakhir",
+    "disclosures-outside-last-12-months":
+      "Pengungkapan ke luar organisasi dalam 12 bulan terakhir",
+  },
   printBy: "Dicetak oleh {who}.",
   dcTreatingTeamOnly:
     "Hanya tim yang merawat pasien yang dapat memutuskan untuk tidak memberi tahu pasien. Tidak ada yang disimpan: catat sebagai sudah diberi tahu, atau minta anggota tim yang merawat.",

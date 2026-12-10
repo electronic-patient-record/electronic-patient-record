@@ -54,6 +54,8 @@ Conventions:
 
 ## Handoff 2026-12-10
 
+- [x] **AR-1 (M) — An anonymous aggregates-only role.** **Done 2026-12-10, first slice:** role `aggregate-reporter`, purpose `reporting`, resource `Aggregates`; `GET /api/aggregates` with six whole-service counts, 1 to 10 suppressed and others rounded to 5; the `/aggregates` screen in the UI; H-093; OQ-AR1 open for the small-number rule per jurisdiction. **Not built:** breakdowns, chosen periods, exports, scheduled returns, a per-deployment threshold. See [spec/access-control/aggregate-reporting.md](spec/access-control/aggregate-reporting.md).
+
 **Where things stand.** `main` holds the release commit `1dd0e3956`; on crates.io `electronic-patient-record` 0.2.0 and
 `-domain` 0.3.0 were published 2026-12-10 (the matcher stays at 0.10.0; the service still builds matcher 0.9.0, CQ-52).
 No git tag or GitHub release (CQ-57). CI on `b0afe8332` was green in every job, the new hybrid-only database step

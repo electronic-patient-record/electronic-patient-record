@@ -12,6 +12,7 @@
 #![deny(missing_docs)]
 
 pub mod adjustments;
+pub mod aggregates;
 pub mod amendment;
 pub mod asking_now;
 pub mod assessments;

@@ -1547,6 +1547,27 @@ export const VI: Strings = {
   dvMore:
     "Đang hiển thị {n} lần cũ nhất. Còn nữa, và những ngày gần nhất không được hiển thị.",
   dvDue: "Cần xem ngày {day}",
+  navAggregates: "Số liệu tổng hợp",
+  agTitle: "Số liệu tổng hợp ẩn danh",
+  agIntro:
+    "Số đếm trên toàn bộ dịch vụ, dùng cho kiểm toán, báo cáo theo luật định và cho chính phủ, và các yêu cầu pháp lý. Không hiển thị người, hồ sơ hay mã định danh nào, và không thể truy cập đến chúng từ đây.",
+  agRule:
+    "Các số đếm từ 1 đến {max} không được hiển thị, vì một số nhỏ có thể làm lộ danh tính một người; các số khác được làm tròn đến bội số gần nhất của {step}. Số không là số không thật.",
+  agMeasure: "Chỉ số",
+  agCount: "Số đếm",
+  agSuppressed: "Không hiển thị (số nhỏ)",
+  agMeasures: {
+    "patients-on-record": "Bệnh nhân trong hồ sơ",
+    "patients-registered-last-12-months":
+      "Bệnh nhân đăng ký trong 12 tháng qua",
+    "audited-requests-last-30-days":
+      "Yêu cầu được ghi vào nhật ký kiểm toán trong 30 ngày qua",
+    "refused-requests-last-30-days": "Yêu cầu bị từ chối trong 30 ngày qua",
+    "break-glass-grants-last-12-months":
+      "Quyền truy cập khẩn cấp được cấp trong 12 tháng qua",
+    "disclosures-outside-last-12-months":
+      "Tiết lộ ra ngoài tổ chức trong 12 tháng qua",
+  },
   printBy: "Người in: {who}.",
   dcTreatingTeamOnly:
     "Chỉ nhóm điều trị của bệnh nhân mới có thể quyết định không cho họ biết. Chưa có gì được lưu: hãy ghi là đã báo, hoặc nhờ một người trong nhóm điều trị.",

@@ -1571,6 +1571,28 @@ export const NL: Strings = {
   dvMore:
     "De oudste {n} worden getoond. Er zijn er meer, en de recentste dagen worden niet getoond.",
   dvDue: "Opnieuw bekijken op {day}",
+  navAggregates: "Aggregaten",
+  agTitle: "Anonieme aggregaten",
+  agIntro:
+    "Tellingen over de hele dienst, voor audits, wettelijke en overheidsrapportages en juridische vereisten. Er wordt geen persoon, dossier of identificatie getoond, en vanaf hier is er geen te bereiken.",
+  agRule:
+    "Tellingen van 1 tot en met {max} worden niet getoond, omdat een klein getal een persoon kan identificeren; andere worden afgerond op het dichtstbijzijnde veelvoud van {step}. Een nul is een echte nul.",
+  agMeasure: "Maatstaf",
+  agCount: "Aantal",
+  agSuppressed: "Niet getoond (klein getal)",
+  agMeasures: {
+    "patients-on-record": "Geregistreerde patiënten",
+    "patients-registered-last-12-months":
+      "Patiënten ingeschreven in de afgelopen 12 maanden",
+    "audited-requests-last-30-days":
+      "Verzoeken vastgelegd in het auditspoor in de afgelopen 30 dagen",
+    "refused-requests-last-30-days":
+      "Geweigerde verzoeken in de afgelopen 30 dagen",
+    "break-glass-grants-last-12-months":
+      "Verleende noodtoegang in de afgelopen 12 maanden",
+    "disclosures-outside-last-12-months":
+      "Verstrekkingen buiten de organisatie in de afgelopen 12 maanden",
+  },
   printBy: "Afgedrukt door {who}.",
   dcTreatingTeamOnly:
     "Alleen het behandelteam van de patiënt kan besluiten het niet te vertellen. Er is niets opgeslagen: leg het vast als verteld, of vraag iemand van het behandelteam.",

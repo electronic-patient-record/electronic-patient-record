@@ -2,7 +2,7 @@
 
 Public-source research read 2026-11-04 plus this repository's own files. A proposal and a reading, not legal or clinical advice: nothing here is built, and no lawyer, clinician or data protection officer has reviewed it.
 
-Related: [Access control and consent](index.md), [Protected information](protected-information.md) (the companion page: what is especially sensitive and how to hold it), [Audit](../audit/index.md), [Patient identity](../patient-identity/index.md), [Care settings](../care-settings.md), [Maternity](../maternity/index.md), [Measuring clinical safety](../clinical-safety/measurement.md), the [DPIA](../../governance/dpia.md) and the [MFA plan](../../governance/mfa-plan.md). **NOT FOR CLINICAL USE.** Examples from the UK, the US and Australia are examples, never "the rule".
+Related: [Access control and consent](index.md), [Aggregate reporting](aggregate-reporting.md) (the `aggregate-reporter` role, built), [Protected information](protected-information.md) (the companion page: what is especially sensitive and how to hold it), [Audit](../audit/index.md), [Patient identity](../patient-identity/index.md), [Care settings](../care-settings.md), [Maternity](../maternity/index.md), [Measuring clinical safety](../clinical-safety/measurement.md), the [DPIA](../../governance/dpia.md) and the [MFA plan](../../governance/mfa-plan.md). **NOT FOR CLINICAL USE.** Examples from the UK, the US and Australia are examples, never "the rule".
 
 ## Why this page exists
 

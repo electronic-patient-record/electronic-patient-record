@@ -7336,6 +7336,57 @@ test("disclosures due a look are listed with their day and link to the record, w
   await axe(page);
 });
 
+test("anonymous aggregates show rounded counts, a suppressed one as not shown, and declare the reporting purpose (AR-1)", async ({
+  page,
+}) => {
+  let purpose: string | null = null;
+  await page.route("**/api/proxy/api/aggregates", (route) => {
+    purpose = route.request().headers()["x-purpose-of-use"] ?? null;
+    return json(route, 200, {
+      measures: [
+        { name: "patients-on-record", value: 12345 },
+        {
+          name: "break-glass-grants-last-12-months",
+          value: null,
+          reason: "suppressed: a small number could identify a person",
+        },
+        { name: "refused-requests-last-30-days", value: 0 },
+      ],
+      suppressed_below: 11,
+      rounded_to: 5,
+    });
+  });
+  await page.goto("/en-001/aggregates");
+  const rows = page.getByRole("row");
+  await expect(rows.filter({ hasText: "Patients on record" })).toContainText(
+    "12,345",
+  );
+  await expect(
+    rows.filter({ hasText: "Emergency access grants in the last 12 months" }),
+  ).toContainText("Not shown (a small number)");
+  await expect(
+    rows.filter({ hasText: "Requests refused in the last 30 days" }),
+  ).toContainText("0");
+  await expect(
+    page.getByText("Counts from 1 to 10 are not shown"),
+  ).toBeVisible();
+  expect(purpose).toBe("reporting");
+  // The page declares its own purpose, so the staff purpose choice is not offered here.
+  await expect(page.getByLabel("Purpose of use")).toHaveCount(0);
+  await axe(page);
+});
+
+test("a role refused the aggregates is told so, and nothing reads as a count", async ({
+  page,
+}) => {
+  await page.route("**/api/proxy/api/aggregates", (route) =>
+    json(route, 403, {}),
+  );
+  await page.goto("/en-001/aggregates");
+  await expect(page.getByRole("status")).toBeVisible();
+  await expect(page.getByRole("table")).toHaveCount(0);
+});
+
 test("a role refused the disclosures due a look is told so, and it does not read as none due", async ({
   page,
 }) => {

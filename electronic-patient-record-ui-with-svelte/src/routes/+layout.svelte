@@ -128,8 +128,12 @@
     }
   }
 
-  // "My record" always declares patient access, so the staff choice does not apply there.
-  const staffPage = $derived(!page.url.pathname.includes("/my-record"));
+  // "My record" always declares patient access, and the aggregates page reporting (AR-1), so the staff choice does
+  // not apply there.
+  const staffPage = $derived(
+    !page.url.pathname.includes("/my-record") &&
+      !page.url.pathname.includes("/aggregates"),
+  );
 
   // Set once the page has hydrated, so a browser test waits for the handlers to be attached before it
   // clicks (a click before that is a native form submit that does nothing).
@@ -178,6 +182,7 @@
         </span>{/if}
     </a>
     <a href={localizePath("/admin/break-glass", locale)}>{TEXT.navGlass}</a>
+    <a href={localizePath("/aggregates", locale)}>{TEXT.navAggregates}</a>
     <a href={localizePath("/my-record", locale)}>{TEXT.navMyRecord}</a>
   </nav>
   {#if staffPage}

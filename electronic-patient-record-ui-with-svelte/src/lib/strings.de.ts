@@ -1601,6 +1601,28 @@ export const DE: Strings = {
   dvMore:
     "Die ältesten {n} werden angezeigt. Weitere sind fällig; die neuesten Tage werden nicht angezeigt.",
   dvDue: "Prüfung fällig am {day}",
+  navAggregates: "Aggregate",
+  agTitle: "Anonyme Aggregate",
+  agIntro:
+    "Zählungen über den gesamten Dienst, für Prüfungen, gesetzliche und behördliche Meldungen und rechtliche Anforderungen. Keine Person, kein Datensatz und keine Kennung wird angezeigt, und keine ist von hier aus erreichbar.",
+  agRule:
+    "Zählungen von 1 bis {max} werden nicht angezeigt, da eine kleine Zahl eine Person erkennbar machen könnte; andere werden auf das nächste Vielfache von {step} gerundet. Eine Null ist eine echte Null.",
+  agMeasure: "Kennzahl",
+  agCount: "Anzahl",
+  agSuppressed: "Nicht angezeigt (kleine Zahl)",
+  agMeasures: {
+    "patients-on-record": "Erfasste Patienten",
+    "patients-registered-last-12-months":
+      "In den letzten 12 Monaten registrierte Patienten",
+    "audited-requests-last-30-days":
+      "In den letzten 30 Tagen im Prüfprotokoll erfasste Anfragen",
+    "refused-requests-last-30-days":
+      "In den letzten 30 Tagen abgelehnte Anfragen",
+    "break-glass-grants-last-12-months":
+      "In den letzten 12 Monaten gewährte Notfallzugriffe",
+    "disclosures-outside-last-12-months":
+      "Offenlegungen außerhalb der Organisation in den letzten 12 Monaten",
+  },
   printBy: "Gedruckt von {who}.",
   dcTreatingTeamOnly:
     "Nur das behandelnde Team des Patienten kann entscheiden, es ihm nicht zu sagen. Nichts wurde gespeichert: Erfassen Sie es als mitgeteilt oder fragen Sie jemanden aus dem behandelnden Team.",

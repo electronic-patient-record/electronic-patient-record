@@ -74,11 +74,15 @@ pub enum Role {
     MedicalIncidentOfficer,
     /// Gives vaccinations (WL-7): reads only the subset its view in `electronic-patient-record-domain/src/role_views.toml` names.
     Vaccinator,
+    /// Reports on the whole application for auditing, statutory returns, government compliance and a jurisdiction's
+    /// legal requirements (AR-1): reads anonymous aggregates only, with small numbers suppressed
+    /// (`aggregates.rs`). Never a record, a patient, an identifier or a row of the audit trail.
+    AggregateReporter,
 }
 
 impl Role {
     /// Every role, in a fixed order.
-    pub const ALL: [Role; 17] = [
+    pub const ALL: [Role; 18] = [
         Role::Clinician,
         Role::Nurse,
         Role::Pharmacist,
@@ -96,6 +100,7 @@ impl Role {
         Role::PatientSafetyOfficer,
         Role::MedicalIncidentOfficer,
         Role::Vaccinator,
+        Role::AggregateReporter,
     ];
 
     /// The token value for this role (`role=clinician`).
@@ -119,6 +124,7 @@ impl Role {
             Role::PatientSafetyOfficer => "patient-safety-officer",
             Role::MedicalIncidentOfficer => "medical-incident-officer",
             Role::Vaccinator => "vaccinator",
+            Role::AggregateReporter => "aggregate-reporter",
         }
     }
 
@@ -261,11 +267,14 @@ pub enum Resource {
     /// Integration tokens (TL-1, `api_tokens_store.rs`): issuing, listing, describing and revoking them. Holds no
     /// patient data; the token itself is never kept.
     ApiToken,
+    /// Anonymous aggregates across the whole application (AR-1, `aggregates.rs`): counts with small numbers
+    /// suppressed, never a row about a person. Not clinical: no patient is named or reachable through it.
+    Aggregates,
 }
 
 impl Resource {
     /// Every resource kind, in a fixed order.
-    pub const ALL: [Resource; 38] = [
+    pub const ALL: [Resource; 39] = [
         Resource::PatientIdentity,
         Resource::Encounter,
         Resource::Condition,
@@ -304,6 +313,7 @@ impl Resource {
         Resource::OwnWatchList,
         Resource::Tasks,
         Resource::ApiToken,
+        Resource::Aggregates,
     ];
 
     /// A stable name for audit rows and route tables.
@@ -348,6 +358,7 @@ impl Resource {
             Resource::OwnWatchList => "OwnWatchList",
             Resource::Tasks => "Tasks",
             Resource::ApiToken => "ApiToken",
+            Resource::Aggregates => "Aggregates",
         }
     }
 
@@ -382,6 +393,7 @@ impl Resource {
                 | Resource::OwnWatchList
                 | Resource::Tasks
                 | Resource::ApiToken
+                | Resource::Aggregates
         )
     }
 }
@@ -535,6 +547,9 @@ pub enum Purpose {
     PatientAccess,
     /// Reviewing the audit trail.
     Audit,
+    /// Anonymous aggregate reporting across the application: audits of the service as a whole, statutory and
+    /// government returns, a jurisdiction's legal requirements (AR-1). Never about one person.
+    Reporting,
 }
 
 impl Purpose {
@@ -549,6 +564,7 @@ impl Purpose {
             "research" => Purpose::Research,
             "patient-access" => Purpose::PatientAccess,
             "audit" => Purpose::Audit,
+            "reporting" => Purpose::Reporting,
             _ => return None,
         })
     }
@@ -564,6 +580,7 @@ impl Purpose {
             Purpose::Research => "research",
             Purpose::PatientAccess => "patient-access",
             Purpose::Audit => "audit",
+            Purpose::Reporting => "reporting",
         }
     }
 }
@@ -933,6 +950,9 @@ fn permitted(role: Role, resource: Resource) -> &'static [Action] {
         (Role::Auditor, Hazard) => &[Read, Search],
         // The auditor: the audit trail only.
         (Role::Auditor, AuditLog) => &[Read, Search, Export],
+        // The aggregate reporter: anonymous aggregates across the application, and nothing else (AR-1). No other
+        // role reads them, so holding this role beside another never mixes a count with a record.
+        (Role::AggregateReporter, Resource::Aggregates) => &[Read],
         // Integrations: find patients, and feed identity in (an ADT feed over MLLP or HL7/FHIR
         // push): create and correct demographics. Never read a record back, never any clinical
         // content, no export until consent (SE-2).
@@ -960,6 +980,7 @@ fn purpose_fits(role: Role, purpose: Purpose) -> bool {
         }
         Role::Patient | Role::Proxy => purpose == PatientAccess,
         Role::Auditor => purpose == Audit,
+        Role::AggregateReporter => purpose == Purpose::Reporting,
         Role::ClinicalSafetyOfficer
         | Role::MedicalDevicesSafetyOfficer
         | Role::MedicationSafetyOfficer
@@ -1224,6 +1245,7 @@ mod tests {
             purpose: match role {
                 Role::Patient | Role::Proxy => Purpose::PatientAccess,
                 Role::Auditor => Purpose::Audit,
+                Role::AggregateReporter => Purpose::Reporting,
                 _ => Purpose::Treatment,
             },
             consent: Consent::NotRecorded,
@@ -1359,6 +1381,46 @@ mod tests {
     }
 
     #[test]
+    fn only_the_aggregate_reporter_reads_aggregates_and_it_reads_nothing_else() {
+        for role in Role::ALL {
+            for action in Action::ALL {
+                let can = gate(&subject(&[role]), Resource::Aggregates, action);
+                assert_eq!(
+                    can,
+                    role == Role::AggregateReporter && action == Action::Read,
+                    "{role:?} {action:?}"
+                );
+            }
+        }
+        for resource in Resource::ALL {
+            for action in Action::ALL {
+                if resource != Resource::Aggregates {
+                    assert!(
+                        !gate(&subject(&[Role::AggregateReporter]), resource, action),
+                        "{resource:?} {action:?}"
+                    );
+                }
+            }
+        }
+        // Only the reporting purpose fits it, and it fits no other role.
+        for role in Role::ALL {
+            assert_eq!(
+                purpose_fits(role, Purpose::Reporting),
+                role == Role::AggregateReporter,
+                "{role:?}"
+            );
+        }
+        assert!(!purpose_fits(Role::AggregateReporter, Purpose::Audit));
+        assert!(!purpose_fits(Role::AggregateReporter, Purpose::Treatment));
+        assert!(!Resource::Aggregates.clinical());
+        assert_eq!(
+            Role::parse("aggregate-reporter"),
+            Some(Role::AggregateReporter)
+        );
+        assert_eq!(Purpose::parse("reporting"), Some(Purpose::Reporting));
+    }
+
+    #[test]
     fn only_the_auditor_reads_the_audit_log_besides_the_patient() {
         for role in Role::ALL {
             let can = gate(&subject(&[role]), Resource::AuditLog, Action::Read);
@@ -1431,6 +1493,7 @@ mod tests {
                 Purpose::Research,
                 Purpose::PatientAccess,
                 Purpose::Audit,
+                Purpose::Reporting,
             ] {
                 assert_eq!(Purpose::parse(purpose.code()), Some(purpose));
                 if purpose_fits(role, purpose) {
@@ -1670,6 +1733,7 @@ mod tests {
             Purpose::Research,
             Purpose::PatientAccess,
             Purpose::Audit,
+            Purpose::Reporting,
         ];
         let grants = [
             None,
@@ -1789,6 +1853,7 @@ mod tests {
                                             role,
                                             Role::Receptionist
                                                 | Role::Auditor
+                                                | Role::AggregateReporter
                                                 | Role::Integrator
                                                 | Role::ClinicalSafetyOfficer
                                                 | Role::MedicalDevicesSafetyOfficer
@@ -1806,8 +1871,8 @@ mod tests {
                 }
             }
         }
-        // 17 roles × 36 resources × 6 × 8 × 5 × 3 × 7 × 2: guard against the loops silently shrinking.
-        assert_eq!(cells, 17 * 38 * 6 * 8 * 5 * 3 * 7 * 2);
+        // 18 roles × 39 resources × 6 actions × 8 × 5 × 3 × 8 purposes × 2: guard against the loops silently shrinking.
+        assert_eq!(cells, 18 * 39 * 6 * 8 * 5 * 3 * 8 * 2);
         assert!(allows > 0);
     }
 

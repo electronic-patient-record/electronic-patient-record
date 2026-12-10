@@ -1534,6 +1534,23 @@ export const JA: Strings = {
   dvMore:
     "古い順に {n} 件を表示しています。ほかにもあり、最新の日付は表示されていません。",
   dvDue: "{day} に見直し",
+  navAggregates: "集計",
+  agTitle: "匿名の集計",
+  agIntro:
+    "サービス全体の件数です。監査、法定・行政への報告、法的要件のために使います。個人・記録・識別子は表示されず、ここからたどることもできません。",
+  agRule:
+    "1から{max}までの件数は、少ない数が個人の特定につながるおそれがあるため表示しません。それ以外は最も近い{step}の倍数に丸めます。ゼロは本当のゼロです。",
+  agMeasure: "指標",
+  agCount: "件数",
+  agSuppressed: "非表示（少数）",
+  agMeasures: {
+    "patients-on-record": "記録されている患者",
+    "patients-registered-last-12-months": "過去12か月に登録された患者",
+    "audited-requests-last-30-days": "過去30日に監査証跡に記録された要求",
+    "refused-requests-last-30-days": "過去30日に拒否された要求",
+    "break-glass-grants-last-12-months": "過去12か月に許可された緊急アクセス",
+    "disclosures-outside-last-12-months": "過去12か月の組織外への開示",
+  },
   printBy: "印刷者: {who}。",
   dcTreatingTeamOnly:
     "患者に伝えないと決められるのは、その患者の治療チームだけです。何も保存されていません。伝えたとして記録するか、治療チームの誰かに依頼してください。",

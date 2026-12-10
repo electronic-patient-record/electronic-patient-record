@@ -46,6 +46,7 @@ pub mod decision_ability_store;
 pub use electronic_patient_record_domain::declined_refusal;
 pub mod declined_refusals_store;
 pub use electronic_patient_record_domain::disclosure;
+pub mod aggregates_store;
 pub mod disclosures_store;
 pub use electronic_patient_record_domain::implant;
 pub mod implants_store;

@@ -1521,6 +1521,23 @@ export const KO: Strings = {
   dvMore:
     "가장 오래된 {n}건을 표시합니다. 더 있으며 가장 최근 날짜는 표시되지 않습니다.",
   dvDue: "{day} 검토 예정",
+  navAggregates: "집계",
+  agTitle: "익명 집계",
+  agIntro:
+    "서비스 전체의 건수입니다. 감사, 법정·정부 보고, 법적 요건에 사용합니다. 어떤 사람, 기록, 식별자도 표시되지 않으며 여기에서 접근할 수도 없습니다.",
+  agRule:
+    "1부터 {max}까지의 건수는 작은 수로 사람을 식별할 수 있어 표시하지 않으며, 나머지는 가장 가까운 {step}의 배수로 반올림합니다. 0은 실제 0입니다.",
+  agMeasure: "지표",
+  agCount: "건수",
+  agSuppressed: "표시 안 함(작은 수)",
+  agMeasures: {
+    "patients-on-record": "기록된 환자",
+    "patients-registered-last-12-months": "최근 12개월 동안 등록된 환자",
+    "audited-requests-last-30-days": "최근 30일 동안 감사 기록에 남은 요청",
+    "refused-requests-last-30-days": "최근 30일 동안 거부된 요청",
+    "break-glass-grants-last-12-months": "최근 12개월 동안 허용된 긴급 접근",
+    "disclosures-outside-last-12-months": "최근 12개월 동안 조직 외부로의 공개",
+  },
   printBy: "인쇄한 사람: {who}.",
   dcTreatingTeamOnly:
     "환자에게 알리지 않기로 결정할 수 있는 것은 환자의 치료팀뿐입니다. 아무것도 저장되지 않았습니다. 알린 것으로 기록하거나 치료팀의 구성원에게 요청하세요.",

@@ -1514,6 +1514,27 @@ export const STRINGS = {
   dvMore:
     "Showing the oldest {n}. More are due, and the most recent days are not shown.",
   dvDue: "Due a look on {day}",
+  navAggregates: "Aggregates",
+  agTitle: "Anonymous aggregates",
+  agIntro:
+    "Counts across the whole service, for audits, statutory and government returns and legal requirements. No person, record or identifier is shown, and none can be reached from here.",
+  agRule:
+    "Counts from 1 to {max} are not shown, as a small number could identify a person; other counts are rounded to the nearest {step}. A zero is a true zero.",
+  agMeasure: "Measure",
+  agCount: "Count",
+  agSuppressed: "Not shown (a small number)",
+  agMeasures: {
+    "patients-on-record": "Patients on record",
+    "patients-registered-last-12-months":
+      "Patients registered in the last 12 months",
+    "audited-requests-last-30-days":
+      "Requests recorded in the audit trail in the last 30 days",
+    "refused-requests-last-30-days": "Requests refused in the last 30 days",
+    "break-glass-grants-last-12-months":
+      "Emergency access grants in the last 12 months",
+    "disclosures-outside-last-12-months":
+      "Disclosures outside the organisation in the last 12 months",
+  },
   printBy: "Printed by {who}.",
   dcTreatingTeamOnly:
     "Only the patient's treating team can decide not to tell them. Nothing was saved: record it as told, or ask someone on the treating team.",

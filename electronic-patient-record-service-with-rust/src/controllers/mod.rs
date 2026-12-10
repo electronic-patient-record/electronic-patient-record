@@ -1,6 +1,7 @@
 //! HTTP controllers.
 
 pub mod adjustments;
+pub mod aggregates;
 pub mod allergies;
 pub mod amendments;
 pub mod api_tokens;
@@ -67,6 +68,7 @@ pub fn route_groups() -> Vec<axa::routes::Routes> {
         deaths::routes(),
         adjustments::routes(),
         disclosures::routes(),
+        aggregates::routes(),
     ]
 }
 

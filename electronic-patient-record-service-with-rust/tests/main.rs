@@ -93,6 +93,8 @@ mod hazards_store;
 mod hl7_samples;
 #[path = "http_adjustments.rs"]
 mod http_adjustments;
+#[path = "http_aggregates.rs"]
+mod http_aggregates;
 #[path = "http_amendments.rs"]
 mod http_amendments;
 #[path = "http_api_tokens.rs"]

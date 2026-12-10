@@ -1452,6 +1452,23 @@ export const ZH: Strings = {
   dvCount: "{n} 项待审视",
   dvMore: "显示最早的 {n} 项。还有更多，最近的日期未显示。",
   dvDue: "应于 {day} 审视",
+  navAggregates: "汇总数据",
+  agTitle: "匿名汇总数据",
+  agIntro:
+    "整个服务的计数，用于审计、法定和政府报告以及法律要求。不显示任何个人、记录或标识符，也无法从这里访问它们。",
+  agRule:
+    "1 到 {max} 的计数不予显示，因为较小的数字可能识别出某个人；其他计数四舍五入到最接近的 {step} 的倍数。零就是真正的零。",
+  agMeasure: "指标",
+  agCount: "计数",
+  agSuppressed: "不显示（数字较小）",
+  agMeasures: {
+    "patients-on-record": "在册患者",
+    "patients-registered-last-12-months": "过去 12 个月登记的患者",
+    "audited-requests-last-30-days": "过去 30 天记入审计跟踪的请求",
+    "refused-requests-last-30-days": "过去 30 天被拒绝的请求",
+    "break-glass-grants-last-12-months": "过去 12 个月授予的紧急访问",
+    "disclosures-outside-last-12-months": "过去 12 个月向组织外部的披露",
+  },
   printBy: "打印人：{who}。",
   dcTreatingTeamOnly:
     "只有患者的治疗团队可以决定不告知患者。未保存任何内容：请记录为已告知，或请治疗团队中的人员处理。",

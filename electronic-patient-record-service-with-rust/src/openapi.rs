@@ -2175,6 +2175,22 @@ fn referral_queue_schemas() -> Value {
             "type": "object", "required": ["open"],
             "properties": {"open": {"type": "integer"}}
         },
+        "AggregateReport": {
+            "type": "object", "required": ["measures", "suppressed_below", "rounded_to"],
+            "description": "Anonymous counts across the whole application (AR-1), for the aggregate-reporter role under the reporting purpose. A count from 1 to suppressed_below less one is null with a reason; any other is rounded to the nearest rounded_to. Never a patient, record or audit row.",
+            "properties": {
+                "measures": {"type": "array", "items": {
+                    "type": "object", "required": ["name", "value"],
+                    "properties": {
+                        "name": {"type": "string"},
+                        "value": {"type": ["integer", "null"], "description": "Null when suppressed."},
+                        "reason": {"type": "string", "description": "Present when value is null."}
+                    }
+                }},
+                "suppressed_below": {"type": "integer"},
+                "rounded_to": {"type": "integer"}
+            }
+        },
         "DeathReportItem": {
             "type": "object", "required": ["assertion_id", "patient_id", "version", "reported_at"],
             "description": "A report of a death that waits for a person. A pointer: no reason, source, reporter or date; a clinician or nurse reads those through the patient's route.",
@@ -3279,6 +3295,7 @@ const READS: &[(&str, &str, &str, &[&str])] = &[
     ("GET", "/api/referral-queue/{id}", "ReferralQueueEntry", &[]),
     ("GET", "/api/death-reports", "DeathReportList", &[]),
     ("GET", "/api/death-reports/count", "ReferralQueueCount", &[]),
+    ("GET", "/api/aggregates", "AggregateReport", &[]),
     (
         "GET",
         "/api/disclosure-reviews",
