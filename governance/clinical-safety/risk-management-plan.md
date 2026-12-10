@@ -7,7 +7,7 @@ folder can be accepted or closed.
 
 ## What this plan covers
 
-The software in this repository, version 0.1.0, which is a scaffold (**not for clinical use**). Today it holds patient
+The software in this repository, service version 0.2.0, which is a scaffold (**not for clinical use**). Today it holds patient
 identity, consent, care relationships, an audit trail and a clinician and patient interface, and clinical content: allergies,
 vital signs, results and their sign-off, problems, relative history, compatibility typing, assessments, referrals and
 suspicions, adjustments and reports of a death. **All of it is for synthetic patients only.** (This said "no clinical

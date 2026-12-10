@@ -9508,7 +9508,7 @@
   "info": {
     "description": "NOT FOR CLINICAL USE. An inventory of the served routes with their authentication and policy requirements, derived from the code. Only error bodies are described; request bodies and success responses are not. The API is versioned by the Accepts-version header; no path carries a version segment.",
     "title": "Electronic Patient Record service",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "x-epr-derived-from": [
       "controllers::all_routes",
       "routes::TABLE"
