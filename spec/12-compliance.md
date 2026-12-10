@@ -14,8 +14,9 @@ The software **supports** compliance; it cannot **be** compliant. No certificati
   blocking (45 CFR 171); 42 CFR Part 2 via the `SUD` label.
 - **Standards**: ISO/IEC 27001:2022, ISO 27799, ISO 14971 and IEC 62304 if any module is a device, SAFER Guides (2025).
 
-- **EU**: not yet written. The European Health Data Space's requirements for EHR systems, NIS2 from a supplier's side, the
-  Cyber Resilience Act and EN 301 549 were found missing on 2026-12-10 (tasks NA-6 to NA-9). A deployer in the EU is expected (OQ-NA1, decided 2026-12-10), so they are next.
+- **EU**: the European Health Data Space, Regulation (EU) 2025/327, read for what it asks of an EHR system and set against
+  this repository: [the reading](adoption/european-health-data-space.md) (not legal advice; no conformity claimed). NIS2 from a
+  supplier's side, the Cyber Resilience Act and EN 301 549 were found missing on 2026-12-10 (tasks NA-6 to NA-9). A deployer in the EU is expected (OQ-NA1, decided 2026-12-10), so they are next.
 
 What a buyer asks, with where each answer is and its state: [adoption](adoption/index.md).
 

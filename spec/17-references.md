@@ -132,3 +132,5 @@ Clinical modules, patient portal, analytics, population health and research data
   - EN 301 549 v4.1.1 (a vendor's account): https://www.deque.com/blog/en-301-549-v4-1-1-is-final-what-changed-what-it-means-and-what-you-should-do/
   - DTAC, the form of 2026-02-24: https://transform.england.nhs.uk/key-tools-and-info/digital-technology-assessment-criteria-dtac
   - OpenSSF Best Practices criteria: https://www.bestpractices.dev/criteria/0
+  - Regulation (EU) 2025/327, the Official Journal text, read 2026-12-10 for [the reading](adoption/european-health-data-space.md):
+    https://publications.europa.eu/resource/celex/32025R0327 (EUR-Lex refused automated reads that day)

@@ -45,6 +45,7 @@ job it is), **planned** (a task exists), **none** (nothing yet). "Built" never m
 | Interoperability | Can all of a patient's data be exported? | tasks IO-4, IO-8 | planned |
 | Accessibility | WCAG 2.2 AA; a conformance report | NFR-4; task AS-12 | automated checks built; no manual audit, no report |
 | Accessibility | EN 301 549 (EU public procurement) | task NA-6 | none |
+| EU law | Does it meet the European Health Data Space's requirements for an EHR system? | [the reading](european-health-data-space.md) | no: no exchange-format interface; the access log lacks the origin of data; no manufacturer's documents |
 | Language | Reviewed translations | [translation review](../../governance/translation-review.md) | machine-written; none reviewed |
 | Operations | Backup and a tested restore | [production readiness](../../governance/production-readiness.md) | a drill script; no schedule, no witness |
 | Operations | Monitoring, on-call, a rollback | [production readiness](../../governance/production-readiness.md) | none |
@@ -59,7 +60,7 @@ job it is), **planned** (a task exists), **none** (nothing yet). "Built" never m
 |---|---|---|
 | England and Wales | DCB0129 and DCB0160, DTAC, the DSPT, UK GDPR: [compliance](../12-compliance.md); [Wales](../wales/index.md) | answers drafted against the DTAC form of 2026-02-24 (NA-10) |
 | United States | HIPAA, ONC criteria, information blocking: [compliance](../12-compliance.md) | any certification work |
-| European Union | Refusal and disclosure by country ([refusal of disclosure](../patient-refusal-of-disclosure-of-records/index.md)) | the European Health Data Space's requirements for EHR systems (NA-7), NIS2 from a supplier's side (NA-8), the Cyber Resilience Act (NA-9), EN 301 549 (NA-6). Found missing on 2026-12-10. **A deployer in the EU is expected (decided 2026-12-10), so these are next** |
+| European Union | [The European Health Data Space's requirements for a record system](european-health-data-space.md), from the regulation's text; refusal and disclosure by country ([refusal of disclosure](../patient-refusal-of-disclosure-of-records/index.md)) | NIS2 from a supplier's side (NA-8), the Cyber Resilience Act (NA-9), EN 301 549 (NA-6). Found missing on 2026-12-10. **A deployer in the EU is expected (decided 2026-12-10), so these are next** |
 | Elsewhere | [national assumptions](../../governance/national-assumptions.md) | most of it |
 
 ## What a deployer must bring

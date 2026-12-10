@@ -168,6 +168,12 @@
           "description": "What a buyer asks before adoption, where each answer is, and its state; no claim of compliance."
         },
         {
+          "title": "European Health Data Space",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/adoption/european-health-data-space.md",
+          "path": "spec/adoption/european-health-data-space.md",
+          "description": "Regulation (EU) 2025/327 read for what it asks of an EHR system, with Annex II set against this repository; not legal advice."
+        },
+        {
           "title": "The newcomer's path",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/newcomers.md",
           "path": "spec/newcomers.md",

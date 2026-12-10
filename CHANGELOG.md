@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - The European Health Data Space, read for what it asks of a record system (NA-7)
+
+- **Added:** `spec/adoption/european-health-data-space.md`: Regulation (EU) 2025/327 read from the Official Journal text (Article 2, Article 14, Chapter III, Annex II, Article 105): what an EHR system is, the two required components, the dates, who may be the manufacturer, the manufacturer's duties, and a row per Annex II requirement against this repository. Tasks NA-12 to NA-14; open questions OQ-NA4 and OQ-NA5. The adoption page, the compliance chapter and plan.md §44 point to it.
+- **Found:** no interface in the European exchange format; the access log holds who and when, and lacks the origin of the data, the regulation's categories and a provider identifier; none of the manufacturer's documents exist. Nothing was built.
+- **Clinical risk:** none: a document.
+- **Not done / not verified:** a reading by an AI coding assistant, not legal advice, reviewed by no lawyer. Chapters II, IV and V, Annexes I, III and IV in detail, and every implementing act were not read; whether the common specifications are adopted was not checked. Ran: docs gates.
+
 ## 2026-12-10 - Decided: a deployer in the European Union is expected (OQ-NA1)
 
 - **Changed:** the open question is answered by the maintainer, so the tasks on the European Health Data Space, the Cyber Resilience Act, NIS2 and EN 301 549 (NA-7, NA-9, NA-8, NA-6) are next, in that order; the plan, the tasks, the compliance chapter and the adoption page say so.

@@ -2522,6 +2522,16 @@ NA-3 and NA-4 first: they protect what was just fixed. Then OQ-NA1 (is an EU dep
 are next or parked. **Decided 2026-12-10 by the maintainer: a deployer in the European Union is expected**, so NA-7 (the European Health
 Data Space, the one that is about record systems), NA-9, NA-8 and NA-6 follow, in that order, each from the text. NA-10 with the first NHS deployer. NA-11 and NA-5 whenever there is a spare day.
 
+### 44.5a The European Health Data Space, read from the text (NA-7, 2026-12-10)
+
+Read after the decision above: [`spec/adoption/european-health-data-space.md`](spec/adoption/european-health-data-space.md). Three
+things the search summaries did not say. **Conformity is the manufacturer's own declaration**, after a run in a digital testing
+environment, with no third-party certificate in what was read. **There is no open-source exemption in Chapter III**, and a health
+institution that builds and uses a system, or anyone offering one as a service, is treated as having put it into service, so a deployer
+in the Union is likely to carry the manufacturer's duties (OQ-NA4). **The detail is still to come**: common specifications are due by
+2027-03-26. Against Annex II the repository lacks the exchange-format interface and three of the five things the access log must hold
+(NA-12 to NA-14).
+
 ### 44.6 Not done, not verified
 
 No regulation, directive, standard or form was read: only search summaries of them. The dates above are as the summaries gave them.
