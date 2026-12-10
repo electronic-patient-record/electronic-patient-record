@@ -3,7 +3,11 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
-## 2026-12-10 - CI connects the service to a PostgreSQL that allows only the hybrid key exchange (HO-4, PQ-11)
+## 2026-12-10 - Each published crate names its repository, home page and documentation (HO-8)
+
+- **Added:** `repository`, `homepage` and `documentation` (`https://docs.rs/<crate>`) in the service, domain and matcher manifests; the service and matcher READMEs' one relative link (`spec/index.md`) is now a full GitHub URL, since crates.io cannot follow a relative one. `tests/crate_pages.rs` (in the service's test program) fails when a manifest lacks one of the three or a README has a link that is not a full URL, and checks that it sees a planted relative link.
+- **Clinical risk:** none: package metadata.
+- **Not done / not verified:** the crate pages are not yet republished; the matcher's take effect at its next release; the home page `https://electronic-patient-record.github.io` was not fetched. Ran: service fmt, clippy, the new tests, links. the service to a PostgreSQL that allows only the hybrid key exchange (HO-4, PQ-11)
 
 - **Added:** the gate `service-pq-tls-db` (`scripts/gates/service-pq-tls-db.sh`), run by `ci-local.sh --full` when Podman answers and by CI's `api-db` job. It starts a throwaway `postgres:19-alpine` with throwaway certificates, TLS 1.3 only, `ssl_groups = 'X25519MLKEM768'` and a `pg_hba.conf` that rejects TCP without TLS; checks that `openssl s_client` offering only `X25519` is refused in the handshake; and runs `electronic-patient-record db migrate` over `sslmode=verify-full`. The 57 migrations applied show the service offered the hybrid. The post-quantum project page and `spec/local-ci.md` say so. This replaces the check made once by hand on 2026-12-06.
 - **Clinical risk:** none: a test of the database connection.

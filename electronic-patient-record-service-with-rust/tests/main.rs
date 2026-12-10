@@ -55,6 +55,8 @@ mod chaos_api;
 mod chaos_roles;
 #[path = "consents_store.rs"]
 mod consents_store;
+#[path = "crate_pages.rs"]
+mod crate_pages;
 #[path = "crypto_inventory.rs"]
 mod crypto_inventory;
 #[path = "current_views.rs"]

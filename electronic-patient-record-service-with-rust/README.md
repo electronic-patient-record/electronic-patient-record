@@ -10,4 +10,4 @@ cargo test --lib
 ```
 
 Development config has login off; any other environment has it on and needs `EPR_PASETO_KEYS` or
-`EPR_PASETO_KEYS_URL`. See [`spec/index.md`](spec/index.md).
+`EPR_PASETO_KEYS_URL`. See [`spec/index.md`](https://github.com/electronic-patient-record/electronic-patient-record/blob/main/electronic-patient-record-service-with-rust/spec/index.md).

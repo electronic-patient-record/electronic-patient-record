@@ -13,4 +13,4 @@ let result = MatchingEngine::default().compare(&a, &b);
 // result.decision: AutoLink | Review | NonMatch; result.fields explains why
 ```
 
-Not for clinical use. Thresholds are unvalidated. See [`spec/index.md`](spec/index.md).
+Not for clinical use. Thresholds are unvalidated. See [`spec/index.md`](https://github.com/electronic-patient-record/electronic-patient-record/blob/main/electronic-patient-record-matcher-with-rust/spec/index.md).
