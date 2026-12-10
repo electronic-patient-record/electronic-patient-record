@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - The public site's tutorial shows the decision the matcher gives (NA-4)
+
+- **Fixed:** in the site repository (`electronic-patient-record.github.io`, commit `d98f57e`), the tutorial in all 52 locales showed `auto_link` for two records with a typing error and no shared identifier; it now shows `review` with the reason, and step 4 says the decision stays `review` with one more reason. Here: `tasks.md` and `spec/newcomers.md` say so.
+- **Clinical risk:** none: a public tutorial on made-up data.
+- **Not done / not verified:** the translations are machine-written and no speaker reviewed them; only the English page was read live; the site does not yet link to tutorial 2, and no check holds its tutorial to the matcher. Ran: the site's build and check (1199 pages); its Pages deploy succeeded.
+
 ## 2026-12-10 - Research: what a buyer asks before adoption (NA-6 to NA-11)
 
 - **Added:** `plan.md` §44 (the newcomer's path as walked, and what a hospital or government buyer asks that the repository did not answer); `spec/adoption/index.md`, one page for a buyer: where to start by reader, each question with where its answer is and its state, by jurisdiction, and what a deployer must bring; tasks NA-6 to NA-11; open questions OQ-NA1 to OQ-NA3; references. The compliance chapter says the European Union's side is not written.

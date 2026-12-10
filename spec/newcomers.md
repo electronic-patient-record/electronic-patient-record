@@ -32,7 +32,7 @@ a fresh database and found broken in three places (below). **Not for clinical us
 |---|---|---|
 | The sandbox loader, with sign-in on, was refused at the first observation (403): nobody was on the patient's care team | The documented way to get sample data stopped after one patient. It had only ever been run with sign-in off | The loader places the token's holder on each care team with a clinical administrator's token (`EPR_SANDBOX_ADMIN_BEARER`), and says what is missing when refused |
 | The Keycloak guide runs the API on the host with `DB_URL=…`, but `compose.yaml` publishes no database port | No database to point the API at without working out a second PostgreSQL | `compose.dev.yaml`; `scripts/try-it.sh` |
-| The public site's tutorial says two records with a typing error give `auto_link`; since matcher 0.9.0 they give `review` | The first thing a newcomer runs contradicts the page | Tutorial 1 here is correct and held by a test; **the site is not yet corrected** (NA-4) |
+| The public site's tutorial says two records with a typing error give `auto_link`; since matcher 0.9.0 they give `review` | The first thing a newcomer runs contradicts the page | Tutorial 1 here is correct and held by a test; the site was corrected in all 52 locales the same day (site commit `d98f57e`), and nothing yet holds it to the matcher (NA-4) |
 
 ## Not built
 
