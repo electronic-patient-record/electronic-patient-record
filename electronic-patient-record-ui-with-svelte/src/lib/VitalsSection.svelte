@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { Busy } from "#lib/busy.svelte.js";
   // The vital signs list and the form to record one (RC-6, first UI slice). Nothing here says a value
   // is normal unless the API computed it from a range the sender gave; a missing value says why; an
@@ -9,6 +10,7 @@
     enteredInErrorRecord,
     formToRequest,
     keepInstant,
+    rezoneTimeInput,
     thisMinute,
     type KeptInstant,
     loadHistory,
@@ -61,12 +63,15 @@
   let kept = $state<KeptInstant | null>(null);
   let instant = $state("");
   let atNow = $state(false);
+  // The zone the form's time is shown in. Not state: it only says what `measuredAt` was written for.
+  let formZone: string | undefined;
   /**
    * With no site zone a stored entry's instant is still kept, so it can be corrected; a new entry gets none, because
    * its time could not be seen: "Now" has to be chosen (CQ-48).
    */
   function startAt(at: string, onRecord = false) {
     const from = entryZone || onRecord ? keepInstant(at, entryZone) : null;
+    formZone = entryZone;
     kept = from;
     measuredAt = from?.measuredAt ?? "";
     instant = "";
@@ -124,15 +129,59 @@
     // A change makes an open history stale: close it rather than show an old list.
     histories = {};
   }
+  // Three things can change under the section, and each does only its own work (CQ-61, H-034).
+  // A prop is read through the page's record, which a background look replaces whole: these two say "changed" only
+  // when the value did, so a look that brings the same patient starts nothing again.
+  const forPatient = $derived(patientId);
+  const refreshed = $derived(refresh);
+  // Another patient: everything starts again, an open correction included.
   $effect(() => {
-    void patientId;
-    void refresh;
-    status = null;
-    rows = [];
-    notices = {};
-    histories = {};
-    startAt(thisMinute());
-    void load();
+    void forPatient;
+    untrack(() => {
+      correcting = null;
+      erroring = null;
+      value = low = high = why = "";
+      noValue = false;
+      absentReason = "";
+      message = null;
+      startAt(thisMinute());
+    });
+  });
+  // Another patient, or access that changed: the list is read again. The form is left as it is.
+  $effect(() => {
+    void forPatient;
+    void refreshed;
+    untrack(() => {
+      status = null;
+      rows = [];
+      notices = {};
+      histories = {};
+      void load();
+    });
+  });
+  // The site's zone changed (a background look brought another): the form keeps the moment it meant, shown on the new
+  // clock. An open correction keeps its instant exactly; a typed time is never read again in the new zone.
+  $effect(() => {
+    const to = entryZone;
+    untrack(() => {
+      if (to === formZone) return;
+      const moved = rezoneTimeInput(
+        { value: measuredAt, instant, kept },
+        formZone,
+        to,
+      );
+      formZone = to;
+      if (moved.at !== null && (to || correcting)) {
+        kept = { at: moved.at, measuredAt: moved.value };
+        measuredAt = moved.value;
+        instant = "";
+      } else if (correcting && kept) {
+        // What was typed named no instant: the box is emptied and asks again; the record's own instant is still held.
+        kept = keepInstant(kept.at, to);
+        measuredAt = to ? "" : kept.measuredAt;
+        instant = "";
+      } else startAt(thisMinute());
+    });
   });
 
   async function record(event: SubmitEvent) {

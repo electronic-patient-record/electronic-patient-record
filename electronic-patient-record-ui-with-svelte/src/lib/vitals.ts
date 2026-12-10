@@ -412,6 +412,61 @@ export function keepInstant(at: string, zone: string | undefined): KeptInstant {
   return { at, measuredAt: siteInput(at, zone) };
 }
 
+/** A typed time after the site's zone changed under it. */
+export interface Rezoned {
+  /** The wall time to show in the new zone, or "" when the old one named no single instant. */
+  value: string;
+  /** The instant to choose when the new wall time is one the clock repeats. */
+  instant: string;
+  /** The instant that was meant, exactly as it was held; null when there was none to keep. */
+  at: string | null;
+}
+
+/**
+ * A form's time when the zone it is read in changes while the form is open (CQ-61, H-034, H-087). The instant that was
+ * meant is kept and shown again as the new zone's wall time; the old wall time is never read again in the new zone.
+ * `kept` is what the form started from: while its wall time is unchanged the instant is kept exactly, seconds included.
+ * A typed time that named no single instant in the old zone (not a time, skipped, or repeated with none chosen) is
+ * cleared, so the form asks for it again under the new zone's name. `keptWall` is for a form that holds only the wall
+ * time it started from, already in the new zone: it settles a repeated time that was never edited.
+ */
+export function rezoneTimeInput(
+  f: {
+    value: string;
+    instant?: string;
+    kept?: KeptInstant | null;
+    keptWall?: string | null;
+  },
+  from: string | undefined,
+  to: string | undefined,
+): Rezoned {
+  let at: string | null = null;
+  if (f.kept && f.kept.measuredAt === f.value) at = f.kept.at;
+  else if (from && f.value) {
+    const times = wallTimes(f.value, from);
+    if (times.kind === "one") at = times.at;
+    else if (times.kind === "repeated") {
+      const chosen =
+        times.choices.find((c) => c.at === f.instant) ??
+        (f.keptWall && to
+          ? times.choices.find((c) => siteInput(c.at, to) === f.keptWall)
+          : undefined);
+      at = chosen?.at ?? null;
+    }
+  }
+  if (at === null || !to) return { value: "", instant: "", at };
+  const value = siteInput(at, to);
+  const again = wallTimes(value, to);
+  const instant =
+    again.kind === "repeated"
+      ? (again.choices.find((c) => Date.parse(c.at) === minuteOf(at))?.at ?? "")
+      : "";
+  return { value, instant, at };
+}
+
+const minuteOf = (at: string): number =>
+  Math.floor(Date.parse(at) / 60_000) * 60_000;
+
 /** Now as the site's wall-clock "YYYY-MM-DDTHH:mm", for the form's default. */
 export function nowInZone(now: Date, zone: string): string {
   try {

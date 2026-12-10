@@ -2,8 +2,9 @@
   // A typed date and time, read in the site's zone, which the label names (XP-18, H-087). A time the clock repeats
   // asks which of the two. "Now" can always be
   // chosen; with no site zone set it is the only choice, as there is nothing to type into (CQ-48).
+  import { untrack } from "svelte";
   import { TEXT } from "./i18n.js";
-  import { wallTimes } from "./vitals.js";
+  import { rezoneTimeInput, wallTimes } from "./vitals.js";
 
   let {
     id,
@@ -23,6 +24,28 @@
     instant: string | undefined;
     now: boolean | undefined;
   } = $props();
+
+  // The zone the typed time was written for. When the site's zone changes under an open form (a background look
+  // brought another), the moment that was meant is kept and shown on the new clock; what named no single moment is
+  // emptied, so it is asked for again under the new zone's name. It is never read again in the new zone (CQ-61, H-087).
+  // svelte-ignore state_referenced_locally
+  let writtenFor = zone;
+  $effect(() => {
+    const to = zone;
+    untrack(() => {
+      if (!to || to === writtenFor) return;
+      const from = writtenFor;
+      writtenFor = to;
+      if (!from || !value) return;
+      const moved = rezoneTimeInput(
+        { value, instant, keptWall: kept },
+        from,
+        to,
+      );
+      value = moved.value;
+      instant = moved.instant;
+    });
+  });
 
   const choices = $derived.by(() => {
     if (!zone || now || value === kept) return [];

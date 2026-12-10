@@ -3,6 +3,14 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - A form's time keeps its moment when the site's zone changes under it (CQ-61)
+
+- **Fixed (UI):** in the vital signs section one effect did three jobs, and ran whenever a background look changed the site's zone or replaced the record on the page: it put the present minute into the time of a correction that was open, which would then have been saved as the reading's time. Now only another patient starts the form again; a change of emergency access reads the list again; a zone change converts the form's time. In every other typed time (`SiteTimeInput.svelte`: asking now, decision ability, a withdrawal heard, disclosures, a point of suspicion) the wall time typed under one zone was read in the new one, so 10:30 UTC became 10:30 New York. The moment meant is now kept and shown on the new clock (`rezoneTimeInput`); what named no single moment is emptied and asked for again.
+- **Tests:** two browser tests (a correction with seconds across UTC to New York, then a look that changes only a photo version; a typed "asking now" time), seen to fail before the change, and seven unit tests.
+- **Clinical risk:** yes: the time a clinician sees in an open form, and the time sent. H-034 and H-087 updated: control, evidence, residual risk. Statuses unchanged.
+- **Found, not fixed:** the same re-run reaches every section that reads `patientId` in an effect; four of them empty or close an open form there (CQ-67).
+- **Not done / not verified:** corrections saved before this with a time changed by the defect are not searched for; the suspicion amendment and the other three forms were not crossed in a browser (they share the component); the box changes its digits when the zone does and only the label says why. The UI gates ran against the working tree's uncommitted dependency updates, which are not in this commit. No clinician reviewed it.
+
 ## 2026-12-10 - A record merged away while being typed into says so (CQ-62)
 
 - **Fixed (UI):** on the patient page, a background look that found a newer identity version while the form held unsaved typing kept the newer record aside for the banner only. If that version came with a merge, the page went on offering the old record's edit, photo and clinical forms and showed no link to the surviving record. The look now copies what a read adds (merge state, photo state, the site's zone) whatever the version, so the page says the record was merged, links to the survivor and removes the write controls.

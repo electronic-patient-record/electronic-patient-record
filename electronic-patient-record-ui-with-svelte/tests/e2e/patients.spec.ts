@@ -4829,6 +4829,83 @@ test("a record merged away at a newer version while being typed into says so and
   );
 });
 
+test("a vital-sign correction keeps its exact instant when the site's zone changes under the open form (CQ-61)", async ({
+  page,
+}) => {
+  const mine = OBS({
+    id: "o-9",
+    version: 1,
+    effective_at: "2026-10-26T13:30:42Z",
+  });
+  const sent: Json[] = [];
+  await page.route("**/api/proxy/api/patients/*/observations/o-9", (route) => {
+    sent.push(route.request().postDataJSON());
+    return json(route, 200, mine);
+  });
+  await page.route("**/api/proxy/api/patients/*/observations", (route) =>
+    json(route, 200, { observations: [mine] }),
+  );
+  const zoned = (zone: string) => ({
+    ...ANN,
+    site_time_zone: zone,
+    site_time_zone_set: true,
+  });
+  const { state, looked } = await looking(page, zoned("UTC"));
+  const section = page.getByRole("region", { name: "Vital signs" });
+  await section.getByRole("button", { name: "Correct", exact: true }).click();
+  await expect(section.getByLabel("Measured at (site time, UTC)")).toHaveValue(
+    "2026-10-26T13:30",
+  );
+  await section.getByLabel("Value (/min)").fill("82");
+  await section
+    .getByLabel("Reason for this entry (needed for an old reading)")
+    .fill("misread");
+
+  state.answer = zoned("America/New_York");
+  await looked();
+  // Still the correction, and still the same moment, now on New York's clock.
+  await expect(
+    section.getByLabel("Measured at (site time, America/New_York)"),
+  ).toHaveValue("2026-10-26T09:30");
+  await expect(section.getByLabel("Value (/min)")).toHaveValue("82");
+  // A look that brings something else new about the same patient (a photo changed elsewhere) starts nothing again.
+  state.answer = { ...zoned("America/New_York"), photo_record_version: 9 };
+  await looked();
+  await expect(
+    section.getByLabel("Measured at (site time, America/New_York)"),
+  ).toHaveValue("2026-10-26T09:30");
+  await section.getByRole("button", { name: "Save correction" }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect((sent[0] as { observation: Json }).observation).toMatchObject({
+    effective_at: "2026-10-26T13:30:42Z",
+    value: 82,
+  });
+});
+
+test("a typed time keeps the moment it meant when the site's zone changes under it (CQ-61)", async ({
+  page,
+}) => {
+  await page.route("**/api/proxy/api/patients/*/asking-now**", (route) =>
+    json(route, 200, { records: [], left_against_advice: 0 }),
+  );
+  const zoned = (zone: string) => ({
+    ...ANN,
+    site_time_zone: zone,
+    site_time_zone_set: true,
+  });
+  const { state, looked } = await looking(page, zoned("UTC"));
+  const asking = page.getByRole("region", {
+    name: "Asked now, or leaving against advice",
+  });
+  await asking.getByLabel("When (site time, UTC)").fill("2026-11-27T10:30");
+  state.answer = zoned("America/New_York");
+  await looked();
+  // 10:30 UTC is 05:30 in New York: the box does not go on saying 10:30 under New York's name.
+  await expect(
+    asking.getByLabel("When (site time, America/New_York)"),
+  ).toHaveValue("2026-11-27T05:30");
+});
+
 // A look sent before the photo changed answers with the record as it was before.
 test("a look in flight while the photo changes does not bring the old photo state back", async ({
   page,
