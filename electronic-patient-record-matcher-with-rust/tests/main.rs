@@ -36,6 +36,8 @@ mod swap;
 mod temporary_identity;
 #[path = "main/transliteration.rs"]
 mod transliteration;
+#[path = "main/tutorial.rs"]
+mod tutorial;
 #[path = "main/welsh.rs"]
 mod welsh;
 

@@ -25,6 +25,9 @@ lcov.info
 **/config/*.local.yaml
 chaos-report.json
 
+# The local try-it stack's state: made-up passwords, logs, process ids (scripts/try-it.sh).
+.try-it/
+
 # Downloaded tools (scripts/fhir-validator.sh).
 .cache/
 

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { DATASET, load, modulus11, NATIONAL_NUMBER_SYSTEM, parse, problems } from "./load.mjs";
+import { DATASET, load, modulus11, NATIONAL_NUMBER_SYSTEM, parse, problems, subjectOf } from "./load.mjs";
 
 const dataset = JSON.parse(readFileSync(DATASET, "utf8"));
 
@@ -85,11 +85,58 @@ test("a load makes each patient once with its observations and allergies, and a 
   const obs = dataset.patients.reduce((n, p) => n + (p.observations ?? []).length, 0);
   assert.equal(first.observations, obs);
   const second = await load(dataset, { url: "http://sandbox.invalid", fetchFn: fake, log: quiet });
-  assert.deepEqual(second, { created: 0, skipped: dataset.patients.length, observations: 0, allergies: 0 });
+  assert.deepEqual(second, { created: 0, skipped: dataset.patients.length, relationships: 0, observations: 0, allergies: 0 });
+  assert.equal(first.relationships, 0, "with no token nobody is placed on a care team");
+  assert.ok(!sent.some((s) => s.endsWith("/relationships")));
   assert.equal(store.size, dataset.patients.length);
 });
 
 test("a refusal from the service stops the load with what it said", async () => {
   const refuse = async () => ({ status: 403, text: async () => '{"error":"forbidden"}' });
   await assert.rejects(load(dataset, { url: "http://x.invalid", fetchFn: refuse, log: () => {} }), /403/);
+});
+
+// A token as Keycloak shapes it: header.payload.signature, the payload base64url JSON. Not signed: the loader only reads it.
+const jwt = (claims) => `e30.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.sig`;
+
+test("the holder of a token is the sub of a JWT, and nothing else is guessed", () => {
+  assert.equal(subjectOf(jwt({ sub: "abc-123" })), "abc-123");
+  assert.equal(subjectOf(jwt({ name: "no sub" })), null);
+  assert.equal(subjectOf("v4.public.payload"), null);
+  assert.equal(subjectOf("e30.not-json.sig"), null);
+  assert.equal(subjectOf(undefined), null);
+});
+
+test("with login on, the token's holder joins each new patient's care team before any clinical write", async () => {
+  const sent = [];
+  let n = 0;
+  const fake = async (url, { method, headers, body }) => {
+    const path = new URL(url).pathname;
+    const reply = (status, value) => ({ status, text: async () => JSON.stringify(value) });
+    sent.push({ method, path, token: headers.authorization, body: body ? JSON.parse(body) : null });
+    if (method === "GET") return reply(200, { results: [] });
+    if (path === "/api/patients") return reply(201, { id: `p${n++}` });
+    if (path.endsWith("/relationships"))
+      return headers.authorization === "Bearer admin" ? reply(201, {}) : reply(403, { detail: "forbidden" });
+    return reply(201, {});
+  };
+  const quiet = () => {};
+  const one = { patients: dataset.patients.slice(0, 2) };
+  const clinician = jwt({ sub: "clinician-sub" });
+  const done = await load(one, { url: "http://x.invalid", bearer: clinician, adminBearer: "admin", fetchFn: fake, log: quiet });
+  assert.equal(done.relationships, 2);
+  const writes = sent.filter((s) => s.method === "POST" && s.path.startsWith("/api/patients/p0/"));
+  assert.equal(writes[0].path, "/api/patients/p0/relationships", "the care team comes first");
+  assert.equal(writes[0].token, "Bearer admin");
+  assert.deepEqual(writes[0].body.relationship, { subject: "clinician-sub", kind: "care-team", status: "active" });
+  assert.ok(writes.length > 1 && writes.slice(1).every((s) => s.token === `Bearer ${clinician}`), "the record is written by the clinician");
+
+  // With no administrator's token the clinician's own is tried, and a refusal says what is needed.
+  await assert.rejects(load(one, { url: "http://x.invalid", bearer: clinician, fetchFn: fake, log: quiet }), /EPR_SANDBOX_ADMIN_BEARER/);
+  // A token the loader cannot read stops before anything is sent.
+  const before = sent.length;
+  await assert.rejects(load(one, { url: "http://x.invalid", bearer: "v4.public.x", fetchFn: fake, log: quiet }), /EPR_SANDBOX_SUBJECT/);
+  assert.equal(sent.length, before);
+  const named = await load(one, { url: "http://x.invalid", bearer: "v4.public.x", subject: "named", adminBearer: "admin", fetchFn: fake, log: quiet });
+  assert.equal(named.relationships, 2);
 });

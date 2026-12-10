@@ -20,6 +20,21 @@ Project site: <https://electronic-patient-record.github.io> (source: [electronic
 The Rust toolchain is pinned in [`rust-toolchain.toml`](rust-toolchain.toml) (1.100.1). The UI needs Node 26 and
 pnpm; its browser tests stub the backend, so they do not need the service.
 
+## Try it
+
+Two [tutorials](docs/tutorials/index.md), each run as written:
+
+1. [Match two records](docs/tutorials/01-match-two-records/index.md): the patient matcher on example files. Needs Git and Rust.
+2. [Run the record on your machine](docs/tutorials/02-run-the-record/index.md): the API, sign-in and the clinician
+   interface with 24 made-up patients. Needs Podman, Rust, Node 26 and pnpm.
+
+```sh
+sh scripts/try-it.sh up      # then open http://127.0.0.1:4310 and sign in as it says
+sh scripts/try-it.sh down    # stop it and delete its data
+```
+
+Development only, on `127.0.0.1` only, with made-up people.
+
 ## Run the API from a fresh clone
 
 `compose.yaml` runs the API with its database and cache. Login is enforced, so the API needs the public keys of

@@ -1,0 +1,13 @@
+# DEVELOPMENT ONLY. Layered over compose.yaml, this publishes the stack's PostgreSQL on the loopback address, so
+# an API run on the host (`cargo run -- start`) can use the same database server that Keycloak uses:
+#
+#   podman compose -f compose.yaml -f compose.dev.yaml --profile keycloak up -d --wait postgres keycloak
+#
+# compose.yaml alone publishes no database port, on purpose. Never use this file on a machine that holds real
+# data. The port is EPR_DEV_PG_PORT (default 5432; another PostgreSQL often holds 5432, so
+# scripts/try-it.sh picks 5599).
+
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:${EPR_DEV_PG_PORT:-5432}:5432"

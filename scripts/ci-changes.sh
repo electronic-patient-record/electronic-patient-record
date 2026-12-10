@@ -66,6 +66,9 @@ while IFS= read -r path; do
     scripts/fetch-lily.sh)
       swift=true
       kotlin=true ;;
+    # Read by the matcher's tests (tests/main/tutorial.rs holds the first tutorial's files to what the page says).
+    docs/tutorials/01-match-two-records/*)
+      rust=true ;;
     # Documents that no build or test reads: the docs job checks them.
     *.md | spec/* | agents/* | docs/* | locales/* | governance/* | llms.txt | llms.json | CITATION.cff | CODEOWNERS)
       ;;

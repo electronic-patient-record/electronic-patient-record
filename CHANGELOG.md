@@ -3,6 +3,14 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - One command to try the record, two tutorials, and a sandbox that loads with sign-in on (NA-1, NA-2)
+
+- **Fixed:** the sandbox loader (`scripts/sandbox/load.mjs`) with sign-in on. It was refused at the first observation (403), because a clinician writes to a record only when on the patient's care team and nothing placed them there; it had only been run with sign-in off. Given a token, it now places the token's holder on each new patient's care team with a clinical administrator's token (`EPR_SANDBOX_ADMIN_BEARER`) before any clinical write, and says which token is needed when refused. No check in the service changed.
+- **Added:** `scripts/try-it.sh up|status|down`: PostgreSQL 19 and Keycloak under Podman, the API on the host with sign-in enforced, two development users, the 24 synthetic patients, and the clinician UI, on `127.0.0.1` only, with passwords made up per run in `.try-it/` (ignored by git). `compose.dev.yaml` publishes the stack's PostgreSQL on loopback for a host-run API; the Keycloak guide had left the database address as `…`, with no published port to use.
+- **Added:** `docs/tutorials/`: 1, match two records (its example files are held to the page by the matcher's `tests/main/tutorial.rs`); 2, run the record on your machine. The README, the FAQ, the sandbox and Keycloak pages point to them. `spec/newcomers.md` holds the rules and what was found broken. Task prefix `NA`.
+- **Clinical risk:** none: development tooling and documents, synthetic data. The loader gives a development clinician a care-team relationship to made-up patients, through the API's own rules.
+- **Not done / not verified:** the full run is not in CI (NA-3) and was done by hand, twice from nothing, on macOS with Podman 5 and a warm build; not tried on Linux or Windows. The public site's tutorial still shows a decision the matcher no longer gives (NA-4). The UI in the run was built from the working tree's uncommitted dependency updates. Ran: the loader's tests, `scripts/test_try_it.sh`, the matcher's gates, the ci-changes test, docs gates; the Keycloak browser test against the stack (7 passed, 17 skipped as configured).
+
 ## 2026-12-10 - A birth year and month is read at month precision (CQ-64)
 
 - **Fixed:** the banner's `ageOn` (`src/lib/patient.ts`) took any `YYYY-MM` as a year: `2026-13` and a month of this year still to come both read "about 0 years". A month outside 1 to 12, and a month after the site's current month, now give no age (the banner says the birth date is not recorded as readable), as a full date in the future already did. Reproduced first by a failing unit test.

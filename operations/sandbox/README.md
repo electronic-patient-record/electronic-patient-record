@@ -18,7 +18,16 @@ nothing: a patient whose family name is already on record is skipped, with its o
 on, set `EPR_SANDBOX_BEARER` to a clinician's token (`scripts/keycloak-dev-token.sh`); the service decides what it may
 do. `EPR_SANDBOX_URL` sets the address in place of `--url`.
 
+**With login on, two tokens.** A clinician writes to a patient's clinical record only when on that patient's care team,
+and only a clinical administrator records who is. So the loader, given a token, first places the token's holder on each
+new patient's care team, using `EPR_SANDBOX_ADMIN_BEARER` (a token with the role `clinical-admin`; the clinician's own
+token is tried when it is unset, and a refusal says what is needed). The holder is the `sub` of a JWT, as Keycloak
+issues; for a token the loader cannot read (a PASETO), set `EPR_SANDBOX_SUBJECT`. Before 2026-12-10 the loader did not
+do this, and with login on it stopped at the first observation with 403. `sh scripts/try-it.sh up` runs all of it
+([tutorial](../../docs/tutorials/02-run-the-record/index.md)). A load that stops part-way leaves a patient without its
+observations, and a second run skips that patient: start again on a fresh database.
+
 **Never load this into a live record.** The flag is the only guard: the loader cannot tell a sandbox from a live
 service. Tested by `scripts/sandbox/test_load.mjs` (gate `docs-load-harness`) against a fake service; run once by hand
-against a real one on a fresh database (2026-11-18: 24 patients, 32 observations, 6 allergies; a second run added
-nothing).
+against a real one on a fresh database (2026-11-18, login off: 24 patients, 32 observations, 6 allergies; a second run
+added nothing. 2026-12-10, login on through Keycloak: the same, with 24 care-team relationships).

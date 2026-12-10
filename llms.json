@@ -156,6 +156,18 @@
           "description": "Twelve pages on quality attributes, from ISO/IEC 25010:2023."
         },
         {
+          "title": "Tutorials",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/docs/tutorials/index.md",
+          "path": "docs/tutorials/index.md",
+          "description": "Two tutorials run as written: match two records; run the whole record locally with made-up patients."
+        },
+        {
+          "title": "The newcomer's path",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/newcomers.md",
+          "path": "spec/newcomers.md",
+          "description": "What a newcomer is offered, and the tests and rules that keep it working."
+        },
+        {
           "title": "Roadmap",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/15-roadmap.md",
           "path": "spec/15-roadmap.md",

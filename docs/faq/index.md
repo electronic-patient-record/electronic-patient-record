@@ -10,7 +10,7 @@ No. The project has working features for identity, allergies, observations and r
 
 ### How can I try it, and which patient should I look up first?
 
-Start the local development service and set up a test account using the Keycloak guide. Load the supplied sandbox dataset into that development instance, then search for the family name `SandboxAlder` on the **Patients** page. The dataset contains 24 invented people with sample observations and allergies. With sign-in enabled, the loader needs a clinician's development token. [Setup guide](../../README.md#run-the-api-from-a-fresh-clone) · [Development sign-in](../../operations/keycloak/README.md) · [Sandbox instructions](../../operations/sandbox/README.md)
+Run `sh scripts/try-it.sh up` from the repository root: it starts the local development service with sign-in, makes two test accounts and loads the supplied sandbox dataset. Then search for the family name `SandboxAlder` on the **Patients** page. The dataset contains 24 invented people with sample observations and allergies. With sign-in enabled, the loader needs a clinician's development token and a clinical administrator's, which the script supplies. [Tutorial](../tutorials/02-run-the-record/index.md) · [Development sign-in](../../operations/keycloak/README.md) · [Sandbox instructions](../../operations/sandbox/README.md)
 
 ### Can I use it on a phone or when the connection drops?
 

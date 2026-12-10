@@ -66,8 +66,14 @@ sh scripts/keycloak-dev-user.sh dev.clinician clinician   # verified email, real
 sh scripts/keycloak-dev-token.sh                # prints an access token
 ```
 
+The whole of this page as one command, with sample patients: `sh scripts/try-it.sh up`
+([tutorial](../../docs/tutorials/02-run-the-record/index.md)).
+
 Run the API on the **host** against it (the API refuses a plain-HTTP Keycloak URL that is not loopback, so it cannot reach
-`http://keycloak:8080` from inside compose):
+`http://keycloak:8080` from inside compose). `compose.yaml` publishes no database port; for a host-run API add
+`-f compose.yaml -f compose.dev.yaml` to the `podman compose` command above, which publishes PostgreSQL on
+`127.0.0.1:${EPR_DEV_PG_PORT:-5432}` (development only), and use
+`DB_URL=postgres://epr:$POSTGRES_PASSWORD@127.0.0.1:5432/electronic_patient_record`:
 
 ```sh
 EPR_REQUIRE_AUTH=true EPR_KEYCLOAK_URL=http://127.0.0.1:8081 EPR_KEYCLOAK_REALM=epr EPR_KEYCLOAK_AUDIENCES=epr-api \

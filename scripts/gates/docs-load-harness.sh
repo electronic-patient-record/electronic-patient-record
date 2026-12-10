@@ -7,3 +7,4 @@ cd "$(dirname "$0")/../.."
 node --test scripts/load/test_load.mjs
 node --test scripts/hl7/test_send.mjs
 node --test scripts/sandbox/test_load.mjs
+sh scripts/test_try_it.sh

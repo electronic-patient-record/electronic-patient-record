@@ -18,6 +18,8 @@
 # route, record-level decisions with care relationship, purpose and consent, and break-the-glass (service spec/index.md).
 # See spec/14-implementation-status.md and tasks.md for what is built and what is not.
 #
+# To try the whole system with made-up patients in one command: sh scripts/try-it.sh up (docs/tutorials).
+#
 # Keycloak is the compose profile `keycloak`, development only (operations/keycloak/README.md). The standalone
 # scripts/podman-postgres.sh and scripts/podman-redis.sh run those two services without compose.
 #

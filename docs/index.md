@@ -17,4 +17,6 @@ Research read 2026-11-04 plus this repository's own files (requested by the auth
 | [Flexibility](flexibility/index.md) | characteristic (was portability) | packs (OS-10), tenancy (SE-5) |
 | [Safety](safety/index.md) | characteristic (new in 2023) | NFR-1; governed by [measuring clinical safety](../spec/clinical-safety/measurement.md) |
 
+New here? Start with the [tutorials](tutorials/index.md) and the [FAQ](faq/index.md).
+
 Specifications live in [`../spec/`](../spec/index.md); the plan is [`../plan.md`](../plan.md) §30.

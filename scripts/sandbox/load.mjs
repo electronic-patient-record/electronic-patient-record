@@ -4,7 +4,10 @@
 //   node scripts/sandbox/load.mjs --yes-this-is-a-sandbox [--url http://127.0.0.1:1241]
 //
 // With login on, set EPR_SANDBOX_BEARER to a clinician's token (scripts/keycloak-dev-token.sh); the service decides
-// what it may do. A second run adds nothing: a patient whose family name is already on record is skipped, with its
+// what it may do. A clinician writes to a patient's record only when on that patient's care team, and only a clinical
+// administrator records who is: so with a token the loader first places the token's holder on each new patient's care
+// team, using EPR_SANDBOX_ADMIN_BEARER (a clinical administrator's token; the same token is tried when it is unset).
+// The holder is the `sub` of a JWT, or EPR_SANDBOX_SUBJECT for a token the loader cannot read. A second run adds nothing: a patient whose family name is already on record is skipped, with its
 // observations and allergies. The data is synthetic (see `problems`): it must never be loaded into a live record, so
 // the script refuses to run without the flag.
 
@@ -74,6 +77,21 @@ export function observationBody(o, now, hoursAgo) {
   };
 }
 
+/**
+ * Who a bearer token names: the `sub` claim of a JWT (as Keycloak issues), or `null` for anything else (a PASETO, or
+ * a payload that does not parse). The token is read, never checked: the service does the checking.
+ */
+export function subjectOf(bearer) {
+  const parts = (bearer ?? "").split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const sub = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")).sub;
+    return typeof sub === "string" && sub ? sub : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Parse the command line: the flag is required. */
 export function parse(argv) {
   const opts = { url: process.env.EPR_SANDBOX_URL || "http://127.0.0.1:1241", confirmed: false };
@@ -86,16 +104,46 @@ export function parse(argv) {
 }
 
 /** Load `dataset` into the service at `url`; `fetchFn` is `fetch` or a fake. Returns what it did. */
-export async function load(dataset, { url, bearer, fetchFn = fetch, now = new Date(), log = console.log }) {
-  const headers = { "content-type": "application/json" };
-  if (bearer) headers.authorization = `Bearer ${bearer}`;
+export async function load(
+  dataset,
+  { url, bearer, adminBearer, subject, fetchFn = fetch, now = new Date(), log = console.log },
+) {
+  const headersFor = (token) => ({
+    "content-type": "application/json",
+    ...(token ? { authorization: `Bearer ${token}` } : {}),
+  });
+  const send = async (token, method, path, body) => {
+    const r = await fetchFn(`${url}${path}`, {
+      method,
+      headers: headersFor(token),
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return { status: r.status, text: await r.text() };
+  };
   const call = async (method, path, body) => {
-    const r = await fetchFn(`${url}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
-    const text = await r.text();
-    if (r.status >= 300) throw new Error(`${method} ${path}: ${r.status} ${text.slice(0, 300)}`);
+    const { status, text } = await send(bearer, method, path, body);
+    if (status >= 300) throw new Error(`${method} ${path}: ${status} ${text.slice(0, 300)}`);
     return text ? JSON.parse(text) : null;
   };
-  const done = { created: 0, skipped: 0, observations: 0, allergies: 0 };
+  // With login on, the holder of the token must be on each patient's care team before writing to the record.
+  const holder = bearer ? (subject ?? subjectOf(bearer)) : null;
+  if (bearer && !holder)
+    throw new Error(
+      "cannot tell who the token names (it is not a JWT with a sub claim): set EPR_SANDBOX_SUBJECT to the token's subject. Nothing was loaded.",
+    );
+  const joinCareTeam = async (patientId) => {
+    const path = `/api/patients/${patientId}/relationships`;
+    const { status, text } = await send(adminBearer ?? bearer, "POST", path, {
+      relationship: { subject: holder, kind: "care-team", status: "active" },
+      reason: "sandbox",
+    });
+    if (status === 403)
+      throw new Error(
+        `POST ${path}: 403. Only a clinical administrator records who is on a patient's care team: set EPR_SANDBOX_ADMIN_BEARER to a clinical administrator's token (role clinical-admin). The patient was made; its observations and allergies were not.`,
+      );
+    if (status >= 300) throw new Error(`POST ${path}: ${status} ${text.slice(0, 300)}`);
+  };
+  const done = { created: 0, skipped: 0, relationships: 0, observations: 0, allergies: 0 };
   for (const entry of dataset.patients) {
     const family = entry.patient.names[0].family;
     const found = await call("GET", `/api/patients?family=${encodeURIComponent(family)}`);
@@ -105,6 +153,10 @@ export async function load(dataset, { url, bearer, fetchFn = fetch, now = new Da
     }
     const made = await call("POST", "/api/patients", { patient: entry.patient, reason: "sandbox" });
     done.created++;
+    if (holder) {
+      await joinCareTeam(made.id);
+      done.relationships++;
+    }
     for (const [i, o] of (entry.observations ?? []).entries()) {
       await call("POST", `/api/patients/${made.id}/observations`, observationBody(o, now, i + 1));
       done.observations++;
@@ -115,7 +167,7 @@ export async function load(dataset, { url, bearer, fetchFn = fetch, now = new Da
     }
   }
   log(
-    `sandbox: ${done.created} patients made, ${done.skipped} already there, ${done.observations} observations, ${done.allergies} allergies`,
+    `sandbox: ${done.created} patients made, ${done.skipped} already there, ${done.relationships} care-team relationships, ${done.observations} observations, ${done.allergies} allergies`,
   );
   return done;
 }
@@ -132,7 +184,12 @@ async function main() {
     console.error(`refusing: the dataset is not plainly synthetic:\n${wrong.join("\n")}`);
     process.exit(2);
   }
-  await load(dataset, { url: opts.url, bearer: process.env.EPR_SANDBOX_BEARER });
+  await load(dataset, {
+    url: opts.url,
+    bearer: process.env.EPR_SANDBOX_BEARER || undefined,
+    adminBearer: process.env.EPR_SANDBOX_ADMIN_BEARER || undefined,
+    subject: process.env.EPR_SANDBOX_SUBJECT || undefined,
+  });
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

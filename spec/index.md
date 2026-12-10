@@ -63,6 +63,8 @@ repositories read the same way.
 
 Topics that span several numbered chapters and are kept whole:
 
+- [The newcomer's path](newcomers.md) — the tutorials, the one-command local stack and the sandbox, and what keeps
+  them working.
 - [Time zones](time-zones.md) — organisations, clinicians and patients in more than one zone; what assumes one today.
   Spans §5, §7, §9.
 - [Clinical safety](clinical-safety/index.md) — hazard log, safety case, the
