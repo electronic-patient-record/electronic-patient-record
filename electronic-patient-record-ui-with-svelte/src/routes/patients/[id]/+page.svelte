@@ -239,29 +239,32 @@
     lastRead = now = new Date();
     lookFailed = false;
     if (res.body.version < stored.version) return;
+    // What a read adds to the identity: the photo, the merges, the site's zone. Assigned only when it
+    // differs, so nothing re-fetches for nothing.
+    const view = {
+      photo_version: res.body.photo_version,
+      photo_record_version: res.body.photo_record_version,
+      replaced_by: res.body.replaced_by,
+      replaces: res.body.replaces,
+      merges: res.body.merges,
+      site_time_zone: res.body.site_time_zone,
+      site_time_zone_set: res.body.site_time_zone_set,
+    };
+    const viewChanged = (Object.keys(view) as (keyof typeof view)[]).some(
+      (k) => JSON.stringify(view[k]) !== JSON.stringify(stored![k]),
+    );
     if (res.body.version === stored.version) {
-      // Only what a read adds can differ. Assigned only when it does, so nothing re-fetches for nothing.
-      const view = {
-        photo_version: res.body.photo_version,
-        photo_record_version: res.body.photo_record_version,
-        replaced_by: res.body.replaced_by,
-        replaces: res.body.replaces,
-        merges: res.body.merges,
-        site_time_zone: res.body.site_time_zone,
-        site_time_zone_set: res.body.site_time_zone_set,
-      };
-      if (
-        (Object.keys(view) as (keyof typeof view)[]).some(
-          (k) => JSON.stringify(view[k]) !== JSON.stringify(stored![k]),
-        )
-      ) {
+      if (viewChanged) {
         stored = { ...stored, ...view };
         if (latest) latest = { ...latest, ...view };
       }
       return;
     }
     if (dirty) {
+      // The typing is kept, and so is the version it was typed against. What the read adds is taken
+      // now: a record merged away must say so and stop taking writes, typed into or not (CQ-62).
       latest = res.body;
+      if (viewChanged) stored = { ...stored, ...view };
     } else {
       stored = res.body;
       form = patientToForm(res.body.patient);

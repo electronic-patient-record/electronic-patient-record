@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - A record merged away while being typed into says so (CQ-62)
+
+- **Fixed (UI):** on the patient page, a background look that found a newer identity version while the form held unsaved typing kept the newer record aside for the banner only. If that version came with a merge, the page went on offering the old record's edit, photo and clinical forms and showed no link to the surviving record. The look now copies what a read adds (merge state, photo state, the site's zone) whatever the version, so the page says the record was merged, links to the survivor and removes the write controls.
+- **Tests:** a browser test (typing at version 2, version 3 arrives merged away), seen to fail before the change.
+- **Clinical risk:** yes, this changes what a clinician sees and can do on a merged record. H-016 and H-020 updated: control, evidence, residual risk. Statuses unchanged.
+- **Not done / not verified:** the unsaved typing goes out of sight with the form and is not carried to the surviving record; until the next look (about a minute) the old record still shows its forms, and the service refusing the write is the guard. The UI gates ran against the working tree's uncommitted dependency updates, which are not in this commit. No clinician reviewed it.
+
 ## 2026-12-10 - An open chart's banner age moves on at midnight (CQ-63)
 
 - **Fixed (UI):** `PatientBanner.svelte` took the date once, when it was mounted, so a chart left open over the site's midnight showed yesterday's age: a year out on a birthday, a month out for an infant. The patient page and "my record" now hand the banner their own clock (every 15 seconds, and at each read); elsewhere the banner keeps time itself.

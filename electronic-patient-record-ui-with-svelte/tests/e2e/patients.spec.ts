@@ -4791,6 +4791,44 @@ test("a merge and a withdrawn photo seen at the same version show, and typing su
   await expect(page.getByLabel("Given name")).toHaveCount(0);
 });
 
+test("a record merged away at a newer version while being typed into says so and is read-only (CQ-62)", async ({
+  page,
+}) => {
+  const OTHER = "22222222-2222-4222-8222-222222222222";
+  const { state, looked } = await looking(page, {
+    ...ANN,
+    photo_version: 2,
+    photo_record_version: 2,
+    replaced_by: null,
+    replaces: [],
+  });
+  await expect(
+    page.getByRole("button", { name: "Remove photo" }),
+  ).toBeVisible();
+  await page.getByLabel("Given name").fill("Annie");
+  // Merged into another record elsewhere, and the identity version moved on with it.
+  state.answer = {
+    ...ANN,
+    version: ANN.version + 1,
+    photo_version: 2,
+    photo_record_version: 2,
+    replaced_by: OTHER,
+    replaces: [],
+  };
+  await looked();
+  await expect(page.getByText(/This record was merged into/)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Open the surviving record" }),
+  ).toHaveAttribute("href", new RegExp(OTHER + "$"));
+  await expect(page.getByLabel("Given name")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Remove photo" })).toHaveCount(
+    0,
+  );
+  await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(
+    0,
+  );
+});
+
 // A look sent before the photo changed answers with the record as it was before.
 test("a look in flight while the photo changes does not bring the old photo state back", async ({
   page,
