@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - Correction: the release does list the UI's packages (NA-16)
+
+- **Corrected:** `spec/adoption/nis2-supplier-answers.md`, `spec/adoption/cyber-resilience-act.md` and task NA-16, written earlier the same day, said the release had no SBOM for the UI. It has one (`pnpm sbom`, checked against `pnpm-lock.yaml` in the `sbom` job). What is missing is an SBOM of the container image's layers; NA-16 now says only that.
+- **Added:** `scripts/test_release.sh` fails if the release stops listing the Rust crates or the UI, stops checking either against its lock file, or stops attaching the files (six checks).
+- **Clinical risk:** none.
+- **Not done / not verified:** no image SBOM. The release workflow was not run; the checks read its text. Ran: `sh scripts/test_release.sh`, docs gates.
+
 ## 2026-12-10 - Migration 54 is run on an outbox that holds events (HO-5)
 
 - **Added (service test):** `outbox_store::an_upgrade_with_events_owed_delivers_them_once_and_sends_no_delivered_event_again`. A scratch database is migrated to just before migration 54, given one event still owed and one already delivered, then upgraded. The owed event is delivered once and audited, nothing more is owed, and the delivered event is neither claimed nor sent again. Until now the migration had only run on empty outboxes.

@@ -93,6 +93,13 @@ check "verify requires ci-ok" yes "$(has verify 'sh scripts/require-ci-ok.sh')"
 check "image starts it" yes "$(has image 'sh scripts/smoke-image.sh')"
 check "image publishes by digest" yes "$(has image 'release-publish.sh digest')"
 check "image attests" yes "$(has image 'attest-build-provenance')"
+# The components are listed (NA-16): both Rust crates and the UI, each checked against its lock file, and none may be missing.
+check "sbom lists the crates" yes "$(has sbom 'cargo cyclonedx --format json')"
+check "sbom checks the crates" yes "$(has sbom 'check-sbom.py "sbom/\$crate.cdx.json" "\$crate/Cargo.lock"')"
+check "sbom lists the UI" yes "$(has sbom 'pnpm sbom --sbom-format cyclonedx')"
+check "sbom checks the UI" yes "$(has sbom 'check-sbom.py.*pnpm-lock.yaml')"
+check "sbom needs its files" yes "$(has sbom 'if-no-files-found: error')"
+check "the release attaches them" yes "$(has release 'sbom/\*.cdx.json')"
 check "promote waits" yes "$(has promote 'needs: \[verify, image, sbom\]')"
 check "release waits" yes "$(has release 'needs: \[verify, image, sbom, promote, conformance\]')"
 # Conformance evidence (OM-14): the validator runs for the release, the report is attached, and the notes say so.
