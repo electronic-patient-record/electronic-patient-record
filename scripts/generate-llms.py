@@ -69,6 +69,7 @@ SECTIONS = [
         ("Adoption", "spec/adoption/index.md", "What a buyer asks before adoption, where each answer is, and its state; no claim of compliance."),
         ("European Health Data Space", "spec/adoption/european-health-data-space.md", "Regulation (EU) 2025/327 read for what it asks of an EHR system, with Annex II set against this repository; not legal advice."),
         ("Cyber Resilience Act", "spec/adoption/cyber-resilience-act.md", "Where the project stands under Regulation (EU) 2024/2847, and what it offers a downstream manufacturer; not legal advice."),
+        ("EN 301 549", "spec/adoption/en-301-549.md", "The clauses of EN 301 549 (V3.2.1 and V4.1.1) that apply to the web UI and the mobile apps beside WCAG, and whether a test covers each; no conformance stated."),
         ("NIS2 supplier answers", "spec/adoption/nis2-supplier-answers.md", "What a hospital's assessor would ask of this project under Directive (EU) 2022/2555, each answer with a file or 'not offered'; not legal advice."),
         ("The newcomer's path", "spec/newcomers.md", "What a newcomer is offered, and the tests and rules that keep it working."),
         ("Roadmap", "spec/15-roadmap.md", "Milestones M0 onward."),

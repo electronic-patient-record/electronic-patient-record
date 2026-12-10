@@ -180,6 +180,12 @@
           "description": "Where the project stands under Regulation (EU) 2024/2847, and what it offers a downstream manufacturer; not legal advice."
         },
         {
+          "title": "EN 301 549",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/adoption/en-301-549.md",
+          "path": "spec/adoption/en-301-549.md",
+          "description": "The clauses of EN 301 549 (V3.2.1 and V4.1.1) that apply to the web UI and the mobile apps beside WCAG, and whether a test covers each; no conformance stated."
+        },
+        {
           "title": "NIS2 supplier answers",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/adoption/nis2-supplier-answers.md",
           "path": "spec/adoption/nis2-supplier-answers.md",

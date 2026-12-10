@@ -100,7 +100,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | HO | 4 | 7 |
 | OM | 1 | 15 |
 | AR | 1 | 1 |
-| NA | 6 | 11 |
-| **Total** | **202** | **619** |
+| NA | 7 | 12 |
+| **Total** | **203** | **620** |
 
 <!-- generated:end -->

@@ -19,7 +19,8 @@ The software **supports** compliance; it cannot **be** compliant. No certificati
   2024/2847: [where the project stands](adoption/cyber-resilience-act.md) (on the repository's facts neither a manufacturer nor a
   steward; not legal advice). NIS2, Directive (EU) 2022/2555, from a
   supplier's side: [the answers a hospital's assessor would ask for](adoption/nis2-supplier-answers.md) (one maintainer, no support
-  period and no notice within a time are what a direct supplier must take on). EN 301 549 was found missing on 2026-12-10 (task NA-6). A deployer in the EU is expected (OQ-NA1, decided 2026-12-10), so they are next.
+  period and no notice within a time are what a direct supplier must take on). EN 301 549:
+  [the clauses that apply beside WCAG, and what tests them](adoption/en-301-549.md); no conformance is stated without the manual audit (AS-12, MP-10). A deployer in the EU is expected (OQ-NA1, decided 2026-12-10), so they are next.
 
 What a buyer asks, with where each answer is and its state: [adoption](adoption/index.md).
 

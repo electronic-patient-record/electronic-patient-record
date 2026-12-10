@@ -138,3 +138,6 @@ Clinical modules, patient portal, analytics, population health and research data
     https://publications.europa.eu/resource/celex/32024R2847
   - Directive (EU) 2022/2555 (NIS2), the Official Journal text, read 2026-12-10 for [the supplier's answers](adoption/nis2-supplier-answers.md):
     https://publications.europa.eu/resource/celex/32022L2555
+  - EN 301 549 V3.2.1 (2021-03) and V4.1.1 (2026-09), ETSI's own copies, read 2026-12-10 for [the clauses that apply](adoption/en-301-549.md):
+    https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf and
+    https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf

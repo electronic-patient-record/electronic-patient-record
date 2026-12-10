@@ -44,7 +44,7 @@ job it is), **planned** (a task exists), **none** (nothing yet). "Built" never m
 | Interoperability | FHIR R4 and R5, HL7 v2 | [interoperability](../interoperability/index.md) | built for a few resources; no conformance is claimed |
 | Interoperability | Can all of a patient's data be exported? | tasks IO-4, IO-8 | planned |
 | Accessibility | WCAG 2.2 AA; a conformance report | NFR-4; task AS-12 | automated checks built; no manual audit, no report |
-| Accessibility | EN 301 549 (EU public procurement) | task NA-6 | none |
+| Accessibility | EN 301 549 (EU public procurement) | [the clauses that apply, and what tests them](en-301-549.md) | axe on every page, for part of clause 9; no manual audit, no conformance stated |
 | EU law | Does it meet the European Health Data Space's requirements for an EHR system? | [the reading](european-health-data-space.md) | no: no exchange-format interface; the access log lacks the origin of data; no manufacturer's documents |
 | Language | Reviewed translations | [translation review](../../governance/translation-review.md) | machine-written; none reviewed |
 | Operations | Backup and a tested restore | [production readiness](../../governance/production-readiness.md) | a drill script; no schedule, no witness |

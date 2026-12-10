@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - EN 301 549 beside WCAG (NA-6)
+
+- **Added:** `spec/adoption/en-301-549.md`: the clauses of EN 301 549 that apply to the web UI and to the mobile apps, read from ETSI's copies of V3.2.1 and V4.1.1, each with the test that covers it or "none". Tasks NA-18 (the platform preferences, tested) and NA-19 (a list of the accessibility features).
+- **Found:** beside WCAG, nothing covers the list of accessibility features (12.1.1), the documentation's own accessibility (12.1.2) or the preferences other than light and dark (11.7); the mobile apps have almost no accessibility test.
+- **Clinical risk:** none: a document. It states no conformance.
+- **Not done / not verified:** reviewed by no accessibility specialist. Annex C, clause 4 and V4.1.1's Annex ZA were not read row by row; which version the Official Journal cites was not checked. No test was run for this page; the evidence is the tests named, as read. Ran: docs gates.
+
 ## 2026-12-10 - How a deployer hears of a security fix (NA-17, part)
 
 - **Added:** `SECURITY.md` section 5 says that nobody is told directly, and how to be told: watch the repository's releases, or read its release feed, and where advisories are listed.
