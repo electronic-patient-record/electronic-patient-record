@@ -54,6 +54,22 @@ Conventions:
 
 ## Handoff 2026-12-10
 
+**Work in progress, end of 2026-12-10 (latest).** The GitHub release v0.2.0 exists (run 48555245401 succeeded on the
+moved tag `34ddb3c59`: image on GHCR, SBOMs and the conformance report attached), so CQ-57 is done. AR-1 landed in
+`613d42f0f`. CI on it: every job passed except "iOS app (tests, Simulator build)", which was **cancelled** (run
+48606258572), not failed; not yet looked into. `613d42f0f` is on GitHub, GitLab and CodeFloe; **Codeberg refused**
+(`Permission denied (publickey)`: only the signing key was in the agent). The working tree still holds another
+person's uncommitted changes, left alone: the UI `package.json` and `pnpm-lock.yaml` (dependency bumps) and the
+matcher's `Cargo.lock`.
+
+- [ ] **HO-10 (S) — Codeberg behind.** Load the key Codeberg accepts (`ssh-add`), then `git push origin main`.
+  **Acceptance:** `git ls-remote` on the Codeberg push URL shows the head of `main`.
+- [ ] **HO-11 (S) — The iOS job was cancelled on `613d42f0f`.** Read why (a timeout or a runner), re-run it.
+  **Acceptance:** the iOS job green on `main`, or the cause recorded.
+- [ ] **AR-2 (M) — Aggregate reporting, next slice.** Once OQ-AR1 is answered: the threshold and rounding set per
+  deployment, the measures a real statutory return needs, chosen periods; hide the navigation link from roles that
+  cannot use the page. **Acceptance:** per spec/access-control/aggregate-reporting.md, with H-093 updated.
+
 - [x] **AR-1 (M) — An anonymous aggregates-only role.** **Done 2026-12-10, first slice:** role `aggregate-reporter`, purpose `reporting`, resource `Aggregates`; `GET /api/aggregates` with six whole-service counts, 1 to 10 suppressed and others rounded to 5; the `/aggregates` screen in the UI; H-093; OQ-AR1 open for the small-number rule per jurisdiction. **Not built:** breakdowns, chosen periods, exports, scheduled returns, a per-deployment threshold. See [spec/access-control/aggregate-reporting.md](spec/access-control/aggregate-reporting.md).
 
 **Where things stand.** `main` holds the release commit `1dd0e3956`; on crates.io `electronic-patient-record` 0.2.0 and
