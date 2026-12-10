@@ -43,6 +43,7 @@ check "the Android app" "rust=false ui=false swift=false kotlin=true" electronic
 check "an iOS gate" "rust=false ui=false swift=true kotlin=false" scripts/gates/mobile-swift-test.sh
 check "an Android gate" "rust=false ui=false swift=false kotlin=true" scripts/gates/mobile-kotlin-build.sh
 check "the Lily pin is both apps'" "rust=false ui=false swift=true kotlin=true" scripts/fetch-lily.sh
+check "the banner cases shared by the web UI and both apps" "rust=false ui=true swift=true kotlin=true" spec/mobile-apps/fixtures/national-numbers.json
 check "the mobile contract is a document" "rust=false ui=false swift=false kotlin=false" spec/mobile-apps/index.md
 
 # The census: (project, path read) for every read outside the project's directory.

@@ -18,7 +18,10 @@ wins where the two disagree.
     ignored.
   - `BannerText` gives the banner's lines with the web UI's words: drill and temporary-identity alerts first, then
     `FAMILY, Given` (or "not available"), `Born: …` (or "Birth date not recorded", also for an empty string), the national
-    health number in `3 3 4` groups (or "none recorded") and the first other identifier. Nothing is shortened.
+    health number in `3 3 4` groups (or "none recorded") and the first other identifier. Nothing is shortened. Every
+    different national health number is shown, in record order, separated by ", " (`NationalNumber.all`, `.text`, `.digits`;
+    CQ-65); `NationalNumbersFixtureTests` runs the cases shared with the web UI and the Android app
+    (`spec/mobile-apps/fixtures/national-numbers.json`).
   - `Strings.english`: the words above, named as the web UI's keys where the meaning is the same.
   - **Words in 52 locales (WL-9).** `StringsTables.swift` has 22 tables of the 13 words: `zh-tw` and `pt-pt` have their own, and
     every other regional locale reads its language's `-001` table; English and an unknown locale read `Strings.english`.

@@ -15,7 +15,7 @@ public object PatientSearch {
     public const val NATIONAL_NUMBER_SYSTEM: String = "https://fhir.nhs.uk/Id/nhs-number"
 
     /** The digits of a national health number written as "943 476 5919" or "943-476-5919". */
-    public fun nationalNumberDigits(text: String): String = text.filterNot { it.isWhitespace() || it == '-' }
+    public fun nationalNumberDigits(text: String): String = NationalNumber.digits(text)
 
     /** The query items for what was entered, in the web UI's order; empty when nothing was entered. */
     public fun query(family: String, birthDate: String, nationalNumber: String): List<Pair<String, String>> {

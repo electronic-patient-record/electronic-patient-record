@@ -57,7 +57,11 @@ The same rules as [the UI's spec](../../electronic-patient-record-ui-with-svelte
 1. **Absent is not zero.** A missing value is shown as "not available", never `0`, "none" or an empty cell.
 2. **The patient banner never truncates identity.** Name, date of birth and the identifier stay whole on the smallest
    supported screen and at the largest text size: they wrap, never end in an ellipsis. A wrong-patient error is H-001
-   and a small screen raises it (H-061).
+   and a small screen raises it (H-061). **Every different national health number is shown** (CQ-65, as the web UI since
+   CQ-47): in record order, a number written twice counted once, each in `3 3 4` groups, separated by ", "; never only the
+   first, since a record with two is a record someone must look at. One set of cases,
+   [`fixtures/national-numbers.json`](fixtures/national-numbers.json), is run by the web UI, the iOS app and the Android
+   app, so the three banners cannot drift apart on this line.
 3. **Safety information is not the first thing dropped.** Allergies, alerts and unreviewed results are never behind a
    "more" control without a visible count ([mobile viewability](../mobile-viewability.md) requirement 4).
 4. **API error text.** Only a 422 list of problems (`errors`) may be shown; every other status shows the app's own words.

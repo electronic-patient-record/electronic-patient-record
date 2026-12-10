@@ -18,7 +18,10 @@ both or the difference is written here.
     (kotlinx.serialization): an omitted or `null` list is empty and an omitted or `null` value is `null`; unknown keys are
     ignored; an unknown `sex` value is an error (its serializer is a string, so `coerceInputValues` does not turn it
     into `null`).
-  - `BannerText.of` and `NationalNumber.display`: the same lines and words as the iOS app and the web UI.
+  - `BannerText.of` and `NationalNumber.display`: the same lines and words as the iOS app and the web UI. Every different
+    national health number is shown, in record order, separated by ", " (`NationalNumber.all`, `.text`, `.digits`; CQ-65);
+    `NationalNumbersFixtureTest` runs the cases shared with the web UI and the iOS app
+    (`spec/mobile-apps/fixtures/national-numbers.json`).
   - `Strings.ENGLISH` and, in `Locales` and `StringsTables.kt`, **words in 52 locales (WL-9)**: 22 tables of the 13 words, `zh-tw`
     and `pt-pt` with their own and every other regional locale reading its language's `-001` table; English and an unknown locale
     read `Strings.ENGLISH`. Eleven words are copied from the UI's tables (`strings.*.ts`; `pt-pt` is the Brazilian table with the

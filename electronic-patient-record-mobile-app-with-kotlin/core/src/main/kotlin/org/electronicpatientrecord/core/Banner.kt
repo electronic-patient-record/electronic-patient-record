@@ -5,6 +5,20 @@ public object NationalNumber {
     /** The identifier system URI. */
     public const val SYSTEM: String = "https://fhir.nhs.uk/Id/nhs-number"
 
+    /** A number as written ("943 476 5919", "943-476-5919") without its spaces and hyphens (UI `nationalNumberDigits`). */
+    public fun digits(text: String): String = text.filterNot { it.isWhitespace() || it == '-' }
+
+    /**
+     * Every different national health number among [identifiers], in record order, as digits (UI `nationalNumbers`). A
+     * number written twice, with or without spaces, is one number.
+     */
+    public fun all(identifiers: List<Identifier>): List<String> =
+        identifiers.filter { it.system == SYSTEM }.map { digits(it.value) }.distinct()
+
+    /** What a reader is shown: every different number, never only the first (CQ-47, CQ-65); `null` for none. */
+    public fun text(identifiers: List<Identifier>): String? =
+        all(identifiers).takeIf { it.isNotEmpty() }?.joinToString(", ") { display(it) }
+
     /** Ten digits as `3 3 4` groups; anything else as stored (UI `nationalNumberDisplay`). */
     public fun display(value: String): String =
         if (value.length == 10 && value.all { it in '0'..'9' }) {
@@ -28,7 +42,7 @@ public data class BannerText(
     val name: String,
     /** `Born: …`. */
     val born: String,
-    /** `National health number: …`. */
+    /** `National health number: …`: every different one, separated by ", " (CQ-65). */
     val nationalNumber: String,
     /** `Other identifier: …`, the first identifier of another system. */
     val otherIdentifier: String,
@@ -48,13 +62,13 @@ public data class BannerText(
             val parts = listOfNotNull(first?.family?.uppercase(java.util.Locale.ROOT), first?.given?.joinToString(" ")).filter { it.isNotEmpty() }
             val name = if (parts.isEmpty()) strings.notAvailable else parts.joinToString(", ")
             val birth = p.birthDate?.takeIf { it.isNotEmpty() } ?: strings.bannerNoBirthDate
-            val national = p.identifiers.firstOrNull { it.system == NationalNumber.SYSTEM }?.value
+            val national = NationalNumber.text(p.identifiers)
             val other = p.identifiers.firstOrNull { it.system != NationalNumber.SYSTEM }
             return BannerText(
                 alerts = alerts,
                 name = name,
                 born = "${strings.bannerBorn}: $birth",
-                nationalNumber = "${strings.bannerNationalNumber}: ${national?.let(NationalNumber::display) ?: strings.bannerNone}",
+                nationalNumber = "${strings.bannerNationalNumber}: ${national ?: strings.bannerNone}",
                 otherIdentifier = "${strings.bannerOtherId}: ${other?.let { "${it.system} ${it.value}" } ?: strings.bannerNone}",
             )
         }

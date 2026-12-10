@@ -14,7 +14,7 @@ public enum PatientSearch {
 
     /// The digits of a national health number written as "943 476 5919" or "943-476-5919".
     public static func nationalNumberDigits(_ text: String) -> String {
-        text.filter { !$0.isWhitespace && $0 != "-" }
+        NationalNumber.digits(text)
     }
 
     /// The query items for what was entered, in the web UI's order; empty when nothing was entered.

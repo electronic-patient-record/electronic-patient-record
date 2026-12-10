@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - The mobile banners show every national health number (CQ-65)
+
+- **Fixed (iOS, Android):** `BannerText` in both apps showed the first national health number only; the web UI has shown every different one since CQ-47. Both now show each different number, in record order, a number written twice counted once, in `3 3 4` groups, separated by ", " (`NationalNumber.digits`, `.all`, `.text`); other identifiers stay on their own line.
+- **Added:** `spec/mobile-apps/fixtures/national-numbers.json`, nine cases run by the web UI's unit tests, the iOS app's and the Android app's, so the three banners are held to one answer; `scripts/ci-changes.sh` runs all three when the fixture changes.
+- **Clinical risk:** yes, in what a banner shows; no app reaches a record yet. H-061 and H-085 updated: control, evidence, residual risk. Statuses unchanged.
+- **Not done / not verified:** the mobile tests were written with the code and not seen to fail first; no device or simulator was looked at; a byte-order mark inside a number is dropped by the web UI and not by the apps. Ran: the UI unit tests, `swift test`, the Android core and screen tests, the docs gates.
+
 ## 2026-12-10 - A background look no longer empties an open form (CQ-67)
 
 - **Fixed (UI):** the patient page handed each section `patientId={stored.id}`, and a background look replaces `stored` whole. Every section's effect that reads `patientId` then ran again though the patient was the same: an open form in the needs, death, referral or amendment section was emptied or closed, and the lists were read again. On "my record" the list of records is replaced at every look, so an open needs form was emptied every minute, and the amendment requests and disclosures were read again every minute. The patient page now hands one derived id; the three sections "my record" uses compare the id themselves.

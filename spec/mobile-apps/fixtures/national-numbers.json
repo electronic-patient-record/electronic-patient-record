@@ -1,0 +1,139 @@
+{
+  "_about": "Shared by the web UI, the iOS app and the Android app (CQ-65): what the patient banner shows for a record's identifiers. `national` is the text after the label, null when the banner says none is recorded; `other` is the one other identifier shown, null for none. Synthetic numbers.",
+  "cases": [
+    {
+      "name": "one number, grouped 3 3 4",
+      "identifiers": [
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "9434765919"
+        }
+      ],
+      "national": "943 476 5919",
+      "other": null
+    },
+    {
+      "name": "two different numbers: both, in record order",
+      "identifiers": [
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "9434765919"
+        },
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "9990000018"
+        }
+      ],
+      "national": "943 476 5919, 999 000 0018",
+      "other": null
+    },
+    {
+      "name": "the same number written three ways is one number",
+      "identifiers": [
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "9434765919"
+        },
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "943 476 5919"
+        },
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "943-476-5919"
+        }
+      ],
+      "national": "943 476 5919",
+      "other": null
+    },
+    {
+      "name": "a repeat after another number does not come back",
+      "identifiers": [
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "9990000018"
+        },
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "9434765919"
+        },
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "999 000 0018"
+        }
+      ],
+      "national": "999 000 0018, 943 476 5919",
+      "other": null
+    },
+    {
+      "name": "other identifiers stay on their own line and out of the numbers",
+      "identifiers": [
+        {
+          "system": "urn:example:mrn",
+          "value": "MRN-1"
+        },
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "9434765919"
+        },
+        {
+          "system": "urn:example:mrn",
+          "value": "MRN-2"
+        },
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "9990000018"
+        }
+      ],
+      "national": "943 476 5919, 999 000 0018",
+      "other": "urn:example:mrn MRN-1"
+    },
+    {
+      "name": "a number that is not ten digits is shown as stored",
+      "identifiers": [
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "943476591"
+        },
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "9434765919"
+        }
+      ],
+      "national": "943476591, 943 476 5919",
+      "other": null
+    },
+    {
+      "name": "a no-break space between groups is still a space",
+      "identifiers": [
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "943\u00a0476\u00a05919"
+        },
+        {
+          "system": "https://fhir.nhs.uk/Id/nhs-number",
+          "value": "9434765919"
+        }
+      ],
+      "national": "943 476 5919",
+      "other": null
+    },
+    {
+      "name": "no national number",
+      "identifiers": [
+        {
+          "system": "urn:example:mrn",
+          "value": "MRN-1"
+        }
+      ],
+      "national": null,
+      "other": "urn:example:mrn MRN-1"
+    },
+    {
+      "name": "no identifiers",
+      "identifiers": [],
+      "national": null,
+      "other": null
+    }
+  ]
+}

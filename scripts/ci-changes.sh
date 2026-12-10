@@ -66,6 +66,11 @@ while IFS= read -r path; do
     scripts/fetch-lily.sh)
       swift=true
       kotlin=true ;;
+    # Read by the UI's, the iOS app's and the Android app's tests: the three banners are held to one set of cases (CQ-65).
+    spec/mobile-apps/fixtures/*)
+      ui=true
+      swift=true
+      kotlin=true ;;
     # Read by the matcher's tests (tests/main/tutorial.rs holds the first tutorial's files to what the page says).
     docs/tutorials/01-match-two-records/*)
       rust=true ;;
