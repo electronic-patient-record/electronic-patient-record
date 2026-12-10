@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - How a deployer hears of a security fix (NA-17, part)
+
+- **Added:** `SECURITY.md` section 5 says that nobody is told directly, and how to be told: watch the repository's releases, or read its release feed, and where advisories are listed.
+- **Clinical risk:** none: words.
+- **Not done / not verified:** no advisory has been published, so the route is untried; the drill is left to the maintainer. The feed's address was not fetched. Whether GitHub's "Security alerts" watch option delivers a repository's advisories was not checked, and the page says so. Ran: docs gates.
+
 ## 2026-12-10 - Correction: the release does list the UI's packages (NA-16)
 
 - **Corrected:** `spec/adoption/nis2-supplier-answers.md`, `spec/adoption/cyber-resilience-act.md` and task NA-16, written earlier the same day, said the release had no SBOM for the UI. It has one (`pnpm sbom`, checked against `pnpm-lock.yaml` in the `sbom` job). What is missing is an SBOM of the container image's layers; NA-16 now says only that.

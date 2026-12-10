@@ -78,6 +78,17 @@ This cannot authorise testing of a deployment that someone else runs: ask its op
 Only the latest release and the `main` branch receive security fixes. The project is pre-1.0 and changes quickly; an
 older tag is not patched.
 
+**Hearing of a fix.** Nobody is told directly: the project keeps no list of who runs the software, and has no mailing
+list. A security fix arrives as a new release, with an advisory. To be told:
+
+- on GitHub, choose **Watch**, then **Custom**, then **Releases** on this repository; or
+- read the release feed, <https://github.com/electronic-patient-record/electronic-patient-record/releases.atom>, from a feed reader or a script;
+- and look at the [published advisories](https://github.com/electronic-patient-record/electronic-patient-record/security/advisories).
+
+No advisory has been published yet, so the route is untried (task NA-17). GitHub's **Security alerts** watch option
+was not checked to deliver a repository's advisories; do not rely on it alone. A deployer who must act within a set
+time needs someone who watches for them.
+
 ## 6. Scope
 
 **In scope:** the code in this repository (the service, the matcher, the clinician UI, the scripts and the workflows)
