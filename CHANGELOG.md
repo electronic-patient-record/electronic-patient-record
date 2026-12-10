@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - A background look no longer empties an open form (CQ-67)
+
+- **Fixed (UI):** the patient page handed each section `patientId={stored.id}`, and a background look replaces `stored` whole. Every section's effect that reads `patientId` then ran again though the patient was the same: an open form in the needs, death, referral or amendment section was emptied or closed, and the lists were read again. On "my record" the list of records is replaced at every look, so an open needs form was emptied every minute, and the amendment requests and disclosures were read again every minute. The patient page now hands one derived id; the three sections "my record" uses compare the id themselves.
+- **Tests:** two browser tests (the patient page at the same version and at a newer one; "my record"), seen to fail before the change: the typed reason was gone, and the lists were read twice.
+- **Clinical risk:** yes: something typed could vanish without a word. H-016 updated: control, evidence, residual risk. Status unchanged.
+- **Not done / not verified:** only the needs form was crossed in a browser; whether the extra reads before this were written to a patient's access log was not looked into; the banner's four feeds are still read at every look, on purpose. The UI gates ran against the working tree's uncommitted dependency updates, which are not in this commit. No clinician reviewed it.
+
 ## 2026-12-10 - A form's time keeps its moment when the site's zone changes under it (CQ-61)
 
 - **Fixed (UI):** in the vital signs section one effect did three jobs, and ran whenever a background look changed the site's zone or replaced the record on the page: it put the present minute into the time of a correction that was open, which would then have been saved as the reading's time. Now only another patient starts the form again; a change of emergency access reads the list again; a zone change converts the form's time. In every other typed time (`SiteTimeInput.svelte`: asking now, decision ability, a withdrawal heard, disclosures, a point of suspicion) the wall time typed under one zone was read in the new one, so 10:30 UTC became 10:30 New York. The moment meant is now kept and shown on the new clock (`rezoneTimeInput`); what named no single moment is emptied and asked for again.

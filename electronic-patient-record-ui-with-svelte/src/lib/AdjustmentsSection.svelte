@@ -53,8 +53,10 @@
   let reason = $state("");
   let reviewBy = $state("");
 
+  // The page may hand the same patient again in a new object (a background look): only another patient counts (CQ-67).
+  const forPatient = $derived(patientId);
   $effect(() => {
-    void patientId;
+    void forPatient;
     open = null;
     recording = false;
     form = emptyAdjustment();

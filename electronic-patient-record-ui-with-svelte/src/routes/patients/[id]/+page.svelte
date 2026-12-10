@@ -46,6 +46,9 @@
   const entryZone = $derived(
     stored?.site_time_zone_set ? stored.site_time_zone : undefined,
   );
+  // The patient the sections are for. A background look replaces `stored` whole; read through this, a section is
+  // told of a change only when the patient changes, so the same patient starts no form and no list again (CQ-67).
+  const storedId = $derived(stored?.id ?? "");
   let form = $state(emptyForm());
   let reason = $state("");
   let loading = $state(true);
@@ -492,19 +495,19 @@
   <!-- A record merged into another is read-only: its changes go to the surviving record. -->
   {#if !stored.replaced_by}
     <AdjustmentsSection
-      patientId={stored.id}
+      patientId={storedId}
       siteZone={stored.site_time_zone}
       load={adjustments}
       onchange={reloadAdjustments}
     />
     <DeathSection
-      patientId={stored.id}
+      patientId={storedId}
       siteZone={stored.site_time_zone ?? "UTC"}
       onchange={reloadDeath}
     />
     {#if (allergies?.status === 403 && allergies.offer) || (refusals?.status === 403 && refusals.offer)}
       <BreakGlassSection
-        patientId={stored.id}
+        patientId={storedId}
         onopened={async (until) => {
           glassUntil = until;
           await Promise.all([reloadAllergies(), reloadRefusals()]);
@@ -522,26 +525,26 @@
     {#if refusals?.status === 200 && refusals.data}
       <RefusalSection
         {entryZone}
-        patientId={stored.id}
+        patientId={storedId}
         data={refusals.data}
         onchange={reloadRefusals}
       />
     {/if}
     <AskingNowSection
       {entryZone}
-      patientId={stored.id}
+      patientId={storedId}
       refresh={glassUntil}
       siteZone={stored.site_time_zone}
     />
     <DecisionAbilitySection
       {entryZone}
-      patientId={stored.id}
+      patientId={storedId}
       refresh={glassUntil}
     />
-    <SpeakersSection patientId={stored.id} refresh={glassUntil} />
+    <SpeakersSection patientId={storedId} refresh={glassUntil} />
     {#if allergies?.status === 200 && allergies.data}
       <AllergySection
-        patientId={stored.id}
+        patientId={storedId}
         data={allergies.data}
         onchange={() => reloadAllergies()}
       />
@@ -549,29 +552,29 @@
     <!-- Reloads when emergency access is opened: a refusal under no care relationship may lift. -->
     <VitalsSection
       {entryZone}
-      patientId={stored.id}
+      patientId={storedId}
       siteZone={stored.site_time_zone ?? "UTC"}
       refresh={glassUntil}
     />
     <ReferralsSection
       {entryZone}
-      patientId={stored.id}
+      patientId={storedId}
       siteZone={stored.site_time_zone ?? "UTC"}
       refresh={glassUntil}
     />
     <WatchListSection
-      patientId={stored.id}
+      patientId={storedId}
       siteZone={stored.site_time_zone ?? "UTC"}
       refresh={glassUntil}
     />
     <AmendmentsSection
-      patientId={stored.id}
+      patientId={storedId}
       siteZone={stored.site_time_zone ?? "UTC"}
       refresh={glassUntil}
     />
     {#if !stored.replaced_by}
       <MergeSection
-        patientId={stored.id}
+        patientId={storedId}
         replaces={stored.replaces ?? []}
         merges={stored.merges}
         onchange={load}
@@ -617,10 +620,10 @@
       <button type="submit" disabled={saving}>{TEXT.save}</button>
     </form>
     <!-- Last on the page: each loads on its own, and a late one pushes nothing below it. -->
-    <ImplantsSection patientId={stored.id} refresh={glassUntil} />
+    <ImplantsSection patientId={storedId} refresh={glassUntil} />
     <DisclosuresSection
       {entryZone}
-      patientId={stored.id}
+      patientId={storedId}
       refresh={glassUntil}
       siteZone={stored.site_time_zone}
     />

@@ -4906,6 +4906,99 @@ test("a typed time keeps the moment it meant when the site's zone changes under 
   ).toHaveValue("2026-11-27T05:30");
 });
 
+test("a look that brings the same patient starts no section's form again and reads no list again (CQ-67)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}/adjustments`, (route) =>
+    json(route, 200, { adjustments: [] }),
+  );
+  const lists: string[] = [];
+  page.on("request", (r) => {
+    const m = /\/api\/proxy\/api\/patients\/[^/]+\/([a-z-]+)/.exec(r.url());
+    if (r.method() === "GET" && m?.[1] && m[1] !== "photo") lists.push(m[1]);
+  });
+  const { state, looked } = await looking(page, {
+    ...ANN,
+    photo_version: null,
+    photo_record_version: 1,
+  });
+  const section = page.getByRole("region", {
+    name: "Needs and reasonable adjustments",
+  });
+  await section.getByRole("button", { name: "Record a need" }).click();
+  await section.getByLabel("Reason (kept in the history)").fill("she asked");
+  await page.waitForLoadState("networkidle");
+  const tally = () => {
+    const t: Record<string, number> = {};
+    // Every look reads again what the banner shows, on purpose: these four are the page's own calls.
+    const banner = ["allergies", "adjustments", "death", "treatment-refusals"];
+    for (const l of lists) if (!banner.includes(l)) t[l] = (t[l] ?? 0) + 1;
+    return t;
+  };
+  const before = tally();
+
+  // The same patient at the same version; only what a read adds has changed.
+  state.answer = { ...ANN, photo_version: null, photo_record_version: 2 };
+  await looked();
+  await expect(section.getByLabel("Reason (kept in the history)")).toHaveValue(
+    "she asked",
+  );
+  // And at a newer version, with nothing typed into the identity form.
+  state.answer = {
+    ...ANN,
+    version: ANN.version + 1,
+    photo_version: null,
+    photo_record_version: 2,
+  };
+  await looked();
+  await expect(section.getByLabel("Reason (kept in the history)")).toHaveValue(
+    "she asked",
+  );
+  await page.waitForLoadState("networkidle");
+  expect(tally()).toEqual(before);
+});
+
+test("my record's minute look starts no form again and reads no list again (CQ-67)", async ({
+  page,
+}) => {
+  await stubAllergies(page);
+  await page.route("**/api/proxy/api/me/patients", (route) =>
+    json(route, 200, { records: [{ relationship: "self", patient: ANN }] }),
+  );
+  await page.route(`**/api/proxy/api/patients/${ANN.id}/adjustments`, (route) =>
+    json(route, 200, { adjustments: [] }),
+  );
+  const lists: string[] = [];
+  page.on("request", (r) => {
+    const m = /\/api\/proxy\/api\/patients\/[^/]+\/([a-z-]+)/.exec(r.url());
+    if (r.method() === "GET" && m?.[1]) lists.push(m[1]);
+  });
+  await page.goto("/en-001/my-record");
+  const section = page.getByRole("region", {
+    name: "Needs and reasonable adjustments",
+  });
+  await section.getByRole("button", { name: "Record a need" }).click();
+  await section.getByLabel("Reason (kept in the history)").fill("I asked");
+  await page.waitForLoadState("networkidle");
+  const once = (name: string) => lists.filter((l) => l === name).length;
+  const before = {
+    amendments: once("amendments"),
+    disclosures: once("disclosures"),
+  };
+
+  const answered = page.waitForResponse("**/api/proxy/api/me/patients");
+  await lookAgain(page);
+  await (await answered).finished();
+  await page.waitForLoadState("networkidle");
+  await expect(section.getByLabel("Reason (kept in the history)")).toHaveValue(
+    "I asked",
+  );
+  expect({
+    amendments: once("amendments"),
+    disclosures: once("disclosures"),
+  }).toEqual(before);
+});
+
 // A look sent before the photo changed answers with the record as it was before.
 test("a look in flight while the photo changes does not bring the old photo state back", async ({
   page,

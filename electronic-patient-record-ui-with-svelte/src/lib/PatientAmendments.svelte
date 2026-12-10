@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { Busy } from "#lib/busy.svelte.js";
   // A patient asks for a vital sign in their own record to be corrected, sees the state of each
   // request, withdraws one before it is decided, and states that they disagree with a refusal (RC-4,
@@ -71,9 +72,11 @@
     readings = o.observations;
     allergies = g.data?.allergies ?? null;
   }
+  // The page may hand the same patient again in a new object (a background look): only another patient counts (CQ-67).
+  const forPatient = $derived(patientId);
   $effect(() => {
-    void patientId;
-    void load();
+    void forPatient;
+    untrack(() => void load());
   });
 
   function report(

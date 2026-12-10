@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   // The patient's own list of disclosures outside (OM-4, H-090; UNREVIEWED wording): where their information went, to
   // whom, why and on what basis, and when they were told. The API lists only those they were told about and none entered
   // in error, and says nothing of the rest; this page filters again, and its words say nothing of the rest either. A
@@ -51,9 +52,11 @@
         : null;
   }
 
+  // The page may hand the same patient again in a new object (a background look): only another patient counts (CQ-67).
+  const forPatient = $derived(patientId);
   $effect(() => {
-    void patientId;
-    void load();
+    void forPatient;
+    untrack(() => void load());
   });
 
   const when = (t: string) => siteWhenText(t, siteZone);
