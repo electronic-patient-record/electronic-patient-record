@@ -103,7 +103,7 @@
     if (problem) message = TEXT[problem];
     else if (res.status === 200) {
       message = null;
-      lastRead = new Date();
+      lastRead = now = new Date();
       lookFailed = false;
       records = res.body.records;
       for (const e of res.body.records) void loadNeeds(e.patient.id, refresh);
@@ -289,6 +289,7 @@
       <PatientBanner
         stored={{ ...entry.patient, photo_version: entry.photo_version }}
         purpose="patient-access"
+        today={now}
         allergies={allergyById[entry.patient.id] ?? null}
       />
       {#if entry.relationship === "proxy"}<p>{TEXT.myRecordProxy}</p>{/if}

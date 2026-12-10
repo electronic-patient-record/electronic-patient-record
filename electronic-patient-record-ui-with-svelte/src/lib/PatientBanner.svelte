@@ -24,7 +24,7 @@
   // `patient-access`; staff pages leave it to the picker.
   let {
     stored,
-    today = new Date(),
+    today,
     purpose,
     allergies = null,
     death = null,
@@ -32,6 +32,8 @@
     refusals = null,
   }: {
     stored: Stored;
+    // The instant the age is counted at. A page that keeps its own clock hands it in; without one
+    // the banner keeps time itself, so an open chart's age moves on at the site's midnight (CQ-63).
     today?: Date;
     purpose?: string;
     // What the allergy call returned, or null while it is still loading. The page makes the call
@@ -44,6 +46,13 @@
     // What the refusal-of-treatment call returned (RF-7). Staff pages pass it; a patient's own view does not ask.
     refusals?: RefusalLoad | null;
   } = $props();
+  let clock = $state(new Date());
+  $effect(() => {
+    if (today) return;
+    const tick = setInterval(() => (clock = new Date()), 15_000);
+    return () => clearInterval(tick);
+  });
+  const asOf = $derived(today ?? clock);
   const refusalLine = $derived(bannerRefusals(refusals));
   const deathLine = $derived(bannerDeath(death));
   const needsLine = $derived(bannerAdjustments(adjustments));
@@ -123,7 +132,7 @@
     p.identifiers.find((i) => i.system !== NATIONAL_NUMBER_SYSTEM),
   );
   const age = $derived.by(() => {
-    const a = ageOn(p.birth_date, today, stored.site_time_zone);
+    const a = ageOn(p.birth_date, asOf, stored.site_time_zone);
     if (!a) return TEXT.bannerNoBirthDate;
     if (a.months !== undefined)
       return TEXT.bannerAgeMonths.replace("{n}", String(a.months));

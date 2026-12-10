@@ -144,7 +144,7 @@
       message = TEXT.notFound;
     } else if (res.status === 200) {
       stored = res.body;
-      lastRead = new Date();
+      lastRead = now = new Date();
       form = patientToForm(res.body.patient);
       reason = "";
       allergies = null;
@@ -236,7 +236,7 @@
       lookFailed = true;
       return;
     }
-    lastRead = new Date();
+    lastRead = now = new Date();
     lookFailed = false;
     if (res.body.version < stored.version) return;
     if (res.body.version === stored.version) {
@@ -452,6 +452,7 @@
 {#if stored}
   <PatientBanner
     stored={latest ?? stored}
+    today={now}
     {allergies}
     {death}
     {adjustments}

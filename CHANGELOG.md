@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - An open chart's banner age moves on at midnight (CQ-63)
+
+- **Fixed (UI):** `PatientBanner.svelte` took the date once, when it was mounted, so a chart left open over the site's midnight showed yesterday's age: a year out on a birthday, a month out for an infant. The patient page and "my record" now hand the banner their own clock (every 15 seconds, and at each read); elsewhere the banner keeps time itself.
+- **Tests:** a browser test crosses the site's midnight (Auckland) for an adult and an infant with no reload; two unit tests. The browser test and one unit test were seen to fail before the change.
+- **Clinical risk:** yes, this changes what a clinician sees (the age). H-016 updated: control, evidence, residual risk. Status unchanged.
+- **Not done / not verified:** the age can be up to 15 seconds late, and later in a tab the browser has put to sleep; it uses the device's clock; "my record" and the summary and access pages were not crossed over midnight in a browser. The UI gates ran against the working tree's uncommitted dependency updates, which are not in this commit. No clinician reviewed it.
+
 ## 2026-12-10 - Where the project stands under the Cyber Resilience Act (NA-9)
 
 - **Added:** `spec/adoption/cyber-resilience-act.md`, a dated statement from the Official Journal text of Regulation (EU) 2024/2847 (Articles 2, 3, 24, 25, 64(10) and 71, recitals 15 to 20): scope, the medical device exclusion, what makes open-source supply commercial, the steward's duties, the dates, who the regulation does reach, and what the project offers a downstream manufacturer. Task NA-15, open question OQ-NA6. The security page, the adoption page and the compliance chapter point to it.

@@ -5581,6 +5581,38 @@ test("a merge refused for a rule says so in the page's language, naming the othe
   await expect(page.getByText(english)).toBeVisible();
 });
 
+test("an open chart's banner age moves on at the site's midnight, in years and in months, with no reload (CQ-63)", async ({
+  page,
+}) => {
+  // The site is in Auckland (UTC+13 in March). Its midnight of 14 March is 11:00 UTC on the 13th.
+  await page.clock.install({ time: new Date("2026-03-13T10:59:00Z") });
+  await stubAllergies(page);
+  let birth = "1980-03-14";
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, {
+      ...ANN,
+      patient: { ...ANN.patient, birth_date: birth },
+      replaced_by: null,
+      replaces: [],
+      site_time_zone: "Pacific/Auckland",
+      site_time_zone_set: true,
+    }),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const banner = page.getByRole("region", { name: "Patient banner" });
+  await expect(banner).toContainText("45 years");
+  await page.clock.fastForward("02:00");
+  await expect(banner).toContainText("46 years");
+
+  // An infant born 2026-01-14: one month old until the site's 14 March.
+  birth = "2026-01-14";
+  await page.clock.setSystemTime(new Date("2026-03-13T10:59:00Z"));
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await expect(banner).toContainText("1 months");
+  await page.clock.fastForward("02:00");
+  await expect(banner).toContainText("2 months");
+});
+
 test("the banner's age is counted on the site's calendar day, not the reader's", async ({
   page,
 }) => {

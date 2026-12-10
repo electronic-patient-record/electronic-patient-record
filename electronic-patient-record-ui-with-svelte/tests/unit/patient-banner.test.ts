@@ -127,3 +127,35 @@ describe("PatientBanner (CQ-35, ID-7)", () => {
     expect(alerts.join()).toContain(STRINGS.bannerMerged.slice(0, 12));
   });
 });
+
+describe("the banner's own clock (CQ-63)", () => {
+  it("moves the age on at the site's midnight when no date is handed to it", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+    try {
+      // Born 1980-02-14: the birthday starts ten seconds from now, by the site's (UTC) calendar.
+      vi.setSystemTime(new Date("2026-02-13T23:59:50Z"));
+      render(PatientBanner, { stored: stored() });
+      expect(screen.getByText(/45 years/)).toBeTruthy();
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(screen.getByText(/46 years/)).toBeTruthy();
+      expect(screen.queryByText(/45 years/)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps to the date it is handed", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-02-13T23:59:50Z"));
+      render(PatientBanner, {
+        stored: stored(),
+        today: new Date("2026-02-13T23:59:50Z"),
+      });
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(screen.getByText(/45 years/)).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
