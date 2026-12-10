@@ -865,3 +865,170 @@ async fn a_suspicion_message_for_the_patient_that_names_no_patient_is_refused() 
         vec!["suspicion-without-patient".to_string()]
     );
 }
+
+/// The first migration of the move to `axa-transactional-outbox` 0.5.0 (`sending_since`, new functions and guard).
+const OUTBOX_SENDING: i64 = 20_261_206_000_054;
+
+/// A new database migrated to just before [`OUTBOX_SENDING`], dropped when the test ends (best effort).
+struct BeforeSending {
+    db: PgPool,
+    admin: PgPool,
+    name: String,
+    url: String,
+}
+
+impl BeforeSending {
+    async fn new() -> Self {
+        let (base, _) = url()
+            .rsplit_once('/')
+            .map(|(b, n)| (b.to_string(), n.to_string()))
+            .expect("a database URL");
+        let name = format!("epr_scratch_{}_{}", std::process::id(), nanos());
+        let admin = PgPool::connect(&url()).await.expect("connect admin");
+        sqlx::raw_sql(AssertSqlSafe(format!("CREATE DATABASE {name}")))
+            .execute(&admin)
+            .await
+            .expect("create scratch db");
+        let url = format!("{base}/{name}");
+        let db = PgPool::connect(&url).await.expect("connect scratch");
+        for m in electronic_patient_record::MIGRATOR
+            .iter()
+            .filter(|m| m.version < OUTBOX_SENDING)
+        {
+            sqlx::raw_sql(AssertSqlSafe(m.sql.as_str().to_string()))
+                .execute(&db)
+                .await
+                .unwrap_or_else(|e| panic!("{}: {e}", m.description));
+        }
+        Self {
+            db,
+            admin,
+            name,
+            url,
+        }
+    }
+
+    /// Run [`OUTBOX_SENDING`] and every migration after it, each in a transaction unless it says otherwise.
+    async fn upgrade(&self) {
+        for m in electronic_patient_record::MIGRATOR
+            .iter()
+            .filter(|m| m.version >= OUTBOX_SENDING)
+        {
+            let sql = AssertSqlSafe(m.sql.as_str().to_string());
+            if m.no_tx {
+                sqlx::raw_sql(sql).execute(&self.db).await
+            } else {
+                let mut tx = self.db.begin().await.unwrap();
+                let done = sqlx::raw_sql(sql).execute(&mut *tx).await;
+                tx.commit().await.unwrap();
+                done
+            }
+            .unwrap_or_else(|e| panic!("{}: {e}", m.description));
+        }
+    }
+
+    async fn has_sending_since(&self) -> bool {
+        sqlx::query_scalar(
+            "SELECT EXISTS (SELECT 1 FROM information_schema.columns
+             WHERE table_name = 'axa_outbox_owed' AND column_name = 'sending_since')",
+        )
+        .fetch_one(&self.db)
+        .await
+        .unwrap()
+    }
+
+    async fn finish(self) {
+        self.db.close().await;
+        let _ = sqlx::raw_sql(AssertSqlSafe(format!(
+            "DROP DATABASE IF EXISTS {} WITH (FORCE)",
+            self.name
+        )))
+        .execute(&self.admin)
+        .await;
+    }
+}
+
+/// HO-5: migration 54 had only run on empty outboxes. Here the database holds an event still owed and one already
+/// delivered when it is upgraded; afterwards the owed one is delivered once and audited, and the delivered one is not
+/// sent again. The rows are written on the old schema by today's `outbox::enqueue` (the event and payload tables did
+/// not change), and the delivery of the second is written as the old relay's attempts were.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn an_upgrade_with_events_owed_delivers_them_once_and_sends_no_delivered_event_again() {
+    let before = BeforeSending::new().await;
+    assert!(!before.has_sending_since().await, "the schema before it");
+    let recipient = format!("sink-{}", nanos());
+    let payload = serde_json::json!({"n": 1});
+    let owed = enqueue(&before.db, event(&recipient, None, &payload)).await;
+    let done = enqueue(&before.db, event(&recipient, None, &payload)).await;
+    for outcome in ["claimed", "delivered"] {
+        sqlx::query(
+            "INSERT INTO axa_outbox_attempts (event_id, outcome, relay, claim)
+             VALUES ($1::uuid, $2, '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002')",
+        )
+        .bind(&done)
+        .bind(outcome)
+        .execute(&before.db)
+        .await
+        .unwrap();
+    }
+    let owing = "SELECT count(*) AS n FROM axa_outbox_owed WHERE event_id = $1::uuid";
+    assert_eq!(count(&before.db, owing, &owed).await, 1, "owed before");
+    assert_eq!(count(&before.db, owing, &done).await, 0, "delivered before");
+
+    before.upgrade().await;
+    assert!(before.has_sending_since().await);
+    assert_eq!(
+        count(
+            &before.db,
+            "SELECT count(*) AS n FROM axa_outbox_owed
+             WHERE event_id = $1::uuid AND state = 'pending' AND sending_since IS NULL",
+            &owed
+        )
+        .await,
+        1,
+        "still owed after the migration, untouched"
+    );
+
+    let (all, calls) = sinks(&recipient, false);
+    let outbox = Outbox::connect_existing(&before.url, quick())
+        .await
+        .expect("the upgraded outbox is the one axa expects");
+    let (stop, stopped) = watch::channel(false);
+    let task = tokio::spawn(outbox::run(outbox, all, stopped));
+    assert_eq!(wait_for(&before.db, &owed, "delivered", 1).await, 1);
+    settle().await;
+    stop.send(true).unwrap();
+    tokio::time::timeout(Duration::from_secs(10), task)
+        .await
+        .expect("the relay stops")
+        .unwrap();
+
+    assert_eq!(
+        calls.load(Ordering::SeqCst),
+        1,
+        "only the owed event is sent, once"
+    );
+    assert_eq!(attempts(&before.db, &owed, "claimed").await, 1);
+    assert_eq!(
+        attempts(&before.db, &done, "delivered").await,
+        1,
+        "not delivered again"
+    );
+    assert_eq!(
+        attempts(&before.db, &done, "claimed").await,
+        1,
+        "not claimed again"
+    );
+    assert_eq!(
+        count(&before.db, owing, &owed).await,
+        0,
+        "nothing more is owed"
+    );
+    assert_eq!(
+        audited(&before.db, &owed, 0).await,
+        1,
+        "the delivery is audited"
+    );
+    before.finish().await;
+}

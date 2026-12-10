@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - Migration 54 is run on an outbox that holds events (HO-5)
+
+- **Added (service test):** `outbox_store::an_upgrade_with_events_owed_delivers_them_once_and_sends_no_delivered_event_again`. A scratch database is migrated to just before migration 54, given one event still owed and one already delivered, then upgraded. The owed event is delivered once and audited, nothing more is owed, and the delivered event is neither claimed nor sent again. Until now the migration had only run on empty outboxes.
+- **Found:** no fault.
+- **Clinical risk:** none: a test.
+- **Not done / not verified:** the test was not seen failing. The delivered event's attempts were written by hand in the old relay's form. Events claimed, failed or held at the moment of the upgrade are not covered. Ran against PostgreSQL 19 in Podman: the seventeen outbox tests, `service-fmt`, `service-clippy`.
+
 ## 2026-12-10 - The as-at tests ask the database what time it is (HO-3)
 
 - **Fixed (service tests):** `tests/entries_store.rs` read the test host's clock seven times and compared it with times the database had stamped. Where the two clocks differ (the Podman VM after sleep) a time read on the host fell before a write it was meant to follow, and two tests failed. They now ask the database (`db_now`).
