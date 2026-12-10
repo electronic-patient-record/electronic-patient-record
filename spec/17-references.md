@@ -122,3 +122,13 @@ Clinical modules, patient portal, analytics, population health and research data
 - OpenEMR release features (OM, 2026-12-08; [spec](openemr/index.md)):
   - OpenEMR Project Wiki, Release Features, revision 37617: https://www.open-emr.org/wiki/index.php/Release_Features
   - Pointed to by that page and not read: https://github.com/openemr/openemr/releases and https://github.com/openemr/openemr/blob/master/CHANGELOG.md
+- Adoption (NA, 2026-12-10; [spec](adoption/index.md)); read as search summaries, not as full texts:
+  - European Health Data Space, Regulation (EU) 2025/327: https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng and
+    https://health.ec.europa.eu/ehealth-digital-health-and-care/european-health-data-space-regulation-ehds_en
+  - Cyber Resilience Act, Regulation (EU) 2024/2847, reporting: https://digital-strategy.ec.europa.eu/en/policies/cra-reporting ;
+    OpenSSF, the CRA for stewards: https://policy.openssf.org/CRA/stewards-one-pager.html
+  - NIS2, Directive (EU) 2022/2555, the Commission's questions and answers:
+    https://digital-strategy.ec.europa.eu/en/faqs/directive-measures-high-common-level-cybersecurity-across-union-nis2-directive-faqs
+  - EN 301 549 v4.1.1 (a vendor's account): https://www.deque.com/blog/en-301-549-v4-1-1-is-final-what-changed-what-it-means-and-what-you-should-do/
+  - DTAC, the form of 2026-02-24: https://transform.england.nhs.uk/key-tools-and-info/digital-technology-assessment-criteria-dtac
+  - OpenSSF Best Practices criteria: https://www.bestpractices.dev/criteria/0

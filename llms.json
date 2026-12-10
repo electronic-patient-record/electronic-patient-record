@@ -162,6 +162,12 @@
           "description": "Two tutorials run as written: match two records; run the whole record locally with made-up patients."
         },
         {
+          "title": "Adoption",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/adoption/index.md",
+          "path": "spec/adoption/index.md",
+          "description": "What a buyer asks before adoption, where each answer is, and its state; no claim of compliance."
+        },
+        {
           "title": "The newcomer's path",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/newcomers.md",
           "path": "spec/newcomers.md",

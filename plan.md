@@ -2449,3 +2449,91 @@ module they extend.
 
 Only one page was read, and it stops at 7.0.4. Nothing in OpenEMR was run or seen working. The UK analogues named were not re-read. No
 hazard row was added: OM-1, OM-2, OM-3, OM-6, OM-7, OM-8, OM-10 and OM-11 are clinical and are candidates for the Clinical Safety Officer.
+
+## 44. Research pass 2026-12-10: the newcomer's path, and what a buyer asks before adoption
+
+Asked for on 2026-12-10: improve the project for production use in medical, clinical, hospital and government settings, and for
+newcomers to try, learn and adopt. Spec: [`spec/newcomers.md`](spec/newcomers.md) and [`spec/adoption`](spec/adoption/index.md). Tasks NA-1
+to NA-11; open questions OQ-NA1 to OQ-NA3. **Method:** the newcomer's path was walked on one machine from an empty database, and what
+broke was fixed (NA-1, NA-2). The buyer's side is a reading of six web searches on 2026-12-10, mostly secondary sources (law firms,
+vendors, agency pages); **no regulation's text was read**, and each statement below that rests on them is marked.
+
+### 44.1 Assessment
+
+**The newcomer's path was broken, and nothing would have said so.** Three breaks, each found by doing what the documents say:
+
+1. The sandbox loader was refused (403) at the first observation with sign-in on. A clinician writes only when on the patient's care
+   team, and nothing placed them there. The loader had only ever been run with sign-in off, which the compose stack does not allow.
+2. The Keycloak guide runs the API on the host with `DB_URL=…`, but the compose stack publishes no database port.
+3. The public site's tutorial shows `auto_link` for a pair that has been `review` since matcher 0.9.0 (2026-11-25).
+
+The cause is the same each time: a document that states an outcome, with no test or dated run behind it. The repository holds its code
+to its specification by census tests; its tutorials had nothing. The rule adopted is in the spec: a tutorial is run as written, dated,
+and held by a test where one can hold it.
+
+**For a buyer, the repository answers the United Kingdom and United States questions and is nearly silent on the European Union's.**
+[`spec/12-compliance.md`](spec/12-compliance.md) and the governance pack cover DCB0129 and DCB0160, DTAC, the DSPT, UK GDPR, HIPAA and
+ONC. A search of the repository on 2026-12-10 found no mention of EN 301 549, NIS2 or the Cyber Resilience Act, and the European Health
+Data Space only as a source of dates. Each of the four reaches an electronic health record sold or run in the EU. Whether any deployer in
+the EU is expected is not known (OQ-NA1), so the advice is to write down the position, not to build for it.
+
+**There is no single page a buyer can be handed.** The evidence exists in many places (the hazard log, the path to production, the
+DPIA draft, the crypto inventory, the SBOM on each release). A procurement officer, a Clinical Safety Officer and a security assessor
+each ask a different question and none of them starts at `spec/index.md`. [`spec/adoption`](spec/adoption/index.md) is that page:
+each question, where the answer is, and its state, without one claim of compliance.
+
+### 44.2 What a buyer asks that the repository did not answer
+
+| Ask | What the sources say | Here today | Task |
+|---|---|---|---|
+| Accessibility to **EN 301 549** (EU public procurement) | v3.2.1 is the version cited in the Official Journal, on WCAG 2.1 AA; v4.1.1, on WCAG 2.2 AA with annexes for the European Accessibility Act, was published by ETSI on 2026-09-02 and is not yet cited **[secondary sources; not checked against ETSI or the Official Journal]**. Testing to WCAG alone is said not to cover the standard's other clauses | WCAG 2.2 AA is the target (NFR-4); automated axe checks; no manual audit, no conformance report (AS-12) | NA-6 |
+| **EHDS**, Regulation (EU) 2025/327: an EHR system carries a European interoperability component and a European logging component | General application from 2027-03-26; the first data categories (patient summary, prescriptions) from 2029-03-26, more (images, laboratory results, discharge reports) from 2031-03-26; requirements in Annex II; exchange in the European EHR exchange format **[summaries differ on details; the articles were not read]** | IPS is planned (IO-5); audit of every read and write is built; nothing maps either to Annex II | NA-7 |
+| **NIS2**, Directive (EU) 2022/2555: a hospital's supplier is part of its supply-chain security | Health is an Annex I sector; Article 21 lists supply-chain security among the minimum measures; ENISA published procurement guidelines for hospitals in 2026 that name EHR vendors **[the guidelines were found, not read]** | SBOM, signed images and a vulnerability policy exist; nothing is written for a buyer who must assess a supplier | NA-8 |
+| **Cyber Resilience Act**, Regulation (EU) 2024/2847 | Manufacturers' reporting duties applied from 2026-09-11. Software not supplied in the course of a commercial activity is said to be out of scope; an "open-source software steward" has lighter duties, with reporting from 2027-12-11 by most sources **[sources conflict on the steward date; whether this project has a steward, and how medical device software is treated, were not established]** | `SECURITY.md` has a disclosure policy and private reporting is on; no statement of the project's position | NA-9 |
+| **DTAC**, the form of 2026-02-24 | The earlier form was to be retired by 2026-04-06; five areas unchanged, about a quarter fewer questions, less duplication with the DSPT **[the form was not downloaded]** | The compliance chapter names "DTAC (2026 form)"; no answers drafted against it | NA-10 |
+| A recognised open-source health signal | OpenSSF Best Practices badge (passing, silver, gold; self-attested with reasons) and Scorecard (automated checks) | QI-15 (Scorecard) is open; nothing for the badge | NA-11 |
+
+### 44.3 Ideas, ranked
+
+| Rank | Idea | Value | Cost and risk |
+|---|---|---|---|
+| 1 | **The try-it run on a schedule** (NA-3) | The path broke unseen once already | S. Risk: a slow or flaky nightly job that is ignored |
+| 2 | **Correct the public tutorial** (NA-4) | The first thing a newcomer runs must be true | S; 52 machine-written locales |
+| 3 | **An adoption page: each buyer's question, the evidence, its state** ([spec/adoption](spec/adoption/index.md)) | One address for procurement, safety and security readers | S, done in this pass as a first version. Risk: read as a claim; it says "not done" on most lines |
+| 4 | **A written position on EU law** (NA-7, NA-8, NA-9) | A deployer in the EU can see what is theirs to do | S each, with legal review. Risk: a position written from summaries; each must be read from the text first |
+| 5 | **EN 301 549 beside WCAG** (NA-6) | Public procurement in the EU asks for the standard, not for WCAG | M with AS-12; needs a manual audit by a person |
+| 6 | **DTAC answers as a draft** (NA-10) | An NHS buyer asks for the form | M; a deployer completes it, the project can only prepare its half |
+| 7 | **OpenSSF Best Practices badge** (NA-11) | A known checklist, answered in public | S. Risk: a badge read as assurance of clinical safety, which it is not |
+| 8 | **More tutorials** (NA-5) | The HL7 feed, the patient's view, merge, emergency access, audit | M |
+
+### 44.4 Risks
+
+- A page of evidence read as a statement of compliance. Every line of the adoption page says its state, and the page says no
+  certification is claimed.
+- EU positions written from law-firm summaries. NA-7 to NA-9 each begin with reading the text.
+- A try-it stack copied into a real deployment. The script and `compose.dev.yaml` say development only; the script binds loopback
+  only and keeps sign-in on.
+- A development clinician placed on every sandbox patient's care team teaches the wrong habit. The tutorial says why it is so and that
+  only an administrator may do it.
+
+### 44.5 Order of work
+
+NA-3 and NA-4 first: they protect what was just fixed. Then OQ-NA1 (is an EU deployer expected?), which decides whether NA-6 to NA-9
+are next or parked. NA-10 with the first NHS deployer. NA-11 and NA-5 whenever there is a spare day.
+
+### 44.6 Not done, not verified
+
+No regulation, directive, standard or form was read: only search summaries of them. The dates above are as the summaries gave them.
+The try-it run was made on macOS with Podman 5 and a warm build cache only. No buyer, procurement officer, Clinical Safety Officer or
+security assessor was asked what they ask for. No hazard row was added: nothing here changes what a clinician sees.
+
+### 44.7 Sources
+
+Read as search results on 2026-12-10, not as full texts:
+
+- EHDS: <https://health.ec.europa.eu/ehealth-digital-health-and-care/european-health-data-space-regulation-ehds_en>, <https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng>
+- Cyber Resilience Act: <https://digital-strategy.ec.europa.eu/en/policies/cra-reporting>, <https://policy.openssf.org/CRA/stewards-one-pager.html>
+- NIS2: <https://digital-strategy.ec.europa.eu/en/faqs/directive-measures-high-common-level-cybersecurity-across-union-nis2-directive-faqs>; ENISA, procurement guidelines for the cybersecurity of hospitals and healthcare providers: <https://www.enisa.europa.eu/sites/default/files/2026-07/Procurement%20guidelines%20for%20the%20cybersecurity%20of%20hospitals%20and%20healthcare%20providers.pdf>
+- EN 301 549: <https://www.deque.com/blog/en-301-549-v4-1-1-is-final-what-changed-what-it-means-and-what-you-should-do/> (a vendor), <https://www.w3.org/WAI/news/2025-10-21/wcag22-iso>
+- DTAC: <https://transform.england.nhs.uk/key-tools-and-info/digital-technology-assessment-criteria-dtac>, <https://innovation.nhs.uk/news/updated-nhs-england-digital-technology-assessment-criteria-dtac-form-and-guidance/>
+- OpenSSF: <https://www.bestpractices.dev/criteria/0>, <https://github.com/ossf/scorecard/blob/main/docs/checks.md>

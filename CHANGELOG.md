@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - Research: what a buyer asks before adoption (NA-6 to NA-11)
+
+- **Added:** `plan.md` §44 (the newcomer's path as walked, and what a hospital or government buyer asks that the repository did not answer); `spec/adoption/index.md`, one page for a buyer: where to start by reader, each question with where its answer is and its state, by jurisdiction, and what a deployer must bring; tasks NA-6 to NA-11; open questions OQ-NA1 to OQ-NA3; references. The compliance chapter says the European Union's side is not written.
+- **Clinical risk:** none: documents only.
+- **Not done / not verified:** no regulation, directive, standard or form was read, only six web searches' summaries of them, mostly secondary sources; the dates are as those gave them, and the Cyber Resilience Act's date for open-source stewards is in conflict between them. No buyer, safety officer or assessor reviewed the adoption page. Nothing was built. Ran: docs gates (links, ids, status, llms).
+
 ## 2026-12-10 - One command to try the record, two tutorials, and a sandbox that loads with sign-in on (NA-1, NA-2)
 
 - **Fixed:** the sandbox loader (`scripts/sandbox/load.mjs`) with sign-in on. It was refused at the first observation (403), because a clinician writes to a record only when on the patient's care team and nothing placed them there; it had only been run with sign-in off. Given a token, it now places the token's holder on each new patient's care team with a clinical administrator's token (`EPR_SANDBOX_ADMIN_BEARER`) before any clinical write, and says which token is needed when refused. No check in the service changed.
