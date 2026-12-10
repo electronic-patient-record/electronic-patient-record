@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - A handoff commit no longer compiles every project in CI (LC-20)
+
+- **Changed (CI):** `scripts/ci-changes.sh` names a project's `CHANGELOG.md`, the generators (`scripts/generate-*.sh`, `.py`) and the docs gates (`scripts/gates/docs-*`) as inputs of the docs job only. They fell to the project directories or the catch-all, so a commit of a changelog and `generate-status.sh` ran every compile and container job.
+- **Tests:** four cases in `scripts/test_ci_changes.sh`, the five files of `31ea7cf04` among them; a gate that is not a docs gate still runs everything.
+- **Clinical risk:** none.
+- **Not done / not verified:** not yet seen on a real push; the pre-push hook still maps files by directory (LC-5).
+
 ## 2026-12-10 - The Cyber Resilience Act's Annex I, for a manufacturer who builds on this (NA-15)
 
 - **Added:** to `spec/adoption/cyber-resilience-act.md`, Annex I (both parts) and Article 13 read from the Official Journal text and set against the software: a row per requirement, what the software brings and what stays the manufacturer's.

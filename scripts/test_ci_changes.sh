@@ -44,6 +44,13 @@ check "an iOS gate" "rust=false ui=false swift=true kotlin=false" scripts/gates/
 check "an Android gate" "rust=false ui=false swift=false kotlin=true" scripts/gates/mobile-kotlin-build.sh
 check "the Lily pin is both apps'" "rust=false ui=false swift=true kotlin=true" scripts/fetch-lily.sh
 check "the banner cases shared by the web UI and both apps" "rust=false ui=true swift=true kotlin=true" spec/mobile-apps/fixtures/national-numbers.json
+check "a handoff commit (31ea7cf04): changelogs, a generator and its output" "rust=false ui=false swift=false kotlin=false" \
+  CHANGELOG.md electronic-patient-record-service-with-rust/CHANGELOG.md scripts/generate-status.sh spec/14-implementation-status.md tasks.md
+check "a project's changelog" "rust=false ui=false swift=false kotlin=false" electronic-patient-record-ui-with-svelte/CHANGELOG.md \
+  electronic-patient-record-mobile-app-with-swift/CHANGELOG.md
+check "a generator and a docs gate" "rust=false ui=false swift=false kotlin=false" scripts/generate-llms.py scripts/generate-status.sh \
+  scripts/gates/docs-links.sh
+check "a gate that is not a docs gate still runs everything" "rust=true ui=true swift=true kotlin=true" scripts/gates/service-test.sh
 check "the mobile contract is a document" "rust=false ui=false swift=false kotlin=false" spec/mobile-apps/index.md
 
 # The census: (project, path read) for every read outside the project's directory.

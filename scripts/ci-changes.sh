@@ -19,6 +19,12 @@ kotlin=false
 while IFS= read -r path; do
   [ -n "$path" ] || continue
   case "$path" in
+    # Known inputs of the docs job only (LC-20): a project's changelog, the generators of the generated documents and
+    # the docs gates. Named here, above the project directories and the catch-all, so a handoff commit does not
+    # compile every project. The docs job runs on every push. A test that came to read one of these would fail
+    # scripts/test_ci_changes.sh until it is moved to a rule of its own.
+    electronic-patient-record-*/CHANGELOG.md | scripts/generate-*.sh | scripts/generate-*.py | scripts/gates/docs-*)
+      ;;
     # Read by the service's tests, or built into the service.
     governance/personal-data-inventory.csv | governance/crypto-inventory.csv | packs/* | ci/* | rust-toolchain.toml | Cargo.lock)
       rust=true ;;

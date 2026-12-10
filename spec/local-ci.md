@@ -211,6 +211,11 @@ does not cancel the nightly run.
 `ci-ok` waits on `changes` as well as every job, and stays the single required check. A job the `changes` job left out
 is `skipped`, which passes; a failed `changes` job fails `ci-ok`.
 
+**Known inputs of the docs job (LC-20, 2026-12-10).** A project's own `CHANGELOG.md`, the generators
+(`scripts/generate-*.sh`, `scripts/generate-*.py`) and the docs gates (`scripts/gates/docs-*`) are named in a rule of
+their own that sets nothing, above the project directories and the catch-all. Before that a handoff commit (a
+changelog, `generate-status.sh` and its output) compiled every project and built both containers.
+
 **Keeping it honest.** `scripts/test_ci_changes.sh` (the `docs-ci-changes` gate and a step of CI's docs job) has fixed
 cases, and a census. It finds every file a project's tests or source name outside the project's own directory, as a
 `"../path"` literal or a `join("dir/...")` from the repository root, and fails unless a change to that file runs the
