@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-10 - The as-at tests ask the database what time it is (HO-3)
+
+- **Fixed (service tests):** `tests/entries_store.rs` read the test host's clock seven times and compared it with times the database had stamped. Where the two clocks differ (the Podman VM after sleep) a time read on the host fell before a write it was meant to follow, and two tests failed. They now ask the database (`db_now`).
+- **Recorded:** `spec/as-at/index.md` and H-068 (residual risk) say that a version is stamped by the database's clock while a time asked is judged by the service's, and what that does near the present. The service is unchanged.
+- **Clinical risk:** none from the change (tests and words). The limit it records is H-068's; status unchanged.
+- **Not done / not verified:** the failure was not reproduced that night, since the two clocks agreed to within what could be measured; the nine tests pass against PostgreSQL 19 in Podman (five runs), and a native PostgreSQL was not run. Nothing measures the difference between the two clocks in a deployment.
+
 ## 2026-12-10 - A supplier's answers for a hospital under NIS2 (NA-8)
 
 - **Added:** `spec/adoption/nis2-supplier-answers.md`: Article 21, Article 23(1) to (4) and Annex I sector 5 of Directive (EU) 2022/2555, read from the Official Journal text, and twenty questions a hospital's assessor would ask of this project, each answered with a file or "not offered". Tasks NA-16 (an SBOM for the UI and the images) and NA-17 (how a deployer hears of a fix).

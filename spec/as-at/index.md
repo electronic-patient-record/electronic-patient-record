@@ -19,6 +19,11 @@
 
 - **It is what was stored, not what was on a screen.** What a reader saw depends on the screen, a cache and the second (EH-10).
 - The time of a problem or relative history version is the clock when the row was written, and it can be seen only after its transaction commits, a moment later, so an answer for that moment has a version nobody could read (`tests/entries_store.rs` holds this). An allergy version's time is when its transaction **began** (`now()`), so a write in progress at the time asked may be included.
+- **Two clocks (HO-3).** A version's time is the database server's clock; "in the future" is judged by the service's
+  clock. Where the two differ (separate hosts, or a container's virtual machine after sleep) a time just written can
+  be refused as in the future for as long as the difference, or a time asked "now" can fall before a write just made.
+  Nothing measures the difference; a deployer keeps both hosts on one time source. The store's tests ask the database
+  for "now" for this reason (`db_now` in `tests/entries_store.rs`).
 - Consent, relationships and the patient's identity are not given as at the time. A patient who exists now is enough; whether they were registered then is not asked.
 - Amendment notices are not part of the answer.
 - Observations, results, referrals, adjustments and the rest have no such read yet (EH-15).

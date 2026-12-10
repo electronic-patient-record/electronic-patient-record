@@ -98,6 +98,19 @@ fn when<R>(s: &Stored<R>) -> jiff::Timestamp {
     clock::parse_rfc3339(&s.recorded_at).unwrap()
 }
 
+/// The database's clock, on a connection of its own. Versions are stamped by the database, so "now" in these tests is
+/// asked of the database too: the test host's clock can differ from it (a Podman VM after sleep), and a time read on
+/// the host then falls before a write it was meant to follow (HO-3).
+async fn db_now(db: &PgPool) -> jiff::Timestamp {
+    let text: String = sqlx::query_scalar(
+        r#"SELECT to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')"#,
+    )
+    .fetch_one(db)
+    .await
+    .unwrap();
+    clock::parse_rfc3339(&text).unwrap()
+}
+
 fn just_before(t: jiff::Timestamp) -> jiff::Timestamp {
     t - jiff::SignedDuration::from_micros(1)
 }
@@ -323,14 +336,14 @@ async fn a_list_as_at_a_time_is_what_the_record_held_then() {
         at(just_before(when(&v2))).await,
         [("Asthma".into(), 1, true), ("Gout".into(), 1, false)]
     );
-    let now = at(jiff::Timestamp::now()).await;
+    let now = at(db_now(&db).await).await;
     assert_eq!(now.len(), 2);
     assert!(now.contains(&("Asthma".into(), 2, false)), "{now:?}");
     assert!(matches!(
         store::list_at::<ProblemRecord>(
             &db,
             "00000000-0000-4000-8000-000000000000",
-            jiff::Timestamp::now(),
+            db_now(&db).await,
             &all()
         )
         .await,
@@ -381,7 +394,7 @@ async fn as_at_a_time_follows_the_merges_that_stood_then() {
         ["On the survivor"],
         "not merged yet"
     );
-    let during = jiff::Timestamp::now();
+    let during = db_now(&db).await;
     assert_eq!(
         titles(during).await,
         ["On the survivor", "On the other"],
@@ -391,7 +404,7 @@ async fn as_at_a_time_follows_the_merges_that_stood_then() {
         .await
         .unwrap();
     assert_eq!(
-        titles(jiff::Timestamp::now()).await,
+        titles(db_now(&db).await).await,
         ["On the survivor"],
         "unmerged"
     );
@@ -452,7 +465,7 @@ async fn a_cause_left_on_the_other_record_by_an_unmerge_is_said_and_a_refuted_on
 async fn the_allergies_as_at_a_time_keep_their_statement_and_banner() {
     let db = db().await;
     let p = patient(&db).await;
-    let start = jiff::Timestamp::now();
+    let start = db_now(&db).await;
     let said = allergies::assert_none_known(&db, &p, 0, "nurse-1", None, true)
         .await
         .unwrap();
@@ -512,7 +525,7 @@ async fn a_write_in_progress_at_the_time_is_included_though_nobody_could_see_it(
     // The transaction has begun and nothing is written: the allergy will carry this time and the problem will not.
     sqlx::query("SELECT now()").execute(&mut *tx).await.unwrap();
     tokio::time::sleep(std::time::Duration::from_millis(40)).await;
-    let before_any_write = jiff::Timestamp::now();
+    let before_any_write = db_now(&db).await;
     tokio::time::sleep(std::time::Duration::from_millis(40)).await;
     let correction = problem("Asthma, corrected", Status::Active);
     store::update(&mut *tx, &p, &kept.id, change(1, &correction), &all())
@@ -531,7 +544,7 @@ async fn a_write_in_progress_at_the_time_is_included_though_nobody_could_see_it(
         .await
         .unwrap();
     tokio::time::sleep(std::time::Duration::from_millis(40)).await;
-    let written_not_committed = jiff::Timestamp::now();
+    let written_not_committed = db_now(&db).await;
     // What a reader saw at that moment: the old problem, and no allergy.
     let seen = store::list::<ProblemRecord>(&db, &p, &all())
         .await
