@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - A diagram of how the parts fit, in the README (QI-3)
+
+- **Added:** "How the parts fit" in `README.md`: a Mermaid flowchart of the clients, the service's parts, the matcher and the database, solid where built and dashed where planned, taken from `spec/08-architecture.md`.
+- **Clinical risk:** none: a document.
+- **Not done / not verified:** not looked at as GitHub renders it, and the syntax was not run through Mermaid. It simplifies: the audit trail is drawn after policy, and not every route is audited the same way (see the specification).
+
 ## 2026-12-11 - The Gradle wrapper checks what it downloads (CQ-42)
 
 - **Added (Android app):** `distributionSha256Sum` for Gradle 9.9.3 in `gradle/wrapper/gradle-wrapper.properties`; the test gate fails if the line is missing; the app's `AGENTS.md` says how to move it.

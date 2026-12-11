@@ -49,6 +49,58 @@ curl -fsS http://localhost:1241/_health/live
 
 Keycloak (development) and standalone PostgreSQL/Redis under Podman: [`operations/keycloak/README.md`](operations/keycloak/README.md).
 
+## How the parts fit
+
+A solid line is built and tested; a dashed line is planned, with nothing built. The detail, and what "built" does not
+cover, is in [`spec/08-architecture.md`](spec/08-architecture.md).
+
+```mermaid
+flowchart LR
+  clinician(["Clinician or patient"])
+  sender(["Hospital system sending HL7 v2"])
+  others(["Other systems that subscribe"])
+  idp["Identity provider: OpenID Connect, run by the deployer"]
+
+  subgraph clients ["Clients"]
+    ui["Clinician UI: SvelteKit with a backend for the frontend"]
+    apps["iOS and Android apps: scaffolds"]
+  end
+
+  subgraph service ["Service: Axum and axa"]
+    api["REST API under /api, version in a header"]
+    fhir["FHIR R4 facade, and R5 read-only"]
+    mllp["HL7 v2 listener over MLLP"]
+    policy["Policy: roles, relationships, consent, emergency access"]
+    audit["Audit trail: append-only, hash-chained"]
+    outbox["Outbox relay: checks policy again before anything leaves"]
+  end
+
+  matcher["Matcher: a pure library that says whether two records are one person"]
+  db[("PostgreSQL 19")]
+  search["Search index"]
+  terms["Terminology service"]
+
+  clinician --> ui
+  clinician --> apps
+  ui -- signs in --> idp
+  ui --> api
+  apps --> api
+  sender --> mllp
+  api --> policy
+  fhir --> policy
+  mllp --> policy
+  policy --> audit
+  api --> matcher
+  api --> db
+  fhir --> db
+  mllp --> db
+  audit --> db
+  db --> outbox
+  outbox -. subscriptions and webhooks .-> others
+  api -.-> search
+  api -.-> terms
+```
+
 ## Where things live
 
 - [`spec/`](spec/index.md): the living specification (start at `spec/index.md`).
