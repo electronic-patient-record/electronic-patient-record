@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - An incident response runbook for the project, and what signing really covers (QI-47)
+
+- **Added:** `operations/security/incident-response.md`: what the maintainer does when the project itself is attacked, in five playbooks (a committed secret; the maintainer's account, key or machine; a malicious dependency; a release that is not what its tag says; a vulnerability being exploited), and what a deployer is told. The security policy and the NIS2 answers link to it.
+- **Corrected:** the security policy said commits on `main` are signed. On 2026-12-11, 70 of 935 were not verifiably signed (2026-10-31 to 2026-12-02); all since 2026-12-03 are; `main` has no protection rule and the repository no ruleset. The policy says so, and CQ-69 asks the maintainer to decide on a rule.
+- **Clinical risk:** none directly: documents.
+- **Not done / not verified:** the runbook has never been followed and no exercise was held. Tried once, with no incident: the secret scan of the whole history (938 commits, none found), the list of commits not signed by a trusted key, `git verify-commit`, `git ls-remote`, `cargo tree -i`, `pnpm why` and the lock-file search. Not tried: `gh attestation verify` on an image and `cargo yank`. No time is promised to anyone, and there is no deputy.
+
 ## 2026-12-11 - Merged groups that already hold two national numbers can be found (CQ-46)
 
 - **Added:** `GET /api/patient-links/clashes`, for a clinical administrator: every pair of records in one merged group whose verified national identifiers differ, as record ids and the matcher's codes, 500 groups a call with `after` to go on. It changes nothing. Since 2026-12-04 a merge or an edit that would make such a group is refused; this finds the ones joined before. Policy table, OpenAPI document, the label and audit censuses, the service spec, the API surface and H-020 (control, evidence, residual reworded; status unchanged).

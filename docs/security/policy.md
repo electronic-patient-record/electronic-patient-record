@@ -86,7 +86,10 @@ that adds it.
   finding is listed with its reason in `.gitleaksignore`. Test certificates and keys are made when a test runs
   (`tests/mllp_feed.rs`).
 - Secrets reach the service only through its environment or files the deployer provides; none has a usable default.
-- Commits on `main` are signed by the maintainer's key. A lost or exposed key is an incident (section 8).
+- Commits on `main` are meant to be signed by the maintainer's key, and since 2026-12-03 all are. Not all of the
+  history is: on 2026-12-11, 70 of 935 commits were not verifiably signed (2026-10-31 to 2026-12-02), and nothing
+  refuses an unsigned commit (`main` has no protection rule; task CQ-69). A lost or exposed key is an incident
+  (section 8).
 - Integration tokens (TL-1, `api_tokens_store.rs`): a token is shown once, when it is issued, and never stored or
   returned again; only the SHA-256 hash of its 244-bit secret is kept (`axa::api_tokens`), so a copy of the table lets
   no one in, and it is compared in constant time. A token reads `epr_<id>_<secret>`, so a secret scanner can find a
@@ -118,6 +121,9 @@ malicious or hijacked dependency in the tree; a release that is not what its tag
 2. checks what it reached: commits and releases since the start, by signature and provenance;
 3. fixes and releases, and says in an advisory what happened, what was affected and what a deployer should do;
 4. records it in the changelog, and reviews this policy within a month.
+
+The steps for each kind, with the commands, are in the
+[incident response runbook](../../operations/security/incident-response.md). It has never been followed.
 
 ## 9. Exceptions
 
