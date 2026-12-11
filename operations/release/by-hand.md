@@ -164,8 +164,8 @@ On 2026-12-11, on macOS, at the commit of `v0.2.0` for steps 1 and on `main` for
 | 3. Tests | In part | As for step 1 |
 | 4. SBOMs | In part | The service's (368 components) and the interface's (260) were made and passed `check-sbom.py`; the matcher's was not made. The stray file in the domain crate's directory was seen |
 | 5. Conformance report | No | |
-| 6. Image build and smoke test | No | The machine was at a load of about 150 from other work. CI builds the same `Containerfile` for one platform on every push. Whether the two-platform build or `smoke-image.sh` has ever run on a real image was not established: `scripts/test_release.sh` checks only that the workflow calls them |
-| 7. Publish and tag | No | `skopeo` is not installed on this machine. `scripts/test_release.sh` runs `release-publish.sh` against a stand-in |
+| 6. Image build and smoke test | Yes, one platform | Later the same day, at `main` (`fa43bf547`), for `linux/arm64` only (the machine's own; amd64 under emulation was not tried): built with the release's arguments into a manifest, pushed to a registry on this machine, `smoke-image.sh` by digest (live, and 401 with no token), and the image SBOM made by trivy and passed `check-image-sbom.py` (Debian 13.8, 104 packages). The version label read `0.2.0` and the revision the commit |
+| 7. Publish and tag | No | `skopeo` is not installed on this machine and was not installed for this. `scripts/test_release.sh` runs `release-publish.sh` against a stand-in |
 | 8. Release | No | |
 
-So the acceptance of LC-11 is half met: the runbook exists, and steps 5 to 8 have never been run by hand.
+So the acceptance of LC-11 is mostly met: the runbook exists, and every step up to publishing has been run by hand except the conformance report and the second platform. Publishing, tagging and the release have not.

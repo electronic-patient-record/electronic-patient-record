@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - The release image built and started by hand (LC-11)
+
+- **Checked:** the API image built on this machine with the release's arguments (arm64 only), pushed to a local registry, started by its digest with `scripts/smoke-image.sh` (live; 401 with no token), and its SBOM made and checked. Recorded in `operations/release/by-hand.md`.
+- **Clinical risk:** none.
+- **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
+
 ## 2026-12-11 - The load harness numbers patients apart from everything else (HO-1)
 
 - **Fixed:** the nightly run of 2026-12-10 failed its load budgets because every HL7 registration at one worker was refused as a possible duplicate. The harness numbered new patients from the counter that observations and allergies also used, so by the HL7 step the numbers had passed 19,200, where synthetic birth dates repeat, and met patients the register step had made. Only registrations now take a patient number; past 19,200 a run stops registering and says why. A test shows the first registration is patient 0 whatever ran before it (it failed with the old counter) and that the limit holds.
