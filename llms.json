@@ -159,7 +159,7 @@
           "title": "Tutorials",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/docs/tutorials/index.md",
           "path": "docs/tutorials/index.md",
-          "description": "Five tutorials run as written: match two records; run the whole record locally with made-up patients; a duplicate, a merge and the audit trail; emergency access and its review; the patient's own view."
+          "description": "Six tutorials run as written: match two records; run the whole record locally with made-up patients; a duplicate, a merge and the audit trail; emergency access and its review; the patient's own view; a patient arrives by HL7 v2."
         },
         {
           "title": "Adoption",

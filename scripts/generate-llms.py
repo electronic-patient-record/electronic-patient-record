@@ -65,7 +65,7 @@ SECTIONS = [
         ("Closed-loop referral (draft)", "spec/interoperability/closed-loop-referral.md", "A draft referral state model and the unmatched-outcome design; a proposal, nothing stores a referral yet."),
         ("Protected information", "spec/access-control/protected-information.md", "Especially sensitive information and every route it can leak by; a proposal, not built."),
         ("System quality attributes", "docs/index.md", "Twelve pages on quality attributes, from ISO/IEC 25010:2023."),
-        ("Tutorials", "docs/tutorials/index.md", "Five tutorials run as written: match two records; run the whole record locally with made-up patients; a duplicate, a merge and the audit trail; emergency access and its review; the patient's own view."),
+        ("Tutorials", "docs/tutorials/index.md", "Six tutorials run as written: match two records; run the whole record locally with made-up patients; a duplicate, a merge and the audit trail; emergency access and its review; the patient's own view; a patient arrives by HL7 v2."),
         ("Adoption", "spec/adoption/index.md", "What a buyer asks before adoption, where each answer is, and its state; no claim of compliance."),
         ("European Health Data Space", "spec/adoption/european-health-data-space.md", "Regulation (EU) 2025/327 read for what it asks of an EHR system, with Annex II set against this repository; not legal advice."),
         ("Cyber Resilience Act", "spec/adoption/cyber-resilience-act.md", "Where the project stands under Regulation (EU) 2024/2847, and what it offers a downstream manufacturer; not legal advice."),

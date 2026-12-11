@@ -10,9 +10,10 @@ what it does not show. **Not for clinical use: every tutorial uses made-up peopl
 | [3. A duplicate, a merge, and who did it](03-a-duplicate-and-a-merge/index.md) | Be refused a duplicate registration, register anyway with a reason, merge and unmerge as an administrator, and read it all back from the audit trail as an auditor | Tutorial 2 running, `curl` | 15 minutes |
 | [4. Emergency access, and the review that follows](04-emergency-access/index.md) | Be refused a record you have no relationship to, declare an emergency to read it, and review that access as an auditor | Tutorial 3 done | 10 minutes |
 | [5. The patient's own view](05-the-patients-own-view/index.md) | Make a sign-in for a patient, tie it to a record as an administrator, and as the patient read your own record and who has looked at it | Tutorial 2 running, `curl` | 10 minutes |
+| [6. A patient arrives by HL7 v2](06-a-patient-arrives-by-hl7/index.md) | Turn the HL7 v2 listener on, register and update a patient by message, and see refused messages kept for a person | Tutorial 2's requirements | 10 minutes |
 
-No test runs tutorials 3, 4 and 5: each was run by hand, command by command, on the date it gives. The rules they show
-are held by the service's tests (`tests/http_patients.rs`, `tests/break_glass_store.rs`, `tests/audit_chain.rs`, `tests/http_proxy_scopes.rs` and
+No test runs tutorials 3 to 6: each was run by hand, command by command, on the date it gives. The rules they show
+are held by the service's tests (`tests/http_patients.rs`, `tests/break_glass_store.rs`, `tests/audit_chain.rs`, `tests/http_proxy_scopes.rs`, `tests/mllp_feed.rs` and
 others); the pages themselves are not.
 
 After these:

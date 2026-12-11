@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - A tutorial for the HL7 v2 feed (NA-5)
+
+- **Added:** `docs/tutorials/06-a-patient-arrives-by-hl7`: the stack started with `EPR_MLLP_BIND`, a dry run, a registration and an update sent with `scripts/hl7/send.mjs`, a repeat that writes nothing, two refused messages and the queue they wait in. NA-5's five tutorials are written; NA-20 is the test that would keep them true.
+- **Clinical risk:** none: a document, made-up people.
+- **Not done / not verified:** every command block was taken from the page and run in order on a new stack on macOS; one quoted answer was corrected to what the run printed. No test does this (NA-20). Not tried on Linux or Windows, with TLS, or with a real sender; resolving a refusal and a refused possible duplicate were not run.
+
 ## 2026-12-11 - A tutorial for the patient's own view (NA-5, part)
 
 - **Added:** `docs/tutorials/05-the-patients-own-view`: a sign-in with the `patient` role that is nobody yet, an administrator tying it to a record (refused with no reason, CQ-68), the patient reading their own record with purpose `patient-access`, being refused another's, and reading who has looked at theirs.
