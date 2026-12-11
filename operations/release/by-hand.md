@@ -87,6 +87,8 @@ done
 git status --short    # cargo cyclonedx also leaves a file in the domain crate's directory: delete it
 ```
 
+The image's own SBOM is made in step 6, once the image has its digest.
+
 ### 5. Conformance report (job `conformance`)
 
 ```sh
@@ -107,7 +109,12 @@ podman build --format docker --platform linux/amd64,linux/arm64 --manifest "epr-
 podman manifest push --all --tls-verify=false --digestfile digest.txt "epr-release:$VERSION" docker://127.0.0.1:5000/epr:candidate
 DIGEST=$(cat digest.txt)
 sh scripts/smoke-image.sh "127.0.0.1:5000/epr@$DIGEST" --tls-verify=false
+trivy image --insecure --platform linux/amd64 --format cyclonedx --output sbom/electronic-patient-record-image.cdx.json \
+  "127.0.0.1:5000/epr@$DIGEST"
+python3 scripts/check-image-sbom.py sbom/electronic-patient-record-image.cdx.json
 ```
+
+Install `trivy` at the version and checksum `release.yml` pins.
 
 The second platform is built under emulation and is slow. `smoke-image.sh` runs the image for the machine it is on.
 

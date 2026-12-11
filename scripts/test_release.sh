@@ -118,6 +118,24 @@ check "sbom lists the UI" yes "$(has sbom 'pnpm sbom --sbom-format cyclonedx')"
 check "sbom checks the UI" yes "$(has sbom 'check-sbom.py.*pnpm-lock.yaml')"
 check "sbom needs its files" yes "$(has sbom 'if-no-files-found: error')"
 check "the release attaches them" yes "$(has release 'sbom/\*.cdx.json')"
+# And the image's own layers, read from the image by its digest before it is public, checked, and attached.
+check "image lists its layers" yes "$(has image 'trivy image --insecure --platform linux/amd64 --format cyclonedx')"
+# shellcheck disable=SC2016 # the workflow's own text, matched as written
+check "image reads it by digest" yes "$(has image '"127.0.0.1:5000/epr@$DIGEST"')"
+check "trivy is pinned" yes "$(has image 'sha256sum -c -')"
+check "image checks it" yes "$(has image 'check-image-sbom.py image-sbom/')"
+check "image keeps it" yes "$(has image 'name: image-sbom')"
+check "the release attaches it" yes "$(has release 'name: image-sbom')"
+# check-image-sbom.py: a real shape passes; no system package, or no operating system, fails.
+printf '{"bomFormat":"CycloneDX","components":[{"type":"operating-system","name":"debian","version":"13"},{"type":"library","name":"libc6","purl":"pkg:deb/debian/libc6@2.41"}]}' >"$work/img.json"
+code=0; python3 "$root/scripts/check-image-sbom.py" "$work/img.json" >/dev/null || code=$?
+check "an image SBOM with its packages passes" 0 "$code"
+printf '{"bomFormat":"CycloneDX","components":[{"type":"operating-system","name":"debian","version":"13"}]}' >"$work/img.json"
+code=0; python3 "$root/scripts/check-image-sbom.py" "$work/img.json" >/dev/null || code=$?
+check "an image SBOM with no package fails" 1 "$code"
+printf '{"bomFormat":"CycloneDX","components":[{"type":"library","name":"libc6","purl":"pkg:deb/debian/libc6@2.41"}]}' >"$work/img.json"
+code=0; python3 "$root/scripts/check-image-sbom.py" "$work/img.json" >/dev/null || code=$?
+check "an image SBOM with no operating system fails" 1 "$code"
 check "promote waits" yes "$(has promote 'needs: \[verify, image, sbom\]')"
 check "release waits" yes "$(has release 'needs: \[verify, image, sbom, promote, conformance\]')"
 # Conformance evidence (OM-14): the validator runs for the release, the report is attached, and the notes say so.

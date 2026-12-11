@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - The release lists the image's own layers (NA-16)
+
+- **Added:** the release workflow's `image` job reads the API image, by its digest and before it is public, with trivy (0.77.0, pinned by the release's checksum), writes a CycloneDX SBOM of its base system and packages, checks it with the new `scripts/check-image-sbom.py` (CycloneDX, an operating system, at least one system package), and the release attaches it beside the crate and UI SBOMs. `scripts/test_release.sh` checks each step and the checker; the NIS2 and Cyber Resilience Act pages and the release-by-hand runbook say so.
+- **Clinical risk:** none.
+- **Not done / not verified:** no release has run it; the workflow was not run. Tried locally on a three-week-old API image pushed to a registry on this machine: Debian 13.7, 104 packages. Only the amd64 image is read. trivy does not see the Rust binary's crates (their own SBOM does). The UI image is not released (CQ-22).
+
 ## 2026-12-11 - Run the database gate by hand on a new database (LC-25)
 
 - **Changed:** `spec/local-ci.md` says why the database gate fails when run by hand on the long-lived test database (registrations refused as duplicates of earlier runs' patients; a grant not found in a list cut at its limit), and how to run it on a new one. `ci-local.sh --full` and CI already use an empty database.

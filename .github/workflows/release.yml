@@ -165,6 +165,33 @@ jobs:
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: sh scripts/smoke-image.sh "127.0.0.1:5000/epr@$DIGEST" --tls-verify=false
+      # The image's own layers (NA-16): the base image's system packages, read from the image by its digest, before
+      # anything is public. The crates and the UI's packages have their own SBOMs (job sbom). The amd64 image only:
+      # the arm64 one is built from the same Containerfile and base, and is not read.
+      - name: Install trivy (pinned by checksum)
+        env:
+          TRIVY_VERSION: "0.77.0"
+          # SHA-256 of trivy_0.77.0_Linux-64bit.tar.gz from the release's checksums file.
+          TRIVY_SHA256: "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
+        run: |
+          set -euo pipefail
+          curl -sSfL -o trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  trivy.tgz" | sha256sum -c -
+          tar -xzf trivy.tgz trivy
+      - name: Image SBOM
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p image-sbom
+          ./trivy image --insecure --platform linux/amd64 --format cyclonedx \
+            --output image-sbom/electronic-patient-record-image.cdx.json "127.0.0.1:5000/epr@$DIGEST"
+          python3 scripts/check-image-sbom.py image-sbom/electronic-patient-record-image.cdx.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: image-sbom
+          path: image-sbom/*.cdx.json
+          if-no-files-found: error
       - name: Log in to GHCR
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -322,6 +349,10 @@ jobs:
         with:
           name: conformance
           path: conformance
+      - uses: actions/download-artifact@v8
+        with:
+          name: image-sbom
+          path: sbom
       - name: Extract notes from CHANGELOG.md
         run: scripts/release-notes.sh "$GITHUB_REF_NAME" "$API/CHANGELOG.md" > release-notes.md
       - name: Publish
