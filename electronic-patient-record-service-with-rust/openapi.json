@@ -2023,7 +2023,7 @@
       "CreateRelationship": {
         "properties": {
           "reason": {
-            "description": "For self or proxy, how identity was checked.",
+            "description": "Required for self or proxy: how identity was checked. Without it a new self or proxy relationship is a 422.",
             "type": [
               "string",
               "null"

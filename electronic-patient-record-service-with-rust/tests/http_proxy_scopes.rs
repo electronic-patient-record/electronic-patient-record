@@ -125,6 +125,42 @@ async fn a_proxy_reads_only_what_its_terms_list_and_only_until_they_end() {
             );
         }
 
+        // A link that opens the record to its subject says how identity was checked (H-011): with no reason, or a
+        // blank one, a self or proxy relationship is refused and says why; a care-team one needs none.
+        for body in [
+            json!({ "relationship": { "subject": "x", "kind": "self", "status": "active" } }),
+            json!({ "relationship": { "subject": "x", "kind": "self", "status": "active" }, "reason": "  " }),
+            json!({ "relationship": { "subject": "x", "kind": "proxy", "status": "active",
+                     "proxy": terms(&["identity"], unix() + 3600) } }),
+        ] {
+            let r = server
+                .post(&rel_url)
+                .add_header(ah.clone(), av.clone())
+                .json(&body)
+                .await;
+            assert_eq!(r.status_code(), 422, "{body}: {}", r.text());
+            assert!(
+                r.text().contains("how this person's identity was checked"),
+                "{body}: {}",
+                r.text()
+            );
+        }
+        let listed = server
+            .get(&rel_url)
+            .add_header(ah.clone(), av.clone())
+            .await;
+        assert_eq!(
+            listed.json::<Value>()["relationships"],
+            json!([]),
+            "a refused link is not kept"
+        );
+        let team = server
+            .post(&rel_url)
+            .add_header(ah.clone(), av.clone())
+            .json(&json!({ "relationship": { "subject": "team-member", "kind": "care-team", "status": "active" } }))
+            .await;
+        assert_eq!(team.status_code(), 201, "{}", team.text());
+
         // Identity only: the record reads, nothing else does.
         let sub_long = "0c4f1e2a-0000-4000-8000-0000000000b1";
         let created = server

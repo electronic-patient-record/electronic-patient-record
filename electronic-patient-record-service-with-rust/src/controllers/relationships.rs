@@ -19,12 +19,15 @@ use axum::{
 };
 use serde::Deserialize;
 
+/// The refusal of a new `self` or `proxy` relationship that does not say how identity was checked.
+pub const IDENTITY_CHECK_REQUIRED: &str = "reason: say how this person's identity was checked; it is required for a self or proxy relationship";
+
 /// A new relationship.
 #[derive(Debug, Deserialize)]
 pub struct CreateRequest {
     /// The relationship.
     pub relationship: RelationshipRecord,
-    /// Why, for the version history (for `self` or `proxy`, how identity was checked).
+    /// Why, for the version history. Required for `self` or `proxy`: how identity was checked.
     #[serde(default)]
     pub reason: Option<String>,
 }
@@ -117,7 +120,19 @@ pub(super) async fn create(
     {
         return r.into_response();
     }
-    let problems = store::validate(&request.relationship, &agent.0, super::common::time_now());
+    let mut problems = store::validate(&request.relationship, &agent.0, super::common::time_now());
+    // The service cannot check that a sign-in belongs to the patient or to their proxy: a person does. A link that
+    // opens a record to its subject is refused unless that person says how they checked (H-011).
+    if matches!(
+        request.relationship.kind,
+        store::Kind::SelfPatient | store::Kind::Proxy
+    ) && request
+        .reason
+        .as_deref()
+        .is_none_or(|r| r.trim().is_empty())
+    {
+        problems.push(IDENTITY_CHECK_REQUIRED.to_string());
+    }
     if !problems.is_empty() {
         return ApiError::invalid(problems.clone()).into_response();
     }

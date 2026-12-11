@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - A patient or proxy link must say how identity was checked (CQ-68)
+
+- **Found** while running the patient's own view by hand for a tutorial: `POST /api/patients/{id}/relationships` accepted `kind: self` with no `reason`, so a sign-in could be tied to a patient's record with no word of how the person was identified.
+- **Changed:** a new `self` or `proxy` relationship with no reason, or a blank one, is a 422 and nothing is kept. `care-team` and `active-encounter` are as before, and so is a change to a relationship. The service spec, `openapi.json` (a description only) and the hazard log (H-011: control, evidence, residual; status unchanged) say so.
+- **Clinical risk:** yes, in the safe direction: it changes what an administrator must enter before a patient or proxy can read a record. A client that sent no reason is now refused.
+- **Not done / not verified:** the new assertions passed at the first run; the acceptance they stop was seen by hand on a running stack (201) and not as a failing test. The reason is free text and nothing checks it. The clinician interface was not changed: its field is not marked required, and it shows the service's English refusal. Relationships recorded earlier are not looked at. The mobile apps do not record relationships. The database suite failed once on the way, in `tests/http_aggregates.rs`, which registered a patient with a fixed birth date and was refused as a possible duplicate of an earlier run's patient; it now uses a birth date no earlier run shares (a separate commit), and the suite then passed (307).
+
 ## 2026-12-11 - Two more tutorials: a duplicate and a merge; emergency access (NA-5, part)
 
 - **Added:** `docs/tutorials/03-a-duplicate-and-a-merge` and `docs/tutorials/04-emergency-access`, with `curl` against the stack of tutorial 2: a duplicate registration refused with its reasons, registered with a reason, merged and unmerged by an administrator, read back and verified in the audit trail by an auditor; a record refused for want of a relationship, an emergency declared, the record read, the access reviewed. The tutorials index lists them.

@@ -1749,7 +1749,7 @@ fn relationship_schemas() -> Value {
         "CreateRelationship": {
             "type": "object", "required": ["relationship"],
             "properties": {"relationship": {"$ref": "#/components/schemas/RelationshipRecord"},
-                "reason": {"type": ["string", "null"], "description": "For self or proxy, how identity was checked."}}
+                "reason": {"type": ["string", "null"], "description": "Required for self or proxy: how identity was checked. Without it a new self or proxy relationship is a 422."}}
         },
         "UpdateRelationship": {
             "type": "object", "required": ["relationship", "expected_version"],
