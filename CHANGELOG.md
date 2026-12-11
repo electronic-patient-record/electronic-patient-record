@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - Handoff after the overnight loop
+
+- **Added:** a "Handoff 2026-12-11" section at the top of `tasks.md`: what landed overnight, what waits for the maintainer, and the order of what is next.
+- **Clinical risk:** none: a document.
+- **Not done / not verified:** the CI of the last three commits before it had not been read when it was written.
+
 ## 2026-12-11 - Widening a proxy's terms needs a reason too (CQ-68)
 
 - **Changed:** `PUT /api/patients/{id}/relationships/{relationship_id}` refuses (422) a change that leaves a `self` or `proxy` relationship active with no reason, as creating one is refused: otherwise a proxy could be granted identity only, with a reason, and given allergies and the access log later with none. Ending a relationship needs no reason. Service spec, `openapi.json` (a description), H-011's control reworded.
