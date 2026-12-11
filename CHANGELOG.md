@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - The iOS job fails with a log instead of vanishing (HO-11)
+
+- **Changed:** the iOS CI job has a 20-minute limit. It was cancelled twice after 15 minutes with no log kept, so why could not be read; it otherwise takes 1 to 3 minutes.
+- **Clinical risk:** none.
+- **Not done / not verified:** the cause of the cancellations is not known.
+
 ## 2026-12-11 - The release image built and started by hand (LC-11)
 
 - **Checked:** the API image built on this machine with the release's arguments (arm64 only), pushed to a local registry, started by its digest with `scripts/smoke-image.sh` (live; 401 with no token), and its SBOM made and checked. Recorded in `operations/release/by-hand.md`.

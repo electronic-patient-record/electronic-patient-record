@@ -76,7 +76,7 @@ matcher's `Cargo.lock`.
 
 - [ ] **HO-10 (S) — Codeberg behind.** Load the key Codeberg accepts (`ssh-add`), then `git push origin main`.
   **Acceptance:** `git ls-remote` on the Codeberg push URL shows the head of `main`.
-- [ ] **HO-11 (S) — The iOS job was cancelled on `613d42f0f`.** Read why (a timeout or a runner), re-run it.
+- [x] **HO-11 (S) — The iOS job was cancelled on `613d42f0f`.** Read why (a timeout or a runner), re-run it. **Done 2026-12-11, as far as it can be:** the cancelled job's log is gone (GitHub answers `BlobNotFound`), so why is not known. It was cancelled again in the nightly run of 2026-12-10 after exactly 15 minutes; it passed on push runs since (`dc142d5dc`, `e2de30461`, 1 to 3 minutes). The job now has `timeout-minutes: 20`, so a hang fails with a log. **Not done:** the cause.
   **Acceptance:** the iOS job green on `main`, or the cause recorded.
 - [ ] **AR-2 (M) — Aggregate reporting, next slice.** Once OQ-AR1 is answered: the threshold and rounding set per
   deployment, the measures a real statutory return needs, chosen periods; hide the navigation link from roles that

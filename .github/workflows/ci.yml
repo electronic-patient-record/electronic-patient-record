@@ -574,6 +574,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.swift == 'true'
     runs-on: macos-latest
+    # It takes 1 to 3 minutes. A hang ends as a failure with its log, not a cancellation with none (HO-11: the nightly
+    # run of 2026-12-10 shows this job cancelled after 15 minutes, and GitHub keeps no log of it).
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - run: sh scripts/gates/mobile-swift-test.sh
