@@ -65,13 +65,22 @@ async fn the_aggregate_reporter_reads_anonymous_counts_and_nothing_else() {
     let clinician = token("clinician", "0c4f1e2a-0000-4000-8000-0000000000b3");
     let auditor = token("auditor", "0c4f1e2a-0000-4000-8000-0000000000b4");
     let reporter = token("aggregate-reporter", REPORTER);
-    let family = format!(
-        "aggr{}",
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
-    );
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let family = format!("aggr{nanos}");
+    // A birth date no earlier run shares: with one fixed date, two runs' long numbered family names are alike
+    // enough for the duplicate check to refuse the registration (seen 2026-12-11 on a database many runs old).
+    let dob = move || {
+        let n = nanos / 1000;
+        format!(
+            "{}-{:02}-{:02}",
+            1900 + n % 100,
+            1 + n / 100 % 12,
+            1 + n / 1200 % 28
+        )
+    };
 
     request_with::<App, _, _>(&settings, |server, _ctx| async move {
         let (ah, av) = bearer(&admin);
@@ -81,7 +90,7 @@ async fn the_aggregate_reporter_reads_anonymous_counts_and_nothing_else() {
             .add_header(ah.clone(), av.clone())
             .json(&json!({ "patient": serde_json::to_value(Patient {
                 names: vec![HumanName { family: Some(family.clone()), given: vec!["Aggr".into()] }],
-                birth_date: Some("1931-07-19".into()),
+                birth_date: Some(dob()),
                 ..Default::default()
             }).unwrap() }))
             .await;
