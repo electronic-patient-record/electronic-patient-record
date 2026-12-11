@@ -80,6 +80,23 @@ publish tag ghcr.io/o/r "$d" 0.1.0 0.1
 check "each tag from the digest" \
   "docker://ghcr.io/o/r@$d docker://ghcr.io/o/r:0.1.0|docker://ghcr.io/o/r@$d docker://ghcr.io/o/r:0.1|" \
   "$(sed 's/.* \(docker:[^ ]* docker:[^ ]*\)$/\1/' "$work/skopeo.log" | tr '\n' '|')"
+# CQ-66: two patches of one series promoted in the wrong order. 0.1.11 is tagged in git and promoted first; 0.1.10,
+# which began earlier, is promoted after it, and `0.1` stays on the newer digest.
+newer="sha256:1111111111111111111111111111111111111111111111111111111111111111"
+git -C "$repo" -c tag.gpgsign=false -c tag.forceSignAnnotated=false tag v0.1.11
+promote() { (cd "$repo" && publish promote ghcr.io/o/r "$@" | tr '\n' ' '); }
+: >"$work/all.log"
+check "the newer patch gets the series" "0.1.11 sha-new 0.1 " "$(promote "$newer" 0.1.11 new)"
+cat "$work/skopeo.log" >>"$work/all.log"
+check "the older one, promoted later, does not" "0.1.10 sha-old " "$(promote "$d" 0.1.10 old)"
+cat "$work/skopeo.log" >>"$work/all.log"
+check "0.1 was given once, to the newer digest" "docker://ghcr.io/o/r@$newer docker://ghcr.io/o/r:0.1" \
+  "$(sed -n 's/.* \(docker:[^ ]* docker:[^ ]*:0\.1\)$/\1/p' "$work/all.log")"
+code=0
+(cd "$repo" && publish promote ghcr.io/o/r "$d" 1.2 abc) >/dev/null || code=$?
+check "promote refuses what is not a version" 2 "$code"
+check "and copies nothing" "" "$(cat "$work/skopeo.log")"
+git -C "$repo" tag -d v0.1.11 >/dev/null
 code=0
 publish tag ghcr.io/o/r latest 0.1.0 || code=$?
 check "not a digest" 2 "$code"
@@ -95,6 +112,7 @@ check "image publishes by digest" yes "$(has image 'release-publish.sh digest')"
 check "image attests" yes "$(has image 'attest-build-provenance')"
 # The components are listed (NA-16): both Rust crates and the UI, each checked against its lock file, and none may be missing.
 check "sbom lists the crates" yes "$(has sbom 'cargo cyclonedx --format json')"
+# shellcheck disable=SC2016 # the workflow's own words
 check "sbom checks the crates" yes "$(has sbom 'check-sbom.py "sbom/\$crate.cdx.json" "\$crate/Cargo.lock"')"
 check "sbom lists the UI" yes "$(has sbom 'pnpm sbom --sbom-format cyclonedx')"
 check "sbom checks the UI" yes "$(has sbom 'check-sbom.py.*pnpm-lock.yaml')"
@@ -107,8 +125,14 @@ check "conformance validates" yes "$(has conformance 'sh scripts/gates/fhir-vali
 check "conformance keeps the reports" yes "$(has conformance 'FHIR_VALIDATOR_REPORT_DIR')"
 check "release attaches the report" yes "$(has release 'cdx.json conformance/conformance-report.md')"
 check "release notes name it" yes "$(has release 'release-conformance-note.sh')"
-check "one place tags" 1 "$(grep -c 'release-publish.sh tag' "$yml")"
-check "and it is promote" yes "$(has promote 'release-publish.sh tag')"
+check "one place tags" 1 "$(grep -c 'release-publish.sh \(tag\|promote\)' "$yml")"
+check "and it is promote" yes "$(has promote 'release-publish.sh promote')"
+# CQ-66: one promotion at a time for a series, and the tags are worked out then, from every tag as it stands then.
+# shellcheck disable=SC2016 # the workflow's own words
+check "promote takes turns by series" yes "$(has promote 'group: release-promote-${{ needs.verify.outputs.series }}')"
+check "and none is cancelled" yes "$(has promote 'cancel-in-progress: false')"
+check "promote fetches the tags" yes "$(has promote 'fetch-tags: true')"
+check "verify hands on no tags" 0 "$(grep -c 'outputs.tags' "$yml" || true)"
 # The only push by podman is into the runner's own registry.
 check "one podman push" 1 "$(grep -c 'podman.* push' "$yml")"
 check "to the runner" yes "$(has image 'docker://127.0.0.1:5000/epr:candidate')"

@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - A patch release promoted late does not move `major.minor` back (CQ-66)
+
+- **Fixed (release workflow):** the image's tags were worked out when a release run began. Two patch releases of one series running together could then tag in the wrong order, the older one last, and `major.minor` would name the older image. `promote` now waits its turn for its series, fetches every git tag again and works the tags out at that moment (`scripts/release-publish.sh promote`).
+- **Added:** `scripts/test_release.sh` promotes a newer patch and then an older one and holds that `major.minor` was given once, to the newer digest; that a bad version copies nothing; and that the workflow keeps the queue, the tag fetch and the one place that tags.
+- **Clinical risk:** none: which image a moving tag names. A deployer who pins a version or a digest is not affected.
+- **Not done / not verified:** the workflow was not run on GitHub. The registry's own tags are not read; git's tags decide. With three promotions of one series queued, GitHub cancels the one that waited. Ran: `sh scripts/test_release.sh`, shellcheck on the two scripts, docs gates.
+
 ## 2026-12-10 - "Now" on a suspicion, tested (HO-6, part)
 
 - **Added (UI tests):** a suspicion raised with "Now" ticked sends the minute of sending, with a site zone (the time typed before is not sent) and with none set (nothing can be typed, the note says why, and nothing is sent until "Now" is ticked); a suspicion corrected with "Now" ticked does the same. The stubs for raising are one helper now.

@@ -4,10 +4,15 @@
 #
 #   sh scripts/release-publish.sh digest <staging repo> <sha256:...> <public repo>
 #   sh scripts/release-publish.sh tag <public repo> <sha256:...> <tag>...
+#   sh scripts/release-publish.sh promote <public repo> <sha256:...> <X.Y.Z> <commit sha>
+#
+# `promote` works out the tags itself, from the git tags as they stand when it runs (scripts/release-tags.sh), gives
+# them, and prints them (CQ-66): a patch release that is promoted after a newer one of its series leaves `major.minor`
+# where it is, whichever began first. Run it in the repository, with every tag fetched.
 #
 # Repositories are given without a scheme (ghcr.io/owner/name). A staging registry on this machine speaks plain HTTP.
 set -eu
-step="${1:?usage: release-publish.sh digest|tag ...}"
+step="${1:?usage: release-publish.sh digest|tag|promote ...}"
 shift
 skopeo="${SKOPEO:-skopeo}"
 tls() { case "$1" in localhost:* | 127.0.0.1:*) echo false ;; *) echo true ;; esac; }
@@ -25,6 +30,10 @@ case "$step" in
     public="$1" digest="$2"
     shift 2
     ;;
+  promote)
+    [ "$#" -eq 4 ] || { echo "usage: release-publish.sh promote <public repo> <digest> <X.Y.Z> <commit sha>" >&2; exit 2; }
+    public="$1" digest="$2" version="$3" sha="$4"
+    ;;
   *) echo "release-publish: unknown step '$step'" >&2; exit 2 ;;
 esac
 case "$digest" in
@@ -33,6 +42,12 @@ case "$digest" in
 esac
 if [ "$step" = digest ]; then
   copy "$staging@$digest" "$public@$digest"
+elif [ "$step" = promote ]; then
+  tags="$(sh "$(dirname "$0")/release-tags.sh" "$version" "$sha")" # on its own line: a bad version stops here
+  for tag in $tags; do
+    copy "$public@$digest" "$public:$tag" >&2
+    echo "$tag"
+  done
 else
   for tag in "$@"; do
     copy "$public@$digest" "$public:$tag"

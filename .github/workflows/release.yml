@@ -32,7 +32,7 @@ jobs:
       checks: read
     outputs:
       version: ${{ steps.v.outputs.version }}
-      tags: ${{ steps.v.outputs.tags }}
+      series: ${{ steps.v.outputs.series }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -67,8 +67,9 @@ jobs:
           # Release notes must exist (also proves the CHANGELOG has the section).
           scripts/release-notes.sh "$tag" "$API/CHANGELOG.md" >/dev/null
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          tags="$(sh scripts/release-tags.sh "$version" "${{ github.sha }}")"   # on its own line: a failure stops here
-          echo "tags=$(echo $tags)" >> "$GITHUB_OUTPUT"
+          # The tags are worked out in `promote`, at the moment they are given (CQ-66). Here the version is only checked.
+          sh scripts/release-tags.sh "$version" "${{ github.sha }}" >/dev/null
+          echo "series=${version%.*}" >> "$GITHUB_OUTPUT"
 
   deny:
     name: cargo deny
@@ -277,11 +278,19 @@ jobs:
     name: Tag the image
     needs: [verify, image, sbom]
     runs-on: ubuntu-latest
+    # One promotion at a time for each `major.minor` (CQ-66): two patch releases of a series cannot tag at once,
+    # and each works out its tags from the git tags as they stand when its turn comes.
+    concurrency:
+      group: release-promote-${{ needs.verify.outputs.series }}
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0        # every tag as it stands now, not when the run began
+          fetch-tags: true
       - name: Log in to GHCR
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -290,13 +299,12 @@ jobs:
       - name: Tag
         env:
           DIGEST: ${{ needs.image.outputs.digest }}
-          TAGS: ${{ needs.verify.outputs.tags }}
+          VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          # shellcheck disable=SC2086 # one argument for each tag
-          sh scripts/release-publish.sh tag "$image" "$DIGEST" $TAGS
-          echo "Tagged $image@$DIGEST as $TAGS" >> "$GITHUB_STEP_SUMMARY"
+          tags="$(sh scripts/release-publish.sh promote "$image" "$DIGEST" "$VERSION" "$GITHUB_SHA")"   # on its own line: a failure stops here
+          echo "Tagged $image@$DIGEST as $(echo $tags)" >> "$GITHUB_STEP_SUMMARY"
 
   release:
     name: Create the GitHub release

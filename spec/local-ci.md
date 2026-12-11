@@ -17,7 +17,12 @@ locally first with GitHub as a second, independent witness, and what that does a
 a registry on the runner, started with a throwaway PostgreSQL and asked whether it is live and refuses a request with no
 token (`scripts/smoke-image.sh`, amd64 only), published to GHCR **by digest, with no tag**, and attested. One job,
 `promote`, then tags it: the version, `sha-<commit>`, and `major.minor` only for the highest patch of that series
-(`scripts/release-tags.sh`). A failure before `promote` leaves no tag. `scripts/test_release.sh` (gate `docs-release`)
+(`scripts/release-tags.sh`). **The tags are worked out when they are given, not when the run begins (CQ-66):** `promote`
+fetches every git tag again and takes its turn in a queue of its own for each `major.minor`
+(`release-publish.sh promote`), so an older patch whose run finishes after a newer one's leaves `major.minor` on the
+newer image. GitHub keeps one waiting job for each queue: a third promotion of one series arriving while one runs and
+one waits cancels the one that waited, which then has no tags and is run again by hand. The registry's own tags are
+not read. A failure before `promote` leaves no tag. `scripts/test_release.sh` (gate `docs-release`)
 checks the scripts and that no other job names the image. **Never run on GitHub: no release has been made.** Not covered:
 the arm64 image is not started; the UI image is not released; a failure inside `promote` can leave some of the tags, all on
 the attested digest, and a failure after it leaves tags with no GitHub release.
