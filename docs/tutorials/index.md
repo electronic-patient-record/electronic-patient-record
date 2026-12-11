@@ -12,9 +12,13 @@ what it does not show. **Not for clinical use: every tutorial uses made-up peopl
 | [5. The patient's own view](05-the-patients-own-view/index.md) | Make a sign-in for a patient, tie it to a record as an administrator, and as the patient read your own record and who has looked at it | Tutorial 2 running, `curl` | 10 minutes |
 | [6. A patient arrives by HL7 v2](06-a-patient-arrives-by-hl7/index.md) | Turn the HL7 v2 listener on, register and update a patient by message, and see refused messages kept for a person | Tutorial 2's requirements | 10 minutes |
 
-No test runs tutorials 3 to 6: each was run by hand, command by command, on the date it gives. The rules they show
-are held by the service's tests (`tests/http_patients.rs`, `tests/break_glass_store.rs`, `tests/audit_chain.rs`, `tests/http_proxy_scopes.rs`, `tests/mllp_feed.rs` and
-others); the pages themselves are not.
+Tutorials 3 to 6 are checked two ways. On every push, `python3 scripts/check-tutorials.py` checks what it can with
+no stack: that each command is valid shell, and that every script, sample and API path a page names exists. By hand,
+`python3 scripts/check-tutorials.py --run` starts the stack, runs every command of every page in order and compares
+each quoted answer; it was last run, and passed, on 2026-12-11 on macOS. No automatic run does that, so a changed
+answer can leave a page wrong until someone runs it. The rules the pages show are held by the service's tests
+(`tests/http_patients.rs`, `tests/break_glass_store.rs`, `tests/audit_chain.rs`, `tests/http_proxy_scopes.rs`,
+`tests/mllp_feed.rs` and others).
 
 After these:
 

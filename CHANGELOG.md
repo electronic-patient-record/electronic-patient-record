@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - The tutorials' commands are checked (NA-20)
+
+- **Added:** `scripts/check-tutorials.py`. With no stack (in the `docs-load-harness` gate, so on every push) it checks that each command block of tutorials 3 to 6 is valid shell and that every script, sample file and API path a page names exists. With `--run` it starts the stack with `try-it.sh`, runs every block in order and compares each quoted answer, then stops the stack; it refuses to start when a stack is already there.
+- **Fixed:** one quoted answer in tutorial 3 that the run showed was not what the service prints.
+- **Clinical risk:** none.
+- **Not done / not verified:** `--run` passed once on macOS and is not in CI, so a changed answer is caught only when someone runs it. The no-stack check was seen failing on a misspelt route and a misspelt script name, and `--run` on a misquoted line. Tutorials 1 and 2 are not covered.
+
 ## 2026-12-11 - A tutorial for the HL7 v2 feed (NA-5)
 
 - **Added:** `docs/tutorials/06-a-patient-arrives-by-hl7`: the stack started with `EPR_MLLP_BIND`, a dry run, a registration and an update sent with `scripts/hl7/send.mjs`, a repeat that writes nothing, two refused messages and the queue they wait in. NA-5's five tutorials are written; NA-20 is the test that would keep them true.

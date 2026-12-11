@@ -42,7 +42,7 @@ curl -s -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' "$
 The answer is **409 Conflict**, and nothing was written. It begins:
 
 ```text
-{"type":"about:blank","title":"Conflict","status":409,"detail":"possible duplicate; resend with override_reason to register anyway","candidates":[{"conflict_codes":[{"code":"no_shared_identifier"}],"conflicts":["no verified identifier is shared, so a person must decide"],"decision":"review", …
+{"type":"about:blank","title":"Conflict","status":409,"detail":"possible duplicate; resend with override_reason to register anyway","candidates":[{"conflict_codes":[{"code":"no_shared_identifier"}],"conflicts":["no verified identifier is shared, so a person must decide"],"decision":"review",…
 ```
 
 Things to notice:
