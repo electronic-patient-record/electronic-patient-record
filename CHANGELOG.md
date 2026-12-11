@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - Two more tutorials: a duplicate and a merge; emergency access (NA-5, part)
+
+- **Added:** `docs/tutorials/03-a-duplicate-and-a-merge` and `docs/tutorials/04-emergency-access`, with `curl` against the stack of tutorial 2: a duplicate registration refused with its reasons, registered with a reason, merged and unmerged by an administrator, read back and verified in the audit trail by an auditor; a record refused for want of a relationship, an emergency declared, the record read, the access reviewed. The tutorials index lists them.
+- **Clinical risk:** none: documents, made-up people.
+- **Not done / not verified:** every command block was taken from the two pages and run in order on a new stack on macOS, and the answers quoted are the ones it gave; no test does this, so the pages can go stale. Not tried on Linux, on Windows or in the browser. The HL7 v2 feed and the patient's own view have no tutorial yet. That the declarer may not review their own emergency was read, not tried.
+
 ## 2026-12-11 - What to do when a release is bad (QI-70)
 
 - **Added:** `operations/release/bad-release.md`: a release with no migration is undone by starting the previous image by digest; one with a migration is fixed forward, because the previous build refuses a newer database (H-074), and the page says what the one setting that overrides this risks. No rollback script: the record is not rolled back. `governance/production-readiness.md` points to it.
