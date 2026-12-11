@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - How to make a release by hand (LC-11, part)
+
+- **Added:** `operations/release/by-hand.md`: what `release.yml` does, job by job, as commands a person can run when GitHub cannot; who may (the maintainer only); where the source is besides GitHub; and that an image made this way has no build provenance attestation and must say so.
+- **Clinical risk:** none: a document.
+- **Not done / not verified:** a dry run on 2026-12-11 ran the version checks, the notes, the tags, `require-ci-ok`, `cargo deny` for the service and two of the three SBOMs, and published nothing. Not run by hand: the conformance report, the two-platform image build, `smoke-image.sh`, the publish by digest, the tags and the release. No second registry is chosen. Found on the way: the tag `v0.2.0` is not signed (CQ-69), and `cargo cyclonedx` leaves a file in the domain crate's directory.
+
 ## 2026-12-11 - An incident response runbook for the project, and what signing really covers (QI-47)
 
 - **Added:** `operations/security/incident-response.md`: what the maintainer does when the project itself is attacked, in five playbooks (a committed secret; the maintainer's account, key or machine; a malicious dependency; a release that is not what its tag says; a vulnerability being exploited), and what a deployer is told. The security policy and the NIS2 answers link to it.

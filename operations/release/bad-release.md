@@ -1,5 +1,7 @@
 # When a release is bad
 
+See also: [a release by hand, when GitHub cannot make it](by-hand.md).
+
 **NOT FOR CLINICAL USE.** No production deployment exists, and this runbook has never been followed on one. It says
 what the software allows after a bad release and what it refuses, so that the decision is made before the night it is
 needed (task QI-70, hazard H-074).

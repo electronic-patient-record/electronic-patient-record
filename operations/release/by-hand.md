@@ -1,0 +1,164 @@
+# A release by hand, when GitHub cannot make it
+
+**NOT FOR CLINICAL USE.** No release has been made this way. This page says what the release workflow
+([`.github/workflows/release.yml`](../../.github/workflows/release.yml)) does, step by step, so that a person can do
+the same when GitHub Actions or GitHub itself is not available (task LC-11). Part of it was run as a dry run on
+2026-12-11; [the record](#what-was-run-and-what-was-not) is at the end.
+
+**A release made by hand is a weaker release, and must say so.** The workflow's image carries a build provenance
+attestation signed for this repository's workflow; a hand-made image cannot have one, so
+`gh attestation verify` fails for it and a deployer has only the maintainer's word and signature. Make one only when
+waiting is worse: a security fix that deployers need while GitHub is down. Otherwise wait.
+
+## Who may do it
+
+The maintainer, who is the security owner ([security policy, section 2](../../docs/security/policy.md)), and nobody
+else: the release is published under the maintainer's name and key. There is no deputy.
+
+## Where the source is, if GitHub is not
+
+The same history is pushed to GitLab and CodeFloe after every commit, and to Codeberg (which was behind on
+2026-12-11, task HO-10). Any of them, or the maintainer's own clone, is the source. Check the commit before building
+from it:
+
+```sh
+git fetch --tags <remote>
+git verify-commit 'vX.Y.Z^{commit}'      # a good signature from the maintainer's key
+git ls-remote <another remote> refs/tags/vX.Y.Z   # the same commit there
+```
+
+The tag `v0.2.0` itself is not signed (`git tag -v` finds no signature); its commit is. Sign the tag of a release
+made by hand: `git tag -s vX.Y.Z`.
+
+## What you need
+
+A machine you trust, with: Rust 1.100.1 (`rust-toolchain.toml` pins it), Node 26 and pnpm 11, Podman with a machine of
+about 16 GB or more (the API image needs it), `skopeo`, `cargo-deny`, `cargo-cyclonedx`, Python 3, a JDK 25 for the
+FHIR validator, and a clean clone at the tag. Set these once:
+
+```sh
+API=electronic-patient-record-service-with-rust
+MATCHER=electronic-patient-record-matcher-with-rust
+UI=electronic-patient-record-ui-with-svelte
+TAG=vX.Y.Z; VERSION=${TAG#v}; SHA=$(git rev-parse "$TAG^{commit}")
+```
+
+## The steps, in the workflow's order
+
+Stop at the first step that fails. Nothing is public until step 7.
+
+### 1. Verify the tag and the versions (job `verify`)
+
+```sh
+git status --short                      # nothing: a clean clone at the tag
+grep -m1 '^version' "$API/Cargo.toml"   # must equal $VERSION
+grep -m1 '"version"' "$UI/package.json" # must equal $VERSION
+scripts/release-notes.sh "$TAG" "$API/CHANGELOG.md" > release-notes.md   # fails if the changelog has no entry
+sh scripts/release-tags.sh "$VERSION" "$SHA"   # the tags the image will get; needs every git tag fetched
+```
+
+The workflow also refuses a commit that CI did not pass (`GH_REPO=<owner>/<name> sh scripts/require-ci-ok.sh "$SHA"`).
+With GitHub down that cannot be asked, so run the gates yourself, all of them, and keep the table:
+`sh scripts/ci-local.sh --full` ([`spec/local-ci.md`](../../spec/local-ci.md)).
+
+### 2. Advisories and licences (job `deny`)
+
+```sh
+(cd "$API" && cargo deny --all-features check)
+(cd "$MATCHER" && cargo deny --all-features check)
+```
+
+### 3. Tests (job `test`)
+
+`ci-local.sh --full` in step 1 covers more than the workflow's own tests (the matcher's, the service's library tests,
+the interface's lint, check and unit tests). If you did not run it, run those.
+
+### 4. SBOMs (job `sbom`)
+
+```sh
+mkdir -p sbom
+for crate in "$API" "$MATCHER"; do
+  (cd "$crate" && cargo cyclonedx --format json --override-filename "$crate.cdx")
+  mv "$crate/$crate.cdx.json" "sbom/$crate.cdx.json"
+  python3 scripts/check-sbom.py "sbom/$crate.cdx.json" "$crate/Cargo.lock"
+done
+(cd "$UI" && pnpm install --frozen-lockfile && pnpm sbom --sbom-format cyclonedx > "../sbom/$UI.cdx.json" \
+  && python3 ../scripts/check-sbom.py "../sbom/$UI.cdx.json" pnpm-lock.yaml)
+git status --short    # cargo cyclonedx also leaves a file in the domain crate's directory: delete it
+```
+
+### 5. Conformance report (job `conformance`)
+
+```sh
+mkdir -p conformance
+FHIR_VALIDATOR_REPORT_DIR="$PWD/conformance/kept" sh scripts/gates/fhir-validator.sh
+sh scripts/conformance-report.sh conformance/kept "$VERSION" > conformance/conformance-report.md
+```
+
+### 6. Build the image and start it (job `image`)
+
+Build into a registry on your own machine, so that the image has its digest before anything is public, then start
+that image and ask it two things:
+
+```sh
+podman run -d --name staging -p 127.0.0.1:5000:5000 docker.io/library/registry:2
+podman build --format docker --platform linux/amd64,linux/arm64 --manifest "epr-release:$VERSION" \
+  --build-arg "VERSION=$VERSION" --build-arg "REVISION=$SHA" -f "$API/Containerfile" .
+podman manifest push --all --tls-verify=false --digestfile digest.txt "epr-release:$VERSION" docker://127.0.0.1:5000/epr:candidate
+DIGEST=$(cat digest.txt)
+sh scripts/smoke-image.sh "127.0.0.1:5000/epr@$DIGEST" --tls-verify=false
+```
+
+The second platform is built under emulation and is slow. `smoke-image.sh` runs the image for the machine it is on.
+
+### 7. Publish by digest, then tag (jobs `image` and `promote`)
+
+The workflow publishes to `ghcr.io`. If GitHub's registry is down too, there is nowhere agreed to publish: no second
+registry has been chosen. Say in the advisory where the image is and give its digest; a deployer pins the digest.
+
+```sh
+IMAGE=ghcr.io/electronic-patient-record/electronic-patient-record
+podman login ghcr.io          # and: skopeo login ghcr.io
+sh scripts/release-publish.sh digest 127.0.0.1:5000/epr "$DIGEST" "$IMAGE"    # no tag yet: nobody follows it
+sh scripts/release-publish.sh promote "$IMAGE" "$DIGEST" "$VERSION" "$SHA"    # the tags, worked out now
+podman rm -f staging
+```
+
+**Skipped, and it cannot be done by hand:** the build provenance attestation (`actions/attest-build-provenance`).
+
+### 8. The release (job `release`)
+
+```sh
+{ echo; echo "Container image: \`$IMAGE:$VERSION\` (digest \`$DIGEST\`)"; echo
+  echo "**Made by hand, not by the release workflow: this image has no build provenance attestation.**"; echo
+  sh scripts/release-conformance-note.sh conformance/conformance-report.md; } >> release-notes.md
+gh release create "$TAG" sbom/*.cdx.json conformance/conformance-report.md \
+  --title "$TAG" --notes-file release-notes.md --verify-tag
+```
+
+With GitHub down, keep `release-notes.md`, the SBOMs and the report, and create the release when it is back. Record
+in the [changelog](../../CHANGELOG.md) that the release was made by hand, why, and by whom.
+
+## Afterwards
+
+When GitHub is back: push the tag if it is not there, and decide whether to run the workflow for the same tag. It
+would build a second image with a different digest and an attestation; then the notes must name both and say which
+one deployers should move to.
+
+## What was run, and what was not
+
+On 2026-12-11, on macOS, at the commit of `v0.2.0` for steps 1 and on `main` for the rest. Nothing was published.
+
+| Step | Run? | What happened |
+|---|---|---|
+| 1. Versions, notes, tags | Yes | Tag 0.2.0, API 0.2.0, UI 0.2.0; notes extracted; tags `0.2.0`, `sha-…`, `0.2`. `require-ci-ok.sh` answered that `ci-ok` passed on the tag's commit |
+| 1. `ci-local.sh --full` | No | Its gates were run one by one through the same night for other changes, not as one run |
+| 2. `cargo deny` | Yes | The service passed. The matcher passed in CI; in the working tree it failed, on a lock file with an uncommitted change that is not part of the repository's history |
+| 3. Tests | In part | As for step 1 |
+| 4. SBOMs | In part | The service's (368 components) and the interface's (260) were made and passed `check-sbom.py`; the matcher's was not made. The stray file in the domain crate's directory was seen |
+| 5. Conformance report | No | |
+| 6. Image build and smoke test | No | The machine was at a load of about 150 from other work. CI builds the same `Containerfile` for one platform on every push. Whether the two-platform build or `smoke-image.sh` has ever run on a real image was not established: `scripts/test_release.sh` checks only that the workflow calls them |
+| 7. Publish and tag | No | `skopeo` is not installed on this machine. `scripts/test_release.sh` runs `release-publish.sh` against a stand-in |
+| 8. Release | No | |
+
+So the acceptance of LC-11 is half met: the runbook exists, and steps 5 to 8 have never been run by hand.
