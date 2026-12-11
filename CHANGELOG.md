@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - The interface's path to production follows the checklist again (QI-70, correction)
+
+- **Fixed:** the QI-70 change to the Support line of `governance/production-readiness.md` left the clinician interface's copy behind, and CI failed on `3f5b0d73b` (`tests/unit/path-to-production.test.ts`). The link moved to the evidence column, where the other lines keep theirs, and `src/lib/path-to-production.ts` says the same words and 5%.
+- **Clinical risk:** none: a page about readiness.
+- **Not done / not verified:** the 5% is my estimate, as the other figures are estimates. I had not run the UI unit tests for a change I took to be documents only; they are now run for any change under `governance/`.
+
 ## 2026-12-11 - A patient or proxy link must say how identity was checked (CQ-68)
 
 - **Found** while running the patient's own view by hand for a tutorial: `POST /api/patients/{id}/relationships` accepted `kind: self` with no `reason`, so a sign-in could be tied to a patient's record with no word of how the person was identified.

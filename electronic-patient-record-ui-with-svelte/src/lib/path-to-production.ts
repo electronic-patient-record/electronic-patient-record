@@ -153,9 +153,10 @@ export const PRODUCTION_STEPS: readonly ProductionStep[] = [
   {
     area: "Support",
     question: "A named on-call, an incident route, a rollback",
-    today: "Not written",
-    estimate: 0,
-    why: "Nothing is written and nobody is named.",
+    today:
+      "A rollback page is written and never followed; no on-call, no incident route",
+    estimate: 5,
+    why: "A page says what to do when a release is bad; nobody has followed it, and nobody is named to call.",
   },
 ];
 

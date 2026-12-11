@@ -22,7 +22,7 @@ The column "What exists today" says what exists, which is not the same as done. 
 | Accessibility | Screen-reader and keyboard pass on the real screens | A written audit | Automated checks only | 25% |
 | Language | Any non-English text reviewed by a speaker | [translation-review](translation-review.md) | Machine-written; none reviewed | 10% |
 | Release | Supply chain, SBOM, licences, vulnerability scan green on the release commit | CI run | CI runs these on each push | 50% |
-| Support | A named on-call, an incident route, a rollback | A runbook | [What to do when a release is bad](../operations/release/bad-release.md) is written and never followed; no on-call, no incident route | 5% |
+| Support | A named on-call, an incident route, a rollback | A runbook: [what to do when a release is bad](../operations/release/bad-release.md) | A rollback page is written and never followed; no on-call, no incident route | 5% |
 
 ## "Live", per site (WL-11)
 
