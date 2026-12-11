@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - A tutorial for the patient's own view (NA-5, part)
+
+- **Added:** `docs/tutorials/05-the-patients-own-view`: a sign-in with the `patient` role that is nobody yet, an administrator tying it to a record (refused with no reason, CQ-68), the patient reading their own record with purpose `patient-access`, being refused another's, and reading who has looked at theirs.
+- **Clinical risk:** none: a document, made-up people.
+- **Not done / not verified:** every command block was taken from the page and run in order on a new stack on macOS; no test does this. Not tried on Linux or Windows, in the interface's "My record" page, or for a proxy. The HL7 v2 feed still has no tutorial.
+
 ## 2026-12-11 - The interface's path to production follows the checklist again (QI-70, correction)
 
 - **Fixed:** the QI-70 change to the Support line of `governance/production-readiness.md` left the clinician interface's copy behind, and CI failed on `3f5b0d73b` (`tests/unit/path-to-production.test.ts`). The link moved to the evidence column, where the other lines keep theirs, and `src/lib/path-to-production.ts` says the same words and 5%.

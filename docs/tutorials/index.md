@@ -9,9 +9,10 @@ what it does not show. **Not for clinical use: every tutorial uses made-up peopl
 | [2. Run the record on your machine](02-run-the-record/index.md) | Start the API, sign-in and the clinician interface with 24 made-up patients, with one command | Git, Rust, Node 26, pnpm, Podman | 10 to 30 minutes |
 | [3. A duplicate, a merge, and who did it](03-a-duplicate-and-a-merge/index.md) | Be refused a duplicate registration, register anyway with a reason, merge and unmerge as an administrator, and read it all back from the audit trail as an auditor | Tutorial 2 running, `curl` | 15 minutes |
 | [4. Emergency access, and the review that follows](04-emergency-access/index.md) | Be refused a record you have no relationship to, declare an emergency to read it, and review that access as an auditor | Tutorial 3 done | 10 minutes |
+| [5. The patient's own view](05-the-patients-own-view/index.md) | Make a sign-in for a patient, tie it to a record as an administrator, and as the patient read your own record and who has looked at it | Tutorial 2 running, `curl` | 10 minutes |
 
-No test runs tutorials 3 and 4: each was run by hand, command by command, on the date it gives. The rules they show
-are held by the service's tests (`tests/http_patients.rs`, `tests/break_glass_store.rs`, `tests/audit_chain.rs` and
+No test runs tutorials 3, 4 and 5: each was run by hand, command by command, on the date it gives. The rules they show
+are held by the service's tests (`tests/http_patients.rs`, `tests/break_glass_store.rs`, `tests/audit_chain.rs`, `tests/http_proxy_scopes.rs` and
 others); the pages themselves are not.
 
 After these:
