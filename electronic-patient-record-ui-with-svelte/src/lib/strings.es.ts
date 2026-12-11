@@ -167,6 +167,44 @@ export const ES: Strings = {
   privacyRemoveTitle: "Cómo eliminar lo que se guarda",
   privacyRemove:
     "Elija de nuevo, cierre sesión, cierre la pestaña o borre los datos de este sitio en la configuración de su navegador.",
+  a11y: {
+    nav: "Accesibilidad",
+    title: "Accesibilidad",
+    intro:
+      "Lo que esta aplicación ofrece a quienes la usan de maneras distintas, y cómo usar cada cosa. Una prueba automática comprueba cada elemento de esta página.",
+    scope:
+      "Esto no es una declaración de accesibilidad: ninguna persona con discapacidad ha probado esta aplicación y no se ha hecho ninguna auditoría. Un servicio que la use publica su propia declaración.",
+    features: {
+      theme: {
+        name: "Claro y oscuro",
+        how: "La aplicación sigue el ajuste claro u oscuro de tu dispositivo. La lista Tema, arriba en cada página, elige uno en su lugar, y este navegador lo recuerda.",
+      },
+      contrast: {
+        name: "Alto contraste y colores forzados",
+        how: "Con un tema de contraste o colores forzados activados en tu dispositivo, los avisos y los controles conservan sus palabras y sus bordes: nada depende solo del color.",
+      },
+      textSize: {
+        name: "Tamaño del texto y pantallas estrechas",
+        how: "Amplía la página, o el texto, en tu navegador. Las páginas caben en una ventana de 320 píxeles de ancho sin desplazarse de lado, y nada se corta cuando el texto tiene más espacio.",
+      },
+      language: {
+        name: "Tu idioma",
+        how: "La aplicación se abre en el idioma preferido de tu navegador cuando lo tiene. La dirección muestra el idioma, por ejemplo /es-001/ para el español. Una página traducida por máquina lo dice, con un enlace al inglés.",
+      },
+      rightToLeft: {
+        name: "Escritura de derecha a izquierda",
+        how: "Las páginas en árabe se leen de derecha a izquierda.",
+      },
+      keyboard: {
+        name: "Teclado",
+        how: "Pulsa Tab al principio de cualquier página: el primer enlace, Saltar al contenido principal, te lleva más allá del menú.",
+      },
+      announced: {
+        name: "Lectores de pantalla",
+        how: "Los resultados de búsqueda, los rechazos y los fallos se anuncian cuando aparecen.",
+      },
+    },
+  },
   navPath: "Camino a producción",
   ptpTitle: "Camino a producción",
   ptpMeaning:

@@ -164,6 +164,44 @@ export const VI: Strings = {
   privacyRemoveTitle: "Xóa những gì đã lưu",
   privacyRemove:
     "Hãy chọn lại, đăng xuất, đóng thẻ, hoặc xóa dữ liệu của trang này trong phần cài đặt trình duyệt.",
+  a11y: {
+    nav: "Trợ năng",
+    title: "Trợ năng",
+    intro:
+      "Những gì ứng dụng này cung cấp cho người dùng theo những cách khác nhau, và cách dùng từng thứ. Một kiểm thử tự động kiểm tra mọi mục trên trang này.",
+    scope:
+      "Đây không phải là tuyên bố trợ năng: chưa có người khuyết tật nào thử ứng dụng này và chưa có cuộc kiểm định nào. Dịch vụ sử dụng nó sẽ công bố tuyên bố riêng.",
+    features: {
+      theme: {
+        name: "Sáng và tối",
+        how: "Ứng dụng theo cài đặt sáng hoặc tối của thiết bị. Danh sách Giao diện ở đầu mỗi trang chọn một chế độ thay thế, và trình duyệt này ghi nhớ lựa chọn đó.",
+      },
+      contrast: {
+        name: "Tương phản cao và màu bắt buộc",
+        how: "Khi bật giao diện tương phản hoặc màu bắt buộc trên thiết bị, cảnh báo và nút điều khiển giữ chữ và đường viền: không gì chỉ dựa vào màu.",
+      },
+      textSize: {
+        name: "Cỡ chữ và màn hình hẹp",
+        how: "Phóng to trang, hoặc chữ, trong trình duyệt. Trang vừa cửa sổ rộng 320 điểm ảnh mà không phải cuộn ngang, và không gì bị cắt khi giãn khoảng cách chữ.",
+      },
+      language: {
+        name: "Ngôn ngữ của bạn",
+        how: "Ứng dụng mở bằng ngôn ngữ ưu tiên của trình duyệt nếu có. Địa chỉ cho biết ngôn ngữ, ví dụ /vi-001/ cho tiếng Việt. Trang do máy dịch sẽ nói rõ, kèm liên kết tới bản tiếng Anh.",
+      },
+      rightToLeft: {
+        name: "Chữ viết từ phải sang trái",
+        how: "Các trang tiếng Ả Rập đọc từ phải sang trái.",
+      },
+      keyboard: {
+        name: "Bàn phím",
+        how: "Nhấn Tab ở đầu bất kỳ trang nào: liên kết đầu tiên, Bỏ qua đến nội dung chính, đưa bạn qua khỏi menu.",
+      },
+      announced: {
+        name: "Trình đọc màn hình",
+        how: "Kết quả tìm kiếm, từ chối và lỗi được đọc lên khi xuất hiện.",
+      },
+    },
+  },
   navPath: "Lộ trình đến vận hành thực tế",
   ptpTitle: "Lộ trình đến vận hành thực tế",
   ptpMeaning:

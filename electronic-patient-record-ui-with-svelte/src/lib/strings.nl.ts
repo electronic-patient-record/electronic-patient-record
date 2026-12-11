@@ -166,6 +166,44 @@ export const NL: Strings = {
   privacyRemoveTitle: "Wat wordt bewaard verwijderen",
   privacyRemove:
     "Kies opnieuw, log uit, sluit het tabblad of wis de gegevens van deze site in de instellingen van uw browser.",
+  a11y: {
+    nav: "Toegankelijkheid",
+    title: "Toegankelijkheid",
+    intro:
+      "Wat deze app biedt aan mensen die hem op verschillende manieren gebruiken, en hoe je elk onderdeel gebruikt. Een automatische test controleert elk punt op deze pagina.",
+    scope:
+      "Dit is geen toegankelijkheidsverklaring: niemand met een beperking heeft deze app getest, en er is geen audit gedaan. Een dienst die hem gebruikt publiceert een eigen verklaring.",
+    features: {
+      theme: {
+        name: "Licht en donker",
+        how: "De app volgt de lichte of donkere instelling van je apparaat. De lijst Thema bovenaan elke pagina kiest er in plaats daarvan een, en deze browser onthoudt dat.",
+      },
+      contrast: {
+        name: "Hoog contrast en geforceerde kleuren",
+        how: "Met een contrastthema of geforceerde kleuren aan op je apparaat houden waarschuwingen en bedieningselementen hun woorden en randen: niets hangt alleen van kleur af.",
+      },
+      textSize: {
+        name: "Tekstgrootte en smalle schermen",
+        how: "Zoom in, of maak de tekst groter, in je browser. Pagina's passen in een venster van 320 pixels breed zonder zijwaarts scrollen, en er wordt niets afgesneden als tekst ruimer staat.",
+      },
+      language: {
+        name: "Jouw taal",
+        how: "De app opent in de voorkeurstaal van je browser als hij die heeft. Het adres toont de taal, bijvoorbeeld /nl-001/ voor Nederlands. Een pagina die door een machine is vertaald zegt dat, met een link naar het Engels.",
+      },
+      rightToLeft: {
+        name: "Schrift van rechts naar links",
+        how: "Pagina's in het Arabisch lees je van rechts naar links.",
+      },
+      keyboard: {
+        name: "Toetsenbord",
+        how: "Druk op Tab aan het begin van een pagina: de eerste link, Naar de hoofdinhoud, brengt je voorbij het menu.",
+      },
+      announced: {
+        name: "Schermlezers",
+        how: "Zoekresultaten, weigeringen en fouten worden voorgelezen zodra ze verschijnen.",
+      },
+    },
+  },
   navPath: "Weg naar productie",
   ptpTitle: "Weg naar productie",
   ptpMeaning:

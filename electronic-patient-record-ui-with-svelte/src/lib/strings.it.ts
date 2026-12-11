@@ -163,6 +163,44 @@ export const IT: Strings = {
   privacyRemoveTitle: "Rimuovere ciò che è conservato",
   privacyRemove:
     "Scegli di nuovo, esci, chiudi la scheda, oppure cancella i dati di questo sito nelle impostazioni del browser.",
+  a11y: {
+    nav: "Accessibilità",
+    title: "Accessibilità",
+    intro:
+      "Che cosa offre questa applicazione a chi la usa in modi diversi, e come usare ciascuna cosa. Un test automatico controlla ogni voce di questa pagina.",
+    scope:
+      "Questa non è una dichiarazione di accessibilità: nessuna persona con disabilità ha provato questa applicazione e non è stato fatto alcun audit. Un servizio che la usa pubblica la propria dichiarazione.",
+    features: {
+      theme: {
+        name: "Chiaro e scuro",
+        how: "L'applicazione segue l'impostazione chiara o scura del dispositivo. L'elenco Tema in cima a ogni pagina ne sceglie uno al suo posto, e questo browser lo ricorda.",
+      },
+      contrast: {
+        name: "Contrasto elevato e colori forzati",
+        how: "Con un tema a contrasto o i colori forzati attivi sul dispositivo, avvisi e controlli mantengono parole e bordi: nulla dipende dal solo colore.",
+      },
+      textSize: {
+        name: "Dimensione del testo e schermi stretti",
+        how: "Ingrandisci la pagina, o il testo, nel browser. Le pagine stanno in una finestra larga 320 pixel senza scorrere di lato, e nulla viene tagliato quando il testo è più spaziato.",
+      },
+      language: {
+        name: "La tua lingua",
+        how: "L'applicazione si apre nella lingua preferita del browser quando la ha. L'indirizzo mostra la lingua, per esempio /it-001/ per l'italiano. Una pagina tradotta automaticamente lo dice, con un collegamento all'inglese.",
+      },
+      rightToLeft: {
+        name: "Scrittura da destra a sinistra",
+        how: "Le pagine in arabo si leggono da destra a sinistra.",
+      },
+      keyboard: {
+        name: "Tastiera",
+        how: "Premi Tab all'inizio di qualsiasi pagina: il primo collegamento, Vai al contenuto principale, ti porta oltre il menu.",
+      },
+      announced: {
+        name: "Lettori di schermo",
+        how: "Risultati di ricerca, rifiuti ed errori vengono annunciati quando compaiono.",
+      },
+    },
+  },
   navPath: "Percorso verso la produzione",
   ptpTitle: "Percorso verso la produzione",
   ptpMeaning:

@@ -268,4 +268,5 @@
 </main>
 <footer class="site">
   <a href={localizePath("/privacy", locale)}>{TEXT.navPrivacy}</a>
+  <a href={localizePath("/accessibility", locale)}>{TEXT.a11y.nav}</a>
 </footer>

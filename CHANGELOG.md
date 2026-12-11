@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - An accessibility page in the application (NA-19)
+
+- **Added:** `/accessibility`, linked from every page's footer: seven features (light and dark, high contrast and forced colours, text size and narrow screens, language, right-to-left writing, the keyboard's skip link, screen reader announcements) and how to use each. Each cites the browser tests that hold it (`src/lib/accessibility.ts`), and `tests/unit/accessibility.test.ts` fails when a cited test is renamed or removed. A new browser test for the skip link. EN 301 549 page updated (12.1.1 in part, 5.2).
+- **Words:** English, and machine-written in the other 21 tables. **No translation is reviewed.**
+- **Clinical risk:** none: an information page and a footer link.
+- **Not done / not verified:** no route to support (V4.1.1 12.3); not an accessibility statement (AS-12); not tried with a screen reader or by anyone with a disability; there is no language picker (NA-21, added). Seen failing: the footer test with the link removed, the unit test with a cited title changed. The whole browser suite passed.
+
 ## 2026-12-11 - The newcomer's path is tested every night (NA-3)
 
 - **Added:** gate `try-it` (`scripts/gates/try-it.sh`): the try-it stack, the sign-in browser tests against it (new `scripts/try-it-browser.sh`, which adds the users they need), and every tutorial's commands. A nightly CI job `try-it` and `ci-local.sh --full` run it. `playwright.keycloak.config.ts` tests a UI already running when `EPR_E2E_UI_URL` is set (Vite allows one preview per project).

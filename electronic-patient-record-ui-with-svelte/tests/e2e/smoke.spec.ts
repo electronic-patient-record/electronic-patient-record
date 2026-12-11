@@ -403,6 +403,54 @@ test("every page's footer links to the privacy notice, which lists what is kept 
   expect(results.violations).toEqual([]);
 });
 
+// NA-19: the keyboard's way past the menu, which the accessibility page names.
+test("the first Tab reaches Skip to main content, which moves past the menu", async ({
+  page,
+}) => {
+  await page.goto("/en-001/privacy");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to main content" });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#main$/);
+  // The next Tab lands inside the main content, not on the menu.
+  await page.keyboard.press("Tab");
+  const inMain = await page.evaluate(
+    () =>
+      document.getElementById("main")?.contains(document.activeElement) ??
+      false,
+  );
+  expect(inMain).toBe(true);
+});
+
+// NA-19: the accessibility page, linked from every page's footer, lists each feature and passes axe.
+test("every page's footer links to the accessibility page, which lists each feature and passes axe", async ({
+  page,
+}) => {
+  for (const path of ["/en-001", "/en-001/privacy"]) {
+    await page.goto(path);
+    await expect(
+      page
+        .getByRole("contentinfo")
+        .getByRole("link", { name: "Accessibility" }),
+    ).toHaveAttribute("href", "/en-001/accessibility");
+  }
+  await page.goto("/en-001/accessibility");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Accessibility",
+  );
+  await expect(page.getByTestId("a11y-feature")).toHaveCount(7);
+  await expect(
+    page.getByText("Skip to main content, takes you past the menu"),
+  ).toBeVisible();
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations).toEqual([]);
+  await page.goto("/cy-001/accessibility");
+  await expect(page.getByTestId("machine-translated")).toBeVisible();
+});
+
 test("the privacy notice is in Welsh on a Welsh page, marked as machine-written", async ({
   page,
 }) => {

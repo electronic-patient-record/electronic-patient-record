@@ -167,6 +167,44 @@ export const FR: Strings = {
   privacyRemoveTitle: "Supprimer ce qui est conservé",
   privacyRemove:
     "Choisissez à nouveau, déconnectez-vous, fermez l'onglet ou effacez les données de ce site dans les réglages de votre navigateur.",
+  a11y: {
+    nav: "Accessibilité",
+    title: "Accessibilité",
+    intro:
+      "Ce que cette application offre aux personnes qui l'utilisent de façons différentes, et comment s'en servir. Un test automatique vérifie chaque élément de cette page.",
+    scope:
+      "Ceci n'est pas une déclaration d'accessibilité : aucune personne en situation de handicap n'a testé cette application, et aucun audit n'a été fait. Un service qui l'utilise publie sa propre déclaration.",
+    features: {
+      theme: {
+        name: "Clair et sombre",
+        how: "L'application suit le réglage clair ou sombre de votre appareil. La liste Thème en haut de chaque page en choisit un à la place, et ce navigateur s'en souvient.",
+      },
+      contrast: {
+        name: "Contraste élevé et couleurs forcées",
+        how: "Avec un thème contrasté ou des couleurs forcées activés sur votre appareil, les avertissements et les commandes gardent leurs mots et leurs bords : rien ne dépend de la seule couleur.",
+      },
+      textSize: {
+        name: "Taille du texte et écrans étroits",
+        how: "Agrandissez la page, ou le texte, dans votre navigateur. Les pages tiennent dans une fenêtre de 320 pixels de large sans défilement horizontal, et rien n'est coupé quand le texte est plus espacé.",
+      },
+      language: {
+        name: "Votre langue",
+        how: "L'application s'ouvre dans la langue préférée de votre navigateur quand elle l'a. L'adresse montre la langue, par exemple /fr-001/ pour le français. Une page traduite par machine le dit, avec un lien vers l'anglais.",
+      },
+      rightToLeft: {
+        name: "Écriture de droite à gauche",
+        how: "Les pages en arabe se lisent de droite à gauche.",
+      },
+      keyboard: {
+        name: "Clavier",
+        how: "Appuyez sur Tab au début de n'importe quelle page : le premier lien, Aller au contenu principal, vous fait passer le menu.",
+      },
+      announced: {
+        name: "Lecteurs d'écran",
+        how: "Les résultats de recherche, les refus et les échecs sont annoncés quand ils apparaissent.",
+      },
+    },
+  },
   navPath: "Chemin vers la production",
   ptpTitle: "Chemin vers la production",
   ptpMeaning:

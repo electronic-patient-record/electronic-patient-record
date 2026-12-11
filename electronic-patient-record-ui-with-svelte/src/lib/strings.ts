@@ -147,6 +147,44 @@ export const STRINGS = {
   privacyRemoveTitle: "Removing what is kept",
   privacyRemove:
     "Choose again, sign out, close the tab, or clear this site's data in your browser's settings.",
+  a11y: {
+    nav: "Accessibility",
+    title: "Accessibility",
+    intro:
+      "What this app offers people who use it in different ways, and how to use each. An automated test checks every item on this page.",
+    scope:
+      "This is not an accessibility statement: no one with a disability has tested this app, and no audit has been done. A service that uses it publishes its own statement.",
+    features: {
+      theme: {
+        name: "Light and dark",
+        how: "The app follows your device's light or dark setting. The Theme list at the top of each page chooses one instead, and this browser remembers it.",
+      },
+      contrast: {
+        name: "High contrast and forced colours",
+        how: "With a contrast theme or forced colours turned on in your device, warnings and controls keep their words and their edges, so nothing depends on colour alone.",
+      },
+      textSize: {
+        name: "Text size and narrow screens",
+        how: "Zoom in, or make the text larger, in your browser. Pages fit a window 320 pixels wide without scrolling sideways, and nothing is cut off when text is spaced more widely.",
+      },
+      language: {
+        name: "Your language",
+        how: "The app opens in your browser's preferred language when it has it. The address shows the language, for example /cy-001/ for Welsh. A page translated by machine says so, with a link to the English.",
+      },
+      rightToLeft: {
+        name: "Right-to-left writing",
+        how: "Pages in Arabic read from right to left.",
+      },
+      keyboard: {
+        name: "Keyboard",
+        how: "Press Tab at the start of any page: the first link, Skip to main content, takes you past the menu.",
+      },
+      announced: {
+        name: "Screen readers",
+        how: "Search results, refusals and failures are announced as they appear.",
+      },
+    },
+  },
   navPath: "Path to production",
   ptpTitle: "Path to production",
   ptpMeaning:

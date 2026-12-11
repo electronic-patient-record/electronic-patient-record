@@ -164,6 +164,44 @@ export const SV: Strings = {
   privacyRemoveTitle: "Ta bort det som sparats",
   privacyRemove:
     "Välj igen, logga ut, stäng fliken eller rensa den här webbplatsens data i webbläsarens inställningar.",
+  a11y: {
+    nav: "Tillgänglighet",
+    title: "Tillgänglighet",
+    intro:
+      "Vad den här appen erbjuder människor som använder den på olika sätt, och hur du använder det. Ett automatiskt test kontrollerar varje punkt på den här sidan.",
+    scope:
+      "Det här är ingen tillgänglighetsredogörelse: ingen med funktionsnedsättning har testat appen, och ingen granskning har gjorts. En tjänst som använder den publicerar sin egen redogörelse.",
+    features: {
+      theme: {
+        name: "Ljust och mörkt",
+        how: "Appen följer enhetens ljusa eller mörka inställning. Listan Tema överst på varje sida väljer ett i stället, och den här webbläsaren kommer ihåg det.",
+      },
+      contrast: {
+        name: "Hög kontrast och tvingade färger",
+        how: "Med ett kontrasttema eller tvingade färger påslagna på enheten behåller varningar och kontroller sina ord och kanter: inget beror enbart på färg.",
+      },
+      textSize: {
+        name: "Textstorlek och smala skärmar",
+        how: "Zooma in, eller gör texten större, i webbläsaren. Sidorna ryms i ett fönster som är 320 pixlar brett utan att rulla i sidled, och inget klipps av när texten får mer luft.",
+      },
+      language: {
+        name: "Ditt språk",
+        how: "Appen öppnas på webbläsarens föredragna språk när den har det. Adressen visar språket, till exempel /sv-001/ för svenska. En maskinöversatt sida säger det, med en länk till engelskan.",
+      },
+      rightToLeft: {
+        name: "Skrift från höger till vänster",
+        how: "Sidor på arabiska läses från höger till vänster.",
+      },
+      keyboard: {
+        name: "Tangentbord",
+        how: "Tryck på Tab i början av en sida: den första länken, Hoppa till huvudinnehållet, tar dig förbi menyn.",
+      },
+      announced: {
+        name: "Skärmläsare",
+        how: "Sökresultat, avslag och fel läses upp när de visas.",
+      },
+    },
+  },
   navPath: "Vägen till produktion",
   ptpTitle: "Vägen till produktion",
   ptpMeaning:

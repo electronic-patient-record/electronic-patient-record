@@ -166,6 +166,44 @@ export const PT: Strings = {
   privacyRemoveTitle: "Remover o que é guardado",
   privacyRemove:
     "Escolha novamente, termine a sessão, feche a aba ou limpe os dados deste site nas configurações do seu navegador.",
+  a11y: {
+    nav: "Acessibilidade",
+    title: "Acessibilidade",
+    intro:
+      "O que esta aplicação oferece a quem a usa de maneiras diferentes, e como usar cada coisa. Um teste automático verifica cada item desta página.",
+    scope:
+      "Isto não é uma declaração de acessibilidade: nenhuma pessoa com deficiência testou esta aplicação e não foi feita nenhuma auditoria. Um serviço que a use publica a sua própria declaração.",
+    features: {
+      theme: {
+        name: "Claro e escuro",
+        how: "A aplicação segue a definição clara ou escura do seu dispositivo. A lista Tema, no topo de cada página, escolhe uma em vez disso, e este navegador lembra-se dela.",
+      },
+      contrast: {
+        name: "Alto contraste e cores forçadas",
+        how: "Com um tema de contraste ou cores forçadas ativados no seu dispositivo, os avisos e os controlos mantêm as suas palavras e margens: nada depende só da cor.",
+      },
+      textSize: {
+        name: "Tamanho do texto e ecrãs estreitos",
+        how: "Amplie a página, ou o texto, no seu navegador. As páginas cabem numa janela com 320 píxeis de largura sem deslocamento lateral, e nada fica cortado quando o texto tem mais espaçamento.",
+      },
+      language: {
+        name: "A sua língua",
+        how: "A aplicação abre na língua preferida do seu navegador quando a tem. O endereço mostra a língua, por exemplo /pt-001/ para o português. Uma página traduzida por máquina di-lo, com uma ligação para o inglês.",
+      },
+      rightToLeft: {
+        name: "Escrita da direita para a esquerda",
+        how: "As páginas em árabe leem-se da direita para a esquerda.",
+      },
+      keyboard: {
+        name: "Teclado",
+        how: "Prima Tab no início de qualquer página: a primeira ligação, Saltar para o conteúdo principal, leva-o para lá do menu.",
+      },
+      announced: {
+        name: "Leitores de ecrã",
+        how: "Os resultados de pesquisa, as recusas e as falhas são anunciados quando aparecem.",
+      },
+    },
+  },
   navPath: "Caminho para a produção",
   ptpTitle: "Caminho para a produção",
   ptpMeaning:

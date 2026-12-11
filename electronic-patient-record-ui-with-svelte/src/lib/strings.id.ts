@@ -169,6 +169,44 @@ export const ID: Strings = {
   privacyRemoveTitle: "Menghapus yang disimpan",
   privacyRemove:
     "Pilih lagi, keluar, tutup tab, atau hapus data situs ini di pengaturan peramban Anda.",
+  a11y: {
+    nav: "Aksesibilitas",
+    title: "Aksesibilitas",
+    intro:
+      "Apa yang ditawarkan aplikasi ini kepada orang yang memakainya dengan cara berbeda, dan cara memakai masing-masing. Sebuah uji otomatis memeriksa setiap butir di halaman ini.",
+    scope:
+      "Ini bukan pernyataan aksesibilitas: belum ada penyandang disabilitas yang menguji aplikasi ini, dan belum ada audit. Layanan yang memakainya menerbitkan pernyataannya sendiri.",
+    features: {
+      theme: {
+        name: "Terang dan gelap",
+        how: "Aplikasi mengikuti pengaturan terang atau gelap perangkat Anda. Daftar Tema di atas setiap halaman memilih salah satunya, dan peramban ini mengingatnya.",
+      },
+      contrast: {
+        name: "Kontras tinggi dan warna paksa",
+        how: "Dengan tema kontras atau warna paksa aktif di perangkat Anda, peringatan dan kontrol tetap memiliki kata dan tepinya: tidak ada yang hanya bergantung pada warna.",
+      },
+      textSize: {
+        name: "Ukuran teks dan layar sempit",
+        how: "Perbesar halaman, atau teks, di peramban Anda. Halaman muat dalam jendela selebar 320 piksel tanpa menggulir ke samping, dan tidak ada yang terpotong saat jarak teks diperlebar.",
+      },
+      language: {
+        name: "Bahasa Anda",
+        how: "Aplikasi terbuka dalam bahasa pilihan peramban Anda bila tersedia. Alamat menunjukkan bahasanya, misalnya /id-001/ untuk bahasa Indonesia. Halaman yang diterjemahkan mesin menyatakannya, dengan tautan ke bahasa Inggris.",
+      },
+      rightToLeft: {
+        name: "Tulisan dari kanan ke kiri",
+        how: "Halaman dalam bahasa Arab dibaca dari kanan ke kiri.",
+      },
+      keyboard: {
+        name: "Papan ketik",
+        how: "Tekan Tab di awal halaman mana pun: tautan pertama, Langsung ke konten utama, membawa Anda melewati menu.",
+      },
+      announced: {
+        name: "Pembaca layar",
+        how: "Hasil pencarian, penolakan, dan kegagalan diumumkan saat muncul.",
+      },
+    },
+  },
   navPath: "Jalan menuju produksi",
   ptpTitle: "Jalan menuju produksi",
   ptpMeaning:

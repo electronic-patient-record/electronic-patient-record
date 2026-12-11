@@ -164,6 +164,44 @@ export const SW: Strings = {
   privacyRemoveTitle: "Kuondoa kinachohifadhiwa",
   privacyRemove:
     "Chagua tena, toka, funga kichupo, au futa data ya tovuti hii katika mipangilio ya kivinjari chako.",
+  a11y: {
+    nav: "Ufikiaji",
+    title: "Ufikiaji",
+    intro:
+      "Kile programu hii inatoa kwa watu wanaoitumia kwa njia tofauti, na jinsi ya kutumia kila kimoja. Jaribio la kiotomatiki hukagua kila kipengele kwenye ukurasa huu.",
+    scope:
+      "Hii si taarifa ya ufikiaji: hakuna mtu mwenye ulemavu aliyejaribu programu hii, na hakuna ukaguzi uliofanyika. Huduma inayoitumia huchapisha taarifa yake yenyewe.",
+    features: {
+      theme: {
+        name: "Mwanga na giza",
+        how: "Programu hufuata mpangilio wa mwanga au giza wa kifaa chako. Orodha ya Mandhari juu ya kila ukurasa huchagua mmoja badala yake, na kivinjari hiki hukumbuka.",
+      },
+      contrast: {
+        name: "Utofautishaji wa juu na rangi za lazima",
+        how: "Ukiwasha mandhari ya utofautishaji au rangi za lazima kwenye kifaa chako, maonyo na vidhibiti huhifadhi maneno na kingo zao: hakuna kinachotegemea rangi pekee.",
+      },
+      textSize: {
+        name: "Ukubwa wa maandishi na skrini nyembamba",
+        how: "Kuza ukurasa, au maandishi, kwenye kivinjari chako. Kurasa hutoshea dirisha lenye upana wa pikseli 320 bila kusogeza kando, na hakuna kinachokatwa maandishi yakipewa nafasi zaidi.",
+      },
+      language: {
+        name: "Lugha yako",
+        how: "Programu hufunguka kwa lugha inayopendelewa na kivinjari chako ikiwa nayo. Anwani huonyesha lugha, kwa mfano /sw-001/ kwa Kiswahili. Ukurasa uliotafsiriwa na mashine husema hivyo, pamoja na kiungo cha Kiingereza.",
+      },
+      rightToLeft: {
+        name: "Maandishi ya kulia kwenda kushoto",
+        how: "Kurasa za Kiarabu husomwa kutoka kulia kwenda kushoto.",
+      },
+      keyboard: {
+        name: "Kibodi",
+        how: "Bonyeza Tab mwanzoni mwa ukurasa wowote: kiungo cha kwanza, Ruka hadi maudhui makuu, kinakupitisha menyu.",
+      },
+      announced: {
+        name: "Visoma skrini",
+        how: "Matokeo ya utafutaji, makataa na kushindwa hutangazwa yanapoonekana.",
+      },
+    },
+  },
   navPath: "Njia ya kuelekea uzalishaji",
   ptpTitle: "Njia ya kuelekea uzalishaji",
   ptpMeaning:

@@ -162,6 +162,44 @@ export const DA: Strings = {
   privacyRemoveTitle: "Sådan fjerner du det, der er gemt",
   privacyRemove:
     "Vælg igen, log ud, luk fanen, eller ryd dette websteds data i din browsers indstillinger.",
+  a11y: {
+    nav: "Tilgængelighed",
+    title: "Tilgængelighed",
+    intro:
+      "Hvad denne app tilbyder folk, der bruger den på forskellige måder, og hvordan du bruger det. En automatisk test kontrollerer hvert punkt på denne side.",
+    scope:
+      "Dette er ikke en tilgængelighedserklæring: ingen med et handicap har testet appen, og der er ikke lavet nogen revision. En tjeneste, der bruger den, offentliggør sin egen erklæring.",
+    features: {
+      theme: {
+        name: "Lyst og mørkt",
+        how: "Appen følger din enheds lyse eller mørke indstilling. Listen Tema øverst på hver side vælger i stedet et, og denne browser husker det.",
+      },
+      contrast: {
+        name: "Høj kontrast og tvungne farver",
+        how: "Med et kontrasttema eller tvungne farver slået til på din enhed beholder advarsler og knapper deres ord og kanter: intet afhænger af farve alene.",
+      },
+      textSize: {
+        name: "Tekststørrelse og smalle skærme",
+        how: "Zoom ind, eller gør teksten større, i din browser. Siderne passer i et vindue på 320 pixel uden at rulle til siden, og intet bliver skåret af, når teksten har mere luft.",
+      },
+      language: {
+        name: "Dit sprog",
+        how: "Appen åbner på din browsers foretrukne sprog, når den har det. Adressen viser sproget, for eksempel /da-001/ for dansk. En side, der er oversat af en maskine, siger det, med et link til den engelske.",
+      },
+      rightToLeft: {
+        name: "Skrift fra højre mod venstre",
+        how: "Sider på arabisk læses fra højre mod venstre.",
+      },
+      keyboard: {
+        name: "Tastatur",
+        how: "Tryk på Tab i starten af en side: det første link, Spring til hovedindhold, fører dig forbi menuen.",
+      },
+      announced: {
+        name: "Skærmlæsere",
+        how: "Søgeresultater, afvisninger og fejl bliver læst op, når de vises.",
+      },
+    },
+  },
   navPath: "Vejen til drift",
   ptpTitle: "Vejen til drift",
   ptpMeaning:

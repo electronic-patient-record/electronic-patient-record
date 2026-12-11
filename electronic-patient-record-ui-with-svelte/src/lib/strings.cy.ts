@@ -179,6 +179,44 @@ export const CY: Strings = {
   privacyRemoveTitle: "Dileu'r hyn a gedwir",
   privacyRemove:
     "Dewiswch eto, allgofnodwch, caewch y tab, neu cliriwch ddata'r wefan hon yng ngosodiadau eich porwr.",
+  a11y: {
+    nav: "Hygyrchedd",
+    title: "Hygyrchedd",
+    intro:
+      "Beth mae'r ap hwn yn ei gynnig i bobl sy'n ei ddefnyddio mewn ffyrdd gwahanol, a sut i ddefnyddio pob un. Mae prawf awtomatig yn gwirio pob eitem ar y dudalen hon.",
+    scope:
+      "Nid datganiad hygyrchedd yw hwn: nid oes neb ag anabledd wedi profi'r ap hwn, ac nid oes archwiliad wedi'i wneud. Mae gwasanaeth sy'n ei ddefnyddio yn cyhoeddi ei ddatganiad ei hun.",
+    features: {
+      theme: {
+        name: "Golau a thywyll",
+        how: "Mae'r ap yn dilyn gosodiad golau neu dywyll eich dyfais. Mae'r rhestr Thema ar frig pob tudalen yn dewis un yn lle hynny, ac mae'r porwr hwn yn ei gofio.",
+      },
+      contrast: {
+        name: "Cyferbyniad uchel a lliwiau gorfodol",
+        how: "Gyda thema cyferbyniad neu liwiau gorfodol ymlaen ar eich dyfais, mae rhybuddion a rheolyddion yn cadw eu geiriau a'u hymylon, felly nid oes dim yn dibynnu ar liw yn unig.",
+      },
+      textSize: {
+        name: "Maint testun a sgriniau cul",
+        how: "Chwyddwch, neu gwnewch y testun yn fwy, yn eich porwr. Mae tudalennau'n ffitio ffenestr 320 picsel o led heb sgrolio i'r ochr, ac nid oes dim yn cael ei dorri pan fydd testun wedi'i fylchu'n lletach.",
+      },
+      language: {
+        name: "Eich iaith",
+        how: "Mae'r ap yn agor yn iaith ddewisol eich porwr pan fydd ganddo hi. Mae'r cyfeiriad yn dangos yr iaith, er enghraifft /cy-001/ ar gyfer Cymraeg. Mae tudalen a gyfieithwyd gan beiriant yn dweud hynny, gyda dolen i'r Saesneg.",
+      },
+      rightToLeft: {
+        name: "Ysgrifennu o'r dde i'r chwith",
+        how: "Mae tudalennau yn Arabeg yn darllen o'r dde i'r chwith.",
+      },
+      keyboard: {
+        name: "Bysellfwrdd",
+        how: "Pwyswch Tab ar ddechrau unrhyw dudalen: mae'r ddolen gyntaf, Neidio i'r prif gynnwys, yn mynd â chi heibio'r ddewislen.",
+      },
+      announced: {
+        name: "Darllenwyr sgrin",
+        how: "Mae canlyniadau chwilio, gwrthodiadau a methiannau yn cael eu cyhoeddi wrth iddynt ymddangos.",
+      },
+    },
+  },
   navPath: "Y llwybr at ddefnydd go iawn",
   ptpTitle: "Y llwybr at ddefnydd go iawn",
   ptpMeaning:

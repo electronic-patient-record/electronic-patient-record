@@ -167,6 +167,44 @@ export const DE: Strings = {
   privacyRemoveTitle: "Gespeichertes entfernen",
   privacyRemove:
     "Wählen Sie erneut, melden Sie sich ab, schließen Sie den Tab oder löschen Sie die Daten dieser Website in den Einstellungen Ihres Browsers.",
+  a11y: {
+    nav: "Barrierefreiheit",
+    title: "Barrierefreiheit",
+    intro:
+      "Was diese Anwendung Menschen bietet, die sie auf unterschiedliche Weise nutzen, und wie man es nutzt. Ein automatischer Test prüft jeden Punkt auf dieser Seite.",
+    scope:
+      "Dies ist keine Erklärung zur Barrierefreiheit: Niemand mit einer Behinderung hat diese Anwendung getestet, und es gab keine Prüfung. Ein Dienst, der sie nutzt, veröffentlicht seine eigene Erklärung.",
+    features: {
+      theme: {
+        name: "Hell und dunkel",
+        how: "Die Anwendung folgt der hellen oder dunklen Einstellung Ihres Geräts. Die Liste Design oben auf jeder Seite wählt stattdessen eines, und dieser Browser merkt es sich.",
+      },
+      contrast: {
+        name: "Hoher Kontrast und erzwungene Farben",
+        how: "Mit einem Kontrastdesign oder erzwungenen Farben auf Ihrem Gerät behalten Warnungen und Bedienelemente ihre Wörter und Ränder: nichts hängt allein von der Farbe ab.",
+      },
+      textSize: {
+        name: "Textgröße und schmale Bildschirme",
+        how: "Vergrößern Sie die Seite oder den Text in Ihrem Browser. Seiten passen ohne seitliches Scrollen in ein 320 Pixel breites Fenster, und nichts wird abgeschnitten, wenn Text weiter gesetzt ist.",
+      },
+      language: {
+        name: "Ihre Sprache",
+        how: "Die Anwendung öffnet sich in der bevorzugten Sprache Ihres Browsers, wenn sie sie hat. Die Adresse zeigt die Sprache, zum Beispiel /de-001/ für Deutsch. Eine maschinell übersetzte Seite sagt das, mit einem Link zum Englischen.",
+      },
+      rightToLeft: {
+        name: "Schrift von rechts nach links",
+        how: "Seiten auf Arabisch werden von rechts nach links gelesen.",
+      },
+      keyboard: {
+        name: "Tastatur",
+        how: "Drücken Sie am Anfang jeder Seite die Tabulatortaste: Der erste Link, Zum Hauptinhalt springen, führt Sie am Menü vorbei.",
+      },
+      announced: {
+        name: "Bildschirmleser",
+        how: "Suchergebnisse, Ablehnungen und Fehler werden angesagt, sobald sie erscheinen.",
+      },
+    },
+  },
   navPath: "Weg in den Produktivbetrieb",
   ptpTitle: "Weg in den Produktivbetrieb",
   ptpMeaning:
