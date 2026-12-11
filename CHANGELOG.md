@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - What to do when a release is bad (QI-70)
+
+- **Added:** `operations/release/bad-release.md`: a release with no migration is undone by starting the previous image by digest; one with a migration is fixed forward, because the previous build refuses a newer database (H-074), and the page says what the one setting that overrides this risks. No rollback script: the record is not rolled back. `governance/production-readiness.md` points to it.
+- **Clinical risk:** none from a document; it describes H-074's control and changes nothing.
+- **Not done / not verified:** never followed on a deployment and not drilled. The commands and endpoint names were read from the source, not run for this page. No on-call or incident route exists.
+
 ## 2026-12-11 - A diagram of how the parts fit, in the README (QI-3)
 
 - **Added:** "How the parts fit" in `README.md`: a Mermaid flowchart of the clients, the service's parts, the matcher and the database, solid where built and dashed where planned, taken from `spec/08-architecture.md`.
