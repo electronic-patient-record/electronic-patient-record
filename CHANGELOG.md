@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - The Gradle wrapper checks what it downloads (CQ-42)
+
+- **Added (Android app):** `distributionSha256Sum` for Gradle 9.9.3 in `gradle/wrapper/gradle-wrapper.properties`; the test gate fails if the line is missing; the app's `AGENTS.md` says how to move it.
+- **Clinical risk:** none: the build.
+- **Not done / not verified:** verified by hand with an empty Gradle home (downloads, checks, runs) and with a wrong sum in a copy (stops). The sum is from the same host as the download. Whether Dependabot moves it with the URL was not checked. The wrapper jar itself is not checked. Ran: `mobile-kotlin-test`, `mobile-kotlin-build`, docs gates.
+
 ## 2026-12-11 - The service builds matcher 0.10.0: differing number sets and a contradicting birth year do not link (CQ-52)
 
 - **Changed (service, clinical):** `electronic-patient-record-matcher` 0.9.0 to 0.10.0, for the service and the domain crate. A record with two national health numbers against a record with one of them was an automatic link and is now a non-match; a birth year against a full date in another year, under a shared number, was an automatic link and is never one now. Both hold in either order, in compare, in registration's duplicate check and in a merge, which is refused with the conflict codes. The version's other changes come with it (phones compared with phones and emails with emails; multi-word given names split; placeholder names absent).

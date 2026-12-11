@@ -20,3 +20,6 @@ Kotlin, Jetpack Compose, Lily Design System for Kotlin. Android 9 (API 28) or la
 - **Gates**: `./gradlew :core:test :app:testDebugUnitTest` and `./gradlew :app:assembleDebug`, as
   `sh ../scripts/gates/mobile-kotlin-test.sh` and `mobile-kotlin-build.sh`, run by `ci-local.sh` (project `kotlin`) and
   by CI. Kotlin warnings are errors. A `JAVA_HOME` that does not name a JDK breaks the wrapper: the gate scripts unset it.
+- **The Gradle wrapper checks what it downloads** (CQ-42): `gradle/wrapper/gradle-wrapper.properties` holds
+  `distributionSha256Sum`. A Gradle update moves the URL and the sum together; take the sum from
+  `https://services.gradle.org/distributions/gradle-<version>-bin.zip.sha256`. The test gate fails if the line is gone.
