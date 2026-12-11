@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - The interface asks how identity was checked before it sends a patient or proxy link (CQ-68)
+
+- **Changed:** on a patient's access page the reason field is required when the relationship is the patient or a proxy, so the browser stops the form before it is sent, in the browser's own language; for the care team it is optional as before. The proxy browser test checks that nothing is sent without a reason, that the reason is sent, and that the care team needs none.
+- **Clinical risk:** it changes what an administrator must enter, in the same direction as the service's rule (H-011); a clinician's view of a record is unchanged. The hazard log already carries the control from the service's change; this adds evidence to it.
+- **Not done / not verified:** the test failed with the attribute removed and passes with it. The browser's own message for an empty required field was not read by a screen reader. A reason of spaces only passes the browser and is refused by the service, whose English words are then shown.
+
 ## 2026-12-11 - The tutorials' commands are checked (NA-20)
 
 - **Added:** `scripts/check-tutorials.py`. With no stack (in the `docs-load-harness` gate, so on every push) it checks that each command block of tutorials 3 to 6 is valid shell and that every script, sample file and API path a page names exists. With `--run` it starts the stack with `try-it.sh`, runs every block in order and compares each quoted answer, then stops the stack; it refuses to start when a stack is already there.

@@ -332,7 +332,13 @@
       <label for="r-end">{TEXT.relEnd}</label>
       <input id="r-end" bind:value={relEnd} autocomplete="off" />
       <label for="r-why">{TEXT.relWhy}</label>
-      <input id="r-why" bind:value={relWhy} autocomplete="off" />
+      <!-- The service refuses a patient or proxy link that does not say how identity was checked (CQ-68). -->
+      <input
+        id="r-why"
+        bind:value={relWhy}
+        required={kind === "self" || kind === "proxy"}
+        autocomplete="off"
+      />
       <button disabled={rel.on} type="submit">{TEXT.relAdd}</button>
     </form>
   {/if}

@@ -5123,11 +5123,22 @@ test("recording a proxy sends its basis, scopes and last day, and the list shows
   await page.getByLabel("Allergies").check();
   await page.getByLabel(/^Last day/).fill("2026-12-31");
   await axe(page);
+  // A proxy (or the patient) is not recorded without saying how identity was checked (CQ-68): nothing is sent.
+  const why = page.getByLabel(/^Reason \(for the patient or a proxy/);
+  await expect(why).toHaveAttribute("required", "");
+  await page.getByRole("button", { name: "Record relationship" }).click();
+  expect(sent).toHaveLength(0);
+  await why.fill("Birth certificate and photo identity seen");
   await page.getByRole("button", { name: "Record relationship" }).click();
   await expect(
     page.getByText("Allergies · until the end of 2026-12-31"),
   ).toBeVisible();
   expect(sent).toHaveLength(1);
+  expect(sent[0].reason).toBe("Birth certificate and photo identity seen");
+  await page
+    .getByLabel("Relationship", { exact: true })
+    .selectOption("care-team");
+  await expect(why).not.toHaveAttribute("required");
   expect(sent[0].relationship.proxy).toEqual({
     basis: "parental-responsibility",
     scopes: ["allergies"],
