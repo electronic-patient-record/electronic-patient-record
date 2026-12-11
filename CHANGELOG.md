@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - Identifiers kept by an edit, checked against the real API (CQ-47)
+
+- **Added:** a sign-in browser test (nightly, with the try-it stack) that registers a patient with two national numbers and a record number through the API, edits only the postcode through the page, and reads the API: all three are kept, in order; then corrects the second national number through the page and reads that only it changed. H-085's evidence lists it; its status is unchanged.
+- **Clinical risk:** none from this change (a test); it guards H-085.
+- **Not done / not verified:** passed against a new try-it stack, and failed with the old form code put back. It runs nightly only; the push run keeps the stubbed test. The compare page still shows the first number only; records already changed are not searched for.
+
 ## 2026-12-11 - A yanked crate replaced (HO-2)
 
 - **Changed:** `pin-project-lite` 0.2.18, which is yanked (as is every earlier version), is 0.2.19 in the service's lock file. 0.2.19 was published on 2026-12-02, past the project's 2-day wait for a new release.

@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 // The page waits for hydration after each navigation: a field filled before it is cleared (seen 2026-12-11).
 import { expect, test } from "../e2e/fixtures";
+import { NATIONAL_NUMBER_SYSTEM } from "../../src/lib/patient";
 
 /** One audit row, as far as these tests read it. */
 interface AuditEvent {
@@ -217,6 +218,71 @@ async function devToken(username: string): Promise<string> {
   });
   return ((await res.json()) as { access_token: string }).access_token;
 }
+
+// CQ-47, against the real API: an edit keeps the identifiers its author did not change, in order, and a correction
+// of one national number changes that one only. The browser suite stubs the API for the same case.
+test("an identity edit keeps both national numbers in order, and a correction changes only the one chosen", async ({
+  page,
+}) => {
+  const token = await devToken(USERNAME);
+  const call = async (method: string, path: string, body?: unknown) => {
+    const res = await fetch(`${API}${path}`, {
+      method,
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    return { status: res.status, body: (await res.json()) as Api };
+  };
+  const identifiers = [
+    { system: NATIONAL_NUMBER_SYSTEM, value: "9434765919" },
+    { system: "urn:example:mrn", value: `M-${Date.now()}` },
+    { system: NATIONAL_NUMBER_SYSTEM, value: "4010232137" },
+  ];
+  const made = await call("POST", "/api/patients", {
+    patient: {
+      names: [{ family: `Zids${Date.now()}`, given: ["Two"] }],
+      birth_date: "1966-06-16",
+      identifiers,
+    },
+    override_reason: "test: two national numbers on purpose (CQ-47)",
+  });
+  expect(made.status, JSON.stringify(made.body)).toBe(201);
+  const id = made.body.id;
+  const held = async () =>
+    (
+      (await call("GET", `/api/patients/${id}`)).body.patient as {
+        identifiers: unknown[];
+      }
+    ).identifiers;
+
+  await signIn(page);
+  await page.goto(`/en-001/patients/${id}`);
+  await page.getByLabel("Postcode").fill("NN1 1NN");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saved." }),
+  ).toHaveText("Saved. Version 2.");
+  expect(await held()).toEqual(identifiers);
+
+  await page
+    .getByLabel(/^More than one national health number/)
+    .selectOption("4010232137");
+  await page
+    .getByRole("textbox", { name: "National health number" })
+    .fill("1234567881");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saved." }),
+  ).toHaveText("Saved. Version 3.");
+  expect(await held()).toEqual([
+    identifiers[0],
+    identifiers[1],
+    { system: NATIONAL_NUMBER_SYSTEM, value: "1234567881" },
+  ]);
+});
 
 test("a patient signs in, sees only the record an administrator linked to them, and loses it when it ends", async ({
   page,
