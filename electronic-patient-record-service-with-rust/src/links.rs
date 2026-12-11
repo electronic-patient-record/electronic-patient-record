@@ -288,6 +288,7 @@ pub async fn clashes(
         limit: CLASH_GROUP_LIMIT,
         next: None,
     };
+    report.groups = rows.len().min(limit);
     for row in rows.iter().take(limit) {
         let survivor: String = row.try_get("id").map_err(db_err)?;
         let mut group = Vec::new();
@@ -295,8 +296,10 @@ pub async fn clashes(
             let patient = patients_store::current(&mut *db, &id).await?.patient;
             group.push((id, patient));
         }
-        for (i, (a_id, a)) in group.iter().enumerate() {
-            for (b_id, b) in group.iter().skip(i + 1) {
+        // Every pair once: each record against those after it.
+        let mut rest = group.as_slice();
+        while let Some(((a_id, a), tail)) = rest.split_first() {
+            for (b_id, b) in tail {
                 if let Some(conflict_codes) = identifier_clash(a, b) {
                     report.clashes.push(Clash {
                         survivor: survivor.clone(),
@@ -305,8 +308,8 @@ pub async fn clashes(
                     });
                 }
             }
+            rest = tail;
         }
-        report.groups += 1;
         if rows.len() > limit {
             report.next = Some(survivor);
         }

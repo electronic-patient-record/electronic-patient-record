@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - The clash report passes the arithmetic gates (CQ-46, fix)
+
+- **Fixed:** CI failed on `507acfd01` and `a33d0548a` in `service-clippy-arithmetic`: the CQ-46 report added two integers in `links.rs`, which the project's checked-arithmetic rule forbids. The pairs are now walked by splitting the slice, and the count of groups is the number of rows read. No behaviour changes.
+- **Clinical risk:** none.
+- **Not done / not verified:** I ran `service-clippy` but not `service-clippy-arithmetic` or `service-checked-arithmetic` before pushing CQ-46, and read a Dependabot run on the same commit as the main CI run. `main` was red from about 02:30 to 07:25 UTC.
+
 ## 2026-12-11 - Handoff after the overnight loop
 
 - **Added:** a "Handoff 2026-12-11" section at the top of `tasks.md`: what landed overnight, what waits for the maintainer, and the order of what is next.
