@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - Run the database gate by hand on a new database (LC-25)
+
+- **Changed:** `spec/local-ci.md` says why the database gate fails when run by hand on the long-lived test database (registrations refused as duplicates of earlier runs' patients; a grant not found in a list cut at its limit), and how to run it on a new one. `ci-local.sh --full` and CI already use an empty database.
+- **Clinical risk:** none.
+- **Not done / not verified:** the four tests that fail on an old database were not changed (`http_aggregates` was, earlier the same day).
+
 ## 2026-12-11 - The clash report passes the arithmetic gates (CQ-46, fix)
 
 - **Fixed:** CI failed on `507acfd01` and `a33d0548a` in `service-clippy-arithmetic`: the CQ-46 report added two integers in `links.rs`, which the project's checked-arithmetic rule forbids. The pairs are now walked by splitting the slice, and the count of groups is the number of rows read. No behaviour changes.
