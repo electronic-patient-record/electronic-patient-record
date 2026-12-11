@@ -13,7 +13,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkBudgets, closedLoop, compareRuns, openLoop, quantile, summarise } from "./lib.mjs";
 import { parse } from "./run.mjs";
-import { adtMessage, CHART_PARTS, hl7Now, newPatient, word } from "./scenarios.mjs";
+import { adtMessage, CHART_PARTS, context, hl7Now, newPatient, PATIENT_LIMIT, SCENARIOS, word } from "./scenarios.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -239,6 +239,28 @@ test("a whole run against a service that answers well passes, writes its JSON, a
   } finally {
     server.close();
   }
+});
+
+test("only registrations number new patients, and a run stops at the limit before a birth date repeats", async () => {
+  // The nightly run of 2026-12-10: observations and allergies used up the one counter, so the HL7 registrations
+  // reached numbers whose birth dates the register step had already given, and every one was refused.
+  const sent = [];
+  const ctx = context("http://x", { stamp: "s" });
+  ctx.ids.push("p1");
+  ctx.send = async (method, path, body) => {
+    sent.push([path, body]);
+    return { status: 201, text: "{}" };
+  };
+  for (let i = 0; i < 50; i++) await SCENARIOS["record-observation"].op(ctx);
+  for (let i = 0; i < 50; i++) await SCENARIOS["record-allergy"].op(ctx);
+  await SCENARIOS.register.op(ctx);
+  const registered = sent.find(([path]) => path === "/api/patients")[1].patient;
+  assert.deepEqual(registered, newPatient("s", 0), "the first registration is patient 0, whatever else ran");
+  const limited = context("http://x", { stamp: "s" });
+  for (let i = 0; i < PATIENT_LIMIT; i++) limited.nextPatient();
+  assert.equal(limited.patientsExhausted, false);
+  assert.throws(() => limited.nextPatient(), /birth dates would repeat/);
+  assert.equal(limited.patientsExhausted, true);
 });
 
 test("an HL7 message names its patient, its time to the second, and the phone in PID-13", () => {

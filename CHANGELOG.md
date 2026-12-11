@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - The load harness numbers patients apart from everything else (HO-1)
+
+- **Fixed:** the nightly run of 2026-12-10 failed its load budgets because every HL7 registration at one worker was refused as a possible duplicate. The harness numbered new patients from the counter that observations and allergies also used, so by the HL7 step the numbers had passed 19,200, where synthetic birth dates repeat, and met patients the register step had made. Only registrations now take a patient number; past 19,200 a run stops registering and says why. A test shows the first registration is patient 0 whatever ran before it (it failed with the old counter) and that the limit holds.
+- **Clinical risk:** none: test tooling.
+- **Not done / not verified:** the standard load run was not repeated here; the next nightly run will show it. `hl7-update`'s 1 % failures at 32 workers were not looked into. A standard run with three repeats can reach the limit.
+
 ## 2026-12-11 - An accessibility page in the application (NA-19)
 
 - **Added:** `/accessibility`, linked from every page's footer: seven features (light and dark, high contrast and forced colours, text size and narrow screens, language, right-to-left writing, the keyboard's skip link, screen reader announcements) and how to use each. Each cites the browser tests that hold it (`src/lib/accessibility.ts`), and `tests/unit/accessibility.test.ts` fails when a cited test is renamed or removed. A new browser test for the skip link. EN 301 549 page updated (12.1.1 in part, 5.2).

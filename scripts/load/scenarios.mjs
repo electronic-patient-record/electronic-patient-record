@@ -24,7 +24,7 @@ export function word(n) {
  * A synthetic patient for registration number `n`. The day is 13 to 28, so no birth date reads as another with day and
  * month swapped: the duplicate check looks up that swap (AG-12), and two synthetic names sharing `Load<stamp>` score
  * high enough to be refused as a possible duplicate (HO-1). Distinct for `n` below 19,200 (16 days, 12 months, 100
- * years).
+ * years): `PATIENT_LIMIT`, which `ctx.nextPatient` keeps a run under.
  */
 export function newPatient(stamp, n) {
   const day = String((n % 16) + 13).padStart(2, "0");
@@ -57,9 +57,22 @@ function allergy(n) {
   };
 }
 
-/** The context the scenarios share: where the service is, a counter for new records, and the seeded patients. */
+/**
+ * How many synthetic patients one run may register (REST and HL7 together): past it a birth date comes round again,
+ * and with names that share `Load<stamp>` the duplicate check refuses the newcomer (seen in the nightly run of
+ * 2026-12-10: every HL7 registration at 1 worker refused, once the shared counter had passed 19,200).
+ */
+export const PATIENT_LIMIT = 19200;
+
+/**
+ * The context the scenarios share: where the service is, a counter for new records, a separate one for new
+ * patients (only registrations take a number from it, so observations and allergies do not use birth dates up), and
+ * the seeded patients. Past `PATIENT_LIMIT` a registration throws, a failure, and `ctx.patientsExhausted` is set so
+ * the run says why.
+ */
 export function context(base, { stamp = Date.now().toString(36), mllp = null } = {}) {
   let counter = 0;
+  let patients = 0;
   const ctx = {
     base,
     stamp,
@@ -69,6 +82,14 @@ export function context(base, { stamp = Date.now().toString(36), mllp = null } =
     mllp,
     feed: { idle: [], mrns: [] },
     next: () => counter++,
+    patientsExhausted: false,
+    nextPatient: () => {
+      if (patients >= PATIENT_LIMIT) {
+        ctx.patientsExhausted = true;
+        throw new Error(`more than ${PATIENT_LIMIT} synthetic patients in one run: birth dates would repeat`);
+      }
+      return patients++;
+    },
     pick: () => ctx.ids[Math.floor(Math.random() * ctx.ids.length)],
     get: (path) => fetch(`${base}${path}`, { headers: { accept: "application/json" } }).then(drain),
     send: (method, path, body) =>
@@ -84,7 +105,7 @@ async function drain(r) {
 }
 
 async function register(ctx) {
-  const r = await ctx.send("POST", "/api/patients", { patient: newPatient(ctx.stamp, ctx.next()), reason: "load test" });
+  const r = await ctx.send("POST", "/api/patients", { patient: newPatient(ctx.stamp, ctx.nextPatient()), reason: "load test" });
   if (r.status === 201) {
     try {
       r.id = JSON.parse(r.text).id;
@@ -130,7 +151,7 @@ async function mllpSend(ctx, message) {
 }
 
 async function hl7Register(ctx) {
-  const n = ctx.next();
+  const n = ctx.nextPatient();
   const mrn = `L${ctx.stamp}${word(n)}`;
   const r = await mllpSend(ctx, adtMessage(ctx.stamp, "A28", n, mrn, `LR${ctx.stamp}${n}`));
   if (r.status === 200) ctx.feed.mrns.push([mrn, n]);

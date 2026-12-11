@@ -84,7 +84,7 @@ update. NFR-2 names no feed target, so the budget is no failures only. The feed'
 **Data.** Before the timed steps the harness registers synthetic patients (`Load<stamp><letters>`, birth dates
 spread so the duplicate check refuses none, no identifier). Each birth date is distinct (for up to 19,200 patients) and
 its day is 13 to 28, so none reads as another with day and month swapped: the duplicate check looks for that swap
-(AG-12), and two synthetic names that share `Load<stamp>` score high enough to be refused (HO-1, 2026-12-09), each with an allergy and three observations, so a chart
+(AG-12), and two synthetic names that share `Load<stamp>` score high enough to be refused (HO-1, 2026-12-09). Only registrations, REST and HL7, take a number from the patients' counter, and a run stops registering at 19,200 and says so: the nightly run of 2026-12-10 refused every HL7 registration at one worker, because observations and allergies had used up the one shared counter and the HL7 patients reached birth dates the register step had already given (HO-1, 2026-12-11). A standard run with three repeats can reach the limit; the nightly run uses one. Each seeded patient comes with an allergy and three observations, so a chart
 has something in it. A refused seed stops the run with exit 3: numbers about refusals would mean nothing.
 
 **Two ways to drive load.**
