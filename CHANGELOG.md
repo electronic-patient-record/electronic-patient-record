@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - The service builds matcher 0.10.0: differing number sets and a contradicting birth year do not link (CQ-52)
+
+- **Changed (service, clinical):** `electronic-patient-record-matcher` 0.9.0 to 0.10.0, for the service and the domain crate. A record with two national health numbers against a record with one of them was an automatic link and is now a non-match; a birth year against a full date in another year, under a shared number, was an automatic link and is never one now. Both hold in either order, in compare, in registration's duplicate check and in a merge, which is refused with the conflict codes. The version's other changes come with it (phones compared with phones and emails with emails; multi-word given names split; placeholder names absent).
+- **Added:** a unit test in `src/links.rs` for both cases, both orders, through compare and through a merge's verdict; `spec/patient-identity/index.md` states the rules.
+- **Clinical risk:** yes: which pairs are linked, offered or refused changes, towards fewer automatic links. H-001 and H-020 are updated (evidence and residual risk; statuses unchanged). A true duplicate where one record holds a superseded number can no longer be merged: that choice is the Clinical Safety Officer's and is not made.
+- **Not done / not verified:** the test failed on 0.9.0 and passes on 0.10.0. Not reviewed by a clinician. How many pairs change decision was not measured; `spec/patient-identity/candidate-recall.md` was not re-measured (its test passes unchanged). A merge of such a pair was not driven through HTTP. The combining-mark slip (CQ-60) is in 0.10.0 too. Ran against PostgreSQL 19 in Podman: all 307 database tests; and `service-fmt`, `service-clippy`, `service-test`.
+
 ## 2026-12-11 - A patch release promoted late does not move `major.minor` back (CQ-66)
 
 - **Fixed (release workflow):** the image's tags were worked out when a release run began. Two patch releases of one series running together could then tag in the wrong order, the older one last, and `major.minor` would name the older image. `promote` now waits its turn for its series, fetches every git tag again and works the tags out at that moment (`scripts/release-publish.sh promote`).

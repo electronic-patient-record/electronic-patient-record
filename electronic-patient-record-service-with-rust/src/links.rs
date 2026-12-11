@@ -795,6 +795,49 @@ mod tests {
         assert!(judge(&c, &a).is_ok());
     }
 
+    /// CQ-52 (H-001, H-020), on the matcher the service is built with: a record with two national numbers against a
+    /// record with one of them, and a birth year against a full date in another year under a shared number. Neither
+    /// links by itself, in either order, through compare or through a merge, and each says why in codes.
+    #[test]
+    fn differing_number_sets_and_a_contradicting_birth_year_never_link_by_themselves_in_either_order()
+     {
+        use crate::controllers::patients::{CompareRequest, compare_patients};
+        let compared = |a: &Patient, b: &Patient| {
+            compare_patients(&CompareRequest {
+                a: a.clone(),
+                b: b.clone(),
+            })
+        };
+        let one = person("Smith", "John", "1980-03-14", Some("9434765919"));
+        let mut two = one.clone();
+        two.identifiers.push(Identifier {
+            system: NATIONAL_NUMBER_SYSTEM.into(),
+            value: "4010232137".into(),
+        });
+        for (a, b) in [(&two, &one), (&one, &two)] {
+            let result = compared(a, b);
+            assert_eq!(result.decision, Decision::NonMatch, "{result:?}");
+            assert!(!result.conflict_codes.is_empty(), "{result:?}");
+            let refused = judge(a, b).unwrap_err();
+            assert_eq!(
+                refused.codes, result.conflict_codes,
+                "the merge gives the same codes"
+            );
+        }
+        let year = person("Smith", "John", "1980", Some("9434765919"));
+        let full = person("Smith", "John", "1990-05-01", Some("9434765919"));
+        for (a, b) in [(&year, &full), (&full, &year)] {
+            let result = compared(a, b);
+            assert_ne!(result.decision, Decision::AutoLink, "{result:?}");
+            assert!(!result.conflict_codes.is_empty(), "{result:?}");
+            // A merge is a person's act: it is refused, or kept as a person's review, never as an automatic link.
+            match judge(a, b) {
+                Ok((_, decision)) => assert_eq!(decision, "review"),
+                Err(refused) => assert_eq!(refused.codes, result.conflict_codes),
+            }
+        }
+    }
+
     #[test]
     fn two_different_verified_national_numbers_refuse_the_merge_whatever_else_matches() {
         let a = person("Smith", "John", "1980-03-14", Some("9434765919"));

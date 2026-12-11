@@ -9,3 +9,22 @@ Planned; nothing here is built yet unless stated. Source: [`../../plan.md`](../.
 ## A shared national health number (CQ-37, decided 2026-10-25)
 
 A shared valid national health number no longer links two records automatically on its own. Missing evidence is not agreement: if the given name, the family name or the birth date is absent on either record, the pair goes to Review and the matcher says which field is missing. A pair with all three present, no full-birth-date disagreement and not both names disagreeing still links; a family name that differs (marriage) does not block it. The decision was the maintainer's, taken on the recommendation to apply the project-wide rule here too; the Clinical Safety Officer has not reviewed it (H-001 stays `controlled-unreviewed`).
+
+## Differing number sets and a contradicting birth year (CQ-52, in the service since 2026-12-11)
+
+The service is built with matcher 0.10.0. Two rules reach it with that version, through compare, through
+registration's duplicate check and through a merge:
+
+- **Two records that both carry national health numbers and do not carry the same set are a non-match.** A record
+  with numbers X and Y against a record with X alone was an automatic link (one number in common was enough); it is
+  now refused, with the conflict codes, in either order. A merge of such a pair is refused with the same codes.
+- **Birth dates contradict on any part both carry.** 1980 against 1990-05-01 under a shared number was an automatic
+  link; it is never one now, and the conflict is listed, in either order.
+
+`links::tests::differing_number_sets_and_a_contradicting_birth_year_never_link_by_themselves_in_either_order` holds
+both, and fails on matcher 0.9.0.
+
+**Open, for the Clinical Safety Officer:** a true duplicate where one record holds a superseded number beside the
+current one can no longer be merged at all; the other choice is Review with a conflict, which lets a person decide.
+The matcher's changelog says this may change. A lone combining mark as a given name can still link under a shared
+number (CQ-60): the fix is in the matcher's source and in no published version.
