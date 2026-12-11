@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - A yanked crate replaced (HO-2)
+
+- **Changed:** `pin-project-lite` 0.2.18, which is yanked (as is every earlier version), is 0.2.19 in the service's lock file. 0.2.19 was published on 2026-12-02, past the project's 2-day wait for a new release.
+- **Clinical risk:** none.
+- **Not done / not verified:** the open dependency pull requests (#24, #23, #21) and the Gradle wrapper branch were not looked at. The database tests were not run for this; the database-free tests, clippy, the arithmetic gates and `cargo deny` passed.
+
 ## 2026-12-11 - The iOS job fails with a log instead of vanishing (HO-11)
 
 - **Changed:** the iOS CI job has a 20-minute limit. It was cancelled twice after 15 minutes with no log kept, so why could not be read; it otherwise takes 1 to 3 minutes.
