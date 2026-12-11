@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - The newcomer's path is tested every night (NA-3)
+
+- **Added:** gate `try-it` (`scripts/gates/try-it.sh`): the try-it stack, the sign-in browser tests against it (new `scripts/try-it-browser.sh`, which adds the users they need), and every tutorial's commands. A nightly CI job `try-it` and `ci-local.sh --full` run it. `playwright.keycloak.config.ts` tests a UI already running when `EPR_E2E_UI_URL` is set (Vite allows one preview per project).
+- **Fixed:** the sign-in browser suite (`tests/e2e-keycloak`), which nothing had run for a while: four tests had drifted from the UI (a Compare button since removed, a refused HL7 message found by an id no longer shown, the suspicion time now asked in the site's time, a purpose check counting the menu's requests) and one filled a form before the page had hydrated. The tests changed; the application did not.
+- **Clinical risk:** none: tests and tooling. The drift itself meant these screens had gone without an end-to-end test against a real Keycloak.
+- **Not done / not verified:** passed locally three times on new stacks (22 passed, 2 skipped by design, 4 tutorials). The CI job has not run: it runs nightly or by hand, and compose on the runner goes through Podman's socket, untried there.
+
 ## 2026-12-11 - The release lists the image's own layers (NA-16)
 
 - **Added:** the release workflow's `image` job reads the API image, by its digest and before it is public, with trivy (0.77.0, pinned by the release's checksum), writes a CycloneDX SBOM of its base system and packages, checks it with the new `scripts/check-image-sbom.py` (CycloneDX, an operating system, at least one system package), and the release attaches it beside the crate and UI SBOMs. `scripts/test_release.sh` checks each step and the checker; the NIS2 and Cyber Resilience Act pages and the release-by-hand runbook say so.

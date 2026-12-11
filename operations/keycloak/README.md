@@ -67,7 +67,8 @@ sh scripts/keycloak-dev-token.sh                # prints an access token
 ```
 
 The whole of this page as one command, with sample patients: `sh scripts/try-it.sh up`
-([tutorial](../../docs/tutorials/02-run-the-record/index.md)).
+([tutorial](../../docs/tutorials/02-run-the-record/index.md)). The sign-in browser tests against that stack, with the
+users they need: `sh scripts/try-it-browser.sh`; the gate `scripts/gates/try-it.sh` does both, nightly in CI.
 
 Run the API on the **host** against it (the API refuses a plain-HTTP Keycloak URL that is not loopback, so it cannot reach
 `http://keycloak:8080` from inside compose). `compose.yaml` publishes no database port; for a host-run API add

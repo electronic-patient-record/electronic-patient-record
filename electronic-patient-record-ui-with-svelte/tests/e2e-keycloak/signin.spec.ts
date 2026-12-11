@@ -1,4 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+// The page waits for hydration after each navigation: a field filled before it is cleared (seen 2026-12-11).
+import { expect, test } from "../e2e/fixtures";
 
 /** One audit row, as far as these tests read it. */
 interface AuditEvent {
@@ -112,7 +114,9 @@ test("a signed-in user with no role is refused by the API, and the page says so"
   await signIn(page, NOROLE);
   // Authenticated (the token is valid) but not authorized: 403, not 401.
   expect(await compare(page)).toBe(403);
-  await page.getByRole("button", { name: "Compare" }).click();
+  // The page has no Compare button now; a search is refused the same way, and the page says why.
+  await page.getByLabel("Family name").fill("Sandbox");
+  await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByRole("alert")).toHaveText(
     "Your role does not allow this.",
   );
@@ -304,7 +308,8 @@ test("a clinician declares treatment and the API accepts it", async ({
   const purposes: string[] = [];
   page.on("request", (r) => {
     const p = r.headers()["x-purpose-of-use"];
-    if (r.url().includes("/api/proxy/") && p) purposes.push(p);
+    // The search only: other requests on the page (counts in the menu) are not the clinician's search.
+    if (r.url().includes("/api/proxy/api/patients?") && p) purposes.push(p);
   });
   await page.getByLabel("Purpose of use").selectOption("treatment");
   await page.getByLabel("Family name").fill(`Zp${Date.now()}`);
@@ -1126,9 +1131,13 @@ test("a refused HL7 message waits in the queue for an administrator, and a clini
 
   await signIn(page, ADMIN);
   await page.goto("/en-001/admin/feed");
-  const entry = page.locator("li", { hasText: control }).first();
-  await expect(entry).toContainText("Not a message type the feed handles");
+  // The list does not show the control id: the newest ORU entry is this one, and its message proves it.
+  const entry = page
+    .locator("li", { hasText: "Not a message type the feed handles" })
+    .filter({ hasText: "message type ORU^R01 is not handled" })
+    .first();
   await entry.getByRole("button", { name: "Show the message" }).click();
+  await expect(page.locator("pre")).toContainText(control);
   await expect(page.locator("pre")).toContainText("PID|1||X1^^^LOCAL");
   await page.getByLabel("Outcome").selectOption("dismissed");
   await page
@@ -1736,12 +1745,24 @@ test("a clinician records, corrects, ends and reopens a suspicion through the pa
   await section
     .getByLabel("Suspected condition, in your words")
     .fill("Suspected lower GI cancer");
-  const at = new Date(Date.now() - 60 * 60_000);
-  const p = (n: number) => String(n).padStart(2, "0");
+  // The form asks for the site's time (try-it and the README's stack use Europe/London).
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(new Date(Date.now() - 60 * 60_000))
+      .map((x) => [x.type, x.value]),
+  );
   await section
-    .getByLabel("Point of suspicion (your device's time)")
+    .getByLabel("Point of suspicion (site time, Europe/London)")
     .fill(
-      `${at.getFullYear()}-${p(at.getMonth() + 1)}-${p(at.getDate())}T${p(at.getHours())}:${p(at.getMinutes())}`,
+      `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`,
     );
   await section.getByLabel("Raised by").selectOption("clinician");
   await section.getByLabel("Who or what, named").fill("Dr Gwen Hughes");

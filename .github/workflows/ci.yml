@@ -335,6 +335,52 @@ jobs:
           path: target/load/
           if-no-files-found: warn
 
+  # What a newcomer does (NA-3): the try-it stack (Podman, a real Keycloak, the real API, the synthetic sandbox, the UI),
+  # the sign-in browser tests against it (scripts/try-it-browser.sh), then every tutorial's commands as written
+  # (scripts/check-tutorials.py --run, which starts its own stack). Nightly or by hand only: it takes a build.
+  try-it:
+    name: Try it as a newcomer (stack, sign-in browser tests, tutorials)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # `podman compose` hands off to the preinstalled docker-compose, pointed at Podman's socket (not Docker's).
+      PODMAN_COMPOSE_PROVIDER: docker-compose
+      # The HL7 listener, so the refused-message browser test runs too.
+      EPR_MLLP_BIND: 127.0.0.1:2575
+    steps:
+      - uses: actions/checkout@v7
+      - name: Podman's socket for compose
+        run: |
+          set -eu
+          systemctl --user start podman.socket
+          echo "DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ env.API }}
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: electronic-patient-record-ui-with-svelte/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: ${{ env.UI }}
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: ${{ env.UI }}
+      - run: sh scripts/gates/try-it.sh
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: try-it-${{ github.sha }}
+          path: ${{ env.UI }}/test-results/
+          if-no-files-found: ignore
+
   # A pull request labelled `clinical-impact` must change the hazard log (task AS-1).
   hazard-log:
     name: Hazard log (clinical-impact PRs)
@@ -553,7 +599,7 @@ jobs:
     name: ci-ok
     if: always()
     # A job the `changes` job left out is `skipped`, which passes; a failed `changes` fails this.
-    needs: [changes, matcher, api, msrv, api-db, fhir-validator, deny, coverage, codeql, pnpm-audit, secrets, ui, mobile-swift, mobile-kotlin, docs, hazard-log, hazard-signoff, container, fresh-clone, performance]
+    needs: [changes, matcher, api, msrv, api-db, fhir-validator, deny, coverage, codeql, pnpm-audit, secrets, ui, mobile-swift, mobile-kotlin, docs, hazard-log, hazard-signoff, container, fresh-clone, performance, try-it]
     runs-on: ubuntu-latest
     steps:
       - run: |

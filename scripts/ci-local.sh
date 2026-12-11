@@ -237,6 +237,13 @@ if [ "$mode" != "--fast" ]; then
   fi
   gate_script matcher-bench
   gate_script service-bench
+  # What a newcomer does (NA-3): the try-it stack, its sign-in browser tests and the tutorials. Ports 1241, 4310,
+  # 5599 and 8081; a try-it stack already up is left alone and the gate skipped.
+  if [ "$mode" = "--list" ] || { podman info >/dev/null 2>&1 && [ ! -e "$root/.try-it" ]; }; then
+    gate_script try-it
+  else
+    skip try-it "podman is not answering, or a try-it stack is already up"
+  fi
   # Each crate on the oldest Rust it claims (QA-8): another toolchain's build, so --full only.
   if [ "$mode" = "--list" ] || command -v rustup >/dev/null 2>&1; then
     gate_script rust-msrv
