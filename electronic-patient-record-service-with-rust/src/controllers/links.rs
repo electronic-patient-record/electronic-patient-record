@@ -1,5 +1,6 @@
 //! Merge and unmerge routes (task ID-5): `POST /api/patients/{id}/merge`,
-//! `POST /api/patients/{id}/unmerge` and `GET /api/patients/{id}/links`.
+//! `POST /api/patients/{id}/unmerge` and `GET /api/patients/{id}/links`; and `GET /api/patient-links/clashes`,
+//! the merged groups that hold two different verified national identifiers (CQ-46).
 //!
 //! `{id}` is always the record that **survives**; the body names the record merged away. Merging is
 //! an administrator's act (`PatientLink` in the policy table); a clinician may read the links. Each
@@ -14,7 +15,7 @@ use crate::links as store;
 use crate::patients_store::StoreError;
 use crate::policy::{self, Resource, Subject};
 use crate::pool::Pool;
-use axa::extract::{Json, Path};
+use axa::extract::{Json, Path, Query};
 use axa::prelude::*;
 use axum::{
     Extension,
@@ -290,4 +291,73 @@ pub(super) async fn list(
         }
         Err(e) => failure(e),
     }
+}
+
+/// Where to go on from, in `GET /api/patient-links/clashes`.
+#[derive(Debug, Deserialize)]
+struct ClashPage {
+    /// The `next` of the answer before: groups after this survivor are looked at.
+    #[serde(default)]
+    after: Option<String>,
+}
+
+/// `GET /api/patient-links/clashes`: the merged groups that hold two different verified national identifiers, as
+/// record ids and the matcher's codes (CQ-46). For a clinical administrator; it changes nothing. Audited with the
+/// counts and no patient's id.
+async fn clashes(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+    Query(page): Query<ClashPage>,
+) -> Response {
+    let purpose = match purpose_of(&headers) {
+        Ok(p) => p,
+        Err(r) => return r.into_response(),
+    };
+    if let Err(r) = authorize(
+        &ctx.pool(),
+        &agent,
+        &subject,
+        Resource::PatientLink,
+        policy::Action::Search,
+        purpose,
+        None,
+    )
+    .await
+    {
+        return r.into_response();
+    }
+    // A transaction only to hold the merge lock while the groups are read; nothing is written in it.
+    let mut tx = match begin(&ctx.pool()).await {
+        Ok(t) => t,
+        Err(r) => return r.into_response(),
+    };
+    let report = match store::clashes(&mut tx, page.after.as_deref()).await {
+        Ok(r) => r,
+        Err(e) => return failure(e),
+    };
+    drop(tx);
+    if let Err(r) = audit_resource(
+        &ctx.pool(),
+        &agent,
+        Access {
+            action: Action::Read,
+            outcome: 0,
+            purpose,
+            resource: "PatientLink",
+            patient_id: None,
+        },
+        serde_json::json!({ "groups": report.groups, "clashes": report.clashes.len(), "more": report.next.is_some() }),
+    )
+    .await
+    {
+        return r.into_response();
+    }
+    Json(report).into_response()
+}
+
+/// Routes: the report across every merged group. The per-patient routes are registered with the patient's.
+pub fn routes() -> Routes {
+    Routes::new().add("/api/patient-links/clashes", get(clashes))
 }

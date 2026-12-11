@@ -66,6 +66,7 @@ pub fn route_groups() -> Vec<axa::routes::Routes> {
         api_tokens::routes(),
         watch_list::routes(),
         deaths::routes(),
+        links::routes(),
         adjustments::routes(),
         disclosures::routes(),
         aggregates::routes(),

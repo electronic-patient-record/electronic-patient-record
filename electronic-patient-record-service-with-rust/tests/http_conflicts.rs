@@ -13,8 +13,25 @@
 use axa_test::prelude::request_with;
 use axum::http::{HeaderName, HeaderValue, StatusCode};
 use electronic_patient_record::app::App;
-use electronic_patient_record_matcher::{HumanName, Patient};
+use electronic_patient_record_matcher::{HumanName, NATIONAL_NUMBER_SYSTEM, Patient};
 use serde_json::{Value, json};
+
+/// A valid national number from the clock and `salt`, so two calls in one test differ.
+fn national_number(salt: u32) -> String {
+    let seed = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .subsec_nanos()
+        .wrapping_add(salt * 7919);
+    (0..)
+        .map(|i: u32| format!("{:09}", (seed + i) % 1_000_000_000))
+        .find_map(|nine| {
+            (0..10)
+                .map(|check| format!("{nine}{check}"))
+                .find(|n| electronic_patient_record_matcher::is_valid_national_number(n))
+        })
+        .unwrap()
+}
 
 const PNG: &[u8] = &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
 
@@ -219,6 +236,67 @@ async fn stale_versions_are_409_with_the_current_version_and_bad_merges_are_422(
         assert_eq!(not_merged.status_code(), StatusCode::UNPROCESSABLE_ENTITY);
         assert!(not_merged.text().contains("not currently merged"));
         assert_eq!(not_merged.json::<Value>()["refusal"], "not_merged");
+
+        // A chain of merges cannot join two different national numbers (CQ-46, H-020): A has one, B has none and C
+        // has another, so each direct pair is acceptable and the three together are not. The refusal carries the
+        // matcher's stable code, and the first link stays.
+        let family = tag("bridge");
+        let dob = patient(&family, 0)["birth_date"].clone();
+        let (x, y) = (national_number(1), national_number(2));
+        let mut chain = Vec::new();
+        for number in [Some(&x), None, Some(&y)] {
+            let identifiers: Vec<Value> = number
+                .into_iter()
+                .map(|n| json!({ "system": NATIONAL_NUMBER_SYSTEM, "value": n }))
+                .collect();
+            let made = server
+                .post("/api/patients")
+                .json(&json!({
+                    "patient": { "names": [{ "family": family, "given": ["Sam"] }], "birth_date": dob,
+                                 "identifiers": identifiers, "addresses": [], "telecom": [] },
+                    "override_reason": "test: three records of one name"
+                }))
+                .await;
+            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+            chain.push(made.json::<Value>()["id"].as_str().unwrap().to_string());
+        }
+        let (a, b, c) = (&chain[0], &chain[1], &chain[2]);
+        let first = server
+            .post(&format!("/api/patients/{b}/merge"))
+            .json(&json!({ "source": a, "reason": "same person" }))
+            .await;
+        assert_eq!(first.status_code(), StatusCode::CREATED, "{}", first.text());
+        for (target, source) in [(c, b), (b, c)] {
+            let refused = server
+                .post(&format!("/api/patients/{target}/merge"))
+                .json(&json!({ "source": source, "reason": "same person" }))
+                .await;
+            assert_eq!(refused.status_code(), StatusCode::UNPROCESSABLE_ENTITY, "{}", refused.text());
+            let body = refused.json::<Value>();
+            assert_eq!(
+                body["conflict_codes"],
+                json!([{ "code": "different_national_numbers" }]),
+                "{body}"
+            );
+        }
+        let links = server.get(&format!("/api/patients/{b}/links")).await.json::<Value>();
+        let links = links["links"].as_array().unwrap();
+        assert_eq!(links.len(), 1, "the first link stays and nothing was added: {links:?}");
+        assert_eq!(links[0]["source"], json!(a));
+        assert_eq!(links[0]["status"], "active");
+        // An edit that would join them is refused the same way.
+        let stored = server.get(&format!("/api/patients/{b}")).await.json::<Value>();
+        let mut edited = stored["patient"].clone();
+        edited["identifiers"] = json!([{ "system": NATIONAL_NUMBER_SYSTEM, "value": y }]);
+        let put = server
+            .put(&format!("/api/patients/{b}"))
+            .json(&json!({ "patient": edited, "expected_version": stored["version"], "reason": "number found" }))
+            .await;
+        assert_eq!(put.status_code(), StatusCode::UNPROCESSABLE_ENTITY, "{}", put.text());
+        assert_eq!(
+            put.json::<Value>()["conflict_codes"],
+            json!([{ "code": "different_national_numbers" }])
+        );
     })
     .await;
 }

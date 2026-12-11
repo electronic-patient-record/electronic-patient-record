@@ -26,6 +26,11 @@ const OUTPUT: &[(&str, &str, Label)] = &[
     ("GET", "/api/patients/{id}", NotApplied),
     ("GET", "/api/patients/{id}/photo", NotApplied),
     ("GET", "/api/patients/{id}/links", NotApplied),
+    (
+        "GET",
+        "/api/patient-links/clashes",
+        NoPatientData("record ids and the matcher's codes"),
+    ),
     ("GET", "/api/patients/{id}/consents", NotApplied),
     ("GET", "/api/patients/{id}/treatment-refusals", NotApplied),
     ("GET", "/api/patients/{id}/decision-ability", NotApplied),

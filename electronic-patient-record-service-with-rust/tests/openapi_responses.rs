@@ -379,6 +379,11 @@ async fn real_responses_validate_against_the_served_schemas() {
         let links = server.get(&format!("/api/patients/{id}/links")).await;
         assert_eq!(links.status_code(), StatusCode::OK, "{}", links.text());
         expect("links", "/api/patients/{id}/links", "get", StatusCode::OK, &links.json(), &mut problems);
+        let clashes = server.get("/api/patient-links/clashes").await;
+        assert_eq!(clashes.status_code(), StatusCode::OK, "{}", clashes.text());
+        expect("clashes", "/api/patient-links/clashes", "get", StatusCode::OK, &clashes.json(), &mut problems);
+        let not_an_id = server.get("/api/patient-links/clashes?after=x").await;
+        assert_eq!(not_an_id.status_code(), StatusCode::UNPROCESSABLE_ENTITY, "{}", not_an_id.text());
         let refused = server
             .post(&format!("/api/patients/{id}/merge"))
             .json(&json!({ "source": id, "reason": "same" }))

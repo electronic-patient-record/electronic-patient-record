@@ -746,6 +746,12 @@ pub const TABLE: &[(&str, &str, Resource, Action)] = &[
     ),
     (
         "GET",
+        "/api/patient-links/clashes",
+        Resource::PatientLink,
+        Action::Search,
+    ),
+    (
+        "GET",
         "/api/patients/{id}/allergies",
         Resource::AllergyIntolerance,
         Action::Read,

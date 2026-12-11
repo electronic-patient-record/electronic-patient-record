@@ -56,6 +56,7 @@ fn call(template: &str, patient: &str) -> Option<String> {
         | "/api/feed/refusals"
         | "/api/feed/refusals/count"
         | "/api/death-reports"
+        | "/api/patient-links/clashes"
         | "/api/death-reports/count"
         | "/api/disclosure-reviews"
         | "/api/disclosure-reviews/count"

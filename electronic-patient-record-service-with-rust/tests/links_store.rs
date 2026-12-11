@@ -340,6 +340,90 @@ async fn a_chain_of_merges_cannot_join_two_different_national_numbers() {
     merge(&db, &c, &b).await.unwrap();
 }
 
+/// Every clash [`links::clashes`] reports, page after page.
+async fn every_clash(db: &PgPool) -> Vec<links::Clash> {
+    let mut found = Vec::new();
+    let mut after: Option<String> = None;
+    loop {
+        let mut tx = db.begin().await.unwrap();
+        let page = links::clashes(&mut tx, after.as_deref()).await.unwrap();
+        assert!(page.groups <= usize::try_from(page.limit).unwrap());
+        found.extend(page.clashes);
+        match page.next {
+            Some(next) => after = Some(next),
+            None => return found,
+        }
+    }
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_group_that_already_holds_two_national_numbers_is_found_and_left_as_it_is() {
+    // CQ-46, H-020: a group joined before the merge refused it. The refusal cannot be asked to make one, so the
+    // second link is written as a merge once wrote it: a row in the link table.
+    let db = db().await;
+    let family = tag("joined");
+    let (x, y) = (national_number(5), national_number(6));
+    let a = register(&db, &numbered(&family, Some(&x))).await;
+    let b = register(&db, &numbered(&family, None)).await;
+    let c = register(&db, &numbered(&family, Some(&y))).await;
+    merge(&db, &b, &a).await.unwrap();
+    // A group with one number, written two ways, is not a clash.
+    let spaced = format!("{} {} {}", &x[..3], &x[3..6], &x[6..]);
+    let same = register(&db, &numbered(&family, Some(&spaced))).await;
+    let same_into = register(&db, &numbered(&family, None)).await;
+    merge(&db, &same_into, &same).await.unwrap();
+    let mine = |found: &[links::Clash]| -> Vec<links::Clash> {
+        found
+            .iter()
+            .filter(|f| [&b, &c, &same_into].contains(&&f.survivor))
+            .cloned()
+            .collect()
+    };
+    assert_eq!(mine(&every_clash(&db).await), vec![], "nothing clashes yet");
+
+    sqlx::query(
+        "INSERT INTO patient_link_versions
+             (link_id, version, author, reason, source_patient_id, target_patient_id, status, match_score,
+              match_decision)
+         VALUES (gen_random_uuid(), 1, 't', 'joined before the check', $1::uuid, $2::uuid, 'active', 0.75, 'review')",
+    )
+    .bind(&b)
+    .bind(&c)
+    .execute(&db)
+    .await
+    .unwrap();
+    let found = mine(&every_clash(&db).await);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].survivor, c, "read through the top of the chain");
+    let mut records = found[0].records.clone();
+    records.sort();
+    let mut expected = [a.clone(), c.clone()];
+    expected.sort();
+    assert_eq!(
+        records, expected,
+        "the two records that differ, not the one between"
+    );
+    assert_eq!(
+        serde_json::to_value(&found[0].conflict_codes).unwrap(),
+        serde_json::json!([{ "code": "different_national_numbers" }])
+    );
+    // No identifier is in what is reported.
+    let said = serde_json::to_string(&found).unwrap();
+    assert!(!said.contains(&x) && !said.contains(&y), "{said}");
+    // It changed nothing: both links stand.
+    assert_eq!(links::merged_into(&db, &a).await.unwrap(), Some(c.clone()));
+    // A person separates them, and the group is no longer reported.
+    unmerge(&db, &c, &b).await.unwrap();
+    assert_eq!(mine(&every_clash(&db).await), vec![]);
+    // Something that is not a record id is refused, not read as "from the start".
+    let mut tx = db.begin().await.unwrap();
+    assert!(matches!(
+        links::clashes(&mut tx, Some("not-an-id")).await,
+        Err(StoreError::BadQuery(_))
+    ));
+}
+
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn an_edit_cannot_give_a_merged_person_a_second_national_number() {

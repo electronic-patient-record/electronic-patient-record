@@ -220,6 +220,102 @@ pub(crate) async fn refuse_clashing_edit(
     Ok(())
 }
 
+/// Two records of one merged group whose verified national identifiers differ (CQ-46): ids and the matcher's codes,
+/// never an identifier.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Clash {
+    /// The record the group is read through: the top of its chain of merges.
+    pub survivor: String,
+    /// The two records that differ.
+    pub records: [String; 2],
+    /// Why: `different_national_numbers`, `different_ihis`.
+    pub conflict_codes: Vec<ConflictCode>,
+}
+
+/// What [`clashes`] found.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ClashReport {
+    /// Every clashing pair in the groups looked at, by survivor.
+    pub clashes: Vec<Clash>,
+    /// How many merged groups this call looked at.
+    pub groups: usize,
+    /// The most groups one call looks at.
+    pub limit: i64,
+    /// The survivor to pass as `after` for the groups not yet looked at; `None` when every group has been.
+    pub next: Option<String>,
+}
+
+/// The most merged groups [`clashes`] reads in one call.
+pub const CLASH_GROUP_LIMIT: i64 = 500;
+
+/// Merged groups that hold two different verified national identifiers (CQ-46, H-020). A merge or an edit that would
+/// make one has been refused since 2026-12-04; this finds the groups joined before then, or by a later change of the
+/// matcher's rules, so that a person can separate or correct them. It changes nothing. Groups are read in the order of
+/// their survivor's id, up to [`CLASH_GROUP_LIMIT`] from `after`. Takes the merge lock, so call inside a transaction: a
+/// merge cannot land between the list of groups and the reading of each.
+///
+/// # Errors
+///
+/// [`StoreError::BadQuery`] when `after` is not a record id; [`StoreError::Db`] on a database failure.
+pub async fn clashes(
+    db: &mut sqlx::PgConnection,
+    after: Option<&str>,
+) -> Result<ClashReport, StoreError> {
+    let after = match after {
+        None => None,
+        Some(a) => Some(ids::uuid(a).ok_or_else(|| StoreError::BadQuery(AFTER_NOT_AN_ID.into()))?),
+    };
+    lock(&mut *db).await?;
+    let rows = sqlx::query(
+        "SELECT t::text AS id FROM (
+                 SELECT DISTINCT l.target_patient_id AS t FROM patient_link_current l
+                 WHERE l.status = 'active' AND NOT EXISTS (
+                     SELECT 1 FROM patient_link_current up
+                     WHERE up.source_patient_id = l.target_patient_id AND up.status = 'active')
+             ) survivors
+             WHERE $2::uuid IS NULL OR t > $2::uuid
+             ORDER BY t LIMIT $1",
+    )
+    .bind(CLASH_GROUP_LIMIT + 1)
+    .bind(after)
+    .fetch_all(&mut *db)
+    .await
+    .map_err(db_err)?;
+    let limit = usize::try_from(CLASH_GROUP_LIMIT).unwrap_or(usize::MAX);
+    let mut report = ClashReport {
+        clashes: Vec::new(),
+        groups: 0,
+        limit: CLASH_GROUP_LIMIT,
+        next: None,
+    };
+    for row in rows.iter().take(limit) {
+        let survivor: String = row.try_get("id").map_err(db_err)?;
+        let mut group = Vec::new();
+        for id in linked_ids(&mut *db, &survivor).await? {
+            let patient = patients_store::current(&mut *db, &id).await?.patient;
+            group.push((id, patient));
+        }
+        for (i, (a_id, a)) in group.iter().enumerate() {
+            for (b_id, b) in group.iter().skip(i + 1) {
+                if let Some(conflict_codes) = identifier_clash(a, b) {
+                    report.clashes.push(Clash {
+                        survivor: survivor.clone(),
+                        records: [a_id.clone(), b_id.clone()],
+                        conflict_codes,
+                    });
+                }
+            }
+        }
+        report.groups += 1;
+        if rows.len() > limit {
+            report.next = Some(survivor);
+        }
+    }
+    Ok(report)
+}
+
+const AFTER_NOT_AN_ID: &str = "after: not a record id";
+
 /// How many links the longest chain of merges into `patient_id` has; 0 when nothing is merged into it.
 /// Counted no further than [`DEPTH_BOUND`].
 async fn depth_under(db: &mut sqlx::PgConnection, patient_id: &str) -> Result<i32, StoreError> {

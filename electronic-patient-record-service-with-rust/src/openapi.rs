@@ -2513,6 +2513,23 @@ fn link_schemas() -> Value {
         "PatientLinkList": {
             "type": "object", "required": ["links"],
             "properties": {"links": {"type": "array", "items": {"$ref": "#/components/schemas/PatientLink"}}}
+        },
+        "PatientLinkClashReport": {
+            "type": "object", "required": ["clashes", "groups", "limit", "next"],
+            "description": "Merged groups that hold two different verified national identifiers (CQ-46): a merge or an edit that would make one is refused, so these were joined earlier or under older matching rules. Record ids and codes only, never an identifier. It changes nothing: a person separates the records or corrects the identifier.",
+            "properties": {
+                "clashes": {"type": "array", "items": {
+                    "type": "object", "required": ["survivor", "records", "conflict_codes"],
+                    "properties": {
+                        "survivor": {"type": "string", "description": "The record the group is read through."},
+                        "records": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}, "description": "The two records whose identifiers differ."},
+                        "conflict_codes": {"type": "array", "items": {"type": "object", "required": ["code"], "properties": {"code": {"type": "string"}}}}
+                    }
+                }},
+                "groups": {"type": "integer", "description": "How many merged groups this call looked at."},
+                "limit": {"type": "integer", "description": "The most groups one call looks at."},
+                "next": {"type": ["string", "null"], "description": "Pass as `after` to look at the groups this call did not reach; null when every group has been looked at."}
+            }
         }
     })
 }
@@ -3273,6 +3290,12 @@ const READS: &[(&str, &str, &str, &[&str])] = &[
         &[],
     ),
     ("GET", "/api/patients/{id}/links", "PatientLinkList", &[]),
+    (
+        "GET",
+        "/api/patient-links/clashes",
+        "PatientLinkClashReport",
+        &["after"],
+    ),
     ("GET", "/api/hazards", "HazardList", &[]),
     ("GET", "/api/me/patients", "OwnRecordList", &[]),
     (

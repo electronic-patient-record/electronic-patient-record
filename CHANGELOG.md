@@ -3,6 +3,13 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - Merged groups that already hold two national numbers can be found (CQ-46)
+
+- **Added:** `GET /api/patient-links/clashes`, for a clinical administrator: every pair of records in one merged group whose verified national identifiers differ, as record ids and the matcher's codes, 500 groups a call with `after` to go on. It changes nothing. Since 2026-12-04 a merge or an edit that would make such a group is refused; this finds the ones joined before. Policy table, OpenAPI document, the label and audit censuses, the service spec, the API surface and H-020 (control, evidence, residual reworded; status unchanged).
+- **Tests:** a store test plants a group as an old merge would have left it, finds exactly that pair, checks no identifier is in the answer and that nothing changed, then unmerges and finds nothing. The chain of merges and the joining edit are now also tested through the HTTP API, with the code `different_national_numbers`.
+- **Clinical risk:** yes: it shows an administrator records of two people that are read as one. It gives out record ids only, to the role that can already merge.
+- **Not done / not verified:** no screen shows the report, and nothing asks for it on a schedule, so a group is found only when someone asks. Not run on a large database: each group's records are read one by one while the merge lock is held, so merges wait meanwhile. The new tests passed at the first run; the HTTP ones cover behaviour that landed on 2026-12-04. The database suite was run on a new database (308 passed); on the local one, many runs old, three tests that this change does not touch fail (LC-25).
+
 ## 2026-12-11 - The interface asks how identity was checked before it sends a patient or proxy link (CQ-68)
 
 - **Changed:** on a patient's access page the reason field is required when the relationship is the patient or a proxy, so the browser stops the form before it is sent, in the browser's own language; for the care team it is optional as before. The proxy browser test checks that nothing is sent without a reason, that the reason is sent, and that the care team needs none.
