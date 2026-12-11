@@ -1754,7 +1754,7 @@ fn relationship_schemas() -> Value {
         "UpdateRelationship": {
             "type": "object", "required": ["relationship", "expected_version"],
             "properties": {"relationship": {"$ref": "#/components/schemas/RelationshipRecord"},
-                "expected_version": {"type": "integer"}, "reason": {"type": ["string", "null"]}}
+                "expected_version": {"type": "integer"}, "reason": {"type": ["string", "null"], "description": "Required when a self or proxy relationship stays active (422 without it): a change to its terms says how identity or authority was checked, as granting it does. Not needed to end one."}}
         },
         "RelationshipList": {
             "type": "object", "required": ["relationships"],

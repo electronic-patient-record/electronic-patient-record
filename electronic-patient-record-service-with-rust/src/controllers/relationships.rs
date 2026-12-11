@@ -39,7 +39,7 @@ pub struct UpdateRequest {
     pub relationship: RelationshipRecord,
     /// The version this change was made from.
     pub expected_version: i32,
-    /// Why.
+    /// Why. Required when a `self` or `proxy` relationship stays in force; not needed to end one.
     #[serde(default)]
     pub reason: Option<String>,
 }
@@ -259,7 +259,21 @@ pub(super) async fn update(
     {
         return r.into_response();
     }
-    let problems = store::validate(&request.relationship, &agent.0, super::common::time_now());
+    let mut problems = store::validate(&request.relationship, &agent.0, super::common::time_now());
+    // A change that leaves a patient's or a proxy's access in force (a later last day, more scopes) is the same act
+    // as granting it, so it says how identity or authority was checked. Ending one needs no reason: taking access
+    // away is never held up (H-011).
+    if matches!(
+        request.relationship.kind,
+        store::Kind::SelfPatient | store::Kind::Proxy
+    ) && matches!(request.relationship.status, store::Status::Active)
+        && request
+            .reason
+            .as_deref()
+            .is_none_or(|r| r.trim().is_empty())
+    {
+        problems.push(IDENTITY_CHECK_REQUIRED.to_string());
+    }
     if !problems.is_empty() {
         return ApiError::invalid(problems.clone()).into_response();
     }

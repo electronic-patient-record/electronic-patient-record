@@ -9379,6 +9379,7 @@
             "type": "integer"
           },
           "reason": {
+            "description": "Required when a self or proxy relationship stays active (422 without it): a change to its terms says how identity or authority was checked, as granting it does. Not needed to end one.",
             "type": [
               "string",
               "null"

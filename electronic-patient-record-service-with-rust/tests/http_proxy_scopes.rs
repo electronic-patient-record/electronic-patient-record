@@ -188,6 +188,23 @@ async fn a_proxy_reads_only_what_its_terms_list_and_only_until_they_end() {
             assert_eq!(get(path.clone()).await.status_code(), 403, "{path}");
         }
 
+        // Widening a proxy's terms with no reason is refused, as granting them would be; nothing changes.
+        let silent = server
+            .put(&format!("{rel_url}/{}", created["id"].as_str().unwrap()))
+            .add_header(ah.clone(), av.clone())
+            .json(&json!({
+                "relationship": { "subject": sub_long, "kind": "proxy", "status": "active",
+                    "proxy": terms(&["identity", "allergies", "access-log"], unix() + 3600) },
+                "expected_version": created["version"],
+            }))
+            .await;
+        assert_eq!(silent.status_code(), 422, "{}", silent.text());
+        assert!(silent.text().contains("how this person's identity was checked"));
+        assert_eq!(
+            get(format!("/api/patients/{pid}/allergies")).await.status_code(),
+            403,
+            "the refused change gave nothing"
+        );
         // Adding a scope is a new version; the others stay closed.
         let wider = server
             .put(&format!("{rel_url}/{}", created["id"].as_str().unwrap()))
@@ -248,8 +265,8 @@ async fn a_proxy_reads_only_what_its_terms_list_and_only_until_they_end() {
             .json(&json!({
                 "relationship": { "subject": sub_long, "kind": "proxy", "status": "ended",
                     "proxy": terms(&["identity", "allergies"], unix() + 3600) },
+                // No reason: ending access is never held up for want of one.
                 "expected_version": wider["version"],
-                "reason": "no longer responsible",
             }))
             .await;
         assert_eq!(ended.status_code(), 200, "{}", ended.text());

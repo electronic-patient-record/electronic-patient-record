@@ -3,6 +3,12 @@
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
 
+## 2026-12-11 - Widening a proxy's terms needs a reason too (CQ-68)
+
+- **Changed:** `PUT /api/patients/{id}/relationships/{relationship_id}` refuses (422) a change that leaves a `self` or `proxy` relationship active with no reason, as creating one is refused: otherwise a proxy could be granted identity only, with a reason, and given allergies and the access log later with none. Ending a relationship needs no reason. Service spec, `openapi.json` (a description), H-011's control reworded.
+- **Clinical risk:** yes, in the safe direction: what an administrator must enter before a patient's or proxy's access is widened. The clinician interface only ends relationships, so no screen changes.
+- **Not done / not verified:** the test failed with the rule switched off (200 for 422) and passes with it; ending with no reason is tested. The reason is free text nothing checks. A client that changed such a relationship's dates with no reason is now refused. The database suite then failed once, in `http_roles`, a registration refused as a possible duplicate of a patient left by an earlier run on the same scratch database (the kind of failure LC-25 records); `http_proxy_scopes` and the other 307 passed.
+
 ## 2026-12-11 - How to make a release by hand (LC-11, part)
 
 - **Added:** `operations/release/by-hand.md`: what `release.yml` does, job by job, as commands a person can run when GitHub cannot; who may (the maintainer only); where the source is besides GitHub; and that an image made this way has no build provenance attestation and must say so.
