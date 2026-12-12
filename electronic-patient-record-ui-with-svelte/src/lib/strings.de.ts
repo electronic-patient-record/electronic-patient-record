@@ -189,7 +189,7 @@ export const DE: Strings = {
       },
       language: {
         name: "Ihre Sprache",
-        how: "Die Anwendung öffnet sich in der bevorzugten Sprache Ihres Browsers, wenn sie sie hat. Die Adresse zeigt die Sprache, zum Beispiel /de-001/ für Deutsch. Eine maschinell übersetzte Seite sagt das, mit einem Link zum Englischen.",
+        how: "Die Anwendung öffnet sich in der bevorzugten Sprache Ihres Browsers, wenn sie sie hat. Die Adresse zeigt die Sprache, zum Beispiel /de-001/ für Deutsch. Eine maschinell übersetzte Seite sagt das, mit einem Link zum Englischen. Eine andere wählen Sie in der Liste Sprache oben auf jeder Seite.",
       },
       rightToLeft: {
         name: "Schrift von rechts nach links",
@@ -295,6 +295,8 @@ export const DE: Strings = {
   purposeLabel: "Verwendungszweck",
   purposes: { operations: "Betrieb", treatment: "Behandlung" },
   themeLabel: "Design",
+  languageLabel: "Sprache",
+  languageChange: "Wechseln",
   themes: { system: "Diesem Gerät folgen", light: "Hell", dark: "Dunkel" },
   navMyRecord: "Meine Akte",
   myRecordTitle: "Meine Akte",

@@ -186,7 +186,7 @@ export const SW: Strings = {
       },
       language: {
         name: "Lugha yako",
-        how: "Programu hufunguka kwa lugha inayopendelewa na kivinjari chako ikiwa nayo. Anwani huonyesha lugha, kwa mfano /sw-001/ kwa Kiswahili. Ukurasa uliotafsiriwa na mashine husema hivyo, pamoja na kiungo cha Kiingereza.",
+        how: "Programu hufunguka kwa lugha inayopendelewa na kivinjari chako ikiwa nayo. Anwani huonyesha lugha, kwa mfano /sw-001/ kwa Kiswahili. Ukurasa uliotafsiriwa na mashine husema hivyo, pamoja na kiungo cha Kiingereza. Ili kuchagua nyingine, tumia orodha ya Lugha juu ya kila ukurasa.",
       },
       rightToLeft: {
         name: "Maandishi ya kulia kwenda kushoto",
@@ -292,6 +292,8 @@ export const SW: Strings = {
   purposeLabel: "Madhumuni ya matumizi",
   purposes: { operations: "Uendeshaji", treatment: "Matibabu" },
   themeLabel: "Mandhari",
+  languageLabel: "Lugha",
+  languageChange: "Badilisha",
   themes: { system: "Fuata kifaa hiki", light: "Mwanga", dark: "Giza" },
   navMyRecord: "Rekodi yangu",
   myRecordTitle: "Rekodi yangu",

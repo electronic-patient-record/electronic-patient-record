@@ -186,7 +186,7 @@ export const SV: Strings = {
       },
       language: {
         name: "Ditt språk",
-        how: "Appen öppnas på webbläsarens föredragna språk när den har det. Adressen visar språket, till exempel /sv-001/ för svenska. En maskinöversatt sida säger det, med en länk till engelskan.",
+        how: "Appen öppnas på webbläsarens föredragna språk när den har det. Adressen visar språket, till exempel /sv-001/ för svenska. En maskinöversatt sida säger det, med en länk till engelskan. Välj ett annat i listan Språk högst upp på varje sida.",
       },
       rightToLeft: {
         name: "Skrift från höger till vänster",
@@ -287,6 +287,8 @@ export const SV: Strings = {
   purposeLabel: "Användningsändamål",
   purposes: { operations: "Verksamhet", treatment: "Behandling" },
   themeLabel: "Tema",
+  languageLabel: "Språk",
+  languageChange: "Byt",
   themes: { system: "Följ den här enheten", light: "Ljust", dark: "Mörkt" },
   navMyRecord: "Min journal",
   myRecordTitle: "Min journal",

@@ -189,7 +189,7 @@ export const FR: Strings = {
       },
       language: {
         name: "Votre langue",
-        how: "L'application s'ouvre dans la langue préférée de votre navigateur quand elle l'a. L'adresse montre la langue, par exemple /fr-001/ pour le français. Une page traduite par machine le dit, avec un lien vers l'anglais.",
+        how: "L'application s'ouvre dans la langue préférée de votre navigateur quand elle l'a. L'adresse montre la langue, par exemple /fr-001/ pour le français. Une page traduite par machine le dit, avec un lien vers l'anglais. Pour en choisir une autre, utilisez la liste Langue en haut de chaque page.",
       },
       rightToLeft: {
         name: "Écriture de droite à gauche",
@@ -296,6 +296,8 @@ export const FR: Strings = {
   purposeLabel: "Finalité d'utilisation",
   purposes: { operations: "Fonctionnement", treatment: "Traitement" },
   themeLabel: "Thème",
+  languageLabel: "Langue",
+  languageChange: "Changer",
   themes: { system: "Suivre cet appareil", light: "Clair", dark: "Sombre" },
   navMyRecord: "Mon dossier",
   myRecordTitle: "Mon dossier",

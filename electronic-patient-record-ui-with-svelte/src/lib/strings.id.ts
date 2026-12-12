@@ -191,7 +191,7 @@ export const ID: Strings = {
       },
       language: {
         name: "Bahasa Anda",
-        how: "Aplikasi terbuka dalam bahasa pilihan peramban Anda bila tersedia. Alamat menunjukkan bahasanya, misalnya /id-001/ untuk bahasa Indonesia. Halaman yang diterjemahkan mesin menyatakannya, dengan tautan ke bahasa Inggris.",
+        how: "Aplikasi terbuka dalam bahasa pilihan peramban Anda bila tersedia. Alamat menunjukkan bahasanya, misalnya /id-001/ untuk bahasa Indonesia. Halaman yang diterjemahkan mesin menyatakannya, dengan tautan ke bahasa Inggris. Untuk memilih yang lain, gunakan daftar Bahasa di bagian atas setiap halaman.",
       },
       rightToLeft: {
         name: "Tulisan dari kanan ke kiri",
@@ -297,6 +297,8 @@ export const ID: Strings = {
   purposeLabel: "Tujuan penggunaan",
   purposes: { operations: "Operasional", treatment: "Pengobatan" },
   themeLabel: "Tema",
+  languageLabel: "Bahasa",
+  languageChange: "Ganti",
   themes: { system: "Ikuti perangkat ini", light: "Terang", dark: "Gelap" },
   navMyRecord: "Rekam saya",
   myRecordTitle: "Rekam saya",

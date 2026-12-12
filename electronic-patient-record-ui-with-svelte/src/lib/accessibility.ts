@@ -73,6 +73,11 @@ export const FEATURES: readonly Held[] = [
       {
         file: SMOKE,
         title:
+          "the language list in the header changes the language and keeps the page and query",
+      },
+      {
+        file: SMOKE,
+        title:
           "cy-001 is rendered in Welsh, on the server and after navigating",
       },
     ],

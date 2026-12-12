@@ -168,7 +168,7 @@ export const ZH_TW: Strings = {
       },
       language: {
         name: "您的語言",
-        how: "若應用程式有瀏覽器的偏好語言，就會以該語言開啟。網址會顯示語言，例如繁體中文為 /zh-tw/。機器翻譯的頁面會註明，並附英文連結。",
+        how: "若應用程式有瀏覽器的偏好語言，就會以該語言開啟。網址會顯示語言，例如繁體中文為 /zh-tw/。機器翻譯的頁面會註明，並附英文連結。 要選擇其他語言，請使用每頁頂端的「語言」清單。",
       },
       rightToLeft: { name: "由右至左書寫", how: "阿拉伯文頁面由右至左閱讀。" },
       keyboard: {
@@ -261,6 +261,8 @@ export const ZH_TW: Strings = {
   purposeLabel: "使用目的",
   purposes: { operations: "運營", treatment: "治療" },
   themeLabel: "主題",
+  languageLabel: "語言",
+  languageChange: "切換",
   themes: { system: "跟隨此裝置", light: "淺色", dark: "深色" },
   navMyRecord: "我的記錄",
   myRecordTitle: "我的記錄",

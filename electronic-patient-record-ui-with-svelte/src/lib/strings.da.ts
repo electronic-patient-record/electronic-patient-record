@@ -184,7 +184,7 @@ export const DA: Strings = {
       },
       language: {
         name: "Dit sprog",
-        how: "Appen åbner på din browsers foretrukne sprog, når den har det. Adressen viser sproget, for eksempel /da-001/ for dansk. En side, der er oversat af en maskine, siger det, med et link til den engelske.",
+        how: "Appen åbner på din browsers foretrukne sprog, når den har det. Adressen viser sproget, for eksempel /da-001/ for dansk. En side, der er oversat af en maskine, siger det, med et link til den engelske. Vælg et andet på listen Sprog øverst på hver side.",
       },
       rightToLeft: {
         name: "Skrift fra højre mod venstre",
@@ -285,6 +285,8 @@ export const DA: Strings = {
   purposeLabel: "Formål med brugen",
   purposes: { operations: "Drift", treatment: "Behandling" },
   themeLabel: "Tema",
+  languageLabel: "Sprog",
+  languageChange: "Skift",
   themes: { system: "Følg denne enhed", light: "Lyst", dark: "Mørkt" },
   navMyRecord: "Min journal",
   myRecordTitle: "Min journal",

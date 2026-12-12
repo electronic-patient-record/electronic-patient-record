@@ -863,7 +863,7 @@ test("registration problems come by code, in the page's language, with the API's
   );
   await page.goto("/de-001/patients/new");
   await page.getByLabel(DE.family).fill("Smith");
-  await page.locator("form button[type=submit]").click();
+  await page.locator("main form button[type=submit]").click();
   await expect(
     page.getByText(
       "Die nationale Gesundheitsnummer besteht die Prüfziffernprüfung nicht.",

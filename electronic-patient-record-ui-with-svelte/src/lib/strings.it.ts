@@ -185,7 +185,7 @@ export const IT: Strings = {
       },
       language: {
         name: "La tua lingua",
-        how: "L'applicazione si apre nella lingua preferita del browser quando la ha. L'indirizzo mostra la lingua, per esempio /it-001/ per l'italiano. Una pagina tradotta automaticamente lo dice, con un collegamento all'inglese.",
+        how: "L'applicazione si apre nella lingua preferita del browser quando la ha. L'indirizzo mostra la lingua, per esempio /it-001/ per l'italiano. Una pagina tradotta automaticamente lo dice, con un collegamento all'inglese. Per sceglierne un'altra, usate l'elenco Lingua in cima a ogni pagina.",
       },
       rightToLeft: {
         name: "Scrittura da destra a sinistra",
@@ -291,6 +291,8 @@ export const IT: Strings = {
   purposeLabel: "Finalità d'uso",
   purposes: { operations: "Operazioni", treatment: "Cura" },
   themeLabel: "Tema",
+  languageLabel: "Lingua",
+  languageChange: "Cambia",
   themes: {
     system: "Segui questo dispositivo",
     light: "Chiaro",

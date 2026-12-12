@@ -187,7 +187,7 @@ export const KO: Strings = {
       },
       language: {
         name: "사용 언어",
-        how: "앱은 브라우저의 선호 언어가 있으면 그 언어로 열립니다. 주소에 언어가 표시됩니다. 예를 들어 한국어는 /ko-001/입니다. 기계 번역된 페이지는 그렇다고 밝히고 영어 링크를 함께 둡니다.",
+        how: "앱은 브라우저의 선호 언어가 있으면 그 언어로 열립니다. 주소에 언어가 표시됩니다. 예를 들어 한국어는 /ko-001/입니다. 기계 번역된 페이지는 그렇다고 밝히고 영어 링크를 함께 둡니다. 다른 언어를 고르려면 각 페이지 위쪽의 언어 목록을 사용하세요.",
       },
       rightToLeft: {
         name: "오른쪽에서 왼쪽으로 쓰기",
@@ -288,6 +288,8 @@ export const KO: Strings = {
   purposeLabel: "이용 목적",
   purposes: { operations: "운영", treatment: "진료" },
   themeLabel: "테마",
+  languageLabel: "언어",
+  languageChange: "변경",
   themes: { system: "이 기기를 따름", light: "밝게", dark: "어둡게" },
   navMyRecord: "내 기록",
   myRecordTitle: "내 기록",

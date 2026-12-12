@@ -27,6 +27,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - Choose the language from the header (NA-21)
+
+- **Added:** a Language list and a Change button in the clinician UI's header, on every page. It lists every locale in its own language, keeps the page and its query, and changes only the locale prefix; choosing alone does not move the page (WCAG 3.2.2). The accessibility page says how to use it and cites its browser test. The label and button are in all 22 tables.
+- **Fixed in tests:** one test clicked any form's submit button, which now also matched the header's; it is scoped to the page's main content.
+- **Clinical risk:** low, and recorded on H-051: a machine-written, unreviewed locale is now one choice away; every page in one still says so, in English too, and the new test checks that after switching to Welsh. Status unchanged.
+- **Not done / not verified:** the translations of the three new strings are machine-written and not reviewed. Without JavaScript the button does nothing. It is a native select, not the Lily PickerBar's locale picker, which needs a new dependency. The sign-in suite against the real stack was not run; it has no selector the new controls could also match. All 358 browser tests pass, and the new one fails with the handler removed.
+
 ## 2026-12-12 - try-it comes down on GitHub's runner too (NA-3, fix)
 
 - **Fixed:** on GitHub's runner the try-it stack came up and all 23 sign-in browser tests passed, but taking it down failed: rootless Podman could not remove the Postgres container's network, leaving it stopped with its volume. The first fix only checked for running containers, so the tutorial run's new stack reused the old database, whose passwords it did not have, and Keycloak exited (manual run 48948086912). `try-it.sh down` now tries the removal a second time, then stops with a message if any container, running or stopped, or any volume of the stack is left. The gate shows the teardown's output.

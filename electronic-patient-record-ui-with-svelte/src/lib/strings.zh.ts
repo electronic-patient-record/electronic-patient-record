@@ -182,7 +182,7 @@ export const ZH: Strings = {
       },
       language: {
         name: "您的语言",
-        how: "如果应用有浏览器的首选语言，就会以该语言打开。地址会显示语言，例如简体中文为 /zh-001/。机器翻译的页面会注明，并附英文链接。",
+        how: "如果应用有浏览器的首选语言，就会以该语言打开。地址会显示语言，例如简体中文为 /zh-001/。机器翻译的页面会注明，并附英文链接。 要选择其他语言，请使用每页顶部的“语言”列表。",
       },
       rightToLeft: { name: "从右到左书写", how: "阿拉伯语页面从右到左阅读。" },
       keyboard: {
@@ -275,6 +275,8 @@ export const ZH: Strings = {
   purposeLabel: "使用目的",
   purposes: { operations: "运营", treatment: "治疗" },
   themeLabel: "主题",
+  languageLabel: "语言",
+  languageChange: "切换",
   themes: { system: "跟随此设备", light: "浅色", dark: "深色" },
   navMyRecord: "我的记录",
   myRecordTitle: "我的记录",

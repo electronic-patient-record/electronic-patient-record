@@ -1,7 +1,15 @@
 <script lang="ts">
   import "../app.css";
   import { page } from "$app/state";
-  import { DEFAULT_LOCALE, localizePath, type Locale } from "#lib/locales.js";
+  import {
+    DEFAULT_LOCALE,
+    LOCALE_LABELS,
+    LOCALES,
+    localizePath,
+    normalizeLocale,
+    type Locale,
+  } from "#lib/locales.js";
+  import { goto } from "$app/navigation";
   import { browser } from "$app/env";
   import { REVIEW, setLocaleSource, TEXT } from "#lib/i18n.js";
   import { STRINGS } from "#lib/strings.js";
@@ -78,6 +86,18 @@
   $effect.pre(() => {
     theme = normalizeTheme(page.data.theme);
   });
+  // The language (NA-21): a native select and a button, so choosing does not move the page until the
+  // reader says so (WCAG 3.2.2). It keeps the page and its query and changes only the locale prefix; the
+  // server then remembers it in the `locale` cookie, as for any localized page.
+  function changeLanguage(event: SubmitEvent) {
+    event.preventDefault();
+    const raw = new FormData(event.currentTarget as HTMLFormElement).get(
+      "language",
+    );
+    const next = normalizeLocale(typeof raw === "string" ? raw : null);
+    if (!next || next === locale) return;
+    void goto(localizePath(page.url.pathname + page.url.search, next));
+  }
   // The count of refused messages is fetched on the admin pages only.
   const adminPage = $derived(isAdminPage(page.url.pathname));
   $effect(() => {
@@ -209,6 +229,17 @@
       bind:value={theme}
     />
   </label>
+  <form class="language" onsubmit={changeLanguage}>
+    <label>
+      {TEXT.languageLabel}
+      <select name="language" value={locale}>
+        {#each LOCALES as l (l)}<option value={l} lang={l}>
+            {LOCALE_LABELS[l]}
+          </option>{/each}
+      </select>
+    </label>
+    <button type="submit">{TEXT.languageChange}</button>
+  </form>
   {#if page.data.signIn?.enabled}
     {#if page.data.signIn.name}
       <form method="POST" action="/auth/logout" class="account">

@@ -188,7 +188,7 @@ export const NL: Strings = {
       },
       language: {
         name: "Jouw taal",
-        how: "De app opent in de voorkeurstaal van je browser als hij die heeft. Het adres toont de taal, bijvoorbeeld /nl-001/ voor Nederlands. Een pagina die door een machine is vertaald zegt dat, met een link naar het Engels.",
+        how: "De app opent in de voorkeurstaal van je browser als hij die heeft. Het adres toont de taal, bijvoorbeeld /nl-001/ voor Nederlands. Een pagina die door een machine is vertaald zegt dat, met een link naar het Engels. Kies een andere in de lijst Taal boven aan elke pagina.",
       },
       rightToLeft: {
         name: "Schrift van rechts naar links",
@@ -289,6 +289,8 @@ export const NL: Strings = {
   purposeLabel: "Gebruiksdoel",
   purposes: { operations: "Bedrijfsvoering", treatment: "Behandeling" },
   themeLabel: "Thema",
+  languageLabel: "Taal",
+  languageChange: "Wijzigen",
   themes: { system: "Volg dit apparaat", light: "Licht", dark: "Donker" },
   navMyRecord: "Mijn dossier",
   myRecordTitle: "Mijn dossier",

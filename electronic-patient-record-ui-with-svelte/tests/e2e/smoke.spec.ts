@@ -74,6 +74,32 @@ test("cy-001 is rendered in Welsh, on the server and after navigating", async ({
   expect(results.violations).toEqual([]);
 });
 
+test("the language list in the header changes the language and keeps the page and query", async ({
+  page,
+}) => {
+  await page.goto("/en-001/patients?q=zz");
+  const header = page.locator("header.site");
+  await header.getByLabel("Language").selectOption("cy-001");
+  // Choosing alone does not move the page (WCAG 3.2.2); the button does.
+  await expect(page).toHaveURL(/\/en-001\/patients\?q=zz$/);
+  await header.getByRole("button", { name: "Change" }).click();
+  await expect(page).toHaveURL(/\/cy-001\/patients\?q=zz$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Dod o hyd i glaf",
+  );
+  // Welsh is machine-written, and the page still says so (H-051).
+  await expect(page.getByTestId("machine-translated")).toBeVisible();
+  await page.goto("/cy-001/accessibility");
+  await header.getByLabel("Iaith").selectOption("en-gb");
+  await header.getByRole("button", { name: "Newid" }).click();
+  await expect(page).toHaveURL(/\/en-gb\/accessibility$/);
+  await expect(header.getByLabel("Language")).toHaveValue("en-gb");
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations).toEqual([]);
+});
+
 test("English carries no machine-translation notice", async ({ page }) => {
   await page.goto("/en-001");
   await expect(page.getByTestId("machine-translated")).toHaveCount(0);

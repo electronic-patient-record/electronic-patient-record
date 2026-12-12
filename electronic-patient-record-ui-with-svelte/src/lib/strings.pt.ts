@@ -188,7 +188,7 @@ export const PT: Strings = {
       },
       language: {
         name: "A sua língua",
-        how: "A aplicação abre na língua preferida do seu navegador quando a tem. O endereço mostra a língua, por exemplo /pt-001/ para o português. Uma página traduzida por máquina di-lo, com uma ligação para o inglês.",
+        how: "A aplicação abre na língua preferida do seu navegador quando a tem. O endereço mostra a língua, por exemplo /pt-001/ para o português. Uma página traduzida por máquina di-lo, com uma ligação para o inglês. Para escolher outro, use a lista Idioma no topo de cada página.",
       },
       rightToLeft: {
         name: "Escrita da direita para a esquerda",
@@ -294,6 +294,8 @@ export const PT: Strings = {
   purposeLabel: "Finalidade de uso",
   purposes: { operations: "Operações", treatment: "Tratamento" },
   themeLabel: "Tema",
+  languageLabel: "Idioma",
+  languageChange: "Mudar",
   themes: { system: "Seguir este dispositivo", light: "Claro", dark: "Escuro" },
   navMyRecord: "O meu registro",
   myRecordTitle: "O meu registro",

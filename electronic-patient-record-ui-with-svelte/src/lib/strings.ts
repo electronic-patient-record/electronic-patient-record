@@ -169,7 +169,7 @@ export const STRINGS = {
       },
       language: {
         name: "Your language",
-        how: "The app opens in your browser's preferred language when it has it. The address shows the language, for example /cy-001/ for Welsh. A page translated by machine says so, with a link to the English.",
+        how: "The app opens in your browser's preferred language when it has it. The address shows the language, for example /cy-001/ for Welsh. A page translated by machine says so, with a link to the English. To choose another, use the Language list at the top of every page.",
       },
       rightToLeft: {
         name: "Right-to-left writing",
@@ -270,6 +270,8 @@ export const STRINGS = {
   purposeLabel: "Purpose of use",
   purposes: { operations: "Operations", treatment: "Treatment" },
   themeLabel: "Theme",
+  languageLabel: "Language",
+  languageChange: "Change",
   themes: { system: "Follow this device", light: "Light", dark: "Dark" },
   navMyRecord: "My record",
   myRecordTitle: "My record",

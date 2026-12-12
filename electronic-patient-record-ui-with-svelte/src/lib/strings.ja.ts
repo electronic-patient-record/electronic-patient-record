@@ -187,7 +187,7 @@ export const JA: Strings = {
       },
       language: {
         name: "あなたの言語",
-        how: "アプリは、ブラウザーの優先言語があればその言語で開きます。アドレスに言語が表示されます。たとえば日本語は /ja-001/ です。機械翻訳のページはその旨を示し、英語へのリンクを添えます。",
+        how: "アプリは、ブラウザーの優先言語があればその言語で開きます。アドレスに言語が表示されます。たとえば日本語は /ja-001/ です。機械翻訳のページはその旨を示し、英語へのリンクを添えます。 別の言語を選ぶには、各ページ上部の「言語」リストを使ってください。",
       },
       rightToLeft: {
         name: "右から左への文字",
@@ -288,6 +288,8 @@ export const JA: Strings = {
   purposeLabel: "利用目的",
   purposes: { operations: "運用", treatment: "治療" },
   themeLabel: "テーマ",
+  languageLabel: "言語",
+  languageChange: "変更",
   themes: { system: "この端末に従う", light: "ライト", dark: "ダーク" },
   navMyRecord: "私の記録",
   myRecordTitle: "私の記録",

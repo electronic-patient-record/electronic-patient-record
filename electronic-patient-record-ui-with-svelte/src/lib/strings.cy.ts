@@ -201,7 +201,7 @@ export const CY: Strings = {
       },
       language: {
         name: "Eich iaith",
-        how: "Mae'r ap yn agor yn iaith ddewisol eich porwr pan fydd ganddo hi. Mae'r cyfeiriad yn dangos yr iaith, er enghraifft /cy-001/ ar gyfer Cymraeg. Mae tudalen a gyfieithwyd gan beiriant yn dweud hynny, gyda dolen i'r Saesneg.",
+        how: "Mae'r ap yn agor yn iaith ddewisol eich porwr pan fydd ganddo hi. Mae'r cyfeiriad yn dangos yr iaith, er enghraifft /cy-001/ ar gyfer Cymraeg. Mae tudalen a gyfieithwyd gan beiriant yn dweud hynny, gyda dolen i'r Saesneg. I ddewis un arall, defnyddiwch y rhestr Iaith ar frig pob tudalen.",
       },
       rightToLeft: {
         name: "Ysgrifennu o'r dde i'r chwith",
@@ -307,6 +307,8 @@ export const CY: Strings = {
   purposeLabel: "Pwrpas y defnydd",
   purposes: { operations: "Gweithrediadau", treatment: "Triniaeth" },
   themeLabel: "Thema",
+  languageLabel: "Iaith",
+  languageChange: "Newid",
   themes: { system: "Dilyn y ddyfais hon", light: "Golau", dark: "Tywyll" },
   navMyRecord: "Fy nghofnod",
   myRecordTitle: "Fy nghofnod",

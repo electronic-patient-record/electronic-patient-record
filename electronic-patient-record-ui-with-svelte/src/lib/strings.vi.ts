@@ -186,7 +186,7 @@ export const VI: Strings = {
       },
       language: {
         name: "Ngôn ngữ của bạn",
-        how: "Ứng dụng mở bằng ngôn ngữ ưu tiên của trình duyệt nếu có. Địa chỉ cho biết ngôn ngữ, ví dụ /vi-001/ cho tiếng Việt. Trang do máy dịch sẽ nói rõ, kèm liên kết tới bản tiếng Anh.",
+        how: "Ứng dụng mở bằng ngôn ngữ ưu tiên của trình duyệt nếu có. Địa chỉ cho biết ngôn ngữ, ví dụ /vi-001/ cho tiếng Việt. Trang do máy dịch sẽ nói rõ, kèm liên kết tới bản tiếng Anh. Để chọn ngôn ngữ khác, hãy dùng danh sách Ngôn ngữ ở đầu mỗi trang.",
       },
       rightToLeft: {
         name: "Chữ viết từ phải sang trái",
@@ -287,6 +287,8 @@ export const VI: Strings = {
   purposeLabel: "Mục đích sử dụng",
   purposes: { operations: "Vận hành", treatment: "Điều trị" },
   themeLabel: "Giao diện",
+  languageLabel: "Ngôn ngữ",
+  languageChange: "Đổi",
   themes: { system: "Theo thiết bị này", light: "Sáng", dark: "Tối" },
   navMyRecord: "Hồ sơ của tôi",
   myRecordTitle: "Hồ sơ của tôi",
