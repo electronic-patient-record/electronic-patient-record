@@ -27,6 +27,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - "Now" sent again, against the real service (HO-6)
+
+- **Tested:** a new sign-in suite test (the nightly try-it job) records "asked now" with "Now" ticked; the first send reaches the real service and its answer is dropped, the page's clock moves two minutes on, and the send again is a replay under the real idempotency layer: the page says "Recorded.", and the service holds one record at the first minute. With the second send's time moved on by hand, as the page did before 2026-12-10, the real service refuses it and the test fails.
+- **Clinical risk:** none new: a test of H-087's control. No hazard change.
+- **Not done / not verified:** the built UI against the real service with no site time zone (the try-it stack sets Europe/London); a form changed in another field after a lost answer is still refused with a general error. The whole sign-in suite passed except this test's first draft, which left the form incomplete; after the fix it was run alone.
+
 ## 2026-12-12 - A data check for national numbers the old edit lost (CQ-47)
 
 - **Added:** `operations/data-checks/cq-47-lost-national-numbers.sql`, a read-only query that lists every patient version that lost a national number when the version before held more than one: what the edit form and the HL7 feed did before 2026-12-04 (H-085). Numbers are compared as digits. `operations/data-checks/README.md` says how to run it in a read-only session; each row is for a person to review, and a correction is a new edit. A database test includes the same file and checks it lists the form's shape, the feed's shape and a blanked field, and not a gained number, a single corrected number, a reordering or the same number with spaces.

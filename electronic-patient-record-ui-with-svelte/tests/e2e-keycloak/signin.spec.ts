@@ -1631,6 +1631,100 @@ test("a clinician records a vital sign through the page; it is read back with it
   );
 });
 
+test('"Now" sent again after a lost answer, two minutes later, is a replay to the real idempotency layer: one record, at the first minute (HO-6)', async ({
+  page,
+}) => {
+  test.skip(!ADMIN, "set EPR_E2E_ADMIN_USERNAME");
+  const subOf = (t: string) =>
+    JSON.parse(Buffer.from(t.split(".")[1]!, "base64url").toString())
+      .sub as string;
+  const [admin, clinician] = await Promise.all([
+    devToken(ADMIN),
+    devToken(USERNAME),
+  ]);
+  const api = async (
+    token: string,
+    method: string,
+    path: string,
+    body?: unknown,
+  ) => {
+    const res = await fetch(`${API}${path}`, {
+      method,
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+        "x-purpose-of-use": "treatment",
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await res.text();
+    return { status: res.status, body: text ? JSON.parse(text) : null };
+  };
+  const made = await api(admin, "POST", "/api/patients", {
+    patient: {
+      names: [{ family: `Zreplay${Date.now()}`, given: ["Robin"] }],
+      birth_date: `19${40 + Math.floor(Math.random() * 40)}-0${1 + Math.floor(Math.random() * 9)}-${10 + Math.floor(Math.random() * 18)}`,
+    },
+  });
+  expect(made.status).toBe(201);
+  const id = made.body.id as string;
+  expect(
+    (
+      await api(admin, "POST", `/api/patients/${id}/relationships`, {
+        relationship: {
+          subject: subOf(clinician),
+          kind: "care-team",
+          status: "active",
+        },
+        reason: "e2e",
+      })
+    ).status,
+  ).toBe(201);
+
+  await signIn(page);
+  // The page's clock runs from now, so it can be moved on without waiting.
+  await page.clock.install({ time: new Date() });
+  await page.goto(`/en-001/patients/${id}`);
+  const sent: { at: string; key: string | undefined }[] = [];
+  await page.route("**/api/proxy/api/patients/*/asking-now", async (route) => {
+    const req = route.request();
+    if (req.method() !== "POST") return route.continue();
+    sent.push({
+      at: (req.postDataJSON() as { asked: { at: string } }).asked.at,
+      key: req.headers()["idempotency-key"],
+    });
+    if (sent.length > 1) return route.continue();
+    // The service stores it, and its answer is lost on the way back.
+    await route.fetch();
+    return route.abort("connectionreset");
+  });
+  const asking = page.getByRole("region", {
+    name: "Asked now, or leaving against advice",
+  });
+  await asking.getByRole("checkbox", { name: /^Now/ }).check();
+  await asking.getByLabel("What was offered").fill("admission");
+  await asking.getByLabel("Risks explained").selectOption("yes");
+  await asking.getByRole("button", { name: /^Mark every question/ }).click();
+  await asking.getByLabel("Refused", { exact: true }).fill("admission");
+  await asking.getByLabel(/^Who asked/).fill("Dr A");
+  await asking.getByRole("button", { name: "Record it" }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  await expect(asking.getByRole("status")).toBeVisible();
+  await expect(asking.getByText("Recorded.")).toHaveCount(0);
+
+  await page.clock.fastForward("02:00");
+  await asking.getByRole("button", { name: "Record it" }).click();
+  await expect(asking.getByText("Recorded.")).toBeVisible();
+  expect(sent).toHaveLength(2);
+  expect(sent[1]).toEqual(sent[0]);
+  // The service kept one record, at the minute first sent.
+  const listed = await api(clinician, "GET", `/api/patients/${id}/asking-now`);
+  expect(listed.status).toBe(200);
+  const records = listed.body.records as { asked: { at: string } }[];
+  expect(records).toHaveLength(1);
+  expect(records[0]?.asked.at).toBe(sent[0]?.at);
+});
+
 test("a clinician corrects a vital sign and then marks it entered in error; the real API ends at version 3, entered in error, value kept", async ({
   page,
 }) => {
