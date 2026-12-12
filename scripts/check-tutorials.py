@@ -125,7 +125,11 @@ def check_run(page):
         got = m.group(1).splitlines()
         for line in (expected or "").splitlines():
             if line.strip() and not any(quoted(line.rstrip()).search(g) for g in got):
-                problems.append(f"{rel}: sh block {n} did not print the quoted line: {line.strip()[:160]}")
+                # Say what it printed instead, so a failure that does not repeat can still be read (seen 2026-12-12).
+                printed = " | ".join(g.strip() for g in got if g.strip())[:400] or "nothing"
+                problems.append(
+                    f"{rel}: sh block {n} did not print the quoted line: {line.strip()[:160]}; it printed: {printed}"
+                )
     return problems
 
 

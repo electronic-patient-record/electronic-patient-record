@@ -27,6 +27,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - The tutorial checker says what a block printed (NA-22)
+
+- **Changed:** when a tutorial's shell block does not print a line the tutorial quotes, `check-tutorials.py --run` now also says what it printed, so a failure that does not repeat can be read. Tried on a made-up page: "did not print the quoted line: goodbye; it printed: hello there".
+- **Clinical risk:** none.
+- **Not done / not verified:** the failure of tutorial 05 that prompted it is not explained.
+
 ## 2026-12-12 - A form sent again with changes after a lost answer says what happened (HO-6)
 
 - **Fixed:** when a create's answer was lost and the person changed another field and pressed again, the service refused the reused key (422 `idempotency_key_reused`) and the page said only that something went wrong. Every page now says the form was sent before with different details, that the first may have been saved, and to reload the page to see what was recorded. The key is kept, so pressing again cannot store a second record; reloading gives a new one. `commonProblem` reads the body for this (34 call sites now pass it). The sentence is in all 22 tables (machine-written outside English, not reviewed).
