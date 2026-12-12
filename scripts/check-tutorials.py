@@ -64,7 +64,7 @@ def shape(path):
 
 def api_paths(text):
     """Every /api/... path in the page: after $API in a command, or in backticks in the text."""
-    return {shape(p) for p in re.findall(r"(/api/[A-Za-z0-9_\-/{}$]+)", text)}
+    return {shape(p) for p in re.findall(r"(/api/[A-Za-z0-9_\-/{}$]+(?:\.json)?)", text)}
 
 
 def named_files(command):

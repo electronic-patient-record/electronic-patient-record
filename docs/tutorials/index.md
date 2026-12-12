@@ -11,11 +11,12 @@ what it does not show. **Not for clinical use: every tutorial uses made-up peopl
 | [4. Emergency access, and the review that follows](04-emergency-access/index.md) | Be refused a record you have no relationship to, declare an emergency to read it, and review that access as an auditor | Tutorial 3 done | 10 minutes |
 | [5. The patient's own view](05-the-patients-own-view/index.md) | Make a sign-in for a patient, tie it to a record as an administrator, and as the patient read your own record and who has looked at it | Tutorial 2 running, `curl` | 10 minutes |
 | [6. A patient arrives by HL7 v2](06-a-patient-arrives-by-hl7/index.md) | Turn the HL7 v2 listener on, register and update a patient by message, and see refused messages kept for a person | Tutorial 2's requirements | 10 minutes |
+| [7. Exploring the API](07-exploring-the-api/index.md) | Find the list of routes, read what a refusal looks like, name the purpose of a read, and send a create twice safely with an idempotency key | Tutorial 2 running, `curl` | 10 minutes |
 
-Tutorials 3 to 6 are checked two ways. On every push, `python3 scripts/check-tutorials.py` checks what it can with
+Tutorials 3 to 7 are checked two ways. On every push, `python3 scripts/check-tutorials.py` checks what it can with
 no stack: that each command is valid shell, and that every script, sample and API path a page names exists. By hand,
 `python3 scripts/check-tutorials.py --run` starts the stack, runs every command of every page in order and compares
-each quoted answer; it was last run, and passed, on 2026-12-11 on macOS. No automatic run does that, so a changed
+each quoted answer; it was last run, and passed, on 2026-12-12 on macOS. No automatic run does that, so a changed
 answer can leave a page wrong until someone runs it. The rules the pages show are held by the service's tests
 (`tests/http_patients.rs`, `tests/break_glass_store.rs`, `tests/audit_chain.rs`, `tests/http_proxy_scopes.rs`,
 `tests/mllp_feed.rs` and others).

@@ -28,7 +28,7 @@ Ada Sandboxalder is one of the 24 made-up patients. Find her, and keep her id:
 
 ```sh
 TOKEN=$(sh scripts/keycloak-dev-token.sh dev.clinician)
-ADA=$(curl -s -H "authorization: Bearer $TOKEN" "$API/api/patients?family=SandboxAlder" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
+ADA=$(curl -s -H "authorization: Bearer $TOKEN" "$API/api/patients?family=SandboxAlder" | tr '{' '\n' | grep '"identifiers":\[$' | sed -n 's/.*"id":"\([^"]*\)".*/\1/p' | head -1)
 echo "$ADA"
 ```
 

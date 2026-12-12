@@ -27,6 +27,14 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - Tutorial 7, exploring the API (QI-8); the cause of the tutorial 5 failure (NA-22)
+
+- **Added:** [tutorial 7](docs/tutorials/07-exploring-the-api/index.md): the OpenAPI document and the policy resource and action on a route, what a refusal looks like (401, 404 that does not say whether the record exists, a refused record with `error_codes`), `X-Purpose-Of-Use` and an unknown purpose refused, and a create sent twice with an `Idempotency-Key` (the second a replay) and then with a changed body (422 `idempotency_key_reused`). The tutorial checker runs it.
+- **Fixed:** tutorial 5 failed now and then after tutorial 3. Tutorial 3 registers a second SandboxAlder record with no allergies, and the page took the last `"id"` in the search answer, so when that record came last the patient was tied to it and the allergy read showed none. Tutorials 3, 5 and 7 now pick the record that holds a national number.
+- **Changed:** the tutorial checker reads an `/api/…` path ending in `.json` whole, so `/api/openapi.json` is checked against the route list.
+- **Clinical risk:** none; documentation and a check script.
+- **Not done / not verified:** no Postman collection (the OpenAPI document has no request or success bodies yet, so one would be written by hand and drift). Tutorial 7 does not show FHIR beyond `metadata`, list limits, rate limits or integration tokens. Run on macOS only. Three full `check-tutorials.py --run` passes after the fix, with `DOCKER_HOST` set because of the Podman problem of the entry below; the old failure came in about half the full runs, so three passes make it likely, not certain, that it is gone.
+
 ## 2026-12-12 - A security review checklist (QI-44)
 
 - **Added:** `docs/security/review-checklist.md`: for a change to authentication, authorisation, consent, audit, cryptography, input parsing, secrets or an unauthenticated path, the questions to ask, by kind of change, each naming the test or file that already holds the rule (route census, OpenAPI census, purpose sweep, audit coverage, chaos sweep, log privacy, Keycloak guard, append-only triggers, security headers, advisory expiry). Linked from the security policy and from the contributing checklist.

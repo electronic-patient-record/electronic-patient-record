@@ -53,7 +53,7 @@ The sign-in is known to the service by the `sub` in its token. Read it, and find
 ```sh
 SUB=$(node -e 'console.log(JSON.parse(Buffer.from(process.argv[1].split(".")[1],"base64url")).sub)' "$PATIENT")
 TOKEN=$(sh scripts/keycloak-dev-token.sh dev.clinician)
-ADA=$(curl -s -H "authorization: Bearer $TOKEN" "$API/api/patients?family=SandboxAlder" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
+ADA=$(curl -s -H "authorization: Bearer $TOKEN" "$API/api/patients?family=SandboxAlder" | tr '{' '\n' | grep '"identifiers":\[$' | sed -n 's/.*"id":"\([^"]*\)".*/\1/p' | head -1)
 echo "$SUB is to be $ADA"
 ```
 
