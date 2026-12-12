@@ -27,11 +27,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
-## 2026-12-11 - The load harness numbers patients apart from everything else (HO-1)
+## 2026-12-11 - The load harness stops tripping over its own synthetic patients (HO-1)
 
-- **Fixed:** the nightly run of 2026-12-10 failed its load budgets because every HL7 registration at one worker was refused as a possible duplicate. The harness numbered new patients from the counter that observations and allergies also used, so by the HL7 step the numbers had passed 19,200, where synthetic birth dates repeat, and met patients the register step had made. Only registrations now take a patient number; past 19,200 a run stops registering and says why. A test shows the first registration is patient 0 whatever ran before it (it failed with the old counter) and that the limit holds.
+- **Fixed:** the nightly and a manual run failed their load budgets on HL7: every HL7 registration refused at one worker and half at others, as synthetic birth dates repeat after 19,200 patients and the names share `Load<stamp>`; and about 1 % of HL7 updates at 32 workers, as two updates for one patient were in flight at once, which the feed refuses by design. Now every synthetic patient carries its own valid national number (REST and HL7 PID-3), which the duplicate check reads as a non-match; only registrations take a patient number; and `hl7-update` sends one message at a time per patient. The compare scenario still sends records with no national number.
 - **Clinical risk:** none: test tooling.
-- **Not done / not verified:** the standard load run was not repeated here; the next nightly run will show it. `hl7-update`'s 1 % failures at 32 workers were not looked into. A standard run with three repeats can reach the limit.
+- **Not done / not verified:** a local run passed the HL7 steps with no failures at 1, 8 and 32 workers, but made fewer than 19,200 patients, so the past-the-cycle case rests on a unit test and the matcher's rule that different national numbers are a non-match. The next nightly run will show it on GitHub's runner. The registrations now take the matcher's early non-match more often, which may make them faster than before: earlier numbers are not comparable for `register` and `hl7-register`.
 
 ## 2026-12-11 - An accessibility page in the application (NA-19)
 

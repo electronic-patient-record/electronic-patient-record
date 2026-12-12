@@ -13,7 +13,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkBudgets, closedLoop, compareRuns, openLoop, quantile, summarise } from "./lib.mjs";
 import { parse } from "./run.mjs";
-import { adtMessage, CHART_PARTS, context, hl7Now, newPatient, PATIENT_LIMIT, SCENARIOS, word } from "./scenarios.mjs";
+import { adtMessage, CHART_PARTS, context, hl7Now, nationalNumber, newPatient, SCENARIOS, word } from "./scenarios.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -241,7 +241,7 @@ test("a whole run against a service that answers well passes, writes its JSON, a
   }
 });
 
-test("only registrations number new patients, and a run stops at the limit before a birth date repeats", async () => {
+test("only registrations number new patients, and each has its own valid national number past the birth dates' cycle", async () => {
   // The nightly run of 2026-12-10: observations and allergies used up the one counter, so the HL7 registrations
   // reached numbers whose birth dates the register step had already given, and every one was refused.
   const sent = [];
@@ -256,11 +256,47 @@ test("only registrations number new patients, and a run stops at the limit befor
   await SCENARIOS.register.op(ctx);
   const registered = sent.find(([path]) => path === "/api/patients")[1].patient;
   assert.deepEqual(registered, newPatient("s", 0), "the first registration is patient 0, whatever else ran");
-  const limited = context("http://x", { stamp: "s" });
-  for (let i = 0; i < PATIENT_LIMIT; i++) limited.nextPatient();
-  assert.equal(limited.patientsExhausted, false);
-  assert.throws(() => limited.nextPatient(), /birth dates would repeat/);
-  assert.equal(limited.patientsExhausted, true);
+  // Past 19,200 a birth date comes round again; the national numbers still differ, which the duplicate check reads
+  // as a non-match. Every number passes modulus 11 and none repeats.
+  assert.equal(newPatient("s", 5).birth_date, newPatient("s", 5 + 19200).birth_date);
+  assert.notEqual(nationalNumber(5), nationalNumber(5 + 19200));
+  const numbers = new Set();
+  for (let n = 0; n < 60000; n++) {
+    const v = nationalNumber(n);
+    assert.match(v, /^\d{10}$/);
+    const sum = v.slice(0, 9).split("").reduce((s, d, i) => s + Number(d) * (10 - i), 0);
+    assert.equal((11 - (sum % 11)) % 11, Number(v[9]), v);
+    numbers.add(v);
+  }
+  assert.equal(numbers.size, 60000);
+  // The HL7 message carries it too, so a feed registration is told apart the same way.
+  assert.match(adtMessage("s", "A28", 7, "M7", "C7"), new RegExp(`~${nationalNumber(7)}\\^\\^\\^NHS\\^NH\\|`));
+});
+
+test("hl7-update never has two messages in flight for one patient", async () => {
+  const ctx = context("http://x", { stamp: "s", mllp: "127.0.0.1:1" });
+  ctx.feed.mrns.push(["M1", 1], ["M2", 2], ["M3", 3]);
+  const inFlight = new Set();
+  let overlap = false;
+  ctx.feed.idle.push(
+    ...Array.from({ length: 8 }, () => {
+      const send = async (message) => {
+        const mrn = message.split("\r")[2].split("|")[3].split("^")[0];
+        if (inFlight.has(mrn)) overlap = true;
+        inFlight.add(mrn);
+        await new Promise((r) => setTimeout(r, 2));
+        inFlight.delete(mrn);
+        return "MSH|^~\\&|EPR|HOSP|LOAD|CLINIC|x||ACK|1|P|2.5\rMSA|AA|1";
+      };
+      send.close = () => {};
+      return send;
+    }),
+  );
+  const workers = Array.from({ length: 3 }, async () => {
+    for (let i = 0; i < 20; i++) await SCENARIOS["hl7-update"].op(ctx);
+  });
+  await Promise.all(workers);
+  assert.equal(overlap, false);
 });
 
 test("an HL7 message names its patient, its time to the second, and the phone in PID-13", () => {
@@ -271,7 +307,7 @@ test("an HL7 message names its patient, its time to the second, and the phone in
   assert.equal(msh.split("|")[9], "C1");
   assert.equal(evn, "EVN|A08|20261117100000");
   const f = pid.split("|");
-  assert.equal(f[3], "Ls1d^^^LOCAL");
+  assert.equal(f[3], `Ls1d^^^LOCAL~${nationalNumber(3)}^^^NHS^NH`);
   assert.equal(f[5], `${newPatient("s1", 3).names[0].family}^${newPatient("s1", 3).names[0].given[0]}`);
   assert.equal(f[7], newPatient("s1", 3).birth_date.replaceAll("-", ""));
   assert.equal(f[13], "01632960003");

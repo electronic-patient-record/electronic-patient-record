@@ -24,16 +24,36 @@ export function word(n) {
  * A synthetic patient for registration number `n`. The day is 13 to 28, so no birth date reads as another with day and
  * month swapped: the duplicate check looks up that swap (AG-12), and two synthetic names sharing `Load<stamp>` score
  * high enough to be refused as a possible duplicate (HO-1). Distinct for `n` below 19,200 (16 days, 12 months, 100
- * years): `PATIENT_LIMIT`, which `ctx.nextPatient` keeps a run under.
+ * years); past that each still has its own national number, which the duplicate check reads as a non-match.
  */
-export function newPatient(stamp, n) {
+export function newPatient(stamp, n, { national = true } = {}) {
   const day = String((n % 16) + 13).padStart(2, "0");
   const month = String((Math.floor(n / 16) % 12) + 1).padStart(2, "0");
   const year = 1920 + (Math.floor(n / 192) % 100);
   return {
     names: [{ family: `Load${stamp}${word(n)}`, given: [`G${word(n * 7 + 3)}`] }],
     birth_date: `${year}-${month}-${day}`,
+    ...(national ? { identifiers: [{ system: NATIONAL_NUMBER_SYSTEM, value: nationalNumber(n) }] } : {}),
   };
+}
+
+export const NATIONAL_NUMBER_SYSTEM = "https://fhir.nhs.uk/Id/nhs-number";
+
+/**
+ * A synthetic national number for patient `n`, valid by modulus 11 and different for every `n` (HO-1). Two records
+ * with different national numbers are a non-match to the duplicate check, so a birth date that comes round again
+ * after 19,200 patients never makes a newcomer look like an earlier one. From 900 000 000: two candidates a patient,
+ * of which at least one has a valid check digit (they differ by 2 in the weighted sum).
+ */
+export function nationalNumber(n) {
+  for (const base of [900000000 + 2 * n, 900000000 + 2 * n + 1]) {
+    const digits = String(base).split("").map(Number);
+    const sum = digits.reduce((s, d, i) => s + d * (10 - i), 0);
+    const check = 11 - (sum % 11);
+    if (check === 10) continue;
+    return `${base}${check === 11 ? 0 : check}`;
+  }
+  throw new Error(`no national number for ${n}`);
 }
 
 function observation(n) {
@@ -58,17 +78,9 @@ function allergy(n) {
 }
 
 /**
- * How many synthetic patients one run may register (REST and HL7 together): past it a birth date comes round again,
- * and with names that share `Load<stamp>` the duplicate check refuses the newcomer (seen in the nightly run of
- * 2026-12-10: every HL7 registration at 1 worker refused, once the shared counter had passed 19,200).
- */
-export const PATIENT_LIMIT = 19200;
-
-/**
  * The context the scenarios share: where the service is, a counter for new records, a separate one for new
  * patients (only registrations take a number from it, so observations and allergies do not use birth dates up), and
- * the seeded patients. Past `PATIENT_LIMIT` a registration throws, a failure, and `ctx.patientsExhausted` is set so
- * the run says why.
+ * the seeded patients.
  */
 export function context(base, { stamp = Date.now().toString(36), mllp = null } = {}) {
   let counter = 0;
@@ -80,16 +92,9 @@ export function context(base, { stamp = Date.now().toString(36), mllp = null } =
     // The HL7 listener, when the run has one (--mllp host:port): open connections kept for reuse, and the record
     // numbers of the patients the feed registered, for updates.
     mllp,
-    feed: { idle: [], mrns: [] },
+    feed: { idle: [], mrns: [], busy: new Set() },
     next: () => counter++,
-    patientsExhausted: false,
-    nextPatient: () => {
-      if (patients >= PATIENT_LIMIT) {
-        ctx.patientsExhausted = true;
-        throw new Error(`more than ${PATIENT_LIMIT} synthetic patients in one run: birth dates would repeat`);
-      }
-      return patients++;
-    },
+    nextPatient: () => patients++,
     pick: () => ctx.ids[Math.floor(Math.random() * ctx.ids.length)],
     get: (path) => fetch(`${base}${path}`, { headers: { accept: "application/json" } }).then(drain),
     send: (method, path, body) =>
@@ -128,7 +133,7 @@ export function adtMessage(stamp, event, n, mrn, control, { phone = "", at = hl7
   return [
     `MSH|^~\\&|LOAD|CLINIC|EPR|HOSP|${at}||ADT^${event}^${structure}|${control}|P|2.5`,
     `EVN|${event}|${at}`,
-    `PID|1||${mrn}^^^LOCAL||${p.names[0].family}^${p.names[0].given[0]}||${p.birth_date.replaceAll("-", "")}|F|||||${phone}`,
+    `PID|1||${mrn}^^^LOCAL~${p.identifiers[0].value}^^^NHS^NH||${p.names[0].family}^${p.names[0].given[0]}||${p.birth_date.replaceAll("-", "")}|F|||||${phone}`,
   ].join("\r");
 }
 
@@ -158,11 +163,29 @@ async function hl7Register(ctx) {
   return r;
 }
 
+/**
+ * An update for a feed patient no other worker is updating at that moment. Two at once for one patient are refused by
+ * design: the loser of the version race is told to retry, and a message stamped a second earlier that arrives later
+ * waits for a person (IH-5); a real feed sends one patient's messages in order. Seen as 1 % failures at 32 workers.
+ */
 async function hl7Update(ctx) {
-  const [mrn, n] = ctx.feed.mrns[Math.floor(Math.random() * ctx.feed.mrns.length)];
-  const k = ctx.next();
-  const phone = `01632${String(960000 + (k % 1000)).padStart(6, "0")}`;
-  return mllpSend(ctx, adtMessage(ctx.stamp, "A08", n, mrn, `LU${ctx.stamp}${k}`, { phone }));
+  const { mrns, busy } = ctx.feed;
+  let pair = null;
+  for (let tries = 0; tries < 20 && !pair; tries++) {
+    const p = mrns[Math.floor(Math.random() * mrns.length)];
+    if (!busy.has(p[0])) pair = p;
+  }
+  pair ??= mrns.find((p) => !busy.has(p[0]));
+  if (!pair) throw new Error("every feed patient has an update in flight");
+  const [mrn, n] = pair;
+  busy.add(mrn);
+  try {
+    const k = ctx.next();
+    const phone = `01632${String(960000 + (k % 1000)).padStart(6, "0")}`;
+    return await mllpSend(ctx, adtMessage(ctx.stamp, "A08", n, mrn, `LU${ctx.stamp}${k}`, { phone }));
+  } finally {
+    busy.delete(mrn);
+  }
 }
 
 /** Close the pooled HL7 connections at the end of a run. */
@@ -217,7 +240,7 @@ export const SCENARIOS = {
     what: "Compare two supplied records (POST /api/patients/compare): the matcher, and an audit row",
     op: (ctx) => {
       const n = ctx.next();
-      return ctx.send("POST", "/api/patients/compare", { a: newPatient(ctx.stamp, n), b: newPatient(ctx.stamp, n + 1) });
+      return ctx.send("POST", "/api/patients/compare", { a: newPatient(ctx.stamp, n, { national: false }), b: newPatient(ctx.stamp, n + 1, { national: false }) });
     },
   },
   "record-observation": {

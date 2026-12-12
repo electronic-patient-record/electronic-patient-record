@@ -31,7 +31,7 @@ import os from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkBudgets, closedLoop, compareRuns, openLoop, table } from "./lib.mjs";
-import { closeFeed, context, MIX, PATIENT_LIMIT, SCENARIOS, seed } from "./scenarios.mjs";
+import { closeFeed, context, MIX, SCENARIOS, seed } from "./scenarios.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -204,12 +204,6 @@ async function main() {
     }
   }
 
-  if (ctx.patientsExhausted) {
-    console.error(
-      `load: this run reached ${PATIENT_LIMIT} synthetic patients; later registrations were not sent and count as failed ` +
-        "(spec/performance-testing.md: fewer scenarios, seconds or repeats)",
-    );
-  }
   const run = { ...meta(settings, base), seeded: ctx.ids.length, steps, windows };
   const budgetsResult = checkBudgets(steps, budgets, { latency: settings.latencyBudgets });
   run.budgets = budgetsResult;
