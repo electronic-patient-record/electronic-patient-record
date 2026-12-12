@@ -1594,7 +1594,8 @@ test("a clinician records a vital sign through the page; it is read back with it
   const section = page.getByRole("region", { name: "Vital signs" });
   await expect(section).toContainText("No vital signs recorded");
 
-  // A measurement from a little while ago, in the site's clock (UTC here, as no zone is set).
+  // A measurement from a little while ago, typed as UTC. The try-it stack's site zone is Europe/London, which is UTC
+  // in winter only; with no zone set the field cannot be typed in (HO-6, seen 2026-12-12).
   const at = new Date(Date.now() - 10 * 60_000).toISOString().slice(0, 16);
   await section.getByLabel("Value (/min)").fill("131");
   await section.getByLabel(/^Measured at/).fill(at);

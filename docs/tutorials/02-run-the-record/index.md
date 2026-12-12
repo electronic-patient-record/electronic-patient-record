@@ -114,7 +114,8 @@ This stops the two processes the script started, removes its two containers, and
 | `port … is in use` | Another program holds the port. Set `EPR_TRY_PG_PORT`, `EPR_TRY_API_PORT` or `EPR_TRY_UI_PORT` (3000, 4310 or 5173 only); Keycloak's 8081 is fixed |
 | `.try-it exists` | An earlier run is still there. Run `sh scripts/try-it.sh down` |
 | Sign-in returns to an error page | The address bar says `localhost`. Use `127.0.0.1` |
-| The API answers 401 `InvalidSignature` to a fresh token | The Podman machine's clock has drifted (after sleep). `podman machine ssh "sudo date -u -s @$(date -u +%s)"` |
+| The API answers 401 `InvalidSignature` or `ExpiredSignature` to a fresh token | The Podman machine's clock has drifted (after sleep). `podman machine ssh "sudo date -u -s @$(date -u +%s)"` |
+| Time fields cannot be typed in; only "Now" works | The stack runs with no site time zone, because `EPR_SITE_TIME_ZONE` was set and empty. Leave it unset for Europe/London, or name another zone (`EPR_SITE_TIME_ZONE=Europe/Paris`). Set it empty only to see that case |
 | A step failed | The logs are in `.try-it/`: `api.log`, `ui.log`, `migrate.log`, `ui-build.log` |
 
 ## What the script runs

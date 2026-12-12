@@ -128,7 +128,8 @@ up() {
     export PORT="$api_port" EPR_REQUIRE_AUTH=true
     export EPR_KEYCLOAK_URL="$kc" EPR_KEYCLOAK_REALM=epr EPR_KEYCLOAK_AUDIENCES=epr-api
     export EPR_KEYCLOAK_ROLE_MAP_FILE="$here/operations/keycloak/role-map.json"
-    export EPR_SITE_TIME_ZONE="${EPR_SITE_TIME_ZONE:-Europe/London}"
+    # Europe/London unless set; set and empty (EPR_SITE_TIME_ZONE=) runs with no site zone, to see that case (HO-6).
+    export EPR_SITE_TIME_ZONE="${EPR_SITE_TIME_ZONE-Europe/London}"
     "$bin" db migrate >"$state/migrate.log" 2>&1 || die "the migrations failed: see $state/migrate.log"
     nohup "$bin" start --binding 127.0.0.1 >"$state/api.log" 2>&1 &
     echo $! >"$state/api.pid"

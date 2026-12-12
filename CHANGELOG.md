@@ -27,6 +27,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - try-it can run with no site time zone (HO-6)
+
+- **Added:** `EPR_SITE_TIME_ZONE= sh scripts/try-it.sh up` (set and empty) starts the stack with no site time zone; unset, it is still Europe/London. The tutorial's troubleshooting table says what that looks like.
+- **Seen:** on such a stack the whole sign-in suite gave 20 passed, including the "Now" replay test, and 3 failed: the three tests that type a time, each waiting for a time field that cannot be typed in, which is what the UI does with no zone. A comment that said no zone was set in that suite is corrected.
+- **Clinical risk:** none: a test stack option. No hazard change.
+- **Not done / not verified:** no CI job runs the suite with no zone. A form changed in another field after a lost answer is still refused with a general error.
+
 ## 2026-12-12 - A review checklist (QI-22)
 
 - **Added:** `CONTRIBUTING.md#review-checklist`: what an author checks before sending a change and a reviewer before approving it, in four groups (the change, clinical safety, security and privacy, words). Each line is a rule the project already holds, linked to where it is written.
