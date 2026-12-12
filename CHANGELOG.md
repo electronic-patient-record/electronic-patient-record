@@ -27,6 +27,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - A review checklist (QI-22)
+
+- **Added:** `CONTRIBUTING.md#review-checklist`: what an author checks before sending a change and a reviewer before approving it, in four groups (the change, clinical safety, security and privacy, words). Each line is a rule the project already holds, linked to where it is written.
+- **Clinical risk:** none.
+- **Not done / not verified:** nothing makes anyone use it: there is no pull request template and no check. It adds no rule of its own.
+
 ## 2026-12-12 - "Now" sent again, against the real service (HO-6)
 
 - **Tested:** a new sign-in suite test (the nightly try-it job) records "asked now" with "Now" ticked; the first send reaches the real service and its answer is dropped, the page's clock moves two minutes on, and the send again is a replay under the real idempotency layer: the page says "Recorded.", and the service holds one record at the first minute. With the second send's time moved on by hand, as the page did before 2026-12-10, the real service refuses it and the test fails.

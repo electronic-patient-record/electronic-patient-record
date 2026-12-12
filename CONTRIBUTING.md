@@ -55,6 +55,45 @@ able to explain the change. See [AI_STATEMENT.md](AI_STATEMENT.md).
 There is one maintainer ([GOVERNANCE.md](GOVERNANCE.md)), so review can take a
 while. A small, focused change with its test is merged faster than a large one.
 
+### Review checklist
+
+For the author before sending, and for the reviewer before approving. Each line is a rule the project already holds;
+the link says where.
+
+**The change**
+
+- [ ] Specification, code and test change together, and the test fails without the change: say how you saw it fail
+      ([`agents/spec-driven-development.md`](agents/spec-driven-development.md)).
+- [ ] No guard, census or test was weakened to get green; a test that was wrong says why in the change.
+- [ ] The `CHANGELOG.md` entry says what was not done and what was not run or not verified.
+- [ ] The gates for what it touches pass: `sh scripts/ci-local.sh --fast`, or the `scripts/gates/*.sh` scripts one by
+      one; for Rust that includes the arithmetic gates, which plain `cargo clippy` does not run
+      ([`spec/local-ci.md`](spec/local-ci.md)).
+- [ ] Generated pages are regenerated where the change needs it (status, `llms.txt`, schema map, requirements trace,
+      measures: [AGENTS.md](AGENTS.md)).
+
+**Clinical safety**
+
+- [ ] If it could change what a clinician sees, decides or signs, the hazard log changes in the same commit
+      ([`governance/clinical-safety/hazard-log.csv`](governance/clinical-safety/hazard-log.csv)); when unsure, it is clinical.
+- [ ] No hazard is set to `accepted` or `closed`: only the Clinical Safety Officer does that.
+- [ ] Nothing adds a way to delete or rewrite clinical data; a correction is a new version with a reason.
+- [ ] Absent evidence is `null` with a reason, never zero, and a missing field never counts as agreement.
+- [ ] Words on screen are in the string tables, and a translation is not called reviewed unless a speaker reviewed it.
+
+**Security and privacy**
+
+- [ ] No real personal data, secret or credential in code, fixtures, logs, issues or prompts.
+- [ ] A new route keeps the unversioned `/api` path (`Accepts-version` header, never `/api/v1`) and is in the OpenAPI
+      document ([`spec/09-api-surface.md`](spec/09-api-surface.md)).
+- [ ] A new dependency is past the project's waiting period and passes `cargo deny` or the UI's audit
+      ([`docs/security/policy.md`](docs/security/policy.md)).
+- [ ] Containers are built and run with Podman (`Containerfile`, `podman compose`).
+
+**Words**
+
+- [ ] Spelling and durations follow the house rules above; anything not built is said to be not built.
+
 ## Conduct
 
 This project follows the [Contributor Covenant 2.1](CODE_OF_CONDUCT.md).
