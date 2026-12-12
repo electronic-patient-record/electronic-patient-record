@@ -130,6 +130,9 @@ def check_run(page):
                 problems.append(
                     f"{rel}: sh block {n} did not print the quoted line: {line.strip()[:160]}; it printed: {printed}"
                 )
+    # What the shell said on its error output, once for the page: a helper's refusal shows only there.
+    if problems and r.stderr.strip():
+        problems.append(f"{rel}: the shell's error output ended: {r.stderr.strip()[-500:]}")
     return problems
 
 

@@ -27,6 +27,14 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - try-it says when Podman cannot be reached; a workaround for it (NA-22)
+
+- **Fixed:** `try-it.sh down` read a failed `podman compose ps` as "no containers left" and reported "containers []" while Postgres was still running. It now says compose failed and that whether the stack is down is not known.
+- **Added:** tutorial 2's troubleshooting table says what to do when `podman compose` answers "could not find a matching machine for connection" or "unknown machine state" on macOS though `podman ps` works: point `DOCKER_HOST` at the machine's API socket. Seen here on 2026-12-12; with it, the stack came up and down and the tutorials ran.
+- **Changed:** for a tutorial page that fails, `check-tutorials.py --run` also prints the end of the shell's error output, where a helper's refusal shows.
+- **Clinical risk:** none.
+- **Not done / not verified:** why `podman machine inspect` began failing is not known. Tutorial 05 block 8 failed once more with Podman reachable (the patient's allergy read came back without the allergy) and did not repeat in ten tries; the cause is open (NA-22).
+
 ## 2026-12-12 - The tutorial checker says what a block printed (NA-22)
 
 - **Changed:** when a tutorial's shell block does not print a line the tutorial quotes, `check-tutorials.py --run` now also says what it printed, so a failure that does not repeat can be read. Tried on a made-up page: "did not print the quoted line: goodbye; it printed: hello there".

@@ -196,7 +196,9 @@ down() {
       compose rm -f -s -v >/dev/null 2>&1 || true
       compose down -v >/dev/null 2>&1 || true
     fi
-    left=$(compose ps -a -q 2>/dev/null || true)
+    # A compose that cannot reach Podman lists nothing: that is not "nothing left" (seen 2026-12-12).
+    left=$(compose ps -a -q 2>/dev/null) ||
+      die "podman compose failed, so whether the stack is down is not known; if it says 'could not find a matching machine', see the troubleshooting table in docs/tutorials/02-run-the-record"
     left_volumes=$(podman volume ls -q --filter label=com.docker.compose.project=electronic-patient-record 2>/dev/null || true)
     if [ -n "$left" ] || [ -n "$left_volumes" ]; then
       die "the stack did not come down: containers [$left], volumes [$left_volumes]"

@@ -116,6 +116,7 @@ This stops the two processes the script started, removes its two containers, and
 | Sign-in returns to an error page | The address bar says `localhost`. Use `127.0.0.1` |
 | The API answers 401 `InvalidSignature` or `ExpiredSignature` to a fresh token | The Podman machine's clock has drifted (after sleep). `podman machine ssh "sudo date -u -s @$(date -u +%s)"` |
 | Time fields cannot be typed in; only "Now" works | The stack runs with no site time zone, because `EPR_SITE_TIME_ZONE` was set and empty. Leave it unset for Europe/London, or name another zone (`EPR_SITE_TIME_ZONE=Europe/Paris`). Set it empty only to see that case |
+| `could not find a matching machine for connection`, or `unknown machine state` (macOS) | `podman compose` cannot ask the Podman machine for its socket, though `podman ps` works. Point compose at the socket directly: `export DOCKER_HOST="unix://$(ls "$TMPDIR"/podman/*-api.sock)"`, then run the command again |
 | A step failed | The logs are in `.try-it/`: `api.log`, `ui.log`, `migrate.log`, `ui-build.log` |
 
 ## What the script runs
