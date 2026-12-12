@@ -27,6 +27,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - A security review checklist (QI-44)
+
+- **Added:** `docs/security/review-checklist.md`: for a change to authentication, authorisation, consent, audit, cryptography, input parsing, secrets or an unauthenticated path, the questions to ask, by kind of change, each naming the test or file that already holds the rule (route census, OpenAPI census, purpose sweep, audit coverage, chaos sweep, log privacy, Keycloak guard, append-only triggers, security headers, advisory expiry). Linked from the security policy and from the contributing checklist.
+- **Clinical risk:** none.
+- **Not done / not verified:** nothing makes anyone use it. It adds no rule; it is not a threat model, a penetration test or an audit.
+
 ## 2026-12-12 - try-it says when Podman cannot be reached; a workaround for it (NA-22)
 
 - **Fixed:** `try-it.sh down` read a failed `podman compose ps` as "no containers left" and reported "containers []" while Postgres was still running. It now says compose failed and that whether the stack is down is not known.

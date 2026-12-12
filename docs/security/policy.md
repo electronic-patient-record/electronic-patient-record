@@ -63,7 +63,8 @@ cannot give ([MAINTAINERS.md](../../MAINTAINERS.md)).
 
 A security-relevant change (authentication, authorisation, consent, audit, cryptography, input parsing, a new
 unauthenticated path) needs a test that fails without it. Where it matters most, check that test by breaking the code
-on purpose and seeing it fail (a mutation check), and say so in the changelog.
+on purpose and seeing it fail (a mutation check), and say so in the changelog. The
+[security review checklist](review-checklist.md) turns this section's rules into questions for each kind of change.
 
 ## 5. Dependencies and supply chain
 

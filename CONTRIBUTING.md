@@ -89,6 +89,8 @@ the link says where.
 - [ ] A new dependency is past the project's waiting period and passes `cargo deny` or the UI's audit
       ([`docs/security/policy.md`](docs/security/policy.md)).
 - [ ] Containers are built and run with Podman (`Containerfile`, `podman compose`).
+- [ ] A change to authentication, authorisation, consent, audit, cryptography, input parsing or secrets also goes
+      through the [security review checklist](docs/security/review-checklist.md).
 
 **Words**
 
