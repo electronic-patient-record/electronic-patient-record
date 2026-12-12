@@ -27,6 +27,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - A daily check of the audit chain, and a planted break (QA-3)
+
+- **Added:** `scripts/audit-verify-check.sh` asks `GET /api/audit/verify` once, appends the answer to a log, and exits 0 (intact), 1 (tampering, 409), 2 (a key not held, 424, not tampering) or 3 (no verdict), so a scheduler can alert. The token is given to `curl` on its standard input, not on a command line. Runbook: [`operations/audit/verify-daily.md`](operations/audit/verify-daily.md), with systemd and cron examples and what to do for each exit.
+- **Tested:** `scripts/test_audit_verify_check.sh` runs each answer against a stub service (in the `docs-backup-drill` gate); swapping the exit codes of 409 and 424 fails it. By hand on the development stack: 200 and exit 0; then row 6 of the audit trail altered as the database owner (triggers disabled for it), and the check answered 409 naming row 6 and exited 1. A run without a token exited 3.
+- **Clinical risk:** none; an operations script.
+- **Not done / not verified:** no deployment runs it. A Keycloak service account to run it was not tried (the API's integration tokens cannot: they carry only the integrator role). It passes no checkpoint, so removing the newest rows is not detected. The 424 answer and an unreachable service were tried only against the stub.
+
 ## 2026-12-12 - Tutorial 7, exploring the API (QI-8); the cause of the tutorial 5 failure (NA-22)
 
 - **Added:** [tutorial 7](docs/tutorials/07-exploring-the-api/index.md): the OpenAPI document and the policy resource and action on a route, what a refusal looks like (401, 404 that does not say whether the record exists, a refused record with `error_codes`), `X-Purpose-Of-Use` and an unknown purpose refused, and a create sent twice with an `Idempotency-Key` (the second a replay) and then with a changed body (422 `idempotency_key_reused`). The tutorial checker runs it.

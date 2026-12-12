@@ -34,8 +34,8 @@ Auditability here is the property that someone independent can later answer: who
 | --- | --- | --- | --- |
 | Route audit coverage | Routes (read, write, search, refusal) without an audit test | Zero, enforced by census | Route census, `audit_search_coverage`, `http_audit_refusal*` (built) |
 | Audit-append failures | `epr_audit_append_failures_total` | Zero; alert on any | `/metrics` (off by default) |
-| Chain verified age | Time since last clean `GET /api/audit/verify` | Set by risk; for example daily (suggestion) | None scheduled |
-| Chain break detected in drill | Alter a copy; verify must answer 409 | Always detects | Idea 2; partly in unit tests |
+| Chain verified age | Time since last clean `GET /api/audit/verify` | Set by risk; for example daily (suggestion) | A check to schedule, with a runbook ([daily check](../../operations/audit/verify-daily.md)); no deployment runs it |
+| Chain break detected in drill | Alter a copy; verify must answer 409 | Always detects | Done once by hand on a development stack, 2026-12-12 ([daily check](../../operations/audit/verify-daily.md#the-drill-2026-12-12)); unit tests |
 | Audit write latency and throughput | Audited writes a second; p95 | Decide after AS-6 (CQ-18) | `BENCHMARKS.md` |
 | Break-glass review lateness | Grants unreviewed past the limit | Zero; limit is a guess today | EC-11 list, `break_glass_reviews` |
 | Time to answer "who saw patient X" | Minutes in a drill using search or patient log | Set by the deployer, as a legal duty may apply | `/api/audit`, SE-6 |

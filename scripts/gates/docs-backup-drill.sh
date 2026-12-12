@@ -4,3 +4,5 @@
 set -eu
 cd "$(dirname "$0")/../.."
 sh scripts/test_backup_restore_drill.sh
+# The scheduled audit chain check (QA-3), against a stub service.
+sh scripts/test_audit_verify_check.sh
