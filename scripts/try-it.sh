@@ -186,14 +186,19 @@ down() {
   if [ -f "$state/env" ]; then
     load_env
     pg_port=${EPR_TRY_PG_PORT:-$pg_port}
-    # Rootless Podman on some hosts (GitHub's runners) fails the last step of tearing down the network, "rootless
-    # netns: kill network process: permission denied", after the containers are gone. That is not a stack left
-    # running; anything still running is.
+    # Rootless Podman on GitHub's runners can fail to remove a container's network on the first try ("Error while
+    # Stopping ... removing container ... network"), leaving that container stopped and the volumes in place. A
+    # second pass removes them. What must not be left is any container, running or stopped, or a volume: the next
+    # "up" would reuse the old database, whose passwords this run no longer has (seen 2026-12-12: Keycloak exited).
     if ! compose down -v; then
-      if [ -n "$(compose ps -q 2>/dev/null)" ]; then
-        die "compose down failed and containers are still running: see 'sh scripts/try-it.sh status'"
-      fi
-      echo "try-it: compose down reported an error, but no container is left; carrying on" >&2
+      echo "try-it: compose down failed; trying once more" >&2
+      compose rm -f -s -v >/dev/null 2>&1 || true
+      compose down -v >/dev/null 2>&1 || true
+    fi
+    left=$(compose ps -a -q 2>/dev/null || true)
+    left_volumes=$(podman volume ls -q --filter label=com.docker.compose.project=electronic-patient-record 2>/dev/null || true)
+    if [ -n "$left" ] || [ -n "$left_volumes" ]; then
+      die "the stack did not come down: containers [$left], volumes [$left_volumes]"
     fi
   fi
   rm -rf "$state"

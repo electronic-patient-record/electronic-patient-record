@@ -29,9 +29,9 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 ## 2026-12-12 - try-it comes down on GitHub's runner too (NA-3, fix)
 
-- **Fixed:** in the manual run of 2026-12-12 (48944316541) the try-it stack came up on GitHub's runner and all 23 sign-in browser tests passed, but taking the stack down failed and left `.try-it`, so the tutorial run refused to start. The gate had hidden why. `try-it.sh down` now carries on when `compose down` reports an error but no container is left (rootless Podman's known network teardown error on the runner), and still stops when something is running; the gate shows the teardown's output.
+- **Fixed:** on GitHub's runner the try-it stack came up and all 23 sign-in browser tests passed, but taking it down failed: rootless Podman could not remove the Postgres container's network, leaving it stopped with its volume. The first fix only checked for running containers, so the tutorial run's new stack reused the old database, whose passwords it did not have, and Keycloak exited (manual run 48948086912). `try-it.sh down` now tries the removal a second time, then stops with a message if any container, running or stopped, or any volume of the stack is left. The gate shows the teardown's output.
 - **Clinical risk:** none.
-- **Not done / not verified:** the error on the runner was not seen, as the gate hid it: the rootless network error is the likely cause, as the `container` job meets it, but not a proven one. The whole gate passed again locally (23 passed, 2 skipped, 4 tutorials). The same run's UI job failed because GitHub timed out downloading the pnpm setup action; nothing in the code.
+- **Not done / not verified:** passed locally (23 passed, 4 tutorials; the volume is listed while up and gone after). Whether the second pass clears the runner's error is not known until the next run there. The UI job of one manual run failed because GitHub timed out downloading the pnpm setup action; nothing in the code.
 
 ## 2026-12-12 - The nightly try-it job finds Compose (NA-3, fix)
 
