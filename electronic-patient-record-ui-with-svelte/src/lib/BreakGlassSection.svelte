@@ -63,7 +63,7 @@
         },
       },
     );
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     const body = res.body as { errors?: string[] } | null;
     if (problem) message = TEXT[problem];
     else if (res.status === 200 || res.status === 201) {

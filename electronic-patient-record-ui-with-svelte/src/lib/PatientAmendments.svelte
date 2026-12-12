@@ -84,7 +84,7 @@
     ok: number,
     done: string,
   ) {
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     if (common) message = TEXT[common];
     else if (res.status === ok) message = done;
     else if (res.status === 409) message = TEXT.amendConflict;

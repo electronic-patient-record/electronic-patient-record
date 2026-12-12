@@ -31,7 +31,7 @@
       untimed?: Untimed;
       site_time_zone?: string;
     }>("GET", "/api/referrals/worklist");
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) {
       items = null;
       message = TEXT[problem];
@@ -55,7 +55,7 @@
         `/api/referrals/${i.referral_id}/acknowledge`,
         acknowledgeBody(i),
       );
-      const problem = commonProblem(res.status);
+      const problem = commonProblem(res.status, res.body);
       if (problem) message = TEXT[problem];
       else if (res.status === 200) message = TEXT.wlSeen;
       // 409: a newer answer arrived, or it was already seen. Reload to show what is true now.

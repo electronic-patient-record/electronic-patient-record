@@ -64,7 +64,7 @@
   });
 
   function failed(res: { status: number; body?: { errors?: string[] } }) {
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     if (common) return TEXT[common];
     if (res.status === 409) return TEXT.adjustmentConflict;
     if (res.status === 422 && res.body?.errors)

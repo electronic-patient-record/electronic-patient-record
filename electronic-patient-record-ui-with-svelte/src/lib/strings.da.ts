@@ -237,6 +237,8 @@ export const DA: Strings = {
   compareFailed: "Sammenligningen mislykkedes.",
   forbidden: "Din rolle tillader ikke dette.",
   signInRequired: "Log ind for at fortsætte.",
+  keyReused:
+    "Denne formular blev sendt før med andre oplysninger, og den første afsendelse kan være gemt. Genindlæs siden for at se, hvad der blev registreret, før du sender den igen.",
   rateLimited:
     "For mange forespørgsler lige nu. Denne blev ikke udført, og intet blev ændret. Vent et øjeblik, og prøv igen.",
   idleWarning:

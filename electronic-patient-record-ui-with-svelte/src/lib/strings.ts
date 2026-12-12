@@ -222,6 +222,8 @@ export const STRINGS = {
   compareFailed: "The comparison failed.",
   forbidden: "Your role does not allow this.",
   signInRequired: "Sign in to continue.",
+  keyReused:
+    "This form was sent before with different details, and that first sending may have been saved. Reload the page to see what was recorded before you send it again.",
   rateLimited:
     "Too many requests just now. This one was not carried out and nothing was changed. Wait a moment and try again.",
   idleWarning:

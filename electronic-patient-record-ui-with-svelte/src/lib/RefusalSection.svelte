@@ -141,7 +141,7 @@
       `/api/patients/${patientId}/treatment-refusals/${r.id}`,
       { refusal: next, expected_version: r.version ?? 1, reason: why.trim() },
     );
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     const body = res.body as { errors?: string[] } | null;
     if (common) message = TEXT[common];
     else if (res.status === 200) {
@@ -220,7 +220,7 @@
       undefined,
       { idempotencyKey },
     );
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     const body = res.body as { errors?: string[] } | null;
     if (common) message = TEXT[common];
     else if (res.status === 201) {

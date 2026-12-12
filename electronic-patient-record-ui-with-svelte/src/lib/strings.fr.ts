@@ -243,6 +243,8 @@ export const FR: Strings = {
   compareFailed: "La comparaison a échoué.",
   forbidden: "Votre rôle ne le permet pas.",
   signInRequired: "Connectez-vous pour continuer.",
+  keyReused:
+    "Ce formulaire a déjà été envoyé avec d'autres informations, et ce premier envoi a peut-être été enregistré. Rechargez la page pour voir ce qui a été enregistré avant de l'envoyer à nouveau.",
   rateLimited:
     "Trop de requêtes en ce moment. Celle-ci n'a pas été exécutée et rien n'a été modifié. Patientez un instant et réessayez.",
   idleWarning:

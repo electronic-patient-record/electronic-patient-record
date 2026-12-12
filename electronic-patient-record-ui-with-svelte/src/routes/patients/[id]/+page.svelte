@@ -138,7 +138,7 @@
     const res = await call<Stored>("GET", `/api/patients/${forId}`);
     if (!current(forId) || ticket !== loadTicket) return;
     loading = false;
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     if (common) {
       stored = null;
       message = TEXT[common];
@@ -231,7 +231,7 @@
       photoFile = null;
       photoReason = "";
       photoMessage = null;
-      const common = commonProblem(res.status);
+      const common = commonProblem(res.status, res.body);
       message = common ? TEXT[common] : TEXT.error;
       return;
     }
@@ -341,7 +341,7 @@
       withdraw ? null : photoFile,
     );
     if (stored?.id !== forId) return;
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     if (common) photoMessage = TEXT[common];
     else if (res.status === 200) {
       photoMessage = withdraw ? TEXT.photoRemoved : TEXT.photoSaved;
@@ -393,7 +393,7 @@
       reason: reason.trim() || undefined,
     });
     if (stored?.id !== forId) return;
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     if (common) {
       message = TEXT[common];
     } else if (res.status === 200) {

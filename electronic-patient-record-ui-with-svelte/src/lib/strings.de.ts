@@ -242,6 +242,8 @@ export const DE: Strings = {
   compareFailed: "Der Vergleich ist fehlgeschlagen.",
   forbidden: "Ihre Rolle erlaubt dies nicht.",
   signInRequired: "Melden Sie sich an, um fortzufahren.",
+  keyReused:
+    "Dieses Formular wurde schon einmal mit anderen Angaben gesendet, und diese erste Sendung ist vielleicht gespeichert. Laden Sie die Seite neu, um zu sehen, was erfasst wurde, bevor Sie es erneut senden.",
   rateLimited:
     "Gerade zu viele Anfragen. Diese wurde nicht ausgeführt, und nichts wurde geändert. Warten Sie einen Moment und versuchen Sie es erneut.",
   idleWarning:

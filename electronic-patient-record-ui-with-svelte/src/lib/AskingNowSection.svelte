@@ -209,7 +209,7 @@
       { idempotencyKey },
     );
     sentNow.answered(res.status);
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     const body = res.body as { errors?: string[] } | null;
     if (common) message = TEXT[common];
     else if (res.status === 201) {
@@ -254,7 +254,7 @@
         `/api/patients/${patientId}/asking-now/${r.id}/entered-in-error`,
         { expected_version: r.version, reason: why.trim() },
       );
-      const common = commonProblem(res.status);
+      const common = commonProblem(res.status, res.body);
       const body = res.body as { errors?: string[] } | null;
       if (common) message = TEXT[common];
       else if (res.status === 200) {

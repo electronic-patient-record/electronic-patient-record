@@ -244,6 +244,8 @@ export const ID: Strings = {
   compareFailed: "Perbandingan gagal.",
   forbidden: "Peran Anda tidak mengizinkan hal ini.",
   signInRequired: "Masuk untuk melanjutkan.",
+  keyReused:
+    "Formulir ini sudah pernah dikirim dengan rincian berbeda, dan kiriman pertama itu mungkin sudah tersimpan. Muat ulang halaman untuk melihat apa yang tercatat sebelum mengirimnya lagi.",
   rateLimited:
     "Terlalu banyak permintaan saat ini. Permintaan ini tidak dilaksanakan dan tidak ada yang diubah. Tunggu sebentar lalu coba lagi.",
   idleWarning:

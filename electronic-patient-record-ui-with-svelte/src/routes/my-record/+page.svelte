@@ -91,7 +91,7 @@
       applied = {};
       editing = {};
       lookFailed = false;
-      const problem = commonProblem(res.status);
+      const problem = commonProblem(res.status, res.body);
       message = problem ? TEXT[problem] : TEXT.error;
       return;
     }
@@ -99,7 +99,7 @@
       lookFailed = true;
       return;
     }
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200) {
       message = null;
@@ -180,7 +180,7 @@
       "patient-access",
     );
     if (res.status === 200) applied[id] = { ...filter };
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     const prior = before === undefined ? [] : (logs[id]?.entries ?? []);
     if (problem)
       logs[id] = { entries: prior, next: null, message: TEXT[problem] };
@@ -205,7 +205,7 @@
               "patient-access",
             );
       if (!res || !res.body) {
-        const problem = res ? commonProblem(res.status) : null;
+        const problem = res ? commonProblem(res.status, res.body) : null;
         logs[id] = {
           entries: logs[id]?.entries ?? [],
           next: logs[id]?.next ?? null,

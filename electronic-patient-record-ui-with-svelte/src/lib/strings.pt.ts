@@ -241,6 +241,8 @@ export const PT: Strings = {
   compareFailed: "A comparação falhou.",
   forbidden: "O seu papel não permite isto.",
   signInRequired: "Entre para continuar.",
+  keyReused:
+    "Este formulário já foi enviado com outros dados, e esse primeiro envio pode ter sido guardado. Recarregue a página para ver o que foi registado antes de o enviar de novo.",
   rateLimited:
     "Pedidos demais neste momento. Este não foi executado e nada foi alterado. Aguarde um instante e tente novamente.",
   idleWarning:

@@ -110,7 +110,7 @@
         `/api/patients/${patientId}/amendments/${a.id}`,
         built.body,
       );
-      const common = commonProblem(res.status);
+      const common = commonProblem(res.status, res.body);
       if (common) message = TEXT[common];
       else if (res.status === 200) {
         message = TEXT.amendDone;

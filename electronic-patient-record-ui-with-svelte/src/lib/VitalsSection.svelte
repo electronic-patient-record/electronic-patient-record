@@ -205,7 +205,7 @@
           reason: errorWhy.trim(),
         },
       );
-      const common = commonProblem(res.status);
+      const common = commonProblem(res.status, res.body);
       if (common) message = TEXT[common];
       else if (res.status === 200) {
         message = TEXT.vitalMarkedError;
@@ -288,7 +288,7 @@
             reason: why.trim() || undefined,
           },
         );
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     if (common) message = TEXT[common];
     else if (res.status === 201 || (correcting && res.status === 200)) {
       message = correcting ? TEXT.vitalCorrected : TEXT.vitalsSaved;

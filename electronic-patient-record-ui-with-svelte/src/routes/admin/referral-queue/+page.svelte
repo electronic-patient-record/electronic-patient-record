@@ -34,7 +34,7 @@
       more?: boolean;
       site_time_zone?: string;
     }>("GET", "/api/referral-queue");
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) {
       open = null;
       message = TEXT[problem];
@@ -60,7 +60,7 @@
       return;
     }
     const res = await call<QueueEntry>("GET", `/api/referral-queue/${e.id}`);
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200) {
       shown = res.body;
@@ -91,7 +91,7 @@
       undefined,
       { idempotencyKey },
     );
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200) message = TEXT.rqCleared;
     else if (res.status === 409) message = TEXT.rqAlready;

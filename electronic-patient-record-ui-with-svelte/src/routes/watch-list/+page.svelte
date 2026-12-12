@@ -32,7 +32,7 @@
         lapsed?: Pointer[];
         lapsed_more?: boolean;
       }>("GET", "/api/watch-list");
-      const problem = commonProblem(res.status);
+      const problem = commonProblem(res.status, res.body);
       if (problem) message = TEXT[problem];
       else if (res.status === 200) {
         items = res.body.items;

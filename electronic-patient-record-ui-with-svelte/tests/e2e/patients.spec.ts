@@ -8367,6 +8367,48 @@ test('a "Now" sent again after a lost answer carries the first moment, under the
   expect(sent[0]?.key).toBeTruthy();
 });
 
+test("a form changed after a lost answer and refused for its reused key says the first may be saved, and to reload (HO-6)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, { ...ANN, site_time_zone: "America/New_York" }),
+  );
+  let posts = 0;
+  await page.route("**/api/proxy/api/patients/*/asking-now**", (route) => {
+    if (route.request().method() === "POST") {
+      posts += 1;
+      return posts === 1
+        ? route.abort("connectionreset")
+        : json(route, 422, {
+            type: "about:blank",
+            title: "Unprocessable Entity",
+            status: 422,
+            code: "idempotency_key_reused",
+          });
+    }
+    return json(route, 200, { records: [], left_against_advice: 0 });
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const asking = page.getByRole("region", {
+    name: "Asked now, or leaving against advice",
+  });
+  await asking.getByRole("checkbox", { name: /^Now/ }).check();
+  await asking.getByLabel("What was offered").fill("admission");
+  await asking.getByLabel("Risks explained").selectOption("yes");
+  await asking.getByRole("button", { name: /^Mark every question/ }).click();
+  await asking.getByLabel("Refused", { exact: true }).fill("admission");
+  await asking.getByLabel(/^Who asked/).fill("Dr A");
+  await asking.getByRole("button", { name: "Record it" }).click();
+  await expect.poll(() => posts).toBe(1);
+  await asking.getByLabel(/^Who asked/).fill("Dr B, registrar");
+  await asking.getByRole("button", { name: "Record it" }).click();
+  await expect.poll(() => posts).toBe(2);
+  await expect(asking.getByRole("status")).toHaveText(
+    "This form was sent before with different details, and that first sending may have been saved. Reload the page to see what was recorded before you send it again.",
+  );
+  await expect(asking.getByText("Recorded.")).toHaveCount(0);
+});
+
 test('a decision-ability judgement made "Now" is sent as the moment of sending, and again as that moment after a lost answer (HO-6)', async ({
   page,
 }) => {

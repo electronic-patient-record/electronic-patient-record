@@ -216,6 +216,8 @@ export const ZH_TW: Strings = {
   compareFailed: "比較失敗。",
   forbidden: "您的角色不允許此操作。",
   signInRequired: "請登入後繼續。",
+  keyReused:
+    "此表單之前已用不同的內容送出過，第一次送出可能已被儲存。再次送出前，請重新載入頁面，查看已記錄的內容。",
   rateLimited: "剛才請求過多。此項未執行，也沒有任何更改。請稍候再試。",
   idleWarning:
     "因為一段時間沒有操作，您將在約 {n} 分鐘後被退出登入。未儲存的內容將會丟失。",

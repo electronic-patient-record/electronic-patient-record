@@ -21,7 +21,7 @@
       more: boolean;
       site_time_zone?: string;
     }>("GET", "/api/death-reports");
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) {
       items = null;
       message = TEXT[problem];

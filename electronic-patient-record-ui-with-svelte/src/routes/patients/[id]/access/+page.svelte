@@ -73,7 +73,7 @@
       `/api/patients/${forId}/relationships`,
     );
     if (forId !== id || mine !== relTicket) return;
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) {
       rels = null;
       relMessage = TEXT[problem];
@@ -90,7 +90,7 @@
       `/api/patients/${forId}/consents`,
     );
     if (forId !== id || mine !== consentTicket) return;
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) {
       consents = null;
       consentMessage = TEXT[problem];
@@ -124,7 +124,7 @@
     set: (m: string | null) => void,
     reload: () => Promise<void>,
   ) {
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     const body = res.body as { errors?: string[] } | null;
     if (common) set(TEXT[common]);
     else if (res.status === 200 || res.status === 201) {

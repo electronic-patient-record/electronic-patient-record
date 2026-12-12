@@ -27,6 +27,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - A form sent again with changes after a lost answer says what happened (HO-6)
+
+- **Fixed:** when a create's answer was lost and the person changed another field and pressed again, the service refused the reused key (422 `idempotency_key_reused`) and the page said only that something went wrong. Every page now says the form was sent before with different details, that the first may have been saved, and to reload the page to see what was recorded. The key is kept, so pressing again cannot store a second record; reloading gives a new one. `commonProblem` reads the body for this (34 call sites now pass it). The sentence is in all 22 tables (machine-written outside English, not reviewed).
+- **Tested:** a unit test of `commonProblem`; a browser test with a stubbed API, seen failing when the code is not recognised; and a sign-in suite test against the real service: the first is stored, the changed form is refused, the page says so, and the service holds one record by the first author. All 360 browser tests and 25 sign-in tests pass.
+- **Clinical risk:** recorded on H-087 (evidence and residual, narrowed); status unchanged. The page still does not show whether the first was stored.
+- **Not done / not verified:** the translations are not reviewed. In the same gate run, tutorial 05 failed once on a line it did not print, and passed on the next run: not explained (NA-22).
+
 ## 2026-12-12 - try-it can run with no site time zone (HO-6)
 
 - **Added:** `EPR_SITE_TIME_ZONE= sh scripts/try-it.sh up` (set and empty) starts the stack with no site time zone; unset, it is still Europe/London. The tutorial's troubleshooting table says what that looks like.

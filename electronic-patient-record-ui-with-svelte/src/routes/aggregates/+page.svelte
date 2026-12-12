@@ -25,7 +25,7 @@
       undefined,
       REPORTING,
     );
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) {
       report = null;
       message = TEXT[problem];

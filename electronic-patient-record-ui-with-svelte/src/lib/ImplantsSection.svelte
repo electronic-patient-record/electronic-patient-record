@@ -73,7 +73,7 @@
     status: number;
     body: unknown;
   }): Promise<boolean> {
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     const body = res.body as { errors?: string[] } | null;
     if (common) message = TEXT[common];
     else if (res.status === 200 || res.status === 201) {

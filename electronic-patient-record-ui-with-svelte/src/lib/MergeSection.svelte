@@ -74,7 +74,7 @@
     } finally {
       busy = false;
     }
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     if (common) message = TEXT[common];
     else if (res.status === 200 || res.status === 201) {
       message = done;

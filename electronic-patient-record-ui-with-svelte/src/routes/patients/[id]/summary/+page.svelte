@@ -64,7 +64,7 @@
     const res = await call<Stored>("GET", `/api/patients/${forId}`);
     if (mine !== ticket) return;
     loading = false;
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     if (common) message = TEXT[common];
     else if (res.status === 404) message = TEXT.notFound;
     else if (res.status !== 200) message = TEXT.error;

@@ -110,10 +110,31 @@ export async function sendBytes<T = unknown>(
   }
 }
 
-/** The message key for the statuses every page treats alike, or null for the page to handle. */
+/** The code the API gives for an idempotency key sent again with a different request (`axa-idempotency-key`). */
+export const KEY_REUSED = "idempotency_key_reused";
+
+/**
+ * The message key for the answers every page treats alike, or null for the page to handle. Give the body too: a 422
+ * for a key used before with a different form (HO-6) means the first sending may be stored, which a page must say,
+ * and the form is not sent again under a new key without the person seeing what was recorded.
+ */
 export function commonProblem(
   status: number,
-): "signInRequired" | "forbidden" | "rateLimited" | "error" | null {
+  body?: unknown,
+):
+  | "signInRequired"
+  | "forbidden"
+  | "rateLimited"
+  | "keyReused"
+  | "error"
+  | null {
+  if (
+    status === 422 &&
+    typeof body === "object" &&
+    body !== null &&
+    (body as { code?: unknown }).code === KEY_REUSED
+  )
+    return "keyReused";
   if (status === 401) return "signInRequired";
   if (status === 403) return "forbidden";
   // The service refused before doing anything (a request limit): never an empty result.

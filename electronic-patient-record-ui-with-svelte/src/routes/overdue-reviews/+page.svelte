@@ -17,7 +17,7 @@
       limit: number;
       more: boolean;
     }>("GET", "/api/overdue-reviews");
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) {
       items = null;
       message = TEXT[problem];

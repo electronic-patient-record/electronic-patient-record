@@ -49,7 +49,7 @@
       );
       return;
     }
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) {
       items = null;
       message = TEXT[problem];
@@ -90,7 +90,7 @@
         status: outcome,
         reason: reason.trim(),
       });
-      const problem = commonProblem(res.status);
+      const problem = commonProblem(res.status, res.body);
       if (problem) message = TEXT[problem];
       else if (res.status === 200) message = TEXT.tkClosed;
       // 409, or 422 for one closed meanwhile: someone else changed it. Read the list again to show what is true now.

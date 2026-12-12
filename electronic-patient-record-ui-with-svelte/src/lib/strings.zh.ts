@@ -230,6 +230,8 @@ export const ZH: Strings = {
   compareFailed: "比较失败。",
   forbidden: "您的角色不允许此操作。",
   signInRequired: "请登录后继续。",
+  keyReused:
+    "此表单之前已用不同的内容发送过，第一次发送可能已被保存。再次发送前，请重新加载页面，查看已记录的内容。",
   rateLimited: "刚才请求过多。此项未执行，也没有任何更改。请稍候再试。",
   idleWarning:
     "因为一段时间没有操作，您将在约 {n} 分钟后被退出登录。未保存的内容将会丢失。",

@@ -41,7 +41,7 @@
       "GET",
       `/api/patients?${query}`,
     );
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) {
       found = null;
       message = TEXT[problem];
@@ -62,7 +62,7 @@
   async function moreNow() {
     if (!next || !found) return;
     const res = await call<{ results: Stored[]; limit: number }>("GET", next);
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200) {
       const shown = new Set(found.map((s) => s.id));

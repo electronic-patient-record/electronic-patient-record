@@ -238,6 +238,8 @@ export const IT: Strings = {
   compareFailed: "Il confronto non è riuscito.",
   forbidden: "Il tuo ruolo non lo consente.",
   signInRequired: "Accedi per continuare.",
+  keyReused:
+    "Questo modulo è già stato inviato con dati diversi, e quel primo invio potrebbe essere stato salvato. Ricaricate la pagina per vedere che cosa è stato registrato prima di inviarlo di nuovo.",
   rateLimited:
     "Troppe richieste in questo momento. Questa non è stata eseguita e nulla è stato modificato. Attendi un attimo e riprova.",
   idleWarning:

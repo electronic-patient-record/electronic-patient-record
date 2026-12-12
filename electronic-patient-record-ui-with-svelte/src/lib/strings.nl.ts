@@ -241,6 +241,8 @@ export const NL: Strings = {
   compareFailed: "De vergelijking is mislukt.",
   forbidden: "Uw rol staat dit niet toe.",
   signInRequired: "Log in om door te gaan.",
+  keyReused:
+    "Dit formulier is eerder met andere gegevens verstuurd, en die eerste verzending is misschien opgeslagen. Laad de pagina opnieuw om te zien wat is vastgelegd voordat u het opnieuw verstuurt.",
   rateLimited:
     "Op dit moment te veel verzoeken. Dit verzoek is niet uitgevoerd en er is niets gewijzigd. Wacht even en probeer het opnieuw.",
   idleWarning:

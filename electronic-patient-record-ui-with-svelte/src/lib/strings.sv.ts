@@ -239,6 +239,8 @@ export const SV: Strings = {
   compareFailed: "Jämförelsen misslyckades.",
   forbidden: "Din roll tillåter inte detta.",
   signInRequired: "Logga in för att fortsätta.",
+  keyReused:
+    "Formuläret har skickats tidigare med andra uppgifter, och den första sändningen kan ha sparats. Ladda om sidan för att se vad som registrerades innan du skickar det igen.",
   rateLimited:
     "För många förfrågningar just nu. Den här genomfördes inte och ingenting ändrades. Vänta en stund och försök igen.",
   idleWarning:

@@ -26,7 +26,7 @@
       "GET",
       "/api/disclosure-reviews",
     );
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) {
       items = null;
       message = TEXT[problem];

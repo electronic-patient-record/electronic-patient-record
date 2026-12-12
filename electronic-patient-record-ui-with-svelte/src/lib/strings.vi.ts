@@ -239,6 +239,8 @@ export const VI: Strings = {
   compareFailed: "So sánh không thành công.",
   forbidden: "Vai trò của quý vị không cho phép việc này.",
   signInRequired: "Hãy đăng nhập để tiếp tục.",
+  keyReused:
+    "Biểu mẫu này đã được gửi trước đó với thông tin khác, và lần gửi đầu tiên có thể đã được lưu. Hãy tải lại trang để xem những gì đã được ghi trước khi gửi lại.",
   rateLimited:
     "Hiện có quá nhiều yêu cầu. Yêu cầu này chưa được thực hiện và không có gì thay đổi. Hãy chờ một lát rồi thử lại.",
   idleWarning:

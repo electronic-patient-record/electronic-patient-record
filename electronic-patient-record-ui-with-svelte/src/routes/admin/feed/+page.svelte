@@ -41,7 +41,7 @@
       more?: boolean;
       site_time_zone?: string;
     }>("GET", "/api/feed/refusals");
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) {
       open = null;
       message = TEXT[problem];
@@ -68,7 +68,7 @@
       return;
     }
     const res = await call<Refusal>("GET", `/api/feed/refusals/${r.id}`);
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200) {
       shown = res.body;
@@ -95,7 +95,7 @@
       `/api/feed/refusals/${shown.id}/resolve`,
       body,
     );
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200) message = TEXT.feedClosed;
     else if (res.status === 409) message = TEXT.feedAlready;

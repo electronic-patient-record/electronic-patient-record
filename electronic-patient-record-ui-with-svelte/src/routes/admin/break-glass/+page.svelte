@@ -40,7 +40,7 @@
       more?: boolean;
       site_time_zone?: string;
     }>("GET", "/api/break-glass/reviews");
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     if (problem) {
       grants = null;
       message = TEXT[problem];
@@ -70,7 +70,7 @@
       outcome,
       note: note.trim(),
     });
-    const problem = commonProblem(res.status);
+    const problem = commonProblem(res.status, res.body);
     const body = res.body as { errors?: string[] } | null;
     if (problem) message = TEXT[problem];
     else if (res.status === 200) message = TEXT.glassReviewed;

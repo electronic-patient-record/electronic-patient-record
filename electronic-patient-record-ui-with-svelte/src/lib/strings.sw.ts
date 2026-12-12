@@ -239,6 +239,8 @@ export const SW: Strings = {
   compareFailed: "Ulinganisho umeshindikana.",
   forbidden: "Jukumu lako haliruhusu hili.",
   signInRequired: "Ingia ili kuendelea.",
+  keyReused:
+    "Fomu hii ilitumwa awali ikiwa na maelezo tofauti, na utumaji huo wa kwanza huenda ulihifadhiwa. Pakia upya ukurasa uone kilichorekodiwa kabla ya kuituma tena.",
   rateLimited:
     "Maombi ni mengi mno kwa sasa. Hili halikutekelezwa na hakuna kilichobadilishwa. Subiri kidogo kisha ujaribu tena.",
   idleWarning:

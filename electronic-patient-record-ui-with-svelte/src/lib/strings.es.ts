@@ -242,6 +242,8 @@ export const ES: Strings = {
   compareFailed: "La comparación falló.",
   forbidden: "Su rol no permite esto.",
   signInRequired: "Inicie sesión para continuar.",
+  keyReused:
+    "Este formulario ya se envió con otros datos, y ese primer envío puede haberse guardado. Vuelva a cargar la página para ver qué se registró antes de enviarlo de nuevo.",
   rateLimited:
     "Demasiadas solicitudes en este momento. Esta no se llevó a cabo y no se cambió nada. Espere un momento e inténtelo de nuevo.",
   idleWarning:

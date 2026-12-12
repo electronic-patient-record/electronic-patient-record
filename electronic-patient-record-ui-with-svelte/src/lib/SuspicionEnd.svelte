@@ -39,7 +39,7 @@
     ok: string,
     okStatus: number,
   ) {
-    const common = commonProblem(res.status);
+    const common = commonProblem(res.status, res.body);
     const body = res.body as { errors?: string[] } | null;
     if (common) message = TEXT[common];
     else if (res.status === okStatus) {

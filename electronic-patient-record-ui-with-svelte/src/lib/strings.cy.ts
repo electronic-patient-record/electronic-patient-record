@@ -254,6 +254,8 @@ export const CY: Strings = {
   compareFailed: "Methodd y gymhariaeth.",
   forbidden: "Nid yw eich rôl yn caniatáu hyn.",
   signInRequired: "Mewngofnodwch i barhau.",
+  keyReused:
+    "Anfonwyd y ffurflen hon o'r blaen gyda manylion gwahanol, ac efallai bod yr anfon cyntaf wedi'i gadw. Ail-lwythwch y dudalen i weld beth a gofnodwyd cyn i chi ei hanfon eto.",
   rateLimited:
     "Gormod o geisiadau ar hyn o bryd. Ni chafodd y cais hwn ei gyflawni ac ni newidiwyd dim. Arhoswch ennyd a rhowch gynnig arall arni.",
   idleWarning:
