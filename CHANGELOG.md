@@ -27,6 +27,14 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - Fuzz targets for the HL7, MLLP and FHIR Patient readers (QI-29, in part)
+
+- **Added:** `electronic-patient-record-service-with-rust/fuzz/`, a `cargo-fuzz` crate outside the service's workspace with three targets: `hl7_adt` (`patient_from_adt` and the acknowledgement; the acknowledgement is a message and its `MSA-3` note one line within `MSA_TEXT_MAX`), `mllp_frame` (`take_frame` until it stops; every frame within the limit, without a start-of-block byte, and consuming input) and `fhir_patient` (`from_fhir_json`). Seeds come from the HL7 samples. Its `Cargo.lock` was started from the service's, so it uses the same versions. The README says how to run them and records each run; the security policy names it.
+- **Run:** 2026-12-12, 10 minutes per target in parallel on a loaded machine: 424,017, 461,260 and 451,642 runs, no crash and no failed check.
+- **Changed:** `.containerignore` leaves out a fuzz corpus and its crashes.
+- **Clinical risk:** none; no code of the service changed.
+- **Not done / not verified:** not in CI and not scheduled; the build takes about half an hour and 10 GB. Ten minutes is short, and inputs stayed a few hundred bytes long. No planted fault was used to show a target catches one. FHIR resources other than Patient, and the FHIR search parameters, are not fuzzed.
+
 ## 2026-12-12 - A generator of synthetic sandbox patients (QI-35)
 
 - **Added:** `scripts/sandbox/generate.mjs --count N --seed S` writes a dataset in the format of `operations/sandbox/dataset.json`: Sandbox family names made from syllables, 999-range national numbers from 9992000000 that pass modulus 11 (apart from the fixed dataset's), birth days from the 13th, a heart rate for each, a temperature for every third and an allergy for every fourth. The same count and seed give the same file. `scripts/sandbox/load.mjs --dataset <file>` loads it, with the same checks that refuse anything not plainly synthetic.

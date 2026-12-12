@@ -1,0 +1,40 @@
+# Fuzz targets for the service's parsers of outside input (QI-29): `cargo +nightly fuzz run <target>` from the
+# service directory. Not part of the service's workspace, so a stable build never sees it; README.md says how to run them.
+[package]
+name = "electronic-patient-record-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 OR CC-BY-SA-4.0 OR CECILL-B"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+electronic-patient-record = { path = ".." }
+
+# Its own workspace: the service's workspace does not list it.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "hl7_adt"
+path = "fuzz_targets/hl7_adt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mllp_frame"
+path = "fuzz_targets/mllp_frame.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fhir_patient"
+path = "fuzz_targets/fhir_patient.rs"
+test = false
+doc = false
+bench = false
