@@ -27,6 +27,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - OWASP ASVS 5.0, read by chapter (QA-9, in part)
+
+- **Added:** [`docs/security/asvs.md`](docs/security/asvs.md): for each of the 17 chapters of ASVS 5.0 (names read from the standard's own repository), what in this repository bears on it and what is known to be missing. Level 3 is proposed as the target before real use and Level 2 as the next milestone, with the standard's own reasoning; the level is not decided. Linked from the security note.
+- **Clinical risk:** none; documentation.
+- **Not done / not verified:** **no compliance is claimed at any level.** Nobody has read the requirements one by one; the evidence named is where a part of a chapter is held, not proof the chapter is met. Missing items it names include multi-factor authentication, multi-tenancy, image metadata stripping, a review of the 32 `AssertSqlSafe` places, and limits shared between replicas.
+
 ## 2026-12-12 - Fuzz targets for the HL7, MLLP and FHIR Patient readers (QI-29, in part)
 
 - **Added:** `electronic-patient-record-service-with-rust/fuzz/`, a `cargo-fuzz` crate outside the service's workspace with three targets: `hl7_adt` (`patient_from_adt` and the acknowledgement; the acknowledgement is a message and its `MSA-3` note one line within `MSA_TEXT_MAX`), `mllp_frame` (`take_frame` until it stops; every frame within the limit, without a start-of-block byte, and consuming input) and `fhir_patient` (`from_fhir_json`). Seeds come from the HL7 samples. Its `Cargo.lock` was started from the service's, so it uses the same versions. The README says how to run them and records each run; the security policy names it.
