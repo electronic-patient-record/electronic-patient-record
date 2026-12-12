@@ -61,6 +61,8 @@ mod crate_pages;
 mod crypto_inventory;
 #[path = "current_views.rs"]
 mod current_views;
+#[path = "data_check_lost_national_numbers.rs"]
+mod data_check_lost_national_numbers;
 #[path = "database_down_sweep.rs"]
 mod database_down_sweep;
 #[path = "db_commands.rs"]

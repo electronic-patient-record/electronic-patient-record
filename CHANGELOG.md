@@ -27,6 +27,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - A data check for national numbers the old edit lost (CQ-47)
+
+- **Added:** `operations/data-checks/cq-47-lost-national-numbers.sql`, a read-only query that lists every patient version that lost a national number when the version before held more than one: what the edit form and the HL7 feed did before 2026-12-04 (H-085). Numbers are compared as digits. `operations/data-checks/README.md` says how to run it in a read-only session; each row is for a person to review, and a correction is a new edit. A database test includes the same file and checks it lists the form's shape, the feed's shape and a blanked field, and not a gained number, a single corrected number, a reordering or the same number with spaces.
+- **Corrected:** the task and H-085 said the compare page showed only the first national number. It shows none: it compares typed names and birth dates. That residual is removed from H-085.
+- **Clinical risk:** recorded on H-085 (controls, evidence, residual); status unchanged.
+- **Not done / not verified:** not run against any real deployment's data (there is none). A number lost from a record that held only one is not listed. Nothing runs the check on a schedule or corrects a record.
+
 ## 2026-12-12 - Choose the language from the header (NA-21)
 
 - **Added:** a Language list and a Change button in the clinician UI's header, on every page. It lists every locale in its own language, keeps the page and its query, and changes only the locale prefix; choosing alone does not move the page (WCAG 3.2.2). The accessibility page says how to use it and cites its browser test. The label and button are in all 22 tables.
