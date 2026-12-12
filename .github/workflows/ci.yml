@@ -344,17 +344,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      # `podman compose` hands off to the preinstalled docker-compose, pointed at Podman's socket (not Docker's).
-      PODMAN_COMPOSE_PROVIDER: docker-compose
       # The HL7 listener, so the refused-message browser test runs too.
       EPR_MLLP_BIND: 127.0.0.1:2575
     steps:
       - uses: actions/checkout@v7
+      # `podman compose` hands off to Compose v2, which the runner has only as a Docker CLI plugin (no
+      # `docker-compose` on PATH: the first nightly run failed there), pointed at Podman's socket, not Docker's.
       - name: Podman's socket for compose
         run: |
           set -eu
           systemctl --user start podman.socket
           echo "DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock" >> "$GITHUB_ENV"
+          for p in /usr/libexec/docker/cli-plugins/docker-compose /usr/local/lib/docker/cli-plugins/docker-compose; do
+            if [ -x "$p" ]; then echo "PODMAN_COMPOSE_PROVIDER=$p" >> "$GITHUB_ENV"; exit 0; fi
+          done
+          echo "::error::no Compose v2 binary found"; exit 1
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.100.1

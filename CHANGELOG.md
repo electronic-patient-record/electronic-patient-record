@@ -27,6 +27,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - The nightly try-it job finds Compose (NA-3, fix)
+
+- **Fixed:** the first two runs of the `try-it` job (a manual run on 2026-12-11 and the nightly run) stopped at the first `podman compose`: the runner has no `docker-compose` on its PATH, only Compose v2 as a Docker CLI plugin. The job now names that binary as Podman's compose provider, still pointed at Podman's socket.
+- **Clinical risk:** none.
+- **Not done / not verified:** cannot be run off GitHub; the next manual or nightly run shows whether the stack comes up there.
+
 ## 2026-12-11 - The load harness stops tripping over its own synthetic patients (HO-1)
 
 - **Fixed:** the nightly and a manual run failed their load budgets on HL7: every HL7 registration refused at one worker and half at others, as synthetic birth dates repeat after 19,200 patients and the names share `Load<stamp>`; and about 1 % of HL7 updates at 32 workers, as two updates for one patient were in flight at once, which the feed refuses by design. Now every synthetic patient carries its own valid national number (REST and HL7 PID-3), which the duplicate check reads as a non-match; only registrations take a patient number; and `hl7-update` sends one message at a time per patient. The compare scenario still sends records with no national number.
