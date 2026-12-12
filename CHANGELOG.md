@@ -27,6 +27,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - try-it comes down on GitHub's runner too (NA-3, fix)
+
+- **Fixed:** in the manual run of 2026-12-12 (48944316541) the try-it stack came up on GitHub's runner and all 23 sign-in browser tests passed, but taking the stack down failed and left `.try-it`, so the tutorial run refused to start. The gate had hidden why. `try-it.sh down` now carries on when `compose down` reports an error but no container is left (rootless Podman's known network teardown error on the runner), and still stops when something is running; the gate shows the teardown's output.
+- **Clinical risk:** none.
+- **Not done / not verified:** the error on the runner was not seen, as the gate hid it: the rootless network error is the likely cause, as the `container` job meets it, but not a proven one. The whole gate passed again locally (23 passed, 2 skipped, 4 tutorials). The same run's UI job failed because GitHub timed out downloading the pnpm setup action; nothing in the code.
+
 ## 2026-12-12 - The nightly try-it job finds Compose (NA-3, fix)
 
 - **Fixed:** the first two runs of the `try-it` job (a manual run on 2026-12-11 and the nightly run) stopped at the first `podman compose`: the runner has no `docker-compose` on its PATH, only Compose v2 as a Docker CLI plugin. The job now names that binary as Podman's compose provider, still pointed at Podman's socket.

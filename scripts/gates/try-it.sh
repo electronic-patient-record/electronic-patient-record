@@ -14,7 +14,7 @@ if [ -e .try-it ]; then
 fi
 started=no
 finish() {
-  if [ "$started" = yes ]; then sh scripts/try-it.sh down >/dev/null 2>&1 || true; fi
+  if [ "$started" = yes ]; then sh scripts/try-it.sh down || echo "gate try-it: the stack did not come down cleanly" >&2; fi
 }
 trap finish EXIT
 trap 'finish; exit 130' INT TERM

@@ -186,7 +186,15 @@ down() {
   if [ -f "$state/env" ]; then
     load_env
     pg_port=${EPR_TRY_PG_PORT:-$pg_port}
-    compose down -v
+    # Rootless Podman on some hosts (GitHub's runners) fails the last step of tearing down the network, "rootless
+    # netns: kill network process: permission denied", after the containers are gone. That is not a stack left
+    # running; anything still running is.
+    if ! compose down -v; then
+      if [ -n "$(compose ps -q 2>/dev/null)" ]; then
+        die "compose down failed and containers are still running: see 'sh scripts/try-it.sh status'"
+      fi
+      echo "try-it: compose down reported an error, but no container is left; carrying on" >&2
+    fi
   fi
   rm -rf "$state"
   echo "try-it: stopped, and its data deleted"
