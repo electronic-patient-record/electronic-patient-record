@@ -18,6 +18,21 @@ nothing: a patient whose family name is already on record is skipped, with its o
 on, set `EPR_SANDBOX_BEARER` to a clinician's token (`scripts/keycloak-dev-token.sh`); the service decides what it may
 do. `EPR_SANDBOX_URL` sets the address in place of `--url`.
 
+**More patients.** `scripts/sandbox/generate.mjs` writes a larger dataset in the same format, the same every time for
+a given count and seed, and the loader takes it with `--dataset` (QI-35):
+
+```sh
+node scripts/sandbox/generate.mjs --count 200 --seed 7 > sandbox-200.json
+node scripts/sandbox/load.mjs --yes-this-is-a-sandbox --url http://127.0.0.1:1241 --dataset sandbox-200.json
+```
+
+Family names are made from syllables after `Sandbox`; national numbers come from 9992000000 (the fixed dataset uses
+99910…), so the two can be loaded together; birth days are the 13th to the 28th, so no date reads as another with day
+and month swapped. The loader's checks apply to it as to the fixed file. Heart rates and temperatures are random and
+sometimes outside the normal range: they have the shape of a record and no clinical meaning. Tried once on the try-it
+stack on 2026-12-12: 200 patients, 267 observations and 50 allergies in 26 seconds, none refused as a possible
+duplicate, and a second run added nothing. Up to 50,000 a file; more than a few thousand has not been tried.
+
 **With login on, two tokens.** A clinician writes to a patient's clinical record only when on that patient's care team,
 and only a clinical administrator records who is. So the loader, given a token, first places the token's holder on each
 new patient's care team, using `EPR_SANDBOX_ADMIN_BEARER` (a token with the role `clinical-admin`; the clinician's own

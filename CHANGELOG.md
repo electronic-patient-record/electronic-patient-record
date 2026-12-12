@@ -27,6 +27,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - A generator of synthetic sandbox patients (QI-35)
+
+- **Added:** `scripts/sandbox/generate.mjs --count N --seed S` writes a dataset in the format of `operations/sandbox/dataset.json`: Sandbox family names made from syllables, 999-range national numbers from 9992000000 that pass modulus 11 (apart from the fixed dataset's), birth days from the 13th, a heart rate for each, a temperature for every third and an allergy for every fourth. The same count and seed give the same file. `scripts/sandbox/load.mjs --dataset <file>` loads it, with the same checks that refuse anything not plainly synthetic.
+- **Tested:** `scripts/sandbox/test_generate.mjs` (gate `docs-load-harness`): 2,000 generated patients pass the loader's checks, a seed repeats, numbers never meet the fixed dataset's, the counts per kind, bad options refused, `--dataset` read. By hand on the try-it stack: 200 patients, 267 observations and 50 allergies in 26 seconds, none refused as a possible duplicate; a second run added nothing.
+- **Clinical risk:** none; test data for a development stack. Never load it into a live record: the loader's flag is still the only guard.
+- **Not done / not verified:** no problems, medications, encounters, sex or addresses; values are random, with no clinical realism. More than a few thousand patients not tried. The first try failed on expired tokens: the Podman VM's clock was about two hours behind after the Mac slept, and `podman machine ssh` could not reset it; it was right again minutes later.
+
 ## 2026-12-12 - A database indexing guide (QI-63)
 
 - **Added:** [`docs/performance-efficiency/database-indexing.md`](docs/performance-efficiency/database-indexing.md), for a contributor adding a table, view or query: why a `*_current` view is an anti-join and not `DISTINCT ON`, the patient and time index on a versions table, stored generated key columns with GIN indexes for search (and the 54 ms to 6 ms the migration recorded), how `tests/current_views.rs` proves an index is used, the rules a migration keeps, and where an index does not help (the audit chain's lock). Linked from the performance note.

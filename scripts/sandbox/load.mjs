@@ -94,10 +94,11 @@ export function subjectOf(bearer) {
 
 /** Parse the command line: the flag is required. */
 export function parse(argv) {
-  const opts = { url: process.env.EPR_SANDBOX_URL || "http://127.0.0.1:1241", confirmed: false };
+  const opts = { url: process.env.EPR_SANDBOX_URL || "http://127.0.0.1:1241", confirmed: false, dataset: DATASET };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === FLAG) opts.confirmed = true;
     else if (argv[i] === "--url") opts.url = argv[++i];
+    else if (argv[i] === "--dataset") opts.dataset = argv[++i];
     else throw new Error(`unknown option ${argv[i]}`);
   }
   return opts;
@@ -178,7 +179,7 @@ async function main() {
     console.error(`refusing: the sandbox is synthetic data and must never reach a live record. Pass ${FLAG}.`);
     process.exit(2);
   }
-  const dataset = JSON.parse(readFileSync(DATASET, "utf8"));
+  const dataset = JSON.parse(readFileSync(opts.dataset, "utf8"));
   const wrong = problems(dataset);
   if (wrong.length) {
     console.error(`refusing: the dataset is not plainly synthetic:\n${wrong.join("\n")}`);
