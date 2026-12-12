@@ -16,6 +16,7 @@ Capacity failures are visible at national scale: in October 2022 an Oracle Cerne
 
 ## What the project says today
 
+- How the record is indexed, and how a test proves an index is used: [database indexing](database-indexing.md).
 - **NFR-2** (`spec/07-non-functional-requirements.md`): chart open p95 at most 1 s; patient search or typeahead p95 at most 200 ms; order sign p95 at most 2 s; FHIR read p50 at most 10 ms. The spec says these are targets and nothing has been measured against them.
 - **First numbers, one run.** `BENCHMARKS.md` (2026-10-30, OS-5, partly landed): an Apple M4 Max with Postgres 18 in a Podman VM, `scripts/load/measure.mjs`, about 5,400 patients, 10 s per step, every request audited, debug JSON logging on. For example opening a patient by id at 8 clients: p50 9.3 ms, p95 22.4 ms; registering a patient at 32 clients: 194 per second, p95 191 ms. The note says the audit append lock is a hypothesis, differences under about 15 percent are noise, and the 200 ms search target is not measured because the run used a database prefix search, not a typeahead index. FHIR read p50 and order sign were not run.
 - **Built controls.** Fixed pagination caps with a `before` cursor; a database pool of 2 to 20 (`axa` production defaults); per-subject rate limits (NFR-6, OS-2, H-039) with 429 and `Retry-After`, per process only; a labelled request-duration histogram at `/metrics` (OS-6). OTLP tracing is not built (waits on OQ-OS4).

@@ -27,6 +27,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none.
 - **Not done / not verified:** the amd64 build, the conformance report, publishing by digest, tagging and the release; `skopeo` is not installed here.
 
+## 2026-12-12 - A database indexing guide (QI-63)
+
+- **Added:** [`docs/performance-efficiency/database-indexing.md`](docs/performance-efficiency/database-indexing.md), for a contributor adding a table, view or query: why a `*_current` view is an anti-join and not `DISTINCT ON`, the patient and time index on a versions table, stored generated key columns with GIN indexes for search (and the 54 ms to 6 ms the migration recorded), how `tests/current_views.rs` proves an index is used, the rules a migration keeps, and where an index does not help (the audit chain's lock). Linked from the performance note.
+- **Clinical risk:** none; documentation.
+- **Not done / not verified:** it describes the migrations as read, and quotes figures from their headers; nothing was measured for it. Partitioning, pool sizes and FHIR search are left out.
+
 ## 2026-12-12 - A daily check of the audit chain, and a planted break (QA-3)
 
 - **Added:** `scripts/audit-verify-check.sh` asks `GET /api/audit/verify` once, appends the answer to a log, and exits 0 (intact), 1 (tampering, 409), 2 (a key not held, 424, not tampering) or 3 (no verdict), so a scheduler can alert. The token is given to `curl` on its standard input, not on a command line. Runbook: [`operations/audit/verify-daily.md`](operations/audit/verify-daily.md), with systemd and cron examples and what to do for each exit.
