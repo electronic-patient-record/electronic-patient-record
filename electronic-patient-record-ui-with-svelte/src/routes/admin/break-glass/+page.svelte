@@ -6,8 +6,11 @@
   import { siteWhenText } from "#lib/access-log.js";
   import { TEXT } from "#lib/i18n.js";
   import Said from "#lib/Said.svelte";
+  import DataAge from "#lib/DataAge.svelte";
+  import { ListRead } from "#lib/list-read.svelte.js";
 
   const busy = new Busy();
+  const read = new ListRead();
   let grants = $state<Grant[] | null>(null);
   let limit = $state(50);
   // The service says when the list was cut short; an older API says nothing, so a full list counts as cut.
@@ -20,6 +23,7 @@
 
   async function load() {
     const res = await loadUnreviewed();
+    if (read.keeps(res.status, grants !== null)) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       grants = null;
@@ -29,7 +33,10 @@
       limit = res.body.limit ?? 50;
       more = res.body.more ?? grants.length >= limit;
       siteZone = res.body.site_time_zone;
-    } else message = TEXT.error;
+    } else {
+      grants = null;
+      message = TEXT.error;
+    }
   }
   $effect(() => {
     void load();
@@ -67,6 +74,16 @@
 <h1>{TEXT.glassReviewTitle}</h1>
 <p>{TEXT.glassReviewIntro}</p>
 <Said bind:message />
+{#if read.at}
+  <DataAge
+    list
+    lastRead={read.at}
+    failed={read.failed}
+    zone={siteZone}
+    busy={busy.on}
+    onagain={() => void busy.run(load)}
+  />
+{/if}
 {#if grants !== null}
   {#if grants.length === 0}
     <p>{TEXT.glassReviewNone}</p>

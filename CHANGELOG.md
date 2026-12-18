@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The administrators' lists say how old they are (EC-12, in part; H-016)
+
+- **Added:** the feed refusals, the referral queue and the emergency access to review say when they were read, warn after 2.5 minutes that they do not update themselves, and have "Read again", which keeps the list when there is no answer. On the feed page it also reads the feed's health again.
+- **Not done / not verified:** the past-time and compare pages do not say their age. Tested with stubbed answers, not against a real service.
+
 ## 2026-12-18 - Each worklist says how old it is (EC-12, in part; H-016)
 
 - **Added, clinical:** tasks, referral replies, my watch list, overdue checks, disclosures to look at again and reports of death say when they were read, warn after 2.5 minutes that they do not update themselves, and have "Read again". When reading again gets no answer, the list stays and the page says it may not be current.

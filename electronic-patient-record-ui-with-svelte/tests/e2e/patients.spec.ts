@@ -9158,7 +9158,53 @@ const LISTS: [path: string, shown: string | RegExp, answer: () => object][] = [
       ],
     }),
   ],
+  [
+    "admin/feed",
+    "a planted reason",
+    () => ({ refusals: [REFUSAL({ reasons: ["a planted reason"] })] }),
+  ],
+  [
+    "admin/referral-queue",
+    "a planted reason",
+    () => ({
+      entries: [
+        {
+          id: "77777777-7777-4777-8777-777777777777",
+          received_at: "2026-10-21T09:00:00.000000Z",
+          agent: "partner-1",
+          kind: "no-id",
+          referral_ref: null,
+          event: null,
+          reasons: ["a planted reason"],
+        },
+      ],
+    }),
+  ],
+  [
+    "admin/break-glass",
+    "a planted reason",
+    () => ({
+      grants: [
+        {
+          id: "88888888-8888-4888-8888-888888888888",
+          patient_id: ANN.id,
+          subject: "dr-1",
+          reason: "a planted reason",
+          granted_at: "2026-10-21T09:00:00.000000Z",
+          expires_at: "2026-10-21T13:00:00.000000Z",
+          overdue: false,
+        },
+      ],
+    }),
+  ],
 ];
+/** Where a list is read from, when that is not the page's own name. */
+const LIST_API: Record<string, string> = {
+  referrals: "referrals/worklist",
+  "admin/feed": "feed/refusals",
+  "admin/referral-queue": "referral-queue",
+  "admin/break-glass": "break-glass/reviews",
+};
 for (const [path, shown, answer] of LISTS)
   test(`the ${path} list says when it was read, and stays when it cannot be read again (EC-12, H-016)`, async ({
     page,
@@ -9166,7 +9212,7 @@ for (const [path, shown, answer] of LISTS)
     await page.clock.install();
     let status: number | null = 200;
     let reads = 0;
-    const api = path === "referrals" ? "referrals/worklist" : path;
+    const api = LIST_API[path] ?? path;
     await page.route(
       (url) => url.pathname.endsWith(`/api/proxy/api/${api}`),
       (route) => {
@@ -9180,6 +9226,11 @@ for (const [path, shown, answer] of LISTS)
             );
       },
     );
+    let healthReads = 0;
+    await page.route("**/api/proxy/api/feed/health", (route) => {
+      healthReads++;
+      return json(route, 500, {});
+    });
     await page.goto(`/en-001/${path}`);
     const main = page.getByRole("main");
     const entry = main.getByText(shown).first();
@@ -9205,6 +9256,8 @@ for (const [path, shown, answer] of LISTS)
     await again.click();
     await expect(alert).toHaveCount(0);
     await expect(main).toContainText("List read at");
+    // The feed's health is above its list, and is read again with it: once on opening, and twice since.
+    if (path === "admin/feed") await expect.poll(() => healthReads).toBe(3);
 
     if (path === "tasks") {
       // Another team's list that cannot be read is not the first team's under its name.

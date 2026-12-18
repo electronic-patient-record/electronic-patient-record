@@ -16,8 +16,11 @@
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import { TEXT } from "#lib/i18n.js";
   import Said from "#lib/Said.svelte";
+  import DataAge from "#lib/DataAge.svelte";
+  import { ListRead } from "#lib/list-read.svelte.js";
 
   const busy = new Busy();
+  const read = new ListRead();
   let open = $state<QueueEntry[] | null>(null);
   let limit = $state(50);
   // The service says when the list was cut short (PR-1); an older one says nothing, so a full list counts as cut.
@@ -33,6 +36,7 @@
 
   async function load() {
     const res = await loadReferralQueue();
+    if (read.keeps(res.status, open !== null)) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       open = null;
@@ -43,7 +47,10 @@
       more = res.body.more ?? open.length >= limit;
       siteZone = res.body.site_time_zone;
       void refreshReferralQueueCount();
-    } else message = TEXT.error;
+    } else {
+      open = null;
+      message = TEXT.error;
+    }
   }
   $effect(() => {
     void load();
@@ -105,6 +112,16 @@
 <h1>{TEXT.rqTitle}</h1>
 <p>{TEXT.rqIntro}</p>
 <Said bind:message />
+{#if read.at}
+  <DataAge
+    list
+    lastRead={read.at}
+    failed={read.failed}
+    zone={siteZone}
+    busy={busy.on}
+    onagain={() => void busy.run(load)}
+  />
+{/if}
 {#if open !== null}
   {#if open.length === 0}
     <p>{TEXT.rqNone}</p>
