@@ -3,12 +3,14 @@
 //! What leaves on paper escapes every later control: a label hidden after it was printed, a refusal recorded after,
 //! a merge undone. So the screen tells the service before it prints, and the service keeps who printed which page of
 //! whose record, when, and for which purpose, in the audit log, where the patient's own access log reads it. Nothing
-//! else is stored: the audit row is the record. The answer carries the time, which the printout shows.
+//! else is stored: the audit row is the record. The answer carries the time, which the printout shows. The screen may say
+//! which version of the identity record it was showing; the row keeps it beside the version current then, so that a
+//! sheet that was out of date as it was printed can be told.
 //!
 //! The browser prints whatever happens here: a print is never refused because it could not be recorded, because an
 //! emergency sheet that will not print is the greater harm. The screen says on the paper when it was not recorded.
 
-use super::common::{Access, audit_resource, authorize_scoped, purpose_of};
+use super::common::{Access, audit_resource, authorize_scoped, purpose_of, store_failure};
 use crate::api_error::ApiError;
 use crate::audit::Action;
 use crate::auth::Agent;
@@ -34,11 +36,14 @@ pub const PAGES: [&str; 3] = ["record", "summary", "emergency"];
 pub struct Printed {
     /// One of [`PAGES`].
     pub page: String,
+    /// The version of the identity record the page was showing; absent when the screen did not say.
+    #[serde(default)]
+    pub version: Option<i32>,
 }
 
 /// `POST /api/patients/{id}/printed`: record that `page` of this patient's record is being printed. Read access to
 /// the identity record is enough, since the page was read to be printed. 201 with `{page, printed_at}`; 422 for a page
-/// that is not one of [`PAGES`]; 500 when the audit row cannot be written.
+/// that is not one of [`PAGES`] or a version the record has not reached; 404 for no such patient; 500 when the audit row cannot be written.
 pub(super) async fn printed(
     State(ctx): State<AppContext>,
     Extension(agent): Extension<Agent>,
@@ -73,6 +78,19 @@ pub(super) async fn printed(
     {
         return r.into_response();
     }
+    let current = match crate::patients_store::current(&ctx.pool(), &id).await {
+        Ok(p) => p.version,
+        Err(e) => return store_failure(&e),
+    };
+    if body
+        .version
+        .is_some_and(|v| !(1_i32..=current).contains(&v))
+    {
+        return ApiError::invalid(vec![format!(
+            "version must be from 1 to {current}, the version the record is at"
+        )])
+        .into_response();
+    }
     let printed_at = crate::clock::rfc3339_z(jiff::Timestamp::now());
     if let Err(r) = audit_resource(
         &ctx.pool(),
@@ -84,7 +102,12 @@ pub(super) async fn printed(
             resource: RESOURCE,
             patient_id: crate::ids::uuid(&id).as_deref().or(Some(&id)),
         },
-        serde_json::json!({ "printed": body.page, "printed_at": printed_at }),
+        serde_json::json!({
+            "printed": body.page,
+            "printed_at": printed_at,
+            "version": body.version,
+            "current_version": current,
+        }),
     )
     .await
     {

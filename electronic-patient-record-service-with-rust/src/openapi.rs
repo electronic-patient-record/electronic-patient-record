@@ -1062,7 +1062,11 @@ fn print_schemas() -> Value {
         "Printed": {
             "type": "object", "required": ["page"], "additionalProperties": false,
             "description": "Which page of the patient's record is being printed. The browser prints whatever the answer; the screen says on the paper when it was not recorded.",
-            "properties": {"page": page.clone()}
+            "properties": {
+                "page": page.clone(),
+                "version": {"type": ["integer", "null"], "minimum": 1,
+                    "description": "The version of the identity record the page was showing. The audit row keeps it beside the version current then. One the record has not reached is a 422."}
+            }
         },
         "PrintedAnswer": {
             "type": "object", "required": ["page", "printed_at"],

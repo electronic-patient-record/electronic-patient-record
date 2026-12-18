@@ -80,6 +80,9 @@ async fn a_print_is_recorded_a_wrong_page_is_refused_and_an_unrecordable_print_i
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0]["printed"], "emergency");
         assert_eq!(rows[0]["printed_at"], body["printed_at"]);
+        // A screen that did not say which version it showed: not said, never guessed.
+        assert_eq!(rows[0]["version"], Value::Null);
+        assert_eq!(rows[0]["current_version"], 1);
 
         // A page that is not one of the three is refused, and recorded nowhere.
         let r = server
@@ -94,6 +97,40 @@ async fn a_print_is_recorded_a_wrong_page_is_refused_and_an_unrecordable_print_i
         );
         assert_eq!(prints(db, &patient_ref).await.len(), 1);
 
+        // The record moves on while a screen still shows version 1: the row says the sheet was already out of date.
+        let mut changed = made.json::<Value>()["patient"].clone();
+        changed["sex"] = json!("female");
+        let put = server
+            .put(&format!("/api/patients/{id}"))
+            .json(&json!({ "patient": changed, "expected_version": 1 }))
+            .await;
+        assert_eq!(put.status_code(), StatusCode::OK, "{}", put.text());
+        let r = server
+            .post(&path)
+            .json(&json!({ "page": "record", "version": 1 }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+        let rows = prints(db, &patient_ref).await;
+        assert_eq!(rows.len(), 2);
+        assert_eq!(
+            (&rows[1]["version"], &rows[1]["current_version"]),
+            (&json!(1), &json!(2))
+        );
+        // A version the record has not reached is not written down.
+        for version in [0, 3] {
+            let r = server
+                .post(&path)
+                .json(&json!({ "page": "record", "version": version }))
+                .await;
+            assert_eq!(
+                r.status_code(),
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "{version}: {}",
+                r.text()
+            );
+        }
+        assert_eq!(prints(db, &patient_ref).await.len(), 2);
+
         // A print whose audit row cannot be written is refused.
         install(db).await;
         sql(db, "UPDATE epr_test_audit_switch SET fail = true").await;
@@ -106,7 +143,7 @@ async fn a_print_is_recorded_a_wrong_page_is_refused_and_an_unrecordable_print_i
             "{}",
             r.text()
         );
-        assert_eq!(prints(db, &patient_ref).await.len(), 1);
+        assert_eq!(prints(db, &patient_ref).await.len(), 2);
     })
     .await;
 }

@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - A recorded print names the version that was printed (OM-5; H-089)
+
+- **Added:** `POST /api/patients/{id}/printed` takes `version`, the version of the identity record the page was showing. The audit row keeps it beside the version current at that moment, so a sheet that was out of date as it was printed can be told. It may be left out, and the row then says it was not said. A version the record has not reached is refused, and a print for a patient who does not exist is now a 404.
+- **Not done / not verified:** the versions of the allergies, refusals, implants and other lists on the page are not named, and the paper names none. The access log the patient reads does not show the version. Put the service in place before the screens that send it: an older service refuses the new field, and the paper would then say that the print was not recorded.
+
 ## 2026-12-18 - The FHIR capability statements say what is there, and when they changed (IO-1)
 
 - **Fixed:** the R4 and R5 statements carried the `date` 2026-10-21 and 2026-10-29 though both had changed since, most lately on 2026-12-18. A client that keeps a statement by its date would not have read the new one. A test now fails when a statement changes and its date and digest do not.

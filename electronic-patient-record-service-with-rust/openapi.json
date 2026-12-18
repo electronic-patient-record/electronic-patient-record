@@ -5553,6 +5553,14 @@
               "summary",
               "emergency"
             ]
+          },
+          "version": {
+            "description": "The version of the identity record the page was showing. The audit row keeps it beside the version current then. One the record has not reached is a 422.",
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
