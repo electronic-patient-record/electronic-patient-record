@@ -103,7 +103,7 @@ class HomeScreenTest {
 
     private fun layoutOf(node: SemanticsNode): TextLayoutResult {
         val layouts = mutableListOf<TextLayoutResult>()
-        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+        assertEquals("the layout was not given", true, node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts))
         return layouts.single()
     }
 

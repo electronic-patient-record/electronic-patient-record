@@ -62,3 +62,6 @@ updates:
       # Move it in the commit that moves LILY_COMMIT (scripts/fetch-lily.sh), never alone.
       - dependency-name: com.android.application
       - dependency-name: com.android.library
+      # Kotlin and Compose likewise: gradle/libs.versions.toml keeps Lily's own versions at the pinned commit.
+      - dependency-name: org.jetbrains.kotlin*
+      - dependency-name: androidx.compose:compose-bom

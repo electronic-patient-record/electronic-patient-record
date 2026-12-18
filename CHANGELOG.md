@@ -39,6 +39,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - The Android app builds with Gradle 9.9.4 (HO-2)
+
+- **Changed:** Gradle 9.9.3 to 9.9.4, with the checksum Gradle publishes. Dependabot no longer offers Kotlin or Compose alone, because they follow the version Lily builds with.
+- **Fixed:** the banner's layout test ignored whether the layout was given at all. It now fails if it was not.
+- **Not done / not verified:** the app was not run on a device or an emulator. Kotlin 2.5.0 and Compose 2026.12.00 passed the Android gates in a trial and wait for Lily. The pull requests are still open.
+
 ## 2026-12-18 - A change to the matcher alone does not build the service's images in CI (LC-22)
 
 - **Changed:** CI left out no job for a change in the matcher's directory, though the service is built from the published matcher. Such a push now skips the Postgres tests, the FHIR validator and the container images. The service's own checks that read the matcher's files still run, and the nightly run still runs everything.

@@ -199,8 +199,10 @@ build, signing, distribution. Nothing has run on a real device.
 Each is `sh scripts/gates/<gate>.sh`, which fetches the pinned Lily checkout first, run by `scripts/ci-local.sh` and by
 GitHub CI (MP-4). The Swift gates need macOS and Xcode: CI runs them on `macos-latest`, only when the iOS app, its
 gates or the Lily pin change. The Kotlin gates need a JDK 17 or later and the Android SDK: CI runs them on
-`ubuntu-latest` with Temurin 25, only when the Android app, its gates or the Lily pin change. Dependabot does not watch
-the Gradle build: its versions follow Lily's at the pinned commit, and a bump on its own would split the two builds.
+`ubuntu-latest` with Temurin 25, only when the Android app, its gates or the Lily pin change. Kotlin, Compose
+and the Android Gradle plugin follow Lily's versions at the pinned commit, and a bump on its own would split the two
+builds, so Dependabot is told not to offer them (2026-12-18): they move in the commit that moves the Lily pin. It offers
+the rest, the Gradle wrapper included.
 
 ## 9. Open questions
 
