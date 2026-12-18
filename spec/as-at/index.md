@@ -25,7 +25,7 @@
 
 ## Reasonable adjustments (EH-15, 2026-12-18)
 
-`GET /api/patients/{id}/adjustments/as-at?time=` answers what the record said a person needed on the day of a visit. The rules above hold, and whoever may read the list may read it as at a time. One ended since is there as it was. `overdue` is whether the date to check it had passed **then**, on the site's day. The words for a code are today's, from the catalogue. An empty list is what had been stored by then, never that the person needed nothing, and it does not say that a need was met. **Not on the screen yet.**
+`GET /api/patients/{id}/adjustments/as-at?time=` answers what the record said a person needed on the day of a visit. The rules above hold, and whoever may read the list may read it as at a time. One ended since is there as it was. `overdue` is whether the date to check it had passed **then**, on the site's day. The words for a code are today's, from the catalogue. An empty list is what had been stored by then, never that the person needed nothing, and it does not say that a need was met. **On the screen** each is in a line: the need with its note, when that version was written, the date to check it or that the check was overdue then, or when it ended. Why it was recorded stays in its history.
 
 ## The screen (EH-15, 2026-12-18)
 

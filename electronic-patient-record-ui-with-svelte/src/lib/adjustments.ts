@@ -84,7 +84,10 @@ export interface StoredAdjustment {
 }
 
 const orNull = maybe(text) as Shape<string | null>;
-const ADJUSTMENTS = object<{ adjustments: StoredAdjustment[] }>({
+export interface AdjustmentList {
+  adjustments: StoredAdjustment[];
+}
+export const ADJUSTMENTS = object<AdjustmentList>({
   adjustments: list(
     object<StoredAdjustment>({
       id: text,

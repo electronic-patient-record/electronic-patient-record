@@ -117,6 +117,29 @@ const implants = (list: unknown[]) => ({
   },
 });
 
+const need = (id: string, adjustment: object, over = {}) => ({
+  id,
+  patient_id: "p1",
+  version: 1,
+  author: "reception",
+  recorded_at: "2026-11-01T10:00:00.000000Z",
+  adjustment: {
+    code: "interpreter-spoken",
+    note: "Polish",
+    status: "active",
+    review_by: null,
+    reason: "their daughter said",
+    ...adjustment,
+  },
+  category: "interpreting",
+  display: "Spoken language interpreter",
+  overdue: false,
+  from_merged_record: false,
+  changed_since: false,
+  ...over,
+});
+const needs = (list: unknown[]) => ({ ...facts, adjustments: list });
+
 type Answer = { status: number; body: unknown };
 let answers: Record<string, Answer>;
 let asked: string[];
@@ -135,6 +158,7 @@ beforeEach(() => {
     "relative-history": { status: 200, body: problems([]) },
     "treatment-refusals": { status: 200, body: refusals([]) },
     implants: { status: 200, body: implants([]) },
+    adjustments: { status: 200, body: needs([]) },
   };
   vi.stubGlobal(
     "fetch",
@@ -185,7 +209,7 @@ describe("the record at a past time (EH-15, H-068)", () => {
     const [first, second] = [...s.querySelectorAll("li")].map(words);
     expect(first).toBe(`Confirmed: asthma · active · ${STRINGS.asChanged}`);
     expect(second).toBe("Confirmed: gout · active");
-    expect(asked).toHaveLength(4);
+    expect(asked).toHaveLength(5);
     for (const url of asked)
       expect(decodeURIComponent(url)).toMatch(/as-at\?time=2026-12-01T10:00/);
     const left = screen.getByRole("region", { name: STRINGS.asLeftOut });
@@ -308,6 +332,49 @@ describe("the record at a past time (EH-15, H-068)", () => {
     await ask();
     expect((await screen.findByText(STRINGS.wsUnreadable)).role).toBe("alert");
     expect(words(await list(STRINGS.summaryImplants))).not.toContain(
+      STRINGS.asNone,
+    );
+  });
+
+  it("says what the person needed then, whether its check was overdue then, and what had ended", async () => {
+    answers.adjustments!.body = needs([
+      need("a", {}, { changed_since: true }),
+      need(
+        "b",
+        { code: "braille", note: null, review_by: "2026-10-01" },
+        { overdue: true },
+      ),
+      need("c", { code: "hoist", note: null, status: "ended" }),
+    ]);
+    const { unmount } = render(AsAtPage);
+    await ask();
+    const s = await list(STRINGS.adjustmentTitle);
+    await waitFor(() => expect(s.querySelectorAll("li")).toHaveLength(3));
+    const lines = [...s.querySelectorAll("li")].map(words);
+    expect(lines[0]).toContain(
+      `${STRINGS.adjustmentCodes["interpreter-spoken"]} (Polish)`,
+    );
+    expect(lines[0]).toContain(STRINGS.asChanged);
+    expect(lines[0]).toContain(STRINGS.adjustmentNoReview);
+    expect(lines[1]).toContain(
+      STRINGS.adjustmentReviewOverdue.replace("{date}", "2026-10-01"),
+    );
+    expect(lines[1]).not.toContain(STRINGS.asChanged);
+    expect(lines[2]).toContain(
+      STRINGS.adjustmentEndedOn.split("{when}")[0]!.trim(),
+    );
+    // Why it was recorded is in its history, not here.
+    expect(words(s)).not.toContain("daughter");
+    unmount();
+
+    // One that does not say whether it has changed since is not shown, and is not "none".
+    answers.adjustments!.body = needs([
+      need("a", {}, { changed_since: undefined }),
+    ]);
+    render(AsAtPage);
+    await ask();
+    expect((await screen.findByText(STRINGS.wsUnreadable)).role).toBe("alert");
+    expect(words(await list(STRINGS.adjustmentTitle))).not.toContain(
       STRINGS.asNone,
     );
   });

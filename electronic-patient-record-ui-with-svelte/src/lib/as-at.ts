@@ -1,6 +1,11 @@
 // What a list said at a past time (EH-2, EH-15, H-068): rebuilt by the service from the versions stored by then. It is
 // never the record as it is now, and never what anyone was shown, and the page says so.
 import {
+  ADJUSTMENTS,
+  type AdjustmentList,
+  type StoredAdjustment,
+} from "./adjustments.js";
+import {
   ALLERGIES,
   type AllergyData,
   type StoredAllergy,
@@ -39,6 +44,11 @@ export interface PastFacts {
 type Past<T, K extends keyof T, E> = Omit<T, K> &
   PastFacts &
   Record<K, (E & Since)[]>;
+export type AdjustmentsAt = Past<
+  AdjustmentList,
+  "adjustments",
+  StoredAdjustment
+>;
 export type AllergiesAt = Past<AllergyData, "allergies", StoredAllergy>;
 export type ProblemsAt = Past<ProblemList, "entries", StoredProblem>;
 export type RelativesAt = Past<RelativeList, "entries", StoredRelative>;
@@ -58,6 +68,7 @@ const past = <T>(today: Shape<unknown>, key: string): Shape<T> =>
     FACTS(v) &&
     SINCE((v as unknown as Record<string, unknown>)[key])) as Shape<T>;
 
+const ADJUSTMENTS_AT = past<AdjustmentsAt>(ADJUSTMENTS, "adjustments");
 const ALLERGIES_AT = past<AllergiesAt>(ALLERGIES, "allergies");
 const PROBLEMS_AT = past<ProblemsAt>(PROBLEMS, "entries");
 const RELATIVES_AT = past<RelativesAt>(RELATIVES, "entries");
@@ -67,6 +78,8 @@ const REFUSALS_AT = past<RefusalsAt>(REFUSALS, "refusals");
 const path = (patientId: string, kind: string, at: string) =>
   `/api/patients/${patientId}/${kind}/as-at?time=${encodeURIComponent(at)}`;
 
+export const loadAdjustmentsAt = (patientId: string, at: string) =>
+  read(path(patientId, "adjustments", at), ADJUSTMENTS_AT);
 export const loadAllergiesAt = (patientId: string, at: string) =>
   read(path(patientId, "allergies", at), ALLERGIES_AT);
 export const loadImplantsAt = (patientId: string, at: string) =>

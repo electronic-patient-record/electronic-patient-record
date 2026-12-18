@@ -39,10 +39,15 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - The past-time page shows reasonable adjustments (EH-15, in part)
+
+- **Added, clinical:** "The record at a past time" lists the needs and reasonable adjustments stored then, under their own heading with the time: the need with its note, when that version was written, the date to check it or that the check was overdue then, or when it ended, and whether the record has changed since (H-068). It uses words that were already on the record page, in every language.
+- **Not done / not verified:** no clinician, and nobody who uses adjustments, has read it. Tried on made-up answers, not against a running service.
+
 ## 2026-12-18 - Reasonable adjustments as they stood at a past time (EH-15, in part)
 
 - **Added, clinical:** `GET /api/patients/{id}/adjustments/as-at?time=` gives the adjustments as they were stored at a past time, with the merges of then, whether a check was overdue then, and whether the record has changed since (H-068). The access decision is today's, as for the list.
-- **Not done / not verified:** no screen shows it yet. It says what was stored, not whether a need was met. The words for a code are today's. No clinician, and nobody who uses adjustments, has read the rules. Observations, results and referrals have no such read.
+- **Not done / not verified:** the screen is in the entry on that. It says what was stored, not whether a need was met. The words for a code are today's. No clinician, and nobody who uses adjustments, has read the rules. Observations, results and referrals have no such read.
 
 ## 2026-12-18 - Tests no longer draw the same birth date by chance
 
