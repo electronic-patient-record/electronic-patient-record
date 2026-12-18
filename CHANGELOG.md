@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - An average of named blood pressure readings, off by default (OM-10; H-091)
+
+- **Added:** `GET /api/patients/{id}/observations/average` averages the readings the caller names under a named rule (NICE NG136 home blood pressure), and names each reading it used or dropped, with its version and why. It refuses a reading that was entered in error, is another patient's or is of another quantity.
+- **Added:** `EPR_CALCULATORS`, off by default. Calculated values stay off until a deployment turns them on, since whether they are a medical device is not decided (OQ-6) and the project has made no assessment.
+- **Not done / not verified:** no screen, and nothing is stored. The record does not say where a reading was taken, so a clinic reading can be named as a home one, and each answer says nobody checked. No clinician has read the rule.
+
 ## 2026-12-18 - The review of an emergency access asks three questions and chooses nothing (EC-11; H-079)
 
 - **Added:** the form on the emergency access reviews asks whether the access was necessary, whether only what was needed was read, and whether the patient has been told: yes, no or not known, all required.

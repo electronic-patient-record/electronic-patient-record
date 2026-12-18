@@ -26,7 +26,7 @@ unvalidated reading today.
 
 ## An average names its inputs (OM-10)
 
-**Built 2026-12-08, the rule only** (`derived_average.rs` in the domain crate; no route, store or screen yet). A derived
+**Built 2026-12-08, the rule** (`derived_average.rs` in the domain crate), **and 2026-12-18, a route, off by default** (below). No store and no screen. A derived
 value, such as the average of a week of home blood pressure readings, carries everything needed to recompute it:
 
 1. **The readings used**, by id, in time order, and **the readings dropped**, each with why: `missing` (no value; it is
@@ -41,6 +41,18 @@ the mean of the rest ([NICE NG136, recommendations](https://www.nice.org.uk/guid
 read 2026-12-08). Systolic and diastolic are averaged by a call each. The rule does not check that two readings a day
 were taken a minute apart, seated, morning and evening: that is in its `limits`. Ambulatory monitoring (at least 14
 waking readings) is not a rule yet.
+
+**The route (2026-12-18).** `GET /api/patients/{id}/observations/average?rule=&readings=` averages the readings the caller
+names, under the rule the caller names. An observation does not say where it was taken, so the service cannot tell a home
+reading from a clinic one: it chooses none, guesses no rule, and says in every answer that where and how the readings
+were taken was not checked (`not_checked`). A reading that is not this patient's, was entered in error or is of another
+quantity refuses the whole request with a line for each (422), since an average of the others would be of other
+readings than those asked for. Each reading used is named with its version, so a later correction shows. The mean is not
+rounded, and nothing is stored.
+
+**It is off unless the deployment sets `EPR_CALCULATORS=true`**, and then the service warns at start-up: a calculated
+value is kept behind a switch until somebody has assessed whether it is a medical device where it is used (OQ-6,
+plan.md). The project has made no such assessment. Off, the route answers 404 and says why.
 
 ## Not decided
 

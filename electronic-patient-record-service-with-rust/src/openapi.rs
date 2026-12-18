@@ -774,6 +774,49 @@ fn observation_schemas() -> Value {
                 "observations": {"type": "array", "items": {"$ref": "#/components/schemas/ObservationAsAt"}}
             }
         },
+        "Averages": {
+            "type": "object",
+            "required": ["rule", "min_days", "drop_first_day", "rule_source", "not_checked", "site_time_zone", "site_time_zone_set", "computed_at", "averages"],
+            "description": "An average of the readings the caller named, under the rule the caller named (OM-10). The service chooses no reading: the record does not say where one was taken. It is computed now and not stored. Off unless the deployment sets EPR_CALCULATORS.",
+            "properties": {
+                "rule": {"type": "string", "description": "id@version."},
+                "min_days": {"type": "integer", "description": "The fewest local days with a reading, the first included."},
+                "drop_first_day": {"type": "boolean"},
+                "rule_source": rule_source_schema(),
+                "not_checked": {"type": "array", "items": {"enum": crate::controllers::AVERAGE_NOT_CHECKED}, "description": "What the record does not say about the readings, so nobody checked it."},
+                "site_time_zone": {"type": "string", "description": "The zone the days are counted in."},
+                "site_time_zone_set": {"type": "boolean", "description": "False when that zone is only the default."},
+                "computed_at": {"type": "string", "description": "UTC."},
+                "averages": {"type": "array", "items": {"$ref": "#/components/schemas/Average"}, "description": "One for each quantity the rule averages, also when no reading of it was named."}
+            }
+        },
+        "Average": {
+            "type": "object", "required": ["code", "value", "unit", "no_value", "days", "used", "dropped"],
+            "properties": {
+                "code": {"type": "string", "description": "LOINC."},
+                "value": {"type": ["number", "null"], "description": "The mean, not rounded. Null with no_value; never zero for none."},
+                "unit": {"type": "string", "description": "UCUM."},
+                "no_value": {"enum": ["too-few-days", null], "description": "Why there is no value."},
+                "days": {"type": "integer", "description": "Local days with a reading, the first included."},
+                "used": {"type": "array", "items": {"$ref": "#/components/schemas/AverageInput"}},
+                "dropped": {"type": "array", "items": {"$ref": "#/components/schemas/AverageDropped"}}
+            }
+        },
+        "AverageInput": {
+            "type": "object", "required": ["id", "version", "value", "effective_at"],
+            "properties": {
+                "id": {"type": "string"}, "version": {"type": "integer"},
+                "value": {"type": ["number", "null"]}, "effective_at": {"type": "string", "description": "UTC."}
+            }
+        },
+        "AverageDropped": {
+            "type": "object", "required": ["id", "version", "value", "effective_at", "why"],
+            "properties": {
+                "id": {"type": "string"}, "version": {"type": "integer"},
+                "value": {"type": ["number", "null"]}, "effective_at": {"type": "string", "description": "UTC."},
+                "why": {"enum": ["missing", "not-finite", "time-not-readable", "first-day"], "description": "missing: it has no value, and is never counted as zero."}
+            }
+        },
         "ObservationVersions": {
             "type": "object", "required": ["versions"],
             "description": "Oldest first.",
@@ -3719,6 +3762,12 @@ const READS: &[(&str, &str, &str, &[&str])] = &[
     ),
     (
         "GET",
+        "/api/patients/{id}/observations/average",
+        "Averages",
+        &["rule", "readings"],
+    ),
+    (
+        "GET",
         "/api/patients/{id}/referrals/{referral_id}/suspicion",
         "SuspicionRead",
         &[],
@@ -4031,8 +4080,22 @@ pub fn document_for(served: &[(String, String)]) -> Value {
                     _ => json!({"type": "string"}),
                 };
                 // A read as at a time (EH-2) has no default: now would pass for an answer about the past.
-                let required = *name == "time";
-                if required {
+                let required = matches!(*name, "time" | "rule" | "readings");
+                if *name == "readings" {
+                    responses.insert(
+                        "404".into(),
+                        body_ref("No such patient, or calculated values are switched off on this service (EPR_CALCULATORS); the detail says which.", "Error"),
+                    );
+                    responses.insert(
+                        "400".into(),
+                        body_ref("rule is not the id of an averaging rule, or readings is missing, names something that is not an id, names one twice, or names more than 100.", "Error"),
+                    );
+                    responses.insert(
+                        "422".into(),
+                        body_ref("A reading named is not this patient's, was entered in error, or is not a quantity the rule averages: one line for each.", "ErrorList"),
+                    );
+                }
+                if *name == "time" {
                     responses.insert(
                         "400".into(),
                         body_ref("time is missing, is not an RFC 3339 time with an offset or Z, or is in the future.", "Error"),

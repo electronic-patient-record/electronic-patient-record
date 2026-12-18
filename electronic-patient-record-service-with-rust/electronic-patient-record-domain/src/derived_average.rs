@@ -32,6 +32,8 @@ pub struct AverageRule {
     pub id: &'static str,
     /// Its version: a change to what it counts is a new version.
     pub version: &'static str,
+    /// The LOINC codes it averages, each on its own. A reading of any other code is not for this rule.
+    pub codes: &'static [&'static str],
     /// The fewest local days with a reading, the first day included, before a value is given.
     pub min_days: usize,
     /// Whether the first day's readings are discarded.
@@ -54,6 +56,7 @@ pub fn nice_home_blood_pressure() -> AverageRule {
     AverageRule {
         id: "nice-ng136-home-blood-pressure",
         version: "1",
+        codes: &["8480-6", "8462-4"],
         min_days: 4,
         drop_first_day: true,
         source: SourceAttributes {
@@ -65,6 +68,14 @@ pub fn nice_home_blood_pressure() -> AverageRule {
             predictive: Predictive::No,
         },
     }
+}
+
+/// The rule with this id, or `None` when there is none. There is no default rule: whoever asks names one.
+#[must_use]
+pub fn rule(id: &str) -> Option<AverageRule> {
+    [nice_home_blood_pressure()]
+        .into_iter()
+        .find(|r| r.id == id)
 }
 
 /// Why a reading was not used.
@@ -198,6 +209,11 @@ mod tests {
         let rule = nice_home_blood_pressure();
         assert_eq!(rule.source.check(), Ok(()));
         assert_eq!(rule.named(), "nice-ng136-home-blood-pressure@1");
+        assert_eq!(super::rule(rule.id), Some(rule.clone()));
+        assert_eq!(super::rule("nice"), None, "no rule is guessed");
+        for code in rule.codes {
+            assert!(crate::observations::supported(code).is_some(), "{code}");
+        }
     }
 
     #[test]

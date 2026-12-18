@@ -57,6 +57,9 @@ x-api-environment: &api-environment
   # The address clients reach the service at (https://host[/path]), for the absolute fullUrl base FHIR requires on a
   # search set's entries; blank leaves it relative, which base FHIR refuses, and start-up warns.
   EPR_PUBLIC_BASE_URL: ${EPR_PUBLIC_BASE_URL:-}
+  # Calculated values a clinician may decide on, such as an average of blood pressures (OM-10): off unless true. The
+  # project has made no medical device assessment of them (OQ-6); a site that turns them on makes its own.
+  EPR_CALCULATORS: ${EPR_CALCULATORS:-}
   # Export jobs (OF-4): the key that seals each export file, 32+ bytes of hex, held outside the database (or a file
   # naming it); blank means no export job is taken. How many hours a job lives before its file is deleted (1 to 168;
   # blank is 24).

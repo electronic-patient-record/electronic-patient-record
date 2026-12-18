@@ -75,7 +75,12 @@ fn settings() -> Vec<(&'static str, &'static str)> {
             .expect("DB_URL must be set for --ignored tests")
             .into_boxed_str(),
     );
-    vec![("DB_URL", url), ("EPR_REQUIRE_AUTH", "false")]
+    // Calculated values are off by default (OQ-6); on here, so that their reads are walked too.
+    vec![
+        ("DB_URL", url),
+        ("EPR_REQUIRE_AUTH", "false"),
+        ("EPR_CALCULATORS", "true"),
+    ]
 }
 
 #[tokio::test]
@@ -125,6 +130,18 @@ async fn a_successful_read_of_a_patient_record_leaves_an_audit_row() {
             .await;
         assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
         let observation_id = made.json::<serde_json::Value>()["id"]
+            .as_str()
+            .expect("observation id")
+            .to_string();
+        // A blood pressure, for the average of named readings.
+        let made = server
+            .post(&format!("/api/patients/{id}/observations"))
+            .json(&serde_json::json!({ "observation": {
+                "code": "8480-6", "value": 131.0, "unit": "mm[Hg]",
+                "effective_at": "2026-10-26T09:30:00Z", "status": "final" }, "reason": "entered late" }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let pressure_id = made.json::<serde_json::Value>()["id"]
             .as_str()
             .expect("observation id")
             .to_string();
@@ -207,6 +224,8 @@ async fn a_successful_read_of_a_patient_record_leaves_an_audit_row() {
             };
             let path = if template.ends_with("/as-at") {
                 format!("{path}?time={time}")
+            } else if template.ends_with("/observations/average") {
+                format!("{path}?rule=nice-ng136-home-blood-pressure&readings={pressure_id}")
             } else {
                 path
             };

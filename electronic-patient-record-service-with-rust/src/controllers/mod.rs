@@ -9,6 +9,7 @@ pub mod asking_now;
 pub mod assessments;
 pub mod audit;
 pub mod break_glass;
+pub mod calculators;
 mod common;
 pub mod consents;
 pub mod deaths;
@@ -40,6 +41,7 @@ pub mod treatment_refusals;
 pub mod watch_list;
 
 pub(crate) use common::{LEFT_OUT, RECONSTRUCTION, authorize_replay};
+pub(crate) use observations::AVERAGE_NOT_CHECKED;
 
 use axa::routes::AppRoutes;
 

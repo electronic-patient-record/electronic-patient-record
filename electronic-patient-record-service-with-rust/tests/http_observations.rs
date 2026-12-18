@@ -833,3 +833,140 @@ async fn a_reassessment_names_the_score_before_it_which_is_left_unchanged() {
     })
     .await;
 }
+
+/// OM-10, H-091: an average is of the readings named and no others, names each with its version, gives no number on too
+/// few days, and refuses a reading it cannot use rather than leaving it out.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn an_average_names_its_readings_and_refuses_one_it_cannot_use() {
+    let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let settings: Vec<(&str, &str)> = vec![
+        ("DB_URL", &db_url),
+        ("EPR_REQUIRE_AUTH", "false"),
+        ("EPR_CALCULATORS", "true"),
+    ];
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        let mut people = Vec::new();
+        for _ in 0..2 {
+            let person = json!({ "names": [{ "family": format!("Average{}", nanos()), "given": ["A"] }], "birth_date": dob() });
+            let made = server
+                .post("/api/patients")
+                .json(&json!({ "patient": person, "override_reason": "average route test" }))
+                .await;
+            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+            people.push(made.json::<Value>()["id"].as_str().unwrap().to_string());
+        }
+        let today = jiff::Timestamp::now().to_zoned_datetime(jiff::tz::TimeZone::UTC).date();
+        let reading = |code: &str, value: Option<f64>, days_ago: i32| {
+            let day = today.checked_sub(jiff::Span::new().days(days_ago)).unwrap();
+            let mut o = json!({ "code": code, "effective_at": format!("{day}T08:00:00Z"), "status": "final" });
+            match value {
+                Some(v) => { o["value"] = json!(v); o["unit"] = json!(if code == "8867-4" { "/min" } else { "mm[Hg]" }); }
+                None => o["absent_reason"] = json!("failed"),
+            }
+            o
+        };
+        let add = async |who: &str, o: Value| {
+            let r = server.post(&format!("/api/patients/{who}/observations")).json(&json!({ "observation": o })).await;
+            assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+            r.json::<Value>()["id"].as_str().unwrap().to_string()
+        };
+        let me = people[0].as_str();
+        let mut systolic = Vec::new();
+        for (days_ago, value) in [(5, 190.0), (4, 130.0), (3, 141.0), (2, 137.0)] {
+            systolic.push(add(me, reading("8480-6", Some(value), days_ago)).await);
+        }
+        let gap = add(me, reading("8480-6", None, 2)).await;
+        let diastolic = add(me, reading("8462-4", Some(83.0), 3)).await;
+        // Taken in a clinic, and not named: it must not count.
+        add(me, reading("8480-6", Some(210.0), 1)).await;
+        let pulse = add(me, reading("8867-4", Some(70.0), 1)).await;
+        let theirs = add(&people[1], reading("8480-6", Some(120.0), 1)).await;
+
+        let path = format!("/api/patients/{me}/observations/average");
+        let rule = "rule=nice-ng136-home-blood-pressure";
+        let ask = async |ids: &[&str]| server.get(&format!("{path}?{rule}&readings={}", ids.join(","))).await;
+        let mut ids: Vec<&str> = systolic.iter().map(String::as_str).collect();
+        ids.extend([gap.as_str(), diastolic.as_str()]);
+        let r = ask(&ids).await;
+        assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+        let body = r.json::<Value>();
+        assert_eq!(body["rule"], "nice-ng136-home-blood-pressure@1");
+        assert_eq!(body["not_checked"], json!(["where-taken", "how-taken"]));
+        let (s, d) = (&body["averages"][0], &body["averages"][1]);
+        assert_eq!((&s["code"], &s["value"], &s["days"], &s["no_value"]), (&json!("8480-6"), &json!(136.0), &json!(4), &Value::Null));
+        let used: Vec<&str> = s["used"].as_array().unwrap().iter().map(|u| u["id"].as_str().unwrap()).collect();
+        assert_eq!(used, [&systolic[1], &systolic[2], &systolic[3]]);
+        assert_eq!(s["used"][0]["version"], 1);
+        let mut why: Vec<(&str, &str)> = s["dropped"].as_array().unwrap().iter()
+            .map(|d| (d["id"].as_str().unwrap(), d["why"].as_str().unwrap())).collect();
+        why.sort_by_key(|w| w.1);
+        assert_eq!(why, [(systolic[0].as_str(), "first-day"), (gap.as_str(), "missing")]);
+        assert_eq!((&d["code"], &d["value"], &d["no_value"], &d["days"]), (&json!("8462-4"), &Value::Null, &json!("too-few-days"), &json!(1)));
+
+        // A correction changes the next average, which names the new version.
+        let url = format!("/api/patients/{me}/observations/{}", systolic[1]);
+        let r = server.put(&url).json(&json!({ "observation": reading("8480-6", Some(133.0), 4), "expected_version": 1, "reason": "misread" })).await;
+        assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+        let again = ask(&ids).await.json::<Value>();
+        assert_eq!((&again["averages"][0]["value"], &again["averages"][0]["used"][0]["version"]), (&json!(137.0), &json!(2)));
+
+        // One that cannot be used refuses the whole, and says which.
+        let mut wrong = reading("8480-6", Some(133.0), 4);
+        wrong["status"] = json!("entered-in-error");
+        let r = server.put(&url).json(&json!({ "observation": wrong, "expected_version": 2, "reason": "wrong patient" })).await;
+        assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+        let r = ask(&[&systolic[1], &systolic[2], &pulse, &theirs]).await;
+        assert_eq!(r.status_code(), StatusCode::UNPROCESSABLE_ENTITY, "{}", r.text());
+        assert_eq!(r.json::<Value>()["errors"], json!([
+            format!("{} was entered in error", systolic[1]),
+            format!("{pulse} is not a quantity this rule averages"),
+            format!("{theirs} is not a reading of this patient"),
+        ]));
+
+        // Nothing is chosen for the caller.
+        let one = &systolic[2];
+        let many = vec![one.as_str(); 101].join(",");
+        for bad in [String::new(), format!("?{rule}"), format!("?{rule}&readings="), format!("?readings={one}"),
+            format!("?rule=mean&readings={one}"), format!("?{rule}&readings=all"), format!("?{rule}&readings={one},{one}"),
+            format!("?{rule}&readings={many}")] {
+            let r = server.get(&format!("{path}{bad}")).await;
+            assert_eq!(r.status_code(), StatusCode::BAD_REQUEST, "{bad}: {}", r.text());
+        }
+        let r = server.get(&format!("/api/patients/00000000-0000-4000-8000-000000000000/observations/average?{rule}&readings={one}")).await;
+        assert_eq!(r.status_code(), StatusCode::NOT_FOUND);
+
+        // The audit rows hold the rule and counts, and no value.
+        let rows = sqlx::query("SELECT (detail - 'request_id')::text AS d FROM audit_events WHERE patient_ref = $1 AND detail ? 'average'")
+            .bind(format!("Patient/{me}"))
+            .fetch_all(&ctx.pool())
+            .await
+            .unwrap();
+        assert_eq!(rows.len(), 3);
+        for row in rows {
+            let d = row.get::<String, _>("d");
+            assert!(d.contains("\"readings\"") && !d.contains("130") && !d.contains("137") && !d.contains("141"), "{d}");
+        }
+    })
+    .await;
+}
+
+/// OQ-6: a calculated value is off unless the deployment turns it on, and the refusal says so.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn an_average_is_off_unless_the_deployment_turns_calculators_on() {
+    let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let settings: Vec<(&str, &str)> = vec![("DB_URL", &db_url), ("EPR_REQUIRE_AUTH", "false")];
+    request_with::<App, _, _>(&settings, |server, _ctx| async move {
+        let person = json!({ "names": [{ "family": format!("Averageoff{}", nanos()), "given": ["A"] }], "birth_date": dob() });
+        let made = server.post("/api/patients").json(&json!({ "patient": person })).await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let id = made.json::<Value>()["id"].as_str().unwrap().to_string();
+        let r = server
+            .get(&format!("/api/patients/{id}/observations/average?rule=nice-ng136-home-blood-pressure&readings={id}"))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::NOT_FOUND, "{}", r.text());
+        assert!(r.text().contains("switched off"), "{}", r.text());
+    })
+    .await;
+}

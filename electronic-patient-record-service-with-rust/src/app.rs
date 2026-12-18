@@ -374,6 +374,12 @@ impl App {
         if crate::permission::init().map_err(Error::Message)? {
             tracing::info!("a permission basis is required for staff reads of clinical content");
         }
+        // Calculated values (OQ-6): off unless set; a bad setting stops the service starting.
+        if crate::controllers::calculators::init().map_err(Error::Message)? {
+            tracing::warn!(
+                "EPR_CALCULATORS is on: the service calculates values a clinician may decide on, and the project has made no medical device assessment of them"
+            );
+        }
         // Expired idempotency keys hold answers that can name a patient: remove them (OF-1).
         // A missing or out-of-date table stops the service here, not at its first keyed create.
         let keys = crate::idempotency::keys(ctx.pool())
