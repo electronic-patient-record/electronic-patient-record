@@ -268,6 +268,7 @@ pub(super) async fn raise(
         Action::Create,
         tx,
         result,
+        &patient,
         &referral_id,
         StatusCode::CREATED,
     )
@@ -319,6 +320,7 @@ pub(super) async fn amend(
         Action::Update,
         tx,
         result,
+        &patient,
         &referral_id,
         StatusCode::OK,
     )
@@ -336,6 +338,7 @@ async fn finish(
     action: Action,
     mut tx: sqlx::Transaction<'static, sqlx::Postgres>,
     result: Result<StoredSuspicion, StoreError>,
+    patient: &str,
     referral_id: &str,
     status: StatusCode,
 ) -> Response {
@@ -349,9 +352,13 @@ async fn finish(
                     outcome: 0,
                     purpose,
                     resource: RESOURCE,
-                    patient_id: Some(&stored.patient_id),
+                    patient_id: Some(&patient.to_ascii_lowercase()),
                 },
-                written(&stored, referral_id),
+                with_records(
+                    written(&stored, referral_id),
+                    patient,
+                    [stored.patient_id.as_str()],
+                ),
             )
             .await
             {
@@ -424,12 +431,16 @@ pub(super) async fn end(
                     resource: RESOURCE,
                     patient_id: Some(&patient),
                 },
-                serde_json::json!({
-                    "suspicion": true,
-                    "referral": referral_id,
-                    "version": request.expected_version,
-                    "ended": request.outcome.kind.word(),
-                }),
+                with_records(
+                    serde_json::json!({
+                        "suspicion": true,
+                        "referral": referral_id,
+                        "version": request.expected_version,
+                        "ended": request.outcome.kind.word(),
+                    }),
+                    &patient,
+                    history.versions.iter().map(|v| v.patient_id.as_str()),
+                ),
             )
             .await
             {
@@ -503,11 +514,15 @@ pub(super) async fn mark_outcome_in_error(
                     resource: RESOURCE,
                     patient_id: Some(&patient),
                 },
-                serde_json::json!({
-                    "suspicion": true,
-                    "referral": referral_id,
-                    "outcome_entered_in_error": request.seq,
-                }),
+                with_records(
+                    serde_json::json!({
+                        "suspicion": true,
+                        "referral": referral_id,
+                        "outcome_entered_in_error": request.seq,
+                    }),
+                    &patient,
+                    history.versions.iter().map(|v| v.patient_id.as_str()),
+                ),
             )
             .await
             {

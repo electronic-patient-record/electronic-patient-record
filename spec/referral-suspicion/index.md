@@ -108,7 +108,8 @@ suspicion (RFC 3339, not in the future), an optional `subtype` `{scheme, code}` 
 instruction, `patient_told` (`told`, `not-told`), and the pathway, version, band, factors and agreement the pathway
 asks for. Version 1 is as raised; every later version is an amendment with a reason, and one that changes nothing is
 refused. Each version lists the fields it `changed` and carries its own plan, so moving the point of suspicion moves
-the due days and the earlier version keeps its own.
+the due days and the earlier version keeps its own. A suspicion follows its referral through a merge, and is stored on
+the record the referral was made on ([rule 8](../interoperability/closed-loop-referral.md#rules-each-from-the-source-to-be-checked-against-360x)).
 
 It is authorised as `Condition` (a provisional diagnosis): role, care relationship, purpose and consent. A read with
 the `patient-access` purpose is refused until RS-4 decides what a patient sees. The audit row holds ids, versions and

@@ -475,3 +475,164 @@ async fn a_deployments_own_reasons_reach_the_care_team_and_the_patient_and_nobod
     .await;
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// CQ-76 (H-020): a merge hides no referral. One made on a record that is now merged into another is on the surviving
+/// chart, with its history, its next step and its suspicion; what is written there goes on the referral's own record, so an
+/// unmerge leaves the two charts as if each had been used alone. From any other chart it is still a miss.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_referral_follows_a_merge_and_goes_back_with_an_unmerge() {
+    use electronic_patient_record::referral::{Actor, Event};
+    use electronic_patient_record::{links, referrals_store};
+    let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let settings: Vec<(&str, &str)> = vec![("DB_URL", &db_url), ("EPR_REQUIRE_AUTH", "false")];
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        let person = json!({ "names": [{ "family": format!("Mergedreferral{}", nanos()), "given": ["R"] }], "birth_date": dob() });
+        let mut people = Vec::new();
+        for _ in 0..3 {
+            let made = server
+                .post("/api/patients")
+                .json(&json!({ "patient": person, "override_reason": "referral merge test" }))
+                .await;
+            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+            people.push(made.json::<Value>()["id"].as_str().unwrap().to_string());
+        }
+        let (kept, gone, other) = (&people[0], &people[1], &people[2]);
+        let send = async |patient: &str, recipient: &str, replaces: Option<&str>| {
+            let mut referral = json!({ "recipient": recipient, "reason": "r", "question": "q", "priority": "urgent" });
+            if let Some(old) = replaces {
+                referral["replaces"] = json!(old);
+            }
+            server
+                .post(&format!("/api/patients/{patient}/referrals"))
+                .json(&json!({ "referral": referral }))
+                .await
+        };
+        let sent = async |patient: &str, recipient: &str| {
+            let r = send(patient, recipient, None).await;
+            assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+            r.json::<Value>()["id"].as_str().unwrap().to_string()
+        };
+        let on = async |patient: &str| -> Vec<(String, String)> {
+            let r = server.get(&format!("/api/patients/{patient}/referrals")).await;
+            assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+            let mut found: Vec<_> = r.json::<Value>()["referrals"].as_array().unwrap().iter()
+                .map(|r| (r["id"].as_str().unwrap().to_string(), r["patient_id"].as_str().unwrap().to_string()))
+                .collect();
+            found.sort();
+            found
+        };
+        let own = sent(kept, "Own clinic").await;
+        let theirs = sent(gone, "Their clinic").await;
+        let redirected = sent(gone, "Wrong clinic").await;
+        let sorted = |mut v: Vec<(String, String)>| { v.sort(); v };
+        let of = |id: &str, patient: &str| (id.to_string(), patient.to_string());
+        assert_eq!(on(kept).await, [of(&own, kept)], "apart");
+
+        links::merge(&ctx.pool(), kept, gone, "admin", "same person").await.expect("merge");
+        // All three are on the surviving chart, each naming the record it was made on; the old chart has its own only.
+        assert_eq!(on(kept).await, sorted(vec![of(&own, kept), of(&theirs, gone), of(&redirected, gone)]));
+        assert_eq!(on(gone).await, sorted(vec![of(&theirs, gone), of(&redirected, gone)]));
+        assert!(on(other).await.is_empty());
+
+        // Its history and its next step, from the surviving chart and from no other.
+        let at = |patient: &str, rest: &str| format!("/api/patients/{patient}/referrals/{theirs}{rest}");
+        let step = json!({ "event": "request-cancel", "expected_version": 1, "note": "sent twice" });
+        let suspicion = json!({
+            "condition": "Suspected heart failure", "point_of_suspicion": "2026-11-09T09:30:00Z",
+            "source": "clinician", "by": "Dr Gwen Hughes", "patient_told": "not-told",
+            "grounds": { "kind": "criterion", "detail": "breathless" },
+            "pathway": "suspected-cancer-wales", "pathway_version": 1
+        });
+        assert_eq!(server.get(&at(other, "")).await.status_code(), StatusCode::NOT_FOUND);
+        assert_eq!(server.post(&at(other, "/events")).json(&step).await.status_code(), StatusCode::NOT_FOUND);
+        assert_eq!(server.get(&at(other, "/suspicion")).await.status_code(), StatusCode::NOT_FOUND);
+        let r = server.post(&at(other, "/suspicion")).json(&json!({ "suspicion": suspicion })).await;
+        assert_eq!(r.status_code(), StatusCode::NOT_FOUND, "{}", r.text());
+        let r = server.post(&at(kept, "/events")).json(&step).await;
+        assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+        assert_eq!(r.json::<Value>()["patient_id"], json!(gone), "a step goes on the referral's own record");
+        let r = server.get(&at(kept, "")).await;
+        assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+        assert_eq!(r.json::<Value>()["versions"].as_array().unwrap().len(), 2);
+
+        // Its suspicion: raised, amended, ended and reopened from the surviving chart, and kept with the referral.
+        let r = server.post(&at(kept, "/suspicion")).json(&json!({ "suspicion": suspicion })).await;
+        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+        assert_eq!(r.json::<Value>()["patient_id"], json!(gone));
+        let mut earlier = suspicion.clone();
+        earlier["point_of_suspicion"] = json!("2026-11-02T09:30:00Z");
+        let r = server
+            .put(&at(kept, "/suspicion"))
+            .json(&json!({ "suspicion": earlier, "expected_version": 1, "reason": "seen a week before" }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+        assert_eq!(r.json::<Value>()["patient_id"], json!(gone));
+        let r = server
+            .post(&at(kept, "/suspicion/outcome"))
+            .json(&json!({ "outcome": { "kind": "ruled-out", "by": "Dr Owen", "detail": "normal echocardiogram" }, "expected_version": 2 }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+        let r = server
+            .post(&at(kept, "/suspicion/outcome/entered-in-error"))
+            .json(&json!({ "seq": 1, "reason": "wrong patient's echo" }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+        assert_eq!(r.json::<Value>()["open"], json!(true));
+        for table in ["referral_suspicion_versions", "referral_suspicion_outcomes", "referral_suspicion_outcome_errors"] {
+            let owners: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+                "SELECT DISTINCT patient_id::text FROM {table} WHERE referral_id = $1::uuid"
+            )))
+            .bind(&theirs)
+            .fetch_all(&ctx.pool())
+            .await
+            .unwrap();
+            assert_eq!(owners, [gone.as_str()], "{table}");
+        }
+
+        // A redirected referral of the old record can be replaced from the surviving chart, and from no other.
+        referrals_store::advance(
+            &ctx.pool(),
+            &redirected,
+            1,
+            referrals_store::Step {
+                actor: Actor::Recipient,
+                by: "recipient",
+                event: Event::Redirect,
+                note: Some("not ours"),
+                missed: None,
+            },
+            jiff::Timestamp::now(),
+        )
+        .await
+        .expect("redirect");
+        let r = send(other, "Right clinic", Some(&redirected)).await;
+        assert_eq!(r.status_code(), StatusCode::UNPROCESSABLE_ENTITY, "{}", r.text());
+        let r = send(kept, "Right clinic", Some(&redirected)).await;
+        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+        let replacement = r.json::<Value>()["id"].as_str().unwrap().to_string();
+
+        // Audited as the chart that was opened, naming the record that contributed (AG-6).
+        let rows: Vec<Value> = sqlx::query_scalar(
+            "SELECT detail FROM audit_events WHERE patient_ref = $1 AND outcome = 0 AND detail->'records' = $2",
+        )
+        .bind(format!("Patient/{kept}"))
+        .bind(json!([gone]))
+        .fetch_all(&ctx.pool())
+        .await
+        .unwrap();
+        let has = |key: &str| rows.iter().any(|d| d.get(key).is_some());
+        for key in ["referrals", "versions", "event", "changed", "ended", "outcome_entered_in_error"] {
+            assert!(has(key), "no row with {key}: {rows:?}");
+        }
+
+        links::unmerge(&ctx.pool(), kept, gone, "admin", "different people").await.expect("unmerge");
+        assert_eq!(on(kept).await, sorted(vec![of(&own, kept), of(&replacement, kept)]));
+        assert_eq!(on(gone).await, sorted(vec![of(&theirs, gone), of(&redirected, gone)]));
+        assert_eq!(server.get(&at(kept, "")).await.status_code(), StatusCode::NOT_FOUND);
+        assert_eq!(server.get(&at(kept, "/suspicion")).await.status_code(), StatusCode::NOT_FOUND);
+        let r = server.get(&at(gone, "/suspicion")).await;
+        assert_eq!(r.json::<Value>()["current"]["version"], json!(2));
+    })
+    .await;
+}

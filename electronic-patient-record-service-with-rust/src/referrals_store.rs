@@ -10,6 +10,7 @@
 //! this is called.
 
 use crate::ids;
+use crate::links;
 use crate::missed;
 use crate::patients_store::StoreError;
 use crate::pool::Db;
@@ -310,7 +311,22 @@ async fn raise(
     .map(|_| ())
 }
 
-/// Refuse to replace a referral that is not this patient's, not redirected, or already replaced. A
+/// Whether a referral made on the record `owner` is on the chart of `patient_id`: made on that record, or on one that is
+/// merged into it. Every route that takes a referral's id asks this, so that the list and the steps agree.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] when the read fails.
+pub async fn on_chart(
+    db: impl Into<Db<'_>>,
+    patient_id: &str,
+    owner: &str,
+) -> Result<bool, StoreError> {
+    let linked = links::linked_ids(db, patient_id).await?;
+    Ok(linked.iter().any(|id| id == owner))
+}
+
+/// Refuse to replace a referral that is not on this patient's chart, not redirected, or already replaced. A
 /// lock on the old referral's rows makes two replacements at once wait for each other.
 async fn replaceable(
     db: &mut sqlx::PgConnection,
@@ -333,7 +349,7 @@ async fn replaceable(
         row.try_get("patient_id").map_err(db_err)?,
         row.try_get("state").map_err(db_err)?,
     );
-    if owner != patient {
+    if !on_chart(&mut *db, patient, &owner).await? {
         return Err(refuse(
             "the referral replaced does not exist on this record",
         ));
@@ -383,7 +399,8 @@ pub async fn current(
     row_to_referral(&row)
 }
 
-/// A patient's referrals, current version of each, newest first.
+/// A patient's referrals, current version of each, newest first: those made on this record and on the records merged
+/// into it, each still naming its own.
 ///
 /// # Errors
 ///
@@ -394,15 +411,13 @@ pub async fn for_patient(
 ) -> Result<Vec<StoredReferral>, StoreError> {
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let db = &mut *conn;
-    let Some(id) = ids::uuid(patient_id) else {
-        return Ok(Vec::new());
-    };
+    let records = ids::uuids(&links::linked_ids(&mut *db, patient_id).await?);
     let rows = sqlx::query(AssertSqlSafe(format!(
-        "SELECT {} FROM referral_current WHERE patient_id = $1::uuid
+        "SELECT {} FROM referral_current WHERE patient_id = ANY($1::uuid[])
                  ORDER BY recorded_at DESC, referral_id",
         columns()
     )))
-    .bind(id)
+    .bind(records)
     .fetch_all(&mut *db)
     .await
     .map_err(db_err)?;

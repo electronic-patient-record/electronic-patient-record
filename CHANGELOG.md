@@ -39,6 +39,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - A merge no longer hides the old record's referrals (CQ-76)
+
+- **Fixed, clinical:** once two records were merged, the old record's referrals were missing from the surviving chart, and no step could be taken on them from there (H-020). They are now in its list, with their history, next steps and suspicions, and a redirected one can be replaced from it. Each still names the record it was made on, and what is written goes on that record, so an unmerge puts them back. From any other chart a referral's id is still a miss.
+- **Changed:** the audit row of a step or a suspicion change names the chart that was opened, and the other record in `records`, as for results and allergies (AG-6).
+- **Not done / not verified:** the screen does not yet say which referrals came from a merged record. A task raised by a referral still names only the old record, so it is not among the surviving chart's tasks. A message that names a suspicion is still withheld when it is addressed to the surviving record, even if the patient was told. No clinician has read the rule.
+
 ## 2026-12-18 - Results as they stood at a past time (EH-15, in part)
 
 - **Added, clinical:** `GET /api/patients/{id}/results/as-at?time=` gives the results that had been filed by a past time, as they stood then, with the sign-offs made by then, the merges of then and whether the record has changed since (H-068). One signed off later reads as unsigned. The access decision is today's, as for the list.
