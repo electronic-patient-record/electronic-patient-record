@@ -178,6 +178,12 @@ async fn a_suspicion_keeps_its_point_of_suspicion_and_follows_its_pathway() {
         let raised: Value = raised.json();
         assert_eq!(raised["plan"]["priority"], "urgent");
         assert_eq!(raised["plan"]["approved"], false, "a draft pathway says so");
+        // OM-1: the version it was raised under says where it comes from; the one offered carries its own.
+        assert_eq!(raised["plan"]["rule_source"]["predictive"], "no", "{raised}");
+        assert_eq!(raised["plan"]["rule_source"]["evidence_on"], "not-known");
+        assert!(raised["plan"]["rule_source"]["approved_by"].is_null(), "{raised}");
+        assert!(!raised["plan"]["rule_source"]["evidence"].as_str().unwrap().contains("WDDPCS"), "version 1's");
+        assert!(wales["source"]["evidence"].as_str().unwrap().contains("WDDPCS"), "version 2's");
         assert_eq!(raised["plan"]["targets"][0]["due_on"], "2026-12-07");
         assert_eq!(raised["plan"]["targets"][1]["due_on"], "2027-01-10");
 

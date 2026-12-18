@@ -10,6 +10,8 @@
 # Rules the service checks when it reads this file (`electronic-patient-record-domain/src/pathways.rs`):
 # - versions of one pathway run 1, 2, 3 ... and none is removed, because a stored suspicion names its
 #   pathway version;
+# - a pathway says where it comes from in [pathway.source] (OM-1): author, evidence, evidence_on (YYYY-MM-DD),
+#   population, limits and predictive (yes, no, not-known); none may be empty, and not-known is written;
 # - approved_by and approved_on are both given (a YYYY-MM-DD day) or both empty;
 # - a pathway either has bands (the writer must choose one) or its own priority and targets, not both;
 # - a target is a whole number of days from the clock start, 0 (the same day) to 365;
@@ -31,6 +33,14 @@ clock_from = "point-of-suspicion"
 priority = "urgent"
 no_target_reason = ""
 
+[pathway.source]
+author = "This project's maintainers, as an example for development"
+evidence = "The sources listed as WNOP, GOVWNEW and WCWT in spec/referral-suspicion/index.md"
+evidence_on = "not-known"
+population = "People in Wales with a suspected cancer"
+limits = "A draft no clinician has approved. Its figures were read on 2026-11-09 through search summaries, not the guideline pages, and pauses in the clock are not modelled."
+predictive = "no"
+
 [[pathway.target]]
 id = "diagnosis"
 text = "Diagnosed and staged (national optimal pathway)"
@@ -50,6 +60,14 @@ approved_by = ""
 approved_on = ""
 clock_from = "referral-sent"
 no_target_reason = ""
+
+[pathway.source]
+author = "This project's maintainers, as an example for development"
+evidence = "The source listed as NG12 in spec/referral-suspicion/index.md"
+evidence_on = "not-known"
+population = "People in England with a suspected cancer"
+limits = "A draft no clinician has approved. Its figures were read on 2026-11-09 through search summaries, not the guideline pages, and pauses in the clock are not modelled."
+predictive = "no"
 
 [[pathway.band]]
 id = "very-urgent"
@@ -90,6 +108,14 @@ priority = "stat"
 instruction = "Same day to a multidisciplinary paediatric diabetes team; suspected DKA goes straight to hospital"
 no_target_reason = ""
 
+[pathway.source]
+author = "This project's maintainers, as an example for development"
+evidence = "The source listed as NG18 in spec/referral-suspicion/index.md"
+evidence_on = "not-known"
+population = "Children and young people with suspected type 1 diabetes"
+limits = "A draft no clinician has approved. Its figures were read on 2026-11-09 through search summaries, not the guideline pages, and pauses in the clock are not modelled."
+predictive = "no"
+
 [[pathway.target]]
 id = "seen"
 text = "Seen by the paediatric diabetes team"
@@ -104,6 +130,14 @@ approved_by = ""
 approved_on = ""
 clock_from = "point-of-suspicion"
 no_target_reason = ""
+
+[pathway.source]
+author = "This project's maintainers, as an example for development"
+evidence = "The source listed as NG106 in spec/referral-suspicion/index.md"
+evidence_on = "not-known"
+population = "People with suspected heart failure"
+limits = "A draft no clinician has approved. Its figures were read on 2026-11-09 through search summaries, not the guideline pages, and pauses in the clock are not modelled."
+predictive = "no"
 
 [[pathway.band]]
 id = "nt-probnp-above-2000"
@@ -139,6 +173,14 @@ priority = "urgent"
 instruction = "Refer quickly and untreated to a specialist in its differential diagnosis"
 no_target_reason = "The guideline says refer quickly and names no interval"
 
+[pathway.source]
+author = "This project's maintainers, as an example for development"
+evidence = "The source listed as NG71 in spec/referral-suspicion/index.md"
+evidence_on = "not-known"
+population = "People with suspected Parkinson's disease"
+limits = "A draft no clinician has approved. Its figures were read on 2026-11-09 through search summaries, not the guideline pages, and pauses in the clock are not modelled."
+predictive = "no"
+
 [[pathway]]
 id = "dementia"
 version = 1
@@ -151,6 +193,14 @@ priority = "routine"
 needs_agreement = true
 no_target_reason = "The guideline names no interval for referral to a memory service"
 
+[pathway.source]
+author = "This project's maintainers, as an example for development"
+evidence = "The source listed as NG97 in spec/referral-suspicion/index.md"
+evidence_on = "not-known"
+population = "People with suspected dementia"
+limits = "A draft no clinician has approved. Its figures were read on 2026-11-09 through search summaries, not the guideline pages, and pauses in the clock are not modelled."
+predictive = "no"
+
 [[pathway]]
 id = "obstructive-sleep-apnoea"
 version = 1
@@ -161,6 +211,14 @@ approved_on = ""
 clock_from = "point-of-suspicion"
 priority = "routine"
 no_target_reason = "The guideline names no interval; it asks for faster referral in the circumstances listed"
+
+[pathway.source]
+author = "This project's maintainers, as an example for development"
+evidence = "The source listed as NG202 in spec/referral-suspicion/index.md"
+evidence_on = "not-known"
+population = "People with suspected obstructive sleep apnoea"
+limits = "A draft no clinician has approved. Its figures were read on 2026-11-09 through search summaries, not the guideline pages, and pauses in the clock are not modelled."
+predictive = "no"
 
 [[pathway.factor]]
 id = "vocational-driver"
@@ -194,6 +252,14 @@ approved_on = ""
 clock_from = "point-of-suspicion"
 priority = "urgent"
 no_target_reason = ""
+
+[pathway.source]
+author = "This project's maintainers, as an example for development"
+evidence = "The sources listed as WNOP, GOVWNEW, WCWT and WDDPCS in spec/referral-suspicion/index.md"
+evidence_on = "not-known"
+population = "People in Wales with a suspected cancer"
+limits = "A draft no clinician has approved. Its figures were read on 2026-11-09 through search summaries, not the guideline pages, and pauses in the clock are not modelled."
+predictive = "no"
 
 [[pathway.target]]
 id = "diagnosis"
@@ -284,6 +350,14 @@ clock_from = "point-of-suspicion"
 priority = "routine"
 needs_agreement = true
 no_target_reason = "The guideline names no interval for referral to a memory service"
+
+[pathway.source]
+author = "This project's maintainers, as an example for development"
+evidence = "The source listed as NG97 in spec/referral-suspicion/index.md"
+evidence_on = "not-known"
+population = "People with suspected dementia"
+limits = "A draft no clinician has approved. Its figures were read on 2026-11-09 through search summaries, not the guideline pages, and pauses in the clock are not modelled."
+predictive = "no"
 
 [pathway.subtypes]
 scheme = "generic-dementia-type"

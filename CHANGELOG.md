@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - Every suspicion pathway says where it comes from (OM-1; H-053)
+
+- **Added:** each pathway version must give its author, its evidence and the evidence's day, whom it is for, its known limits and whether it predicts; one that leaves any out or blank is refused. A suspicion's plan has them as `rule_source`, with who approved the version and when, for the version it was raised under.
+- **Breaking for a site's own catalogue:** a `suspicion_pathways.toml` without `[pathway.source]` no longer builds.
+- **Not done / not verified:** the screen does not show it yet. The built-in attributes are the maintainers' own: they say that the figures came from search summaries and that no clinician has approved them, and the day of the evidence is `not-known`. No date or priority changed.
+
 ## 2026-12-18 - The team's tasks show where their rule comes from (OM-1; H-059)
 
 - **Added, clinical:** each task has "Where this rule comes from", closed until asked for: who wrote the rule, its evidence and the evidence's day, whom it is meant for, its known limits, whether it predicts a risk, and who approved it. What nobody can give says "Not known", a draft says so, and a rule version the service no longer runs is named with a sentence, not another version's source.

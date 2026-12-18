@@ -792,11 +792,12 @@ fn pathway_schemas() -> Value {
         },
         "SuspicionPathway": {
             "type": "object",
-            "required": ["id", "version", "title", "sources", "approved_by", "approved_on", "clock_from", "needs_agreement", "no_target_reason", "target", "band", "factor"],
+            "required": ["id", "version", "title", "sources", "source", "approved_by", "approved_on", "clock_from", "needs_agreement", "no_target_reason", "target", "band", "factor"],
             "description": "One pathway version from the pathway catalogue (`suspicion_pathways.toml`), as the file spells it (target, band, factor are lists).",
             "properties": {
                 "id": {"type": "string"}, "version": {"type": "integer"}, "title": {"type": "string"},
                 "sources": {"type": "array", "items": {"type": "string"}},
+                "source": rule_source_schema(),
                 "approved_by": {"type": "string", "description": "Empty: a draft."}, "approved_on": {"type": "string"},
                 "clock_from": {"enum": ["point-of-suspicion", "referral-sent"]},
                 "priority": {"enum": ["routine", "urgent", "asap", "stat"], "description": "Absent when the pathway has bands."},
@@ -851,7 +852,7 @@ fn suspicion_schemas() -> Value {
         },
         "SuspicionPlan": {
             "type": "object",
-            "required": ["pathway", "version", "title", "approved", "latest_version", "clock_from", "clock_start", "time_zone", "priority", "instruction", "targets", "no_target_reason", "subtype"],
+            "required": ["pathway", "version", "title", "approved", "latest_version", "clock_from", "clock_start", "time_zone", "priority", "instruction", "targets", "no_target_reason", "subtype", "rule_source"],
             "description": "The pathway's priority and target due days for this suspicion, worked out when read. The PAS owns the reported clock.",
             "properties": {
                 "pathway": {"type": "string"}, "version": {"type": "integer"}, "title": {"type": "string"},
@@ -867,6 +868,7 @@ fn suspicion_schemas() -> Value {
                     "due_on": {"type": "string", "description": "YYYY-MM-DD, a day in the plan's time_zone."},
                     "overdue": {"type": "boolean"}}}},
                 "no_target_reason": {"type": ["string", "null"]},
+                "rule_source": approved_source_schema(),
                 "subtype": {"description": "The subtype chosen, named from the pathway's list; null when none.",
                     "oneOf": [{"type": "object", "required": ["scheme", "title", "code", "name"], "properties": {
                         "scheme": {"type": "string"}, "title": {"type": "string"}, "code": {"type": "string"}, "name": {"type": "string"}}},
@@ -1108,7 +1110,7 @@ fn task_schemas() -> Value {
         "description": "YYYY-MM-DD, the latest reminder sent (EPR_TASK_REMINDER_MINUTES); null when never reminded."}),
     );
     crate::json::push_at(&mut item, "required", json!("rule_source"));
-    let mut source = rule_source_schema();
+    let mut source = approved_source_schema();
     crate::json::set(&mut source, "type", json!(["object", "null"]));
     crate::json::set(
         &mut source,
@@ -1117,14 +1119,6 @@ fn task_schemas() -> Value {
             "Where the rule version that made the task comes from (OM-1), as the rules now running give it. `not-known` is a value, shown as written. Null when the running rules do not hold that version."
         ),
     );
-    for key in ["approved_by", "approved_on"] {
-        crate::json::push_at(&mut source, "required", json!(key));
-        crate::json::set_at(
-            &mut source,
-            &["properties", key],
-            json!({"type": ["string", "null"], "description": "Null for a draft."}),
-        );
-    }
     crate::json::set_at(&mut item, &["properties", "rule_source"], source);
     crate::json::set(
         &mut item,
@@ -1147,6 +1141,20 @@ fn rule_source_schema() -> Value {
             "evidence_on": {"type": "string", "description": "A YYYY-MM-DD day, or `not-known`."},
             "population": {"type": "string"}, "limits": {"type": "string"},
             "predictive": {"enum": ["yes", "no", "not-known"]}}})
+}
+
+/// [`rule_source_schema`] with the approval of that version, as `RuleSource` writes it.
+fn approved_source_schema() -> Value {
+    let mut source = rule_source_schema();
+    for key in ["approved_by", "approved_on"] {
+        crate::json::push_at(&mut source, "required", json!(key));
+        crate::json::set_at(
+            &mut source,
+            &["properties", key],
+            json!({"type": ["string", "null"], "description": "Null for a draft."}),
+        );
+    }
+    source
 }
 
 /// The task schemas other than the list item, which [`task_schemas`] builds from `Task`.

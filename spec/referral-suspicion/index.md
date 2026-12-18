@@ -80,6 +80,7 @@ new version never changes the dates of an old suspicion. Each pathway version ha
 |---|---|---|
 | `id`, `version`, `title` | Versions run 1, 2, 3 and none is removed | `suspected-cancer-wales` v1 |
 | `sources` | Keys in this page's source list | `WNOP`, `GOVWNEW` |
+| `[pathway.source]` | Where it comes from (OM-1): author, evidence, the evidence's day, whom it is for, known limits, whether it predicts. All required and none empty; `not-known` is written, and shown as written | every built-in one: "A draft no clinician has approved..." |
 | `approved_by`, `approved_on` | Both, or neither; neither is a **draft**, shown as one | empty: every built-in pathway is a draft |
 | `clock_from` | `point-of-suspicion` or `referral-sent` | Wales counts from suspicion; England's 28 days from referral |
 | `priority` and `target`s | A referral priority (`routine`, `urgent`, `asap`, `stat`) and targets in days from the clock start (0 is the same day, at most 365) | diagnosis 28 days, first treatment 62 |
@@ -92,7 +93,7 @@ new version never changes the dates of an old suspicion. Each pathway version ha
 
 For one suspicion, the plan is the pathway's (or band's) priority raised by every factor that applies, and each
 target's **due day**: the clock start's day in the site's time zone (`EPR_SITE_TIME_ZONE`, UTC when unset; the plan names it as `time_zone`) plus the target's days. A target is **overdue** once that day has
-passed, so a same-day target is overdue from the next day. These are the record's view of the dates, for the screen and
+passed, so a same-day target is overdue from the next day. The plan carries `rule_source`: the source attributes and the approval (null for a draft) of the pathway version the suspicion was raised under (OM-1). These are the record's view of the dates, for the screen and
 the referrer's list; the PAS owns the reported clock, its pauses and its stops (PA-15).
 
 The built-in pathways are the seven conditions on this page, with the figures from the table above; they are examples

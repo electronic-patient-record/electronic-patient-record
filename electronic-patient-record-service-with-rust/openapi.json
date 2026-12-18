@@ -8808,6 +8808,43 @@
               "stat"
             ]
           },
+          "source": {
+            "description": "Where the rule comes from (OM-1). Every attribute is given; `not-known` is a value, shown as written.",
+            "properties": {
+              "author": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "evidence_on": {
+                "description": "A YYYY-MM-DD day, or `not-known`.",
+                "type": "string"
+              },
+              "limits": {
+                "type": "string"
+              },
+              "population": {
+                "type": "string"
+              },
+              "predictive": {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not-known"
+                ]
+              }
+            },
+            "required": [
+              "author",
+              "evidence",
+              "evidence_on",
+              "population",
+              "limits",
+              "predictive"
+            ],
+            "type": "object"
+          },
           "sources": {
             "items": {
               "type": "string"
@@ -8893,6 +8930,7 @@
           "version",
           "title",
           "sources",
+          "source",
           "approved_by",
           "approved_on",
           "clock_from",
@@ -8945,6 +8983,59 @@
               "asap",
               "stat"
             ]
+          },
+          "rule_source": {
+            "description": "Where the rule comes from (OM-1). Every attribute is given; `not-known` is a value, shown as written.",
+            "properties": {
+              "approved_by": {
+                "description": "Null for a draft.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "approved_on": {
+                "description": "Null for a draft.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "author": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "evidence_on": {
+                "description": "A YYYY-MM-DD day, or `not-known`.",
+                "type": "string"
+              },
+              "limits": {
+                "type": "string"
+              },
+              "population": {
+                "type": "string"
+              },
+              "predictive": {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not-known"
+                ]
+              }
+            },
+            "required": [
+              "author",
+              "evidence",
+              "evidence_on",
+              "population",
+              "limits",
+              "predictive",
+              "approved_by",
+              "approved_on"
+            ],
+            "type": "object"
           },
           "subtype": {
             "description": "The subtype chosen, named from the pathway's list; null when none.",
@@ -9033,7 +9124,8 @@
           "instruction",
           "targets",
           "no_target_reason",
-          "subtype"
+          "subtype",
+          "rule_source"
         ],
         "type": "object"
       },

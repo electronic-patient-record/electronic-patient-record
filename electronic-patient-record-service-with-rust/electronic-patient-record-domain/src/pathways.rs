@@ -15,6 +15,7 @@
 //! reported (PA-15), and its pauses and stops are not modelled here.
 
 use crate::referral::Priority;
+use crate::source_attributes::{RuleSource, SourceAttributes};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
@@ -117,6 +118,8 @@ pub struct Pathway {
     pub title: String,
     /// Where the figures came from (keys in the spec's source list).
     pub sources: Vec<String>,
+    /// Where it comes from (OM-1): required, every attribute given or `not-known`.
+    pub source: SourceAttributes,
     /// The clinical approver; empty when not approved.
     pub approved_by: String,
     /// The day of approval, `YYYY-MM-DD`; empty when not approved.
@@ -212,6 +215,9 @@ fn check(p: &Pathway) -> Result<(), String> {
             "suspicion pathways: {name} needs an id, a title and its sources"
         ));
     }
+    p.source
+        .check()
+        .map_err(|e| format!("suspicion pathways: {name}: {e}"))?;
     match (
         p.bands.is_empty(),
         p.priority.is_some(),
@@ -442,6 +448,8 @@ pub struct Plan {
     pub no_target_reason: Option<String>,
     /// The subtype chosen, named from the pathway's list; `None` when none was chosen.
     pub subtype: Option<NamedSubtype>,
+    /// Where this pathway version comes from, and its approval (OM-1).
+    pub rule_source: RuleSource,
 }
 
 /// A subtype with its name and list, for the screen.
@@ -521,6 +529,7 @@ pub fn plan(
                 name: named.name.clone(),
             })
         }),
+        rule_source: RuleSource::of(&p.source, &p.approved_by, &p.approved_on),
     })
 }
 
@@ -786,11 +795,30 @@ mod tests {
         );
     }
 
+    /// OM-1: every pathway version says where it comes from, with nothing blank; the plan carries its own version's.
+    #[test]
+    fn every_pathway_says_where_it_comes_from_and_one_that_does_not_is_refused() {
+        for p in catalogue() {
+            assert_eq!(p.source.check(), Ok(()), "{} v{}", p.id, p.version);
+        }
+        let without = SOURCE.replacen("population = ", "people = ", 1);
+        assert_ne!(without, SOURCE);
+        assert!(parse(&without).unwrap_err().contains("people"));
+        let blank = SOURCE.replacen("evidence_on = \"not-known\"", "evidence_on = \"\"", 1);
+        assert_ne!(blank, SOURCE);
+        assert!(parse(&blank).unwrap_err().contains("evidence_on"));
+        let p = pathway("parkinsons", 1).unwrap();
+        let now: jiff::Timestamp = "2026-11-10T10:00:00Z".parse().unwrap();
+        let made = plan(p, &Choice::default(), now, now, jiff::tz::TimeZone::UTC).unwrap();
+        assert_eq!(made.rule_source.attributes, p.source);
+        assert_eq!(made.rule_source.approved_by, None, "a draft");
+    }
+
     #[test]
     fn a_bad_catalogue_is_refused() {
         let head = |v: i32, extra: &str| {
             format!(
-                "[[pathway]]\nid = \"x\"\nversion = {v}\ntitle = \"T\"\nsources = [\"S\"]\napproved_by = \"\"\napproved_on = \"\"\nclock_from = \"point-of-suspicion\"\n{extra}"
+                "[[pathway]]\nid = \"x\"\nversion = {v}\ntitle = \"T\"\nsources = [\"S\"]\nsource = {{ author = \"A\", evidence = \"not-known\", evidence_on = \"not-known\", population = \"P\", limits = \"not-known\", predictive = \"no\" }}\napproved_by = \"\"\napproved_on = \"\"\nclock_from = \"point-of-suspicion\"\n{extra}"
             )
         };
         let target = "[[pathway.target]]\nid = \"t\"\ntext = \"Seen\"\ndays = 14\n";
@@ -802,13 +830,13 @@ mod tests {
                 "should be version 1",
             ),
             (
-                "[[pathway]]\nid = \" \"\nversion = 1\ntitle = \"T\"\nsources = [\"S\"]\napproved_by = \"\"\napproved_on = \"\"\nclock_from = \"point-of-suspicion\"\npriority = \"urgent\"\nno_target_reason = \"\"\n"
+                "[[pathway]]\nid = \" \"\nversion = 1\ntitle = \"T\"\nsources = [\"S\"]\nsource = { author = \"A\", evidence = \"not-known\", evidence_on = \"not-known\", population = \"P\", limits = \"not-known\", predictive = \"no\" }\napproved_by = \"\"\napproved_on = \"\"\nclock_from = \"point-of-suspicion\"\npriority = \"urgent\"\nno_target_reason = \"\"\n"
                     .to_string()
                     + target,
                 "needs an id, a title and its sources",
             ),
             (
-                "[[pathway]]\nid = \"x\"\nversion = 1\ntitle = \"T\"\nsources = [\"S\"]\napproved_by = \"Dr A\"\napproved_on = \"not-a-day\"\nclock_from = \"point-of-suspicion\"\npriority = \"urgent\"\nno_target_reason = \"\"\n"
+                "[[pathway]]\nid = \"x\"\nversion = 1\ntitle = \"T\"\nsources = [\"S\"]\nsource = { author = \"A\", evidence = \"not-known\", evidence_on = \"not-known\", population = \"P\", limits = \"not-known\", predictive = \"no\" }\napproved_by = \"Dr A\"\napproved_on = \"not-a-day\"\nclock_from = \"point-of-suspicion\"\npriority = \"urgent\"\nno_target_reason = \"\"\n"
                     .to_string()
                     + target,
                 "approver and a YYYY-MM-DD day",
@@ -860,7 +888,7 @@ mod tests {
         assert!(ps.iter().any(|m| m.contains("has no bands")), "{ps:?}");
         assert!(ps.iter().any(|m| m.contains("given twice")), "{ps:?}");
 
-        let banded_toml = "[[pathway]]\nid = \"b\"\nversion = 1\ntitle = \"B\"\nsources = [\"S\"]\napproved_by = \"\"\napproved_on = \"\"\nclock_from = \"point-of-suspicion\"\nno_target_reason = \"\"\n[[pathway.band]]\nid = \"high\"\ntext = \"High\"\npriority = \"urgent\"\nneeds_result = false\n[[pathway.band.target]]\nid = \"t\"\ntext = \"Seen\"\ndays = 7\n";
+        let banded_toml = "[[pathway]]\nid = \"b\"\nversion = 1\ntitle = \"B\"\nsources = [\"S\"]\nsource = { author = \"A\", evidence = \"not-known\", evidence_on = \"not-known\", population = \"P\", limits = \"not-known\", predictive = \"no\" }\napproved_by = \"\"\napproved_on = \"\"\nclock_from = \"point-of-suspicion\"\nno_target_reason = \"\"\n[[pathway.band]]\nid = \"high\"\ntext = \"High\"\npriority = \"urgent\"\nneeds_result = false\n[[pathway.band.target]]\nid = \"t\"\ntext = \"Seen\"\ndays = 7\n";
         let banded = &parse(banded_toml).unwrap()[0];
         let ps = problems(
             banded,

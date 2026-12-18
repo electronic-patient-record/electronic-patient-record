@@ -97,6 +97,32 @@ impl SourceAttributes {
     }
 }
 
+/// The source attributes of one rule version with its approval, as an answer gives them: what a reader who asks "why"
+/// needs in one place.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct RuleSource {
+    /// Where it comes from.
+    #[serde(flatten)]
+    pub attributes: SourceAttributes,
+    /// Who approved that version; `None` for a draft.
+    pub approved_by: Option<String>,
+    /// The day it was approved, `YYYY-MM-DD`; `None` for a draft.
+    pub approved_on: Option<String>,
+}
+
+impl RuleSource {
+    /// From a rule's own fields, whose approver and day are empty for a draft.
+    #[must_use]
+    pub fn of(attributes: &SourceAttributes, approved_by: &str, approved_on: &str) -> RuleSource {
+        let said = |v: &str| Some(v.trim().to_string()).filter(|v| !v.is_empty());
+        RuleSource {
+            attributes: attributes.clone(),
+            approved_by: said(approved_by),
+            approved_on: said(approved_on),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -116,6 +142,16 @@ mod tests {
     fn every_attribute_given_is_accepted() {
         assert_eq!(full().check(), Ok(()));
         assert!(full().not_known().is_empty());
+    }
+
+    #[test]
+    fn a_draft_has_no_approver_rather_than_an_empty_one() {
+        let draft = serde_json::to_value(RuleSource::of(&full(), "", " ")).unwrap();
+        assert_eq!(draft["author"], "A team", "the attributes are not nested");
+        assert!(draft["approved_by"].is_null() && draft["approved_on"].is_null());
+        let approved = RuleSource::of(&full(), "Dr A", "2026-01-31");
+        assert_eq!(approved.approved_by.as_deref(), Some("Dr A"));
+        assert_eq!(approved.approved_on.as_deref(), Some("2026-01-31"));
     }
 
     #[test]

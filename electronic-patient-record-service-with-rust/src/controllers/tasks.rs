@@ -32,6 +32,7 @@ use axum::{
     http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
 };
+use electronic_patient_record_domain::source_attributes::RuleSource;
 use jiff::civil::Date;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -274,15 +275,12 @@ fn rule_source(rules: &[task_rules::Rule], id: &str, version: i32) -> serde_json
     let Some(rule) = task_rules::version_of(rules, id, version) else {
         return serde_json::Value::Null;
     };
-    let mut v = serde_json::to_value(&rule.source).unwrap_or_default();
-    for (key, said) in [
-        ("approved_by", &rule.approved_by),
-        ("approved_on", &rule.approved_on),
-    ] {
-        let said = Some(said.trim()).filter(|s| !s.is_empty());
-        crate::json::set(&mut v, key, said.into());
-    }
-    v
+    serde_json::to_value(RuleSource::of(
+        &rule.source,
+        &rule.approved_by,
+        &rule.approved_on,
+    ))
+    .unwrap_or_default()
 }
 
 /// `POST /api/tasks/{task_id}/close`: a person closes a task of a team whose role they hold, at the version read,
