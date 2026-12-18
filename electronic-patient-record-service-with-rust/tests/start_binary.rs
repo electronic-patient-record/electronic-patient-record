@@ -305,8 +305,106 @@ async fn a_request_is_logged_as_json_with_its_request_id_and_without_its_query_o
     );
 }
 
+/// The value of the counter `name` at `/metrics`, or `None` if nothing answers or it is not there.
+fn metric(port: u16, name: &str) -> Option<u64> {
+    let mut s = TcpStream::connect(("127.0.0.1", port)).ok()?;
+    s.set_read_timeout(Some(Duration::from_secs(2))).ok()?;
+    write!(
+        s,
+        "GET /metrics HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"
+    )
+    .ok()?;
+    let mut out = String::new();
+    s.read_to_string(&mut out).ok()?;
+    out.lines()
+        .find_map(|l| l.strip_prefix(name)?.strip_prefix(' '))
+        .and_then(|v| v.trim().parse().ok())
+}
+
+/// PQ-5: the real binary's key fetch is counted at `/metrics`, as classical from a key server without the hybrid and as
+/// hybrid from one with it. The certificate is not one the binary trusts: the key exchange is complete before that is
+/// looked at, so no key is taken and the count still moves.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn the_key_fetch_is_counted_by_its_key_exchange() {
+    use rustls::crypto::aws_lc_rs::kx_group::{X25519, X25519MLKEM768};
+    let url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let (base, _) = url.rsplit_once('/').expect("a database URL");
+    let name = format!("epr_pq5_{}", std::process::id());
+    let admin = PgPool::connect(&url).await.expect("connect admin");
+    let drop = format!("DROP DATABASE IF EXISTS {name} WITH (FORCE)");
+    for sql in [drop.clone(), format!("CREATE DATABASE {name}")] {
+        sqlx::raw_sql(AssertSqlSafe(sql))
+            .execute(&admin)
+            .await
+            .unwrap();
+    }
+    let certs = crate::mllp_feed::Certs::make();
+    let (hybrid, classical) = (
+        "epr_outbound_tls_hybrid_total",
+        "epr_outbound_tls_classical_total",
+    );
+    let mut seen = Vec::new();
+    for (groups, moves, stays) in [
+        (vec![X25519], classical, hybrid),
+        (vec![X25519MLKEM768, X25519], hybrid, classical),
+    ] {
+        let tls = crate::mllp_feed::tls_server_taking(&certs, groups, &[&rustls::version::TLS13]);
+        let keys = TcpListener::bind("127.0.0.1:0").unwrap();
+        let keys_url = format!("https://{}/keys", keys.local_addr().unwrap());
+        // Ends with the test's process. Each fetch is refused by the client at the certificate.
+        std::thread::spawn(move || {
+            for stream in keys.incoming().flatten() {
+                let mut stream = stream;
+                let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+                if let Ok(mut connection) = rustls::ServerConnection::new(tls.clone()) {
+                    let _ = connection.complete_io(&mut stream);
+                }
+            }
+        });
+        let port = free_port();
+        let mut command = Command::new(BINARY);
+        command
+            .args(["start", "--binding", "127.0.0.1", "--port"])
+            .arg(port.to_string())
+            .env_clear()
+            .env("APP_ENV", "test")
+            .env("DB_URL", format!("{base}/{name}"))
+            .env("DB_AUTO_MIGRATE", "true")
+            .env("EPR_REQUIRE_AUTH", "true")
+            .env("EPR_METRICS", "true")
+            .env("EPR_PASETO_KEYS_URL", keys_url)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        if let Some(profile) = std::env::var_os("LLVM_PROFILE_FILE") {
+            command.env("LLVM_PROFILE_FILE", profile);
+        }
+        let mut child = command.spawn().expect("the binary starts");
+        let deadline = Instant::now() + Duration::from_secs(90);
+        let mut counts = (None, None);
+        while Instant::now() < deadline && child.try_wait().unwrap().is_none() {
+            counts = (metric(port, moves), metric(port, stays));
+            if counts.0.is_some_and(|n| n > 0) {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        let _ = child.kill();
+        let _ = child.wait();
+        seen.push((moves, counts));
+    }
+    sqlx::raw_sql(AssertSqlSafe(drop))
+        .execute(&admin)
+        .await
+        .unwrap();
+    for (moves, (moved, stayed)) in seen {
+        assert!(moved.is_some_and(|n| n > 0), "{moves}: {moved:?}");
+        assert_eq!(stayed, Some(0), "the other count, when {moves} moves");
+    }
+}
+
 /// PQ-3: the real binary offers the hybrid when it fetches the sign-in keys, so `axa` or the verifier installing ring
-/// first would fail here. It does not show the database connection, which stays on ring (PQ-11).
+/// first would fail here. The database connection is not seen here; `service-pq-tls-db` covers it (PQ-11).
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn the_key_fetch_offers_the_hybrid_key_exchange() {

@@ -217,6 +217,8 @@ mod openapi_responses;
 mod openapi_responses_roles;
 #[path = "outbound_census.rs"]
 mod outbound_census;
+#[path = "outbound_key_exchange.rs"]
+mod outbound_key_exchange;
 #[path = "outbox_store.rs"]
 mod outbox_store;
 #[path = "packs.rs"]

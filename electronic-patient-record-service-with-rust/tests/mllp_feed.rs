@@ -1374,12 +1374,12 @@ async fn a_feeds_health_is_judged_from_the_database_and_a_change_is_stored_once(
 
 /// Certificates for the TLS tests, made with the `openssl` command in a fresh directory (a test CA, a server certificate
 /// for 127.0.0.1 and a client certificate), so no private key is ever committed.
-struct Certs {
+pub(crate) struct Certs {
     dir: std::path::PathBuf,
 }
 
 impl Certs {
-    fn make() -> Certs {
+    pub(crate) fn make() -> Certs {
         let dir = std::env::temp_dir().join(format!("epr-mllp-tls-{}", tag("t")));
         std::fs::create_dir_all(&dir).unwrap();
         let run = |args: &[&str]| {
@@ -1462,7 +1462,7 @@ impl Certs {
         }
         Certs { dir }
     }
-    fn path(&self, f: &str) -> String {
+    pub(crate) fn path(&self, f: &str) -> String {
         self.dir.join(f).to_string_lossy().into_owned()
     }
 }
@@ -1594,6 +1594,30 @@ fn tls_client_offering(
         .with_root_certificates(roots)
         .with_no_client_auth();
     tokio_rustls::TlsConnector::from(std::sync::Arc::new(config))
+}
+
+/// A TLS server with the test's certificate that takes only `groups` and `versions`.
+pub(crate) fn tls_server_taking(
+    certs: &Certs,
+    groups: Vec<&'static dyn rustls::crypto::SupportedKxGroup>,
+    versions: &[&'static rustls::SupportedProtocolVersion],
+) -> std::sync::Arc<rustls::ServerConfig> {
+    use rustls_pki_types::pem::PemObject;
+    use rustls_pki_types::{CertificateDer, PrivateKeyDer};
+    let mut provider = rustls::crypto::aws_lc_rs::default_provider();
+    provider.kx_groups = groups;
+    let chain = CertificateDer::pem_file_iter(certs.path("server.pem"))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    let key = PrivateKeyDer::from_pem_file(certs.path("server.key")).unwrap();
+    let config = rustls::ServerConfig::builder_with_provider(std::sync::Arc::new(provider))
+        .with_protocol_versions(versions)
+        .unwrap()
+        .with_no_client_auth()
+        .with_single_cert(chain, key)
+        .unwrap();
+    std::sync::Arc::new(config)
 }
 
 #[tokio::test]

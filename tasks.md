@@ -80,7 +80,7 @@ when this was written. Landed today, one item a commit (see CHANGELOG):
 - H-103, H-104, H-105 ratings: the Clinical Safety Officer's.
 
 **Next, in this order:** watch tonight's run; CA-9's four kinds (each also needs a screen where one exists; there
-is no assessment screen yet); PQ-5's database and outbound counts (no library reports the group: needs a design);
+is no assessment screen yet); PQ-5's outbound counts (done 2026-12-18; the database's cannot be had from here);
 then the 2026-12-11 list below.
 
 **Working notes.**
@@ -160,7 +160,7 @@ GitHub private vulnerability reporting is on. AGENTS and skill files are all und
   close #23. **Acceptance:** #23 closed with a reason.
 - [x] HO-1: watch the next scheduled run. Passed 2026-12-13 (run 49142274878).
 - [ ] ~~PR-6~~ (done 2026-12-14), then OF-3 once OQ-OF1 is answered, then the 2026-12-09 list below.
-- [ ] PQ-7 and PQ-9 remain from the post-quantum page; PQ-5 does not count the outbound or database connections.
+- [ ] PQ-9 remains from the post-quantum page (its review). PQ-5 counts the sign-in key fetches since 2026-12-18; the database connection cannot be counted until `sqlx` or PostgreSQL reports the group.
 
 ---
 

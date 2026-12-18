@@ -147,6 +147,14 @@ pub static MLLP_TLS_HYBRID: Counter = Counter::new();
 /// be read by someone with a large quantum computer. A count that rises names a sender to upgrade (PQ-5).
 pub static MLLP_TLS_CLASSICAL: Counter = Counter::new();
 
+/// Key exchanges completed for an outbound TLS connection (the sign-in key fetches) that were the hybrid post-quantum
+/// one (PQ-5). Counted before the peer's certificate is checked, so a connection refused after that is in it.
+pub static OUTBOUND_TLS_HYBRID: Counter = Counter::new();
+
+/// Outbound key exchanges that were not the hybrid: the peer does not support it (PQ-5). The database connection is in
+/// neither count.
+pub static OUTBOUND_TLS_CLASSICAL: Counter = Counter::new();
+
 /// HL7 messages refused, whether or not the refusal was stored.
 pub static FEED_REFUSALS: Counter = Counter::new();
 
@@ -411,7 +419,7 @@ fn render_histograms(series: &Series) -> Result<String, Overflow> {
 }
 
 /// `(name, help, counter)` for everything served.
-fn all() -> [(&'static str, &'static str, &'static Counter); 11] {
+fn all() -> [(&'static str, &'static str, &'static Counter); 13] {
     [
         (
             "epr_mllp_tls_hybrid_total",
@@ -422,6 +430,16 @@ fn all() -> [(&'static str, &'static str, &'static Counter); 11] {
             "epr_mllp_tls_classical_total",
             "MLLP TLS connections without a hybrid post-quantum key exchange.",
             &MLLP_TLS_CLASSICAL,
+        ),
+        (
+            "epr_outbound_tls_hybrid_total",
+            "Outbound TLS key exchanges that were hybrid post-quantum ones; the database connection is not counted.",
+            &OUTBOUND_TLS_HYBRID,
+        ),
+        (
+            "epr_outbound_tls_classical_total",
+            "Outbound TLS key exchanges that were not hybrid post-quantum ones; the database connection is not counted.",
+            &OUTBOUND_TLS_CLASSICAL,
         ),
         (
             "epr_audit_append_failures_total",

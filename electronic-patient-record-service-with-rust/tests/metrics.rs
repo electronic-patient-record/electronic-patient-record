@@ -33,6 +33,8 @@ async fn metrics_is_404_when_off_and_lists_every_counter_when_on() {
     for name in [
         "epr_mllp_tls_hybrid_total",
         "epr_mllp_tls_classical_total",
+        "epr_outbound_tls_hybrid_total",
+        "epr_outbound_tls_classical_total",
         "epr_audit_append_failures_total",
         "epr_unaudited_refusals_total",
         "epr_feed_refused_messages_total",

@@ -7,19 +7,20 @@
 | Connection | Hybrid `X25519MLKEM768` | How known |
 |---|---|---|
 | HL7 feed over TLS (inbound) | Yes, for a sender that offers it at all, wherever it lists it (since 2026-12-18, `rustls` 0.23.49; before, only one that listed it first). A sender that does not offer it, or speaks TLS 1.2, gets a classical one and is served | `tests/mllp_feed.rs` |
-| Sign-in key fetches (outbound) | Offered first | PASETO fetch of the real binary: `tests/start_binary.rs`. The Keycloak fetch takes the same default provider; not observed |
+| Sign-in key fetches (outbound) | Offered first | PASETO fetch of the real binary: `tests/start_binary.rs`. Counted since 2026-12-18. The Keycloak fetch takes the same default provider; not observed |
 | UI server's outbound TLS | Offered by Node's default | `tests/unit/post-quantum-tls.test.ts`, a local server, not each real peer |
 | Service to PostgreSQL, over TLS | Offered first, since 2026-12-06 (PQ-11) | In CI since 2026-12-10 (`service-pq-tls-db`, HO-4): a PostgreSQL 19 that accepts only the hybrid, and refuses a classical-only client, is migrated by the service's binary |
 | Browser to UI, and anything behind a proxy | The deployment's | Not known |
 | Mobile apps | They make no connection yet | Read |
 
-**The database connection carries the whole record.** `sqlx` uses `ring` whenever any crate enables its `ring` TLS feature, whatever provider the process has installed. Since `axa` 0.25 no crate here does, and [`deny.toml`](../../electronic-patient-record-service-with-rust/deny.toml) refuses those features, because the loss would be silent. Checked on 2026-12-06 against a PostgreSQL 19.0 with `ssl_groups = 'X25519MLKEM768'`, TLS 1.3 only and `sslmode=verify-full`: `db migrate` succeeded, and with `sqlx` put back on `ring` it failed with `HandshakeFailure`. No test in CI repeats this.
+**The database connection carries the whole record.** `sqlx` uses `ring` whenever any crate enables its `ring` TLS feature, whatever provider the process has installed. Since `axa` 0.25 no crate here does, and [`deny.toml`](../../electronic-patient-record-service-with-rust/deny.toml) refuses those features, because the loss would be silent. Checked on 2026-12-06 against a PostgreSQL 19.0 with `ssl_groups = 'X25519MLKEM768'`, TLS 1.3 only and `sslmode=verify-full`: `db migrate` succeeded, and with `sqlx` put back on `ring` it failed with `HandshakeFailure`. CI repeats the first part (the table above), not the second.
 
 ## What was done
 
 - **Inventory** (PQ-1): [`governance/crypto-inventory.csv`](../../governance/crypto-inventory.csv). `tests/crypto_inventory.rs` fails when a locked crate that looks cryptographic is in no row. It goes by name, and it reads the service's lock file only.
 - **Provider** (PQ-3): `aws-lc-rs` in `src/crypto.rs`, installed before anything connects. `ring` stays compiled in, for `authentication-verifier`, `jsonwebtoken` (Keycloak token signatures, through `axum-keycloak-auth`) and `rusty_paseto`, so the guidance's check that fails when `ring` returns cannot cover the whole build; it covers `sqlx`.
-- **Seen** (PQ-5): `epr_mllp_tls_hybrid_total` and `epr_mllp_tls_classical_total`, and measure M-18. The outbound and database connections are not counted.
+- **Seen** (PQ-5): `epr_mllp_tls_hybrid_total` and `epr_mllp_tls_classical_total`, and measure M-18. Since 2026-12-18 also `epr_outbound_tls_hybrid_total` and `epr_outbound_tls_classical_total`, for the connections that take the installed provider (the sign-in key fetches): the HTTP client does not report the group, so the provider counts each key exchange it completes. That is before the certificate is checked, so a connection refused after that is counted.
+- **The database connection is not counted, and cannot be from here.** `sqlx` 0.9.1 builds its own provider and returns no session details, and PostgreSQL 19's `pg_stat_ssl` gives the version, cipher and bits but not the group. Absent, not zero: no metric is served for it. `SHOW ssl_groups` on the server says what it accepts, not what a connection got. It needs a change in `sqlx` or PostgreSQL.
 - **Preferred, never required.** No peer is refused for being old, and no group list is written in code: the library's default is used.
 
 ## For a deploying organisation
@@ -41,7 +42,7 @@ A larger first message can meet old equipment that drops it (H-084). On the HL7 
 | PQ-2 | Measure what each connection negotiates | Part: the table above. No deployment was measured |
 | PQ-3 | `aws-lc-rs`, hybrid preferred | Done for the feed, the fetches and the database |
 | PQ-4 | Database and proxy settings | Advice above; no setting is shipped or tried |
-| PQ-5 | Count connections without the hybrid | Done for the feed |
+| PQ-5 | Count connections without the hybrid | Done for the feed and, 2026-12-18, the sign-in key fetches; the database connection cannot be counted from here (above) |
 | PQ-6 | The audit chain verifies across a change of scheme | Not done here (SE-12's acceptance) |
 | PQ-7 | A token of ML-DSA-65 size through the proxy, UI and service | Done 2026-12-12: a 6.4 KB token reaches the verifier (401, as a short one); the service closes the connection on a 1 MiB header (500,000 bytes passed) |
 | PQ-8 | Keycloak ML-DSA | Waits for a release and a verifier |

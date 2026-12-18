@@ -39,6 +39,16 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - The sign-in key fetches are counted by their key exchange (PQ-5, H-084)
+
+- **Added:** `epr_outbound_tls_hybrid_total` and `epr_outbound_tls_classical_total` at `/metrics`, and in measure M-18. A classical count that rises means the identity provider, or a proxy in front of it, does not support the hybrid post-quantum key exchange.
+- **How:** the HTTP client does not report the group, so the TLS provider the service installs counts each key exchange it completes. The groups offered and their order are unchanged.
+- **Tested:** in memory against servers with the hybrid, X25519 only, P-256 only, TLS 1.2 and an untrusted certificate (each counted once); and the real binary's key fetch against a server without and with the hybrid. The binary's test fails with the counting taken out.
+- **Not done / not verified:**
+  - The database connection is not counted: `sqlx` and PostgreSQL 19 do not report its group. No metric is served for it, rather than a zero.
+  - Keycloak's key fetch takes the same provider and was not observed. No real identity provider was tried.
+  - An exchange is counted before the certificate is checked, so a refused connection is counted too.
+
 ## 2026-12-18 - Tick boxes and radio buttons stand beside their words (CQ-43, H-103, H-054)
 
 - **Looked at:** the main pages in light and dark after the Lily updates; the list is in the UI spec, "Themes". The updates broke nothing seen.
