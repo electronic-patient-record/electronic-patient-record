@@ -681,7 +681,8 @@ pub async fn mark_outcome_in_error(
 }
 
 /// Whether the record says the patient was told of a referral's suspected condition (RS-4): `None` when
-/// the referral is not this patient's or carries no suspicion. Read by the outbound gate
+/// the referral is not on this patient's chart ([`referrals_store::on_chart`]: their own record, or one merged into it
+/// now) or carries no suspicion. Read by the outbound gate
 /// (`outbox::decide`), so a message naming the condition reaches the patient only once they were told.
 ///
 /// # Errors
@@ -694,15 +695,16 @@ pub async fn told(
 ) -> Result<Option<bool>, StoreError> {
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let db = &mut *conn;
-    let (Some(patient), Some(referral)) = (ids::uuid(patient_id), ids::uuid(referral_id)) else {
+    let Some(referral) = ids::uuid(referral_id) else {
         return Ok(None);
     };
+    let records = ids::uuids(&links::linked_ids(&mut *db, patient_id).await?);
     let row = sqlx::query(
         "SELECT body->>'patient_told' AS told FROM referral_suspicion_current
-         WHERE referral_id = $1::uuid AND patient_id = $2::uuid",
+         WHERE referral_id = $1::uuid AND patient_id = ANY($2::uuid[])",
     )
     .bind(referral)
-    .bind(patient)
+    .bind(records)
     .fetch_optional(&mut *db)
     .await
     .map_err(db_err)?;

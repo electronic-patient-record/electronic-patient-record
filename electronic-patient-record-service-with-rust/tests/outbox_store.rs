@@ -831,6 +831,31 @@ async fn a_message_naming_an_untold_suspicion_never_reaches_the_patient() {
         told_reasons[0], "suspicion-not-told",
         "told: it passes the suspicion check"
     );
+
+    // Addressed to the record this one is merged into (CQ-76): still the same person, who was told. Once the merge is
+    // undone it is another person's again.
+    electronic_patient_record::links::merge(&db, &other, &p, "admin", "same person")
+        .await
+        .unwrap();
+    let reasons = async |id: &str| {
+        let (all, calls) = sinks(&recipient, false);
+        let relay = Relay::start(all).await;
+        assert_eq!(wait_for(&db, id, "refused", 1).await, 1);
+        relay.stop().await;
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+        refusal_reasons(&db, id).await
+    };
+    let surviving = send(other.clone()).await;
+    assert_eq!(
+        reasons(&surviving).await,
+        told_reasons,
+        "as on its own record"
+    );
+    electronic_patient_record::links::unmerge(&db, &other, &p, "admin", "different people")
+        .await
+        .unwrap();
+    let apart = send(other.clone()).await;
+    assert_eq!(reasons(&apart).await, ["suspicion-not-told"]);
 }
 
 #[tokio::test]

@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - A message about a suspicion follows a merge (CQ-76)
+
+- **Fixed, clinical:** the check that stops a message naming a suspected condition before the patient was told looked only at the referrals of the record the message was addressed to. It now also looks at those of the records merged into it, so a patient who was told is not refused because their records were merged (H-054). After an unmerge it refuses again. Nobody who was not told gets more than before.
+- **Corrected:** the entry about merged referrals below says that a task raised by a referral is not among the surviving chart's tasks. There is no such list: tasks are listed by team, and each names the record it was raised on.
+- **Checked by hand:** with a service running, login off, two records were merged; the old one's referral was on the surviving chart, marked, with its suspicion, and a step was taken on it there. The past-time page, in English and Arabic, showed it as it was before that step, marked as on a merged record and changed since. axe found no violation and the console no error.
+- **Not done / not verified:** no sender of such messages exists yet. The run by hand had no signed-in role. No clinician has read the rule.
+
 ## 2026-12-18 - The past-time page shows referrals (EH-15, in part)
 
 - **Added, clinical:** the page for the record at a past time lists the referrals as they were then (H-068): to whom, how urgent, the state, when it was written down, why an appointment was missed, and what was asked. It offers no step, marks each one changed since, and says above the list that it does not tell whether a referral carried a suspected condition.

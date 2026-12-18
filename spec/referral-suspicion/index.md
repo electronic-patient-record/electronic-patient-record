@@ -144,7 +144,7 @@ there (a stop is final), so a correction after a stop is held for a person; the 
 **Messages do not name an untold suspicion (RS-4).** Everything the service sends goes through the outbox
 (`src/outbox.rs`), whose gate decides each event before any sink sees it. An event whose payload names a suspected
 condition carries `names_suspicion_of` (the referral). To a patient or a proxy it is refused (`suspicion-not-told`)
-unless that referral's current suspicion says `told`, and for a referral that is not that patient's. The record is
+unless that referral's current suspicion says `told`, and for a referral that is not on that patient's chart (their own record, or one merged into it when the event is sent, CQ-76). The record is
 read when the event is sent, not when it was queued. The sender's other choice is a message that does not name the
 condition ("an urgent appointment"). This rests on the sender setting the field; nothing reads a payload to find a
 condition named without it. No letter, portal or text sender exists yet, and PA-13's opt-outs and quiet hours are
