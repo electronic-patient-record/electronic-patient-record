@@ -1,7 +1,8 @@
 <script lang="ts">
   import { loadUnreviewed, type Grant } from "#lib/break-glass.js";
   import { Busy } from "#lib/busy.svelte.js";
-  import { call, commonProblem, errorsIn } from "#lib/api.js";
+  import { call, commonProblem } from "#lib/api.js";
+  import { handle } from "#lib/answers.js";
   import { siteWhenText } from "#lib/access-log.js";
   import { TEXT } from "#lib/i18n.js";
 
@@ -48,18 +49,16 @@
       outcome,
       note: note.trim(),
     });
-    const problem = commonProblem(res.status, res.body);
-    const reasons = errorsIn(res.body);
-    if (problem) message = TEXT[problem];
-    else if (res.status === 200) message = TEXT.glassReviewed;
-    else if (res.status === 409) message = TEXT.glassAlready;
-    else if (res.status === 422 && reasons) message = TEXT.glassOwn;
-    else message = TEXT.error;
-    if (res.status === 200 || res.status === 409) {
+    const again = async () => {
       open = null;
       note = "";
       await load();
-    }
+    };
+    await handle(res, (m) => (message = m), {
+      ok: { say: TEXT.glassReviewed, then: again },
+      conflict: { say: TEXT.glassAlready, then: again },
+      invalid: { say: TEXT.glassOwn },
+    });
   }
 </script>
 

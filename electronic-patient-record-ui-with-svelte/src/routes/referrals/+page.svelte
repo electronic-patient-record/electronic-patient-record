@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
+  import { handle } from "#lib/answers.js";
   import {
     acknowledgeBody,
     itemHeadline,
@@ -50,13 +51,11 @@
         `/api/referrals/${i.referral_id}/acknowledge`,
         acknowledgeBody(i),
       );
-      const problem = commonProblem(res.status, res.body);
-      if (problem) message = TEXT[problem];
-      else if (res.status === 200) message = TEXT.wlSeen;
-      // 409: a newer answer arrived, or it was already seen. Reload to show what is true now.
-      else if (res.status === 409) message = TEXT.wlChanged;
-      else message = TEXT.error;
-      if (!problem && (res.status === 200 || res.status === 409)) await load();
+      await handle(res, (m) => (message = m), {
+        ok: { say: TEXT.wlSeen, then: load },
+        // A newer answer arrived, or it was already seen. Reload to show what is true now.
+        conflict: { say: TEXT.wlChanged, then: load },
+      });
     });
   }
 </script>

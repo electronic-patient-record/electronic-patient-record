@@ -3,7 +3,8 @@
   // service decides who may and refuses what it must; this says so in words. An ended need stays in the
   // history. Who acts is the token.
   import { Busy } from "#lib/busy.svelte.js";
-  import { call, commonProblem, errorsIn } from "./api.js";
+  import { call } from "./api.js";
+  import { handle } from "./answers.js";
   import {
     CATALOGUE,
     CATEGORIES,
@@ -68,15 +69,6 @@
     message = null;
   });
 
-  function failed(res: { status: number; body?: unknown }) {
-    const common = commonProblem(res.status, res.body);
-    if (common) return TEXT[common];
-    if (res.status === 409) return TEXT.adjustmentConflict;
-    const reasons = errorsIn(res.body);
-    if (res.status === 422 && reasons) return reasons;
-    return TEXT.error;
-  }
-
   async function record(event: SubmitEvent) {
     event.preventDefault();
     await busy.run(async () => {
@@ -92,12 +84,17 @@
         built.body,
         purpose,
       );
-      if (res.status === 201) {
-        message = TEXT.adjustmentSaved;
-        recording = false;
-        form = emptyAdjustment();
-        await onchange();
-      } else message = failed(res);
+      await handle(res, (m) => (message = m), {
+        ok: {
+          say: TEXT.adjustmentSaved,
+          then: async () => {
+            recording = false;
+            form = emptyAdjustment();
+            await onchange();
+          },
+        },
+        conflict: { say: TEXT.adjustmentConflict },
+      });
     });
   }
 
@@ -118,11 +115,16 @@
         built.body,
         purpose,
       );
-      if (res.status === 200) {
-        message = TEXT.adjustmentSaved;
-        open = null;
-        await onchange();
-      } else message = failed(res);
+      await handle(res, (m) => (message = m), {
+        ok: {
+          say: TEXT.adjustmentSaved,
+          then: async () => {
+            open = null;
+            await onchange();
+          },
+        },
+        conflict: { say: TEXT.adjustmentConflict },
+      });
     });
   }
 

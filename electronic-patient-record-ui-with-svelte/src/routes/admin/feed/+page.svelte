@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
+  import { handle } from "#lib/answers.js";
   import {
     headline,
     OUTCOMES,
@@ -96,15 +97,14 @@
       `/api/feed/refusals/${shown.id}/resolve`,
       body,
     );
-    const problem = commonProblem(res.status, res.body);
-    if (problem) message = TEXT[problem];
-    else if (res.status === 200) message = TEXT.feedClosed;
-    else if (res.status === 409) message = TEXT.feedAlready;
-    else message = TEXT.error;
-    if (!problem && (res.status === 200 || res.status === 409)) {
+    const again = async () => {
       shown = null;
       await load();
-    }
+    };
+    await handle(res, (m) => (message = m), {
+      ok: { say: TEXT.feedClosed, then: again },
+      conflict: { say: TEXT.feedAlready, then: again },
+    });
   }
 </script>
 

@@ -2,7 +2,8 @@
   import { untrack } from "svelte";
   import { Busy } from "#lib/busy.svelte.js";
   import { page } from "$app/state";
-  import { call, commonProblem, errorsIn } from "#lib/api.js";
+  import { call, commonProblem } from "#lib/api.js";
+  import { handle } from "#lib/answers.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import PatientBanner from "#lib/PatientBanner.svelte";
   import { readPatient, type Stored } from "#lib/patient.js";
@@ -120,17 +121,10 @@
     set: (m: string | null) => void,
     reload: () => Promise<void>,
   ) {
-    const common = commonProblem(res.status, res.body);
-    const reasons = errorsIn(res.body);
-    if (common) set(TEXT[common]);
-    else if (res.status === 200 || res.status === 201) {
-      set(TEXT.accessSaved);
-      await reload();
-    } else if (res.status === 409) {
-      set(TEXT.accessChanged);
-      await reload();
-    } else if (res.status === 422 && reasons) set(reasons);
-    else set(TEXT.error);
+    await handle(res, set, {
+      ok: { say: TEXT.accessSaved, then: reload },
+      conflict: { say: TEXT.accessChanged, then: reload },
+    });
   }
 
   async function addRelationship(event: SubmitEvent) {

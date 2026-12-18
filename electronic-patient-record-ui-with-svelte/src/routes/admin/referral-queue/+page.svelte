@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
+  import { handle } from "#lib/answers.js";
   import {
     clearBody,
     HOWS,
@@ -88,15 +89,14 @@
       undefined,
       { idempotencyKey },
     );
-    const problem = commonProblem(res.status, res.body);
-    if (problem) message = TEXT[problem];
-    else if (res.status === 200) message = TEXT.rqCleared;
-    else if (res.status === 409) message = TEXT.rqAlready;
-    else message = TEXT.error;
-    if (!problem && (res.status === 200 || res.status === 409)) {
+    const again = async () => {
       shown = null;
       await load();
-    }
+    };
+    await handle(res, (m) => (message = m), {
+      ok: { say: TEXT.rqCleared, then: again },
+      conflict: { say: TEXT.rqAlready, then: again },
+    });
   }
 </script>
 

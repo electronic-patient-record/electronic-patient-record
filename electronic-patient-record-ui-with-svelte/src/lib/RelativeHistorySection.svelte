@@ -10,7 +10,8 @@
     lateEntryText,
     type LateSource,
   } from "./allergies.js";
-  import { call, commonProblem, errorsIn } from "./api.js";
+  import { call, commonProblem } from "./api.js";
+  import { handle } from "./answers.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
   import {
@@ -190,20 +191,16 @@
     status: number;
     body: unknown;
   }): Promise<boolean> {
-    const common = commonProblem(res.status, res.body);
-    const reasons = errorsIn(res.body);
-    if (common) message = TEXT[common];
-    else if (res.status === 200 || res.status === 201) {
-      message = TEXT.rfSaved;
-      await load();
-      return true;
-    } else if (res.status === 409) {
-      marking = null;
-      message = TEXT.rfChanged;
-      await load();
-    } else if (res.status === 422 && reasons) message = reasons;
-    else message = TEXT.error;
-    return false;
+    return handle(res, (m) => (message = m), {
+      ok: { say: TEXT.rfSaved, then: load },
+      conflict: {
+        say: TEXT.rfChanged,
+        then: async () => {
+          marking = null;
+          await load();
+        },
+      },
+    });
   }
 
   async function markError(event: SubmitEvent, s: StoredRelative) {

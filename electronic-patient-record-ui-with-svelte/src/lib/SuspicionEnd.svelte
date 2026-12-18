@@ -3,7 +3,8 @@
   // outcome entered in error (RS-7). Nothing is preselected; each kind asks only for what it carries.
   // A 409 means the suspicion changed: the view reloads. The service's refusals are shown as it words them.
   import { Busy } from "#lib/busy.svelte.js";
-  import { call, commonProblem, errorsIn } from "./api.js";
+  import { call } from "./api.js";
+  import { handle } from "./answers.js";
   import {
     EMPTY_OUTCOME,
     buildOutcome,
@@ -34,22 +35,11 @@
     `/api/patients/${patientId}/referrals/${referralId}/suspicion/outcome`,
   );
 
-  async function settle(
-    res: { status: number; body: unknown },
-    ok: string,
-    okStatus: number,
-  ) {
-    const common = commonProblem(res.status, res.body);
-    const reasons = errorsIn(res.body);
-    if (common) message = TEXT[common];
-    else if (res.status === okStatus) {
-      message = ok;
-      done();
-    } else if (res.status === 409) {
-      message = TEXT.referralChanged;
-      done();
-    } else if (res.status === 422 && reasons) message = reasons;
-    else message = TEXT.error;
+  async function settle(res: { status: number; body: unknown }, ok: string) {
+    await handle(res, (m) => (message = m), {
+      ok: { say: ok, then: done },
+      conflict: { say: TEXT.referralChanged, then: done },
+    });
   }
 
   async function end(event: SubmitEvent) {
@@ -64,7 +54,7 @@
     }
     await busy.run(async () => {
       message = null;
-      await settle(await call("POST", base, built.body), TEXT.endDone, 201);
+      await settle(await call("POST", base, built.body), TEXT.endDone);
     });
   }
 
@@ -82,7 +72,6 @@
           reason: reason.trim(),
         }),
         TEXT.errorDone,
-        200,
       );
     });
   }

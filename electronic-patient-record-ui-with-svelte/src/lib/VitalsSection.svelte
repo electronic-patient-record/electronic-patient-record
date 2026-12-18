@@ -4,7 +4,8 @@
   // The vital signs list and the form to record one (RC-6, first UI slice). Nothing here says a value
   // is normal unless the API computed it from a range the sender gave; a missing value says why; an
   // empty box is never sent as 0. Marking an entry entered in error and correcting a value are here: a correction is a new version with a required reason, and the old version is kept.
-  import { call, commonProblem, errorsIn } from "./api.js";
+  import { call } from "./api.js";
+  import { handle } from "./answers.js";
   import {
     VITALS,
     enteredInErrorRecord,
@@ -205,17 +206,17 @@
           reason: errorWhy.trim(),
         },
       );
-      const common = commonProblem(res.status, res.body);
-      if (common) message = TEXT[common];
-      else if (res.status === 200) {
-        message = TEXT.vitalMarkedError;
-        erroring = null;
-        errorWhy = "";
-        await load();
-      } else if (res.status === 409) message = TEXT.vitalConflict;
-      else if (res.status === 422 && errorsIn(res.body))
-        message = errorsIn(res.body);
-      else message = TEXT.error;
+      await handle(res, (m) => (message = m), {
+        ok: {
+          say: TEXT.vitalMarkedError,
+          then: async () => {
+            erroring = null;
+            errorWhy = "";
+            await load();
+          },
+        },
+        conflict: { say: TEXT.vitalConflict },
+      });
     });
   }
 
@@ -284,21 +285,20 @@
           observation: built.record,
           reason: why.trim() || undefined,
         });
-    const common = commonProblem(res.status, res.body);
-    if (common) message = TEXT[common];
-    else if (res.status === 201 || (correcting && res.status === 200)) {
-      message = correcting ? TEXT.vitalCorrected : TEXT.vitalsSaved;
-      correcting = null;
-      value = low = high = why = "";
-      noValue = false;
-      absentReason = "";
-      startAt(thisMinute());
-      await load();
-    } else if (res.status === 409) {
-      message = TEXT.vitalConflict;
-    } else if (res.status === 422 && errorsIn(res.body))
-      message = errorsIn(res.body);
-    else message = TEXT.error;
+    await handle(res, (m) => (message = m), {
+      ok: {
+        say: correcting ? TEXT.vitalCorrected : TEXT.vitalsSaved,
+        then: async () => {
+          correcting = null;
+          value = low = high = why = "";
+          noValue = false;
+          absentReason = "";
+          startAt(thisMinute());
+          await load();
+        },
+      },
+      conflict: { say: TEXT.vitalConflict },
+    });
   }
 </script>
 

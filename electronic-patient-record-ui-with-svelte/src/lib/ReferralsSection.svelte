@@ -9,7 +9,8 @@
     lateEntryText,
     type LateSource,
   } from "./allergies.js";
-  import { call, commonProblem, errorsIn } from "./api.js";
+  import { call } from "./api.js";
+  import { handle } from "./answers.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { siteWhenText } from "./access-log.js";
   import {
@@ -77,20 +78,23 @@
   });
 
   async function settle(res: { status: number; body: unknown }, ok: string) {
-    const common = commonProblem(res.status, res.body);
-    const reasons = errorsIn(res.body);
-    if (common) message = TEXT[common];
-    else if (res.status === 200 || res.status === 201) {
-      message = ok;
-      open = null;
-      note = "";
-      await load();
-    } else if (res.status === 409) {
-      message = TEXT.referralChanged;
-      open = null;
-      await load();
-    } else if (res.status === 422 && reasons) message = reasons;
-    else message = TEXT.error;
+    await handle(res, (m) => (message = m), {
+      ok: {
+        say: ok,
+        then: async () => {
+          open = null;
+          note = "";
+          await load();
+        },
+      },
+      conflict: {
+        say: TEXT.referralChanged,
+        then: async () => {
+          open = null;
+          await load();
+        },
+      },
+    });
   }
 
   async function send(event: SubmitEvent) {

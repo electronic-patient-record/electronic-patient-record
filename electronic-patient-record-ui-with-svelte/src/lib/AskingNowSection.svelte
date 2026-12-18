@@ -7,7 +7,8 @@
   // lets the reader list these records.
   import { Busy } from "#lib/busy.svelte.js";
   import { siteWhenText } from "./access-log.js";
-  import { call, commonProblem, errorsIn } from "./api.js";
+  import { call } from "./api.js";
+  import { handle } from "./answers.js";
   import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import { ltr, TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
@@ -165,35 +166,35 @@
       { idempotencyKey },
     );
     sentNow.answered(res.status);
-    const common = commonProblem(res.status, res.body);
-    const reasons = errorsIn(res.body);
-    if (common) message = TEXT[common];
-    else if (res.status === 201) {
-      offered =
-        language =
-        helpedBy =
-        refused =
-        accepted =
-        withWhom =
-        at =
-        by =
-          "";
-      atNow = false;
-      risks =
-        benefits =
-        alternatives =
-        mayChange =
-        inPrivate =
-        written =
-        signed =
-        witnessed =
-          "";
-      leaving = false;
-      idempotencyKey = newIdempotencyKey();
-      message = TEXT.rfSaved;
-      await load();
-    } else if (res.status === 422 && reasons) message = reasons;
-    else message = TEXT.error;
+    await handle(res, (m) => (message = m), {
+      ok: {
+        say: TEXT.rfSaved,
+        then: async () => {
+          offered =
+            language =
+            helpedBy =
+            refused =
+            accepted =
+            withWhom =
+            at =
+            by =
+              "";
+          atNow = false;
+          risks =
+            benefits =
+            alternatives =
+            mayChange =
+            inPrivate =
+            written =
+            signed =
+            witnessed =
+              "";
+          leaving = false;
+          idempotencyKey = newIdempotencyKey();
+          await load();
+        },
+      },
+    });
   }
 
   async function markError(event: SubmitEvent, r: Listed) {
@@ -209,20 +210,23 @@
         `/api/patients/${patientId}/asking-now/${r.id}/entered-in-error`,
         { expected_version: r.version, reason: why.trim() },
       );
-      const common = commonProblem(res.status, res.body);
-      const reasons = errorsIn(res.body);
-      if (common) message = TEXT[common];
-      else if (res.status === 200) {
-        marking = null;
-        why = "";
-        message = TEXT.rfSaved;
-        await load();
-      } else if (res.status === 409) {
-        marking = null;
-        message = TEXT.rfChanged;
-        await load();
-      } else if (res.status === 422 && reasons) message = reasons;
-      else message = TEXT.error;
+      await handle(res, (m) => (message = m), {
+        ok: {
+          say: TEXT.rfSaved,
+          then: async () => {
+            marking = null;
+            why = "";
+            await load();
+          },
+        },
+        conflict: {
+          say: TEXT.rfChanged,
+          then: async () => {
+            marking = null;
+            await load();
+          },
+        },
+      });
     });
   }
 

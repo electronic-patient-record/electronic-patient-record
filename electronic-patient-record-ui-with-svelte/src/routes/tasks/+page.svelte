@@ -2,6 +2,7 @@
   import { untrack } from "svelte";
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
+  import { handle } from "#lib/answers.js";
   import {
     overdue,
     reasonProblem,
@@ -87,17 +88,17 @@
         status: outcome,
         reason: reason.trim(),
       });
-      const problem = commonProblem(res.status, res.body);
-      if (problem) message = TEXT[problem];
-      else if (res.status === 200) message = TEXT.tkClosed;
-      // 409, or 422 for one closed meanwhile: someone else changed it. Read the list again to show what is true now.
-      else if (res.status === 409 || res.status === 422)
-        message = TEXT.tkChanged;
-      else message = TEXT.error;
-      if (!problem && [200, 409, 422].includes(res.status)) {
+      const again = async () => {
         closing = null;
         await load(true);
-      }
+      };
+      // 409, or 422 for one closed meanwhile: someone else changed it. Read the list again to show what is true now.
+      const changed = { say: TEXT.tkChanged, then: again };
+      await handle(res, (m) => (message = m), {
+        ok: { say: TEXT.tkClosed, then: again },
+        conflict: changed,
+        invalid: changed,
+      });
     });
   }
 </script>

@@ -11,7 +11,8 @@
     lateEntryText,
     type LateSource,
   } from "./allergies.js";
-  import { call, commonProblem, errorsIn } from "./api.js";
+  import { call } from "./api.js";
+  import { handle } from "./answers.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
@@ -165,21 +166,21 @@
       undefined,
       { idempotencyKey },
     );
-    const common = commonProblem(res.status, res.body);
-    const reasons = errorsIn(res.body);
-    if (common) message = TEXT[common];
-    else if (res.status === 201) {
-      role = paper = "";
-      name = seenBy = covers = "";
-      views = [];
-      late = false;
-      lateWhen = lateInstant = "";
-      lateSource = "downtime";
-      idempotencyKey = newIdempotencyKey();
-      message = TEXT.rfSaved;
-      await load();
-    } else if (res.status === 422 && reasons) message = reasons;
-    else message = TEXT.error;
+    await handle(res, (m) => (message = m), {
+      ok: {
+        say: TEXT.rfSaved,
+        then: async () => {
+          role = paper = "";
+          name = seenBy = covers = "";
+          views = [];
+          late = false;
+          lateWhen = lateInstant = "";
+          lateSource = "downtime";
+          idempotencyKey = newIdempotencyKey();
+          await load();
+        },
+      },
+    });
   }
 
   async function markError(event: SubmitEvent, r: Listed) {
@@ -200,20 +201,23 @@
           reason: why.trim(),
         },
       );
-      const common = commonProblem(res.status, res.body);
-      const reasons = errorsIn(res.body);
-      if (common) message = TEXT[common];
-      else if (res.status === 200) {
-        marking = null;
-        why = "";
-        message = TEXT.rfSaved;
-        await load();
-      } else if (res.status === 409) {
-        marking = null;
-        message = TEXT.rfChanged;
-        await load();
-      } else if (res.status === 422 && reasons) message = reasons;
-      else message = TEXT.error;
+      await handle(res, (m) => (message = m), {
+        ok: {
+          say: TEXT.rfSaved,
+          then: async () => {
+            marking = null;
+            why = "";
+            await load();
+          },
+        },
+        conflict: {
+          say: TEXT.rfChanged,
+          then: async () => {
+            marking = null;
+            await load();
+          },
+        },
+      });
     });
   }
 </script>

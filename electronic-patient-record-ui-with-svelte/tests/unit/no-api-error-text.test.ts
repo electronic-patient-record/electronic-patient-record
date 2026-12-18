@@ -23,7 +23,7 @@ const sources = files(join(process.cwd(), "src")).map(
 describe("API error text on pages", () => {
   it("shows a list of problems only when the status is 422", () => {
     const bad: string[] = [];
-    let shown = 0;
+    const shown: string[] = [];
     for (const [path, text] of sources) {
       const lines = text.split("\n");
       lines.forEach((line, i) => {
@@ -31,12 +31,12 @@ describe("API error text on pages", () => {
         if (path.endsWith("lib/api.ts")) return;
         if (
           !/errors\??\.join\(/.test(line) &&
-          !/(message = |Message = |set\(|return )(reasons|errors|errorsIn\(res\.body\))\b/i.test(
+          !/(message = |Message = |set\(|say\(|return )(reasons\b|errors\b|errorsIn\(res\.body\))/i.test(
             line,
           )
         )
           return;
-        shown++;
+        shown.push(path.slice(path.indexOf("src/")));
         // The 422 test is on this line or the six before it.
         const near = lines.slice(Math.max(0, i - 6), i + 1).join("\n");
         if (!/status === 422/.test(near))
@@ -44,7 +44,12 @@ describe("API error text on pages", () => {
       });
     }
     expect(bad, bad.join("\n")).toEqual([]);
-    expect(shown, "the scan finds the places").toBeGreaterThan(20);
+    // Most pages leave it to `handle` (CQ-32). A new place is a decision: add it here, or use `handle`.
+    expect(shown.sort(), "the places that show reasons").toEqual([
+      "src/lib/BreakGlassSection.svelte",
+      "src/lib/answers.ts",
+      "src/routes/patients/[id]/+page.svelte",
+    ]);
   });
 
   it("never shows the `error` or `message` field of an API answer", () => {

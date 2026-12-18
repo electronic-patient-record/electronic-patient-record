@@ -39,6 +39,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - One function says what came of a write (CQ-32)
+
+- **Changed:** the sections of the record page, who may see a record, the patient's requests for correction, tasks, replies to referrals and the administrator's queues each had their own copy of the same chain of statuses. They now share `handle`. The words that a person sees are the same.
+- **Changed:** any of these writes answered 200 or 201 is done. Some pages took only one of the two, and called the other a failed request.
+- **Changed (test):** the guard on the service's own reasons now names the places that may show them. It used to count them, and its pattern never matched one of the two ways they were written.
+- **Not done / not verified:** a save, a photo, a registration, a merge and break-the-glass use the answer itself and keep their own chains. Reads keep theirs. Nothing was tried against a running service.
+
 ## 2026-12-18 - The answer to a write is checked too (CQ-32, in part)
 
 - **Clinical:** a merge that was stopped for refusals of treatment, with no list of them in the answer, said there were 0 to look at. It now says that the request failed (H-075).

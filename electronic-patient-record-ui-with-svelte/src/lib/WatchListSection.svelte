@@ -9,7 +9,8 @@
     lateEntryText,
     type LateSource,
   } from "./allergies.js";
-  import { call, commonProblem, errorsIn } from "./api.js";
+  import { call } from "./api.js";
+  import { handle } from "./answers.js";
   import { siteWhenText } from "./access-log.js";
   import {
     buildWatchEntry,
@@ -61,14 +62,6 @@
     void load();
   });
 
-  function problemOf(status: number, body: unknown): string | null {
-    const common = commonProblem(status);
-    const errors = errorsIn(body);
-    if (common) return TEXT[common];
-    if (status === 422 && errors) return errors;
-    return null;
-  }
-
   async function add(event: SubmitEvent) {
     event.preventDefault();
     const lateEntry = late
@@ -90,14 +83,18 @@
         `/api/patients/${patientId}/watch-list`,
         built.body,
       );
-      if (r.status === 201) {
-        message = TEXT.watchAdded;
-        reason = until = lateWhen = lateInstant = "";
-        late = false;
-        lateSource = "downtime";
-        await load();
-      } else if (r.status === 409) message = TEXT.watchAlready;
-      else message = problemOf(r.status, r.body) ?? TEXT.error;
+      await handle(r, (m) => (message = m), {
+        ok: {
+          say: TEXT.watchAdded,
+          then: async () => {
+            reason = until = lateWhen = lateInstant = "";
+            late = false;
+            lateSource = "downtime";
+            await load();
+          },
+        },
+        conflict: { say: TEXT.watchAlready },
+      });
     });
   }
 
@@ -114,16 +111,21 @@
         `/api/patients/${patientId}/watch-list/${e.id}`,
         { expected_version: e.version, end_reason: endReason.trim() },
       );
-      if (r.status === 200) {
-        message = TEXT.watchEnded;
-        ending = null;
-        endReason = "";
-        await load();
-      } else if (r.status === 404) message = TEXT.watchNotOwner;
-      else if (r.status === 409) {
-        message = TEXT.referralChanged;
-        await load();
-      } else message = problemOf(r.status, r.body) ?? TEXT.error;
+      if (r.status === 404) {
+        message = TEXT.watchNotOwner;
+        return;
+      }
+      await handle(r, (m) => (message = m), {
+        ok: {
+          say: TEXT.watchEnded,
+          then: async () => {
+            ending = null;
+            endReason = "";
+            await load();
+          },
+        },
+        conflict: { say: TEXT.referralChanged, then: load },
+      });
     });
   }
 </script>

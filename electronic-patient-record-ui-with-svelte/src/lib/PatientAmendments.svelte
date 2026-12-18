@@ -5,7 +5,8 @@
   // request, withdraws one before it is decided, and states that they disagree with a refusal (RC-4,
   // H-035). The purpose is `patient-access`. Who is asking is the token. A statement is kept as
   // written and shown as text.
-  import { call, commonProblem, errorsIn } from "./api.js";
+  import { call } from "./api.js";
+  import { handle } from "./answers.js";
   import { siteWhenText } from "./access-log.js";
   import {
     aboutText,
@@ -79,21 +80,6 @@
     untrack(() => void load());
   });
 
-  function report(
-    res: { status: number; body: unknown },
-    ok: number,
-    done: string,
-  ) {
-    const common = commonProblem(res.status, res.body);
-    if (common) message = TEXT[common];
-    else if (res.status === ok) message = done;
-    else if (res.status === 409) message = TEXT.amendConflict;
-    else if (res.status === 422 && errorsIn(res.body))
-      message = errorsIn(res.body);
-    else message = TEXT.error;
-    return res.status === ok;
-  }
-
   async function ask(event: SubmitEvent) {
     event.preventDefault();
     await busy.run(async () => {
@@ -118,10 +104,16 @@
         built.body,
         PURPOSE,
       );
-      if (report(res, 201, TEXT.askSent)) {
-        reading = text = "";
-        await load();
-      }
+      await handle(res, (m) => (message = m), {
+        ok: {
+          say: TEXT.askSent,
+          then: async () => {
+            reading = text = "";
+            await load();
+          },
+        },
+        conflict: { say: TEXT.amendConflict },
+      });
     });
   }
 
@@ -138,11 +130,17 @@
         body,
         PURPOSE,
       );
-      if (report(res, 200, done)) {
-        stating = null;
-        statement = "";
-        await load();
-      }
+      await handle(res, (m) => (message = m), {
+        ok: {
+          say: done,
+          then: async () => {
+            stating = null;
+            statement = "";
+            await load();
+          },
+        },
+        conflict: { say: TEXT.amendConflict },
+      });
     });
   }
 

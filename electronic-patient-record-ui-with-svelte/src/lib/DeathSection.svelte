@@ -3,7 +3,8 @@
   // who may read the reasons and take a step is the service's to decide (OQ-BV2), so a role that may
   // not sees the report form and a sentence saying the rest is not shown. Who acts is the token.
   import { Busy } from "#lib/busy.svelte.js";
-  import { call, commonProblem, errorsIn } from "./api.js";
+  import { call } from "./api.js";
+  import { handle } from "./answers.js";
   import {
     SOURCES,
     assertionLine,
@@ -59,15 +60,6 @@
     void load();
   });
 
-  function failed(res: { status: number; body?: unknown }) {
-    const common = commonProblem(res.status, res.body);
-    if (common) return TEXT[common];
-    if (res.status === 409) return TEXT.deathConflict;
-    const reasons = errorsIn(res.body);
-    if (res.status === 422 && reasons) return reasons;
-    return TEXT.error;
-  }
-
   async function report(event: SubmitEvent) {
     event.preventDefault();
     await busy.run(async () => {
@@ -82,12 +74,17 @@
         `/api/patients/${patientId}/death/assertions`,
         built.body,
       );
-      if (res.status === 201) {
-        message = TEXT.deathReported;
-        reporting = false;
-        form = emptyReport();
-        await Promise.all([load(), onchange()]);
-      } else message = failed(res);
+      await handle(res, (m) => (message = m), {
+        ok: {
+          say: TEXT.deathReported,
+          then: async () => {
+            reporting = false;
+            form = emptyReport();
+            await Promise.all([load(), onchange()]);
+          },
+        },
+        conflict: { say: TEXT.deathConflict },
+      });
     });
   }
 
@@ -107,11 +104,16 @@
         `/api/patients/${patientId}/death/assertions/${a.id}`,
         built.body,
       );
-      if (res.status === 200) {
-        message = TEXT.deathDone;
-        open = null;
-        await Promise.all([load(), onchange()]);
-      } else message = failed(res);
+      await handle(res, (m) => (message = m), {
+        ok: {
+          say: TEXT.deathDone,
+          then: async () => {
+            open = null;
+            await Promise.all([load(), onchange()]);
+          },
+        },
+        conflict: { say: TEXT.deathConflict },
+      });
     });
   }
 </script>

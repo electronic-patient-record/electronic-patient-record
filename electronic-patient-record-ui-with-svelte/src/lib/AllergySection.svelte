@@ -3,7 +3,8 @@
   // The allergy list and the forms to record, end or retract one, and to state "no known
   // allergies" (RC-5, in part). Shown only to a role that may read allergies. Nothing is deleted:
   // ending an allergy or marking it entered in error is a new version, and entered in error is final.
-  import { call, commonProblem, errorsIn } from "./api.js";
+  import { call } from "./api.js";
+  import { handle } from "./answers.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import type {
     AllergyData,
@@ -59,17 +60,10 @@
       .join(" ");
 
   async function done(res: { status: number; body: unknown }) {
-    const common = commonProblem(res.status, res.body);
-    const reasons = errorsIn(res.body);
-    if (common) message = TEXT[common];
-    else if (res.status === 200 || res.status === 201) {
-      message = TEXT.allergySaved;
-      await onchange();
-    } else if (res.status === 409) {
-      message = TEXT.allergyChanged;
-      await onchange();
-    } else if (res.status === 422 && reasons) message = reasons;
-    else message = TEXT.error;
+    await handle(res, (m) => (message = m), {
+      ok: { say: TEXT.allergySaved, then: onchange },
+      conflict: { say: TEXT.allergyChanged, then: onchange },
+    });
   }
 
   async function add(event: SubmitEvent) {

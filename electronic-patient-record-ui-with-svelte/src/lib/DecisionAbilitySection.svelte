@@ -6,7 +6,8 @@
   // else). What a judgement does not record is shown beside it, and is not a verdict either. Where the latest views of two
   // people differ about one decision, the page says so and takes no side. Shown only when the API lets the reader list them.
   import { Busy } from "#lib/busy.svelte.js";
-  import { call, commonProblem, errorsIn } from "./api.js";
+  import { call } from "./api.js";
+  import { handle } from "./answers.js";
   import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
@@ -176,19 +177,19 @@
       { idempotencyKey },
     );
     sentNow.answered(res.status);
-    const common = commonProblem(res.status, res.body);
-    const reasons = errorsIn(res.body);
-    if (common) message = TEXT[common];
-    else if (res.status === 201) {
-      about = at = helpWords = because = by = "";
-      atNow = false;
-      conscious = communicates = decides = "";
-      help = [];
-      idempotencyKey = newIdempotencyKey();
-      message = TEXT.rfSaved;
-      await load();
-    } else if (res.status === 422 && reasons) message = reasons;
-    else message = TEXT.error;
+    await handle(res, (m) => (message = m), {
+      ok: {
+        say: TEXT.rfSaved,
+        then: async () => {
+          about = at = helpWords = because = by = "";
+          atNow = false;
+          conscious = communicates = decides = "";
+          help = [];
+          idempotencyKey = newIdempotencyKey();
+          await load();
+        },
+      },
+    });
   }
 
   async function markError(event: SubmitEvent, r: Listed) {
@@ -204,20 +205,23 @@
         `/api/patients/${patientId}/decision-ability/${r.id}/entered-in-error`,
         { expected_version: r.version, reason: why.trim() },
       );
-      const common = commonProblem(res.status, res.body);
-      const reasons = errorsIn(res.body);
-      if (common) message = TEXT[common];
-      else if (res.status === 200) {
-        marking = null;
-        why = "";
-        message = TEXT.rfSaved;
-        await load();
-      } else if (res.status === 409) {
-        marking = null;
-        message = TEXT.rfChanged;
-        await load();
-      } else if (res.status === 422 && reasons) message = reasons;
-      else message = TEXT.error;
+      await handle(res, (m) => (message = m), {
+        ok: {
+          say: TEXT.rfSaved,
+          then: async () => {
+            marking = null;
+            why = "";
+            await load();
+          },
+        },
+        conflict: {
+          say: TEXT.rfChanged,
+          then: async () => {
+            marking = null;
+            await load();
+          },
+        },
+      });
     });
   }
 </script>
