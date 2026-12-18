@@ -4,7 +4,7 @@
   // slider shows the estimate and is disabled: the reader cannot move it, because an estimate moved
   // in a browser would be a number nobody wrote. The percentage is also given as text.
   import { Slider } from "@lilydesignsystem/svelte-headless";
-  import { TEXT } from "#lib/i18n.js";
+  import { ltr, TEXT } from "#lib/i18n.js";
   import {
     ESTIMATED_ON,
     PRODUCTION_STEPS,
@@ -17,7 +17,7 @@
 <h1>{TEXT.ptpTitle}</h1>
 <p>{TEXT.ptpMeaning}</p>
 <p>{TEXT.ptpNotThere}</p>
-<p>{TEXT.ptpEstimates.replace("{day}", ESTIMATED_ON)}</p>
+<p>{TEXT.ptpEstimates.replace("{day}", ltr(ESTIMATED_ON))}</p>
 <p>{TEXT.ptpNoTotal}</p>
 <p>{TEXT.ptpEnglish}</p>
 

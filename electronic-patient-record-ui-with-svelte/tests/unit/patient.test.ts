@@ -166,6 +166,27 @@ describe("patientToForm / formToPatient", () => {
     expect(out.addresses).toHaveLength(2);
   });
 
+  it("drops the invisible direction marks a number or date copied from an Arabic page carries (CQ-74)", () => {
+    const copied = (s: string) => `\u{2066}${s}\u{2069}`;
+    const form = {
+      ...emptyForm(),
+      birthDate: copied("1980-03-14"),
+      nationalNumber: copied("943 476 5919"),
+    };
+    const fresh = formToPatient(form);
+    expect(fresh.birth_date).toBe("1980-03-14");
+    expect(fresh.identifiers[0]?.value).toBe("9434765919");
+    const edited = formToPatient({ ...patientToForm(rich), ...form }, rich);
+    expect(edited.birth_date).toBe("1980-03-14");
+    expect(edited.identifiers).toContainEqual({
+      system: NATIONAL_NUMBER_SYSTEM,
+      value: "9434765919",
+    });
+    const q = new URLSearchParams(searchQuery(form));
+    expect(q.get("birth_date")).toBe("1980-03-14");
+    expect(q.get("identifier")).toBe(`${NATIONAL_NUMBER_SYSTEM}|9434765919`);
+  });
+
   it("strips spaces and hyphens from an national health number as written", () => {
     expect(nationalNumberDigits("943 476 5919")).toBe("9434765919");
     expect(

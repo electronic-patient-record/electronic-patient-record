@@ -6,7 +6,7 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "./api.js";
   import { newIdempotencyKey } from "./idempotency.js";
-  import { TEXT } from "./i18n.js";
+  import { ltr, TEXT } from "./i18n.js";
   import {
     implantLine,
     type ImplantList,
@@ -197,7 +197,7 @@
               {implantLine(s)}
               {#if s.implant.removed_on}· {TEXT.implantRemoved.replace(
                   "{day}",
-                  s.implant.removed_on,
+                  ltr(s.implant.removed_on),
                 )}{/if}
               {#if s.from_merged_record}· {TEXT.refusalFromMerged}{/if}
               {#if s.state === "entered-in-error"}

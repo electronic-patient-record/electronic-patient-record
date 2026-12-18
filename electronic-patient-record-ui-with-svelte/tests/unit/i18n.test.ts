@@ -4,6 +4,7 @@ import PatientBanner from "../../src/lib/PatientBanner.svelte";
 import {
   currentLocale,
   ENGLISH,
+  ltr,
   REGION_WORDS,
   REVIEW,
   setLocaleSource,
@@ -305,5 +306,21 @@ describe("which refusal", () => {
       expect(String(value), key).not.toMatch(ambiguous);
     for (const [key, value] of leaves(CY))
       expect(String(value), key).not.toMatch(/gwrthodiad caniatâd/i);
+  });
+});
+
+// CQ-74: a number or date after Arabic letters is laid out in reversed groups unless it is isolated. What a reader sees is
+// checked in a browser (`patients.spec.ts`); this checks what the helper gives.
+describe("ltr", () => {
+  it("isolates a figure in a right-to-left locale, and leaves it alone in every other", () => {
+    for (const locale of LOCALES) {
+      setLocaleSource(() => locale);
+      expect(ltr("943 476 5919"), locale).toBe(
+        /^(ar|ur)-/.test(locale)
+          ? "\u{2066}943 476 5919\u{2069}"
+          : "943 476 5919",
+      );
+      expect(ltr(""), locale).toBe("");
+    }
   });
 });

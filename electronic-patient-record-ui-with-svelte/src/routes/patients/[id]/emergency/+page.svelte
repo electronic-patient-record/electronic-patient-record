@@ -22,7 +22,7 @@
     type ListedRefusal,
     type RefusalLoad,
   } from "#lib/treatment-refusals.js";
-  import { TEXT } from "#lib/i18n.js";
+  import { ltr, TEXT } from "#lib/i18n.js";
   import { lateEntryText } from "#lib/allergies.js";
   import { loadImplants, type ImplantLoad } from "#lib/implants.js";
 
@@ -143,10 +143,11 @@
     {/if}
     <p class="who">
       <strong>{name || TEXT.notAvailable}</strong>
-      · {TEXT.bannerBorn}: {stored.patient.birth_date ?? TEXT.bannerNoBirthDate}
+      · {TEXT.bannerBorn}: {ltr(stored.patient.birth_date ?? "") ||
+        TEXT.bannerNoBirthDate}
       · {TEXT.bannerNationalNumber}: {national ? national : TEXT.bannerNone}
       {#if other}
-        · {TEXT.bannerOtherId}: {other.system} {other.value}
+        · {TEXT.bannerOtherId}: {ltr(`${other.system} ${other.value}`)}
       {/if}
     </p>
     {#if loadedAt}
@@ -216,9 +217,9 @@
                   )}{/if}
               </dd>
               <dt>{TEXT.emMadeOn}</dt>
-              <dd>{x.made_on ?? TEXT.emNotKnown}</dd>
+              <dd>{ltr(x.made_on ?? "") || TEXT.emNotKnown}</dd>
               <dt>{TEXT.emConfirmedOn}</dt>
-              <dd>{x.confirmed_on ?? TEXT.emNotKnown}</dd>
+              <dd>{ltr(x.confirmed_on ?? "") || TEXT.emNotKnown}</dd>
               <dt>{TEXT.emForm}</dt>
               <dd>{form(x)}</dd>
               <dt>{TEXT.emKept}</dt>

@@ -5,6 +5,7 @@
 // changes only the fields the person changed (`patchToPatient`): a PUT replaces the whole record, so
 // anything dropped would be deleted from the next version.
 import type { ConflictCode } from "./conflicts.js";
+import { ltr } from "./i18n.js";
 
 /** The FHIR identifier system real records carry for the national health number, kept as it is so they are recognised. */
 export const NATIONAL_NUMBER_SYSTEM = "https://fhir.nhs.uk/Id/nhs-number";
@@ -101,6 +102,9 @@ export const emptyForm = (): PatientForm => ({
   temporaryIdentity: false,
 });
 
+/** A typed or pasted date or number without the invisible direction marks a copy may carry (`ltr`). */
+const visible = (s: string): string => s.replace(/\p{Cf}/gu, "");
+
 const blankToNull = (s: string): string | null => s.trim() || null;
 
 /** An national health number is written "943 476 5919"; the API stores and checks the digits. */
@@ -186,7 +190,9 @@ export const nationalNumbers = (p?: PatientRecord): string[] => [
 
 /** What a reader is shown: every different national number, never only the first (CQ-47); "" for none. */
 export const nationalNumbersText = (p?: PatientRecord): string =>
-  nationalNumbers(p).map(nationalNumberDisplay).join(", ");
+  nationalNumbers(p)
+    .map((n) => ltr(nationalNumberDisplay(n)))
+    .join(", ");
 
 /** The form's view of a record: the first name, the national health number, the first postcode. */
 export function patientToForm(p: PatientRecord): PatientForm {
@@ -257,13 +263,13 @@ export function patchToPatient(
     ];
   }
   if (patch.birthDate !== undefined)
-    out.birth_date = blankToNull(patch.birthDate);
+    out.birth_date = blankToNull(visible(patch.birthDate));
   if (patch.sex !== undefined) out.sex = patch.sex || null;
   if (patch.nationalNumber !== undefined)
     out.identifiers = correctNationalNumber(
       base.identifiers,
       patch.correcting ?? nationalNumbers(base)[0] ?? "",
-      nationalNumberDigits(patch.nationalNumber),
+      nationalNumberDigits(visible(patch.nationalNumber)),
     );
   if (patch.postalCode !== undefined) {
     const postal = blankToNull(patch.postalCode);
@@ -298,13 +304,13 @@ export function formToPatient(
     ) as Partial<PatientForm>;
     return patchToPatient(patch, base);
   }
-  const national = nationalNumberDigits(form.nationalNumber);
+  const national = nationalNumberDigits(visible(form.nationalNumber));
   const postal = blankToNull(form.postalCode);
   return {
     names: [
       { family: blankToNull(form.family), given: givenNames(form.given) },
     ],
-    birth_date: blankToNull(form.birthDate),
+    birth_date: blankToNull(visible(form.birthDate)),
     sex: form.sex || null,
     identifiers: correctNationalNumber([], "", national),
     addresses: postal ? [{ postal_code: postal }] : [],
@@ -320,8 +326,9 @@ export function formToPatient(
 export function searchQuery(form: PatientForm): string {
   const q = new URLSearchParams();
   if (form.family.trim()) q.set("family", form.family.trim());
-  if (form.birthDate.trim()) q.set("birth_date", form.birthDate.trim());
-  const national = nationalNumberDigits(form.nationalNumber);
+  const born = visible(form.birthDate).trim();
+  if (born) q.set("birth_date", born);
+  const national = nationalNumberDigits(visible(form.nationalNumber));
   if (national) q.set("identifier", `${NATIONAL_NUMBER_SYSTEM}|${national}`);
   return q.toString();
 }

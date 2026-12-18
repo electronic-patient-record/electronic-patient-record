@@ -3,7 +3,7 @@
   // asks which of the two. "Now" can always be
   // chosen; with no site zone set it is the only choice, as there is nothing to type into (CQ-48).
   import { untrack } from "svelte";
-  import { TEXT } from "./i18n.js";
+  import { ltr, TEXT } from "./i18n.js";
   import { rezoneTimeInput, wallTimes } from "./vitals.js";
 
   let {
@@ -78,7 +78,7 @@
   <select id={`${id}-which`} bind:value={instant}>
     <option value=""></option>
     {#each choices as c (c.at)}
-      <option value={c.at}>{value.slice(11)} ({c.offset})</option>
+      <option value={c.at}>{ltr(`${value.slice(11)} (${c.offset})`)}</option>
     {/each}
   </select>
 {/if}

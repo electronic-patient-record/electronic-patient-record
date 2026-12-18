@@ -39,6 +39,18 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Numbers and dates read left to right in Arabic and Urdu (CQ-74, H-014, H-016)
+
+- **Fixed, clinical:** on the Arabic and Urdu pages a national number, date, time, identifier or value with a unit was laid out in reversed groups when it followed Arabic letters: "943 476 5919" showed as "5919 476 943", and "1980-03-14" as "14-03-1980". The stored data and what is sent were always right; only the order on screen was wrong. Other languages are unchanged.
+- **Changed:** a date or number pasted into the identity, registration or search form loses the invisible direction marks that a copy from such a page carries.
+- **Tested:** a new browser test measures where each character sits on four pages, in both languages and both themes. It failed on the old code for every figure it looks at.
+- **Not done / not verified:**
+  - The test opens the record, search, watch list and patient's own pages. Other pages that show figures were changed the same way but not measured: tasks, overdue reviews, disclosure reviews, death reports, emergency, access, and path to production.
+  - Other mixed text, such as an English sentence shown on an Arabic page, is not handled or checked.
+  - No Arabic or Urdu reader has looked at the pages, and the mobile apps were not looked at.
+  - Only Chromium was used.
+  - A national number can still break over two lines in a narrow column, in every language (CQ-75).
+
 ## 2026-12-18 - The identity form is Lily's record editor, and leaves what it did not change (CQ-70, H-085, H-016)
 
 - **Fixed, clinical:** editing any identity field on a patient's record also split a given name that held a space: "Mary Ann" became "Mary" and "Ann". Every field the person did not change now goes back exactly as it was read.

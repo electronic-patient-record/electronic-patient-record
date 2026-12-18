@@ -9,7 +9,7 @@
   import { siteWhenText } from "./access-log.js";
   import { call, commonProblem } from "./api.js";
   import { newIdempotencyKey, SentNow } from "./idempotency.js";
-  import { TEXT } from "./i18n.js";
+  import { ltr, TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import { typedInstant } from "./vitals.js";
 
@@ -308,7 +308,7 @@
         <p>
           {TEXT.anPack
             .replace("{place}", loaded.pack.place)
-            .replace("{day}", loaded.pack.law_as_of)}
+            .replace("{day}", ltr(loaded.pack.law_as_of))}
           {(TEXT.anPackReview as Record<string, string>)[loaded.pack.review]}
         </p>
       {:else}

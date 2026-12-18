@@ -8,7 +8,7 @@
   import { siteWhenText } from "./access-log.js";
   import { call, commonProblem } from "./api.js";
   import { newIdempotencyKey, SentNow } from "./idempotency.js";
-  import { TEXT } from "./i18n.js";
+  import { ltr, TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import { typedInstant } from "./vitals.js";
 
@@ -126,7 +126,7 @@
     return TEXT.dcNotToldLine
       .replace("{state}", TEXT.dcToldWords[d.told])
       .replace("{why}", d.not_told_because ?? "")
-      .replace("{day}", d.review_on ?? "");
+      .replace("{day}", ltr(d.review_on ?? ""));
   }
 
   async function answered(res: {

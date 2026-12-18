@@ -6,7 +6,7 @@
 //  - an empty or unreadable number is not a number: it can never be sent as 0.
 import { siteWhenText } from "./access-log.js";
 import { call } from "./api.js";
-import { TEXT } from "./i18n.js";
+import { ltr, TEXT } from "./i18n.js";
 
 export type Flag = "critical-low" | "low" | "normal" | "high" | "critical-high";
 export type AbsentReason = "not-done" | "declined" | "failed" | "unknown";
@@ -115,7 +115,9 @@ export function valueText(o: StoredObservation): string {
     return `${TEXT.vitalNoValue} ${why}`;
   }
   const unit = o.unit ? ` ${unitLabel(o.unit)}` : "";
-  return `${new Intl.NumberFormat("en", { maximumFractionDigits: 6 }).format(o.value)}${unit}`;
+  return ltr(
+    `${new Intl.NumberFormat("en", { maximumFractionDigits: 6 }).format(o.value)}${unit}`,
+  );
 }
 
 /**
@@ -137,10 +139,10 @@ export function rangeText(r: Range | null | undefined): string | null {
   const high = r.high ?? null;
   if (low === null && high === null) return null;
   if (low !== null && high !== null)
-    return `${low} ${TEXT.vitalRangeTo} ${high}`;
+    return `${ltr(String(low))} ${TEXT.vitalRangeTo} ${ltr(String(high))}`;
   return low !== null
-    ? `${TEXT.vitalRangeFrom} ${low}`
-    : `${TEXT.vitalRangeUpTo} ${high}`;
+    ? `${TEXT.vitalRangeFrom} ${ltr(String(low))}`
+    : `${TEXT.vitalRangeUpTo} ${ltr(String(high))}`;
 }
 
 /** A first entry written more than this long after the measurement says so (SW-2). A guess, for review. */

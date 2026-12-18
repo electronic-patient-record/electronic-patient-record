@@ -6,7 +6,7 @@
   import { siteWhenText } from "#lib/access-log.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
-  import { TEXT } from "#lib/i18n.js";
+  import { ltr, TEXT } from "#lib/i18n.js";
 
   type Pointer = {
     id: string;
@@ -57,7 +57,7 @@
     <ul>
       {#each lapsed as i (i.id)}
         <li>
-          {TEXT.myWatchLapsedOn.replace("{until}", i.until ?? "")}
+          {TEXT.myWatchLapsedOn.replace("{until}", ltr(i.until ?? ""))}
           <a href={localizePath(`/patients/${i.patient_id}`, locale)}>
             {TEXT.myWatchLapsedOpen}
           </a>
@@ -76,7 +76,7 @@
       {#each items as i (i.id)}
         <li>
           {TEXT.myWatchSince.replace("{since}", siteWhenText(i.since))}
-          {#if i.until}· {TEXT.watchUntil.replace("{until}", i.until)}{/if}
+          {#if i.until}· {TEXT.watchUntil.replace("{until}", ltr(i.until))}{/if}
           <a href={localizePath(`/patients/${i.patient_id}`, locale)}>
             {TEXT.myWatchOpen}
           </a>

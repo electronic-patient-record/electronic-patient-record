@@ -36,7 +36,7 @@ import { SV } from "./strings.sv.js";
 import { SW } from "./strings.sw.js";
 import { ZH } from "./strings.zh.js";
 import { ZH_TW } from "./strings.zhtw.js";
-import { baseLocale, DEFAULT_LOCALE, type Locale } from "./locales.js";
+import { baseLocale, DEFAULT_LOCALE, isRtl, type Locale } from "./locales.js";
 
 /** The shape of `STRINGS` with every literal widened to `string`: what a locale's table must fill. */
 export type Widen<T> = {
@@ -264,6 +264,16 @@ export function setLocaleSource(read: () => Locale | null | undefined): void {
 /** The current locale, as the source set by {@link setLocaleSource} reports it. */
 export function currentLocale(): Locale {
   return source();
+}
+
+/**
+ * `value` (a date, a time, a number with spaces or a unit, a code) as it must be read: left to right. After Arabic
+ * letters a browser lays such text out in reversed groups, "943 476 5919" as "5919 476 943" and "1980-03-14" as
+ * "14-03-1980" (CQ-74), so in a right-to-left locale it is put between Unicode isolates (U+2066, U+2069). In every
+ * other locale, and when empty, it is `value` itself. For showing only: never send or compare the result.
+ */
+export function ltr(value: string): string {
+  return value && isRtl(currentLocale()) ? `\u{2066}${value}\u{2069}` : value;
 }
 
 /**

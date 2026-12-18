@@ -9,7 +9,7 @@ import {
   type LateSource,
 } from "./allergies.js";
 import { call } from "./api.js";
-import { TEXT } from "./i18n.js";
+import { ltr, TEXT } from "./i18n.js";
 
 /** One need whose check is overdue (`GET /api/overdue-reviews`): a pointer, with no code, note or reason. */
 export interface OverdueReview {
@@ -218,7 +218,7 @@ export function adjustmentDetail(a: StoredAdjustment, zone?: string): string {
     ? (a.overdue
         ? TEXT.adjustmentReviewOverdue
         : TEXT.adjustmentReviewBy
-      ).replace("{date}", a.adjustment.review_by)
+      ).replace("{date}", ltr(a.adjustment.review_by))
     : TEXT.adjustmentNoReview;
   return `${TEXT.adjustmentRecorded.replace("{when}", when)} ${review}`;
 }

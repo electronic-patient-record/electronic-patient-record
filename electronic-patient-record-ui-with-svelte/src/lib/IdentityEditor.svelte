@@ -2,7 +2,7 @@
   // The identity form on a patient's record (CQ-70): Lily's record editor over a draft the page makes. In the page, not
   // a dialog, so the patient banner stays in view (H-016). It writes nothing: the page saves what changed.
   import { RecordEditor } from "@lilydesignsystem/svelte-record-editor";
-  import { TEXT } from "#lib/i18n.js";
+  import { ltr, TEXT } from "#lib/i18n.js";
   import { TICKED, type IdentityDraft } from "#lib/identity-draft.js";
   import { nationalNumberDisplay } from "#lib/patient.js";
 
@@ -38,7 +38,7 @@
     {#if f.field.key === "correcting"}
       <select id={f.id} value={f.value || numbers[0]} onchange={choose}>
         {#each numbers as n (n)}
-          <option value={n}>{nationalNumberDisplay(n)}</option>
+          <option value={n}>{ltr(nationalNumberDisplay(n))}</option>
         {/each}
       </select>
     {:else if f.field.key === "temporaryIdentity"}

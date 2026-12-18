@@ -17,7 +17,7 @@
     type WatchEntry,
     type WatchLoad,
   } from "./watch-list.js";
-  import { TEXT } from "./i18n.js";
+  import { ltr, TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
 
   let {
@@ -148,7 +148,10 @@
             · {TEXT.watchEntry
               .replace("{since}", siteWhenText(e.since, siteZone))
               .replace("{owner}", e.owner)}
-            {#if e.until}· {TEXT.watchUntil.replace("{until}", e.until)}{/if}
+            {#if e.until}· {TEXT.watchUntil.replace(
+                "{until}",
+                ltr(e.until),
+              )}{/if}
             <p>{TEXT.watchReason}: {e.reason}</p>
             {#if e.late_entry}
               <p data-testid="late-entry">{lateEntryText(e.late_entry)}</p>

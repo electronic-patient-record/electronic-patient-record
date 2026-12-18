@@ -10,7 +10,7 @@
     targetMark,
     type SuspicionLoad,
   } from "./suspicions.js";
-  import { TEXT } from "./i18n.js";
+  import { ltr, TEXT } from "./i18n.js";
   import SuspicionRaise from "./SuspicionRaise.svelte";
   import SuspicionEnd from "./SuspicionEnd.svelte";
   import SuspicionAmend from "./SuspicionAmend.svelte";
@@ -118,7 +118,7 @@
           <li>
             {TEXT.suspicionDue
               .replace("{text}", t.text)
-              .replace("{day}", t.due_on)}
+              .replace("{day}", ltr(t.due_on))}
             {#if mark === "overdue"}
               · <strong>{TEXT.suspicionOverdue}</strong>
             {:else if mark === "passed-at-outcome"}

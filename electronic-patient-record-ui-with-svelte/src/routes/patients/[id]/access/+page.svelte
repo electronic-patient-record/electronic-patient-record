@@ -27,7 +27,7 @@
     type StoredRelationship,
   } from "#lib/access.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
-  import { TEXT } from "#lib/i18n.js";
+  import { ltr, TEXT } from "#lib/i18n.js";
 
   const con = new Busy();
   const rel = new Busy();
@@ -273,8 +273,9 @@
               ? TEXT.relActive
               : TEXT.relEnded}
             {#if r.relationship.period?.start || r.relationship.period?.end}
-              · {r.relationship.period.start ?? "…"} – {r.relationship.period
-                .end ?? "…"}
+              · {ltr(r.relationship.period.start ?? "…")} – {ltr(
+                r.relationship.period.end ?? "…",
+              )}
             {/if}
             {#if r.relationship.kind === "proxy"}
               · {describeProxy(r.relationship.proxy)}

@@ -14,7 +14,7 @@
     StoredAllergy,
   } from "./allergies.js";
   import { lateEntryFromForm, lateEntryText } from "./allergies.js";
-  import { TEXT } from "./i18n.js";
+  import { ltr, TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import { noticeText } from "./vitals.js";
 
@@ -161,7 +161,7 @@
           <strong>{label(a)}</strong>
           · {TEXT.allergyStatusLabels[a.allergy.status]}
           {#if a.allergy.reaction}· {a.allergy.reaction}{/if}
-          {#if a.allergy.onset}· {a.allergy.onset}{/if}
+          {#if a.allergy.onset}· {ltr(a.allergy.onset)}{/if}
           {#if a.allergy.late_entry}
             <span data-testid="late-entry">
               · {lateEntryText(a.allergy.late_entry)}

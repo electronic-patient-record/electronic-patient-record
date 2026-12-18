@@ -1,5 +1,5 @@
 // The patient-visible access log (SE-6): the API's entries, turned into a sentence.
-import { TEXT } from "./i18n.js";
+import { ltr, TEXT } from "./i18n.js";
 
 export type LogEntry = {
   id: number;
@@ -24,7 +24,10 @@ const what = (): Record<string, string> => TEXT.accessLogWhat;
  * "2026-10-21T09:00:00.000000Z" as "2026-10-21 09:00 UTC", or in `zone` with the zone named
  * ("2026-10-21 10:00 GMT+1"); anything that is not an instant is shown as given.
  */
-export function whenText(at: string, zone = "UTC"): string {
+export const whenText = (at: string, zone = "UTC"): string =>
+  ltr(plainWhen(at, zone));
+
+function plainWhen(at: string, zone: string): string {
   const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(at);
   if (!m) return at;
   if (zone === "UTC") return `${m[1]} ${m[2]} UTC`;
@@ -49,13 +52,13 @@ export function whenText(at: string, zone = "UTC"): string {
  * With no zone, or UTC, exactly what [`whenText`] says. An unknown zone name also falls back to that.
  */
 export function siteWhenText(at: string, zone?: string): string {
-  const utc = whenText(at);
-  if (!zone || zone === "UTC") return utc;
+  const utc = plainWhen(at, "UTC");
+  if (!zone || zone === "UTC") return ltr(utc);
   try {
-    const local = whenText(at, zone);
-    return local === at ? utc : `${local} (${utc.slice(11, 16)} UTC)`;
+    const local = plainWhen(at, zone);
+    return ltr(local === at ? utc : `${local} (${utc.slice(11, 16)} UTC)`);
   } catch {
-    return utc;
+    return ltr(utc);
   }
 }
 

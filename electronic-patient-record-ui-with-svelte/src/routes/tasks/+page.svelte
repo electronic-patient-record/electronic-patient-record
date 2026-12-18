@@ -13,7 +13,7 @@
   } from "#lib/tasks.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
-  import { TEXT } from "#lib/i18n.js";
+  import { ltr, TEXT } from "#lib/i18n.js";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
   const busy = new Busy();
@@ -137,11 +137,11 @@
           <strong>{t.title}</strong>
           <p>
             {overdue(t.due_on, today)
-              ? TEXT.tkOverdue.replace("{day}", t.due_on)
-              : TEXT.tkDue.replace("{day}", t.due_on)}
+              ? TEXT.tkOverdue.replace("{day}", ltr(t.due_on))
+              : TEXT.tkDue.replace("{day}", ltr(t.due_on))}
             · {TEXT.tkFrom[t.source.kind]}
             {#if t.reminded_on}
-              · {TEXT.tkReminded.replace("{day}", t.reminded_on)}{/if}
+              · {TEXT.tkReminded.replace("{day}", ltr(t.reminded_on))}{/if}
           </p>
           <a
             href={localizePath(

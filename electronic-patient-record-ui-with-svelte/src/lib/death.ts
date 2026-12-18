@@ -4,7 +4,7 @@
 // token: nothing here names a person. "Not known to have died" never means alive, so no text here says so.
 import { siteWhenText } from "./access-log.js";
 import { call } from "./api.js";
-import { TEXT } from "./i18n.js";
+import { ltr, TEXT } from "./i18n.js";
 
 export type Status =
   "reported" | "verified" | "certified" | "registered" | "withdrawn-in-error";
@@ -122,7 +122,7 @@ export function bannerDeath(load: DeathLoad | null): BannerDeath {
     ? TEXT.bannerDeathConfirmed.replace("{status}", statusText(a.status))
     : TEXT.bannerDeathReported;
   const date = a.occurred
-    ? TEXT.bannerDeathDate.replace("{date}", a.occurred)
+    ? TEXT.bannerDeathDate.replace("{date}", ltr(a.occurred))
     : TEXT.bannerDeathNoDate;
   const differ = a.dates_differ ? ` ${TEXT.bannerDeathDatesDiffer}` : "";
   return {
@@ -201,7 +201,7 @@ export function assertionLine(a: StoredAssertion, zone?: string): string {
   const o = a.assertion.occurred;
   const date =
     o.kind === "known"
-      ? TEXT.bannerDeathDate.replace("{date}", o.at)
+      ? TEXT.bannerDeathDate.replace("{date}", ltr(o.at))
       : TEXT.deathNoDateBecause.replace("{reason}", o.reason);
   return TEXT.deathLine
     .replace("{status}", statusText(a.assertion.status))

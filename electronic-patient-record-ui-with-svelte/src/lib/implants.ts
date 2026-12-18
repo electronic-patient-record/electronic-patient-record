@@ -1,7 +1,7 @@
 // Implants (OM-8): loaded from the service's list, shown on the summary. The service decides what stands and what is in
 // place; this file only words it. The MRI status is the service's, as recorded: nothing here infers one.
 import { call } from "./api.js";
-import { TEXT } from "./i18n.js";
+import { ltr, TEXT } from "./i18n.js";
 
 export type MriSafety = "safe" | "conditional" | "unsafe" | "not-known";
 
@@ -67,7 +67,7 @@ export function mriText(i: Implant): string {
 export function implantLine(s: StoredImplant): string {
   const i = s.implant;
   const since = i.implanted_on
-    ? TEXT.implantSince.replace("{day}", i.implanted_on)
+    ? TEXT.implantSince.replace("{day}", ltr(i.implanted_on))
     : TEXT.implantSinceNotKnown;
   return `${i.device} · ${i.site} · ${since} · ${mriText(i)}`;
 }

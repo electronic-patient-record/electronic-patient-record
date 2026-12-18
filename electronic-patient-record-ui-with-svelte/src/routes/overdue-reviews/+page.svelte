@@ -3,7 +3,7 @@
   import type { OverdueReview } from "#lib/adjustments.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
-  import { TEXT } from "#lib/i18n.js";
+  import { ltr, TEXT } from "#lib/i18n.js";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
   let items = $state<OverdueReview[] | null>(null);
@@ -48,7 +48,7 @@
     <ul>
       {#each items as i (i.adjustment_id)}
         <li>
-          <strong>{TEXT.orDue.replace("{day}", i.review_by)}</strong>
+          <strong>{TEXT.orDue.replace("{day}", ltr(i.review_by))}</strong>
           {#if i.contact_held}<p>{TEXT.orHeld}</p>{/if}
           <a
             href={localizePath(

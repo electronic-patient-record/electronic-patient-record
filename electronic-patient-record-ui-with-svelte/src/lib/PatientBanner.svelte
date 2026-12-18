@@ -18,7 +18,7 @@
   import { bannerDeath, type DeathLoad } from "./death.js";
   import { bannerAdjustments, type AdjustmentLoad } from "./adjustments.js";
   import { bannerRefusals, type RefusalLoad } from "./treatment-refusals.js";
-  import { TEXT } from "./i18n.js";
+  import { ltr, TEXT } from "./i18n.js";
 
   // `purpose` is the purpose of use the photo is fetched under: "my record" passes
   // `patient-access`; staff pages leave it to the picker.
@@ -159,7 +159,7 @@
     <p class="merged" role="alert">{TEXT.bannerMerged}</p>
   {/if}
   <p>
-    {TEXT.bannerBorn}: {p.birth_date ?? TEXT.bannerNoBirthDate}
+    {TEXT.bannerBorn}: {ltr(p.birth_date ?? "") || TEXT.bannerNoBirthDate}
     · {TEXT.bannerAge}: {age}
     {#if p.sex}· {TEXT.sexes[p.sex]}{/if}
   </p>
@@ -174,7 +174,7 @@
   </p>
   <p>
     {TEXT.bannerOtherId}: {other
-      ? `${other.system} ${other.value}`
+      ? ltr(`${other.system} ${other.value}`)
       : TEXT.bannerNone}
   </p>
   {#if photoUrl}
@@ -204,11 +204,11 @@
   {/if}
   <p>
     <strong>{name || TEXT.notAvailable}</strong>
-    · {p.birth_date ?? TEXT.bannerNoBirthDate}
+    · {ltr(p.birth_date ?? "") || TEXT.bannerNoBirthDate}
     · {national
       ? national
       : other
-        ? `${other.system} ${other.value}`
+        ? ltr(`${other.system} ${other.value}`)
         : TEXT.bannerNone}
   </p>
   <p class="allergies" class:high={strip.allergies.high}>

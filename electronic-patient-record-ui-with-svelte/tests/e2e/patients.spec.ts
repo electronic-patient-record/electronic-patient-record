@@ -5792,6 +5792,188 @@ test("the main pages are right-to-left and pass axe in ar-001", async ({
   }
 });
 
+// CQ-74: after Arabic letters a browser lays "943 476 5919" out as "5919 476 943" and "1980-03-14" as "14-03-1980", unless
+// the app says they read left to right. The text is the same either way, so only where each character sits can tell.
+const figures = (page: Page) =>
+  page.evaluate(() => {
+    const FIGURE =
+      /\d(?:[\d .:/+()-]|GMT|BST|UTC|mmHg|min|°C)*(?:\d|\)|UTC|mmHg|\/min|°C)/g;
+    const seen: string[] = [];
+    const wrong: string[] = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+      if (node.parentElement?.closest("script, style, select")) continue;
+      for (const found of (node.textContent ?? "").matchAll(FIGURE)) {
+        const places = [...found[0]].flatMap((c, i) => {
+          if (c === " ") return [];
+          const range = document.createRange();
+          range.setStart(node, found.index + i);
+          range.setEnd(node, found.index + i + 1);
+          const r = range.getBoundingClientRect();
+          return r.width > 0 ? [r] : [];
+        });
+        if (places.length < 2) continue;
+        seen.push(found[0]);
+        const back = places.some((r, i) => {
+          const next = places[i + 1];
+          return !!next && Math.abs(next.top - r.top) < 4 && next.left < r.left;
+        });
+        if (back) wrong.push(found[0]);
+      }
+    }
+    return { seen, wrong: [...new Set(wrong)] };
+  });
+
+for (const locale of ["ar-001", "ur-001"])
+  test(`numbers, dates and times read left to right in ${locale}`, async ({
+    page,
+  }) => {
+    const patient = {
+      ...ANN.patient,
+      identifiers: [
+        { system: NATIONAL, value: "9434765919" },
+        { system: NATIONAL, value: "4010232137" },
+        { system: "urn:mrn", value: "12-34 56" },
+      ],
+    };
+    const stored = { ...ANN, patient, site_time_zone: "Europe/London" };
+    const at = "2026-12-01T09:00:00.000000Z";
+    const row = { version: 1, author: "dr", patient_id: ANN.id };
+    const allergy = {
+      ...row,
+      id: "a-1",
+      recorded_at: at,
+      allergy: {
+        substance: "Penicillin",
+        onset: "2019-06",
+        status: "active",
+        late_entry: { occurred_at: at, source: "downtime" },
+      },
+    };
+    const answers: Record<string, unknown> = {
+      [`/api/patients/${ANN.id}`]: stored,
+      "/api/patients": { results: [stored], limit: 50 },
+      "/api/me/patients": {
+        records: [{ relationship: "self", patient: stored }],
+      },
+      allergies: {
+        allergies: [allergy],
+        statement: null,
+        summary: {
+          state: "active",
+          items: [{ substance: "Penicillin", criticality: null }],
+        },
+      },
+      observations: {
+        observations: [
+          OBS({ code: "8310-5", value: 36.6, unit: "Cel", recorded_at: at }),
+          OBS({ value: 130, range: { low: 60, high: 100 }, flag: "high" }),
+        ],
+      },
+      adjustments: {
+        adjustments: [
+          {
+            ...row,
+            id: "n-1",
+            recorded_at: at,
+            category: "information",
+            display: "Large print",
+            overdue: true,
+            adjustment: {
+              code: "large-print",
+              note: null,
+              status: "active",
+              review_by: "2026-11-30",
+              reason: "asked",
+            },
+          },
+        ],
+      },
+      implants: {
+        implants: [
+          {
+            ...row,
+            id: "i-1",
+            state: "stands",
+            reason: null,
+            from_merged_record: false,
+            implant: {
+              device: "pacemaker",
+              site: "chest",
+              implanted_on: "2024-03-14",
+              mri: "unsafe",
+              source: "card",
+            },
+          },
+        ],
+        summary: {
+          state: "recorded",
+          in_place: ["i-1"],
+          mri_unsafe_in_place: ["i-1"],
+          mri_not_known_in_place: [],
+        },
+      },
+      "watch-list": {
+        entries: [
+          {
+            ...row,
+            id: "w-1",
+            owner: "nurse",
+            since: at,
+            recorded_at: at,
+            state: "active",
+            reason: "Falls",
+            until: "2026-12-31",
+            end_reason: null,
+          },
+        ],
+        items: [{ ...row, id: "w-1", since: at, until: "2026-12-31" }],
+        lapsed: [{ ...row, id: "w-2", since: at, until: "2026-10-01" }],
+        limit: 200,
+        more: false,
+        lapsed_more: false,
+      },
+    };
+    await page.route("**/api/proxy/**", (route) => {
+      const path = new URL(route.request().url()).pathname.replace(
+        "/api/proxy",
+        "",
+      );
+      const body = answers[path] ?? answers[path.split("/").pop() ?? ""];
+      return body ? json(route, 200, body) : json(route, 403, {});
+    });
+    const check = async (expected: string[]) => {
+      for (const text of expected)
+        await expect(page.getByText(text).first()).toBeAttached();
+      const { seen, wrong } = await figures(page);
+      for (const text of expected)
+        expect(seen.some((s) => s.includes(text))).toBe(true);
+      expect(wrong, page.url()).toEqual([]);
+    };
+    await page.goto(`/${locale}/patients/${ANN.id}`);
+    await check([
+      "943 476 5919",
+      "401 023 2137",
+      "12-34 56",
+      "1980-03-14",
+      "2019-06",
+      "36.6 °C",
+      "130 /min",
+      "2026-11-30",
+      "2024-03-14",
+      "2026-12-01 09:00 GMT",
+      "2026-12-31",
+    ]);
+    await page.goto(`/${locale}/watch-list`);
+    await check(["2026-10-01", "2026-12-31"]);
+    await page.goto(`/${locale}/my-record`);
+    await check(["943 476 5919", "1980-03-14"]);
+    await page.goto(`/${locale}/patients`);
+    await page.locator("main form input").first().fill("Smith");
+    await page.locator("main form button[type=submit]").click();
+    await check(["943 476 5919", "1980-03-14"]);
+  });
+
 test("two clicks at once on record allergy send one request and switch the other allergy buttons off", async ({
   page,
 }) => {

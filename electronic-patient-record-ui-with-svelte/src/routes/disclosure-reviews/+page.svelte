@@ -5,7 +5,7 @@
   import { call, commonProblem } from "#lib/api.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
-  import { TEXT } from "#lib/i18n.js";
+  import { ltr, TEXT } from "#lib/i18n.js";
 
   interface Due {
     disclosure_id: string;
@@ -56,7 +56,7 @@
     <ul>
       {#each items as i (i.disclosure_id)}
         <li>
-          <strong>{TEXT.dvDue.replace("{day}", i.review_on)}</strong>
+          <strong>{TEXT.dvDue.replace("{day}", ltr(i.review_on))}</strong>
           · {TEXT.dcToldWords[i.told]}
           <a
             href={localizePath(

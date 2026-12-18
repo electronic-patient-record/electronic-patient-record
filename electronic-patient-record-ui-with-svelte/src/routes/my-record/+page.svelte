@@ -24,7 +24,7 @@
     patientToForm,
     type Stored,
   } from "#lib/patient.js";
-  import { TEXT } from "#lib/i18n.js";
+  import { ltr, TEXT } from "#lib/i18n.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE } from "#lib/locales.js";
   import { dataAge } from "#lib/data-age.js";
@@ -235,7 +235,7 @@
     return [
       [TEXT.family, f.family],
       [TEXT.given, f.given],
-      [TEXT.birthDate, f.birthDate],
+      [TEXT.birthDate, ltr(f.birthDate)],
       [TEXT.sex, f.sex ? TEXT.sexes[f.sex] : ""],
       [TEXT.nationalNumber, nationalNumbersText(s.patient)],
       [TEXT.postalCode, f.postalCode],

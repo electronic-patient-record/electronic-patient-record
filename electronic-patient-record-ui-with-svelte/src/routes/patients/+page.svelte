@@ -11,7 +11,7 @@
     searchQuery,
     type Stored,
   } from "#lib/patient.js";
-  import { TEXT } from "#lib/i18n.js";
+  import { ltr, TEXT } from "#lib/i18n.js";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
   let form = $state(emptyForm());
@@ -130,7 +130,7 @@
                 {/if}
               </td>
               <td role="cell" data-label={TEXT.birthDate}>
-                {f.birthDate || TEXT.notAvailable}
+                {ltr(f.birthDate) || TEXT.notAvailable}
               </td>
               <td role="cell" data-label={TEXT.nationalNumber}>
                 {nationalNumbersText(s.patient) || TEXT.notAvailable}
