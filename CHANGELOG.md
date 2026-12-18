@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The FHIR capability statements say what is there, and when they changed (IO-1)
+
+- **Fixed:** the R4 and R5 statements carried the `date` 2026-10-21 and 2026-10-29 though both had changed since, most lately on 2026-12-18. A client that keeps a statement by its date would not have read the new one. A test now fails when a statement changes and its date and digest do not.
+- **Fixed:** the R4 description said there was no paging and no search prefix, and left out vital signs, needs, implants and `$match`. Patient search gives a next page, and AuditEvent takes date prefixes.
+- **Changed:** the R5 resource list is generated from the mounted routes, as R4's is, and a test compares the two. It was written by hand and happened to be right; its order is now alphabetical.
+- **Not done / not verified:** the test asks for a new date but cannot know that the day given is the true one. The notes, descriptions and search parameters are still written by hand. Neither statement was run through the HL7 validator for this change.
+
 ## 2026-12-18 - The record page warns of a result withdrawn after it was signed (EC-3; H-050)
 
 - **Added:** a result entered in error after someone signed it off says "WITHDRAWN AFTER IT WAS SIGNED OFF. Look at what was done because of it.", with what was signed, by whom and why it was withdrawn. It comes before the others that need no signature.

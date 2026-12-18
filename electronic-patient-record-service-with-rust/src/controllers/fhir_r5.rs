@@ -385,32 +385,32 @@ async fn read_device(
     r4::read_device_r5(&ctx, &agent, &subject, &headers, &id).await
 }
 
-/// The R5 capability statement: base R5, reads only, no UK Core or US Core claim.
+/// The day the R5 statement last changed. A test holds it to the statement's content.
+const STATEMENT_DATE: &str = "2026-12-18";
+
+/// The R5 capability statement: base R5, reads only, no UK Core or US Core claim. Its resource types and interactions are
+/// generated from the mounted routes, as R4's are (IO-1).
 fn capability() -> serde_json::Value {
-    let read_search = |kind: &str, interactions: &[&str]| {
-        serde_json::json!({
-            "type": kind,
-            "interaction": interactions.iter().map(|c| serde_json::json!({ "code": c })).collect::<Vec<_>>(),
+    let resources: Vec<serde_json::Value> = r4::interactions_of(routes())
+        .into_iter()
+        .map(|(kind, codes)| {
+            let codes: Vec<_> = codes
+                .iter()
+                .map(|c| serde_json::json!({ "code": c }))
+                .collect();
+            serde_json::json!({ "type": kind, "interaction": codes })
         })
-    };
+        .collect();
     serde_json::json!({
         "resourceType": "CapabilityStatement",
         "status": "active",
-        "date": "2026-10-29",
+        "date": STATEMENT_DATE,
         "kind": "instance",
         "software": { "name": "electronic-patient-record", "version": env!("CARGO_PKG_VERSION") },
         "fhirVersion": "5.0.0",
         "format": ["json"],
         "description": "NOT FOR CLINICAL USE. A read-only R5 view derived from the R4 record: Patient (read, search-type), Condition (read, and search-type by patient), AllergyIntolerance, Observation and Flag (search-type, by patient), DeviceAssociation (search-type, by patient, with each Device included) and Device (read), written as R5 since R5 Device has no patient. Base R5 only: no UK Core or US Core conformance is claimed. A resource that cannot be converted without losing something is not served.",
-        "rest": [{ "mode": "server", "resource": [
-            read_search("Patient", &["read", "search-type"]),
-            read_search("AllergyIntolerance", &["search-type"]),
-            read_search("Condition", &["read", "search-type"]),
-            read_search("Observation", &["search-type"]),
-            read_search("Flag", &["search-type"]),
-            read_search("DeviceAssociation", &["search-type"]),
-            read_search("Device", &["read"]),
-        ] }],
+        "rest": [{ "mode": "server", "resource": resources }],
     })
 }
 
@@ -674,6 +674,38 @@ mod tests {
         assert!(wrong_release(&with("application/fhir+json; fhirVersion=5.0")).is_none());
         assert!(wrong_release(&with("application/fhir+json")).is_none());
         assert!(wrong_release(&HeaderMap::new()).is_none());
+    }
+
+    /// IO-1: what is stated is what is mounted, read here from the routes and not through the generator.
+    #[test]
+    fn the_capability_statement_lists_exactly_the_mounted_routes_at_its_date() {
+        use std::collections::BTreeSet;
+        let mounted: BTreeSet<String> = routes()
+            .handlers
+            .iter()
+            .flat_map(|h| h.methods().into_iter().map(|m| format!("{m} {}", h.uri)))
+            .collect();
+        let c = capability();
+        let mut stated = BTreeSet::from(["GET /metadata".to_string()]);
+        for r in c["rest"][0]["resource"].as_array().unwrap() {
+            let kind = r["type"].as_str().unwrap();
+            for i in r["interaction"].as_array().unwrap() {
+                stated.insert(match i["code"].as_str().unwrap() {
+                    "read" => format!("GET /{kind}/{{id}}"),
+                    "search-type" => format!("GET /{kind}"),
+                    other => format!("not a read: {other} {kind}"),
+                });
+            }
+        }
+        assert_eq!(mounted, stated);
+        assert_eq!(
+            (
+                c["date"].as_str().unwrap(),
+                r4::statement_digest(&c).as_str()
+            ),
+            ("2026-12-18", "4ef9caa8a9ee6ef5"),
+            "the statement changed: set STATEMENT_DATE to today, and both values here"
+        );
     }
 
     #[test]

@@ -1547,16 +1547,16 @@ pub(super) async fn search_observations(
     }
 }
 
-/// The interactions the mounted routes give each resource type (`/Type`, `/Type/{id}`), in the
+/// The interactions `routes` (R4's or R5's) give each resource type (`/Type`, `/Type/{id}`), in the
 /// order FHIR lists them. The statement's `interaction` arrays are made from this, so a route
 /// cannot be mounted without being stated, nor stated without being mounted (IO-1). A method and
 /// path this does not know is listed as `unmapped-<METHOD>`, which is not a FHIR code, so the
 /// statement stops parsing and a test fails.
-fn mounted_interactions() -> std::collections::BTreeMap<String, Vec<String>> {
+pub(super) fn interactions_of(routes: Routes) -> std::collections::BTreeMap<String, Vec<String>> {
     use std::collections::{BTreeMap, BTreeSet};
     const ORDER: [&str; 4] = ["read", "search-type", "create", "update"];
     let mut found: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for handler in routes().handlers {
+    for handler in routes.handlers {
         let parts: Vec<&str> = handler.uri.trim_matches('/').split('/').collect();
         let (Some(kind), rest) = (parts.first().copied(), parts.get(1..).unwrap_or(&[])) else {
             continue;
@@ -1684,11 +1684,29 @@ fn resource_notes(kind: &str) -> serde_json::Value {
     }
 }
 
+/// The day the R4 statement last changed, which FHIR calls its `date`. A test holds it to the statement's content.
+const STATEMENT_DATE: &str = "2026-12-18";
+
+/// A digest of a statement without its date and the software's version, so that a test can tell that it changed.
+#[cfg(test)]
+pub(super) fn statement_digest(statement: &serde_json::Value) -> String {
+    use sha2::{Digest, Sha256};
+    let mut rest = statement.clone();
+    let fields = rest.as_object_mut().unwrap();
+    fields.remove("date").unwrap();
+    fields.remove("software").unwrap();
+    Sha256::digest(rest.to_string())
+        .iter()
+        .take(8)
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
 /// What this server does, as a FHIR `CapabilityStatement`. The resource types and their
 /// interactions are generated from the mounted routes; the notes on each are written by hand.
 fn capability() -> serde_json::Value {
     let operations = mounted_operations();
-    let resources: Vec<serde_json::Value> = mounted_interactions()
+    let resources: Vec<serde_json::Value> = interactions_of(routes())
         .into_iter()
         .map(|(kind, codes)| {
             let mut resource = resource_notes(&kind);
@@ -1711,12 +1729,12 @@ fn capability() -> serde_json::Value {
         "resourceType": "CapabilityStatement",
         "status": "draft",
         "experimental": true,
-        "date": "2026-10-21",
+        "date": STATEMENT_DATE,
         "kind": "instance",
         "software": { "name": "electronic-patient-record", "version": env!("CARGO_PKG_VERSION") },
         "fhirVersion": crate::standards::FHIR_VERSION,
         "format": ["json"],
-        "description": format!("NOT FOR CLINICAL USE. Patient identity (read, search-type, create and update with If-Match), allergies (search by patient, read-only), problems (read, and search by patient, read-only) and audit events. No history, delete, conditional create, paging or search prefixes. {}", crate::standards::targets_sentence()),
+        "description": format!("NOT FOR CLINICAL USE. Patient identity (read, search-type, create and update with If-Match, and $match), allergies, vital signs and needs (search by patient, read-only), problems and implants (read, and search by patient, read-only) and audit events (search-type). No history, delete or conditional create. {}", crate::standards::targets_sentence()),
         "rest": [{ "mode": "server", "resource": resources }],
     });
     // A guide is listed only once claimed (OM-15); FHIR JSON allows no empty array.
@@ -2347,7 +2365,7 @@ mod tests {
     /// are not stale or missing.
     #[test]
     fn the_capability_notes_name_exactly_the_mounted_types_that_have_any() {
-        let mounted = mounted_interactions();
+        let mounted = interactions_of(routes());
         for kind in NOTED_TYPES {
             assert!(
                 mounted.contains_key(kind),
@@ -2372,6 +2390,22 @@ mod tests {
             mounted["Patient"],
             ["read", "search-type", "create", "update"]
         );
+    }
+
+    /// IO-1: a client may keep a statement by its date, so a changed statement has a new one.
+    #[test]
+    fn the_capability_statements_date_is_the_day_it_last_changed() {
+        let c = capability();
+        assert_eq!(
+            (c["date"].as_str().unwrap(), statement_digest(&c).as_str()),
+            ("2026-12-18", "ab9c25f5a20772ee"),
+            "the statement changed: set STATEMENT_DATE to today, and both values here"
+        );
+        let mut other = c.clone();
+        other["software"]["version"] = "9.9.9".into();
+        assert_eq!(statement_digest(&other), statement_digest(&c));
+        other["status"] = "active".into();
+        assert_ne!(statement_digest(&other), statement_digest(&c));
     }
 
     /// ID-6: `$match` is stated as an operation of Patient, not as an interaction, and the grades are FHIR's.
