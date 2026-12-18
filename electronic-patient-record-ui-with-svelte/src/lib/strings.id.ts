@@ -564,6 +564,36 @@ export const ID: Strings = {
     point: "Titik dugaan bukan sebuah waktu.",
     unchanged: "Tidak ada yang diubah.",
   },
+  assessTitle: "Asesmen",
+  assessNote:
+    "Masing-masing ditampilkan dengan pertanyaan dari versi formulir yang digunakan saat itu. Kata-kata formulir ditampilkan seperti tertulis, dalam bahasa Inggris.",
+  assessNone:
+    "Tidak ada asesmen yang tercatat di sini. Itu tidak berarti belum ada yang menilai orang ini.",
+  assessNotShown: "Asesmen tidak ditampilkan kepada Anda.",
+  assessCouldNot: "Asesmen tidak dapat dimuat. Mungkin ada beberapa.",
+  assessDraft: "Formulir draf: belum ada klinisi yang menyetujuinya.",
+  assessApproved: "Formulir disetujui oleh {who}, {when}.",
+  assessVersion: "versi formulir {v}",
+  assessNewer: "Formulir ini memiliki versi yang lebih baru ({v}).",
+  assessBy: "dicatat oleh {author}, {when}",
+  assessNotAnswered: "Tidak dijawab: {reason}",
+  assessMistake:
+    "Salah dimasukkan, ditandai oleh {author}, {when}. Jangan gunakan.",
+  assessMistakeWhy: "Alasan:",
+  assessShow: "Tampilkan apa yang dicatat",
+  assessRecord: "Catat asesmen",
+  assessForm: "Formulir",
+  assessNoAnswer: "Tidak ada jawaban",
+  assessWhyNot: "Mengapa tidak ada jawaban (wajib)",
+  assessAnswerNeeded:
+    "Jawab ini, atau pilih tidak ada jawaban dan sebutkan alasannya: {question}",
+  assessWhyNeeded: "Sebutkan mengapa tidak ada jawaban: {question}",
+  assessSave: "Simpan asesmen",
+  assessSaved: "Asesmen telah disimpan.",
+  assessMarkNote:
+    "Asesmen tidak pernah diubah. Asesmen tetap di sini, ditandai sebagai kesalahan. Jika masih diperlukan, catat lagi.",
+  assessMark: "Tandai sebagai salah dimasukkan",
+  assessMarked: "Ditandai sebagai salah dimasukkan.",
   watchTitle: "Daftar pantauan",
   watchNote:
     "Daftar pantauan adalah pengingat bagi klinisi yang menyimpannya. Daftar ini tidak mengirim hasil atau pesan kepada siapa pun.",

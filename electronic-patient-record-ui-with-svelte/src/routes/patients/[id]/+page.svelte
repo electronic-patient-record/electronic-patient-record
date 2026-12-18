@@ -23,6 +23,7 @@
   import DeathSection from "#lib/DeathSection.svelte";
   import { loadAdjustments, type AdjustmentLoad } from "#lib/adjustments.js";
   import AdjustmentsSection from "#lib/AdjustmentsSection.svelte";
+  import AssessmentsSection from "#lib/AssessmentsSection.svelte";
   import { patientProblemList } from "#lib/conflicts.js";
   import PhotoSection from "#lib/PhotoSection.svelte";
   import ProblemListSection from "#lib/ProblemListSection.svelte";
@@ -553,6 +554,12 @@
       siteZone={stored.site_time_zone ?? "UTC"}
     />
     <ImplantsSection patientId={storedId} refresh={glassUntil} />
+    <AssessmentsSection
+      {entryZone}
+      siteZone={stored.site_time_zone ?? "UTC"}
+      patientId={storedId}
+      refresh={glassUntil}
+    />
     <RelativeHistorySection
       {entryZone}
       siteZone={stored.site_time_zone ?? "UTC"}

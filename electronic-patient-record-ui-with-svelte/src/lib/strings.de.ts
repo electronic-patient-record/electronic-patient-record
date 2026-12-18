@@ -572,6 +572,39 @@ export const DE: Strings = {
     point: "Der Zeitpunkt des Verdachts ist keine Uhrzeit.",
     unchanged: "Es wurde nichts geändert.",
   },
+  assessTitle: "Einschätzungen",
+  assessNote:
+    "Jede wird mit den Fragen der Formularversion gezeigt, auf der sie beruht. Der Wortlaut des Formulars wird unverändert auf Englisch gezeigt.",
+  assessNone:
+    "Hier ist keine Einschätzung dokumentiert. Das heißt nicht, dass niemand eine vorgenommen hat.",
+  assessNotShown: "Einschätzungen werden Ihnen nicht angezeigt.",
+  assessCouldNot:
+    "Die Einschätzungen konnten nicht geladen werden. Es kann welche geben.",
+  assessDraft:
+    "Formularentwurf: Keine klinische Fachkraft hat ihn freigegeben.",
+  assessApproved: "Formular freigegeben von {who}, {when}.",
+  assessVersion: "Formularversion {v}",
+  assessNewer: "Es gibt eine neuere Version ({v}) des Formulars.",
+  assessBy: "dokumentiert von {author}, {when}",
+  assessNotAnswered: "Nicht beantwortet: {reason}",
+  assessMistake:
+    "Irrtümlich eingegeben, markiert von {author}, {when}. Nicht verwenden.",
+  assessMistakeWhy: "Warum:",
+  assessShow: "Zeigen, was dokumentiert wurde",
+  assessRecord: "Einschätzung dokumentieren",
+  assessForm: "Formular",
+  assessNoAnswer: "Keine Antwort",
+  assessWhyNot: "Warum es keine Antwort gibt (erforderlich)",
+  assessAnswerNeeded:
+    "Beantworten Sie dies oder wählen Sie keine Antwort und nennen Sie den Grund: {question}",
+  assessWhyNeeded:
+    "Nennen Sie den Grund, warum es keine Antwort gibt: {question}",
+  assessSave: "Einschätzung speichern",
+  assessSaved: "Die Einschätzung ist gespeichert.",
+  assessMarkNote:
+    "Eine Einschätzung wird nie geändert. Sie bleibt hier, als Irrtum markiert. Wird noch eine gebraucht, dokumentieren Sie sie neu.",
+  assessMark: "Als irrtümlich eingegeben markieren",
+  assessMarked: "Als irrtümlich eingegeben markiert.",
   watchTitle: "Beobachtungslisten",
   watchNote:
     "Eine Beobachtungsliste ist eine Erinnerung für die Klinikerin oder den Kliniker, die oder der sie führt. Sie sendet keine Ergebnisse oder Nachrichten an irgendjemanden.",

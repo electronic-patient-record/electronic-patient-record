@@ -2,6 +2,14 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - Assessments on the patient page (CA-9, WL-3, H-052)
+
+- **Added, clinical:** an "Assessments" section: the assessments on the record, each with the questions and the version of the form it was made on; a form to record one, also one done earlier on paper; and a way to mark one entered in error. Every question is asked with nothing chosen beforehand, and a question with no answer needs its reason, so a blank is never read as "no". A form that no clinician has approved says so wherever it appears.
+- **CA-9 is done:** every kind of record that takes a late entry now has a screen for it.
+- **The only form is an example written for this project. It is not a clinical tool**, and the page lets it be used.
+- Run against a real service with login off, in English and Arabic: recorded, recorded late, marked, read again. That run showed the English questions at the far side of the Arabic page from their answers, where one could be read against another; fixed, with a test.
+- **Not done / not verified:** a nurse or allied professional sees the "Entered in error" button and is refused, since only a clinician may mark one. The form's own words stay in English on every page. Assessments are not in the summary, on the emergency sheet or on the past-time page. No clinician has read the words, and no speaker the translations (machine-written, 21 languages).
+
 ## 2026-12-18 - An assessment recorded by mistake can be marked (WL-3, H-052)
 
 - **Added, clinical:** `POST /api/patients/{id}/assessments/{assessment_id}/entered-in-error`, with a reason. Until now an assessment on the wrong person, or with a wrong answer, stood for good. Its answers are never changed: it stays in the list, marked, with who recorded it and who marked it, and a correct one is recorded anew. It can be marked from the chart that survives a merge.

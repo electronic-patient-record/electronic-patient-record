@@ -567,6 +567,37 @@ export const IT: Strings = {
     point: "Il momento del sospetto non è un'ora.",
     unchanged: "Non è stato modificato nulla.",
   },
+  assessTitle: "Valutazioni",
+  assessNote:
+    "Ognuna è mostrata con le domande della versione del modulo su cui è stata fatta. Le parole del modulo sono mostrate come sono state scritte, in inglese.",
+  assessNone:
+    "Qui non è registrata alcuna valutazione. Ciò non significa che nessuno abbia valutato la persona.",
+  assessNotShown: "Le valutazioni non vengono mostrate a lei.",
+  assessCouldNot:
+    "Non è stato possibile caricare le valutazioni. Potrebbero essercene.",
+  assessDraft: "Modulo in bozza: nessun clinico lo ha approvato.",
+  assessApproved: "Modulo approvato da {who}, {when}.",
+  assessVersion: "versione {v} del modulo",
+  assessNewer: "Il modulo ha una versione più recente ({v}).",
+  assessBy: "registrata da {author}, {when}",
+  assessNotAnswered: "Senza risposta: {reason}",
+  assessMistake:
+    "Inserita per errore, contrassegnata da {author}, {when}. Non usarla.",
+  assessMistakeWhy: "Perché:",
+  assessShow: "Mostra ciò che è stato registrato",
+  assessRecord: "Registra una valutazione",
+  assessForm: "Modulo",
+  assessNoAnswer: "Nessuna risposta",
+  assessWhyNot: "Perché non c'è risposta (obbligatorio)",
+  assessAnswerNeeded:
+    "Rispondere a questo, oppure scegliere nessuna risposta e dire perché: {question}",
+  assessWhyNeeded: "Dire perché non c'è risposta: {question}",
+  assessSave: "Salva la valutazione",
+  assessSaved: "La valutazione è stata salvata.",
+  assessMarkNote:
+    "Una valutazione non viene mai modificata. Resta qui, contrassegnata come errore. Se serve ancora, registrarla di nuovo.",
+  assessMark: "Contrassegna come inserita per errore",
+  assessMarked: "Contrassegnata come inserita per errore.",
   watchTitle: "Elenchi di controllo",
   watchNote:
     "Un elenco di controllo è un promemoria per il clinico che lo tiene. Non invia risultati o messaggi a nessuno.",

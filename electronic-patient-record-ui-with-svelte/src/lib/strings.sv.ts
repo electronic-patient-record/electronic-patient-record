@@ -553,6 +553,36 @@ export const SV: Strings = {
     point: "Tidpunkten för misstanke är inte en tid.",
     unchanged: "Inget ändrades.",
   },
+  assessTitle: "Bedömningar",
+  assessNote:
+    "Varje bedömning visas med frågorna från den formulärversion den gjordes på. Formulärets egna ord visas som de skrevs, på engelska.",
+  assessNone:
+    "Ingen bedömning är registrerad här. Det betyder inte att ingen har bedömt personen.",
+  assessNotShown: "Bedömningar visas inte för dig.",
+  assessCouldNot: "Bedömningarna kunde inte hämtas. Det kan finnas några.",
+  assessDraft: "Formuläret är ett utkast: ingen kliniker har godkänt det.",
+  assessApproved: "Formuläret godkänt av {who}, {when}.",
+  assessVersion: "formulärversion {v}",
+  assessNewer: "Formuläret har en nyare version ({v}).",
+  assessBy: "registrerad av {author}, {when}",
+  assessNotAnswered: "Inte besvarad: {reason}",
+  assessMistake:
+    "Införd av misstag, markerad av {author}, {when}. Använd den inte.",
+  assessMistakeWhy: "Varför:",
+  assessShow: "Visa vad som registrerades",
+  assessRecord: "Registrera en bedömning",
+  assessForm: "Formulär",
+  assessNoAnswer: "Inget svar",
+  assessWhyNot: "Varför det inte finns något svar (krävs)",
+  assessAnswerNeeded:
+    "Besvara detta, eller välj inget svar och ange varför: {question}",
+  assessWhyNeeded: "Ange varför det inte finns något svar: {question}",
+  assessSave: "Spara bedömningen",
+  assessSaved: "Bedömningen är sparad.",
+  assessMarkNote:
+    "En bedömning ändras aldrig. Den finns kvar här, markerad som ett misstag. Behövs den fortfarande, registrera den på nytt.",
+  assessMark: "Markera som införd av misstag",
+  assessMarked: "Markerad som införd av misstag.",
   watchTitle: "Bevakningslistor",
   watchNote:
     "En bevakningslista är en påminnelse för den kliniker som för den. Den skickar inga resultat eller meddelanden till någon.",

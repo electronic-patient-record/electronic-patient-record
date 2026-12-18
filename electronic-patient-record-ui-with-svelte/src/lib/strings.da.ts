@@ -552,6 +552,36 @@ export const DA: Strings = {
     point: "Mistanketidspunktet er ikke et tidspunkt.",
     unchanged: "Intet blev ændret.",
   },
+  assessTitle: "Vurderinger",
+  assessNote:
+    "Hver vises med spørgsmålene fra den version af skemaet, den blev lavet på. Skemaets egne ord vises, som de er skrevet, på engelsk.",
+  assessNone:
+    "Ingen vurdering er registreret her. Det betyder ikke, at ingen har vurderet personen.",
+  assessNotShown: "Vurderinger vises ikke for dig.",
+  assessCouldNot: "Vurderingerne kunne ikke hentes. Der kan være nogle.",
+  assessDraft: "Skemaet er et udkast: ingen kliniker har godkendt det.",
+  assessApproved: "Skemaet er godkendt af {who}, {when}.",
+  assessVersion: "skemaversion {v}",
+  assessNewer: "Skemaet har en nyere version ({v}).",
+  assessBy: "registreret af {author}, {when}",
+  assessNotAnswered: "Ikke besvaret: {reason}",
+  assessMistake:
+    "Indtastet ved en fejl, markeret af {author}, {when}. Brug den ikke.",
+  assessMistakeWhy: "Hvorfor:",
+  assessShow: "Vis det registrerede",
+  assessRecord: "Registrér en vurdering",
+  assessForm: "Skema",
+  assessNoAnswer: "Intet svar",
+  assessWhyNot: "Hvorfor der ikke er noget svar (påkrævet)",
+  assessAnswerNeeded:
+    "Besvar dette, eller vælg intet svar og skriv hvorfor: {question}",
+  assessWhyNeeded: "Skriv, hvorfor der ikke er noget svar: {question}",
+  assessSave: "Gem vurderingen",
+  assessSaved: "Vurderingen er gemt.",
+  assessMarkNote:
+    "En vurdering ændres aldrig. Den bliver her, markeret som en fejl. Er der stadig brug for en, så registrér den igen.",
+  assessMark: "Markér som indtastet ved en fejl",
+  assessMarked: "Markeret som indtastet ved en fejl.",
   watchTitle: "Overvågningslister",
   watchNote:
     "En overvågningsliste er en påmindelse til den kliniker, der fører den. Den sender ikke svar eller meddelelser til nogen.",

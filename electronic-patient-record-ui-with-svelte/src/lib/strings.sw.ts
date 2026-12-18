@@ -554,6 +554,36 @@ export const SW: Strings = {
     point: "Wakati wa shaka si wakati halali.",
     unchanged: "Hakuna kilichobadilishwa.",
   },
+  assessTitle: "Tathmini",
+  assessNote:
+    "Kila moja huonyeshwa pamoja na maswali ya toleo la fomu lililotumika. Maneno ya fomu yenyewe huonyeshwa kama yalivyoandikwa, kwa Kiingereza.",
+  assessNone:
+    "Hakuna tathmini iliyorekodiwa hapa. Hiyo haimaanishi kwamba hakuna aliyemtathmini.",
+  assessNotShown: "Tathmini hazionyeshwi kwako.",
+  assessCouldNot: "Tathmini hazikuweza kupakiwa. Huenda zipo.",
+  assessDraft: "Fomu ya rasimu: hakuna mtaalamu wa afya aliyeiidhinisha.",
+  assessApproved: "Fomu iliidhinishwa na {who}, {when}.",
+  assessVersion: "toleo la fomu {v}",
+  assessNewer: "Fomu ina toleo jipya zaidi ({v}).",
+  assessBy: "ilirekodiwa na {author}, {when}",
+  assessNotAnswered: "Haikujibiwa: {reason}",
+  assessMistake:
+    "Iliingizwa kimakosa, iliwekewa alama na {author}, {when}. Usiitumie.",
+  assessMistakeWhy: "Kwa nini:",
+  assessShow: "Onyesha kilichorekodiwa",
+  assessRecord: "Rekodi tathmini",
+  assessForm: "Fomu",
+  assessNoAnswer: "Hakuna jibu",
+  assessWhyNot: "Kwa nini hakuna jibu (inahitajika)",
+  assessAnswerNeeded:
+    "Jibu hili, au chagua hakuna jibu na useme kwa nini: {question}",
+  assessWhyNeeded: "Sema kwa nini hakuna jibu: {question}",
+  assessSave: "Hifadhi tathmini",
+  assessSaved: "Tathmini imehifadhiwa.",
+  assessMarkNote:
+    "Tathmini haibadilishwi kamwe. Inabaki hapa, ikiwa na alama ya kosa. Ikiwa bado inahitajika, irekodi tena.",
+  assessMark: "Weka alama kuwa iliingizwa kimakosa",
+  assessMarked: "Imewekewa alama kuwa iliingizwa kimakosa.",
   watchTitle: "Orodha za uangalizi",
   watchNote:
     "Orodha ya uangalizi ni ukumbusho kwa tabibu anayeishikilia. Haitumi matokeo wala ujumbe kwa mtu yeyote.",

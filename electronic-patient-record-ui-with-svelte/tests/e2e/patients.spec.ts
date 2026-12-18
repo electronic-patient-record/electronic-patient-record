@@ -8404,6 +8404,270 @@ test("a watch list entry added after a downtime carries when it was decided and 
   await expect(late).not.toBeChecked();
 });
 
+const SKIN_FORMS = [1, 2].map((version) => ({
+  id: "skin-check",
+  version,
+  title: "Skin check (example, not a clinical tool)",
+  approved_by: "",
+  approved_on: "",
+  question: [
+    { id: "intact", text: "Is the skin intact?", kind: "yes-no" },
+    { id: "redness", text: "Is there redness?", kind: "yes-no" },
+    ...(version === 2
+      ? [
+          {
+            id: "where",
+            text: "Where is the damage?",
+            kind: "choice",
+            choices: ["none", "heels"],
+          },
+        ]
+      : []),
+  ],
+}));
+const skinCheck = (over: object = {}) => ({
+  id: "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1",
+  patient_id: ANN.id,
+  version: 1,
+  author: "nurse-1",
+  recorded_at: "2026-12-18T09:00:00.000000Z",
+  form: {
+    id: "skin-check",
+    version: 2,
+    title: "Skin check (example, not a clinical tool)",
+    approved: false,
+    approved_by: null,
+    approved_on: null,
+    latest_version: 2,
+  },
+  answers: [
+    {
+      question: "intact",
+      text: "Is the skin intact?",
+      value: false,
+      absent_reason: null,
+    },
+    {
+      question: "redness",
+      text: "Is there redness?",
+      value: null,
+      absent_reason: "declined to be examined",
+    },
+    {
+      question: "where",
+      text: "Where is the damage?",
+      value: "heels",
+      absent_reason: null,
+    },
+  ],
+  late_entry: null,
+  entered_in_error: null,
+  ...over,
+});
+
+test("an assessment asks every question with nothing chosen, and one recorded by mistake is marked and kept (WL-3, H-052)", async ({
+  page,
+}) => {
+  const bodies: unknown[] = [];
+  const keys: (string | undefined)[] = [];
+  let marked: unknown = undefined;
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  const mistake = {
+    author: "dr-2",
+    recorded_at: "2026-12-18T10:00:00.000000Z",
+    reason: "done on the wrong person",
+  };
+  await page.route("**/api/proxy/api/patients/*/assessments", (route) => {
+    if (route.request().method() === "GET")
+      return json(route, 200, {
+        forms: SKIN_FORMS,
+        assessments:
+          bodies.length < 2
+            ? []
+            : [
+                skinCheck(
+                  marked ? { version: 2, entered_in_error: mistake } : {},
+                ),
+              ],
+      });
+    bodies.push(route.request().postDataJSON());
+    keys.push(route.request().headers()["idempotency-key"]);
+    // The first answer is lost.
+    return bodies.length === 1
+      ? route.abort("failed")
+      : json(route, 201, skinCheck());
+  });
+  await page.route(
+    "**/api/proxy/api/patients/*/assessments/*/entered-in-error",
+    (route) => {
+      marked = route.request().postDataJSON();
+      return json(route, 200, skinCheck({ version: 2 }));
+    },
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Assessments" });
+  await expect(section).toContainText(
+    "That does not mean nobody has assessed them.",
+  );
+  // The newest version only.
+  await expect(
+    section.getByLabel("Form", { exact: true }).locator("option"),
+  ).toHaveCount(2);
+  await section.getByLabel("Form", { exact: true }).selectOption({ index: 1 });
+  await expect(section).toContainText("no clinician has approved it");
+  const save = section.getByRole("button", { name: "Save the assessment" });
+  const asked = (name: string) => section.getByRole("group", { name });
+  for (const radio of await section.getByRole("radio").all())
+    await expect(radio).not.toBeChecked();
+  await save.click();
+  await expect(section.getByRole("status")).toContainText(
+    "Is the skin intact?",
+  );
+  await asked("Is the skin intact?").getByLabel("No", { exact: true }).check();
+  await asked("Is there redness?").getByLabel("No answer").check();
+  await asked("Where is the damage?").getByLabel("heels").check();
+  await save.click();
+  await expect(section.getByRole("status")).toContainText(
+    "Say why there is no answer: Is there redness?",
+  );
+  expect(bodies).toEqual([]);
+  await asked("Is there redness?")
+    .getByLabel("Why there is no answer (required)")
+    .fill("declined to be examined");
+  await axe(page);
+  await save.click();
+  // What was typed is still there after a lost answer, and the second press is the same request.
+  await expect(section.getByRole("status")).not.toBeEmpty();
+  await expect(asked("Where is the damage?").getByLabel("heels")).toBeChecked();
+  await save.click();
+  await expect(section.getByRole("status")).toContainText(
+    "The assessment is saved.",
+  );
+  expect(bodies).toHaveLength(2);
+  expect(bodies[1]).toEqual({
+    assessment: {
+      form: "skin-check",
+      form_version: 2,
+      answers: [
+        { question: "intact", value: false },
+        {
+          question: "redness",
+          value: null,
+          absent_reason: "declined to be examined",
+        },
+        { question: "where", value: "heels" },
+      ],
+    },
+  });
+  expect(keys[0]).toBeTruthy();
+  expect(keys[1]).toBe(keys[0]);
+  await expect(section.getByRole("radio")).toHaveCount(0);
+
+  // It is shown, then marked: kept, loud, and its answers behind a further step.
+  const item = section.getByRole("listitem");
+  await expect(item.getByTestId("assessment-answer")).toHaveText([
+    "No",
+    "Not answered: declined to be examined",
+    "heels",
+  ]);
+  await item.getByRole("button", { name: "Entered in error" }).click();
+  const mark = item.getByRole("button", { name: "Mark as entered in error" });
+  await mark.click();
+  expect(marked).toBeUndefined();
+  await item
+    .getByLabel("Why it was entered in error (required)")
+    .fill("done on the wrong person");
+  await mark.click();
+  await expect(item).toContainText("Entered in error, marked by dr-2");
+  expect(marked).toEqual({
+    expected_version: 1,
+    reason: "done on the wrong person",
+  });
+  await expect(item).toContainText("Do not use it.");
+  await expect(item).toContainText("Why: done on the wrong person");
+  await expect(item).toContainText("recorded by nurse-1");
+  await expect(item.getByTestId("assessment-answer").first()).toBeHidden();
+  await expect(item.getByRole("button")).toHaveCount(0);
+  await item.getByText("Show what was recorded").click();
+  await expect(item.getByTestId("assessment-answer").first()).toBeVisible();
+  await axe(page);
+});
+
+test("an assessment is shown with the form version it was made on, and a look that failed is never none (WL-3, H-052)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  let status = 200;
+  await page.route("**/api/proxy/api/patients/*/assessments", (route) =>
+    json(
+      route,
+      status,
+      status === 200
+        ? {
+            forms: SKIN_FORMS,
+            assessments: [
+              skinCheck({
+                patient_id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+                form: {
+                  ...skinCheck().form,
+                  version: 1,
+                  approved: true,
+                  approved_by: "Dr Ada",
+                  approved_on: "2026-11-09",
+                },
+                answers: skinCheck().answers.slice(0, 2),
+                late_entry: {
+                  occurred_at: "2026-12-13T22:15:00.000000Z",
+                  source: "downtime",
+                },
+              }),
+            ],
+          }
+        : {},
+    ),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Assessments" });
+  const item = section.getByRole("listitem");
+  for (const words of [
+    "form version 1",
+    "The form has a newer version (2).",
+    "Form approved by Dr Ada, 2026-11-09.",
+    "on a merged record",
+    "entered later: Written on paper during a downtime",
+  ])
+    await expect(item).toContainText(words);
+  await expect(item).not.toContainText("Draft");
+  await expect(item.getByTestId("assessment-answer")).toHaveCount(2);
+  // Right to left, an English question still starts at the same side as its answer, so neither is read with another.
+  await page.goto(`/ar-001/patients/${ANN.id}`);
+  const arabic = page.locator("section[aria-labelledby=assess-h]");
+  const rights = (part: string) =>
+    arabic
+      .locator(`dl ${part} bdi`)
+      .evaluateAll((all) =>
+        all.map((e) => Math.round(e.getBoundingClientRect().right)),
+      );
+  await expect(arabic.locator("dl dd bdi")).toHaveCount(2);
+  const [questions, answered] = [await rights("dt"), await rights("dd")];
+  expect(new Set([...questions, ...answered]).size).toBe(1);
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  for (const [code, words] of [
+    [403, "Assessments are not shown to you."],
+    [500, "Assessments could not be loaded. There may be some."],
+  ] as const) {
+    status = code;
+    await page.reload();
+    await expect(section).toContainText(words);
+    await expect(section.getByRole("listitem")).toHaveCount(0);
+    await expect(section).not.toContainText("No assessment is recorded");
+  }
+});
+
 test("my watch list shows my own entries, with no reason, each linking to the record", async ({
   page,
 }) => {
@@ -10041,6 +10305,7 @@ test("each list on a record that arrives garbled says that it failed, and none s
     "watch-list": { entries: [{ id: "w1", state: "a new state" }] },
     referrals: {},
     amendments: { amendments: [{ id: "a1", request: {} }] },
+    assessments: { forms: [] },
   };
   for (const [path, body] of Object.entries(garbled))
     await page.route(`**/api/proxy/api/patients/*/${path}`, (route) =>
@@ -10058,6 +10323,7 @@ test("each list on a record that arrives garbled says that it failed, and none s
     /^Watch list/,
     /^Referrals/,
     /^Requests to (amend|correct)/,
+    /^Assessments/,
   ]) {
     const section = page.getByRole("region", { name });
     await expect(section).toContainText(/could not be|request failed/i);

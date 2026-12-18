@@ -564,6 +564,37 @@ export const ES: Strings = {
     point: "El momento de la sospecha no es una hora.",
     unchanged: "No se cambió nada.",
   },
+  assessTitle: "Valoraciones",
+  assessNote:
+    "Cada una se muestra con las preguntas de la versión del formulario con la que se hizo. El texto del formulario se muestra tal como se escribió, en inglés.",
+  assessNone:
+    "No hay ninguna valoración registrada aquí. Eso no significa que nadie haya valorado a la persona.",
+  assessNotShown: "No se le muestran las valoraciones.",
+  assessCouldNot: "No se pudieron cargar las valoraciones. Puede haber alguna.",
+  assessDraft:
+    "Formulario en borrador: ningún profesional clínico lo ha aprobado.",
+  assessApproved: "Formulario aprobado por {who}, {when}.",
+  assessVersion: "versión {v} del formulario",
+  assessNewer: "El formulario tiene una versión más nueva ({v}).",
+  assessBy: "registrada por {author}, {when}",
+  assessNotAnswered: "Sin responder: {reason}",
+  assessMistake:
+    "Introducida por error, marcada por {author}, {when}. No la use.",
+  assessMistakeWhy: "Por qué:",
+  assessShow: "Mostrar lo que se registró",
+  assessRecord: "Registrar una valoración",
+  assessForm: "Formulario",
+  assessNoAnswer: "Sin respuesta",
+  assessWhyNot: "Por qué no hay respuesta (obligatorio)",
+  assessAnswerNeeded:
+    "Responda a esto, o elija sin respuesta y diga por qué: {question}",
+  assessWhyNeeded: "Diga por qué no hay respuesta: {question}",
+  assessSave: "Guardar la valoración",
+  assessSaved: "La valoración se ha guardado.",
+  assessMarkNote:
+    "Una valoración nunca se cambia. Se queda aquí, marcada como error. Si todavía hace falta, regístrela de nuevo.",
+  assessMark: "Marcar como introducida por error",
+  assessMarked: "Marcada como introducida por error.",
   watchTitle: "Listas de seguimiento",
   watchNote:
     "Una lista de seguimiento es un recordatorio para el profesional clínico que la lleva. No envía resultados ni mensajes a nadie.",

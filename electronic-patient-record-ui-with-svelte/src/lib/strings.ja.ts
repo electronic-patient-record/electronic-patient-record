@@ -554,6 +554,37 @@ export const JA: Strings = {
     point: "疑いの時点が時刻ではありません。",
     unchanged: "変更はありませんでした。",
   },
+  assessTitle: "アセスメント",
+  assessNote:
+    "それぞれ、実施したときの書式の版の質問とともに表示されます。書式の文言は、書かれたとおり英語で表示されます。",
+  assessNone:
+    "ここにはアセスメントの記録がありません。誰も評価していないという意味ではありません。",
+  assessNotShown: "アセスメントはあなたには表示されません。",
+  assessCouldNot:
+    "アセスメントを読み込めませんでした。記録がある可能性があります。",
+  assessDraft: "書式は下書きです。承認した臨床医はいません。",
+  assessApproved: "書式の承認：{who}、{when}。",
+  assessVersion: "書式の版 {v}",
+  assessNewer: "この書式には新しい版（{v}）があります。",
+  assessBy: "記録者 {author}、{when}",
+  assessNotAnswered: "回答なし：{reason}",
+  assessMistake:
+    "誤入力です。{author} が {when} に印を付けました。使用しないでください。",
+  assessMistakeWhy: "理由：",
+  assessShow: "記録された内容を表示",
+  assessRecord: "アセスメントを記録",
+  assessForm: "書式",
+  assessNoAnswer: "回答なし",
+  assessWhyNot: "回答がない理由（必須）",
+  assessAnswerNeeded:
+    "回答するか、「回答なし」を選んで理由を入力してください：{question}",
+  assessWhyNeeded: "回答がない理由を入力してください：{question}",
+  assessSave: "アセスメントを保存",
+  assessSaved: "アセスメントを保存しました。",
+  assessMarkNote:
+    "アセスメントは変更されません。誤りの印が付いてここに残ります。まだ必要な場合は、改めて記録してください。",
+  assessMark: "誤入力として印を付ける",
+  assessMarked: "誤入力として印を付けました。",
   watchTitle: "ウォッチリスト",
   watchNote:
     "ウォッチリストは、それを管理する臨床医のためのリマインダーです。結果やメッセージをほかの誰かに送ることはありません。",

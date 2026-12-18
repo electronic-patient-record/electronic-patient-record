@@ -566,6 +566,38 @@ export const FR: Strings = {
     point: "Le moment de la suspicion n'est pas une heure.",
     unchanged: "Rien n'a été modifié.",
   },
+  assessTitle: "Évaluations",
+  assessNote:
+    "Chacune est affichée avec les questions de la version du formulaire sur laquelle elle a été faite. Le texte du formulaire est affiché tel qu'il a été écrit, en anglais.",
+  assessNone:
+    "Aucune évaluation n'est enregistrée ici. Cela ne veut pas dire que personne n'a évalué cette personne.",
+  assessNotShown: "Les évaluations ne vous sont pas montrées.",
+  assessCouldNot:
+    "Les évaluations n'ont pas pu être chargées. Il peut y en avoir.",
+  assessDraft:
+    "Formulaire à l'état de projet : aucun clinicien ne l'a approuvé.",
+  assessApproved: "Formulaire approuvé par {who}, {when}.",
+  assessVersion: "version {v} du formulaire",
+  assessNewer: "Le formulaire a une version plus récente ({v}).",
+  assessBy: "enregistrée par {author}, {when}",
+  assessNotAnswered: "Sans réponse : {reason}",
+  assessMistake:
+    "Saisie par erreur, signalée par {author}, {when}. Ne l'utilisez pas.",
+  assessMistakeWhy: "Pourquoi :",
+  assessShow: "Montrer ce qui a été enregistré",
+  assessRecord: "Enregistrer une évaluation",
+  assessForm: "Formulaire",
+  assessNoAnswer: "Pas de réponse",
+  assessWhyNot: "Pourquoi il n'y a pas de réponse (obligatoire)",
+  assessAnswerNeeded:
+    "Répondez à ceci, ou choisissez pas de réponse et dites pourquoi : {question}",
+  assessWhyNeeded: "Dites pourquoi il n'y a pas de réponse : {question}",
+  assessSave: "Enregistrer l'évaluation",
+  assessSaved: "L'évaluation est enregistrée.",
+  assessMarkNote:
+    "Une évaluation n'est jamais modifiée. Elle reste ici, signalée comme une erreur. S'il en faut encore une, enregistrez-la de nouveau.",
+  assessMark: "Signaler comme saisie par erreur",
+  assessMarked: "Signalée comme saisie par erreur.",
   watchTitle: "Listes de suivi",
   watchNote:
     "Une liste de suivi est un pense-bête pour le clinicien qui la tient. Elle n'envoie ni résultats ni messages à personne.",

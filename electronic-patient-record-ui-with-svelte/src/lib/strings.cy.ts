@@ -575,6 +575,36 @@ export const CY: Strings = {
     point: "Nid yw pwynt yr amheuaeth yn amser.",
     unchanged: "Ni newidiwyd dim.",
   },
+  assessTitle: "Asesiadau",
+  assessNote:
+    "Dangosir pob un gyda chwestiynau'r fersiwn o'r ffurflen y'i gwnaed arni. Dangosir geiriau'r ffurflen fel y'u hysgrifennwyd, yn Saesneg.",
+  assessNone:
+    "Nid oes asesiad wedi'i gofnodi yma. Nid yw hynny'n golygu nad oes neb wedi'u hasesu.",
+  assessNotShown: "Ni ddangosir yr asesiadau i chi.",
+  assessCouldNot: "Ni ellid llwytho'r asesiadau. Efallai fod rhai.",
+  assessDraft: "Ffurflen ddrafft: nid oes clinigydd wedi'i chymeradwyo.",
+  assessApproved: "Cymeradwywyd y ffurflen gan {who}, {when}.",
+  assessVersion: "fersiwn {v} o'r ffurflen",
+  assessNewer: "Mae fersiwn mwy newydd ({v}) o'r ffurflen.",
+  assessBy: "cofnodwyd gan {author}, {when}",
+  assessNotAnswered: "Heb ei ateb: {reason}",
+  assessMistake:
+    "Wedi'i gofnodi trwy gamgymeriad, marciwyd gan {author}, {when}. Peidiwch â'i ddefnyddio.",
+  assessMistakeWhy: "Pam:",
+  assessShow: "Dangos yr hyn a gofnodwyd",
+  assessRecord: "Cofnodi asesiad",
+  assessForm: "Ffurflen",
+  assessNoAnswer: "Dim ateb",
+  assessWhyNot: "Pam nad oes ateb (angenrheidiol)",
+  assessAnswerNeeded:
+    "Atebwch hyn, neu dewiswch dim ateb a dywedwch pam: {question}",
+  assessWhyNeeded: "Dywedwch pam nad oes ateb: {question}",
+  assessSave: "Cadw'r asesiad",
+  assessSaved: "Mae'r asesiad wedi'i gadw.",
+  assessMarkNote:
+    "Ni chaiff asesiad ei newid byth. Mae'n aros yma, wedi'i farcio'n gamgymeriad. Os oes angen un o hyd, cofnodwch ef eto.",
+  assessMark: "Marcio ei fod wedi'i gofnodi trwy gamgymeriad",
+  assessMarked: "Wedi'i farcio fel un a gofnodwyd trwy gamgymeriad.",
   watchTitle: "Rhestrau gwylio",
   watchNote:
     "Nodyn atgoffa i'r clinigwr sy'n ei chadw yw rhestr wylio. Nid yw'n anfon canlyniadau na negeseuon at neb.",

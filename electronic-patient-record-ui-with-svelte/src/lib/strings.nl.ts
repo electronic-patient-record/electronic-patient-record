@@ -559,6 +559,37 @@ export const NL: Strings = {
     point: "Het moment van vermoeden is geen tijdstip.",
     unchanged: "Er is niets gewijzigd.",
   },
+  assessTitle: "Beoordelingen",
+  assessNote:
+    "Elke beoordeling wordt getoond met de vragen van de formulierversie waarop zij is gemaakt. De tekst van het formulier wordt getoond zoals geschreven, in het Engels.",
+  assessNone:
+    "Hier is geen beoordeling vastgelegd. Dat betekent niet dat niemand deze persoon heeft beoordeeld.",
+  assessNotShown: "Beoordelingen worden niet aan u getoond.",
+  assessCouldNot:
+    "De beoordelingen konden niet worden geladen. Er kunnen er zijn.",
+  assessDraft: "Conceptformulier: geen zorgverlener heeft het goedgekeurd.",
+  assessApproved: "Formulier goedgekeurd door {who}, {when}.",
+  assessVersion: "formulierversie {v}",
+  assessNewer: "Het formulier heeft een nieuwere versie ({v}).",
+  assessBy: "vastgelegd door {author}, {when}",
+  assessNotAnswered: "Niet beantwoord: {reason}",
+  assessMistake:
+    "Per vergissing ingevoerd, gemarkeerd door {author}, {when}. Niet gebruiken.",
+  assessMistakeWhy: "Waarom:",
+  assessShow: "Tonen wat is vastgelegd",
+  assessRecord: "Een beoordeling vastleggen",
+  assessForm: "Formulier",
+  assessNoAnswer: "Geen antwoord",
+  assessWhyNot: "Waarom er geen antwoord is (verplicht)",
+  assessAnswerNeeded:
+    "Beantwoord dit, of kies geen antwoord en zeg waarom: {question}",
+  assessWhyNeeded: "Zeg waarom er geen antwoord is: {question}",
+  assessSave: "Beoordeling opslaan",
+  assessSaved: "De beoordeling is opgeslagen.",
+  assessMarkNote:
+    "Een beoordeling wordt nooit gewijzigd. Zij blijft hier staan, gemarkeerd als vergissing. Is er nog een nodig, leg die dan opnieuw vast.",
+  assessMark: "Markeren als per vergissing ingevoerd",
+  assessMarked: "Gemarkeerd als per vergissing ingevoerd.",
   watchTitle: "Bewakingslijsten",
   watchNote:
     "Een bewakingslijst is een geheugensteun voor de clinicus die haar bijhoudt. Zij stuurt geen uitslagen of berichten naar iemand.",

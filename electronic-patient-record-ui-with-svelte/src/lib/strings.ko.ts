@@ -549,6 +549,36 @@ export const KO: Strings = {
     point: "의심 시점이 시간이 아닙니다.",
     unchanged: "변경된 것이 없습니다.",
   },
+  assessTitle: "평가",
+  assessNote:
+    "각 평가는 작성 당시 서식 버전의 질문과 함께 표시됩니다. 서식의 문구는 작성된 그대로 영어로 표시됩니다.",
+  assessNone:
+    "여기에 기록된 평가가 없습니다. 아무도 평가하지 않았다는 뜻은 아닙니다.",
+  assessNotShown: "평가는 귀하에게 표시되지 않습니다.",
+  assessCouldNot: "평가를 불러올 수 없습니다. 평가가 있을 수 있습니다.",
+  assessDraft: "초안 서식: 승인한 임상의가 없습니다.",
+  assessApproved: "서식 승인: {who}, {when}.",
+  assessVersion: "서식 버전 {v}",
+  assessNewer: "이 서식에 더 새로운 버전({v})이 있습니다.",
+  assessBy: "기록자 {author}, {when}",
+  assessNotAnswered: "답변 없음: {reason}",
+  assessMistake:
+    "잘못 입력됨, {author}이(가) {when}에 표시함. 사용하지 마십시오.",
+  assessMistakeWhy: "이유:",
+  assessShow: "기록된 내용 보기",
+  assessRecord: "평가 기록",
+  assessForm: "서식",
+  assessNoAnswer: "답변 없음",
+  assessWhyNot: "답변이 없는 이유(필수)",
+  assessAnswerNeeded:
+    "이 질문에 답하거나 답변 없음을 선택하고 이유를 입력하십시오: {question}",
+  assessWhyNeeded: "답변이 없는 이유를 입력하십시오: {question}",
+  assessSave: "평가 저장",
+  assessSaved: "평가가 저장되었습니다.",
+  assessMarkNote:
+    "평가는 변경되지 않습니다. 오류로 표시된 채 여기에 남습니다. 여전히 필요하면 다시 기록하십시오.",
+  assessMark: "잘못 입력됨으로 표시",
+  assessMarked: "잘못 입력됨으로 표시했습니다.",
   watchTitle: "관찰 목록",
   watchNote:
     "관찰 목록은 그것을 관리하는 임상의를 위한 알림입니다. 누구에게도 결과나 메시지를 보내지 않습니다.",

@@ -44,6 +44,7 @@ import { loadSuspicion } from "../../src/lib/suspicions";
 import { loadRefusals } from "../../src/lib/treatment-refusals";
 import { loadHistory, loadObservations } from "../../src/lib/vitals";
 import { loadWatchList, loadOwnWatchList } from "../../src/lib/watch-list";
+import { loadAssessments } from "../../src/lib/assessments";
 
 // CQ-32: what a page takes an answer for is checked. Two ways to be wrong: a check that lets a garbled answer through
 // (a blank, or an empty list that reads as "nothing here"), and one stricter than the service (a whole list lost). The
@@ -261,6 +262,7 @@ const READS: Record<string, (id: string) => Promise<unknown>> = {
   allergies: async (id) => (await loadAllergies(id)).data,
   "treatment-refusals": async (id) => (await loadRefusals(id)).data,
   implants: async (id) => (await loadImplants(id)).data,
+  assessments: async (id) => (await loadAssessments(id)).data,
   adjustments: async (id) => (await loadAdjustments(id)).adjustments,
   death: async (id) => (await loadDeath(id)).answer,
   observations: async (id) => (await loadObservations(id)).observations,

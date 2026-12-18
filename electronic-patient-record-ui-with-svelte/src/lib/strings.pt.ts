@@ -562,6 +562,37 @@ export const PT: Strings = {
     point: "O momento da suspeita não é uma hora.",
     unchanged: "Nada foi alterado.",
   },
+  assessTitle: "Avaliações",
+  assessNote:
+    "Cada uma é mostrada com as perguntas da versão do formulário em que foi feita. As palavras do formulário são mostradas como foram escritas, em inglês.",
+  assessNone:
+    "Não há nenhuma avaliação registada aqui. Isso não significa que ninguém tenha avaliado a pessoa.",
+  assessNotShown: "As avaliações não lhe são mostradas.",
+  assessCouldNot:
+    "Não foi possível carregar as avaliações. Pode haver algumas.",
+  assessDraft: "Formulário em rascunho: nenhum profissional clínico o aprovou.",
+  assessApproved: "Formulário aprovado por {who}, {when}.",
+  assessVersion: "versão {v} do formulário",
+  assessNewer: "O formulário tem uma versão mais recente ({v}).",
+  assessBy: "registada por {author}, {when}",
+  assessNotAnswered: "Sem resposta: {reason}",
+  assessMistake:
+    "Introduzida por engano, assinalada por {author}, {when}. Não a utilize.",
+  assessMistakeWhy: "Porquê:",
+  assessShow: "Mostrar o que foi registado",
+  assessRecord: "Registar uma avaliação",
+  assessForm: "Formulário",
+  assessNoAnswer: "Nenhuma resposta",
+  assessWhyNot: "Porque não há resposta (obrigatório)",
+  assessAnswerNeeded:
+    "Responda a isto, ou escolha nenhuma resposta e diga porquê: {question}",
+  assessWhyNeeded: "Diga porque não há resposta: {question}",
+  assessSave: "Guardar a avaliação",
+  assessSaved: "A avaliação foi guardada.",
+  assessMarkNote:
+    "Uma avaliação nunca é alterada. Fica aqui, assinalada como engano. Se ainda for necessária, registe-a de novo.",
+  assessMark: "Assinalar como introduzida por engano",
+  assessMarked: "Assinalada como introduzida por engano.",
   watchTitle: "Listas de observação",
   watchNote:
     "Uma lista de observação é um lembrete para o clínico que a mantém. Não envia resultados nem mensagens a ninguém.",

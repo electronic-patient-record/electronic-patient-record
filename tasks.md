@@ -561,16 +561,16 @@ an exception is theirs to approve and is recorded here. Branch `audit/gpt-6.2-as
   **Design 2026-12-14:** [`spec/downtime-snapshot/index.md`](spec/downtime-snapshot/index.md) (what it holds, the
   rules, a command not a route, encrypted HTML and JSON, audit and an age alert, the tests); waits on OQ-DS1 to OQ-DS4.
   Proposed hazard H-104 (open).
-- [ ] **CA-9 (M) — When it happened, for an entry written later.** **Allergies landed 2026-12-14:** an optional
+- [x] **CA-9 (M) — When it happened, for an entry written later.** **Allergies landed 2026-12-14:** an optional
   `late_entry` `{occurred_at, source}` beside `recorded_at` (domain `late_entry.rs`, the allergy store, the OpenAPI
   schema, the form and the list; hazard H-103). **Refusals of treatment and adjustments landed 2026-12-14** the same way. **Census landed 2026-12-14:** `late_entry::when_it_happened` decides, for every
   resource in an exhaustive `match`, whether it takes a late entry, has its own clinical time (problems' onset,
   observations' `effective_at`, typing's `collected_at` and others), is still open, or is not care; a test pins the
-  open list and an OpenAPI test checks each late-entry schema. **That list is empty since 2026-12-18. In FHIR since 2026-12-18** for allergies and adjustments, the only kinds that take one and that FHIR serves. **Open:** a screen for assessments, the only kind that has none. **Assessments landed 2026-12-14** (API only: no screen; since 2026-12-18 one recorded by mistake can be marked, which a screen needs first) and **relative history 2026-12-18** (with a screen, EH-15);
+  open list and an OpenAPI test checks each late-entry schema. **That list is empty since 2026-12-18. In FHIR since 2026-12-18** for allergies and adjustments, the only kinds that take one and that FHIR serves. **Assessments landed 2026-12-14** in the API, with a screen since 2026-12-18 (one recorded by mistake can be marked first) and **relative history 2026-12-18** (with a screen, EH-15);
   **who speaks for a person**, the **watch list** and **referrals 2026-12-18**, API and screen; a referral's wait and a
   pathway that counts from the referral count from when it was made (assumed, OQ-PC3). Moved out 2026-12-14: decision ability, results and asking now
   already take their own clinical time (`at`, `issued`, `at`); encounters, medication requests and documents are
-  named by the policy but have no store, so nothing to date (`NoStore`). **Clinical.** **Acceptance:** each clinical write takes a late entry, kept apart from
+  named by the policy but have no store, so nothing to date (`NoStore`): each takes one when it is built. **Done 2026-12-18. Clinical.** **Acceptance:** each clinical write takes a late entry, kept apart from
   `recorded_at`, shown wherever the entry is shown, and refused when it is after the time of writing.
 
 ## Assurance (spans all milestones)
