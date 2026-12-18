@@ -2,15 +2,8 @@
   import PrintNote from "#lib/PrintNote.svelte";
   import { untrack } from "svelte";
   import { page } from "$app/state";
-  import {
-    commonProblem,
-    errorsIn,
-    part,
-    reasonsIn,
-    sendBytes,
-  } from "#lib/api.js";
+  import { commonProblem, part, reasonsIn } from "#lib/api.js";
   import { writeFailed, writeProblem } from "#lib/answers.js";
-  import { cleanPhoto } from "#lib/photo-metadata.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import AllergySection from "#lib/AllergySection.svelte";
   import ReferralsSection from "#lib/ReferralsSection.svelte";
@@ -31,6 +24,7 @@
   import { loadAdjustments, type AdjustmentLoad } from "#lib/adjustments.js";
   import AdjustmentsSection from "#lib/AdjustmentsSection.svelte";
   import { patientProblemList } from "#lib/conflicts.js";
+  import PhotoSection from "#lib/PhotoSection.svelte";
   import MergeSection from "#lib/MergeSection.svelte";
   import AmendmentsSection from "#lib/AmendmentsSection.svelte";
   import VitalsSection from "#lib/VitalsSection.svelte";
@@ -141,9 +135,6 @@
       glassUntil = null;
       saved = null;
       problems = [];
-      photoFile = null;
-      photoReason = "";
-      photoMessage = null;
     }
     loading = true;
     message = null;
@@ -234,9 +225,6 @@
       saved = null;
       conflict = false;
       problems = [];
-      photoFile = null;
-      photoReason = "";
-      photoMessage = null;
       const common = commonProblem(res.status, res.body);
       message = common ? TEXT[common] : TEXT.error;
       return;
@@ -295,98 +283,23 @@
     };
   });
 
-  // The photo is its own record with its own version: uploading or removing it never touches the
-  // identity fields being edited in the form.
-  let photoFile = $state<File | null>(null);
-  let photoReason = $state("");
-  let photoMessage = $state<string | null>(null);
-  const MAX_PHOTO = 512 * 1024;
   // One write at a time: a second click while the first is in flight is ignored, not sent.
   let saving = $state(false);
-  let photoBusy = $state(false);
 
-  async function sendPhoto(withdraw: boolean) {
-    if (!stored || photoBusy) return;
-    photoBusy = true;
-    try {
-      await sendPhotoNow(withdraw);
-    } finally {
-      photoBusy = false;
-    }
-  }
-
-  async function sendPhotoNow(withdraw: boolean) {
-    if (!stored) return;
-    photoMessage = null;
-    // Taken before anything is awaited: the page may move to another patient while the file is read (H-016, H-017).
-    const forId = stored.id;
-    let body: Blob | null = null;
-    if (!withdraw) {
-      if (!photoFile) {
-        photoMessage = TEXT.photoPick;
-        return;
-      }
-      if (photoFile.size > MAX_PHOTO) {
-        photoMessage = TEXT.photoTooBig;
-        return;
-      }
-      if (!["image/png", "image/jpeg"].includes(photoFile.type)) {
-        photoMessage = TEXT.photoWrongType;
-        return;
-      }
-      // The place it was taken, the camera and the rest go before it leaves the browser; the picture is unchanged.
-      const type = photoFile.type;
-      const cleaned = cleanPhoto(
-        new Uint8Array(await photoFile.arrayBuffer()),
-        type,
-      );
-      if (stored?.id !== forId) return;
-      if (!cleaned) {
-        photoMessage = TEXT.photoWrongType;
-        return;
-      }
-      if (cleaned.length > MAX_PHOTO) {
-        photoMessage = TEXT.photoTooBig;
-        return;
-      }
-      body = new Blob([cleaned], { type });
-    }
-    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a query string built once, not state
-    const q = new URLSearchParams({
-      // Not the version of the photo shown: after a withdrawal there is none, and numbering goes on.
-      expected_version: String(
-        stored.photo_record_version ?? stored.photo_version ?? 0,
-      ),
-    });
-    if (photoReason.trim()) q.set("reason", photoReason.trim());
-    const res = await sendBytes(
-      withdraw ? "POST" : "PUT",
-      `/api/patients/${forId}/photo${withdraw ? "/withdraw" : ""}?${q}`,
-      body,
-    );
-    if (stored?.id !== forId) return;
-    const common = writeProblem(res.status, res.body);
-    if (common) photoMessage = common;
-    else if (res.status === 200) {
-      photoMessage = withdraw ? TEXT.photoRemoved : TEXT.photoSaved;
-      photoFile = null;
-      photoReason = "";
-      // A look still in flight may answer with the photo as it was before: drop it (CQ-59).
-      lookTicket++;
-      // The photo version moved; read the record again, but keep what is being typed.
-      const fresh = await readPatient(forId);
-      if (fresh.status === 200 && stored?.id === forId) {
-        const photo = {
-          photo_version: fresh.body.photo_version,
-          photo_record_version: fresh.body.photo_record_version,
-        };
-        stored = { ...stored, ...photo };
-        if (latest) latest = { ...latest, ...photo };
-      }
-    } else if (res.status === 409) conflict = true;
-    else if (res.status === 422 && errorsIn(res.body))
-      photoMessage = errorsIn(res.body);
-    else photoMessage = writeFailed(res.status);
+  /** The photo was changed here: read its version again, and keep what is being typed. */
+  async function reloadPhoto() {
+    const forId = stored?.id;
+    if (!forId) return;
+    // A look still in flight may answer with the photo as it was before: drop it (CQ-59).
+    lookTicket++;
+    const fresh = await readPatient(forId);
+    if (fresh.status !== 200 || stored?.id !== forId) return;
+    const photo = {
+      photo_version: fresh.body.photo_version,
+      photo_record_version: fresh.body.photo_record_version,
+    };
+    stored = { ...stored, ...photo };
+    if (latest) latest = { ...latest, ...photo };
   }
 
   async function save() {
@@ -609,35 +522,15 @@
         onchange={load}
       />
     {/if}
-    <section aria-labelledby="photo-h">
-      <h2 id="photo-h">{TEXT.photoTitle}</h2>
-      <label for="photo-file">{TEXT.photoFile}</label>
-      <input
-        id="photo-file"
-        type="file"
-        accept="image/png,image/jpeg"
-        onchange={(e) => (photoFile = e.currentTarget.files?.[0] ?? null)}
+    {#key storedId}
+      <PhotoSection
+        patientId={storedId}
+        shown={!!stored.photo_version}
+        version={stored.photo_record_version ?? stored.photo_version ?? 0}
+        onchange={reloadPhoto}
+        onconflict={() => (conflict = true)}
       />
-      <label for="photo-why">{TEXT.photoWhy}</label>
-      <input id="photo-why" bind:value={photoReason} autocomplete="off" />
-      <button
-        type="button"
-        disabled={photoBusy}
-        onclick={() => void sendPhoto(false)}
-      >
-        {TEXT.photoUpload}
-      </button>
-      {#if stored.photo_version}
-        <button
-          type="button"
-          disabled={photoBusy}
-          onclick={() => void sendPhoto(true)}
-        >
-          {TEXT.photoWithdraw}
-        </button>
-      {/if}
-      {#if photoMessage}<p role="status">{photoMessage}</p>{/if}
-    </section>
+    {/key}
     {#if draft}
       <IdentityEditor
         {draft}

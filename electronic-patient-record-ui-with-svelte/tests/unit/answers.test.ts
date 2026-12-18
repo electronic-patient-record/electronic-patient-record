@@ -115,7 +115,7 @@ describe("what a page does with the answer to a write (CQ-32)", () => {
       "src/lib/MergeSection.svelte", // the refusals of treatment to look at
       "src/lib/answers.ts",
       "src/lib/api.ts", // a key used before
-      "src/routes/patients/[id]/+page.svelte", // a save and a photo
+      "src/routes/patients/[id]/+page.svelte", // a save
       "src/routes/patients/new/+page.svelte", // the possible duplicates
     ]);
   });

@@ -39,6 +39,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - The patient page and its photo are tested as components (CQ-35)
+
+- **Changed:** uploading and removing a photo moved out of the patient page into `PhotoSection.svelte`. What a person sees and what is sent are the same.
+- **Added:** component tests for the photo and for the whole patient page: who is shown, the words when there is nothing to show, a record merged away, a save that is out of date, access that is lost while the page is open, and a later look that fails.
+- **Not done / not verified:** in these tests the lists on the page are not answered; each has its own tests. Nothing was tried against a running service.
+
 ## 2026-12-18 - Failure words that fit the action (CQ-44, in part)
 
 - **Clinical:** a patient search that failed now says that this does not mean the person has no record here, and to search again before registering anyone (H-002). It used to show the general sentence for a failed request.

@@ -48,7 +48,6 @@ describe("API error text on pages", () => {
     expect(shown.sort(), "the places that show reasons").toEqual([
       "src/lib/BreakGlassSection.svelte",
       "src/lib/answers.ts",
-      "src/routes/patients/[id]/+page.svelte",
     ]);
   });
 
