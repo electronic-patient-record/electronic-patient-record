@@ -20,6 +20,23 @@ export interface TaskSource {
   id: string;
 }
 
+/**
+ * Where the rule version that made a task comes from (OM-1). The words are the rule's own, so they are in the language
+ * it was written in; `not-known` is a value and is shown as one.
+ */
+export interface RuleSource {
+  author: string;
+  evidence: string;
+  /** YYYY-MM-DD, or `not-known`. */
+  evidence_on: string;
+  population: string;
+  limits: string;
+  predictive: "yes" | "no" | "not-known";
+  /** Null for a draft. */
+  approved_by: string | null;
+  approved_on: string | null;
+}
+
 /** One open task on a team's list (`GET /api/tasks?team=`). */
 export interface TaskItem {
   id: string;
@@ -36,6 +53,8 @@ export interface TaskItem {
   source: TaskSource;
   /** YYYY-MM-DD, the latest reminder sent, or null. */
   reminded_on: string | null;
+  /** Null when the service no longer runs that version of the rule. Absent from an older API. */
+  rule_source?: RuleSource | null;
   /** A drill or test record, not a real patient (EC-10). Absent from an older API. */
   drill?: boolean;
 }
@@ -121,6 +140,18 @@ const TASKS = object<TaskList>({
         id: text,
       }),
       reminded_on: maybe(text) as Shape<string | null>,
+      rule_source: maybe(
+        object<RuleSource>({
+          author: text,
+          evidence: text,
+          evidence_on: text,
+          population: text,
+          limits: text,
+          predictive: word<RuleSource["predictive"]>("yes", "no", "not-known"),
+          approved_by: maybe(text) as Shape<string | null>,
+          approved_on: maybe(text) as Shape<string | null>,
+        }),
+      ),
       drill: maybe(flag),
     }),
   ),

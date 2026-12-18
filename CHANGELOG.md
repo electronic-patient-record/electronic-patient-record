@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The team's tasks show where their rule comes from (OM-1; H-059)
+
+- **Added, clinical:** each task has "Where this rule comes from", closed until asked for: who wrote the rule, its evidence and the evidence's day, whom it is meant for, its known limits, whether it predicts a risk, and who approved it. What nobody can give says "Not known", a draft says so, and a rule version the service no longer runs is named with a sentence, not another version's source.
+- **Not done / not verified:** the suspicion pathways carry no such attributes. Tested with stubbed answers, not against a real service, and with no screen reader. No clinician has read the words, and no speaker the translations (machine-written, 21 languages). The attributes are shown in the language the rule was written in.
+
 ## 2026-12-18 - A task on a team's list says where its rule comes from (OM-1; H-059)
 
 - **Added:** each item of `GET /api/tasks` has `rule_source`: who wrote the rule version that made the task, on what evidence and of which day, for whom, its known limits, whether it predicts, and who approved it and when. It is null when the rules now running do not hold that version.

@@ -14,6 +14,7 @@
   } from "#lib/tasks.js";
   import DataAge from "#lib/DataAge.svelte";
   import DrillMark from "#lib/DrillMark.svelte";
+  import RuleSource from "#lib/RuleSource.svelte";
   import { ListRead } from "#lib/list-read.svelte.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
@@ -162,6 +163,11 @@
             {#if t.reminded_on}
               · {TEXT.tkReminded.replace("{day}", ltr(t.reminded_on))}{/if}
           </p>
+          <RuleSource
+            rule={t.rule}
+            version={t.rule_version}
+            source={t.rule_source}
+          />
           <a
             href={localizePath(
               `/patients/${t.patient_id}${sourceAnchor(t.source.kind)}`,

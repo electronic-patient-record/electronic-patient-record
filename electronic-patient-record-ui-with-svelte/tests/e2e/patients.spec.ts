@@ -9964,6 +9964,104 @@ test("a team's tasks show what is due, overdue and reminded, link to the record,
   await axe(page);
 });
 
+test("a task says where its rule comes from, and what is not known about it (OM-1)", async ({
+  page,
+}) => {
+  const task = (id: string, over: Record<string, unknown>) => ({
+    id,
+    version: 1,
+    patient_id: ANN.id,
+    rule: "abnormal-result-review",
+    rule_version: 2,
+    team: "clinician",
+    status: "open",
+    title: "Review",
+    due_on: "2999-12-31",
+    reminders: [],
+    late_reminder: "send-once",
+    source: { kind: "result", id: "r-1" },
+    author: "rule:abnormal-result-review@2",
+    recorded_at: "2000-01-01T00:00:00.000000Z",
+    close_reason: null,
+    cancelled_by: null,
+    reminded_on: null,
+    ...over,
+  });
+  const rule_source = {
+    author: "The laboratory group",
+    evidence: "not-known",
+    evidence_on: "not-known",
+    population: "Adults on a ward",
+    limits: "Does not see a result with no flag",
+    predictive: "no",
+    approved_by: "Dr A",
+    approved_on: "2026-11-18",
+  };
+  await page.route("**/api/proxy/api/tasks?team=clinician", (route) =>
+    json(route, 200, {
+      team: "clinician",
+      items: [
+        task("33333333-3333-4333-8333-333333333333", { rule_source }),
+        task("44444444-4444-4444-8444-444444444444", {
+          rule_source: {
+            ...rule_source,
+            approved_by: null,
+            approved_on: null,
+            predictive: "not-known",
+          },
+        }),
+        task("55555555-5555-4555-8555-555555555555", { rule_source: null }),
+        // An older service's answer: nothing is said about the rule.
+        task("66666666-6666-4666-8666-666666666666", {}),
+      ],
+      limit: 200,
+      more: false,
+      site_time_zone: "UTC",
+    }),
+  );
+  await page.goto("/en-001/tasks");
+  const why = page.getByText("Where this rule comes from");
+  await expect(why).toHaveCount(3);
+  await expect(page.getByText("The laboratory group").first()).toBeHidden();
+  for (const i of [0, 1, 2]) await why.nth(i).click();
+  const items = page.getByRole("main").getByRole("listitem");
+  const said = (i: number) =>
+    items
+      .nth(i)
+      .locator("dl")
+      .evaluate((dl) =>
+        Array.from(dl.children, (c) => (c.textContent ?? "").trim()),
+      );
+  await expect(items.nth(0)).toContainText("abnormal-result-review@2");
+  expect(await said(0)).toEqual([
+    "Written by",
+    "The laboratory group",
+    "Evidence",
+    "Not known",
+    "Day of the evidence",
+    "Not known",
+    "Meant for",
+    "Adults on a ward",
+    "Known limits",
+    "Does not see a result with no flag",
+    "Predicts a risk",
+    "No",
+    "Approved by",
+    "Dr A, 2026-11-18",
+  ]);
+  expect((await said(1)).slice(-4)).toEqual([
+    "Predicts a risk",
+    "Not known",
+    "Approved by",
+    "Nobody yet: it is a draft",
+  ]);
+  await expect(items.nth(2)).toContainText(
+    "The service does not run this version of the rule now",
+  );
+  await expect(items.nth(2).locator("dl")).toHaveCount(0);
+  await axe(page);
+});
+
 test("a team whose role the reader does not hold is told so, and it does not read as no tasks", async ({
   page,
 }) => {
