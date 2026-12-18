@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The age of a page and the drill marks, run against a real service (EC-12, EC-10)
+
+- **Checked:** with login off, on a throwaway database holding real and drill patients: referral replies, my watch list, overdue checks, disclosures to look at again, reports of death and the emergency access to review each marked the drill and not the real one, warned when old, and kept the list when the service was stopped in mid-request, then read again. The past-time page marked an entry changed meanwhile and gave up by itself after 45 seconds with the service stopped. The titles of the five pages of a drill record, one page in Arabic, and the aggregates, which were answered. The accessibility checker found nothing. This replaces "not against a real service" in the entries of today for those screens.
+- **Not done / not verified:** the team tasks, which are refused with login off since nobody holds a team's role; the feed refusals and the referral queue, which had nothing in them; a signed-in role; a real loss of Wi-Fi; a screen reader. The aggregates' counts were too small to be shown, so that they leave a drill out rests on the database test.
+
 ## 2026-12-18 - A drill record is named in the tab and on the emergency access to review (EC-10; H-033)
 
 - **Added, clinical:** the browser tab of every page of a drill or test record begins with "DRILL — NOT A REAL PATIENT", and so does each grant on one in the list of emergency access to review.
