@@ -1949,6 +1949,8 @@ export const CY: Strings = {
   resIssued: "adroddwyd {when}",
   resSignedBy: "Llofnodwyd ddiwethaf gan",
   resChanged: "WEDI NEWID ERS EI LOFNODI",
+  resWithdrawn:
+    "WEDI'I DYNNU'N ÔL AR ÔL EI LOFNODI. Edrychwch ar yr hyn a wnaed o'i herwydd.",
   resWas: "Pan lofnodwyd ef, dywedodd",
   resWhy: "Pam y newidiodd",
   resSign: "Llofnodi",

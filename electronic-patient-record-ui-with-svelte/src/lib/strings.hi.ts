@@ -1856,6 +1856,7 @@ export const HI: Strings = {
   resIssued: "सूचित {when}",
   resSignedBy: "अंतिम हस्ताक्षर किसने किया",
   resChanged: "हस्ताक्षर के बाद बदला गया",
+  resWithdrawn: "हस्ताक्षर के बाद वापस लिया गया। देखें कि इसके कारण क्या किया गया।",
   resWas: "हस्ताक्षर के समय इसमें था",
   resWhy: "क्यों बदला",
   resSign: "हस्ताक्षर करें",

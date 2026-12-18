@@ -4049,6 +4049,26 @@ test("results: what waits for a signature comes first, one changed since shows w
           last_sign_off: null,
           signed_version: null,
         },
+        {
+          current: {
+            ...result("r4", 2, {
+              test: "Troponin",
+              value: "88",
+              unit: "ng/L",
+              status: "entered-in-error",
+              issued: "2026-11-01T08:00:00Z",
+            }),
+            reason: "another person's sample",
+          },
+          sign_off: "not-applicable",
+          last_sign_off: { ...signed, result_id: "r4" },
+          signed_version: result("r4", 1, {
+            test: "Troponin",
+            value: "88",
+            unit: "ng/L",
+            interpretation: "critical",
+          }),
+        },
       ],
     }),
   );
@@ -4070,12 +4090,19 @@ test("results: what waits for a signature comes first, one changed since shows w
   await page.goto(`/en-001/patients/${ANN.id}`);
   const section = page.getByRole("region", { name: "Test results" });
   const items = section.getByRole("listitem");
-  await expect(items).toHaveCount(3);
+  await expect(items).toHaveCount(4);
   // A mistake says so before anything else, is not stressed, and cannot be signed.
   const wrong = items.filter({ hasText: "Filed wrongly" });
   await expect(wrong).toHaveText(/^\s*entered in error\s*· Filed wrongly/);
   await expect(wrong.locator("strong")).toHaveText(["entered in error"]);
   await expect(wrong.getByRole("button")).toHaveCount(0);
+  // One withdrawn after it was signed says so, with what was signed, before the others that need no signature (EC-3).
+  const withdrawn = items.nth(2);
+  await expect(withdrawn).toHaveText(
+    /^\s*WITHDRAWN AFTER IT WAS SIGNED OFF\..*entered in error\s*· Troponin.*When it was signed off it said: 88 ng\/L · CRITICAL.*Why it changed: another person's sample.*Last signed off by\s*sub-dr/s,
+  );
+  await expect(withdrawn.getByRole("button")).toHaveCount(0);
+  await expect(wrong).not.toContainText("WITHDRAWN");
   for (const words of [
     "CHANGED SINCE IT WAS SIGNED OFF",
     "Serum potassium: 6.9 mmol/L",

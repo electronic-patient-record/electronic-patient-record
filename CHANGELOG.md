@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The record page warns of a result withdrawn after it was signed (EC-3; H-050)
+
+- **Added:** a result entered in error after someone signed it off says "WITHDRAWN AFTER IT WAS SIGNED OFF. Look at what was done because of it.", with what was signed, by whom and why it was withdrawn. It comes before the others that need no signature.
+- **Not done / not verified:** it stands below the results that wait for a signature, and nobody can say they have dealt with it, so it stays. Only someone who opens the record sees it. Tested with stubbed answers, not against a real service. No clinician has read the words or the order, and no speaker the translations (machine-written, 21 languages).
+
 ## 2026-12-18 - A test that merged two unlike records by luck no longer does
 
 - **Fixed (a test only):** `http_assessments.rs` merged two records with different names and birth dates and counted on the matcher to score them high enough. The names come from the clock, so it failed now and then; a gate stopped on it (score 0.60). The two records are now one person registered twice, as in the other merge tests. Nothing in the service changed.

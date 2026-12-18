@@ -15,6 +15,7 @@
     statusText,
     toSign,
     valueText,
+    withdrawn,
     type ResultView,
   } from "./results.js";
   import Said from "./Said.svelte";
@@ -76,6 +77,9 @@
   <li>
     {#if r.sign_off === "changed-since-sign-off"}
       <strong>{TEXT.resChanged}</strong><br />
+    {/if}
+    {#if withdrawn(r)}
+      <strong>{TEXT.resWithdrawn}</strong><br />
     {/if}
     {#if r.sign_off === "not-applicable"}
       <strong>{statusText(now)}</strong> · <bdi>{now.test}</bdi>:

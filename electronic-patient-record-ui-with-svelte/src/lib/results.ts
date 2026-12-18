@@ -101,13 +101,17 @@ export const loadResults = async (patientId: string) => {
 export const toSign = (r: ResultView): boolean =>
   r.sign_off === "unsigned" || r.sign_off === "changed-since-sign-off";
 
+/** Entered in error after somebody signed it off, and may have acted on it. Nobody can clear it, so it does not wait. */
+export const withdrawn = (r: ResultView): boolean =>
+  r.sign_off === "not-applicable" && r.last_sign_off !== null;
+
 /** Critical, abnormal, no flag, normal. No flag comes before normal: nobody has said it is normal. */
 const urgency = (r: ResultView): number => {
   const flag = r.current.result.interpretation;
   return flag === "critical" ? 0 : flag === "abnormal" ? 1 : flag ? 3 : 2;
 };
 
-/** Those waiting for a signature by urgency, then the rest; newest reported first within each. */
+/** Those waiting for a signature by urgency, then the rest, withdrawn ones first; newest reported first within each. */
 export function inOrder(results: ResultView[]): {
   waiting: ResultView[];
   rest: ResultView[];
@@ -118,7 +122,11 @@ export function inOrder(results: ResultView[]): {
     waiting: results
       .filter(toSign)
       .sort((a, b) => urgency(a) - urgency(b) || newest(a, b)),
-    rest: results.filter((r) => !toSign(r)).sort(newest),
+    rest: results
+      .filter((r) => !toSign(r))
+      .sort(
+        (a, b) => Number(withdrawn(b)) - Number(withdrawn(a)) || newest(a, b),
+      ),
   };
 }
 

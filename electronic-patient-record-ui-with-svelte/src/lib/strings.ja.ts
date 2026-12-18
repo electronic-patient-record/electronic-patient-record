@@ -1889,6 +1889,8 @@ export const JA: Strings = {
   resIssued: "報告 {when}",
   resSignedBy: "最後の署名者",
   resChanged: "署名後に変更されました",
+  resWithdrawn:
+    "署名後に取り消されました。この結果に基づいて行われたことを確認してください。",
   resWas: "署名時の内容",
   resWhy: "変更の理由",
   resSign: "署名する",

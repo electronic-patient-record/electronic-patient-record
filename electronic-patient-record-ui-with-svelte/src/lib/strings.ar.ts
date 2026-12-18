@@ -1846,6 +1846,7 @@ export const AR: Strings = {
   resIssued: "أُبلغت {when}",
   resSignedBy: "آخر توقيع بواسطة",
   resChanged: "تغيّرت منذ توقيعها",
+  resWithdrawn: "سُحبت بعد توقيعها. راجع ما تم بناءً عليها.",
   resWas: "عند التوقيع كانت تقول",
   resWhy: "سبب التغيير",
   resSign: "توقيع",

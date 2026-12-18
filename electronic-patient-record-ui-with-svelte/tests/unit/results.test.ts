@@ -4,6 +4,7 @@ import {
   inOrder,
   RESULTS,
   valueText,
+  withdrawn,
   type Interpretation,
   type ResultView,
   type SignOffState,
@@ -56,6 +57,18 @@ describe("results and their sign-off (OR-4, H-050)", () => {
       "normal",
     ]);
     expect(ids(rest)).toEqual(["wrong", "signed-critical"]);
+  });
+
+  it("puts one withdrawn after it was signed before the rest, and only that one (EC-3)", () => {
+    const signed = { version: 1, signed_by: "dr", signed_at: "x" };
+    const gone = {
+      ...view("gone", "normal", "not-applicable", "2026-10-01T08:00:00Z"),
+      last_sign_off: signed,
+    };
+    const never = view("never", "critical", "not-applicable");
+    const done = { ...view("done", null, "signed"), last_sign_off: signed };
+    expect(ids(inOrder([never, done, gone]).rest)[0]).toBe("gone");
+    expect([never, done, gone].map(withdrawn)).toEqual([false, false, true]);
   });
 
   it("never reads no flag as normal, or no value as an empty space", () => {

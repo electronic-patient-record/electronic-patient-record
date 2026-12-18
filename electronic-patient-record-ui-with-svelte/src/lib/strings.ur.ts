@@ -1906,6 +1906,8 @@ export const UR: Strings = {
   resIssued: "اطلاع {when}",
   resSignedBy: "آخری دستخط کرنے والا",
   resChanged: "دستخط کے بعد تبدیل ہوا",
+  resWithdrawn:
+    "دستخط کے بعد واپس لیا گیا۔ دیکھیں کہ اس کی وجہ سے کیا کیا گیا۔",
   resWas: "دستخط کے وقت اس میں تھا",
   resWhy: "کیوں تبدیل ہوا",
   resSign: "دستخط کریں",

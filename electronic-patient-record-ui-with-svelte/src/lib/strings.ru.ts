@@ -1922,6 +1922,8 @@ export const RU: Strings = {
   resIssued: "сообщено {when}",
   resSignedBy: "Последняя подпись",
   resChanged: "ИЗМЕНЁН ПОСЛЕ ПОДПИСИ",
+  resWithdrawn:
+    "ОТОЗВАН ПОСЛЕ ПОДПИСИ. Проверьте, что было сделано из-за него.",
   resWas: "При подписании было указано",
   resWhy: "Почему изменён",
   resSign: "Подписать",

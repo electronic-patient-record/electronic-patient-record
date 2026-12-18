@@ -1953,6 +1953,8 @@ export const FR: Strings = {
   resIssued: "communiqué {when}",
   resSignedBy: "Dernière validation par",
   resChanged: "MODIFIÉ DEPUIS SA VALIDATION",
+  resWithdrawn:
+    "RETIRÉ APRÈS SA VALIDATION. Vérifiez ce qui a été fait à cause de lui.",
   resWas: "Lors de la validation, il indiquait",
   resWhy: "Raison du changement",
   resSign: "Valider",

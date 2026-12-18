@@ -1941,6 +1941,8 @@ export const NL: Strings = {
   resIssued: "gemeld {when}",
   resSignedBy: "Laatst afgetekend door",
   resChanged: "GEWIJZIGD SINDS HET AFTEKENEN",
+  resWithdrawn:
+    "INGETROKKEN NA HET AFTEKENEN. Kijk wat er vanwege deze uitslag is gedaan.",
   resWas: "Bij het aftekenen stond er",
   resWhy: "Waarom het is gewijzigd",
   resSign: "Aftekenen",

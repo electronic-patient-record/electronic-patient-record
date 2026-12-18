@@ -1875,6 +1875,8 @@ export const STRINGS = {
   resIssued: "reported {when}",
   resSignedBy: "Last signed off by",
   resChanged: "CHANGED SINCE IT WAS SIGNED OFF",
+  resWithdrawn:
+    "WITHDRAWN AFTER IT WAS SIGNED OFF. Look at what was done because of it.",
   resWas: "When it was signed off it said",
   resWhy: "Why it changed",
   resSign: "Sign off",

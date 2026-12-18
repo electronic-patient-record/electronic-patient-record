@@ -1982,6 +1982,8 @@ export const DE: Strings = {
   resIssued: "berichtet {when}",
   resSignedBy: "Zuletzt abgezeichnet von",
   resChanged: "SEIT DER ABZEICHNUNG GEÄNDERT",
+  resWithdrawn:
+    "NACH DER ABZEICHNUNG ZURÜCKGEZOGEN. Prüfen Sie, was aufgrund dessen getan wurde.",
   resWas: "Bei der Abzeichnung stand dort",
   resWhy: "Grund der Änderung",
   resSign: "Abzeichnen",

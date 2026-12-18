@@ -1872,6 +1872,8 @@ export const KO: Strings = {
   resIssued: "보고 {when}",
   resSignedBy: "마지막 서명자",
   resChanged: "서명 후 변경됨",
+  resWithdrawn:
+    "서명 후 철회되었습니다. 이 결과 때문에 무엇이 이루어졌는지 확인하십시오.",
   resWas: "서명 당시 내용",
   resWhy: "변경 이유",
   resSign: "서명",

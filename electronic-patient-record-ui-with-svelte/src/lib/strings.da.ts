@@ -1912,6 +1912,8 @@ export const DA: Strings = {
   resIssued: "rapporteret {when}",
   resSignedBy: "Senest godkendt af",
   resChanged: "ÆNDRET SIDEN GODKENDELSEN",
+  resWithdrawn:
+    "TRUKKET TILBAGE EFTER GODKENDELSEN. Se på, hvad der blev gjort på grund af det.",
   resWas: "Da det blev godkendt, stod der",
   resWhy: "Hvorfor det blev ændret",
   resSign: "Godkend",

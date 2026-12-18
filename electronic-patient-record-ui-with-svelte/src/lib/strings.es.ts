@@ -1940,6 +1940,8 @@ export const ES: Strings = {
   resIssued: "comunicado {when}",
   resSignedBy: "Última firma de",
   resChanged: "HA CAMBIADO DESDE QUE SE FIRMÓ",
+  resWithdrawn:
+    "RETIRADO DESPUÉS DE FIRMARSE. Revise lo que se hizo a causa de él.",
   resWas: "Cuando se firmó decía",
   resWhy: "Por qué cambió",
   resSign: "Firmar",

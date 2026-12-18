@@ -1920,6 +1920,8 @@ export const SW: Strings = {
   resIssued: "yaliripotiwa {when}",
   resSignedBy: "Yaliidhinishwa mwisho na",
   resChanged: "YAMEBADILIKA TANGU YAIDHINISHWE",
+  resWithdrawn:
+    "YAMEONDOLEWA BAADA YA KUIDHINISHWA. Angalia kilichofanywa kwa sababu yake.",
   resWas: "Yalipoidhinishwa yalisema",
   resWhy: "Kwa nini yalibadilika",
   resSign: "Idhinisha",

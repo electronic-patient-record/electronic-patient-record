@@ -1928,6 +1928,8 @@ export const ID: Strings = {
   resIssued: "dilaporkan {when}",
   resSignedBy: "Terakhir disahkan oleh",
   resChanged: "BERUBAH SEJAK DISAHKAN",
+  resWithdrawn:
+    "DITARIK SETELAH DISAHKAN. Periksa apa yang dilakukan karenanya.",
   resWas: "Saat disahkan tertulis",
   resWhy: "Mengapa berubah",
   resSign: "Sahkan",

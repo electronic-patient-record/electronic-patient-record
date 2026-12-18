@@ -1772,6 +1772,7 @@ export const ZH_TW: Strings = {
   resIssued: "報告時間 {when}",
   resSignedBy: "最近簽署人",
   resChanged: "簽署後已變更",
+  resWithdrawn: "簽署後已撤回。請查看因此採取了哪些措施。",
   resWas: "簽署時的內容",
   resWhy: "變更原因",
   resSign: "簽署",

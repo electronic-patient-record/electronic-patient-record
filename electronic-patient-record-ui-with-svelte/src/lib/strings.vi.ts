@@ -1910,6 +1910,8 @@ export const VI: Strings = {
   resIssued: "báo cáo {when}",
   resSignedBy: "Người ký duyệt gần nhất",
   resChanged: "ĐÃ THAY ĐỔI SAU KHI KÝ DUYỆT",
+  resWithdrawn:
+    "ĐÃ BỊ THU HỒI SAU KHI KÝ DUYỆT. Hãy xem những gì đã được làm vì kết quả này.",
   resWas: "Khi ký duyệt, kết quả ghi",
   resWhy: "Vì sao thay đổi",
   resSign: "Ký duyệt",

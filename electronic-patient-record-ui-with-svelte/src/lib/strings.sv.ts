@@ -1913,6 +1913,8 @@ export const SV: Strings = {
   resIssued: "rapporterat {when}",
   resSignedBy: "Senast signerat av",
   resChanged: "ÄNDRAT SEDAN DET SIGNERADES",
+  resWithdrawn:
+    "ÅTERKALLAT EFTER ATT DET SIGNERATS. Se över vad som gjordes på grund av det.",
   resWas: "När det signerades stod det",
   resWhy: "Varför det ändrades",
   resSign: "Signera",
