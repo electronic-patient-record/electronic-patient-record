@@ -241,6 +241,10 @@ export const SV: Strings = {
   conflicts: "Skäl till att detta inte kan länkas automatiskt",
   error:
     "Begäran misslyckades. Utgå inte från att den har utförts eller att det inte finns något att visa.",
+  searchFailed:
+    "Sökningen fungerade inte. Det betyder inte att personen saknar journal här. Sök igen innan du registrerar någon.",
+  saveUnknown:
+    "Det är inte känt om detta sparades. Titta på vad som är registrerat innan du skickar det igen.",
   compareFailed: "Jämförelsen misslyckades.",
   forbidden: "Din roll tillåter inte detta.",
   signInRequired: "Logga in för att fortsätta.",

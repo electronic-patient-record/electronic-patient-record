@@ -242,6 +242,10 @@ export const PT: Strings = {
   conflicts: "Motivos pelos quais isto não pode ser vinculado automaticamente",
   error:
     "A solicitação falhou. Não presuma que ela foi concluída nem que não há nada a mostrar.",
+  searchFailed:
+    "A pesquisa não funcionou. Isso não significa que a pessoa não tenha um registro aqui. Pesquise novamente antes de registrar alguém.",
+  saveUnknown:
+    "Não se sabe se isto foi salvo. Veja o que está registrado antes de enviar novamente.",
   compareFailed: "A comparação falhou.",
   forbidden: "O seu papel não permite isto.",
   signInRequired: "Entre para continuar.",

@@ -9,6 +9,7 @@
     reasonsIn,
     sendBytes,
   } from "#lib/api.js";
+  import { writeFailed, writeProblem } from "#lib/answers.js";
   import { cleanPhoto } from "#lib/photo-metadata.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import AllergySection from "#lib/AllergySection.svelte";
@@ -364,8 +365,8 @@
       body,
     );
     if (stored?.id !== forId) return;
-    const common = commonProblem(res.status, res.body);
-    if (common) photoMessage = TEXT[common];
+    const common = writeProblem(res.status, res.body);
+    if (common) photoMessage = common;
     else if (res.status === 200) {
       photoMessage = withdraw ? TEXT.photoRemoved : TEXT.photoSaved;
       photoFile = null;
@@ -385,7 +386,7 @@
     } else if (res.status === 409) conflict = true;
     else if (res.status === 422 && errorsIn(res.body))
       photoMessage = errorsIn(res.body);
-    else photoMessage = TEXT.error;
+    else photoMessage = writeFailed(res.status);
   }
 
   async function save() {
@@ -417,10 +418,10 @@
       reason: reason.trim() || undefined,
     });
     if (stored?.id !== forId) return;
-    const common = commonProblem(res.status, res.body);
+    const common = writeProblem(res.status, res.body);
     const reasons = reasonsIn(res.body);
     if (common) {
-      message = TEXT[common];
+      message = common;
     } else if (res.status === 200 && res.body) {
       // CQ-48: the answer is the stored version only. What a read adds (the photo, merged records, the
       // site's time zone) stays on screen, and is then read again.
@@ -439,7 +440,7 @@
         locale,
       );
     } else {
-      message = TEXT.error;
+      message = writeFailed(res.status);
     }
   }
 </script>

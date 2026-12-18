@@ -245,6 +245,10 @@ export const FR: Strings = {
     "Raisons pour lesquelles ceci ne peut pas être rapproché automatiquement",
   error:
     "La demande a échoué. Ne supposez pas qu’elle a été effectuée, ni qu’il n’y a rien à afficher.",
+  searchFailed:
+    "La recherche n’a pas fonctionné. Cela ne signifie pas que la personne n’a pas de dossier ici. Relancez la recherche avant d’enregistrer qui que ce soit.",
+  saveUnknown:
+    "On ne sait pas si cela a été enregistré. Regardez ce qui figure au dossier avant de l’envoyer à nouveau.",
   compareFailed: "La comparaison a échoué.",
   forbidden: "Votre rôle ne le permet pas.",
   signInRequired: "Connectez-vous pour continuer.",

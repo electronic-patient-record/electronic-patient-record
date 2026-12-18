@@ -3,7 +3,8 @@
   // deleted or moved, so undoing it restores both records exactly. The server decides everything
   // (who may, whether they look like the same person); this page shows its reasons.
   import { page } from "$app/state";
-  import { call, commonProblem, errorsIn, part } from "./api.js";
+  import { writeFailed, writeProblem } from "./answers.js";
+  import { call, errorsIn, part } from "./api.js";
   import {
     CONFLICT_CODES,
     notSamePersonText,
@@ -69,12 +70,12 @@
     } finally {
       busy = false;
     }
-    const common = commonProblem(res.status, res.body);
+    const common = writeProblem(res.status, res.body);
     const reasons = errorsIn(res.body);
     const refusal = part(res.body, "refusal", text);
     // Refusals of treatment that the answer does not name are never shown as none to look at (CQ-32).
     const ids = part(res.body, "refusals_unseen", list(text));
-    if (common) message = TEXT[common];
+    if (common) message = common;
     else if (res.status === 200 || res.status === 201) {
       message = done;
       source = why = "";
@@ -98,7 +99,7 @@
         ) ??
         refusalText(refusal, part(res.body, "refusal_into", text), locale) ??
         reasons;
-    } else message = TEXT.error;
+    } else message = writeFailed(res.status);
   }
 </script>
 

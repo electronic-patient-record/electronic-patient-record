@@ -11,6 +11,23 @@ export interface Outcome {
 }
 
 /**
+ * The words for a write that the page has no better words for (CQ-44). No answer, a fault, or an answer that cannot be
+ * read leaves open whether it was carried out, and a person who is told only that it failed sends it again. Any other
+ * answer is a refusal: it was not done.
+ */
+export const writeFailed = (status: number): string =>
+  status === 0 || status >= 500 || (status >= 200 && status < 300)
+    ? TEXT.saveUnknown
+    : TEXT.error;
+
+/** `commonProblem` in words, for a write. */
+export function writeProblem(status: number, body?: unknown): string | null {
+  const problem = commonProblem(status, body);
+  if (!problem) return null;
+  return problem === "error" ? writeFailed(status) : TEXT[problem];
+}
+
+/**
  * Say what came of a write, and run what follows from it. True when the write was done.
  *
  * A conflict (409) is said only when the page has words for it. The service's own reasons are shown for a 422 and for
@@ -25,7 +42,7 @@ export async function handle(
     invalid,
   }: { ok: Outcome; conflict?: Outcome; invalid?: Outcome },
 ): Promise<boolean> {
-  const common = commonProblem(res.status, res.body);
+  const common = writeProblem(res.status, res.body);
   const reasons = errorsIn(res.body);
   const done = res.status === 200 || res.status === 201;
   const outcome = done
@@ -35,11 +52,11 @@ export async function handle(
       : res.status === 422
         ? invalid
         : undefined;
-  if (common) say(TEXT[common]);
+  if (common) say(common);
   else if (outcome) {
     say(outcome.say);
     await outcome.then?.();
   } else if (res.status === 422 && reasons) say(reasons);
-  else say(TEXT.error);
+  else say(writeFailed(res.status));
   return done;
 }

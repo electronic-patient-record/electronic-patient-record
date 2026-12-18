@@ -240,6 +240,10 @@ export const IT: Strings = {
   conflicts: "Motivi per cui non è possibile collegarli automaticamente",
   error:
     "La richiesta non è riuscita. Non presuma che sia stata eseguita, né che non ci sia nulla da mostrare.",
+  searchFailed:
+    "La ricerca non ha funzionato. Ciò non significa che la persona non abbia una cartella qui. Cerchi di nuovo prima di registrare qualcuno.",
+  saveUnknown:
+    "Non si sa se questo sia stato salvato. Controlli ciò che è registrato prima di inviarlo di nuovo.",
   compareFailed: "Il confronto non è riuscito.",
   forbidden: "Il tuo ruolo non lo consente.",
   signInRequired: "Accedi per continuare.",

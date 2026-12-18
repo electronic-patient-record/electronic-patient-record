@@ -256,6 +256,10 @@ export const CY: Strings = {
   conflicts: "Rhesymau na ellir cysylltu hyn yn awtomatig",
   error:
     "Methodd y cais. Peidiwch â chymryd yn ganiataol ei fod wedi’i wneud, nac nad oes dim i’w ddangos.",
+  searchFailed:
+    "Ni weithiodd y chwiliad. Nid yw hyn yn golygu nad oes gan y person gofnod yma. Chwiliwch eto cyn cofrestru neb.",
+  saveUnknown:
+    "Nid yw’n hysbys a gafodd hyn ei gadw. Edrychwch ar yr hyn sydd wedi’i gofnodi cyn ei anfon eto.",
   compareFailed: "Methodd y gymhariaeth.",
   forbidden: "Nid yw eich rôl yn caniatáu hyn.",
   signInRequired: "Mewngofnodwch i barhau.",

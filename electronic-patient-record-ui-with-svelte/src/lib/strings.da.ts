@@ -239,6 +239,10 @@ export const DA: Strings = {
   conflicts: "Årsager til, at dette ikke kan kobles automatisk",
   error:
     "Anmodningen mislykkedes. Gå ikke ud fra, at den er udført, eller at der ikke er noget at vise.",
+  searchFailed:
+    "Søgningen virkede ikke. Det betyder ikke, at personen ikke har en journal her. Søg igen, før du registrerer nogen.",
+  saveUnknown:
+    "Det vides ikke, om dette blev gemt. Se, hvad der er registreret, før du sender det igen.",
   compareFailed: "Sammenligningen mislykkedes.",
   forbidden: "Din rolle tillader ikke dette.",
   signInRequired: "Log ind for at fortsætte.",

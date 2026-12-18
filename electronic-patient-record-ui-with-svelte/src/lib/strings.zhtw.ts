@@ -217,6 +217,9 @@ export const ZH_TW: Strings = {
   notAvailable: "不可用",
   conflicts: "無法自動關聯的原因",
   error: "請求失敗。請勿認為操作已完成，也不要認為沒有可顯示的內容。",
+  searchFailed:
+    "搜尋未成功。這並不表示此人在這裡沒有紀錄。在登記任何人之前，請重新搜尋。",
+  saveUnknown: "不知道此內容是否已儲存。再次送出之前，請先查看已記錄的內容。",
   compareFailed: "比較失敗。",
   forbidden: "您的角色不允許此操作。",
   signInRequired: "請登入後繼續。",

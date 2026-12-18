@@ -243,6 +243,10 @@ export const NL: Strings = {
   conflicts: "Redenen waarom dit niet automatisch kan worden gekoppeld",
   error:
     "Het verzoek is mislukt. Ga er niet van uit dat het is uitgevoerd, of dat er niets te tonen is.",
+  searchFailed:
+    "Het zoeken is niet gelukt. Dit betekent niet dat de persoon hier geen dossier heeft. Zoek opnieuw voordat u iemand registreert.",
+  saveUnknown:
+    "Het is niet bekend of dit is opgeslagen. Kijk wat er is vastgelegd voordat u het opnieuw verstuurt.",
   compareFailed: "De vergelijking is mislukt.",
   forbidden: "Uw rol staat dit niet toe.",
   signInRequired: "Log in om door te gaan.",

@@ -223,6 +223,10 @@ export const STRINGS = {
   conflicts: "Reasons this cannot be linked automatically",
   error:
     "The request failed. Do not assume that it was done, or that there is nothing to show.",
+  searchFailed:
+    "The search did not work. This does not mean that the person has no record here. Search again before you register anyone.",
+  saveUnknown:
+    "It is not known whether this was saved. Look at what is recorded before you send it again.",
   compareFailed: "The comparison failed.",
   forbidden: "Your role does not allow this.",
   signInRequired: "Sign in to continue.",

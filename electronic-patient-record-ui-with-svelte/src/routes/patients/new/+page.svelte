@@ -2,7 +2,8 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { commonProblem, part, reasonsIn } from "#lib/api.js";
+  import { writeFailed, writeProblem } from "#lib/answers.js";
+  import { part, reasonsIn } from "#lib/api.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import PatientFields from "#lib/PatientFields.svelte";
@@ -59,11 +60,11 @@
       },
       idempotencyKey,
     );
-    const common = commonProblem(res.status, res.body);
+    const common = writeProblem(res.status, res.body);
     const reasons = reasonsIn(res.body);
     const alike = part(res.body, "candidates", CANDIDATES);
     if (common) {
-      message = TEXT[common];
+      message = common;
     } else if (res.status === 201 && res.body) {
       await goto(localizePath(`/patients/${res.body.id}`, locale));
     } else if (res.status === 409 && alike) {
@@ -76,7 +77,7 @@
         locale,
       );
     } else {
-      message = TEXT.error;
+      message = writeFailed(res.status);
     }
   }
 

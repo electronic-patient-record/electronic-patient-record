@@ -9877,7 +9877,7 @@ test("a garbled patient, search or vital sign is said to have failed, never show
   await page.goto("/en-001/patients");
   await page.getByLabel("Family name").fill("Nobody");
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page.getByText("The request failed.").first()).toBeVisible();
+  await expect(page.getByText("The search did not work.")).toBeVisible();
 
   await page.unroute(`**/api/proxy/api/patients/${ANN.id}`);
   await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
@@ -10006,6 +10006,7 @@ test("a write whose answer is garbled is never called done, and a refusal that n
   page,
 }) => {
   const failed = page.getByText("The request failed.");
+  const unknown = page.getByText("It is not known whether this was saved.");
 
   // A registration: first a refusal whose possible duplicates cannot be read, then an answer with no patient in it.
   const answers: [number, unknown][] = [
@@ -10020,7 +10021,8 @@ test("a write whose answer is garbled is never called done, and a refusal that n
   for (let i = 0; i < 2; i++) {
     await page.getByRole("button", { name: "Register", exact: true }).click();
     await expect.poll(() => answers.length).toBe(1 - i);
-    await expect(failed).toBeVisible();
+    // Refused, then answered as done with nothing to show for it.
+    await expect(i === 0 ? failed : unknown).toBeVisible();
     await expect(page).toHaveURL(/\/patients\/new$/);
     await expect(
       page.getByRole("heading", {
@@ -10076,4 +10078,47 @@ test("a write whose answer is garbled is never called done, and a refusal that n
   await expect(glass.getByLabel(/^Reason for emergency access/)).toHaveValue(
     "collapsed",
   );
+});
+
+test("a search that failed never reads as nobody found, and a save with no answer is not called failed (CQ-44)", async ({
+  page,
+}) => {
+  const words = page.getByText(
+    "This does not mean that the person has no record here.",
+  );
+  let how: "fault" | "nothing" | "garbled" | "empty" = "fault";
+  await page.route("**/api/proxy/api/patients?*", (route) => {
+    if (how === "nothing") return route.abort();
+    if (how === "fault") return json(route, 503, {});
+    return json(route, 200, how === "empty" ? { results: [] } : {});
+  });
+  await page.goto("/en-001/patients");
+  await page.getByLabel("Family name").fill("Smith");
+  const search = page.getByRole("button", { name: "Search", exact: true });
+  for (how of ["fault", "nothing", "garbled"] as const) {
+    await search.click();
+    await expect(words, how).toBeVisible();
+    await expect(page.getByText("No patient matches"), how).toHaveCount(0);
+  }
+  await axe(page);
+  // A search that worked and found nobody says that, and not that it failed.
+  how = "empty";
+  await search.click();
+  await expect(page.getByText("No patient matches")).toBeVisible();
+  await expect(words).toHaveCount(0);
+
+  await stubAllergies(page);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    route.request().method() === "PUT" ? route.abort() : json(route, 200, ANN),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await page
+    .getByLabel(/^Postal code|^Postcode/)
+    .first()
+    .fill("AB1 2CD");
+  await page.getByRole("button", { name: /^Save/ }).first().click();
+  await expect(
+    page.getByText("It is not known whether this was saved."),
+  ).toBeVisible();
+  await expect(page.getByText("The request failed.")).toHaveCount(0);
 });

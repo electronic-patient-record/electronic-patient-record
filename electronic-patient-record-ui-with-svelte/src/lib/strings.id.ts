@@ -246,6 +246,10 @@ export const ID: Strings = {
   conflicts: "Alasan ini tidak dapat dihubungkan secara otomatis",
   error:
     "Permintaan gagal. Jangan menganggap bahwa tindakan sudah dilakukan, atau bahwa tidak ada yang dapat ditampilkan.",
+  searchFailed:
+    "Pencarian tidak berhasil. Ini tidak berarti bahwa orang tersebut tidak memiliki rekam medis di sini. Cari lagi sebelum mendaftarkan siapa pun.",
+  saveUnknown:
+    "Tidak diketahui apakah ini sudah disimpan. Lihat apa yang tercatat sebelum mengirimkannya lagi.",
   compareFailed: "Perbandingan gagal.",
   forbidden: "Peran Anda tidak mengizinkan hal ini.",
   signInRequired: "Masuk untuk melanjutkan.",

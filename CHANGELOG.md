@@ -39,6 +39,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Failure words that fit the action (CQ-44, in part)
+
+- **Clinical:** a patient search that failed now says that this does not mean the person has no record here, and to search again before registering anyone (H-002). It used to show the general sentence for a failed request.
+- **Clinical:** a write with no answer, a fault in the service, or an answer that cannot be read now says that it is not known whether it was saved, and to look at what is recorded before sending it again (H-043). It used to say that the request failed.
+- **Not done / not verified:** no clinician or Clinical Safety Officer has read the new sentences. Outside English they are machine-written and no speaker has read them. Break-the-glass and the lists keep the general sentence. The mobile apps were not changed.
+
 ## 2026-12-18 - One function says what came of a write (CQ-32)
 
 - **Changed:** the sections of the record page, who may see a record, the patient's requests for correction, tasks, replies to referrals and the administrator's queues each had their own copy of the same chain of statuses. They now share `handle`. The words that a person sees are the same.

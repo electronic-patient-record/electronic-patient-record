@@ -241,6 +241,10 @@ export const VI: Strings = {
   conflicts: "Lý do không thể liên kết tự động",
   error:
     "Yêu cầu không thành công. Xin đừng cho rằng thao tác đã được thực hiện, hoặc không có gì để hiển thị.",
+  searchFailed:
+    "Tìm kiếm không hoạt động. Điều này không có nghĩa là người đó không có hồ sơ ở đây. Hãy tìm lại trước khi đăng ký bất kỳ ai.",
+  saveUnknown:
+    "Không rõ nội dung này đã được lưu hay chưa. Hãy xem những gì đã được ghi trước khi gửi lại.",
   compareFailed: "So sánh không thành công.",
   forbidden: "Vai trò của quý vị không cho phép việc này.",
   signInRequired: "Hãy đăng nhập để tiếp tục.",

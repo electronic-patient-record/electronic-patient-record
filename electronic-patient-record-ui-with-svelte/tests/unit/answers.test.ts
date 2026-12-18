@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { handle } from "../../src/lib/answers";
+import { handle, writeFailed, writeProblem } from "../../src/lib/answers";
 import { KEY_REUSED } from "../../src/lib/api";
 import { TEXT } from "../../src/lib/i18n";
 
@@ -63,19 +63,30 @@ describe("what a page does with the answer to a write (CQ-32)", () => {
   it("never shows reasons for anything but a 422, and never calls it done", async () => {
     const all = { conflict: true, invalid: true };
     for (const [status, words] of [
-      [0, TEXT.error],
+      [0, TEXT.saveUnknown],
       [400, TEXT.error],
       [401, TEXT.signInRequired],
       [403, TEXT.forbidden],
       [404, TEXT.error],
       [429, TEXT.rateLimited],
-      [500, TEXT.error],
-      [503, TEXT.error],
+      [500, TEXT.saveUnknown],
+      [503, TEXT.saveUnknown],
     ] as const)
       expect(await came(status, REFUSED, all), String(status)).toEqual({
         done: false,
         log: [words],
       });
+  });
+
+  it("does not say that a write failed when nobody knows whether it was done (CQ-44)", () => {
+    // 200 and 201 come here only from a page that could not read the answer.
+    for (const status of [0, 200, 201, 500, 502, 504])
+      expect(writeFailed(status), String(status)).toBe(TEXT.saveUnknown);
+    for (const status of [400, 404, 409, 422])
+      expect(writeFailed(status), String(status)).toBe(TEXT.error);
+    expect(writeProblem(503)).toBe(TEXT.saveUnknown);
+    expect(writeProblem(403)).toBe(TEXT.forbidden);
+    expect(writeProblem(409)).toBeNull();
   });
 
   it("says that a key was used before, whatever words the page has for a 422", async () => {

@@ -243,6 +243,10 @@ export const ES: Strings = {
   conflicts: "Motivos por los que no se puede asociar automáticamente",
   error:
     "La solicitud falló. No dé por hecho que se realizó, ni que no hay nada que mostrar.",
+  searchFailed:
+    "La búsqueda no funcionó. Esto no significa que la persona no tenga un registro aquí. Busque de nuevo antes de registrar a nadie.",
+  saveUnknown:
+    "No se sabe si esto se guardó. Mire lo que está registrado antes de enviarlo de nuevo.",
   compareFailed: "La comparación falló.",
   forbidden: "Su rol no permite esto.",
   signInRequired: "Inicie sesión para continuar.",

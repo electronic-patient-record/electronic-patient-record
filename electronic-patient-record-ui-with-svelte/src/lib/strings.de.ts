@@ -244,6 +244,10 @@ export const DE: Strings = {
   conflicts: "Gründe, warum dies nicht automatisch verknüpft werden kann",
   error:
     "Die Anfrage ist fehlgeschlagen. Gehen Sie nicht davon aus, dass sie ausgeführt wurde oder dass es nichts anzuzeigen gibt.",
+  searchFailed:
+    "Die Suche hat nicht funktioniert. Das bedeutet nicht, dass die Person hier keine Akte hat. Suchen Sie erneut, bevor Sie jemanden registrieren.",
+  saveUnknown:
+    "Es ist nicht bekannt, ob dies gespeichert wurde. Prüfen Sie, was eingetragen ist, bevor Sie es erneut senden.",
   compareFailed: "Der Vergleich ist fehlgeschlagen.",
   forbidden: "Ihre Rolle erlaubt dies nicht.",
   signInRequired: "Melden Sie sich an, um fortzufahren.",

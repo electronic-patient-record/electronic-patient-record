@@ -43,13 +43,14 @@
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       found = null;
-      message = TEXT[problem];
+      // "Nobody found" and "could not look" lead to different acts: the second must not end in a new record (H-002).
+      message = problem === "error" ? TEXT.searchFailed : TEXT[problem];
     } else if (res.status === 200) {
       found = res.body.results;
       next = res.next ?? null;
     } else {
       found = null;
-      message = TEXT.error;
+      message = TEXT.searchFailed;
     }
   }
 

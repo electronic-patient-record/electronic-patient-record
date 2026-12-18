@@ -26,8 +26,20 @@ describe("the words for a request that failed", () => {
         )?.[1];
       expect(value("error"), file).toBeDefined();
       expect(value("compareFailed"), file).toBeDefined();
-      expect(value("error"), file).not.toBe(value("compareFailed"));
+      expect(value("searchFailed"), file).toBeDefined();
+      expect(value("saveUnknown"), file).toBeDefined();
+      const words = ["error", "compareFailed", "searchFailed", "saveUnknown"];
+      expect(new Set(words.map(value)).size, file).toBe(words.length);
     }
+  });
+
+  it("say what a failed search and an unanswered write leave open (CQ-44)", () => {
+    expect(STRINGS.searchFailed).toBe(
+      "The search did not work. This does not mean that the person has no record here. Search again before you register anyone.",
+    );
+    expect(STRINGS.saveUnknown).toBe(
+      "It is not known whether this was saved. Look at what is recorded before you send it again.",
+    );
   });
 
   it("only the compare page uses the comparison words", () => {

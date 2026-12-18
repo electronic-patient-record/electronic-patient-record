@@ -240,6 +240,10 @@ export const SW: Strings = {
   conflicts: "Sababu ambazo hawa hawawezi kuunganishwa kiotomatiki",
   error:
     "Ombi limeshindikana. Usichukulie kwamba limefanyika, au kwamba hakuna cha kuonyesha.",
+  searchFailed:
+    "Utafutaji haukufanya kazi. Hii haimaanishi kwamba mtu huyo hana rekodi hapa. Tafuta tena kabla ya kumsajili mtu yeyote.",
+  saveUnknown:
+    "Haijulikani kama hili limehifadhiwa. Angalia kilichorekodiwa kabla ya kulituma tena.",
   compareFailed: "Ulinganisho umeshindikana.",
   forbidden: "Jukumu lako haliruhusu hili.",
   signInRequired: "Ingia ili kuendelea.",

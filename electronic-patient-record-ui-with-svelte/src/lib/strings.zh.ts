@@ -231,6 +231,9 @@ export const ZH: Strings = {
   notAvailable: "不可用",
   conflicts: "无法自动关联的原因",
   error: "请求失败。请勿认为操作已完成，也不要认为没有可显示的内容。",
+  searchFailed:
+    "搜索未成功。这并不表示此人在这里没有记录。在登记任何人之前，请重新搜索。",
+  saveUnknown: "不知道此内容是否已保存。再次发送之前，请先查看已记录的内容。",
   compareFailed: "比较失败。",
   forbidden: "您的角色不允许此操作。",
   signInRequired: "请登录后继续。",
