@@ -220,7 +220,7 @@ async fn the_refusals_as_at_a_time_are_those_stored_by_then_with_the_merges_of_t
             assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
             r.json::<Value>()
         };
-        let now = || electronic_patient_record::clock::rfc3339_micros(jiff::Timestamp::now());
+        let now = async || crate::db_clock::now(&ctx.pool()).await;
 
         let made = server
             .post(&path)
@@ -228,7 +228,7 @@ async fn the_refusals_as_at_a_time_are_those_stored_by_then_with_the_merges_of_t
             .await;
         assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
         let rid = made.json::<Value>()["id"].as_str().unwrap().to_string();
-        let first = then(&kept, &now()).await;
+        let first = then(&kept, &now().await).await;
         assert_eq!(first["refusals"][0]["changed_since"], false);
         assert_eq!(first["summary"]["state"], "recorded");
         let written = first["refusals"][0]["recorded_at"].as_str().unwrap().to_string();
@@ -256,7 +256,7 @@ async fn the_refusals_as_at_a_time_are_those_stored_by_then_with_the_merges_of_t
             .json(&json!({ "refusal": refusal("dialysis", "stands") }))
             .await;
         assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
-        let apart = now();
+        let apart = now().await;
         let merge = electronic_patient_record::links::merge(&ctx.pool(), &kept, &gone, "admin", "same person")
             .await
             .expect("merge");
@@ -271,8 +271,8 @@ async fn the_refusals_as_at_a_time_are_those_stored_by_then_with_the_merges_of_t
         };
         assert!(others(&then(&kept, &apart).await).is_empty(), "not merged yet");
         assert_eq!(others(&then(&kept, &merge.recorded_at).await), [json!(true)], "merged then");
-        assert!(others(&then(&kept, &now()).await).is_empty(), "apart again");
-        assert_eq!(others(&then(&gone, &now()).await), [json!(false)], "on its own record");
+        assert!(others(&then(&kept, &now().await).await).is_empty(), "apart again");
+        assert_eq!(others(&then(&gone, &now().await).await), [json!(false)], "on its own record");
 
         // No time, an unreadable one and one to come are refused; an unknown patient is not an empty list.
         for bad in ["", "?time=", "?time=2026-01-01", "?time=2999-01-01T00:00:00Z"] {

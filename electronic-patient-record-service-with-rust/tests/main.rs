@@ -16,6 +16,8 @@ mod audit_switch;
 mod birth_dates;
 #[path = "chaos_support/mod.rs"]
 mod chaos_support;
+#[path = "db_clock/mod.rs"]
+mod db_clock;
 #[path = "http_log_privacy.rs"]
 mod http_log_privacy;
 #[path = "openapi_breaks.rs"]

@@ -463,12 +463,12 @@ async fn the_implants_as_at_a_time_are_those_stored_by_then_with_the_merges_of_t
             assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
             r.json::<Value>()
         };
-        let now = || electronic_patient_record::clock::rfc3339_micros(jiff::Timestamp::now());
+        let now = async || crate::db_clock::now(&ctx.pool()).await;
 
         let r = server.post(&list).json(&json!({ "implant": stimulator() })).await;
         assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
         let id = r.json::<Value>()["id"].as_str().unwrap().to_string();
-        let first = then(kept, &now()).await;
+        let first = then(kept, &now().await).await;
         assert_eq!(first["implants"][0]["changed_since"], false);
         let written = first["implants"][0]["recorded_at"].as_str().unwrap().to_string();
         // Taken out since: in place then, with its MRI status, and not now.
@@ -496,7 +496,7 @@ async fn the_implants_as_at_a_time_are_those_stored_by_then_with_the_merges_of_t
             .json(&json!({ "implant": pacemaker() }))
             .await;
         assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
-        let apart = now();
+        let apart = now().await;
         let merge = electronic_patient_record::links::merge(&ctx.pool(), kept, gone, "admin", "same person")
             .await
             .expect("merge");
@@ -511,7 +511,7 @@ async fn the_implants_as_at_a_time_are_those_stored_by_then_with_the_merges_of_t
         };
         assert!(others(&then(kept, &apart).await).is_empty(), "not merged yet");
         assert_eq!(others(&then(kept, &merge.recorded_at).await), [json!(true)], "merged then");
-        assert!(others(&then(kept, &now()).await).is_empty(), "apart again");
+        assert!(others(&then(kept, &now().await).await).is_empty(), "apart again");
 
         for bad in ["", "?time=2026-01-01", "?time=2999-01-01T00:00:00Z"] {
             let r = server.get(&format!("{list}/as-at{bad}")).await;

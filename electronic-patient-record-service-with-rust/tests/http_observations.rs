@@ -473,10 +473,10 @@ async fn the_observations_as_at_a_time_are_those_written_by_then_with_the_merges
             assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
             r.json::<Value>()
         };
-        let now = || electronic_patient_record::clock::rfc3339_micros(jiff::Timestamp::now());
+        let now = async || crate::db_clock::now(&ctx.pool()).await;
 
         // Taken an hour ago, and written down only now: a moment before that, the record did not have it.
-        let unwritten = now();
+        let unwritten = now().await;
         let made = server
             .post(&list)
             .json(&json!({ "observation": observation(71.37, "/min", "final") }))
@@ -501,7 +501,7 @@ async fn the_observations_as_at_a_time_are_those_written_by_then_with_the_merges
         let one = &past["observations"][0];
         assert_eq!((&one["version"], &one["changed_since"], &one["from_merged_record"]), (&json!(1), &json!(true), &json!(false)));
         assert_eq!((&one["value"], &one["flag"], &one["status"]), (&json!(71.37), &json!("normal"), &json!("final")));
-        let latest = then(&now()).await;
+        let latest = then(&now().await).await;
         let one = &latest["observations"][0];
         assert_eq!((&one["version"], &one["changed_since"], &one["status"]), (&json!(3), &json!(false), &json!("entered-in-error")));
 
@@ -511,7 +511,7 @@ async fn the_observations_as_at_a_time_are_those_written_by_then_with_the_merges
             .json(&json!({ "observation": observation(64.5, "/min", "final") }))
             .await;
         assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
-        let apart = now();
+        let apart = now().await;
         let merge = electronic_patient_record::links::merge(&ctx.pool(), kept, gone, "admin", "same person")
             .await
             .expect("merge");
@@ -526,7 +526,7 @@ async fn the_observations_as_at_a_time_are_those_written_by_then_with_the_merges
         };
         assert!(others(&then(&apart).await).is_empty(), "not merged yet");
         assert_eq!(others(&then(&merge.recorded_at).await), [json!(true)], "merged then");
-        assert!(others(&then(&now()).await).is_empty(), "apart again");
+        assert!(others(&then(&now().await).await).is_empty(), "apart again");
 
         for bad in ["", "?time=2026-01-01", "?time=2999-01-01T00:00:00Z"] {
             let r = server.get(&format!("{list}/as-at{bad}")).await;

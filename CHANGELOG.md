@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Past-time tests take the time from the database
+
+- **Fixed, tests only:** the tests of the past-time reads took "now" from the machine they ran on and compared it with times the database wrote. With the database in a virtual machine 3 ms behind, two of them failed. They now ask the database for the time (`tests/db_clock`), which also says so when the two clocks are more than five seconds apart. No behaviour of the service changed.
+- **Not done / not verified:** the tests that only need a time that is not to come still use the machine's clock, and so do the stores' own tests.
+
 ## 2026-12-18 - The past-time page shows vital signs (EH-15, in part)
 
 - **Added, clinical:** "The record at a past time" lists the vital signs written down by then, under their own heading with the time: the value or why there is none, where it sits, when it was taken, when it was written down and how late, whether it was entered in error, and whether the record has changed since (H-068). It uses words that were already on the record page, in every language.

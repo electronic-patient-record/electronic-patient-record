@@ -183,7 +183,7 @@ async fn who_may_record_read_and_retract_a_problem_or_a_relative_history_entry()
                 assert_eq!(status, StatusCode::FORBIDDEN, "{kind}");
             }
             // Reads: the list, as at now, and the versions, for the same people.
-            let past = format!("{url}/as-at?time={}", now());
+            let past = format!("{url}/as-at?time={}", crate::db_clock::now(&ctx.pool()).await);
             let mut reads = vec![url.clone(), past.clone(), format!("{entry}/versions")];
             // FHIR answers the same people, and refuses the same (EH-15).
             if kind == "problems" {

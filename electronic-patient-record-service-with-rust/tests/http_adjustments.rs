@@ -489,7 +489,7 @@ async fn the_adjustments_as_at_a_time_are_those_stored_by_then_with_the_merges_o
             assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
             r.json::<Value>()
         };
-        let now = || electronic_patient_record::clock::rfc3339_micros(jiff::Timestamp::now());
+        let now = async || crate::db_clock::now(&ctx.pool()).await;
 
         let made = server
             .post(&list)
@@ -535,7 +535,7 @@ async fn the_adjustments_as_at_a_time_are_those_stored_by_then_with_the_merges_o
             .json(&json!({ "code": "hoist", "reason": "seen in clinic" }))
             .await;
         assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
-        let apart = now();
+        let apart = now().await;
         let merge = electronic_patient_record::links::merge(&ctx.pool(), kept, gone, "admin", "same person")
             .await
             .expect("merge");
@@ -550,7 +550,7 @@ async fn the_adjustments_as_at_a_time_are_those_stored_by_then_with_the_merges_o
         };
         assert!(others(&then(&apart).await).is_empty(), "not merged yet");
         assert_eq!(others(&then(&merge.recorded_at).await), [json!(true)], "merged then");
-        assert!(others(&then(&now()).await).is_empty(), "apart again");
+        assert!(others(&then(&now().await).await).is_empty(), "apart again");
 
         for bad in ["", "?time=2026-01-01", "?time=2999-01-01T00:00:00Z"] {
             let r = server.get(&format!("{list}/as-at{bad}")).await;
