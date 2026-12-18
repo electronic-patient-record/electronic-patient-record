@@ -137,6 +137,7 @@ describe("summary layout (OM-2)", () => {
       "banner",
       "allergies",
       "implants",
+      "problems",
       "vitals",
       "elsewhere",
       "not-kept",
@@ -160,6 +161,13 @@ describe("summary layout (OM-2)", () => {
       if (!r.ok) expect(r.problems[0]).toContain("pinned");
       expect(sectionsFor({ show: [pinned] })).toEqual(DEFAULT_SECTIONS);
     }
+  });
+
+  it("puts the problem list after what must be known first, and lets a layout move it", () => {
+    expect(sectionsFor({ show: ["vitals", "problems"] }).slice(3, 5)).toEqual([
+      "vitals",
+      "problems",
+    ]);
   });
 
   it("refuses an unknown or repeated section", () => {

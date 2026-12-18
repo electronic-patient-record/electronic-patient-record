@@ -21,7 +21,7 @@ export function latestReadings(
  * to the sections the page renders.
  */
 export const PINNED_FIRST = ["banner", "allergies", "implants"] as const;
-export const MOVABLE = ["vitals"] as const;
+export const MOVABLE = ["problems", "vitals"] as const;
 export const PINNED_LAST = ["elsewhere", "not-kept"] as const;
 
 export type Movable = (typeof MOVABLE)[number];

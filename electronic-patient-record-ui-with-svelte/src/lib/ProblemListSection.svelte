@@ -4,7 +4,7 @@
   // none (H-066). A problem is recorded, changed, or marked entered in error; each change is a new version with a reason.
   import { untrack } from "svelte";
   import { handle } from "./answers.js";
-  import { call, commonProblem } from "./api.js";
+  import { call } from "./api.js";
   import { Busy } from "./busy.svelte.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
@@ -17,6 +17,7 @@
     groupName,
     groupOf,
     GROUPS,
+    listProblem,
     loadProblems,
     problemText,
     statusesFor,
@@ -61,13 +62,8 @@
     const mine = ++ticket;
     const res = await loadProblems(forId);
     if (forId !== patientId || mine !== ticket) return;
-    const refused = res.status === 403 || res.status === 401;
     loaded = res.status === 200 ? res.body : null;
-    loadProblem = loaded
-      ? null
-      : refused
-        ? TEXT[commonProblem(res.status) ?? "error"]
-        : TEXT.wsUnreadable;
+    loadProblem = loaded ? null : listProblem(res.status);
   }
 
   // Another patient: nothing of the last one is left on the page.

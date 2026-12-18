@@ -7053,6 +7053,27 @@ test("the summary shows the allergies, the latest reading of each vital with its
   await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
     json(route, 200, { ...ANN, site_time_zone: "America/New_York" }),
   );
+  const problem = (id: string, title: string, certainty: string) => ({
+    id,
+    patient_id: ANN.id,
+    version: 1,
+    record: {
+      title,
+      certainty,
+      status: certainty === "refuted" ? "inactive" : "active",
+    },
+  });
+  await page.route("**/api/proxy/api/patients/*/problems", (route) =>
+    json(route, 200, {
+      entries: [
+        problem("p1", "asthma", "confirmed"),
+        problem("p2", "angina", "provisional"),
+        problem("p3", "gout", "refuted"),
+      ],
+      completeness: "whole",
+      summary: { state: "active" },
+    }),
+  );
   await page.route("**/api/proxy/api/patients/*/observations", (route) =>
     json(route, 200, {
       observations: [
@@ -7099,19 +7120,25 @@ test("the summary shows the allergies, the latest reading of each vital with its
   const elsewhere = page.getByRole("region", {
     name: "Not shown on this summary",
   });
-  for (const name of ["Problems and diagnoses", "Results and their sign-off"])
-    await expect(elsewhere).toContainText(name);
+  await expect(elsewhere).toContainText("Results and their sign-off");
   await expect(elsewhere).toContainText("Some may be recorded");
-  // These have a screen, so they are not in the list of those that have none (EH-15).
-  for (const name of ["Problems and diagnoses", "Conditions in relatives"]) {
-    await expect(
-      elsewhere.getByRole("listitem").filter({ hasText: name }),
-    ).toHaveCount(0);
-    await expect(elsewhere.getByRole("link", { name })).toHaveAttribute(
-      "href",
-      `/en-001/patients/${ANN.id}`,
-    );
-  }
+  // Conditions in relatives have a screen, so they are not in the list of those that have none (EH-15).
+  await expect(
+    elsewhere
+      .getByRole("listitem")
+      .filter({ hasText: "Conditions in relatives" }),
+  ).toHaveCount(0);
+  await expect(
+    elsewhere.getByRole("link", { name: "Conditions in relatives" }),
+  ).toHaveAttribute("href", `/en-001/patients/${ANN.id}`);
+  // The problem list is on this page, so it is not named as missing from it.
+  await expect(elsewhere).not.toContainText("Problems and diagnoses");
+  const problems = page.getByRole("region", { name: "Problems and diagnoses" });
+  await expect(problems.getByRole("listitem")).toHaveText([
+    /^Confirmed: asthma · active/,
+    /^Provisional \(a working diagnosis\): angina · active/,
+  ]);
+  await expect(problems).toContainText("Ruled out: 1");
   const notKept = page.getByRole("region", { name: "Not kept in this system" });
   await expect(notKept).toContainText("Active medications");
   await expect(notKept).not.toContainText("Results");

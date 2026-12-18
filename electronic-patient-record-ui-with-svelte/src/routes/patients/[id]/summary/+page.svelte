@@ -15,6 +15,8 @@
   import ImplantsGlance from "#lib/ImplantsGlance.svelte";
   import { loadAdjustments, type AdjustmentLoad } from "#lib/adjustments.js";
   import { loadRefusals, type RefusalLoad } from "#lib/treatment-refusals.js";
+  import ProblemsGlance from "#lib/ProblemsGlance.svelte";
+  import { loadProblems, type ProblemLoad } from "#lib/problem-list.js";
   import PatientBanner from "#lib/PatientBanner.svelte";
   import { readPatient, type Stored } from "#lib/patient.js";
   import { latestReadings, sectionsFor } from "#lib/summary.js";
@@ -42,6 +44,7 @@
   let adjustments = $state<AdjustmentLoad | null>(null);
   let refusals = $state<RefusalLoad | null>(null);
   let implants = $state<ImplantLoad | null>(null);
+  let problems = $state<ProblemLoad | null>(null);
   let loading = $state(true);
   let message = $state<string | null>(null);
 
@@ -59,6 +62,7 @@
     adjustments = null;
     refusals = null;
     implants = null;
+    problems = null;
     message = null;
     loading = true;
     const res = await readPatient(forId);
@@ -70,13 +74,14 @@
     else if (res.status !== 200) message = TEXT.error;
     else {
       stored = res.body;
-      const [a, v, d, n, r, i] = await Promise.all([
+      const [a, v, d, n, r, i, p] = await Promise.all([
         loadAllergies(forId),
         loadObservations(forId),
         loadDeath(forId),
         loadAdjustments(forId),
         loadRefusals(forId),
         loadImplants(forId),
+        loadProblems(forId),
       ]);
       if (mine !== ticket) return;
       allergies = a;
@@ -85,6 +90,7 @@
       adjustments = n;
       refusals = r;
       implants = i;
+      problems = p;
     }
   }
 
@@ -157,6 +163,12 @@
       </section>
     {:else if section === "implants"}
       <ImplantsGlance {implants} headingId="sum-implants-h" />
+    {:else if section === "problems"}
+      <ProblemsGlance
+        {problems}
+        patientId={stored.id}
+        headingId="sum-problems-h"
+      />
     {:else if section === "vitals"}
       <section aria-labelledby="sum-vitals-h">
         <h2 id="sum-vitals-h">{TEXT.summaryVitals}</h2>
@@ -200,12 +212,15 @@
             {/if}
           {/each}
         </ul>
+        <!-- A layout may hide the problem list: then it is named here, so that its absence is never "none". -->
         {#each ["problems", "relatives"] as const as key (key)}
-          <p>
-            <a href={localizePath(`/patients/${id}`, locale)}>
-              {TEXT.summaryElsewhereItems[key]}
-            </a>: {TEXT.rhElsewhere}
-          </p>
+          {#if key === "relatives" || !sections.includes("problems")}
+            <p>
+              <a href={localizePath(`/patients/${id}`, locale)}>
+                {TEXT.summaryElsewhereItems[key]}
+              </a>: {TEXT.rhElsewhere}
+            </p>
+          {/if}
         {/each}
       </section>
     {:else if section === "not-kept"}

@@ -39,6 +39,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - The problem list on the patient summary (EH-15, in part)
+
+- **Added, clinical:** the patient summary shows the current problems, each with how sure the author was first, and those that nobody confirmed under their own heading (H-066). Problems no longer current and those ruled out are counted. Entries made in error are left out.
+- **Added:** a care-setting layout may move or hide the list. When it is hidden, the summary names it among what it does not show and links to the patient page (H-088). No layout is loaded yet.
+- **Not done / not verified:** no clinician or Clinical Safety Officer has read the rules or the words. That a layout may hide the list is an assumption. The summary makes one more request, which is one more read in the access log. It was tried on made-up answers.
+
 ## 2026-12-18 - A screen for the problem list (EH-15, in part)
 
 - **Added, clinical:** the patient page shows the problem list, which until now could be read only through the API (H-066). Every line starts with how sure the author was. Current problems that nobody confirmed stand under their own heading, and those ruled out are kept apart. A recorded cause that was ruled out, or that is not on the list, is said.
