@@ -39,6 +39,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - A garbled patient, search or vital sign is a failed look (CQ-32, in part; H-034)
+
+- **Clinical:** a patient, a page of search results and vital signs are now checked when they arrive. A patient without a list of names, or a vital sign with a flag that this page does not know, is shown in the words for a failed look. Before, the page could break or show a gap.
+- **Clinical:** one garbled record in a page of search results fails that page of results, so that nobody takes a shorter list for all there is.
+- **Fixed (tests):** four browser tests used a patient without the address and telephone lists, which the service always sends.
+- **Not done / not verified:** 36 calls in 28 files are not checked yet; a test lists them. The answers to a save, a registration and a merge are among them. The checks were tried against the service's published document and made-up answers, not against a running service.
+
 ## 2026-12-18 - A garbled answer is a failed look, not an empty list (CQ-32, in part; H-018, H-076, H-092)
 
 - **Clinical:** the clinician UI believed that an answer was what it asked for. An answer of 200 with a missing or garbled part could show as a blank or as an empty list. Allergies, refusals of treatment, implants, adjustments, death and conditions in relatives are now checked, and one that does not fit is shown in the words for a failed look.

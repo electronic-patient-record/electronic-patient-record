@@ -11,11 +11,12 @@
   import { untrack } from "svelte";
   import { page } from "$app/state";
   import { siteWhenText } from "#lib/access-log.js";
-  import { call, commonProblem } from "#lib/api.js";
+  import { commonProblem } from "#lib/api.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import {
     NATIONAL_NUMBER_SYSTEM,
     nationalNumbers,
+    readPatient,
     type Stored,
   } from "#lib/patient.js";
   import {
@@ -48,7 +49,7 @@
     implants = null;
     message = null;
     const [p, r, i] = await Promise.all([
-      call<Stored>("GET", `/api/patients/${forId}`),
+      readPatient(forId),
       loadRefusals(forId),
       loadImplants(forId),
     ]);

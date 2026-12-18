@@ -5,7 +5,7 @@
   import { call, commonProblem, errorsIn } from "#lib/api.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import PatientBanner from "#lib/PatientBanner.svelte";
-  import type { Stored } from "#lib/patient.js";
+  import { readPatient, type Stored } from "#lib/patient.js";
   import {
     describeConsent,
     describeProxy,
@@ -32,7 +32,7 @@
   const con = new Busy();
   const rel = new Busy();
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
-  const id = $derived(page.params.id);
+  const id = $derived(page.params.id ?? "");
 
   let stored = $state<Stored | null>(null);
   let rels = $state<StoredRelationship[] | null>(null);
@@ -60,7 +60,7 @@
   async function loadPatient() {
     const forId = id;
     const mine = ++patientTicket;
-    const res = await call<Stored>("GET", `/api/patients/${forId}`);
+    const res = await readPatient(forId);
     if (forId !== id || mine !== patientTicket) return;
     stored = res.status === 200 ? res.body : null;
   }

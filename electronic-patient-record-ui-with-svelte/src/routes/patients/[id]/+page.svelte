@@ -37,6 +37,7 @@
   import {
     nationalNumbers,
     patchToPatient,
+    readPatient,
     type Saved,
     type Stored,
   } from "#lib/patient.js";
@@ -44,7 +45,7 @@
   import { TEXT } from "#lib/i18n.js";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
-  const id = $derived(page.params.id);
+  const id = $derived(page.params.id ?? "");
 
   let stored = $state<Stored | null>(null);
   // The zone a typed time is read in: only one the operator set. An API that does not say is treated as none (CQ-48).
@@ -142,7 +143,7 @@
     latest = null;
     lastRead = null;
     lookFailed = false;
-    const res = await call<Stored>("GET", `/api/patients/${forId}`);
+    const res = await readPatient(forId);
     if (!current(forId) || ticket !== loadTicket) return;
     loading = false;
     const common = commonProblem(res.status, res.body);
@@ -196,15 +197,7 @@
     void reloadRefusals(true);
     void reloadDeath(true);
     void reloadAdjustments(true);
-    const res = await call<Stored>(
-      "GET",
-      `/api/patients/${forId}`,
-      undefined,
-      undefined,
-      {
-        background: true,
-      },
-    );
+    const res = await readPatient(forId, { background: true });
     if (
       !stored ||
       stored.id !== forId ||
@@ -373,7 +366,7 @@
       // A look still in flight may answer with the photo as it was before: drop it (CQ-59).
       lookTicket++;
       // The photo version moved; read the record again, but keep what is being typed.
-      const fresh = await call<Stored>("GET", `/api/patients/${forId}`);
+      const fresh = await readPatient(forId);
       if (fresh.status === 200 && stored?.id === forId) {
         const photo = {
           photo_version: fresh.body.photo_version,

@@ -2,13 +2,14 @@
   import NationalNumbers from "#lib/NationalNumbers.svelte";
   import { Busy } from "#lib/busy.svelte.js";
   import { page } from "$app/state";
-  import { call, commonProblem } from "#lib/api.js";
+  import { commonProblem } from "#lib/api.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import PatientFields from "#lib/PatientFields.svelte";
   import {
     emptyForm,
     nationalNumbers,
     patientToForm,
+    searchPatients,
     searchQuery,
     type Stored,
   } from "#lib/patient.js";
@@ -38,10 +39,7 @@
       message = TEXT.searchNothing;
       return;
     }
-    const res = await call<{ results: Stored[]; limit: number }>(
-      "GET",
-      `/api/patients?${query}`,
-    );
+    const res = await searchPatients(`/api/patients?${query}`);
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       found = null;
@@ -62,7 +60,7 @@
   // The next page is added below the ones shown. A failure leaves them, and says so.
   async function moreNow() {
     if (!next || !found) return;
-    const res = await call<{ results: Stored[]; limit: number }>("GET", next);
+    const res = await searchPatients(next);
     const problem = commonProblem(res.status, res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200) {

@@ -2750,6 +2750,8 @@ test("a need shows in the banner, an overdue check says so, and a spoken interpr
       patient: {
         names: [{ family: "Smith", given: ["Ann"] }],
         identifiers: [],
+        addresses: [],
+        telecom: [],
       },
     }),
   );
@@ -2836,6 +2838,8 @@ test("a failed look at needs is said, not read as none", async ({ page }) => {
       patient: {
         names: [{ family: "Smith", given: ["Ann"] }],
         identifiers: [],
+        addresses: [],
+        telecom: [],
       },
     }),
   );
@@ -2861,6 +2865,8 @@ test("a report of death shows in the banner, holds contact, and a step needs a r
       patient: {
         names: [{ family: "Smith", given: ["Ann"] }],
         identifiers: [],
+        addresses: [],
+        telecom: [],
       },
     }),
   );
@@ -2973,6 +2979,8 @@ test("a failed look at a death is said, not read as nothing reported", async ({
       patient: {
         names: [{ family: "Smith", given: ["Ann"] }],
         identifiers: [],
+        addresses: [],
+        telecom: [],
       },
     }),
   );
@@ -9822,5 +9830,62 @@ test("an answer that is not what the page takes it for is said to have failed, n
   await expect(implants).toBeVisible();
   await expect(implants.getByRole("listitem")).toHaveCount(0);
   await expect(implants.getByRole("button")).toHaveCount(0);
+  await axe(page);
+});
+
+test("a garbled patient, search or vital sign is said to have failed, never shown with blanks (CQ-32)", async ({
+  page,
+}) => {
+  // A patient with no list of names used to break the page, or show a person with none.
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, { ...ANN, patient: { ...ANN.patient, names: undefined } }),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await expect(page.getByText("The request failed.").first()).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Patient banner" }),
+  ).toHaveCount(0);
+
+  await page.route("**/api/proxy/api/patients?*", (route) =>
+    json(route, 200, { limit: 50 }),
+  );
+  await page.goto("/en-001/patients");
+  await page.getByLabel("Family name").fill("Nobody");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByText("The request failed.").first()).toBeVisible();
+
+  await page.unroute(`**/api/proxy/api/patients/${ANN.id}`);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  await page.route("**/api/proxy/api/patients/*/observations", (route) =>
+    json(route, 200, {
+      observations: [
+        {
+          id: "o1",
+          patient_id: ANN.id,
+          version: 1,
+          author: "dr",
+          recorded_at: "2026-12-18T09:00:00Z",
+          site_zone: "UTC",
+          code: "8867-4",
+          value: 190,
+          unit: "/min",
+          effective_at: "2026-12-18T09:00:00Z",
+          status: "final",
+          flag: "a flag from a newer service",
+        },
+      ],
+      amendment_notices: {},
+    }),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await expect(
+    page.getByRole("region", { name: "Patient banner" }),
+  ).toBeVisible();
+  const vitals = page.getByRole("region", { name: /^Vital signs/ });
+  await expect(vitals).toContainText(/could not be|failed/i);
+  await expect(vitals).not.toContainText("undefined");
+  await expect(vitals.getByText("190")).toHaveCount(0);
   await axe(page);
 });

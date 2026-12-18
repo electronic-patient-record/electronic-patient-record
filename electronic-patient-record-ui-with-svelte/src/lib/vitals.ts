@@ -6,7 +6,17 @@
 //  - an empty or unreadable number is not a number: it can never be sent as 0.
 import { siteWhenText } from "./access-log.js";
 import { call } from "./api.js";
-import { anyWord, object, type Shape } from "./shape.js";
+import {
+  anyWord,
+  byKey,
+  count,
+  list,
+  maybe,
+  object,
+  text,
+  word,
+  type Shape,
+} from "./shape.js";
 import { ltr, TEXT } from "./i18n.js";
 
 export type Flag = "critical-low" | "low" | "normal" | "high" | "critical-high";
@@ -235,14 +245,61 @@ export interface HistoryLoad {
   versions: ObservationVersion[] | null;
 }
 
+const RANGE = maybe(object<Range>({ low: maybe(count), high: maybe(count) }));
+// Each word here decides what a line says (a flag, why there is no value, whether it stands), so one the page does not
+// know is not shown as a gap. A code or a unit it does not know is shown as it came.
+const OBSERVED: {
+  [K in keyof StoredObservation]-?: Shape<StoredObservation[K]>;
+} = {
+  id: text,
+  patient_id: text,
+  version: count,
+  author: text,
+  recorded_at: text,
+  site_zone: text,
+  code: text,
+  value: maybe(count),
+  unit: maybe(text),
+  absent_reason: maybe(
+    word<AbsentReason>("not-done", "declined", "failed", "unknown"),
+  ),
+  range: RANGE,
+  critical: RANGE,
+  effective_at: text,
+  status: word<ObservationStatus>("final", "entered-in-error"),
+  flag: word<Flag | null>(
+    "critical-low",
+    "low",
+    "normal",
+    "high",
+    "critical-high",
+    null,
+  ),
+};
+const OBSERVATIONS = object<{
+  observations: StoredObservation[];
+  amendment_notices?: Record<string, Notice[]>;
+}>({
+  observations: list(object<StoredObservation>(OBSERVED)),
+  amendment_notices: maybe(byKey(list(NOTICE))),
+});
+const VERSIONS = object<{ versions: ObservationVersion[] }>({
+  versions: list(
+    object<ObservationVersion>({ ...OBSERVED, reason: maybe(text) }),
+  ),
+});
+
 /** Every version of one observation, oldest first. */
 export async function loadHistory(
   patientId: string,
   observationId: string,
 ): Promise<HistoryLoad> {
-  const res = await call<{ versions: ObservationVersion[] }>(
+  const res = await call(
     "GET",
     `/api/patients/${patientId}/observations/${observationId}/versions`,
+    undefined,
+    undefined,
+    { shape: VERSIONS },
   );
   return {
     status: res.status,
@@ -261,15 +318,12 @@ export async function loadObservations(
   patientId: string,
   options: { background?: boolean; purpose?: string } = {},
 ): Promise<VitalsLoad> {
-  const res = await call<{
-    observations: StoredObservation[];
-    amendment_notices?: Record<string, Notice[]>;
-  }>(
+  const res = await call(
     "GET",
     `/api/patients/${patientId}/observations`,
     undefined,
     options.purpose,
-    options,
+    { background: options.background, shape: OBSERVATIONS },
   );
   return {
     status: res.status,

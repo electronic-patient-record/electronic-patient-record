@@ -4,8 +4,10 @@
 // The edit form shows only some fields. An edit therefore starts from the record as it was read and
 // changes only the fields the person changed (`patchToPatient`): a PUT replaces the whole record, so
 // anything dropped would be deleted from the next version.
+import { call } from "./api.js";
 import type { ConflictCode } from "./conflicts.js";
 import { ltr } from "./i18n.js";
+import { count, flag, list, maybe, object, text, word } from "./shape.js";
 
 /** The FHIR identifier system real records carry for the national health number, kept as it is so they are recognised. */
 export const NATIONAL_NUMBER_SYSTEM = "https://fhir.nhs.uk/Id/nhs-number";
@@ -52,6 +54,68 @@ export interface Stored extends Saved {
   /** The merges behind `replaces`, link by link (CQ-51); absent from an older API. */
   merges?: { source: string; target: string }[];
 }
+
+/**
+ * What a read of a patient must be (CQ-32). The service sends every list, empty or not, so one that is missing is a
+ * garbled answer and not a person with no name; and a sex the page does not know is not shown as a blank.
+ */
+const PATIENT = object<Stored>({
+  id: text,
+  version: count,
+  author: text,
+  patient: object<PatientRecord>({
+    id: maybe(text),
+    names: list(
+      object<PatientRecord["names"][number]>({
+        family: maybe(text),
+        given: list(text),
+      }),
+    ),
+    birth_date: maybe(text),
+    sex: maybe(word<Sex>(...SEXES)),
+    identifiers: list(
+      object<{ system: string; value: string }>({ system: text, value: text }),
+    ),
+    addresses: list(
+      object<{ postal_code?: string | null }>({ postal_code: maybe(text) }),
+    ),
+    telecom: list(
+      object<{ system: string; value: string }>({ system: text, value: text }),
+    ),
+    temporary_identity: maybe(flag),
+  }),
+  drill: maybe(flag),
+  photo_version: maybe(count),
+  photo_record_version: maybe(count),
+  site_time_zone: maybe(text),
+  site_time_zone_set: maybe(flag),
+  replaced_by: maybe(text),
+  replaces: maybe(list(text)),
+  merges: maybe(
+    list(
+      object<{ source: string; target: string }>({
+        source: text,
+        target: text,
+      }),
+    ),
+  ),
+});
+
+/** One patient, as every page reads it. */
+export const readPatient = (
+  id: string,
+  options: { background?: boolean } = {},
+) =>
+  call("GET", `/api/patients/${id}`, undefined, undefined, {
+    ...options,
+    shape: PATIENT,
+  });
+
+/** One page of a search: `path` is the first, or the next that the one before named. */
+export const searchPatients = (path: string) =>
+  call("GET", path, undefined, undefined, {
+    shape: object<{ results: Stored[] }>({ results: list(PATIENT) }),
+  });
 
 export interface MatchResult {
   score: number;

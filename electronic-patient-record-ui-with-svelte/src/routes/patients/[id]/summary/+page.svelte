@@ -2,7 +2,7 @@
   import PrintNote from "#lib/PrintNote.svelte";
   import { untrack } from "svelte";
   import { page } from "$app/state";
-  import { call, commonProblem } from "#lib/api.js";
+  import { commonProblem } from "#lib/api.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import { siteWhenText } from "#lib/access-log.js";
   import {
@@ -16,7 +16,7 @@
   import { loadAdjustments, type AdjustmentLoad } from "#lib/adjustments.js";
   import { loadRefusals, type RefusalLoad } from "#lib/treatment-refusals.js";
   import PatientBanner from "#lib/PatientBanner.svelte";
-  import type { Stored } from "#lib/patient.js";
+  import { readPatient, type Stored } from "#lib/patient.js";
   import { latestReadings, sectionsFor } from "#lib/summary.js";
   import { TEXT } from "#lib/i18n.js";
   import {
@@ -61,7 +61,7 @@
     implants = null;
     message = null;
     loading = true;
-    const res = await call<Stored>("GET", `/api/patients/${forId}`);
+    const res = await readPatient(forId);
     if (mine !== ticket) return;
     loading = false;
     const common = commonProblem(res.status, res.body);

@@ -13,7 +13,7 @@ export const count: Shape<number> = (v): v is number =>
 export const flag: Shape<boolean> = (v): v is boolean => typeof v === "boolean";
 
 /** One of these words. For a word that decides what is shown: a new one is not guessed at. */
-export const word = <T extends string | boolean>(
+export const word = <T extends string | boolean | null>(
   ...words: readonly T[]
 ): Shape<T> =>
   ((v: unknown) => (words as readonly unknown[]).includes(v)) as Shape<T>;

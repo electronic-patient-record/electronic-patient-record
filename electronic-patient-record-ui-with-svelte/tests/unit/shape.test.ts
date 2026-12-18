@@ -6,9 +6,11 @@ import { loadAllergies } from "../../src/lib/allergies";
 import { call, errorsIn, offersBreakGlass } from "../../src/lib/api";
 import { loadAssertions, loadDeath } from "../../src/lib/death";
 import { loadImplants } from "../../src/lib/implants";
+import { readPatient, searchPatients } from "../../src/lib/patient";
 import { RELATIVES } from "../../src/lib/relative-history";
 import { list, maybe, object, text } from "../../src/lib/shape";
 import { loadRefusals } from "../../src/lib/treatment-refusals";
+import { loadHistory, loadObservations } from "../../src/lib/vitals";
 
 // CQ-32: what a page takes an answer for is checked. Two ways to be wrong: a check that lets a garbled answer through
 // (a blank, or an empty list that reads as "nothing here"), and one stricter than the service (a whole list lost). The
@@ -45,7 +47,35 @@ const document = JSON.parse(
 
 // The document says less than the service's types do here, so these are the forms of `death.rs`, `allergies.rs` and
 // `amendment.rs`.
+const NOTICES = [
+  {},
+  {
+    a: [
+      { notice: "pending" },
+      { notice: "amended", version: 2 },
+      { notice: "refused", ground: "other", disagreement: null },
+      { notice: "a kind of notice from a newer service" },
+    ],
+  },
+];
+// The same schema is for sending a patient, so it requires nothing; what the service answers always has these
+// (`Patient` in the matcher, where only `temporary_identity` and `death_date` are left out when there is nothing to say).
+document.components.schemas.Patient!.required = [
+  "id",
+  "names",
+  "birth_date",
+  "sex",
+  "identifiers",
+  "addresses",
+  "telecom",
+];
+document.components.schemas.Patient!.properties!.names!.items!.required = [
+  "family",
+  "given",
+];
+
 const FORMS: Record<string, unknown[]> = {
+  "ObservationList.amendment_notices": NOTICES,
   DeathAnswer: [
     { answer: "not-known-to-have-died", holds_contact: false },
     ...["reported", "verified", "certified", "registered"].map((status) => ({
@@ -77,17 +107,7 @@ const FORMS: Record<string, unknown[]> = {
     null,
     { version: 1, author: "x", recorded_at: "x", no_known_allergies: true },
   ],
-  "AllergyList.amendment_notices": [
-    {},
-    {
-      a: [
-        { notice: "pending" },
-        { notice: "amended", version: 2 },
-        { notice: "refused", ground: "other", disagreement: null },
-        { notice: "a kind of notice from a newer service" },
-      ],
-    },
-  ],
+  "AllergyList.amendment_notices": NOTICES,
 };
 
 /** Answers the document allows: the least, the most, and each value of each field with the most of the rest. */
@@ -152,6 +172,9 @@ const READS: Record<string, (id: string) => Promise<unknown>> = {
   implants: async (id) => (await loadImplants(id)).data,
   adjustments: async (id) => (await loadAdjustments(id)).adjustments,
   death: async (id) => (await loadDeath(id)).answer,
+  observations: async (id) => (await loadObservations(id)).observations,
+  "observations/{observation_id}/versions": async (id) =>
+    (await loadHistory(id, "o1")).versions,
   "death/assertions": async (id) => {
     const load = await loadAssertions(id);
     return load.status === 200 ? load.assertions : null;
@@ -223,6 +246,90 @@ describe("what a clinical read must be (CQ-32)", () => {
       }
     });
   }
+
+  const okBody = (res: { status: number; body: unknown }) =>
+    res.status === 200 ? res.body : null;
+  const schemaOf = (path: string) =>
+    document.paths[path]!.get.responses["200"].content["application/json"]
+      .schema;
+
+  it("a patient, and a page of a search: every answer the service's document allows, and no garbled one", async () => {
+    const patients = samples(schemaOf("/api/patients/{id}"));
+    expect(patients.length).toBeGreaterThan(20);
+    for (const body of patients) {
+      answer(body);
+      expect(okBody(await readPatient("p1")), JSON.stringify(body)).toEqual(
+        body,
+      );
+    }
+    for (const body of samples(schemaOf("/api/patients"))) {
+      answer(body);
+      const page = await searchPatients("/api/patients?family=x");
+      expect(okBody(page), JSON.stringify(body)).toEqual(body);
+    }
+    const whole = patients[0] as { patient: Record<string, unknown> };
+    const garbled = [
+      null,
+      {},
+      { ...whole, patient: null },
+      { ...whole, patient: {} },
+      { ...whole, version: "1" },
+      { ...whole, replaces: {} },
+      ...["names", "identifiers", "addresses", "telecom"].flatMap((k) =>
+        [undefined, null, {}, [null], ["x"]].map((v) => ({
+          ...whole,
+          patient: { ...whole.patient, [k]: v },
+        })),
+      ),
+      { ...whole, patient: { ...whole.patient, sex: "a new word" } },
+      { ...whole, patient: { ...whole.patient, birth_date: 1980 } },
+    ];
+    for (const body of garbled) {
+      answer(body);
+      expect(await readPatient("p1"), JSON.stringify(body)).toEqual({
+        status: 0,
+        body: null,
+      });
+      answer({ results: [whole, body], limit: 50 });
+      expect(
+        (await searchPatients("/api/patients?family=x")).status,
+        JSON.stringify(body),
+      ).toBe(0);
+    }
+  });
+
+  it("a vital sign whose flag the page does not know is not shown as one with no words", async () => {
+    const reading = {
+      id: "o1",
+      patient_id: "p1",
+      version: 1,
+      author: "dr",
+      recorded_at: "2026-12-18T09:00:00Z",
+      site_zone: "UTC",
+      code: "8867-4",
+      value: 190,
+      unit: "/min",
+      effective_at: "2026-12-18T09:00:00Z",
+      status: "final",
+      flag: "critical-high",
+    };
+    answer({ observations: [reading], amendment_notices: {} });
+    expect((await loadObservations("p1")).observations).toEqual([reading]);
+    for (const change of [
+      { flag: "panic" },
+      { value: "190" },
+      { status: "x" },
+    ]) {
+      answer({
+        observations: [{ ...reading, ...change }],
+        amendment_notices: {},
+      });
+      expect(await loadObservations("p1")).toMatchObject({
+        status: 0,
+        observations: null,
+      });
+    }
+  });
 
   it("a refusal in a state the page does not know is not left out in silence", async () => {
     const refusal = {
@@ -310,7 +417,6 @@ const UNCHECKED: Record<string, number> = {
   "src/lib/print.ts": 1,
   "src/lib/referrals.ts": 1,
   "src/lib/suspicions.ts": 1,
-  "src/lib/vitals.ts": 2,
   "src/lib/watch-list.ts": 1,
   "src/routes/admin/break-glass/+page.svelte": 1,
   "src/routes/admin/feed/+page.svelte": 3,
@@ -320,11 +426,8 @@ const UNCHECKED: Record<string, number> = {
   "src/routes/disclosure-reviews/+page.svelte": 1,
   "src/routes/my-record/+page.svelte": 2,
   "src/routes/overdue-reviews/+page.svelte": 1,
-  "src/routes/patients/+page.svelte": 2,
-  "src/routes/patients/[id]/+page.svelte": 4,
-  "src/routes/patients/[id]/access/+page.svelte": 3,
-  "src/routes/patients/[id]/emergency/+page.svelte": 1,
-  "src/routes/patients/[id]/summary/+page.svelte": 1,
+  "src/routes/patients/[id]/+page.svelte": 1,
+  "src/routes/patients/[id]/access/+page.svelte": 2,
   "src/routes/patients/compare/+page.svelte": 1,
   "src/routes/patients/new/+page.svelte": 1,
   "src/routes/referrals/+page.svelte": 1,
