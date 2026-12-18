@@ -445,6 +445,22 @@ mod tests {
     }
 
     #[test]
+    fn a_late_entry_reaches_an_r5_reader_whole() {
+        let late = json!([{ "url": crate::late_entry::LATE_ENTRY_URL, "extension": [
+            { "url": "occurredAt", "valueDateTime": "2026-12-13T21:15:00.000000Z" },
+            { "url": "source", "valueCode": "downtime" },
+        ] }]);
+        for mut r4 in [
+            json!({ "resourceType": "AllergyIntolerance", "id": "a1", "patient": { "reference": "Patient/p1" } }),
+            json!({ "resourceType": "Flag", "id": "f1", "status": "active", "code": { "text": "x" },
+                "subject": { "reference": "Patient/p1" } }),
+        ] {
+            r4["extension"] = late.clone();
+            assert_eq!(to_r5(&r4, "/fhir/R5/x").unwrap()["extension"], late);
+        }
+    }
+
+    #[test]
     fn links_point_at_r5_and_a_refusal_is_still_an_outcome() {
         let r4 = json!({
             "resourceType": "Bundle", "type": "searchset",

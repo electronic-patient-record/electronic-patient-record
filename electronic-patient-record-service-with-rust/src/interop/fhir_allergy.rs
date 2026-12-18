@@ -124,6 +124,11 @@ pub fn to_fhir(
     if a.coding.is_some() {
         notes.push(json!({ "text": UNVERIFIED_CODE }));
     }
+    // `recordedDate` is when it was typed: an entry made later also says when it was found (CA-9, H-103).
+    if let Some(late) = &a.late_entry {
+        notes.push(json!({ "text": late.describe() }));
+        crate::json::set(&mut out, "extension", json!([late.fhir_extension()]));
+    }
     if !notes.is_empty() {
         crate::json::set(&mut out, "note", Value::Array(notes));
     }
@@ -356,6 +361,34 @@ mod tests {
                 NO_KNOWN_ALLERGY
             ),
             Ok(())
+        );
+    }
+
+    #[test]
+    fn an_allergy_entered_later_says_when_it_was_found_apart_from_when_it_was_typed() {
+        use crate::late_entry::{LATE_ENTRY_URL, LateEntry, LateSource};
+        let mut s = stored(Status::Active);
+        let plain = json_of(&to_fhir(&s, "P1", &[]).unwrap().unwrap());
+        assert!(plain.get("extension").is_none() && plain.get("note").is_none());
+        s.allergy.late_entry = Some(LateEntry {
+            occurred_at: "2026-10-20T22:15:00.000000Z".into(),
+            source: LateSource::Downtime,
+        });
+        let j = json_of(&to_fhir(&s, "P1", &[]).unwrap().unwrap());
+        assert_eq!(j["recordedDate"], plain["recordedDate"]);
+        assert_eq!(j["onsetDateTime"], plain["onsetDateTime"]);
+        assert_eq!(j["extension"][0]["url"], LATE_ENTRY_URL);
+        assert_eq!(
+            j["extension"][0]["extension"],
+            json!([
+                { "url": "occurredAt", "valueDateTime": "2026-10-20T22:15:00.000000Z" },
+                { "url": "source", "valueCode": "downtime" },
+            ])
+        );
+        let said = j["note"][0]["text"].as_str().unwrap();
+        assert!(
+            said.contains("2026-10-20T22:15:00") && said.contains("downtime"),
+            "{said}"
         );
     }
 

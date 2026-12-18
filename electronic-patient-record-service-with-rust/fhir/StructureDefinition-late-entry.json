@@ -1,0 +1,108 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "late-entry",
+  "url": "https://electronic-patient-record.example/fhir/StructureDefinition/late-entry",
+  "version": "0.1.0",
+  "name": "LateEntry",
+  "title": "Late entry",
+  "status": "draft",
+  "description": "Says when the care or finding happened, for an entry written later, and why it was late. Kept apart from the date of recording. A placeholder canonical base: not published or registered. Unreviewed.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "AllergyIntolerance"
+    },
+    {
+      "type": "element",
+      "expression": "Flag"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "When it happened, for an entry written later",
+        "definition": "An entry made after the event, such as one copied from paper after a downtime. The resource's own recorded date is the time of writing.",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "slicing": {
+          "discriminator": [
+            {
+              "type": "value",
+              "path": "url"
+            }
+          ],
+          "rules": "open"
+        }
+      },
+      {
+        "id": "Extension.extension:occurredAt",
+        "path": "Extension.extension",
+        "sliceName": "occurredAt",
+        "short": "When it happened",
+        "min": 1,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:occurredAt.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "occurredAt"
+      },
+      {
+        "id": "Extension.extension:occurredAt.value[x]",
+        "path": "Extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "dateTime"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:source",
+        "path": "Extension.extension",
+        "sliceName": "source",
+        "short": "downtime or retrospective",
+        "min": 1,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:source.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "source"
+      },
+      {
+        "id": "Extension.extension:source.value[x]",
+        "path": "Extension.extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "code"
+          }
+        ]
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://electronic-patient-record.example/fhir/StructureDefinition/late-entry"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "min": 0,
+        "max": "0"
+      }
+    ]
+  }
+}

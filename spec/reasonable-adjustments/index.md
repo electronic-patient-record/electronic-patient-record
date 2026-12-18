@@ -80,6 +80,8 @@ A stale `expected_version` is a 409 and a refused change a 422. Every read and w
 | Note | `code.text` |
 | Reason, review date, overdue | Not sent |
 
+A need written down later carries its `late_entry` as an extension (`occurredAt`, `source`; CA-9, 2026-12-18). `Flag` has no note, so a receiver that does not read the extension is not told. It is not `period.start`: when a need was told is not when it began.
+
 The shape follows the [HL7 `Flag` resource](https://hl7.org/fhir/R4/flag.html). It does not claim the Reasonable Adjustment Flag of England's national health body or any national profile, because no national code is used. An empty result carries a warning that this does not mean the person has none.
 
 ## Not settled

@@ -39,6 +39,15 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - FHIR says when a late entry happened (CA-9, H-103)
+
+- **Added:** an allergy or a reasonable adjustment entered later now says in FHIR when it was found or told, and why it was late, in R4 and R5. It goes out as an extension (`fhir/StructureDefinition-late-entry.json`), and for an allergy also as a sentence in `note`. `recordedDate` is unchanged: it is still the time of typing. Until now a receiver could take the time of typing for the time it was found.
+- **Tested:** the official HL7 validator accepts both resources in R4 and R5 with the new definition, and refuses one that does not say when it happened. The adjustment was also read back through both FHIR addresses against a database.
+- **Not done / not verified:**
+  - `Flag` has no place for a note, so a receiver that does not read the extension is not told that an adjustment was entered late.
+  - The extension's address is a placeholder, not published or registered, and no other system has read it. No clinician has read the sentence, which is in English only.
+  - The other kinds that take a late entry are not served in FHIR.
+
 ## 2026-12-18 - A test that could meet another test's patient (service tests only)
 
 - **Fixed:** `http_roles.rs` gives its patient a random birth date, which could be 1980-01-01, the fixed date `break_glass_store.rs` gives patients with a like name. The duplicate check then rightly asked for a person, and the test failed in CI on 2026-12-18 (AC-3's run, about 1 chance in 33,600). The random date is now never the first of a month, and the name is not alike. Nothing in the service changed.

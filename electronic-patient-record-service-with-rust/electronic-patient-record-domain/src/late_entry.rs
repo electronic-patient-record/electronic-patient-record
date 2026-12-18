@@ -47,6 +47,38 @@ pub struct LateEntry {
     pub source: LateSource,
 }
 
+/// The FHIR extension that codes a late entry. A placeholder base: not yet published or registered.
+pub const LATE_ENTRY_URL: &str =
+    "https://electronic-patient-record.example/fhir/StructureDefinition/late-entry";
+
+impl LateEntry {
+    /// The sentence for a reader of an export, in English, as an amendment notice is.
+    #[must_use]
+    pub fn describe(&self) -> String {
+        let why = match self.source {
+            LateSource::Downtime => "written on paper during a downtime and entered later",
+            LateSource::Retrospective => "entered later",
+        };
+        format!(
+            "This happened at {} and was {why}. The recorded date is when it was entered.",
+            self.occurred_at
+        )
+    }
+
+    /// The late entry as a FHIR extension on the resource: when it happened, and why it was entered later. FHIR has no
+    /// element for it: `recordedDate` is the time of writing, and an onset is when the condition began.
+    #[must_use]
+    pub fn fhir_extension(&self) -> serde_json::Value {
+        serde_json::json!({
+            "url": LATE_ENTRY_URL,
+            "extension": [
+                { "url": "occurredAt", "valueDateTime": self.occurred_at },
+                { "url": "source", "valueCode": self.source.as_str() },
+            ],
+        })
+    }
+}
+
 /// The entry with `occurred_at` in UTC, or the sentence that says what is wrong with it. `now` is the time of
 /// writing.
 ///

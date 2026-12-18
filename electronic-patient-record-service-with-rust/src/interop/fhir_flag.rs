@@ -5,7 +5,8 @@
 //! its last version was written. An active flag has no `period`, because a current version's time is its
 //! last change, not when the need began. The code is this project's own: no national code is used,
 //! because none has had its licence checked. The note goes out as the code's text. The reason does not,
-//! because it says how we came to know and is not part of the need.
+//! because it says how we came to know and is not part of the need. A need written down later says when it was told, in
+//! an extension (CA-9): a `Flag` has no note to say it in words.
 
 use crate::adjustments::Status;
 use crate::adjustments_store::StoredAdjustment;
@@ -43,6 +44,9 @@ pub fn to_fhir(stored: &StoredAdjustment, patient: &str) -> Result<Value, String
     if ended {
         crate::json::set(&mut out, "period", json!({ "end": stored.recorded_at }));
     }
+    if let Some(late) = &a.late_entry {
+        crate::json::set(&mut out, "extension", json!([late.fhir_extension()]));
+    }
     let resource: Resource = serde_json::from_value(out.clone()).map_err(|e| e.to_string())?;
     let issues = resource.validate();
     if issues.is_empty() {
@@ -56,6 +60,30 @@ pub fn to_fhir(stored: &StoredAdjustment, patient: &str) -> Result<Value, String
 mod tests {
     use super::*;
     use crate::adjustments::Adjustment;
+
+    #[test]
+    fn a_need_entered_later_says_when_it_was_told() {
+        use crate::late_entry::{LATE_ENTRY_URL, LateEntry, LateSource};
+        let mut s = stored(Status::Active, None);
+        assert!(to_fhir(&s, "P1").unwrap().get("extension").is_none());
+        s.adjustment.late_entry = Some(LateEntry {
+            occurred_at: "2026-11-04T22:15:00.000000Z".into(),
+            source: LateSource::Retrospective,
+        });
+        let j = to_fhir(&s, "P1").unwrap();
+        assert_eq!(j["extension"][0]["url"], LATE_ENTRY_URL);
+        assert_eq!(
+            j["extension"][0]["extension"],
+            json!([
+                { "url": "occurredAt", "valueDateTime": "2026-11-04T22:15:00.000000Z" },
+                { "url": "source", "valueCode": "retrospective" },
+            ])
+        );
+        assert!(
+            j.get("period").is_none(),
+            "when it was told is not when the need began"
+        );
+    }
 
     fn stored(status: Status, note: Option<&str>) -> StoredAdjustment {
         StoredAdjustment {

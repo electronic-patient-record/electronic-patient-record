@@ -181,10 +181,23 @@ fn value<T: serde::Serialize>(r: &T) -> Value {
     serde_json::to_value(r).unwrap()
 }
 
-/// What the service writes, by name.
+/// An entry written down after a downtime (CA-9).
+fn late() -> electronic_patient_record::late_entry::LateEntry {
+    electronic_patient_record::late_entry::LateEntry {
+        occurred_at: "2026-10-20T22:15:00.000000Z".into(),
+        source: electronic_patient_record::late_entry::LateSource::Downtime,
+    }
+}
+
 /// A need, active or ended.
 fn flag(status: electronic_patient_record::adjustments::Status) -> Value {
-    let stored = electronic_patient_record::adjustments_store::StoredAdjustment {
+    fhir_flag::to_fhir(&need(status), PATIENT).unwrap()
+}
+
+fn need(
+    status: electronic_patient_record::adjustments::Status,
+) -> electronic_patient_record::adjustments_store::StoredAdjustment {
+    electronic_patient_record::adjustments_store::StoredAdjustment {
         id: "44444444-4444-4444-8444-444444444444".into(),
         patient_id: PATIENT.into(),
         version: 2,
@@ -201,10 +214,10 @@ fn flag(status: electronic_patient_record::adjustments::Status) -> Value {
         category: "interpreting".into(),
         display: "Spoken language interpreter".into(),
         overdue: false,
-    };
-    fhir_flag::to_fhir(&stored, PATIENT).unwrap()
+    }
 }
 
+/// What the service writes, by name.
 fn resources() -> Vec<(&'static str, Value)> {
     let p = value(&fhir_patient::to_fhir(&patient()).unwrap());
     let active = value(
@@ -262,6 +275,16 @@ fn resources() -> Vec<(&'static str, Value)> {
             .unwrap()
             .unwrap(),
     );
+    let mut found_earlier = allergy(Status::Active);
+    found_earlier.allergy.late_entry = Some(late());
+    let allergy_late = value(
+        &fhir_allergy::to_fhir(&found_earlier, PATIENT, &[])
+            .unwrap()
+            .unwrap(),
+    );
+    let mut told_earlier = need(electronic_patient_record::adjustments::Status::Active);
+    told_earlier.adjustment.late_entry = Some(late());
+    let flag_late = fhir_flag::to_fhir(&told_earlier, PATIENT).unwrap();
     let bundle = json!({
         "resourceType": "Bundle",
         "type": "searchset",
@@ -314,6 +337,8 @@ fn resources() -> Vec<(&'static str, Value)> {
         ("observation-disputed", vital_disputed),
         ("allergy-disputed", allergy_disputed),
         ("allergy-retracted", allergy_retracted),
+        ("allergy-late", allergy_late),
+        ("flag-late", flag_late),
         ("observation-retracted", vital_retracted),
         ("patient-searchset", bundle),
         ("patient-searchset-paged", paged),
@@ -379,8 +404,8 @@ fn validate(jar: &Path, files: &[PathBuf]) -> (bool, String) {
     validate_as(jar, "4.0.1", true, files)
 }
 
-/// `version` is the release to check against. The amendment-notice extension is loaded for both: it is
-/// the same definition, and R5 needs it to know the extension the notice carries.
+/// `version` is the release to check against. The amendment-notice and late-entry extensions are loaded for both:
+/// each is the same definition, and R5 needs it to know the extension a resource carries.
 fn validate_as(jar: &Path, version: &str, with_profile: bool, files: &[PathBuf]) -> (bool, String) {
     let _turn = ONE_AT_A_TIME
         .lock()
@@ -391,10 +416,16 @@ fn validate_as(jar: &Path, version: &str, with_profile: bool, files: &[PathBuf])
         .arg(jar)
         .args(["-version", version, "-tx", "n/a"]);
     if with_profile {
-        command.arg("-ig").arg(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/fhir/StructureDefinition-amendment-notice.json"
-        ));
+        for definition in [
+            "StructureDefinition-amendment-notice.json",
+            "StructureDefinition-late-entry.json",
+        ] {
+            command.arg("-ig").arg(
+                Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("fhir")
+                    .join(definition),
+            );
+        }
     }
     let out = command
         .args(files)
@@ -612,6 +643,27 @@ fn fhir_validator_accepts_every_resource_the_r5_facade_serves() {
     assert!(
         !text.contains("Error @"),
         "the validator reported errors:\n{text}"
+    );
+}
+
+/// A control for the late-entry definition: it is read, so an entry that does not say when it happened is refused.
+#[test]
+#[ignore = "needs Java and the validator jar: set FHIR_VALIDATOR_JAR"]
+fn fhir_validator_refuses_a_late_entry_with_no_time() {
+    let jar = jar();
+    let mut told_earlier = need(electronic_patient_record::adjustments::Status::Active);
+    told_earlier.adjustment.late_entry = Some(late());
+    let mut v = fhir_flag::to_fhir(&told_earlier, PATIENT).unwrap();
+    v["extension"][0]["extension"]
+        .as_array_mut()
+        .unwrap()
+        .remove(0);
+    let file = write_resource("flag-late-no-time", &v);
+    let (ok, text) = validate(&jar, &[file]);
+    assert!(!ok, "a late entry with no time passed:\n{text}");
+    assert!(
+        text.contains("occurredAt"),
+        "refused for another reason:\n{text}"
     );
 }
 

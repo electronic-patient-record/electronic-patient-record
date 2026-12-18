@@ -310,6 +310,23 @@ async fn who_may_record_review_and_end_an_adjustment() {
             late["adjustment"]["late_entry"],
             json!({ "occurred_at": "2026-12-13T21:15:00.000000Z", "source": "downtime" })
         );
+        // And says so in FHIR, in both releases.
+        for base in ["R4", "R5"] {
+            let got: Value = fhir(nurse.clone(), base).await.json();
+            let flag = got["entry"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["resource"]["id"] == late["id"])
+                .unwrap_or_else(|| panic!("no flag for the late need: {got}"));
+            assert_eq!(
+                flag["resource"]["extension"][0]["extension"],
+                json!([
+                    { "url": "occurredAt", "valueDateTime": "2026-12-13T21:15:00.000000Z" },
+                    { "url": "source", "valueCode": "downtime" },
+                ])
+            );
+        }
         let (h, v) = bearer(&nurse);
         let reviewed = server
             .put(&format!("{path}/{}", late["id"].as_str().unwrap()))

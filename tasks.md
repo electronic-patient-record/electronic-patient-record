@@ -566,11 +566,11 @@ an exception is theirs to approve and is recorded here. Branch `audit/gpt-6.2-as
   schema, the form and the list; hazard H-103). **Refusals of treatment and adjustments landed 2026-12-14** the same way. **Census landed 2026-12-14:** `late_entry::when_it_happened` decides, for every
   resource in an exhaustive `match`, whether it takes a late entry, has its own clinical time (problems' onset,
   observations' `effective_at`, typing's `collected_at` and others), is still open, or is not care; a test pins the
-  open list and an OpenAPI test checks each late-entry schema. **That list is empty since 2026-12-18. Open:** the late entry in FHIR, and screens for the kinds that have none. **Assessments landed 2026-12-14** and **relative history 2026-12-18** (both API only: neither has a screen);
+  open list and an OpenAPI test checks each late-entry schema. **That list is empty since 2026-12-18. In FHIR since 2026-12-18** for allergies and adjustments, the only kinds that take one and that FHIR serves. **Open:** screens for the kinds that have none. **Assessments landed 2026-12-14** and **relative history 2026-12-18** (both API only: neither has a screen);
   **who speaks for a person**, the **watch list** and **referrals 2026-12-18**, API and screen; a referral's wait and a
   pathway that counts from the referral count from when it was made (assumed, OQ-PC3). Moved out 2026-12-14: decision ability, results and asking now
   already take their own clinical time (`at`, `issued`, `at`); encounters, medication requests and documents are
-  named by the policy but have no store, so nothing to date (`NoStore`); the late entry in FHIR. **Clinical.** **Acceptance:** each clinical write takes a late entry, kept apart from
+  named by the policy but have no store, so nothing to date (`NoStore`). **Clinical.** **Acceptance:** each clinical write takes a late entry, kept apart from
   `recorded_at`, shown wherever the entry is shown, and refused when it is after the time of writing.
 
 ## Assurance (spans all milestones)
