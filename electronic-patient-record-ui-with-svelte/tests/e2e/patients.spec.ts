@@ -11449,6 +11449,143 @@ test("the record at a past time says on every list that it is past, and does not
   await expect(page.getByText("The past record is not printed.")).toBeVisible();
 });
 
+test("the past-time page says when it was read, and keeps what it shows when it cannot be read again (EC-12, H-016, H-068)", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-18T10:00:00Z") });
+  let patient = 200;
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, patient, patient === 200 ? ANN : {}),
+  );
+  // Today's, in the banner.
+  let refusals: number | null = 200;
+  let reads = 0;
+  await page.route(
+    "**/api/proxy/api/patients/*/treatment-refusals",
+    (route) => {
+      reads++;
+      return refusals === null
+        ? route.abort("failed")
+        : json(route, refusals, {
+            summary: { state: "recorded" },
+            refusals: [
+              {
+                id: "r2",
+                from_merged_record: false,
+                refusal: {
+                  kind: "advance",
+                  treatment: "dialysis",
+                  state: "stands",
+                  identity: "certain",
+                },
+              },
+            ],
+          });
+    },
+  );
+  let changed = false;
+  let pastStatus: number | null = 200;
+  const asked: string[] = [];
+  await page.route("**/treatment-refusals/as-at?**", (route) => {
+    asked.push(new URL(route.request().url()).search);
+    return pastStatus === null
+      ? route.abort("failed")
+      : json(route, pastStatus, {
+          basis: "reconstruction-of-stored-versions",
+          left_out: [],
+          as_at: "2026-12-01T10:00:00.000000Z",
+          read_at: "2026-12-18T10:00:00.000000Z",
+          refusals: [
+            {
+              id: "r1",
+              patient_id: ANN.id,
+              version: 1,
+              author: "dr",
+              recorded_at: "2026-11-01T10:00:00.000000Z",
+              from_merged_record: false,
+              changed_since: changed,
+              refusal: {
+                treatment: "blood products",
+                state: "stands",
+                identity: "certain",
+                if_life_at_risk: "yes",
+              },
+            },
+          ],
+          summary: { state: "recorded" },
+        });
+  });
+  let relatives = 0;
+  await page.route("**/relative-history/as-at?**", (route) => {
+    relatives++;
+    return json(route, 403, {});
+  });
+  await page.goto(`/en-001/patients/${ANN.id}/as-at`);
+  const main = page.getByRole("main");
+  const again = main.getByRole("button", { name: "Read again" });
+  await expect(main).toContainText("Record read at");
+  await expect(main).toContainText("dialysis");
+  await page.getByLabel(/^The past time/).fill("2026-12-01T10:00");
+  await page.getByRole("button", { name: "Show what was stored" }).click();
+  const past = page
+    .getByRole("region", { name: /^Refusals of treatment, as stored at/ })
+    .getByRole("listitem");
+  await expect(past).toContainText("blood products");
+  await expect(past).not.toContainText("changed since");
+
+  // Old: it says so and has not looked by itself.
+  const before = reads;
+  await page.clock.runFor(180_000);
+  const old = main.getByRole("alert").filter({ hasText: "It was read at" });
+  await expect(old).toContainText("Read it again before you act on it.");
+  expect(reads).toBe(before);
+  await axe(page);
+
+  // The entry has changed meanwhile: the same time is asked for, and relatives, not opened, are not read.
+  changed = true;
+  await again.click();
+  await expect(past).toContainText("changed since");
+  await expect(old).toHaveCount(0);
+  expect(asked).toHaveLength(2);
+  expect(asked[1]).toBe(asked[0]);
+  expect(relatives).toBe(0);
+
+  // No answer for a past list, then for one of today's: both stay, and the page says it may be old.
+  const failed = main
+    .getByRole("alert")
+    .filter({ hasText: "the latest check failed" });
+  pastStatus = null;
+  await again.click();
+  await expect(failed).toBeVisible();
+  await expect(past).toContainText("blood products");
+  pastStatus = 200;
+  await again.click();
+  await expect(failed).toHaveCount(0);
+  refusals = null;
+  await again.click();
+  await expect(failed).toBeVisible();
+  await expect(main).toContainText("dialysis");
+  refusals = 200;
+
+  // Opened, relatives are read again with the rest.
+  await main
+    .getByRole("paragraph")
+    .filter({ hasText: "Conditions in relatives:" })
+    .getByRole("button")
+    .click();
+  await expect.poll(() => relatives).toBe(1);
+  await again.click();
+  await expect(failed).toHaveCount(0);
+  expect(relatives).toBe(2);
+
+  // Access has ended: nothing of the record stays, then or now.
+  patient = 403;
+  await again.click();
+  await expect(past).toHaveCount(0);
+  await expect(main).not.toContainText("dialysis");
+  await expect(again).toHaveCount(0);
+});
+
 test("the problem list says how sure before it names a problem, keeps the unconfirmed apart, and records and changes one (EH-15, H-066)", async ({
   page,
 }) => {

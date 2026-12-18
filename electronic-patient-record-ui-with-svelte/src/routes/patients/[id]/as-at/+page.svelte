@@ -25,6 +25,8 @@
     loadRelativesAt,
   } from "#lib/as-at.js";
   import { Busy } from "#lib/busy.svelte.js";
+  import DataAge from "#lib/DataAge.svelte";
+  import { noAnswer, wouldLose } from "#lib/data-age.js";
   import { loadDeath, type DeathLoad } from "#lib/death.js";
   import { TEXT } from "#lib/i18n.js";
   import { implantFullLine } from "#lib/implants.js";
@@ -56,6 +58,9 @@
   let adjustments = $state<AdjustmentLoad | null>(null);
   let refusals = $state<RefusalLoad | null>(null);
   let message = $state<string | null>(null);
+  // When it was read, and whether the last try to read it again got no answer (EC-12).
+  let lastRead = $state<Date | null>(null);
+  let againFailed = $state(false);
 
   let wall = $state("");
   let instant = $state("");
@@ -89,10 +94,88 @@
     relativesAsked = false;
   }
 
+  const todays = (forId: string) =>
+    Promise.all([
+      loadAllergies(forId),
+      loadDeath(forId),
+      loadAdjustments(forId),
+      loadRefusals(forId),
+    ]);
+  const pastLists = (forId: string, at: string) =>
+    Promise.all([
+      loadAllergiesAt(forId, at),
+      loadRefusalsAt(forId, at),
+      loadImplantsAt(forId, at),
+      loadAdjustmentsAt(forId, at),
+      loadProblemsAt(forId, at),
+      loadObservationsAt(forId, at),
+      loadReferralsAt(forId, at),
+    ]);
+  function showPast(all: Awaited<ReturnType<typeof pastLists>>) {
+    [
+      pastAllergies,
+      pastRefusals,
+      pastImplants,
+      pastNeeds,
+      pastProblems,
+      pastVitals,
+      pastReferrals,
+    ] = all;
+  }
+
+  // Today's banner and, when a time was asked for, its lists: what was stored then does not change, but which entries
+  // have changed since does. All of it stays on screen until every answer is there, and after it when one that was shown
+  // has none now. Relatives are read again only if they were opened (H-067).
+  async function readAgain() {
+    const forId = id;
+    const mine = patientTicket;
+    const minePast = ticket;
+    const at = asked;
+    const relativesShown = pastRelatives !== null;
+    const [res, now, past, relatives] = await Promise.all([
+      readPatient(forId),
+      todays(forId),
+      at ? pastLists(forId, at) : null,
+      at && relativesShown ? loadRelativesAt(forId, at) : null,
+    ]);
+    if (mine !== patientTicket || minePast !== ticket) return;
+    if (
+      noAnswer(res.status) ||
+      wouldLose([allergies, death, adjustments, refusals], now) ||
+      (past &&
+        wouldLose(
+          [
+            pastAllergies,
+            pastRefusals,
+            pastImplants,
+            pastNeeds,
+            pastProblems,
+            pastVitals,
+            pastReferrals,
+          ],
+          past,
+        )) ||
+      (relatives && wouldLose([pastRelatives], [relatives]))
+    ) {
+      againFailed = true;
+      return;
+    }
+    // Access has ended, or the record is not there: the page says which, and shows nothing of it.
+    if (res.status !== 200) return load();
+    stored = res.body;
+    [allergies, death, adjustments, refusals] = now;
+    if (past) showPast(past);
+    if (relatives) pastRelatives = relatives;
+    lastRead = new Date();
+    againFailed = false;
+  }
+
   async function load() {
     const forId = id;
     const mine = ++patientTicket;
     clear();
+    lastRead = null;
+    againFailed = false;
     stored = allergies = death = adjustments = refusals = null;
     wall = instant = "";
     message = TEXT.loading;
@@ -109,12 +192,8 @@
     }
     message = null;
     stored = res.body;
-    const now = await Promise.all([
-      loadAllergies(forId),
-      loadDeath(forId),
-      loadAdjustments(forId),
-      loadRefusals(forId),
-    ]);
+    lastRead = new Date();
+    const now = await todays(forId);
     if (mine === patientTicket) [allergies, death, adjustments, refusals] = now;
   }
 
@@ -133,23 +212,8 @@
     message = null;
     const mine = ticket;
     asked = when.at;
-    const [a, f, i, n, p, v, s] = await Promise.all([
-      loadAllergiesAt(id, when.at),
-      loadRefusalsAt(id, when.at),
-      loadImplantsAt(id, when.at),
-      loadAdjustmentsAt(id, when.at),
-      loadProblemsAt(id, when.at),
-      loadObservationsAt(id, when.at),
-      loadReferralsAt(id, when.at),
-    ]);
-    if (mine !== ticket) return;
-    pastAllergies = a;
-    pastRefusals = f;
-    pastImplants = i;
-    pastNeeds = n;
-    pastProblems = p;
-    pastVitals = v;
-    pastReferrals = s;
+    const all = await pastLists(id, when.at);
+    if (mine === ticket) showPast(all);
   }
 
   async function showRelatives(at: string) {
@@ -185,6 +249,15 @@
 <p role="status">{message ?? ""}</p>
 
 {#if stored}
+  {#if lastRead}
+    <DataAge
+      {lastRead}
+      failed={againFailed}
+      {zone}
+      busy={busy.on}
+      onagain={() => void busy.run(readAgain)}
+    />
+  {/if}
   <PatientBanner {stored} {allergies} {death} {adjustments} {refusals} />
 
   <form

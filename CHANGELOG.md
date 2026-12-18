@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The past-time page says how old it is (EC-12, in part; H-016, H-068)
+
+- **Added, clinical:** the page for the record at a past time says when it was read, warns after 2.5 minutes that it does not update itself, and has "Read again", which reads the banner and the same past time once more. An entry changed meanwhile is then marked as changed since. When a part that was shown gets no answer, everything stays and the page says it may not be current.
+- **Decided:** the compare page has no such notice. It scores what was typed into it and shows nothing stored.
+- **Not done / not verified:** offline reading and what is sent first on reconnection (CA-7, CA-8) are not built. Tested with stubbed answers, not against a real service.
+
 ## 2026-12-18 - The administrators' lists say how old they are (EC-12, in part; H-016)
 
 - **Added:** the feed refusals, the referral queue and the emergency access to review say when they were read, warn after 2.5 minutes that they do not update themselves, and have "Read again", which keeps the list when there is no answer. On the feed page it also reads the feed's health again.
