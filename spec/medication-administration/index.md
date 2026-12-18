@@ -74,6 +74,9 @@ Each is a sentence a test can check.
 14. An unverified order is labelled unverified wherever it is shown.
 15. An order stopped after a dose was due shows the due dose as "stopped", not omitted, and not overdue.
 16. Every refusal and override writes an audit row holding ids and codes, never a free-text reason (the audit rule for content).
+17. An override of an allergy or interaction warning records the clinical rationale, the risk assessment, the monitoring plan and the alternatives reviewed, none left empty, and the nurse who gives the dose is told of it before giving (EC-4).
+18. After a failed scan, a medicine entered by hand needs a second person, who is not the giver, and creates a pharmacy review item (EC-4). Rule 3 still holds: the reason and `scanned: false` are recorded.
+19. A medicine on the site's high-risk list needs an independent double check by a second person, who is not the giver and works the dose out for themselves (EC-4). Which medicines are on the list is the site's decision.
 
 ## Hazards to add when built
 

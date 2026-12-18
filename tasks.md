@@ -360,6 +360,10 @@ an exception is theirs to approve and is recorded here. Branch `audit/gpt-6.2-as
   and `Immunization`, coded (SNOMED, RxNorm/dm+d, CVX). "No known allergies"
   is an explicit assertion. Verification and clinical status are required.
   **Acceptance:** UK Core and US Core profile validation passes in CI (HAPI validator). An empty allergy list shows "not recorded", never "none".
+  **Override acceptance (EC-4):** an override of an allergy or interaction warning records the clinical rationale, the
+  risk assessment, the monitoring plan and the alternatives reviewed, each its own field and none left empty, and the
+  nurse who gives the dose is told of it before giving.
+  It names the version of the allergy it overrode, so that a later correction of the allergy finds it.
 - [ ] **RC-6 (M) — Vitals and observations.** `Observation` with LOINC codes,
   UCUM units, reference ranges and abnormal flags.
   **Acceptance:** a unit mismatch is refused 422. Flags are computed from ranges and covered by unit tests.
@@ -487,6 +491,9 @@ an exception is theirs to approve and is recorded here. Branch `audit/gpt-6.2-as
   high severity and actionable; others passive. Override reasons are
   captured.
   **Acceptance:** a stub CDS service returns cards that render at the right tier. Overrides are stored. A CDS timeout never blocks signing (fail open, recorded in the hazard log).
+  **Override acceptance (EC-4):** an override of an allergy or interaction warning records the clinical rationale, the
+  risk assessment, the monitoring plan and the alternatives reviewed, each its own field and none left empty, and the
+  nurse who gives the dose is told of it before giving.
 - [ ] **OR-6 (M) — Built-in safety checks.** Drug-allergy matching (class
   level, via terminology) and duplicate-order detection. The drug
   interaction knowledge base comes from an external CDS service only. Ship
@@ -1154,6 +1161,12 @@ adds the hazard rows before any module code is written.
   OQ-M3.
   **Acceptance:** a scan of the wrong patient or the wrong drug blocks the dose in a test, an override needs a reason
   and is audited, and an omitted dose is shown as omitted, never as given.
+  **Override acceptance (EC-4):** an override of an allergy or interaction warning records the clinical rationale, the
+  risk assessment, the monitoring plan and the alternatives reviewed, each its own field and none left empty, and the
+  nurse who gives the dose is told of it before giving. **Manual entry (EC-4):** after a
+  failed scan a drug entered by hand needs a second person, who is not the giver, and creates a pharmacy review item. A
+  medicine on the site's high-risk list needs an independent double check by a second person. Tests: a failed scan with
+  no second person is refused, and with one is recorded with its review item; the giver cannot be their own second.
 - [ ] **EM-3 (M) — Nursing assessments and risk tools.** Falls, pressure ulcer (Waterlow or Braden), nutrition (MUST),
   VTE and sepsis screen as questionnaires (DO-7) with scoring in code, an admission due time, a repeat schedule and an
   overdue list. A high score can add a care-plan prompt (CA-2), never an automatic order. Depends on OQ-M2 for licence.
@@ -1327,7 +1340,7 @@ otherwise. Nothing here is built.
   clock). Check OR-4 and OR-5 first and amend them if they already cover part of this.
   **Acceptance:** a corrected value reaches every earlier recipient (test), the superseded value stays in history and
   is marked superseded, and an unacknowledged critical result escalates.
-- [ ] **EC-4 (S) — Override and manual-entry acceptance for EM-2, OR-5 and RC-5.** An allergy or interaction override
+- [x] **EC-4 (S) — Override and manual-entry acceptance for EM-2, OR-5 and RC-5.** **Done 2026-12-18, the lines only:** each of the three items carries them, EM-2's name a failed scan, and they are rules 17 to 19 of [medication administration](spec/medication-administration/index.md). None of the three is built. An allergy or interaction override
   records the clinical rationale, the risk assessment, the monitoring plan and the alternatives reviewed, and tells the
   nurse. A manual drug entry after a failed barcode scan needs a second person and creates a pharmacy review item. A
   high-risk medicine needs an independent double check. Add these as acceptance lines on the items named.

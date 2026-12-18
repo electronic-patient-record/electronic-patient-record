@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - What an override and a dose entered by hand must record (EC-4)
+
+- **Added:** acceptance lines on EM-2, OR-5 and RC-5, and rules 17 to 19 of the medication administration page: an override records four things and the nurse is told; a medicine entered by hand after a failed scan needs a second person and a pharmacy review; a high-risk medicine needs an independent double check.
+- **Not done / not verified:** words only. No medicine can be prescribed or given in this system, and no pharmacist, nurse or prescriber has read the rules.
+
 ## 2026-12-18 - An average of named blood pressure readings, off by default (OM-10; H-091)
 
 - **Added:** `GET /api/patients/{id}/observations/average` averages the readings the caller names under a named rule (NICE NG136 home blood pressure), and names each reading it used or dropped, with its version and why. It refuses a reading that was entered in error, is another patient's or is of another quantity.
