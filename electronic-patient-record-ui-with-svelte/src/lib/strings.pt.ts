@@ -1363,6 +1363,8 @@ export const PT: Strings = {
   asChanged: "alterado desde então: o registro já não diz isto",
   asNone:
     "Nenhuma entrada estava guardada até esse momento. Isto não significa que não houvesse nenhuma.",
+  asReferralNote:
+    "Isto não indica se um encaminhamento incluía uma doença suspeita.",
   asBadTime: "Não foi possível usar esse momento. Ele deve estar no passado.",
   asNotPrinted: "O registro passado não é impresso. Leia-o na tela.",
   asLeftOut: "O que fica de fora",

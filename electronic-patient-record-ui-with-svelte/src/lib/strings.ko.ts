@@ -1335,6 +1335,7 @@ export const KO: Strings = {
   asChanged: "그 후 변경됨: 현재 기록은 더 이상 이렇지 않습니다",
   asNone:
     "그 시점까지 저장된 항목이 없었습니다. 아무것도 없었다는 뜻은 아닙니다.",
+  asReferralNote: "의뢰에 의심 질환이 있었는지는 여기에 표시되지 않습니다.",
   asBadTime: "이 시점을 사용할 수 없습니다. 과거여야 합니다.",
   asNotPrinted: "과거 기록은 인쇄되지 않습니다. 화면에서 읽으십시오.",
   asLeftOut: "여기에 포함되지 않은 것",

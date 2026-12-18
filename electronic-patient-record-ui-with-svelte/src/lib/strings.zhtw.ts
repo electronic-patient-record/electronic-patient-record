@@ -1256,6 +1256,7 @@ export const ZH_TW: Strings = {
   asStored: "{list}，{when} 時的儲存內容",
   asChanged: "此後已更改：記錄現在不再如此",
   asNone: "截至該時刻沒有儲存任何項目。這並不表示當時沒有。",
+  asReferralNote: "此處不說明轉診是否載有疑似疾病。",
   asBadTime: "無法使用該時刻。它必須是過去的時刻。",
   asNotPrinted: "過去的記錄不列印。請在螢幕上閱讀。",
   asLeftOut: "此處未包含的內容",

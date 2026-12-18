@@ -160,6 +160,27 @@ const reading = (id: string, over = {}) => ({
 });
 const readings = (list: unknown[]) => ({ ...facts, observations: list });
 
+const sent = (id: string, over = {}, referral = {}) => ({
+  id,
+  patient_id: "p1",
+  version: 1,
+  author: "dr",
+  recorded_at: "2026-11-01T10:00:00.000000Z",
+  state: "requested",
+  referral: {
+    recipient: "Cardiology",
+    reason: "Chest pain",
+    question: "Please assess",
+    priority: "urgent",
+    ...referral,
+  },
+  last_event: { event: "request" },
+  from_merged_record: false,
+  changed_since: false,
+  ...over,
+});
+const referrals = (list: unknown[]) => ({ ...facts, referrals: list });
+
 type Answer = { status: number; body: unknown };
 let answers: Record<string, Answer>;
 let asked: string[];
@@ -180,6 +201,7 @@ beforeEach(() => {
     implants: { status: 200, body: implants([]) },
     adjustments: { status: 200, body: needs([]) },
     observations: { status: 200, body: readings([]) },
+    referrals: { status: 200, body: referrals([]) },
   };
   vi.stubGlobal(
     "fetch",
@@ -230,7 +252,7 @@ describe("the record at a past time (EH-15, H-068)", () => {
     const [first, second] = [...s.querySelectorAll("li")].map(words);
     expect(first).toBe(`Confirmed: asthma · active · ${STRINGS.asChanged}`);
     expect(second).toBe("Confirmed: gout · active");
-    expect(asked).toHaveLength(6);
+    expect(asked).toHaveLength(7);
     for (const url of asked)
       expect(decodeURIComponent(url)).toMatch(/as-at\?time=2026-12-01T10:00/);
     const left = screen.getByRole("region", { name: STRINGS.asLeftOut });
@@ -437,6 +459,60 @@ describe("the record at a past time (EH-15, H-068)", () => {
     await ask();
     expect((await screen.findByText(STRINGS.wsUnreadable)).role).toBe("alert");
     expect(words(await list(STRINGS.vitalsTitle))).not.toContain(
+      STRINGS.asNone,
+    );
+  });
+
+  it("says where each referral was then, offers no step, and says that a suspicion is not here", async () => {
+    answers.referrals!.body = referrals([
+      sent("a", { changed_since: true }),
+      sent(
+        "b",
+        {
+          state: "no-show",
+          last_event: { missed: { code: "unknown", words: "Not told" } },
+          patient_id: "p2",
+        },
+        {
+          late_entry: {
+            occurred_at: "2026-10-30T09:15:00.000000Z",
+            source: "downtime",
+          },
+        },
+      ),
+      sent("c", { state: "no-show" }),
+    ]);
+    const { unmount } = render(AsAtPage);
+    await ask();
+    const s = await list(STRINGS.referralsTitle);
+    await waitFor(() => expect(s.querySelectorAll("li")).toHaveLength(3));
+    const lines = [...s.querySelectorAll("li")].map(words);
+    for (const word of [
+      "Cardiology",
+      STRINGS.referralPriorities.urgent,
+      STRINGS.referralStates.requested,
+      "Chest pain",
+      "Please assess",
+      STRINGS.asChanged,
+    ])
+      expect(lines[0]).toContain(word);
+    expect(lines[1]).toContain(STRINGS.referralStates["no-show"]);
+    expect(lines[1]).toContain("Not told");
+    expect(lines[1]).toContain("2026-10-30 09:15");
+    expect(lines[1]).not.toContain(STRINGS.asChanged);
+    expect(lines[2]).toContain(STRINGS.referralMissedNotRecorded);
+    expect(words(s)).toContain(STRINGS.asReferralNote);
+    expect(s.querySelectorAll("button")).toHaveLength(0);
+    unmount();
+
+    // One that does not say whether it has changed since is not shown, and is not "none".
+    answers.referrals!.body = referrals([
+      sent("a", { changed_since: undefined }),
+    ]);
+    render(AsAtPage);
+    await ask();
+    expect((await screen.findByText(STRINGS.wsUnreadable)).role).toBe("alert");
+    expect(words(await list(STRINGS.referralsTitle))).not.toContain(
       STRINGS.asNone,
     );
   });

@@ -1379,6 +1379,8 @@ export const IT: Strings = {
   asChanged: "cambiato da allora: la cartella non dice più questo",
   asNone:
     "Nessuna voce era stata salvata entro quel momento. Questo non significa che non ce ne fossero.",
+  asReferralNote:
+    "Qui non è indicato se una richiesta di consulenza riportava una condizione sospetta.",
   asBadTime:
     "Non è stato possibile usare questo momento. Deve essere nel passato.",
   asNotPrinted:

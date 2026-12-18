@@ -1382,6 +1382,8 @@ export const FR: Strings = {
   asChanged: "modifié depuis : le dossier ne dit plus cela",
   asNone:
     "Aucune entrée n'était enregistrée à ce moment. Cela ne signifie pas qu'il n'y en avait pas.",
+  asReferralNote:
+    "Ceci n'indique pas si une demande d'avis comportait une affection suspectée.",
   asBadTime: "Ce moment n'a pas pu être utilisé. Il doit être dans le passé.",
   asNotPrinted: "Le dossier passé n'est pas imprimé. Lisez-le à l'écran.",
   asLeftOut: "Ce qui n'est pas pris en compte",

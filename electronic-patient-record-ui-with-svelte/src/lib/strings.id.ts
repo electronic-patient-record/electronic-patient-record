@@ -1367,6 +1367,8 @@ export const ID: Strings = {
   asChanged: "berubah sejak itu: rekam medis tidak lagi menyatakan ini",
   asNone:
     "Belum ada entri yang tersimpan hingga waktu itu. Ini tidak berarti tidak ada.",
+  asReferralNote:
+    "Ini tidak menyebutkan apakah suatu rujukan memuat kondisi yang diduga.",
   asBadTime: "Waktu itu tidak dapat digunakan. Waktu harus di masa lampau.",
   asNotPrinted: "Rekam medis lampau tidak dicetak. Bacalah di layar.",
   asLeftOut: "Yang tidak disertakan",

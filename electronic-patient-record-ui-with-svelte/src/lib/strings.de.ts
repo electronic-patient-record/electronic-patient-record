@@ -1403,6 +1403,8 @@ export const DE: Strings = {
   asChanged: "seitdem geändert: Die Akte sagt dies nicht mehr",
   asNone:
     "Bis zu diesem Zeitpunkt war kein Eintrag gespeichert. Das bedeutet nicht, dass es keine gab.",
+  asReferralNote:
+    "Hier steht nicht, ob eine Überweisung eine Verdachtsdiagnose enthielt.",
   asBadTime:
     "Der Zeitpunkt konnte nicht verwendet werden. Er muss in der Vergangenheit liegen.",
   asNotPrinted:

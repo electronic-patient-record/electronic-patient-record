@@ -1381,6 +1381,7 @@ export const CY: Strings = {
   asChanged: "wedi newid ers hynny: nid yw'r cofnod yn dweud hyn mwyach",
   asNone:
     "Nid oedd unrhyw gofnod wedi'i storio erbyn yr amser hwnnw. Nid yw hyn yn golygu nad oedd dim.",
+  asReferralNote: "Nid yw hyn yn dweud a oedd cyflwr a amheuir ar atgyfeiriad.",
   asBadTime: "Nid oedd modd defnyddio'r amser. Rhaid iddo fod yn y gorffennol.",
   asNotPrinted:
     "Nid yw cofnod y gorffennol yn cael ei argraffu. Darllenwch ef ar y sgrin.",

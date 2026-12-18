@@ -1348,6 +1348,8 @@ export const VI: Strings = {
   asChanged: "đã thay đổi từ đó: hồ sơ không còn ghi như vậy",
   asNone:
     "Chưa có mục nào được lưu tính đến thời điểm đó. Điều này không có nghĩa là không có.",
+  asReferralNote:
+    "Phần này không cho biết lần chuyển tuyến có nêu bệnh nghi ngờ hay không.",
   asBadTime: "Không dùng được thời điểm này. Nó phải ở trong quá khứ.",
   asNotPrinted: "Hồ sơ trong quá khứ không được in. Hãy đọc trên màn hình.",
   asLeftOut: "Những gì không được tính đến",

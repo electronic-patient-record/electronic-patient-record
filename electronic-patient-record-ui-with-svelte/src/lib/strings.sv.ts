@@ -1352,6 +1352,8 @@ export const SV: Strings = {
   asChanged: "ändrat sedan dess: journalen säger inte längre detta",
   asNone:
     "Ingen uppgift var sparad vid den tidpunkten. Det betyder inte att det inte fanns några.",
+  asReferralNote:
+    "Här står inte om en remiss innehöll ett misstänkt tillstånd.",
   asBadTime: "Tidpunkten kunde inte användas. Den måste ligga i det förflutna.",
   asNotPrinted: "Den tidigare journalen skrivs inte ut. Läs den på skärmen.",
   asLeftOut: "Det som inte ingår",

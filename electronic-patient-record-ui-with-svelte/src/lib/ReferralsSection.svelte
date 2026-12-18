@@ -17,6 +17,7 @@
     PRIORITIES,
     PROVISIONAL,
     loadReferrals,
+    missedText,
     type NextEvent,
     type Priority,
     type StoredReferral,
@@ -187,14 +188,7 @@
               <p role="note">{TEXT.referralProvisional}</p>
             {/if}
             {#if r.state === "no-show"}
-              <p>
-                {r.last_event?.missed
-                  ? TEXT.referralMissedReason.replace(
-                      "{reason}",
-                      () => r.last_event?.missed?.words ?? "",
-                    )
-                  : TEXT.referralMissedNotRecorded}
-              </p>
+              <p>{missedText(r)}</p>
             {/if}
             {#if r.referral.late_entry}
               <p data-testid="late-entry">

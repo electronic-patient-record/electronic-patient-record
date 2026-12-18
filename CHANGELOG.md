@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The past-time page shows referrals (EH-15, in part)
+
+- **Added, clinical:** the page for the record at a past time lists the referrals as they were then (H-068): to whom, how urgent, the state, when it was written down, why an appointment was missed, and what was asked. It offers no step, marks each one changed since, and says above the list that it does not tell whether a referral carried a suspected condition.
+- **Not done / not verified:** tested against stubbed answers, not a running service. The new sentence is machine-written in 21 languages and no speaker has read it; no clinician has read the line or the sentence.
+
 ## 2026-12-18 - Referrals as they stood at a past time (EH-15, in part)
 
 - **Added, clinical:** `GET /api/patients/{id}/referrals/as-at?time=` gives the referrals on the record at a past time, each where it was then, with the merges of then and whether a step has been taken since (H-068). It offers no next step. The access decision is today's, as for the list, and why an appointment was missed goes to the same readers.

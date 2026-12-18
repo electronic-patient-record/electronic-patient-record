@@ -10289,6 +10289,30 @@ test("the record at a past time says on every list that it is past, and does not
       ],
     }),
   );
+  await page.route("**/referrals/as-at?**", (route) =>
+    json(route, 200, {
+      ...facts,
+      referrals: [
+        {
+          id: "f1",
+          patient_id: ANN.id,
+          version: 1,
+          author: "dr",
+          recorded_at: "2026-11-01T10:00:00.000000Z",
+          state: "requested",
+          referral: {
+            recipient: "Cardiology outpatients",
+            reason: "Chest pain",
+            question: "Please assess",
+            priority: "urgent",
+          },
+          last_event: { event: "request" },
+          from_merged_record: false,
+          changed_since: true,
+        },
+      ],
+    }),
+  );
   await page.route("**/adjustments/as-at?**", (route) =>
     json(route, 200, {
       ...facts,
@@ -10419,6 +10443,11 @@ test("the record at a past time says on every list that it is past, and does not
       .getByRole("region", { name: /^Vital signs, as stored at 2026-12-01/ })
       .getByRole("listitem"),
   ).toContainText("71");
+  await expect(
+    page
+      .getByRole("region", { name: /^Referrals, as stored at 2026-12-01/ })
+      .getByRole("listitem"),
+  ).toContainText("Cardiology outpatients");
   await expect(warning).toBeVisible();
   await axe(page);
   // On paper: the warning, and nothing of the past.

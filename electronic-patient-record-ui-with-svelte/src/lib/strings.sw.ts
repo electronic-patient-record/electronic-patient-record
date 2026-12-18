@@ -1358,6 +1358,7 @@ export const SW: Strings = {
   asChanged: "imebadilika tangu hapo: rekodi haisemi hivi tena",
   asNone:
     "Hakuna ingizo lililokuwa limehifadhiwa kufikia wakati huo. Hii haimaanishi kuwa hakukuwa na lolote.",
+  asReferralNote: "Hii haisemi kama rufaa ilikuwa na hali inayoshukiwa.",
   asBadTime: "Wakati huo haukuweza kutumika. Lazima uwe wakati uliopita.",
   asNotPrinted: "Rekodi ya wakati uliopita haichapishwi. Isome kwenye skrini.",
   asLeftOut: "Kisichojumuishwa hapa",

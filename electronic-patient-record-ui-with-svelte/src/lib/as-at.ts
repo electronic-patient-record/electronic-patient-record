@@ -24,6 +24,7 @@ import {
   type RelativeList,
   type StoredRelative,
 } from "./relative-history.js";
+import { REFERRAL_FACTS, type ReferralFacts } from "./referrals.js";
 import { flag, list, object, text, type Shape } from "./shape.js";
 import {
   REFUSALS,
@@ -63,6 +64,11 @@ export type ObservationsAt = Past<
   "observations",
   StoredObservation
 >;
+export type ReferralsAt = Past<
+  { referrals: ReferralFacts[] },
+  "referrals",
+  ReferralFacts
+>;
 export type RefusalsAt = Past<RefusalData, "refusals", ListedRefusal>;
 
 const FACTS = object<PastFacts>({ as_at: text, left_out: list(text) });
@@ -84,6 +90,7 @@ const PROBLEMS_AT = past<ProblemsAt>(PROBLEMS, "entries");
 const RELATIVES_AT = past<RelativesAt>(RELATIVES, "entries");
 const IMPLANTS_AT = past<ImplantsAt>(IMPLANTS, "implants");
 const OBSERVATIONS_AT = past<ObservationsAt>(OBSERVATIONS, "observations");
+const REFERRALS_AT = past<ReferralsAt>(REFERRAL_FACTS, "referrals");
 const REFUSALS_AT = past<RefusalsAt>(REFUSALS, "refusals");
 
 const path = (patientId: string, kind: string, at: string) =>
@@ -97,6 +104,8 @@ export const loadImplantsAt = (patientId: string, at: string) =>
   read(path(patientId, "implants", at), IMPLANTS_AT);
 export const loadObservationsAt = (patientId: string, at: string) =>
   read(path(patientId, "observations", at), OBSERVATIONS_AT);
+export const loadReferralsAt = (patientId: string, at: string) =>
+  read(path(patientId, "referrals", at), REFERRALS_AT);
 export const loadRefusalsAt = (patientId: string, at: string) =>
   read(path(patientId, "treatment-refusals", at), REFUSALS_AT);
 export const loadProblemsAt = (patientId: string, at: string) =>

@@ -1373,6 +1373,8 @@ export const ES: Strings = {
   asChanged: "cambiado desde entonces: la historia ya no dice esto",
   asNone:
     "No había ninguna entrada guardada en ese momento. Esto no significa que no hubiera ninguna.",
+  asReferralNote:
+    "Esto no indica si una derivación incluía una enfermedad sospechada.",
   asBadTime: "No se pudo usar ese momento. Debe estar en el pasado.",
   asNotPrinted: "La historia pasada no se imprime. Léala en la pantalla.",
   asLeftOut: "Lo que no se incluye",

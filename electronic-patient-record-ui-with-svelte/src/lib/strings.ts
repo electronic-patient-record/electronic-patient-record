@@ -1320,6 +1320,8 @@ export const STRINGS = {
   asChanged: "changed since: the record no longer says this",
   asNone:
     "No entry had been stored by that time. This does not mean there were none.",
+  asReferralNote:
+    "This does not say whether a referral carried a suspected condition.",
   asBadTime: "The time could not be used. It must be in the past.",
   asNotPrinted: "The past record is not printed. Read it on the screen.",
   asLeftOut: "What this leaves out",

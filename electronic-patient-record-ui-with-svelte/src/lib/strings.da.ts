@@ -1352,6 +1352,8 @@ export const DA: Strings = {
   asChanged: "ændret siden: journalen siger ikke længere dette",
   asNone:
     "Ingen indtastning var gemt på det tidspunkt. Det betyder ikke, at der ikke var nogen.",
+  asReferralNote:
+    "Her står ikke, om en henvisning indeholdt en mistænkt tilstand.",
   asBadTime: "Tidspunktet kunne ikke bruges. Det skal ligge i fortiden.",
   asNotPrinted: "Den tidligere journal udskrives ikke. Læs den på skærmen.",
   asLeftOut: "Det, der ikke er med",

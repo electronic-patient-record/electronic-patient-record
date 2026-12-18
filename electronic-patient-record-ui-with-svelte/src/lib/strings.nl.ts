@@ -1368,6 +1368,8 @@ export const NL: Strings = {
   asChanged: "sindsdien gewijzigd: het dossier zegt dit niet meer",
   asNone:
     "Op dat moment was er geen vermelding opgeslagen. Dit betekent niet dat er geen waren.",
+  asReferralNote:
+    "Hier staat niet of een verwijzing een vermoede aandoening bevatte.",
   asBadTime:
     "Dit moment kon niet worden gebruikt. Het moet in het verleden liggen.",
   asNotPrinted:
