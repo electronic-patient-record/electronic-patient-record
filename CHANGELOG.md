@@ -39,6 +39,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Problems as FHIR Condition (EH-15, in part)
+
+- **Added, clinical:** `GET /fhir/R4/Condition?patient=` and `GET /fhir/R5/Condition?patient=` give a patient's problem list, read-only, to the same people as the JSON list and with the same audit row (H-066). How sure the author was always goes out, as `verificationStatus`. An empty list, and one from which entries are withheld, each carry a warning.
+- **Added, clinical:** a problem entered in error is left out, and `verification-status=entered-in-error` asks for those alone, without their titles. A recorded code is withheld and a note says so. A recorded cause is the HL7 extension `condition-dueTo`.
+- **Verified:** the official HL7 validator accepts a differential, a remission, a refuted and a withdrawn problem, in R4 and R5, with no terminology server, so the codes were not looked up.
+- **Not done / not verified:** no clinician or Clinical Safety Officer has read the mapping. A receiver that ignores `verificationStatus` would show a suspected or ruled out problem as a diagnosis, and no receiver has been tried. There is no read of one `Condition` by its id, no write, no UK Core or US Core claim, and no FHIR for conditions in relatives.
+
 ## 2026-12-18 - The problem list on the patient summary (EH-15, in part)
 
 - **Added, clinical:** the patient summary shows the current problems, each with how sure the author was first, and those that nobody confirmed under their own heading (H-066). Problems no longer current and those ruled out are counted. Entries made in error are left out.

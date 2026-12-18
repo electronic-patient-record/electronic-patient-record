@@ -170,6 +170,17 @@ async fn a_labelled_entry_does_not_appear_and_who_may_label_and_what_break_the_g
             for at in [format!("{one}/versions"), labels.clone()] {
                 assert_eq!(get(&nurse, at).await.0, StatusCode::NOT_FOUND);
             }
+            // Nor is it in FHIR, in either release, and the reader is told that the list is not whole (EH-15).
+            if path == "problems" {
+                for release in ["R4", "R5"] {
+                    let at = format!("/fhir/{release}/Condition?patient={pid}");
+                    let (status, text) = get(&nurse, at.clone()).await;
+                    assert_eq!(status, StatusCode::OK, "{text}");
+                    assert!(!text.contains("QUOKKA") && !text.contains(&id), "{release}: {text}");
+                    assert!(text.contains("1 more withheld"), "{release}: {text}");
+                    assert!(get(&doctor, at).await.1.contains("QUOKKA"), "{release}");
+                }
+            }
             // A write is answered as for an id that is not there (a nurse may write a problem and not a typing).
             let mut said = Vec::new();
             for id in [id.as_str(), "00000000-0000-4000-8000-000000000000"] {

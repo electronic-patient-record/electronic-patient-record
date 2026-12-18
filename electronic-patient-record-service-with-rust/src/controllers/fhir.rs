@@ -24,7 +24,7 @@ use crate::auth::{self, Agent};
 use crate::death::Answer;
 use crate::death_store;
 use crate::interop::fhir_patient::{deceased_element, from_fhir_json, to_fhir, with_death};
-use crate::interop::{fhir_allergy, fhir_audit, fhir_observation};
+use crate::interop::{fhir_allergy, fhir_audit, fhir_condition, fhir_observation};
 use crate::observations_store::StoredObservation;
 use crate::patients_store::{Search, Stored};
 use crate::policy::Subject;
@@ -1104,6 +1104,115 @@ fn observation_bundle(
     }))
 }
 
+type Problems = super::entries::EntryList<crate::problem::ProblemRecord>;
+
+/// A `searchset` of a patient's problems (EH-15), or with `retracted` of those entered in error alone. A list with
+/// nothing in it, and one that may not be whole, each carry a warning: neither says what the patient does not have.
+fn condition_bundle(
+    patient: &str,
+    list: &Problems,
+    retracted: bool,
+) -> Result<serde_json::Value, String> {
+    let mut found = Vec::new();
+    for p in &list.entries {
+        let resource = if retracted {
+            fhir_condition::retracted_to_fhir(p, patient)?
+        } else {
+            fhir_condition::to_fhir(p, patient, &list.entries)?
+        };
+        if let Some(r) = resource {
+            found.push((p.id.clone(), r));
+        }
+    }
+    let warning = |text: String| {
+        serde_json::json!({
+            "resource": {
+                "resourceType": "OperationOutcome",
+                "issue": [{ "severity": "warning", "code": "incomplete", "diagnostics": text }],
+            },
+            "search": { "mode": "outcome" },
+        })
+    };
+    let mut warnings: Vec<serde_json::Value> = list.incomplete().map(warning).into_iter().collect();
+    if found.is_empty() && !retracted {
+        warnings.push(warning(
+            "No problem has been recorded here. This does not mean the patient has none."
+                .to_string(),
+        ));
+    }
+    let mut bundle = if retracted {
+        retracted_bundle("Condition", "problems", found)
+    } else {
+        let entries: Vec<serde_json::Value> = found
+            .into_iter()
+            .map(|(id, resource)| {
+                serde_json::json!({
+                    "fullUrl": crate::public_base::full_url(&format!("{BASE}/Condition/{id}")),
+                    "resource": resource,
+                    "search": { "mode": "match" },
+                })
+            })
+            .collect();
+        serde_json::json!({ "resourceType": "Bundle", "type": "searchset", "entry": entries })
+    };
+    if let Some(entries) = bundle
+        .get_mut("entry")
+        .and_then(serde_json::Value::as_array_mut)
+    {
+        entries.extend(warnings);
+    }
+    Ok(bundle)
+}
+
+/// `GET /fhir/R4/Condition?patient=` (EH-15): the same service function, so the same gate, care relationship, purpose of
+/// use, consent, masking and audit row as `/api/patients/{id}/problems`. A patient or proxy is refused, as there.
+pub(super) async fn search_conditions(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+    Query(params): Query<HashMap<String, String>>,
+) -> Response {
+    let retracted =
+        match refuse_unknown(&params, &["patient", "verification-status"]).and_then(|()| {
+            wants_retracted(
+                &params,
+                "verification-status",
+                fhir_condition::VERIFICATION_STATUS,
+            )
+        }) {
+            Ok(retracted) => retracted,
+            Err(m) => return outcome(StatusCode::BAD_REQUEST, "not-supported", &m),
+        };
+    let Some(patient) = params
+        .get("patient")
+        .map(|p| p.strip_prefix("Patient/").unwrap_or(p))
+        .filter(|p| !p.is_empty())
+    else {
+        return outcome(
+            StatusCode::BAD_REQUEST,
+            "required",
+            "the patient search parameter is required",
+        );
+    };
+    let list: Problems =
+        match super::entries::list_service(&ctx, &agent, &subject, &headers, patient).await {
+            Ok(list) => list,
+            Err(e) if e.status() == StatusCode::FORBIDDEN => {
+                return outcome(
+                    e.status(),
+                    "forbidden",
+                    "forbidden. This does not mean the patient has no problems.",
+                );
+            }
+            Err(e) => return refusal(&e, false),
+        };
+    match condition_bundle(patient, &list, retracted) {
+        Ok(b) => fhir(StatusCode::OK, &b, None),
+        Err(e) => internal(&e),
+    }
+}
+
 /// A `searchset` of a patient's reasonable adjustments, ended ones included, as `Flag`s. A list with
 /// nothing in it carries a warning: none recorded here does not mean the person has no needs.
 fn flag_bundle(
@@ -1464,9 +1573,10 @@ fn mounted_operations() -> std::collections::BTreeMap<String, Vec<serde_json::Va
 /// what `resource_notes` has a case for) are those with something to say; a mounted type missing
 /// from it is still stated, with only its interactions.
 #[cfg(test)]
-const NOTED_TYPES: [&str; 6] = [
+const NOTED_TYPES: [&str; 7] = [
     "Patient",
     "AllergyIntolerance",
+    "Condition",
     "Observation",
     "Flag",
     "Device",
@@ -1490,6 +1600,13 @@ fn resource_notes(kind: &str) -> serde_json::Value {
         }),
         "AllergyIntolerance" => serde_json::json!({
             "documentation": "Search by patient only; read-only. Allergies entered in error are not returned, unless verification-status=entered-in-error asks for those alone: each then says only that it is withdrawn. A result with no allergy in it is never a statement that there are none: it carries an OperationOutcome saying so, unless a clinician has stated no known allergies. verificationStatus and type are not recorded, so are not returned.",
+            "searchParam": [
+                { "name": "patient", "type": "reference", "documentation": "required" },
+                { "name": "verification-status", "type": "token", "documentation": "entered-in-error only" },
+            ],
+        }),
+        "Condition" => serde_json::json!({
+            "documentation": "The problem list; search by patient only; read-only. verificationStatus is always given: a problem that is unconfirmed, provisional, differential or refuted is returned, and is not a diagnosis. Problems entered in error are not returned, unless verification-status=entered-in-error asks for those alone: each then says only that it is withdrawn. A recorded code is not returned, and a note says so. A recorded cause is the condition-dueTo extension, or a note where it is not on the list returned. A result with no problem in it, or that may not be the whole list, carries an OperationOutcome saying so: it is never a statement that there are none.",
             "searchParam": [
                 { "name": "patient", "type": "reference", "documentation": "required" },
                 { "name": "verification-status", "type": "token", "documentation": "entered-in-error only" },
@@ -1560,7 +1677,7 @@ fn capability() -> serde_json::Value {
         "software": { "name": "electronic-patient-record", "version": env!("CARGO_PKG_VERSION") },
         "fhirVersion": crate::standards::FHIR_VERSION,
         "format": ["json"],
-        "description": format!("NOT FOR CLINICAL USE. Patient identity (read, search-type, create and update with If-Match), allergies (search by patient, read-only) and audit events. No history, delete, conditional create, paging or search prefixes. {}", crate::standards::targets_sentence()),
+        "description": format!("NOT FOR CLINICAL USE. Patient identity (read, search-type, create and update with If-Match), allergies and problems (search by patient, read-only) and audit events. No history, delete, conditional create, paging or search prefixes. {}", crate::standards::targets_sentence()),
         "rest": [{ "mode": "server", "resource": resources }],
     });
     // A guide is listed only once claimed (OM-15); FHIR JSON allows no empty array.
@@ -1591,6 +1708,7 @@ pub fn routes() -> Routes {
         .add("/Patient/{id}", put(update_patient))
         .add("/Patient/$match", post(match_patient))
         .add("/AllergyIntolerance", get(search_allergies))
+        .add("/Condition", get(search_conditions))
         .add("/Observation", get(search_observations))
         .add("/Flag", get(search_flags))
         .add("/Device", get(search_devices))
@@ -1661,6 +1779,66 @@ mod tests {
                 )
             })
             .collect()
+    }
+
+    #[test]
+    fn a_problem_search_says_when_it_is_empty_or_not_whole_and_never_shows_a_mistake_unasked() {
+        use crate::entries_store::Stored as Entry;
+        use crate::masking::Completeness;
+        let entry = |id: &str, status: &str| {
+            Entry {
+            id: id.into(),
+            patient_id: "p".into(),
+            version: 1,
+            author: "a".into(),
+            recorded_at: "2026-12-18T09:00:00.000000Z".into(),
+            reason: None,
+            labels: Vec::new(),
+            record: serde_json::from_value(
+                serde_json::json!({ "title": "angina", "certainty": "confirmed", "status": status }),
+            )
+            .unwrap(),
+        }
+        };
+        let bundle = |entries, completeness, retracted| {
+            let list = Problems {
+                entries,
+                completeness,
+                summary: serde_json::Value::Null,
+            };
+            condition_bundle("p", &list, retracted).unwrap()
+        };
+        let shape = |b: &serde_json::Value| -> Vec<String> {
+            kinds(b).into_iter().map(|(_, mode)| mode).collect()
+        };
+        let one = bundle(vec![entry("a", "active")], Completeness::Whole, false);
+        assert_eq!(shape(&one), ["match"]);
+        // Nothing, or nothing but a mistake: a warning, and not the mistake.
+        for entries in [vec![], vec![entry("a", "entered-in-error")]] {
+            let b = bundle(entries, Completeness::Whole, false);
+            assert_eq!(shape(&b), ["outcome"]);
+            assert!(b.to_string().contains("does not mean the patient has none"));
+        }
+        // Not whole, or the reader is not told: said beside what there is, and beside "none recorded".
+        for (c, words) in [
+            (Completeness::Partial { withheld: 2 }, "2 more withheld"),
+            (Completeness::Unstated, "may not be the whole list"),
+        ] {
+            let b = bundle(vec![entry("a", "active")], c, false);
+            assert_eq!(shape(&b), ["match", "outcome"]);
+            assert!(b.to_string().contains(words), "{b}");
+            assert_eq!(shape(&bundle(vec![], c, false)), ["outcome", "outcome"]);
+            // Asked for what was withdrawn, a reader is told too: a withheld mistake is not in it.
+            assert!(bundle(vec![], c, true).to_string().contains(words));
+        }
+        let b = bundle(
+            vec![entry("a", "active"), entry("b", "entered-in-error")],
+            Completeness::Whole,
+            true,
+        );
+        assert_eq!(shape(&b), ["match", "outcome"]);
+        assert_eq!(b["entry"][0]["resource"]["id"], "b");
+        assert!(!b.to_string().contains("angina"), "{b}");
     }
 
     fn observation(status: crate::observations_store::Status) -> StoredObservation {
@@ -2251,6 +2429,7 @@ mod tests {
         // AllergyIntolerance and Observation: the patient, and those entered in error (AG-3), which is the only value.
         for (kind, name) in [
             ("AllergyIntolerance", "verification-status"),
+            ("Condition", "verification-status"),
             ("Observation", "status"),
         ] {
             assert_eq!(stated(kind), set(&["patient", name]));

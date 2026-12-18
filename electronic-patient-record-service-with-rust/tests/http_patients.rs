@@ -302,6 +302,70 @@ async fn fhir_refusals_are_operation_outcomes_and_never_carry_candidates() {
             .await;
         assert_eq!(other.status_code(), StatusCode::BAD_REQUEST);
 
+        // Problems the same way (EH-15): how sure, a cause that is pointed at, and a mistake only when asked for.
+        let title = tag("problem");
+        let record = |certainty: &str, status: &str, due_to: Option<&str>| {
+            let mut r = serde_json::json!({ "title": title, "certainty": certainty, "status": status });
+            if let Some(cause) = due_to {
+                r["due_to"] = serde_json::json!(cause);
+            }
+            r
+        };
+        let mut problems = Vec::new();
+        for r in [record("confirmed", "active", None), record("differential", "active", None)] {
+            let mut r = r;
+            if let Some(first) = problems.first() {
+                r["due_to"] = serde_json::json!(first);
+            }
+            let made = server
+                .post(&format!("/api/patients/{id}/problems"))
+                .json(&serde_json::json!({ "record": r }))
+                .await;
+            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+            let made: serde_json::Value = made.json();
+            problems.push(made["id"].as_str().expect("id").to_string());
+        }
+        let conditions = |r: &str, more: &str| format!("/fhir/{r}/Condition?patient={id}{more}");
+        for release in ["R4", "R5"] {
+            let body: serde_json::Value = server.get(&conditions(release, "")).await.json();
+            let sent: Vec<&serde_json::Value> =
+                body["entry"].as_array().expect("entries").iter().map(|e| &e["resource"]).collect();
+            assert_eq!(sent.len(), 2, "{release}: {body}");
+            for (r, certainty) in sent.iter().zip(["confirmed", "differential"]) {
+                assert_eq!(r["verificationStatus"]["coding"][0]["code"], certainty, "{release}");
+                assert_eq!(r["code"]["text"], title);
+            }
+            assert_eq!(
+                sent[1]["extension"][0]["valueReference"]["reference"],
+                format!("Condition/{}", problems[0])
+            );
+        }
+        let mistake = server
+            .put(&format!("/api/patients/{id}/problems/{}", problems[1]))
+            .json(&serde_json::json!({
+                "record": record("differential", "entered-in-error", Some(&problems[0])),
+                "expected_version": 1, "reason": "wrong patient"
+            }))
+            .await;
+        assert_eq!(mistake.status_code(), StatusCode::OK, "{}", mistake.text());
+        for release in ["R4", "R5"] {
+            let plain = server.get(&conditions(release, "")).await.text();
+            assert!(plain.contains(&problems[0]) && !plain.contains(&problems[1]), "{release}: {plain}");
+            let asked = server
+                .get(&conditions(release, "&verification-status=entered-in-error"))
+                .await;
+            assert_eq!(asked.status_code(), StatusCode::OK, "{release}: {}", asked.text());
+            let body: serde_json::Value = asked.json();
+            assert_eq!(body["entry"][0]["resource"]["id"], problems[1], "{release}: {body}");
+            assert!(!body.to_string().contains(&title), "{release}: {body}");
+        }
+        for (more, status) in [
+            ("&verification-status=confirmed", StatusCode::BAD_REQUEST),
+            ("&clinical-status=active", StatusCode::BAD_REQUEST),
+        ] {
+            assert_eq!(server.get(&conditions("R4", more)).await.status_code(), status, "{more}");
+        }
+
         // A duplicate through FHIR: 409, an OperationOutcome, no candidates.
         let mut dup = resource.clone();
         dup.as_object_mut().unwrap().remove("id");

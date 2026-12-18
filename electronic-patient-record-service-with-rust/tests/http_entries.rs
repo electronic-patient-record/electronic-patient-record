@@ -194,7 +194,12 @@ async fn who_may_record_read_and_retract_a_problem_or_a_relative_history_entry()
             }
             // Reads: the list, as at now, and the versions, for the same people.
             let past = format!("{url}/as-at?time={}", now());
-            for path in [url.clone(), past.clone(), format!("{entry}/versions")] {
+            let mut reads = vec![url.clone(), past.clone(), format!("{entry}/versions")];
+            // FHIR answers the same people, and refuses the same (EH-15).
+            if kind == "problems" {
+                reads.extend(["R4", "R5"].map(|r| format!("/fhir/{r}/Condition?patient={pid}")));
+            }
+            for path in reads {
                 for (token, expected) in [
                     (&clinician, StatusCode::OK),
                     (&nurse, StatusCode::OK),

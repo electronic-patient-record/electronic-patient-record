@@ -83,6 +83,22 @@ pub struct EntryList<R> {
     pub summary: serde_json::Value,
 }
 
+impl<R> EntryList<R> {
+    /// What a reader who cannot see the completeness is told when this may not be the whole list; `None` when it is.
+    pub(super) fn incomplete(&self) -> Option<String> {
+        match self.completeness {
+            Completeness::Whole => None,
+            Completeness::Partial { withheld } => Some(format!(
+                "{withheld} more withheld from this reader: this is not the whole list."
+            )),
+            Completeness::Unstated => Some(
+                "Some entries may be withheld from this reader: this may not be the whole list."
+                    .to_string(),
+            ),
+        }
+    }
+}
+
 /// A patient's entries as they stood at a past time.
 #[derive(Debug, Serialize)]
 pub struct EntriesAsAt<R> {
@@ -263,33 +279,44 @@ pub(super) async fn list<R: Entry>(
     headers: HeaderMap,
     Path(patient): Path<String>,
 ) -> Response {
-    let read = async {
-        let action = (policy::Action::Read, Action::Read);
-        let caller = Caller::gate::<R>(&ctx, &agent, &subject, &headers, &patient, action).await?;
-        let viewer = caller.decider.viewer();
-        let view = match store::list::<R>(&ctx.pool(), &patient, &viewer).await {
-            Ok(view) => view,
-            Err(e) => return Err(caller.fail::<R>(Action::Read, e).await),
-        };
-        caller.decider.note(&viewer);
-        let summary = view.summary();
-        let detail =
-            serde_json::json!({ "entries": view.entries.len(), "summary": summary.get("state") });
-        caller
-            .read::<R>(with_records(
-                with_withheld(detail, view.completeness),
-                &patient,
-                view.entries.iter().map(|e| e.patient_id.as_str()),
-            ))
-            .await?;
-        Ok(Json(EntryList {
-            entries: view.entries,
-            completeness: view.completeness,
-            summary,
-        })
-        .into_response())
+    answer(
+        list_service::<R>(&ctx, &agent, &subject, &headers, &patient)
+            .await
+            .map(|list| Json(list).into_response()),
+    )
+}
+
+/// The same list for another writer of it (FHIR, EH-15): the same gate, masking and audit row.
+pub(super) async fn list_service<R: Entry>(
+    ctx: &AppContext,
+    agent: &Agent,
+    subject: &Subject,
+    headers: &HeaderMap,
+    patient: &str,
+) -> Result<EntryList<R>, ApiError> {
+    let action = (policy::Action::Read, Action::Read);
+    let caller = Caller::gate::<R>(ctx, agent, subject, headers, patient, action).await?;
+    let viewer = caller.decider.viewer();
+    let view = match store::list::<R>(&ctx.pool(), patient, &viewer).await {
+        Ok(view) => view,
+        Err(e) => return Err(caller.fail::<R>(Action::Read, e).await),
     };
-    answer(read.await)
+    caller.decider.note(&viewer);
+    let summary = view.summary();
+    let detail =
+        serde_json::json!({ "entries": view.entries.len(), "summary": summary.get("state") });
+    caller
+        .read::<R>(with_records(
+            with_withheld(detail, view.completeness),
+            patient,
+            view.entries.iter().map(|e| e.patient_id.as_str()),
+        ))
+        .await?;
+    Ok(EntryList {
+        entries: view.entries,
+        completeness: view.completeness,
+        summary,
+    })
 }
 
 /// The entries as they stood at `time`. The access decision is today's. Audited with the time asked for.

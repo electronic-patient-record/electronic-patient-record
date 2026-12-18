@@ -16,7 +16,8 @@ use electronic_patient_record::allergies::{
 };
 use electronic_patient_record::audit::AuditRow;
 use electronic_patient_record::interop::{
-    fhir_allergy, fhir_audit, fhir_device, fhir_flag, fhir_observation, fhir_patient,
+    fhir_allergy, fhir_audit, fhir_condition, fhir_device, fhir_flag, fhir_observation,
+    fhir_patient,
 };
 use electronic_patient_record::observations::{AbsentReason, Flag, Range};
 use electronic_patient_record::observations_store::{
@@ -128,6 +129,42 @@ fn audit_row() -> AuditRow {
         digest: None,
         prev_digest: None,
     }
+}
+
+/// A problem as `/fhir/R4/Condition` serves it (EH-15), beside the cause it names.
+fn condition(certainty: &str, status: &str) -> Value {
+    let stored = |id: &str, record: Value| electronic_patient_record::entries_store::Stored {
+        id: id.into(),
+        patient_id: PATIENT.into(),
+        version: 2,
+        author: "someone".into(),
+        recorded_at: "2026-12-18T09:00:00.000000Z".into(),
+        reason: None,
+        labels: Vec::new(),
+        record: serde_json::from_value(record).unwrap(),
+    };
+    let cause = "66666666-6666-4666-8666-666666666666";
+    let mut record = json!({
+        "title": "chest pain", "certainty": certainty, "status": status, "severity": "moderate",
+        "body_site": "chest", "onset": "2019", "due_to": cause,
+        "coding": { "system": "http://snomed.info/sct", "code": "29857009" },
+    });
+    if status != "active" {
+        record["abated"] = json!("2020-05");
+    }
+    let all = [
+        stored(
+            cause,
+            json!({ "title": "angina", "certainty": "refuted", "status": "inactive" }),
+        ),
+        stored("77777777-7777-4777-8777-777777777777", record),
+    ];
+    let sent = if status == "entered-in-error" {
+        fhir_condition::retracted_to_fhir(&all[1], PATIENT)
+    } else {
+        fhir_condition::to_fhir(&all[1], PATIENT, &all)
+    };
+    json!(sent.unwrap().unwrap())
 }
 
 /// An implant as `/fhir/R4/Device` serves it (OM-8): in place, removed, or entered in error.
@@ -338,6 +375,16 @@ fn resources() -> Vec<(&'static str, Value)> {
         ("allergy-disputed", allergy_disputed),
         ("allergy-retracted", allergy_retracted),
         ("allergy-late", allergy_late),
+        (
+            "condition-differential",
+            condition("differential", "active"),
+        ),
+        ("condition-remission", condition("confirmed", "remission")),
+        ("condition-refuted", condition("refuted", "inactive")),
+        (
+            "condition-retracted",
+            condition("confirmed", "entered-in-error"),
+        ),
         ("flag-late", flag_late),
         ("observation-retracted", vital_retracted),
         ("patient-searchset", bundle),

@@ -22126,6 +22126,47 @@
         "x-epr-resource": "AuditLog"
       }
     },
+    "/fhir/R4/Condition": {
+      "get": {
+        "operationId": "getFhirR4Condition",
+        "responses": {
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "No valid token."
+          },
+          "403": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "The policy engine refused the request; the refusal is audited."
+          },
+          "default": {
+            "description": "Bodies are not described in this document; see spec/09-api-surface.md."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "GET /fhir/R4/Condition",
+        "tags": [
+          "fhir-r4"
+        ],
+        "x-epr-action": "Read",
+        "x-epr-resource": "Condition"
+      }
+    },
     "/fhir/R4/Device": {
       "get": {
         "operationId": "getFhirR4Device",
@@ -22601,6 +22642,47 @@
         ],
         "x-epr-action": "Read",
         "x-epr-resource": "AllergyIntolerance"
+      }
+    },
+    "/fhir/R5/Condition": {
+      "get": {
+        "operationId": "getFhirR5Condition",
+        "responses": {
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "No valid token."
+          },
+          "403": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "The policy engine refused the request; the refusal is audited."
+          },
+          "default": {
+            "description": "Bodies are not described in this document; see spec/09-api-surface.md."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "GET /fhir/R5/Condition",
+        "tags": [
+          "fhir-r5"
+        ],
+        "x-epr-action": "Read",
+        "x-epr-resource": "Condition"
       }
     },
     "/fhir/R5/Device/{id}": {

@@ -98,6 +98,19 @@ fn retype(value: &mut serde_json::Value) {
                     }
                 }
             }
+            // R5 requires `clinicalStatus` on a `Condition`, and R4 forbids it on one entered in error (`con-5`), which is
+            // the only one this service writes without it. R5 has a word for a status that is not stated.
+            if map.get("resourceType").and_then(|t| t.as_str()) == Some("Condition")
+                && !map.contains_key("clinicalStatus")
+            {
+                map.insert(
+                    "clinicalStatus".into(),
+                    serde_json::json!({ "coding": [{
+                        "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                        "code": "unknown",
+                    }] }),
+                );
+            }
             map.values_mut().for_each(retype);
         }
         _ => {}
@@ -282,6 +295,25 @@ async fn search_observations(
     .await
 }
 
+/// `GET /fhir/R5/Condition` (EH-15): the R4 search, converted. A conversion that loses anything fails the response.
+async fn search_conditions(
+    OriginalUri(uri): OriginalUri,
+    state: State<AppContext>,
+    agent: Extension<Agent>,
+    subject: Extension<Subject>,
+    headers: HeaderMap,
+    params: Query<HashMap<String, String>>,
+) -> Response {
+    if let Some(refused) = wrong_release(&headers) {
+        return refused;
+    }
+    derive(
+        r4::search_conditions(state, agent, subject, headers, params).await,
+        &request_of(&uri),
+    )
+    .await
+}
+
 /// `GET /fhir/R5/Flag`: the R4 search, converted. A conversion that loses anything fails the response.
 async fn search_flags(
     OriginalUri(uri): OriginalUri,
@@ -350,10 +382,11 @@ fn capability() -> serde_json::Value {
         "software": { "name": "electronic-patient-record", "version": env!("CARGO_PKG_VERSION") },
         "fhirVersion": "5.0.0",
         "format": ["json"],
-        "description": "NOT FOR CLINICAL USE. A read-only R5 view derived from the R4 record: Patient (read, search-type), AllergyIntolerance, Observation and Flag (search-type, by patient), DeviceAssociation (search-type, by patient, with each Device included) and Device (read), written as R5 since R5 Device has no patient. Base R5 only: no UK Core or US Core conformance is claimed. A resource that cannot be converted without losing something is not served.",
+        "description": "NOT FOR CLINICAL USE. A read-only R5 view derived from the R4 record: Patient (read, search-type), AllergyIntolerance, Condition, Observation and Flag (search-type, by patient), DeviceAssociation (search-type, by patient, with each Device included) and Device (read), written as R5 since R5 Device has no patient. Base R5 only: no UK Core or US Core conformance is claimed. A resource that cannot be converted without losing something is not served.",
         "rest": [{ "mode": "server", "resource": [
             read_search("Patient", &["read", "search-type"]),
             read_search("AllergyIntolerance", &["search-type"]),
+            read_search("Condition", &["search-type"]),
             read_search("Observation", &["search-type"]),
             read_search("Flag", &["search-type"]),
             read_search("DeviceAssociation", &["search-type"]),
@@ -379,6 +412,7 @@ pub fn routes() -> Routes {
         .add("/Patient", get(search_patients))
         .add("/Patient/{id}", get(read_patient))
         .add("/AllergyIntolerance", get(search_allergies))
+        .add("/Condition", get(search_conditions))
         .add("/Observation", get(search_observations))
         .add("/Flag", get(search_flags))
         .add("/DeviceAssociation", get(search_device_associations))
@@ -442,6 +476,69 @@ mod tests {
         let mut typed = allergy(json!({ "manifestation": [{ "text": "rash" }] }));
         typed["type"] = json!("allergy");
         assert!(to_r5(&typed, "/fhir/R5/x").is_err());
+    }
+
+    #[test]
+    fn a_problem_converts_whole_and_one_withdrawn_gets_the_status_r5_requires() {
+        use crate::entries_store::Stored;
+        use crate::interop::fhir_condition::{DUE_TO, retracted_to_fhir, to_fhir};
+        let stored = |id: &str, record: serde_json::Value| Stored {
+            id: id.into(),
+            patient_id: "p1".into(),
+            version: 2,
+            author: "a".into(),
+            recorded_at: "2026-12-18T09:00:00.000000Z".into(),
+            reason: None,
+            labels: Vec::new(),
+            record: serde_json::from_value(record).unwrap(),
+        };
+        let cause = "11111111-1111-4111-8111-111111111112";
+        let all = [
+            stored(
+                cause,
+                json!({ "title": "angina", "certainty": "refuted", "status": "inactive" }),
+            ),
+            stored(
+                "c2",
+                json!({ "title": "chest pain", "certainty": "differential", "status": "resolved",
+                "severity": "mild", "body_site": "chest", "onset": "2019", "abated": "2020-05", "due_to": cause,
+                "coding": { "system": "http://snomed.info/sct", "code": "29857009" } }),
+            ),
+        ];
+        for s in &all {
+            let r4 = json!(to_fhir(s, "p1", &all).unwrap());
+            let r5 = to_r5(&r4, "/fhir/R5/x").unwrap();
+            for key in [
+                "clinicalStatus",
+                "verificationStatus",
+                "category",
+                "code",
+                "severity",
+                "bodySite",
+                "onsetDateTime",
+                "abatementDateTime",
+                "note",
+                "extension",
+            ] {
+                assert_eq!(r5.get(key), r4.get(key), "{key}");
+            }
+        }
+        let effect = json!(to_fhir(&all[1], "p1", &all).unwrap());
+        assert_eq!(effect["extension"][0]["url"], DUE_TO);
+        let mistake = stored(
+            "c3",
+            json!({ "title": "x", "certainty": "confirmed", "status": "entered-in-error" }),
+        );
+        let r5 = to_r5(
+            &json!(retracted_to_fhir(&mistake, "p1").unwrap()),
+            "/fhir/R5/x",
+        )
+        .unwrap();
+        assert_eq!(r5["clinicalStatus"]["coding"][0]["code"], "unknown");
+        assert_eq!(
+            r5["verificationStatus"]["coding"][0]["code"],
+            "entered-in-error"
+        );
     }
 
     #[test]

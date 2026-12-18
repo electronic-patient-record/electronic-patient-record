@@ -56,6 +56,8 @@ fn patient_scoped(template: &str) -> bool {
         || template.starts_with("/fhir/R5/Patient/{id}")
         || template.starts_with("/fhir/R4/AllergyIntolerance")
         || template.starts_with("/fhir/R5/AllergyIntolerance")
+        || template.starts_with("/fhir/R4/Condition")
+        || template.starts_with("/fhir/R5/Condition")
         || template.starts_with("/fhir/R4/Observation")
         || template.starts_with("/fhir/R5/Observation")
         || template.starts_with("/fhir/R4/Flag")

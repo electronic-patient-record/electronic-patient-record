@@ -151,6 +151,9 @@ const OUTPUT: &[(&str, &str, Label)] = &[
     ("GET", "/fhir/R4/Patient", NotApplied),
     ("GET", "/fhir/R4/Patient/{id}", NotApplied),
     ("GET", "/fhir/R4/AllergyIntolerance", NotApplied),
+    // Through `entries::list_service`, which withholds as the JSON list does.
+    ("GET", "/fhir/R4/Condition", Withheld),
+    ("GET", "/fhir/R5/Condition", Withheld),
     ("GET", "/fhir/R4/Observation", NotApplied),
     ("GET", "/fhir/R4/Flag", NotApplied),
     ("GET", "/fhir/R4/Device", NotApplied),

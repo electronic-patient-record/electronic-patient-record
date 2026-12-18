@@ -128,6 +128,7 @@ async fn nothing_about_a_person_reaches_a_log_line() {
             format!("/fhir/R4/Patient/{id}"),
             format!("/api/patients/{id}/allergies"),
             format!("/fhir/R4/AllergyIntolerance?patient={id}"),
+            format!("/fhir/R4/Condition?patient={id}"),
             format!("/api/patients/{id}/observations"),
         ] {
             let got = server.get(&url).await;
