@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - A comparison with five other systems (AS-10)
+
+- **Added:** `COMPARISONS.md`, this project beside OpenEMR, OpenMRS, Medplum, HAPI FHIR and EHRbase. It says first that anyone who needs software to care for patients now should choose one of the others, and lists where this project is behind before where it does something they were not seen to do.
+- **Not done / not verified:** nothing was installed or run side by side. Of what it says about the others, part was found in their repositories on 2026-12-18 (the files exist; how well they work was not looked at), and the rest is from the scan of 2026-10-30 and was not read again. No one from those projects has seen it.
+
 ## 2026-12-18 - The printing pages say which version they showed (OM-5; H-089)
 
 - **Added:** the record, summary and emergency pages send the version of the identity record on the screen when a print is recorded, from the Print button and from the browser's own print. A page that could not read the record sends none.

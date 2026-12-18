@@ -676,7 +676,7 @@ an exception is theirs to approve and is recorded here. Branch `audit/gpt-6.2-as
   documents for the chief clinical information officer, Caldicott guardian,
   clinical safety officer, CIO, CISO and data protection officer.
   **Acceptance:** linked from `index.md`.
-- [ ] **AS-10 (S) — Comparisons.** `COMPARISONS.md` against OpenEMR,
+- [x] **AS-10 (S) — Comparisons.** **Done 2026-12-18:** [`COMPARISONS.md`](COMPARISONS.md), each claim about another project marked read that day, taken from the October scan, or unverified. `COMPARISONS.md` against OpenEMR,
   OpenMRS, Medplum, HAPI FHIR and EHRbase, stating plainly where we are
   behind.
   **Acceptance:** each claim is sourced or marked unverified.
