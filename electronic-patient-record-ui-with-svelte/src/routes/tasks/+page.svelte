@@ -12,6 +12,8 @@
     loadTasks,
     type TaskItem,
   } from "#lib/tasks.js";
+  import DataAge from "#lib/DataAge.svelte";
+  import { ListRead } from "#lib/list-read.svelte.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import { ltr, TEXT } from "#lib/i18n.js";
@@ -20,6 +22,7 @@
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
   const busy = new Busy();
   let team = $state<string>("clinician");
+  const read = new ListRead();
   let items = $state<TaskItem[] | null>(null);
   let limit = $state(200);
   let more = $state(false);
@@ -39,6 +42,7 @@
     if (!keepMessage) message = null;
     const res = await loadTasks(forTeam);
     if (forTeam !== team || mine !== ticket) return;
+    if (read.keeps(res.status, items !== null)) return;
     if (res.status === 403) {
       // The list is only for those who hold the team's role: never read as "no tasks".
       items = null;
@@ -64,7 +68,11 @@
   }
   $effect(() => {
     void team;
-    untrack(() => void load());
+    untrack(() => {
+      // Another team's tasks are never shown, or kept, under this one's name.
+      items = null;
+      void load();
+    });
   });
 
   function open(t: TaskItem) {
@@ -122,6 +130,16 @@
   <button type="submit" disabled={busy.on}>{TEXT.tkShow}</button>
 </form>
 <Said bind:message />
+{#if read.at}
+  <DataAge
+    list
+    lastRead={read.at}
+    failed={read.failed}
+    {zone}
+    busy={busy.on}
+    onagain={() => void busy.run(() => load())}
+  />
+{/if}
 {#if items !== null}
   {#if items.length === 0}
     <p>{TEXT.tkNone}</p>

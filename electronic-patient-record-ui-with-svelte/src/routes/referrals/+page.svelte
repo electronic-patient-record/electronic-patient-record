@@ -11,6 +11,8 @@
     type WorkItem,
   } from "#lib/referral-worklist.js";
   import { refreshWorklistCount } from "#lib/feed-count.svelte.js";
+  import DataAge from "#lib/DataAge.svelte";
+  import { ListRead } from "#lib/list-read.svelte.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import { TEXT } from "#lib/i18n.js";
@@ -18,6 +20,7 @@
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
   const busy = new Busy();
+  const read = new ListRead();
   let items = $state<WorkItem[] | null>(null);
   let limit = $state(50);
   // The service says when the list was cut short (PR-1); an older one says nothing, so a full list counts as cut.
@@ -28,6 +31,7 @@
 
   async function load() {
     const res = await loadWorklist();
+    if (read.keeps(res.status, items !== null)) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       items = null;
@@ -39,7 +43,10 @@
       untimed = res.body.untimed;
       siteZone = res.body.site_time_zone;
       void refreshWorklistCount();
-    } else message = TEXT.error;
+    } else {
+      items = null;
+      message = TEXT.error;
+    }
   }
   $effect(() => {
     void load();
@@ -66,6 +73,16 @@
 <p>{TEXT.wlIntro}</p>
 <Said bind:message />
 {#if untimedWarning(untimed)}<p role="status">{untimedWarning(untimed)}</p>{/if}
+{#if read.at}
+  <DataAge
+    list
+    lastRead={read.at}
+    failed={read.failed}
+    zone={siteZone}
+    busy={busy.on}
+    onagain={() => void busy.run(load)}
+  />
+{/if}
 {#if items !== null}
   {#if items.length === 0}
     <p>{TEXT.wlNone}</p>

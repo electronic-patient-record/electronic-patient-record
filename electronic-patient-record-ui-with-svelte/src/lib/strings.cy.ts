@@ -1087,6 +1087,9 @@ export const CY: Strings = {
   dataReadAt: "Darllenwyd y cofnod am {time}.",
   dataReadOld:
     "Nid yw'r dudalen hon yn diweddaru ei hun. Fe'i darllenwyd am {time}. Darllenwch hi eto cyn gweithredu arni.",
+  listReadAt: "Darllenwyd y rhestr am {time}.",
+  listMayBeOld:
+    "Efallai nad yw'r rhestr hon yn gyfredol: fe'i darllenwyd ddiwethaf am {time} ac mae'r gwiriad diweddaraf wedi methu neu'n hwyr. Gwiriwch eich cysylltiad.",
   dataReadAgain: "Darllen eto",
   dataMayBeOld:
     "Efallai nad yw'r cofnod hwn yn gyfredol: cafodd ei ddarllen ddiwethaf am {time} ac mae'r gwiriad diweddaraf wedi methu neu'n hwyr. Gwiriwch eich cysylltiad.",

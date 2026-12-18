@@ -1084,6 +1084,9 @@ export const FR: Strings = {
   dataReadAt: "Dossier lu à {time}.",
   dataReadOld:
     "Cette page ne se met pas à jour toute seule. Elle a été lue à {time}. Relisez-la avant d'agir en conséquence.",
+  listReadAt: "Liste lue à {time}.",
+  listMayBeOld:
+    "Cette liste n'est peut-être pas à jour : elle a été lue pour la dernière fois à {time} et la dernière vérification a échoué ou est en retard. Vérifiez votre connexion.",
   dataReadAgain: "Relire",
   dataMayBeOld:
     "Ce dossier n'est peut-être pas à jour : il a été lu pour la dernière fois à {time} et la dernière vérification a échoué ou est en retard. Vérifiez votre connexion.",

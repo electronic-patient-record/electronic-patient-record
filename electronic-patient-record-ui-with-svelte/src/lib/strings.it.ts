@@ -1084,6 +1084,9 @@ export const IT: Strings = {
   dataReadAt: "Cartella letta alle {time}.",
   dataReadOld:
     "Questa pagina non si aggiorna da sola. È stata letta alle {time}. Rileggerla prima di agire in base a essa.",
+  listReadAt: "Elenco letto alle {time}.",
+  listMayBeOld:
+    "Questo elenco potrebbe non essere aggiornato: è stato letto l'ultima volta alle {time} e l'ultimo controllo non è riuscito o è in ritardo. Verifichi la connessione.",
   dataReadAgain: "Leggi di nuovo",
   dataMayBeOld:
     "Questa cartella potrebbe non essere aggiornata: è stata letta l'ultima volta alle {time} e l'ultimo controllo è fallito o è in ritardo. Controlla la connessione.",

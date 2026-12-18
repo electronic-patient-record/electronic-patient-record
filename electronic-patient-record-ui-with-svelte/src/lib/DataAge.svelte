@@ -11,6 +11,7 @@
     failed,
     zone = "UTC",
     busy = false,
+    list = false,
     onagain,
   }: {
     lastRead: Date;
@@ -18,6 +19,8 @@
     failed: boolean;
     zone?: string;
     busy?: boolean;
+    /** It is a list across patients, not one patient's record. */
+    list?: boolean;
     onagain: () => void;
   } = $props();
 
@@ -39,10 +42,18 @@
 
 {#if stale}
   <p role="alert">
-    <strong>{say(failed ? TEXT.dataMayBeOld : TEXT.dataReadOld)}</strong>
+    <strong>
+      {say(
+        !failed
+          ? TEXT.dataReadOld
+          : list
+            ? TEXT.listMayBeOld
+            : TEXT.dataMayBeOld,
+      )}
+    </strong>
   </p>
 {:else}
-  <p class="read-at">{say(TEXT.dataReadAt)}</p>
+  <p class="read-at">{say(list ? TEXT.listReadAt : TEXT.dataReadAt)}</p>
 {/if}
 <p class="no-print">
   <button type="button" disabled={busy} onclick={onagain}>

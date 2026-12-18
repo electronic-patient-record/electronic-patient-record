@@ -978,6 +978,9 @@ export const ZH_TW: Strings = {
   dataReadAt: "記錄讀取於 {time}。",
   dataReadOld:
     "此頁面不會自動更新。讀取時間為 {time}。在據此採取行動之前，請重新讀取。",
+  listReadAt: "清單讀取時間：{time}。",
+  listMayBeOld:
+    "此清單可能不是最新的：上次讀取時間為 {time}，最近一次檢查失敗或已逾期。請檢查您的連線。",
   dataReadAgain: "重新讀取",
   dataMayBeOld:
     "此記錄可能不是最新的：最近一次讀取在 {time}，而最新的檢查失敗或已逾期。請檢查您的網路連線。",

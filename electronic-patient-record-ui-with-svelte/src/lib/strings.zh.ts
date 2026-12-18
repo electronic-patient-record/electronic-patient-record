@@ -992,6 +992,9 @@ export const ZH: Strings = {
   dataReadAt: "记录读取于 {time}。",
   dataReadOld:
     "此页面不会自动更新。读取时间为 {time}。在据此采取行动之前，请重新读取。",
+  listReadAt: "列表读取时间：{time}。",
+  listMayBeOld:
+    "此列表可能不是最新的：上次读取时间为 {time}，最近一次检查失败或已逾期。请检查您的连接。",
   dataReadAgain: "重新读取",
   dataMayBeOld:
     "此记录可能不是最新的：最近一次读取在 {time}，而最新的检查失败或已逾期。请检查您的网络连接。",

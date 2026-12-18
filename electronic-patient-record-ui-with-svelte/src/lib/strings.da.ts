@@ -1056,6 +1056,9 @@ export const DA: Strings = {
   dataReadAt: "Journalen læst kl. {time}.",
   dataReadOld:
     "Denne side opdaterer ikke sig selv. Den blev læst {time}. Læs den igen, før du handler ud fra den.",
+  listReadAt: "Listen blev læst {time}.",
+  listMayBeOld:
+    "Denne liste er muligvis ikke aktuel: den blev sidst læst {time}, og det seneste tjek mislykkedes eller er forsinket. Kontrollér din forbindelse.",
   dataReadAgain: "Læs igen",
   dataMayBeOld:
     "Denne journal er måske ikke aktuel: den blev sidst læst kl. {time}, og den seneste kontrol mislykkedes eller er forsinket. Kontrollér din forbindelse.",

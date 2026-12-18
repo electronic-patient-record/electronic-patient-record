@@ -9058,6 +9058,170 @@ test("a pain score is recorded by keyboard, with nothing chosen beforehand and t
   expect(sent[3]!.key).not.toBe(sent[2]!.key);
 });
 
+// Each worklist: where it is read from, what one entry says, and the answer that holds it.
+const LISTS: [path: string, shown: string | RegExp, answer: () => object][] = [
+  [
+    "tasks",
+    "Triage the referral",
+    () => ({
+      team: "clinician",
+      site_time_zone: "UTC",
+      items: [
+        {
+          id: "33333333-3333-4333-8333-333333333333",
+          patient_id: ANN.id,
+          version: 1,
+          rule: "triage",
+          rule_version: 1,
+          team: "clinician",
+          status: "open",
+          title: "Triage the referral",
+          due_on: "2999-12-31",
+          reminders: [],
+          late_reminder: "send-once",
+          source: { kind: "referral", id: "ref-1" },
+          author: "rule:triage@1",
+          recorded_at: "2000-01-01T00:00:00.000000Z",
+          close_reason: null,
+          cancelled_by: null,
+          reminded_on: null,
+        },
+      ],
+    }),
+  ],
+  [
+    "referrals",
+    /^Declined/,
+    () => ({ items: [WORK()], site_time_zone: "America/New_York" }),
+  ],
+  [
+    "watch-list",
+    "Last day 2026-10-01",
+    () => ({
+      items: [],
+      lapsed: [
+        {
+          id: "b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2",
+          version: 1,
+          patient_id: ANN.id,
+          since: "2026-09-01T09:00:00.000000Z",
+          until: "2026-10-01",
+        },
+      ],
+      lapsed_more: false,
+    }),
+  ],
+  [
+    "overdue-reviews",
+    "Check was due by 2026-10-21",
+    () => ({
+      accountable_role: "on-duty-clinician",
+      items: [
+        {
+          adjustment_id: "22222222-2222-4222-8222-222222222222",
+          patient_id: ANN.id,
+          version: 1,
+          review_by: "2026-10-21",
+          contact_held: false,
+        },
+      ],
+    }),
+  ],
+  [
+    "disclosure-reviews",
+    "Due a look on 2026-12-01",
+    () => ({
+      items: [
+        {
+          disclosure_id: "33333333-3333-4333-8333-333333333333",
+          patient_id: ANN.id,
+          version: 1,
+          review_on: "2026-12-01",
+          told: "not-yet",
+        },
+      ],
+    }),
+  ],
+  [
+    "death-reports",
+    "Reported 2026-10-21 09:00 UTC",
+    () => ({
+      accountable_role: "on-duty-clinician",
+      site_time_zone: "UTC",
+      items: [
+        {
+          assertion_id: "11111111-1111-4111-8111-111111111111",
+          patient_id: ANN.id,
+          version: 1,
+          reported_at: "2026-10-21T09:00:00.000000Z",
+        },
+      ],
+    }),
+  ],
+];
+for (const [path, shown, answer] of LISTS)
+  test(`the ${path} list says when it was read, and stays when it cannot be read again (EC-12, H-016)`, async ({
+    page,
+  }) => {
+    await page.clock.install();
+    let status: number | null = 200;
+    let reads = 0;
+    const api = path === "referrals" ? "referrals/worklist" : path;
+    await page.route(
+      (url) => url.pathname.endsWith(`/api/proxy/api/${api}`),
+      (route) => {
+        reads++;
+        return status === null
+          ? route.abort("failed")
+          : json(
+              route,
+              status,
+              status === 200 ? { limit: 50, more: false, ...answer() } : {},
+            );
+      },
+    );
+    await page.goto(`/en-001/${path}`);
+    const main = page.getByRole("main");
+    const entry = main.getByText(shown).first();
+    await expect(entry).toBeVisible();
+    await expect(main).toContainText("List read at");
+    const before = reads;
+
+    // Old: it says so and has not looked by itself.
+    await page.clock.runFor(180_000);
+    const alert = main.getByRole("alert");
+    await expect(alert).toContainText("Read it again before you act on it.");
+    expect(reads).toBe(before);
+    await axe(page);
+
+    // No answer: an empty page could be read as nothing to do, so the list stays and says it may be old.
+    status = null;
+    const again = main.getByRole("button", { name: "Read again" });
+    await again.click();
+    await expect(alert).toContainText("This list may not be current");
+    await expect(entry).toBeVisible();
+
+    status = 200;
+    await again.click();
+    await expect(alert).toHaveCount(0);
+    await expect(main).toContainText("List read at");
+
+    if (path === "tasks") {
+      // Another team's list that cannot be read is not the first team's under its name.
+      status = null;
+      await main.getByLabel("Team").selectOption("nurse");
+      await expect(main.getByRole("status")).toBeVisible();
+      await expect(entry).toHaveCount(0);
+      await expect(again).toHaveCount(0);
+      return;
+    }
+    // The reader may no longer see it: nothing of it stays.
+    status = 403;
+    await again.click();
+    await expect(entry).toHaveCount(0);
+    await expect(again).toHaveCount(0);
+  });
+
 for (const sheet of ["emergency", "summary"])
   test(`the ${sheet} page says when it was read, says when that is old, and keeps what it shows when it cannot be read again (EC-12)`, async ({
     page,

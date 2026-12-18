@@ -1051,6 +1051,9 @@ export const VI: Strings = {
   dataReadAt: "Hồ sơ được đọc lúc {time}.",
   dataReadOld:
     "Trang này không tự cập nhật. Trang được đọc lúc {time}. Hãy đọc lại trước khi hành động dựa vào trang này.",
+  listReadAt: "Danh sách được đọc lúc {time}.",
+  listMayBeOld:
+    "Danh sách này có thể không còn mới: lần đọc gần nhất là lúc {time} và lần kiểm tra mới nhất đã thất bại hoặc quá hạn. Hãy kiểm tra kết nối.",
   dataReadAgain: "Đọc lại",
   dataMayBeOld:
     "Hồ sơ này có thể không còn mới: nó được đọc lần cuối lúc {time} và lần kiểm tra gần nhất đã thất bại hoặc quá hạn. Hãy kiểm tra kết nối của quý vị.",

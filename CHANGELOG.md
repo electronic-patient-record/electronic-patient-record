@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - Each worklist says how old it is (EC-12, in part; H-016)
+
+- **Added, clinical:** tasks, referral replies, my watch list, overdue checks, disclosures to look at again and reports of death say when they were read, warn after 2.5 minutes that they do not update themselves, and have "Read again". When reading again gets no answer, the list stays and the page says it may not be current.
+- **Fixed, clinical:** on the task list, choosing another team left the first team's tasks on screen under the new team's name until the answer came.
+- **Not done / not verified:** the past-time and compare pages and the administrators' lists do not say their age. Three of the lists show the time in UTC, since their answers do not carry the site's zone. Nobody has judged whether 2.5 minutes is right for a worklist. Tested with stubbed answers, not against a real service. No speaker has read the translations (machine-written, 21 languages).
+
 ## 2026-12-18 - "Recorded" no longer stays beside the next entry (CQ-78; H-018)
 
 - **Fixed, clinical:** on every form that writes, the message that an entry was recorded stayed on the page while the next one was being typed, where it could be read as being about that one. It now goes at the first change to a field of the same section. A refusal, a conflict and "It is not known whether this was saved" stay.

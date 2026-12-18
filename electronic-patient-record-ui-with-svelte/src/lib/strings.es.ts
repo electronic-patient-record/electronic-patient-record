@@ -1080,6 +1080,9 @@ export const ES: Strings = {
   dataReadAt: "Historia leída a las {time}.",
   dataReadOld:
     "Esta página no se actualiza sola. Se leyó a las {time}. Vuelva a leerla antes de actuar según ella.",
+  listReadAt: "Lista leída a las {time}.",
+  listMayBeOld:
+    "Es posible que esta lista no esté actualizada: se leyó por última vez a las {time} y la última comprobación falló o está atrasada. Compruebe su conexión.",
   dataReadAgain: "Leer de nuevo",
   dataMayBeOld:
     "Es posible que esta historia no esté al día: se leyó por última vez a las {time} y la última comprobación falló o está vencida. Compruebe su conexión.",

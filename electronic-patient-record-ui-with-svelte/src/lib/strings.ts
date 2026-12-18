@@ -1033,6 +1033,9 @@ export const STRINGS = {
   dataReadAt: "Record read at {time}.",
   dataReadOld:
     "This page does not update itself. It was read at {time}. Read it again before you act on it.",
+  listReadAt: "List read at {time}.",
+  listMayBeOld:
+    "This list may not be current: it was last read at {time} and the latest check failed or is overdue. Check your connection.",
   dataReadAgain: "Read again",
   dataMayBeOld:
     "This record may not be current: it was last read at {time} and the latest check failed or is overdue. Check your connection.",

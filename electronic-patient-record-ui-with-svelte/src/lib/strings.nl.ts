@@ -1071,6 +1071,9 @@ export const NL: Strings = {
   dataReadAt: "Dossier gelezen om {time}.",
   dataReadOld:
     "Deze pagina werkt zichzelf niet bij. Zij is gelezen om {time}. Lees haar opnieuw voordat u ernaar handelt.",
+  listReadAt: "Lijst gelezen om {time}.",
+  listMayBeOld:
+    "Deze lijst is mogelijk niet actueel: ze is voor het laatst gelezen om {time} en de laatste controle is mislukt of te laat. Controleer uw verbinding.",
   dataReadAgain: "Opnieuw lezen",
   dataMayBeOld:
     "Dit dossier is mogelijk niet actueel: het is voor het laatst gelezen om {time} en de laatste controle is mislukt of achterstallig. Controleer uw verbinding.",

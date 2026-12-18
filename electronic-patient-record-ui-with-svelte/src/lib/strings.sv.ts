@@ -1058,6 +1058,9 @@ export const SV: Strings = {
   dataReadAt: "Journalen lästes {time}.",
   dataReadOld:
     "Den här sidan uppdaterar inte sig själv. Den lästes {time}. Läs den igen innan du handlar utifrån den.",
+  listReadAt: "Listan lästes {time}.",
+  listMayBeOld:
+    "Den här listan är kanske inte aktuell: den lästes senast {time} och den senaste kontrollen misslyckades eller är försenad. Kontrollera din anslutning.",
   dataReadAgain: "Läs igen",
   dataMayBeOld:
     "Den här journalen kanske inte är aktuell: den lästes senast {time} och den senaste kontrollen misslyckades eller är försenad. Kontrollera din anslutning.",

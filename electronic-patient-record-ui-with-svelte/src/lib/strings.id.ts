@@ -1071,6 +1071,9 @@ export const ID: Strings = {
   dataReadAt: "Rekam dibaca pada {time}.",
   dataReadOld:
     "Halaman ini tidak memperbarui dirinya sendiri. Halaman ini dibaca pada {time}. Baca lagi sebelum Anda bertindak berdasarkan halaman ini.",
+  listReadAt: "Daftar dibaca pada {time}.",
+  listMayBeOld:
+    "Daftar ini mungkin tidak mutakhir: terakhir dibaca pada {time} dan pemeriksaan terbaru gagal atau terlambat. Periksa koneksi Anda.",
   dataReadAgain: "Baca lagi",
   dataMayBeOld:
     "Rekam ini mungkin tidak mutakhir: terakhir dibaca pada {time} dan pemeriksaan terakhir gagal atau terlambat. Periksa sambungan Anda.",

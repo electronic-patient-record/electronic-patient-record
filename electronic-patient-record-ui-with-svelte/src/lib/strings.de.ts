@@ -1099,6 +1099,9 @@ export const DE: Strings = {
   dataReadAt: "Akte gelesen um {time}.",
   dataReadOld:
     "Diese Seite aktualisiert sich nicht selbst. Sie wurde um {time} gelesen. Lesen Sie sie erneut, bevor Sie danach handeln.",
+  listReadAt: "Liste gelesen um {time}.",
+  listMayBeOld:
+    "Diese Liste ist möglicherweise nicht aktuell: Sie wurde zuletzt um {time} gelesen, und die letzte Prüfung ist fehlgeschlagen oder überfällig. Prüfen Sie Ihre Verbindung.",
   dataReadAgain: "Erneut lesen",
   dataMayBeOld:
     "Diese Akte ist möglicherweise nicht aktuell: Sie wurde zuletzt um {time} gelesen, und die letzte Prüfung ist fehlgeschlagen oder überfällig. Prüfen Sie Ihre Verbindung.",

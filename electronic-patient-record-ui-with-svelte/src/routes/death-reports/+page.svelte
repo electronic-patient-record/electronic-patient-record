@@ -3,11 +3,16 @@
   import { siteWhenText } from "#lib/access-log.js";
   import { loadWaitingReports, type WaitingReport } from "#lib/death.js";
   import { refreshDeathReportsCount } from "#lib/feed-count.svelte.js";
+  import { Busy } from "#lib/busy.svelte.js";
+  import DataAge from "#lib/DataAge.svelte";
+  import { ListRead } from "#lib/list-read.svelte.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import { TEXT } from "#lib/i18n.js";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
+  const busy = new Busy();
+  const read = new ListRead();
   let items = $state<WaitingReport[] | null>(null);
   let limit = $state(50);
   let more = $state(false);
@@ -16,6 +21,7 @@
 
   async function load() {
     const res = await loadWaitingReports();
+    if (read.keeps(res.status, items !== null)) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       items = null;
@@ -26,7 +32,10 @@
       more = res.body.more;
       siteZone = res.body.site_time_zone;
       void refreshDeathReportsCount();
-    } else message = TEXT.error;
+    } else {
+      items = null;
+      message = TEXT.error;
+    }
   }
   $effect(() => {
     void load();
@@ -38,6 +47,16 @@
 <p>{TEXT.drIntro}</p>
 <p>{TEXT.drAccountable}</p>
 {#if message}<p role="status">{message}</p>{/if}
+{#if read.at}
+  <DataAge
+    list
+    lastRead={read.at}
+    failed={read.failed}
+    zone={siteZone}
+    busy={busy.on}
+    onagain={() => void busy.run(load)}
+  />
+{/if}
 {#if items !== null}
   {#if items.length === 0}
     <p>{TEXT.drNone}</p>

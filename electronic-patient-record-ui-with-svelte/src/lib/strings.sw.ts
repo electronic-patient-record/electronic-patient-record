@@ -1065,6 +1065,9 @@ export const SW: Strings = {
   dataReadAt: "Rekodi ilisomwa saa {time}.",
   dataReadOld:
     "Ukurasa huu haujisasishi wenyewe. Ulisomwa {time}. Usome tena kabla ya kuchukua hatua kwa kuutegemea.",
+  listReadAt: "Orodha ilisomwa saa {time}.",
+  listMayBeOld:
+    "Huenda orodha hii si ya sasa: ilisomwa mara ya mwisho saa {time} na ukaguzi wa hivi karibuni umeshindwa au umechelewa. Kagua muunganisho wako.",
   dataReadAgain: "Soma tena",
   dataMayBeOld:
     "Rekodi hii huenda si ya sasa: ilisomwa mara ya mwisho saa {time} na ukaguzi wa karibuni ulishindikana au umechelewa. Angalia muunganisho wako.",
