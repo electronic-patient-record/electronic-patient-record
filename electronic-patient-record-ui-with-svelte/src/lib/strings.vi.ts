@@ -1306,6 +1306,26 @@ export const VI: Strings = {
     "Có thể có mục không hiển thị với bạn: danh sách này có thể chưa đầy đủ.",
   rhRecord: "Ghi nhận bệnh của người thân",
   rhElsewhere: "ở trang của bệnh nhân, không hiển thị ở đây",
+  asTitle: "Hồ sơ tại một thời điểm đã qua",
+  asWarning:
+    "Đây không phải là hồ sơ như hiện nay. Nó được dựng lại từ những gì đã lưu tính đến thời điểm đã cho, và không cho biết ai đã được xem gì hay biết gì. Không điều trị bệnh nhân dựa vào đây. Chỉ có biểu ngữ bệnh nhân là của hôm nay.",
+  asWhen: "Thời điểm đã qua",
+  asShow: "Hiển thị những gì đã lưu",
+  asStored: "{list}, như đã lưu lúc {when}",
+  asChanged: "đã thay đổi từ đó: hồ sơ không còn ghi như vậy",
+  asNone:
+    "Chưa có mục nào được lưu tính đến thời điểm đó. Điều này không có nghĩa là không có.",
+  asBadTime: "Không dùng được thời điểm này. Nó phải ở trong quá khứ.",
+  asNotPrinted: "Hồ sơ trong quá khứ không được in. Hãy đọc trên màn hình.",
+  asLeftOut: "Những gì không được tính đến",
+  asLeftOutWords: {
+    "amendment-notices": "Các yêu cầu sửa đổi một mục",
+    "access-rules-at-the-time": "Các quy tắc truy cập lúc đó",
+    "patient-identity-at-the-time": "Thông tin nhận dạng của bệnh nhân lúc đó",
+    "what-a-screen-showed": "Những gì màn hình nào đó đã hiển thị",
+    "whether-a-write-in-progress-had-finished":
+      "Việc ghi đang diễn ra lúc đó đã xong hay chưa",
+  },
   daTitle: "Họ có thể đưa ra quyết định này không, lúc này",
   daIntro:
     "Mỗi đánh giá là của một người, về một quyết định, tại một thời điểm. Không có điểm số và không có phán quyết; một đánh giá sẽ lỗi thời, nên tuổi của nó được hiển thị, và một quan điểm mới là một đánh giá mới. Lời văn chưa được xem xét.",

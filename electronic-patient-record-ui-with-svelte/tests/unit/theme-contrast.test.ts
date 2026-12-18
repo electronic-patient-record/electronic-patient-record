@@ -126,6 +126,8 @@ describe("theme contrast", () => {
   const COLOURED: Record<string, string> = {
     ".notice":
       "'Not for clinical use' and the machine-translation note, in words (role=note)",
+    ".past":
+      "'This is not the record as it is now' in words, and the time in the heading of each past list",
     ".idle": "the idle sign-out warning, in words (role=alert)",
     ".banner .merged": "'merged' in words (role=alert)",
     ".overdue": "'Overdue' in words, in <strong>",

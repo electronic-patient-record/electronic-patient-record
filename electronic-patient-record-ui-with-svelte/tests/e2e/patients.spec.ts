@@ -10179,6 +10179,71 @@ test("a search that failed never reads as nobody found, and a save with no answe
   await expect(page.getByText("The request failed.")).toHaveCount(0);
 });
 
+test("the record at a past time says on every list that it is past, and does not print (EH-15, H-068)", async ({
+  page,
+}) => {
+  await stubAllergies(page);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  const facts = {
+    basis: "reconstruction-of-stored-versions",
+    left_out: ["amendment-notices"],
+    as_at: "2026-12-01T10:00:00.000000Z",
+    read_at: "2026-12-18T10:00:00.000000Z",
+  };
+  await page.route("**/allergies/as-at?**", (route) =>
+    json(route, 200, {
+      ...facts,
+      allergies: [
+        {
+          id: "a1",
+          patient_id: ANN.id,
+          version: 1,
+          author: "dr",
+          recorded_at: "2026-11-01T10:00:00.000000Z",
+          allergy: { substance: "penicillin", status: "active" },
+          changed_since: true,
+        },
+      ],
+      statement: null,
+      summary: { state: "active", items: [{ substance: "penicillin" }] },
+    }),
+  );
+  await page.route("**/problems/as-at?**", (route) =>
+    json(route, 200, {
+      ...facts,
+      entries: [],
+      completeness: "whole",
+      summary: { state: "not-recorded" },
+    }),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await page.getByRole("link", { name: "The record at a past time" }).click();
+  await expect(page).toHaveURL(/\/as-at$/);
+  // And by its own address.
+  await page.goto(`/en-001/patients/${ANN.id}/as-at`);
+  const warning = page.getByText("This is not the record as it is now.");
+  await expect(warning).toBeVisible();
+  await page.getByLabel(/^The past time/).fill("2026-12-01T10:00");
+  await page
+    .getByRole("button", { name: "Show what was stored" })
+    .press("Enter");
+  const past = page.getByRole("region", {
+    name: /^Allergies and intolerances, as stored at 2026-12-01/,
+  });
+  await expect(past.getByRole("listitem")).toContainText(
+    "changed since: the record no longer says this",
+  );
+  await expect(warning).toBeVisible();
+  await axe(page);
+  // On paper: the warning, and nothing of the past.
+  await page.emulateMedia({ media: "print" });
+  await expect(warning).toBeVisible();
+  await expect(past).toBeHidden();
+  await expect(page.getByText("The past record is not printed.")).toBeVisible();
+});
+
 test("the problem list says how sure before it names a problem, keeps the unconfirmed apart, and records and changes one (EH-15, H-066)", async ({
   page,
 }) => {

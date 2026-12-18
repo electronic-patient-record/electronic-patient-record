@@ -1,0 +1,258 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+import { readFileSync } from "node:fs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import AsAtPage from "../../src/routes/patients/[id]/as-at/+page.svelte";
+import { leftOutText, pastTitle } from "../../src/lib/as-at";
+import { STRINGS } from "../../src/lib/strings";
+
+// EH-2, EH-15, H-068. The whole page, with only the network and the address replaced.
+vi.mock("$app/state", () => ({
+  page: {
+    params: { id: "p1" },
+    data: { locale: "en-001" },
+    url: new URL("http://x/en-001/patients/p1/as-at"),
+  },
+}));
+
+const PATIENT = {
+  id: "p1",
+  version: 4,
+  author: "dr-a",
+  site_time_zone: "UTC",
+  site_time_zone_set: true,
+  photo_version: null,
+  photo_record_version: 2,
+  replaces: [],
+  merges: [],
+  patient: {
+    names: [{ family: "Rivers", given: ["Morgan"] }],
+    birth_date: "1980-02-14",
+    identifiers: [],
+    addresses: [],
+    telecom: [],
+  },
+};
+const AT = "2026-12-01T10:00:00.000000Z";
+const facts = {
+  basis: "reconstruction-of-stored-versions",
+  left_out: ["amendment-notices", "what-a-screen-showed"],
+  as_at: AT,
+  read_at: "2026-12-18T10:00:00.000000Z",
+};
+const entry = (id: string, record: unknown, changed_since: boolean) => ({
+  id,
+  patient_id: "p1",
+  version: 1,
+  author: "dr",
+  recorded_at: "2026-11-01T10:00:00.000000Z",
+  record,
+  changed_since,
+});
+const asthma = { title: "asthma", certainty: "confirmed", status: "active" };
+const problems = (entries: unknown[], over = {}) => ({
+  ...facts,
+  entries,
+  completeness: "whole",
+  summary: { state: "active" },
+  ...over,
+});
+const allergies = (over = {}) => ({
+  ...facts,
+  allergies: [],
+  statement: null,
+  summary: { state: "not-recorded" },
+  ...over,
+});
+
+type Answer = { status: number; body: unknown };
+let answers: Record<string, Answer>;
+let asked: string[];
+beforeEach(() => {
+  asked = [];
+  answers = {
+    "/api/proxy/api/patients/p1": { status: 200, body: PATIENT },
+    allergies: { status: 200, body: allergies() },
+    problems: {
+      status: 200,
+      body: problems([
+        entry("a", asthma, true),
+        entry("b", { ...asthma, title: "gout" }, false),
+      ]),
+    },
+    "relative-history": { status: 200, body: problems([]) },
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      const kind = /([a-z-]+)\/as-at\?/.exec(url)?.[1];
+      if (kind) asked.push(url);
+      const { status, body } = answers[kind ?? url] ?? {
+        status: 404,
+        body: {},
+      };
+      return new Response(JSON.stringify(body), { status });
+    }),
+  );
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const ask = async (wall = "2026-12-01T10:00") => {
+  await fireEvent.input(await screen.findByLabelText(/^The past time/), {
+    target: { value: wall },
+  });
+  await fireEvent.click(screen.getByRole("button", { name: STRINGS.asShow }));
+};
+const list = (name: string) =>
+  screen.findByRole("region", {
+    name: pastTitle(name, AT, "UTC"),
+  });
+const words = (e: Element) => e.textContent!.replace(/\s+/g, " ").trim();
+
+describe("the record at a past time (EH-15, H-068)", () => {
+  it("asks for nothing until a time is given, and always says that it is not the record as it is now", async () => {
+    render(AsAtPage);
+    expect(screen.getByText(STRINGS.asWarning)).toBeTruthy();
+    await fireEvent.click(
+      await screen.findByRole("button", { name: STRINGS.asShow }),
+    );
+    expect(screen.getByRole("status").textContent).toBe(
+      STRINGS.vitalTimeInvalid,
+    );
+    expect(asked).toEqual([]);
+    expect(screen.getByText(STRINGS.asWarning)).toBeTruthy();
+  });
+
+  it("heads every list with its time, says what has changed since, and what it leaves out", async () => {
+    render(AsAtPage);
+    await ask();
+    const s = await list(STRINGS.summaryElsewhereItems.problems);
+    await waitFor(() => expect(s.querySelectorAll("li")).toHaveLength(2));
+    const [first, second] = [...s.querySelectorAll("li")].map(words);
+    expect(first).toBe(`Confirmed: asthma · active · ${STRINGS.asChanged}`);
+    expect(second).toBe("Confirmed: gout · active");
+    expect(asked).toHaveLength(2);
+    for (const url of asked)
+      expect(decodeURIComponent(url)).toMatch(/as-at\?time=2026-12-01T10:00/);
+    const left = screen.getByRole("region", { name: STRINGS.asLeftOut });
+    expect([...left.querySelectorAll("li")].map(words)).toEqual([
+      STRINGS.asLeftOutWords["amendment-notices"],
+      STRINGS.asLeftOutWords["what-a-screen-showed"],
+    ]);
+    // Nothing of the past is printed.
+    for (const heading of screen.getAllByText(/as stored at/))
+      expect(heading.closest(".no-print")).not.toBeNull();
+  });
+
+  it("an empty list is not 'none', and a statement of no known allergies is said with its own time", async () => {
+    render(AsAtPage);
+    await ask();
+    const s = await list(STRINGS.allergiesTitle);
+    await waitFor(() => expect(words(s)).toContain(STRINGS.asNone));
+    expect(words(s)).toContain(STRINGS.bannerAllergiesUnknown);
+
+    answers.allergies!.body = allergies({
+      summary: {
+        state: "no-known",
+        asserted_at: "2026-11-02T08:00:00.000000Z",
+        asserted_by: "dr",
+      },
+    });
+    await ask();
+    await waitFor(async () =>
+      expect(words(await list(STRINGS.allergiesTitle))).toContain(
+        "2026-11-02 08:00 UTC",
+      ),
+    );
+  });
+
+  it("does not show an answer that does not say its time or whether an entry has changed since", async () => {
+    const silent = { ...entry("a", asthma, true), changed_since: undefined };
+    const undated = problems([entry("a", asthma, true)], { as_at: undefined });
+    for (const body of [problems([silent]), undated]) {
+      answers.problems = { status: 200, body };
+      const { unmount } = render(AsAtPage);
+      await ask();
+      expect((await screen.findByText(STRINGS.wsUnreadable)).role).toBe(
+        "alert",
+      );
+      expect(document.body.textContent).not.toContain("asthma");
+      unmount();
+    }
+  });
+
+  it("says why a list is not shown: the time, the reader, or a failure", async () => {
+    for (const [status, text] of [
+      [400, STRINGS.asBadTime],
+      [403, STRINGS.forbidden],
+      [500, STRINGS.wsUnreadable],
+    ] as const) {
+      answers.problems = { status, body: {} };
+      const { unmount } = render(AsAtPage);
+      await ask();
+      expect((await screen.findByText(text)).role).toBe("alert");
+      unmount();
+    }
+  });
+
+  it("says when entries are withheld", async () => {
+    answers.problems!.body = problems([], {
+      completeness: "partial",
+      withheld: 2,
+    });
+    render(AsAtPage);
+    await ask();
+    expect(await screen.findByText(/2 more withheld/)).toBeTruthy();
+  });
+
+  it("reads conditions in relatives only when asked for, and forgets them when another time is asked", async () => {
+    answers["relative-history"]!.body = problems([
+      entry(
+        "r",
+        {
+          genetic: "full-sibling",
+          member: 1,
+          environment: "childhood",
+          condition: "Huntington disease",
+          presence: "present",
+          source: "patient",
+          status: "recorded",
+        },
+        false,
+      ),
+    ]);
+    render(AsAtPage);
+    await ask();
+    const open = await screen.findByRole("button", { name: STRINGS.rhOpen });
+    expect(asked.some((u) => u.includes("relative-history"))).toBe(false);
+    await fireEvent.click(open);
+    const s = await list(STRINGS.summaryElsewhereItems.relatives);
+    await waitFor(() =>
+      expect(words(s.querySelector("li")!)).toMatch(
+        /^Full sibling 1 · Huntington disease/,
+      ),
+    );
+    await ask("2026-11-20T10:00");
+    expect(document.body.textContent).not.toContain("Huntington");
+  });
+});
+
+it("has words for everything the service says a past answer leaves out", () => {
+  const schemas = (
+    JSON.parse(
+      readFileSync(
+        "../electronic-patient-record-service-with-rust/openapi.json",
+        "utf8",
+      ),
+    ) as {
+      components: {
+        schemas: Record<
+          string,
+          { properties: { left_out: { items: { enum: string[] } } } }
+        >;
+      };
+    }
+  ).components.schemas;
+  const named = schemas.AllergiesAsAt!.properties.left_out.items.enum;
+  expect(Object.keys(STRINGS.asLeftOutWords).sort()).toEqual([...named].sort());
+  expect(leftOutText("a new one")).toBe("a new one");
+});

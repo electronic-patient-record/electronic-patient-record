@@ -1325,6 +1325,26 @@ export const ID: Strings = {
     "Sebagian catatan mungkin disembunyikan dari Anda: daftar ini mungkin tidak lengkap.",
   rhRecord: "Catat penyakit pada kerabat",
   rhElsewhere: "di halaman pasien, tidak ditampilkan di sini",
+  asTitle: "Rekam medis pada waktu lampau",
+  asWarning:
+    "Ini bukan rekam medis seperti keadaannya sekarang. Ini disusun ulang dari apa yang telah disimpan hingga waktu yang diberikan, dan tidak menyatakan apa yang ditampilkan kepada siapa pun atau diketahui siapa pun. Jangan mengobati pasien berdasarkan ini. Hanya spanduk pasien yang dari hari ini.",
+  asWhen: "Waktu lampau",
+  asShow: "Tampilkan yang tersimpan",
+  asStored: "{list}, sebagaimana tersimpan pada {when}",
+  asChanged: "berubah sejak itu: rekam medis tidak lagi menyatakan ini",
+  asNone:
+    "Belum ada entri yang tersimpan hingga waktu itu. Ini tidak berarti tidak ada.",
+  asBadTime: "Waktu itu tidak dapat digunakan. Waktu harus di masa lampau.",
+  asNotPrinted: "Rekam medis lampau tidak dicetak. Bacalah di layar.",
+  asLeftOut: "Yang tidak disertakan",
+  asLeftOutWords: {
+    "amendment-notices": "Permintaan untuk mengubah entri",
+    "access-rules-at-the-time": "Aturan akses pada waktu itu",
+    "patient-identity-at-the-time": "Data identitas pasien pada waktu itu",
+    "what-a-screen-showed": "Apa yang ditampilkan layar mana pun",
+    "whether-a-write-in-progress-had-finished":
+      "Apakah penulisan yang sedang berlangsung saat itu sudah selesai",
+  },
   daTitle: "Apakah mereka dapat membuat keputusan ini, sekarang",
   daIntro:
     "Setiap penilaian adalah milik satu orang, tentang satu keputusan, pada satu waktu. Tidak ada skor dan tidak ada putusan; sebuah penilaian menjadi usang, jadi usianya ditampilkan, dan pandangan baru adalah penilaian baru. Redaksi belum ditinjau.",

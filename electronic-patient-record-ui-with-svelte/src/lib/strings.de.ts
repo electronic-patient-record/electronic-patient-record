@@ -1361,6 +1361,29 @@ export const DE: Strings = {
     "Einige Einträge werden Ihnen vielleicht nicht gezeigt: Die Liste ist möglicherweise unvollständig.",
   rhRecord: "Erkrankung bei Angehörigen erfassen",
   rhElsewhere: "auf der Patientenseite, hier nicht gezeigt",
+  asTitle: "Die Akte zu einem früheren Zeitpunkt",
+  asWarning:
+    "Dies ist nicht die Akte, wie sie jetzt ist. Sie ist aus dem wiederhergestellt, was bis zum angegebenen Zeitpunkt gespeichert war, und sagt nicht, was jemandem gezeigt wurde oder was jemand wusste. Behandeln Sie niemanden danach. Nur das Patientenbanner ist von heute.",
+  asWhen: "Der frühere Zeitpunkt",
+  asShow: "Gespeichertes anzeigen",
+  asStored: "{list}, wie gespeichert am {when}",
+  asChanged: "seitdem geändert: Die Akte sagt dies nicht mehr",
+  asNone:
+    "Bis zu diesem Zeitpunkt war kein Eintrag gespeichert. Das bedeutet nicht, dass es keine gab.",
+  asBadTime:
+    "Der Zeitpunkt konnte nicht verwendet werden. Er muss in der Vergangenheit liegen.",
+  asNotPrinted:
+    "Die frühere Akte wird nicht gedruckt. Lesen Sie sie am Bildschirm.",
+  asLeftOut: "Was hier fehlt",
+  asLeftOutWords: {
+    "amendment-notices": "Anträge auf Änderung eines Eintrags",
+    "access-rules-at-the-time": "Die damaligen Zugriffsregeln",
+    "patient-identity-at-the-time":
+      "Die damaligen Identitätsangaben des Patienten",
+    "what-a-screen-showed": "Was ein Bildschirm gezeigt hat",
+    "whether-a-write-in-progress-had-finished":
+      "Ob ein damals laufender Schreibvorgang abgeschlossen war",
+  },
   daTitle: "Ob sie diese Entscheidung jetzt treffen können",
   daIntro:
     "Jede Einschätzung stammt von einer Person, betrifft eine Entscheidung und gilt für einen Zeitpunkt. Es gibt weder eine Punktzahl noch ein Urteil; eine Einschätzung veralten, daher wird ihr Alter angezeigt, und eine neue Sicht ist eine neue Einschätzung. Ungeprüfte Formulierung.",

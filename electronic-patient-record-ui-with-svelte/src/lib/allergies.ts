@@ -110,7 +110,7 @@ export const LATE_ENTRY = object<LateEntry>({
 
 // A risk or kind the page does not know is shown as one not known, never as low (`stripAllergies`), so any text is let
 // through there; a status or a state of the list it does not know makes the whole answer unreadable.
-const ALLERGIES = object<AllergyData>({
+export const ALLERGIES = object<AllergyData>({
   allergies: list(
     object<StoredAllergy>({
       id: text,

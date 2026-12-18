@@ -386,6 +386,11 @@
     {TEXT.accessManage}
   </a>
 </p>
+<p>
+  <a href={localizePath(`/patients/${id}/as-at`, locale)}>
+    {TEXT.asTitle}
+  </a>
+</p>
 
 {#if loading}
   <p role="status" aria-busy="true">{TEXT.loading}</p>

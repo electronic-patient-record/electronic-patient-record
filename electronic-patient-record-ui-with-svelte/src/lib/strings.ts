@@ -1278,6 +1278,27 @@ export const STRINGS = {
     "Some entries may be withheld from you: this may not be the whole list.",
   rhRecord: "Record a condition in a relative",
   rhElsewhere: "on the patient's page, not shown here",
+  asTitle: "The record at a past time",
+  asWarning:
+    "This is not the record as it is now. It is rebuilt from what had been stored by the time given, and does not say what anyone was shown or knew. Do not treat a patient from it. Only the patient banner is today's.",
+  asWhen: "The past time",
+  asShow: "Show what was stored",
+  asStored: "{list}, as stored at {when}",
+  asChanged: "changed since: the record no longer says this",
+  asNone:
+    "No entry had been stored by that time. This does not mean there were none.",
+  asBadTime: "The time could not be used. It must be in the past.",
+  asNotPrinted: "The past record is not printed. Read it on the screen.",
+  asLeftOut: "What this leaves out",
+  asLeftOutWords: {
+    "amendment-notices": "Requests to amend an entry",
+    "access-rules-at-the-time": "The access rules of that time",
+    "patient-identity-at-the-time":
+      "The patient's identity details of that time",
+    "what-a-screen-showed": "What any screen showed",
+    "whether-a-write-in-progress-had-finished":
+      "Whether a write in progress at that moment had finished",
+  },
   daTitle: "Whether they can make this decision, now",
   daIntro:
     "Each judgement is one person's, about one decision, at one time. There is no score and no verdict; a judgement goes out of date, so its age is shown, and a new view is a new judgement. Unreviewed wording.",

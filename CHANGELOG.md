@@ -39,6 +39,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - A page for the record at a past time (EH-15, in part)
+
+- **Added, clinical:** `/patients/[id]/as-at` shows the allergies, the problem list and, when asked for, conditions in relatives as they were stored at a past time (H-068). Every list is headed with its time, an entry changed since says so, and a warning that this is not the current record is always there.
+- **Asked, not built:** relative history as FHIR `FamilyMemberHistory` (OQ-EH6). The guard against the word "family" in a path refuses it, and it would send parentage to other systems.
+- **Not done / not verified:** no clinician or Clinical Safety Officer has read the page. It cannot be printed. It covers three kinds of record and no others. It was tried by hand against a running service with login off, in English and Arabic; not with a signed-in role, a withheld entry or a merged record. The words outside English are machine-written and unreviewed.
+
 ## 2026-12-18 - The history of a problem and of an entry about a relative (EH-15, in part)
 
 - **Added, clinical:** each entry on the problem list, and each condition in a relative, has a history: every version, with who wrote it, when and why (H-066, H-067). It is read only when it is opened, so the access log shows a read only when there was one. Every version starts as the list does: with how sure the author was, or with the relative.

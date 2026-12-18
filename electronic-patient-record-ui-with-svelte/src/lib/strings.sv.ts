@@ -1310,6 +1310,27 @@ export const SV: Strings = {
     "Vissa poster kan vara dolda för dig: detta är kanske inte hela listan.",
   rhRecord: "Registrera en sjukdom hos en släkting",
   rhElsewhere: "på patientens sida, visas inte här",
+  asTitle: "Journalen vid en tidigare tidpunkt",
+  asWarning:
+    "Detta är inte journalen som den är nu. Den är återskapad från det som var sparat vid den angivna tidpunkten och säger inte vad någon fick se eller visste. Behandla inte en patient utifrån den. Endast patientbannern är dagens.",
+  asWhen: "Den tidigare tidpunkten",
+  asShow: "Visa det som var sparat",
+  asStored: "{list}, som sparat {when}",
+  asChanged: "ändrat sedan dess: journalen säger inte längre detta",
+  asNone:
+    "Ingen uppgift var sparad vid den tidpunkten. Det betyder inte att det inte fanns några.",
+  asBadTime: "Tidpunkten kunde inte användas. Den måste ligga i det förflutna.",
+  asNotPrinted: "Den tidigare journalen skrivs inte ut. Läs den på skärmen.",
+  asLeftOut: "Det som inte ingår",
+  asLeftOutWords: {
+    "amendment-notices": "Begäranden om att ändra en uppgift",
+    "access-rules-at-the-time": "Dåtidens åtkomstregler",
+    "patient-identity-at-the-time":
+      "Patientens identitetsuppgifter vid den tidpunkten",
+    "what-a-screen-showed": "Vad en skärm visade",
+    "whether-a-write-in-progress-had-finished":
+      "Om en skrivning som pågick just då hade avslutats",
+  },
   daTitle: "Om de kan fatta det här beslutet, nu",
   daIntro:
     "Varje bedömning är en persons, om ett beslut, vid en tidpunkt. Det finns ingen poäng och inget utlåtande; en bedömning blir inaktuell, så dess ålder visas, och en ny åsikt är en ny bedömning. Ogranskad formulering.",

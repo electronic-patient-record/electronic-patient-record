@@ -1326,6 +1326,29 @@ export const NL: Strings = {
     "Er kunnen vermeldingen voor u verborgen zijn: dit is misschien niet de hele lijst.",
   rhRecord: "Aandoening bij een familielid vastleggen",
   rhElsewhere: "op de pagina van de patiënt, hier niet getoond",
+  asTitle: "Het dossier op een eerder moment",
+  asWarning:
+    "Dit is niet het dossier zoals het nu is. Het is opnieuw opgebouwd uit wat op het opgegeven moment was opgeslagen, en zegt niet wat iemand te zien kreeg of wist. Behandel hiermee geen patiënt. Alleen de patiëntbalk is van vandaag.",
+  asWhen: "Het eerdere moment",
+  asShow: "Toon wat was opgeslagen",
+  asStored: "{list}, zoals opgeslagen op {when}",
+  asChanged: "sindsdien gewijzigd: het dossier zegt dit niet meer",
+  asNone:
+    "Op dat moment was er geen vermelding opgeslagen. Dit betekent niet dat er geen waren.",
+  asBadTime:
+    "Dit moment kon niet worden gebruikt. Het moet in het verleden liggen.",
+  asNotPrinted:
+    "Het eerdere dossier wordt niet afgedrukt. Lees het op het scherm.",
+  asLeftOut: "Wat hier ontbreekt",
+  asLeftOutWords: {
+    "amendment-notices": "Verzoeken om een vermelding te wijzigen",
+    "access-rules-at-the-time": "De toegangsregels van dat moment",
+    "patient-identity-at-the-time":
+      "De identiteitsgegevens van de patiënt van dat moment",
+    "what-a-screen-showed": "Wat een scherm toonde",
+    "whether-a-write-in-progress-had-finished":
+      "Of een schrijfactie die toen bezig was, klaar was",
+  },
   daTitle: "Of zij deze beslissing nu kunnen nemen",
   daIntro:
     "Elk oordeel is van één persoon, over één beslissing, op één moment. Er is geen score en geen vonnis; een oordeel veroudert, dus de ouderdom wordt getoond, en een nieuw inzicht is een nieuw oordeel. Niet beoordeelde formulering.",

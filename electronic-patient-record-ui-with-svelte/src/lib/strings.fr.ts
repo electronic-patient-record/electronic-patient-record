@@ -1340,6 +1340,27 @@ export const FR: Strings = {
     "Des entrées peuvent vous être masquées : cette liste n'est peut-être pas complète.",
   rhRecord: "Enregistrer une maladie d'un apparenté",
   rhElsewhere: "sur la page du patient, non affiché ici",
+  asTitle: "Le dossier à un moment passé",
+  asWarning:
+    "Ceci n'est pas le dossier tel qu'il est maintenant. Il est reconstitué à partir de ce qui était enregistré au moment indiqué, et ne dit pas ce qui a été montré à quelqu'un ni ce que quelqu'un savait. Ne traitez pas un patient sur cette base. Seul le bandeau du patient est d'aujourd'hui.",
+  asWhen: "Le moment passé",
+  asShow: "Afficher ce qui était enregistré",
+  asStored: "{list}, tel qu'enregistré le {when}",
+  asChanged: "modifié depuis : le dossier ne dit plus cela",
+  asNone:
+    "Aucune entrée n'était enregistrée à ce moment. Cela ne signifie pas qu'il n'y en avait pas.",
+  asBadTime: "Ce moment n'a pas pu être utilisé. Il doit être dans le passé.",
+  asNotPrinted: "Le dossier passé n'est pas imprimé. Lisez-le à l'écran.",
+  asLeftOut: "Ce qui n'est pas pris en compte",
+  asLeftOutWords: {
+    "amendment-notices": "Les demandes de modification d'une entrée",
+    "access-rules-at-the-time": "Les règles d'accès de ce moment",
+    "patient-identity-at-the-time":
+      "Les données d'identité du patient à ce moment",
+    "what-a-screen-showed": "Ce qu'un écran a montré",
+    "whether-a-write-in-progress-had-finished":
+      "Si une écriture en cours à cet instant était terminée",
+  },
   daTitle: "S'ils peuvent prendre cette décision, maintenant",
   daIntro:
     "Chaque appréciation est celle d'une personne, sur une décision, à un moment donné. Il n'y a ni score ni verdict ; une appréciation devient périmée, son ancienneté est donc affichée, et un nouvel avis est une nouvelle appréciation. Formulation non relue.",

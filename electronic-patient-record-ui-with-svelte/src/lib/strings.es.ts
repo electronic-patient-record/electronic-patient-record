@@ -1331,6 +1331,27 @@ export const ES: Strings = {
     "Puede haber entradas ocultas para usted: esta puede no ser la lista completa.",
   rhRecord: "Registrar una enfermedad de un familiar",
   rhElsewhere: "en la página del paciente, no se muestra aquí",
+  asTitle: "La historia en un momento pasado",
+  asWarning:
+    "Esta no es la historia tal como está ahora. Se ha reconstruido con lo que estaba guardado en el momento indicado, y no dice qué se mostró a nadie ni qué sabía nadie. No trate a un paciente basándose en ella. Solo el encabezado del paciente es de hoy.",
+  asWhen: "El momento pasado",
+  asShow: "Mostrar lo que estaba guardado",
+  asStored: "{list}, según lo guardado el {when}",
+  asChanged: "cambiado desde entonces: la historia ya no dice esto",
+  asNone:
+    "No había ninguna entrada guardada en ese momento. Esto no significa que no hubiera ninguna.",
+  asBadTime: "No se pudo usar ese momento. Debe estar en el pasado.",
+  asNotPrinted: "La historia pasada no se imprime. Léala en la pantalla.",
+  asLeftOut: "Lo que no se incluye",
+  asLeftOutWords: {
+    "amendment-notices": "Las solicitudes de modificar una entrada",
+    "access-rules-at-the-time": "Las reglas de acceso de ese momento",
+    "patient-identity-at-the-time":
+      "Los datos de identidad del paciente en ese momento",
+    "what-a-screen-showed": "Lo que mostró alguna pantalla",
+    "whether-a-write-in-progress-had-finished":
+      "Si había terminado una escritura en curso en ese instante",
+  },
   daTitle: "Si pueden tomar esta decisión, ahora",
   daIntro:
     "Cada juicio es de una persona, sobre una decisión, en un momento. No hay puntuación ni veredicto; un juicio se queda obsoleto, por lo que se muestra su antigüedad, y una nueva opinión es un juicio nuevo. Redacción sin revisar.",

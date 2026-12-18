@@ -1338,6 +1338,29 @@ export const IT: Strings = {
     "Alcune voci possono esserLe nascoste: questo potrebbe non essere l'elenco completo.",
   rhRecord: "Registra una malattia di un familiare",
   rhElsewhere: "nella pagina del paziente, non mostrato qui",
+  asTitle: "La cartella in un momento passato",
+  asWarning:
+    "Questa non è la cartella com'è adesso. È ricostruita da ciò che era stato salvato entro il momento indicato, e non dice che cosa è stato mostrato a qualcuno né che cosa qualcuno sapeva. Non curare un paziente in base a questa. Solo l'intestazione del paziente è di oggi.",
+  asWhen: "Il momento passato",
+  asShow: "Mostra ciò che era salvato",
+  asStored: "{list}, come salvato il {when}",
+  asChanged: "cambiato da allora: la cartella non dice più questo",
+  asNone:
+    "Nessuna voce era stata salvata entro quel momento. Questo non significa che non ce ne fossero.",
+  asBadTime:
+    "Non è stato possibile usare questo momento. Deve essere nel passato.",
+  asNotPrinted:
+    "La cartella passata non viene stampata. Leggerla sullo schermo.",
+  asLeftOut: "Che cosa non è compreso",
+  asLeftOutWords: {
+    "amendment-notices": "Le richieste di modificare una voce",
+    "access-rules-at-the-time": "Le regole di accesso di quel momento",
+    "patient-identity-at-the-time":
+      "I dati di identità del paziente di quel momento",
+    "what-a-screen-showed": "Che cosa ha mostrato uno schermo",
+    "whether-a-write-in-progress-had-finished":
+      "Se una scrittura in corso in quell'istante era terminata",
+  },
   daTitle: "Se può prendere questa decisione, adesso",
   daIntro:
     "Ogni giudizio è di una persona, su una decisione, in un momento. Non c'è alcun punteggio né verdetto; un giudizio diventa obsoleto, quindi ne è mostrata l'età, e un nuovo parere è un nuovo giudizio. Formulazione non rivista.",

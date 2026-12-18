@@ -1,6 +1,6 @@
 # Reads as at a time (EH-2)
 
-**Built 2026-11-24, service only**, for allergies (with their statement and banner), the problem list and relative history. No screen. NOT FOR CLINICAL USE. Hazard H-068. The idea's source is openEHR's `version_at_time` ([lessons](../lessons/openehr-rust/index.md)).
+**Built 2026-11-24** in the service, for allergies (with their statement and banner), the problem list and relative history. **A screen since 2026-12-18** (below), unreviewed. NOT FOR CLINICAL USE. Hazard H-068. The idea's source is openEHR's `version_at_time` ([lessons](../lessons/openehr-rust/index.md)).
 
 ## What it answers
 
@@ -14,6 +14,19 @@
 4. **Access is decided as it stands today**: role, relationship, purpose, consent. Someone who may not see the list now may not see it as at a time.
 5. The answer carries `as_at` and `read_at`, and the audit row holds the time asked for.
 6. **It says what it is** (AG-7): `basis` is `reconstruction-of-stored-versions`, and `left_out` lists what could have changed what was seen: amendment notices, the access rules and the identity at the time, what a screen showed, and whether a write in progress had finished. It never says what a clinician saw or knew.
+
+## The screen (EH-15, 2026-12-18)
+
+"The record at a past time", its own page (`/patients/[id]/as-at`), linked from the patient page. Wording unreviewed, and machine-written outside English.
+
+1. **A warning is always there:** this is not the record as it is now, it does not say what anyone was shown or knew, and nobody is to be treated from it. The patient banner is today's, and the warning says so.
+2. **Every list is headed with its time**, in a dashed frame, and is never headed with its name alone. An entry with a later version says that the record no longer says it.
+3. The time is typed in the site's zone (H-087). There is no default, and nothing is read before one is given.
+4. An answer that does not say its time, or whether an entry has changed since, is not shown.
+5. An empty list says that nothing had been stored by then, which is not "none". Withheld entries are counted.
+6. What the answer leaves out is listed in words, held to the service's list by a test.
+7. Conditions in relatives are read only when asked for, as on the patient page (H-067).
+8. **It is not printed.** Paper has the warning alone. The service has no name for a print of this page, so one could not be logged truthfully.
 
 ## Limits
 

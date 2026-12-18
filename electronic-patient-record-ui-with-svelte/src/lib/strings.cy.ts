@@ -1339,6 +1339,27 @@ export const CY: Strings = {
     "Gall rhai cofnodion fod wedi'u cadw rhagoch: efallai nad dyma'r rhestr gyfan.",
   rhRecord: "Cofnodi cyflwr mewn perthynas",
   rhElsewhere: "ar dudalen y claf, heb ei ddangos yma",
+  asTitle: "Y cofnod ar adeg yn y gorffennol",
+  asWarning:
+    "Nid dyma'r cofnod fel y mae nawr. Mae wedi'i ail-greu o'r hyn a oedd wedi'i storio erbyn yr amser a roddwyd, ac nid yw'n dweud beth a ddangoswyd i neb na beth roedd neb yn ei wybod. Peidiwch â thrin claf ar sail hyn. Dim ond baner y claf sy'n dangos heddiw.",
+  asWhen: "Yr amser yn y gorffennol",
+  asShow: "Dangos yr hyn a storiwyd",
+  asStored: "{list}, fel y'i storiwyd ar {when}",
+  asChanged: "wedi newid ers hynny: nid yw'r cofnod yn dweud hyn mwyach",
+  asNone:
+    "Nid oedd unrhyw gofnod wedi'i storio erbyn yr amser hwnnw. Nid yw hyn yn golygu nad oedd dim.",
+  asBadTime: "Nid oedd modd defnyddio'r amser. Rhaid iddo fod yn y gorffennol.",
+  asNotPrinted:
+    "Nid yw cofnod y gorffennol yn cael ei argraffu. Darllenwch ef ar y sgrin.",
+  asLeftOut: "Yr hyn nad yw hwn yn ei gynnwys",
+  asLeftOutWords: {
+    "amendment-notices": "Ceisiadau i ddiwygio cofnod",
+    "access-rules-at-the-time": "Rheolau mynediad yr adeg honno",
+    "patient-identity-at-the-time": "Manylion adnabod y claf yr adeg honno",
+    "what-a-screen-showed": "Yr hyn a ddangosodd unrhyw sgrin",
+    "whether-a-write-in-progress-had-finished":
+      "A oedd ysgrifennu ar y gweill ar y pryd wedi gorffen",
+  },
   daTitle: "A allant wneud y penderfyniad hwn, nawr",
   daIntro:
     "Barn un person yw pob barn, am un penderfyniad, ar un adeg. Nid oes sgôr na dyfarniad; mae barn yn mynd yn hen, felly dangosir ei hoed, ac mae barn newydd yn farn newydd. Geiriad heb ei adolygu.",

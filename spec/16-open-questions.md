@@ -195,6 +195,7 @@
 | OQ-EH2 | Is there a "no known problems" statement, as for allergies, or is it unsafe? | clinical lead, Clinical Safety Officer |
 | OQ-EH3 | Does a confirmed suspicion (RS-3) propose a problem for a clinician to accept? | clinical lead |
 | OQ-EH4 | May a fact from a relative's own record be used in a patient's relative history, with what consent? See [relative history](relative-history/index.md). | legal, clinical geneticist |
+| OQ-EH6 | May relative history go out as FHIR `FamilyMemberHistory`? Two guards refuse a path with the word "family" (OQ-EH5), and HL7 gives no other name. It would also send a link that can tell of an adoption, a donor or a surrogate to a system that may show it to the patient. Not built until answered. See [relative history](relative-history/index.md). | maintainer, privacy lead, clinical geneticist |
 | OQ-EH5 | **Answered 2026-11-24 by the maintainer:** relative history is kept, with the genetic, gestational and shared-environment links asked apart, and the guard against the word "family" continues. See [relative history](relative-history/index.md). | maintainer |
 | OQ-AG1 | Who is accountable for a critical result, who covers them, how long may it wait unacknowledged, and how does it reach a person out of hours and after discharge? (AG-1, OR-4, IW-5) | laboratory, clinical lead, Clinical Safety Officer |
 | OQ-AG2 | Is a crossed critical limit said when the sender gave no reference range, as built, and what should an uncrossed one say? (AG-2) | clinical lead, Clinical Safety Officer |

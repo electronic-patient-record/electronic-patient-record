@@ -1321,6 +1321,27 @@ export const PT: Strings = {
     "Pode haver entradas ocultas para si: esta pode não ser a lista completa.",
   rhRecord: "Registar uma doença de um familiar",
   rhElsewhere: "na página do paciente, não mostrado aqui",
+  asTitle: "O registro em um momento passado",
+  asWarning:
+    "Este não é o registro como está agora. Ele é reconstruído a partir do que estava guardado até o momento indicado, e não diz o que foi mostrado a alguém nem o que alguém sabia. Não trate um paciente com base nele. Só a faixa do paciente é de hoje.",
+  asWhen: "O momento passado",
+  asShow: "Mostrar o que estava guardado",
+  asStored: "{list}, como guardado em {when}",
+  asChanged: "alterado desde então: o registro já não diz isto",
+  asNone:
+    "Nenhuma entrada estava guardada até esse momento. Isto não significa que não houvesse nenhuma.",
+  asBadTime: "Não foi possível usar esse momento. Ele deve estar no passado.",
+  asNotPrinted: "O registro passado não é impresso. Leia-o na tela.",
+  asLeftOut: "O que fica de fora",
+  asLeftOutWords: {
+    "amendment-notices": "Os pedidos de alteração de uma entrada",
+    "access-rules-at-the-time": "As regras de acesso desse momento",
+    "patient-identity-at-the-time":
+      "Os dados de identidade do paciente nesse momento",
+    "what-a-screen-showed": "O que alguma tela mostrou",
+    "whether-a-write-in-progress-had-finished":
+      "Se uma gravação em curso nesse instante tinha terminado",
+  },
   daTitle: "Se ela consegue tomar esta decisão, agora",
   daIntro:
     "Cada avaliação é de uma pessoa, sobre uma decisão, em um momento. Não há pontuação nem veredicto; uma avaliação fica desatualizada, por isso a sua idade é mostrada, e uma nova opinião é uma nova avaliação. Texto sem revisão.",

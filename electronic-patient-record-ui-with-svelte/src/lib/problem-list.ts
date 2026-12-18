@@ -76,7 +76,7 @@ export const PROBLEM_RECORD = object<ProblemRecord>({
 });
 
 /** What the list must be (CQ-32). A certainty or a status that is not known is not guessed at. */
-const PROBLEMS = object<ProblemList>({
+export const PROBLEMS = object<ProblemList>({
   entries: list(
     object<StoredProblem>({
       id: text,

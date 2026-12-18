@@ -66,4 +66,4 @@ The summary page does not show these, and links to the patient page.
 
 ## Not done
 
-On the screen: a code for the condition, when an entry already recorded was told, the list as at a time, and its labels. FHIR (EH-15); genetic test results (RC-12); a relative's consent; consanguinity, mitochondrial donation, pregnancy losses and pedigrees. No code system was looked up: HL7 is believed to have codes for natural, gestational, adoptive, half-sibling and twin relations, from memory. The condition is free text of up to 120 characters and **can hold a name**: nothing can refuse that.
+On the screen: a code for the condition, when an entry already recorded was told, and its labels. **FHIR: not built, and needs a decision** (OQ-EH6); genetic test results (RC-12); a relative's consent; consanguinity, mitochondrial donation, pregnancy losses and pedigrees. No code system was looked up: HL7 is believed to have codes for natural, gestational, adoptive, half-sibling and twin relations, from memory. The condition is free text of up to 120 characters and **can hold a name**: nothing can refuse that.

@@ -1316,6 +1316,27 @@ export const SW: Strings = {
     "Baadhi ya maingizo huenda yamefichwa kwako: huenda hii si orodha yote.",
   rhRecord: "Rekodi ugonjwa wa ndugu",
   rhElsewhere: "kwenye ukurasa wa mgonjwa, haionyeshwi hapa",
+  asTitle: "Rekodi katika wakati uliopita",
+  asWarning:
+    "Hii si rekodi ilivyo sasa. Imeundwa upya kutokana na kilichokuwa kimehifadhiwa kufikia wakati uliotolewa, na haisemi mtu yeyote alionyeshwa nini au alijua nini. Usimtibu mgonjwa kwa kutumia hii. Ni bango la mgonjwa pekee lililo la leo.",
+  asWhen: "Wakati uliopita",
+  asShow: "Onyesha kilichohifadhiwa",
+  asStored: "{list}, kama ilivyohifadhiwa {when}",
+  asChanged: "imebadilika tangu hapo: rekodi haisemi hivi tena",
+  asNone:
+    "Hakuna ingizo lililokuwa limehifadhiwa kufikia wakati huo. Hii haimaanishi kuwa hakukuwa na lolote.",
+  asBadTime: "Wakati huo haukuweza kutumika. Lazima uwe wakati uliopita.",
+  asNotPrinted: "Rekodi ya wakati uliopita haichapishwi. Isome kwenye skrini.",
+  asLeftOut: "Kisichojumuishwa hapa",
+  asLeftOutWords: {
+    "amendment-notices": "Maombi ya kurekebisha ingizo",
+    "access-rules-at-the-time": "Kanuni za ufikiaji za wakati huo",
+    "patient-identity-at-the-time":
+      "Maelezo ya utambulisho wa mgonjwa ya wakati huo",
+    "what-a-screen-showed": "Kile skrini yoyote ilionyesha",
+    "whether-a-write-in-progress-had-finished":
+      "Iwapo uandishi uliokuwa ukiendelea wakati huo ulikuwa umekamilika",
+  },
   daTitle: "Kama wanaweza kufanya uamuzi huu, sasa",
   daIntro:
     "Kila tathmini ni ya mtu mmoja, kuhusu uamuzi mmoja, wakati mmoja. Hakuna alama wala hukumu; tathmini huzeeka, kwa hiyo umri wake unaonyeshwa, na maoni mapya ni tathmini mpya. Maneno ambayo hayajakaguliwa.",

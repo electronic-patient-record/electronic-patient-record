@@ -468,6 +468,13 @@ pre {
 .emergency dd {
   margin: 0 0 0.25rem;
 }
+/* What the record said at a past time (EH-15, H-068): never looks like a list of today. */
+.past {
+  border: 2px dashed var(--warn-border);
+  background: var(--warn-bg);
+  padding: 0.5rem 0.75rem;
+  margin: 0 0 1rem;
+}
 .print-only {
   display: none;
 }

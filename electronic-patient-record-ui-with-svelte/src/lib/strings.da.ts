@@ -1310,6 +1310,27 @@ export const DA: Strings = {
     "Nogle poster kan være skjult for dig: dette er måske ikke hele listen.",
   rhRecord: "Registrér en sygdom hos en slægtning",
   rhElsewhere: "på patientens side, vises ikke her",
+  asTitle: "Journalen på et tidligere tidspunkt",
+  asWarning:
+    "Dette er ikke journalen, som den er nu. Den er genskabt ud fra det, der var gemt på det angivne tidspunkt, og siger ikke, hvad nogen fik vist eller vidste. Behandl ikke en patient ud fra den. Kun patientbanneret er fra i dag.",
+  asWhen: "Det tidligere tidspunkt",
+  asShow: "Vis det, der var gemt",
+  asStored: "{list}, som gemt {when}",
+  asChanged: "ændret siden: journalen siger ikke længere dette",
+  asNone:
+    "Ingen indtastning var gemt på det tidspunkt. Det betyder ikke, at der ikke var nogen.",
+  asBadTime: "Tidspunktet kunne ikke bruges. Det skal ligge i fortiden.",
+  asNotPrinted: "Den tidligere journal udskrives ikke. Læs den på skærmen.",
+  asLeftOut: "Det, der ikke er med",
+  asLeftOutWords: {
+    "amendment-notices": "Anmodninger om at ændre en indtastning",
+    "access-rules-at-the-time": "Datidens adgangsregler",
+    "patient-identity-at-the-time":
+      "Patientens identitetsoplysninger på det tidspunkt",
+    "what-a-screen-showed": "Hvad en skærm viste",
+    "whether-a-write-in-progress-had-finished":
+      "Om en skrivning, der var i gang i det øjeblik, var færdig",
+  },
   daTitle: "Om de kan træffe denne beslutning, nu",
   daIntro:
     "Hver vurdering er én persons, om én beslutning, på ét tidspunkt. Der er ingen score og ingen dom; en vurdering bliver forældet, så dens alder vises, og et nyt synspunkt er en ny vurdering. Ugennemgået formulering.",

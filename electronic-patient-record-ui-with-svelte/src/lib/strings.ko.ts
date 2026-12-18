@@ -1293,6 +1293,26 @@ export const KO: Strings = {
     "귀하에게 표시되지 않는 기록이 있을 수 있습니다. 전체 목록이 아닐 수 있습니다.",
   rhRecord: "친족의 질환 기록",
   rhElsewhere: "환자 페이지에 있으며 여기에는 표시되지 않음",
+  asTitle: "과거 시점의 기록",
+  asWarning:
+    "이것은 현재의 기록이 아닙니다. 지정한 시점까지 저장된 내용으로 다시 구성한 것이며, 누구에게 무엇이 표시되었는지 또는 누가 무엇을 알았는지를 말하지 않습니다. 이것을 근거로 환자를 치료하지 마십시오. 환자 배너만 오늘의 내용입니다.",
+  asWhen: "과거 시점",
+  asShow: "저장되어 있던 내용 표시",
+  asStored: "{list}, {when}에 저장된 내용",
+  asChanged: "그 후 변경됨: 현재 기록은 더 이상 이렇지 않습니다",
+  asNone:
+    "그 시점까지 저장된 항목이 없었습니다. 아무것도 없었다는 뜻은 아닙니다.",
+  asBadTime: "이 시점을 사용할 수 없습니다. 과거여야 합니다.",
+  asNotPrinted: "과거 기록은 인쇄되지 않습니다. 화면에서 읽으십시오.",
+  asLeftOut: "여기에 포함되지 않은 것",
+  asLeftOutWords: {
+    "amendment-notices": "항목 수정 요청",
+    "access-rules-at-the-time": "당시의 접근 규칙",
+    "patient-identity-at-the-time": "당시 환자의 신원 정보",
+    "what-a-screen-showed": "화면에 표시된 내용",
+    "whether-a-write-in-progress-had-finished":
+      "그 순간 진행 중이던 쓰기가 끝났는지 여부",
+  },
   daTitle: "지금 이 결정을 내릴 수 있는지",
   daIntro:
     "각 판단은 한 사람이, 하나의 결정에 대해, 한 시점에 내린 것입니다. 점수도 판정도 없습니다. 판단은 시간이 지나면 낡으므로 경과 시간을 표시하며, 새로운 견해는 새로운 판단입니다. 검토되지 않은 표현입니다.",
