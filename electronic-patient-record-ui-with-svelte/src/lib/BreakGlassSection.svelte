@@ -7,6 +7,7 @@
   // The grant lasts 4 hours and is reviewed afterwards.
   import { call, commonProblem, errorsIn } from "./api.js";
   import { TEXT } from "./i18n.js";
+  import { object, text } from "./shape.js";
 
   type Threat = "life" | "limb" | "neither" | "not-known";
   type TimeToHarm = "minutes" | "hours" | "days" | "not-known";
@@ -50,7 +51,7 @@
       message = TEXT.glassNeeded;
       return;
     }
-    const res = await call<{ expires_at: string }>(
+    const res = await call(
       "POST",
       `/api/patients/${patientId}/break-glass`,
       {
@@ -62,11 +63,13 @@
           asked_and_said: canBeAsked === "yes" ? said.trim() : null,
         },
       },
+      undefined,
+      { shape: object<{ expires_at: string }>({ expires_at: text }) },
     );
     const problem = commonProblem(res.status, res.body);
     const reasons = errorsIn(res.body);
     if (problem) message = TEXT[problem];
-    else if (res.status === 200 || res.status === 201) {
+    else if ((res.status === 200 || res.status === 201) && res.body) {
       reason = "";
       said = "";
       threat = timeToHarm = canBeAsked = null;

@@ -1,4 +1,5 @@
 // The reasons a link cannot be automatic, translated (CQ-38). Pure: the page passes its locale.
+import { object, list, text, type Shape } from "./shape.js";
 import type { Locale } from "./locales.js";
 import {
   conflictWords,
@@ -183,3 +184,8 @@ export function patientProblemList(
     return key ? w[key] : english[i]!;
   });
 }
+
+/** Codes as they come: one the page does not know is kept, and its English reason is shown. */
+export const CONFLICT_CODES = list(
+  object<{ code: string }>({ code: text }),
+) as Shape<ConflictCode[]>;

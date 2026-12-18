@@ -4,10 +4,20 @@
 // The edit form shows only some fields. An edit therefore starts from the record as it was read and
 // changes only the fields the person changed (`patchToPatient`): a PUT replaces the whole record, so
 // anything dropped would be deleted from the next version.
-import { call, read } from "./api.js";
-import type { ConflictCode } from "./conflicts.js";
+import { call, read, type ApiResult } from "./api.js";
+import { CONFLICT_CODES, type ConflictCode } from "./conflicts.js";
 import { ltr } from "./i18n.js";
-import { count, flag, list, maybe, object, text, word } from "./shape.js";
+import {
+  count,
+  flag,
+  list,
+  maybe,
+  object,
+  text,
+  word,
+  either,
+  type Shape,
+} from "./shape.js";
 
 /** The FHIR identifier system real records carry for the national health number, kept as it is so they are recognised. */
 export const NATIONAL_NUMBER_SYSTEM = "https://fhir.nhs.uk/Id/nhs-number";
@@ -449,3 +459,57 @@ export const loadOwnRecords = (background: boolean) =>
     purpose: "patient-access",
     background,
   });
+
+const MATCH = {
+  score: count,
+  decision: word<MatchResult["decision"]>("auto_link", "review", "non_match"),
+  fields: list(
+    object<MatchResult["fields"][number]>({
+      field: text,
+      similarity: maybe(count) as Shape<number | null>,
+      weight: count,
+      note: text,
+    }),
+  ),
+  deterministic: maybe(text) as Shape<string | null>,
+  conflicts: list(text),
+  conflict_codes: maybe(CONFLICT_CODES),
+};
+/** The possible duplicates of a refused registration. One that does not fit and none of them is shown as if it did. */
+export const CANDIDATES: Shape<Candidate[]> = list(
+  either(
+    object<{ restricted: true }>({ restricted: word<true>(true) }),
+    object<FullCandidate>({ ...MATCH, existing: PATIENT }),
+  ),
+);
+
+/** Compare two identities that the caller gives. */
+export const comparePatients = (a: unknown, b: unknown) =>
+  call("POST", "/api/patients/compare", { a, b }, undefined, {
+    shape: object<MatchResult>(MATCH),
+  });
+
+// A write whose 2xx answer does not fit may have been carried out: the status is kept and the body is null, so a page
+// looks at the body before it says that anything was stored.
+export const registerPatient = (
+  body: {
+    patient: unknown;
+    reason: string | undefined;
+    override_reason: string | undefined;
+  },
+  idempotencyKey: string,
+): Promise<ApiResult<Saved | null>> =>
+  call("POST", "/api/patients", body, undefined, {
+    idempotencyKey,
+    shape: PATIENT,
+  });
+
+export const savePatient = (
+  id: string,
+  body: {
+    patient: unknown;
+    expected_version: number;
+    reason: string | undefined;
+  },
+): Promise<ApiResult<Saved | null>> =>
+  call("PUT", `/api/patients/${id}`, body, undefined, { shape: PATIENT });

@@ -1,31 +1,16 @@
 <script lang="ts">
-  import { call } from "#lib/api.js";
   import { Busy } from "#lib/busy.svelte.js";
   import { page } from "$app/state";
-  import { conflictList, type ConflictCode } from "#lib/conflicts.js";
+  import { conflictList } from "#lib/conflicts.js";
+  import { comparePatients, type MatchResult } from "#lib/patient.js";
   import { DEFAULT_LOCALE } from "#lib/locales.js";
   import { TEXT } from "#lib/i18n.js";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
 
-  type Field = {
-    field: string;
-    similarity: number | null;
-    weight: number;
-    note: string;
-  };
-  type Result = {
-    score: number;
-    decision: keyof typeof TEXT.decisions;
-    fields: Field[];
-    deterministic: string | null;
-    conflicts: string[];
-    conflict_codes?: ConflictCode[];
-  };
-
   let a = $state({ family: "", given: "", birth: "" });
   let b = $state({ family: "", given: "", birth: "" });
-  let result = $state<Result | null>(null);
+  let result = $state<MatchResult | null>(null);
   let failed = $state(false);
   let signInRequired = $state(false);
   let forbidden = $state(false);
@@ -46,10 +31,7 @@
     failed = false;
     signInRequired = false;
     forbidden = false;
-    const res = await call<Result>("POST", "/api/patients/compare", {
-      a: patient(a),
-      b: patient(b),
-    });
+    const res = await comparePatients(patient(a), patient(b));
     if (res.status === 401) {
       signInRequired = true;
       result = null;
@@ -60,7 +42,7 @@
       result = null;
       return;
     }
-    if (res.status !== 200) {
+    if (res.status !== 200 || !res.body) {
       result = null;
       failed = true;
       return;

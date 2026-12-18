@@ -140,11 +140,25 @@ const field = (body: unknown, name: string): unknown =>
     ? (body as Record<string, unknown>)[name]
     : undefined;
 
-/** The service's reasons for a refusal (`errors`) as one text, or null when it gave none. */
-export function errorsIn(body: unknown): string | null {
-  const errors = field(body, "errors");
-  return list(text)(errors) && errors.length > 0 ? errors.join(" ") : null;
+/** One named part of a refusal's body, or null when it is missing or is not of this shape (CQ-32). */
+export function part<T>(
+  body: unknown,
+  name: string,
+  shape: Shape<T>,
+): T | null {
+  const value = field(body, name);
+  return shape(value) ? value : null;
 }
+
+/** The service's reasons for a refusal (`errors`), or null when it gave none. */
+export function reasonsIn(body: unknown): string[] | null {
+  const errors = part(body, "errors", list(text));
+  return errors && errors.length > 0 ? errors : null;
+}
+
+/** The same reasons as one text. */
+export const errorsIn = (body: unknown): string | null =>
+  reasonsIn(body)?.join(" ") ?? null;
 
 /** Whether a 403 says that break-the-glass could lift it. */
 export const offersBreakGlass = (body: unknown): boolean =>

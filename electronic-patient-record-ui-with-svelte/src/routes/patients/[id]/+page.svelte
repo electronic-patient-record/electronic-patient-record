@@ -2,7 +2,13 @@
   import PrintNote from "#lib/PrintNote.svelte";
   import { untrack } from "svelte";
   import { page } from "$app/state";
-  import { call, commonProblem, sendBytes, errorsIn } from "#lib/api.js";
+  import {
+    commonProblem,
+    errorsIn,
+    part,
+    reasonsIn,
+    sendBytes,
+  } from "#lib/api.js";
   import { cleanPhoto } from "#lib/photo-metadata.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import AllergySection from "#lib/AllergySection.svelte";
@@ -38,10 +44,11 @@
     nationalNumbers,
     patchToPatient,
     readPatient,
-    type Saved,
+    savePatient,
     type Stored,
   } from "#lib/patient.js";
   import { dataAge } from "#lib/data-age.js";
+  import { anything } from "#lib/shape.js";
   import { TEXT } from "#lib/i18n.js";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
@@ -404,18 +411,17 @@
     problems = [];
     saved = null;
     conflict = false;
-    const res = await call<
-      Saved & { errors?: string[]; error_codes?: unknown }
-    >("PUT", `/api/patients/${forId}`, {
+    const res = await savePatient(forId, {
       patient,
       expected_version: version,
       reason: reason.trim() || undefined,
     });
     if (stored?.id !== forId) return;
     const common = commonProblem(res.status, res.body);
+    const reasons = reasonsIn(res.body);
     if (common) {
       message = TEXT[common];
-    } else if (res.status === 200) {
+    } else if (res.status === 200 && res.body) {
       // CQ-48: the answer is the stored version only. What a read adds (the photo, merged records, the
       // site's time zone) stays on screen, and is then read again.
       stored = { ...stored, ...res.body };
@@ -426,10 +432,10 @@
       void look();
     } else if (res.status === 409) {
       conflict = true;
-    } else if (res.status === 422 && res.body?.errors) {
+    } else if (res.status === 422 && reasons) {
       problems = patientProblemList(
-        res.body.errors,
-        res.body.error_codes,
+        reasons,
+        part(res.body, "error_codes", anything),
         locale,
       );
     } else {

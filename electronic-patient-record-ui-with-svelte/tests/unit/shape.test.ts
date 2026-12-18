@@ -16,7 +16,7 @@ import { loadTasks } from "../../src/lib/tasks";
 import { loadAdjustments, loadOverdueReviews } from "../../src/lib/adjustments";
 import { loadAllergies } from "../../src/lib/allergies";
 import { loadAmendments } from "../../src/lib/amendments";
-import { call, errorsIn, offersBreakGlass } from "../../src/lib/api";
+import { call, errorsIn, offersBreakGlass, part } from "../../src/lib/api";
 import { loadAsked } from "../../src/lib/asking-now";
 import {
   loadAssertions,
@@ -30,6 +30,10 @@ import {
   readPatient,
   searchPatients,
   loadOwnRecords,
+  CANDIDATES,
+  comparePatients,
+  registerPatient,
+  savePatient,
 } from "../../src/lib/patient";
 import { loadReferrals } from "../../src/lib/referrals";
 import { RELATIVES } from "../../src/lib/relative-history";
@@ -552,19 +556,103 @@ describe("the service's reasons", () => {
   });
 });
 
-// The calls whose answer is still believed to be what the caller names (`call<T>` with no shape). The list gets shorter
-// on purpose: give the read a shape, then take it off.
-const UNCHECKED: Record<string, number> = {
-  "src/lib/BreakGlassSection.svelte": 1,
-  "src/lib/MergeSection.svelte": 1,
-  "src/lib/print.ts": 1,
-  "src/routes/patients/[id]/+page.svelte": 1,
-  "src/routes/patients/compare/+page.svelte": 1,
-  "src/routes/patients/new/+page.svelte": 1,
+const MATCHED = {
+  score: 0.91,
+  decision: "review",
+  fields: [
+    { field: "family_name", similarity: 1, weight: 0.3, note: "" },
+    { field: "given_name", similarity: null, weight: 0.2, note: "missing" },
+  ],
+  deterministic: null,
+  conflicts: ["names sound alike"],
+  conflict_codes: [{ code: "names_sound_alike" }],
+  phonetic_match: true,
 };
 
-describe("the calls still to check", () => {
-  it("are these, and no new one", () => {
+describe("the answer to a write (CQ-32)", () => {
+  const patients = () => samples(document.components.schemas.Stored!);
+
+  it("a save and a registration give back the patient the service stored", async () => {
+    expect(patients().length).toBeGreaterThan(3);
+    for (const body of patients()) {
+      answer(body, 200);
+      const saved = await savePatient("p1", {
+        patient: {},
+        expected_version: 1,
+        reason: undefined,
+      });
+      expect(saved, JSON.stringify(body)).toEqual({ status: 200, body });
+      answer(body, 201);
+      const made = await registerPatient(
+        { patient: {}, reason: undefined, override_reason: undefined },
+        "k1",
+      );
+      expect(made, JSON.stringify(body)).toEqual({ status: 201, body });
+    }
+  });
+
+  it("that is garbled keeps its status, since it may have been done, and has no body", async () => {
+    for (const body of [null, {}, [], "x", { id: "p1" }]) {
+      answer(body, 200);
+      expect(
+        await savePatient("p1", {
+          patient: {},
+          expected_version: 1,
+          reason: undefined,
+        }),
+      ).toEqual({ status: 200, body: null });
+      answer(body, 201);
+      expect(
+        await registerPatient(
+          { patient: {}, reason: undefined, override_reason: undefined },
+          "k1",
+        ),
+      ).toEqual({ status: 201, body: null });
+    }
+  });
+
+  it("a comparison is the matcher's whole explanation, or nothing", async () => {
+    answer(MATCHED);
+    expect((await comparePatients({}, {})).body).toEqual(MATCHED);
+    for (const wrong of [
+      {},
+      { ...MATCHED, decision: "certain" },
+      { ...MATCHED, score: undefined },
+      { ...MATCHED, conflicts: undefined },
+      { ...MATCHED, fields: [{ field: "family_name" }] },
+      { ...MATCHED, conflict_codes: [null] },
+    ]) {
+      answer(wrong);
+      expect(
+        (await comparePatients({}, {})).body,
+        JSON.stringify(wrong),
+      ).toBeNull();
+    }
+  });
+
+  it("the possible duplicates are all readable, or the refusal has none to show", () => {
+    const existing = patients()[0];
+    const good = [{ ...MATCHED, existing }, { restricted: true }];
+    expect(part({ candidates: good }, "candidates", CANDIDATES)).toEqual(good);
+    for (const bad of [
+      { restricted: false },
+      { ...MATCHED },
+      { ...MATCHED, existing: { id: "p2" } },
+      { existing },
+      null,
+    ])
+      expect(
+        part({ candidates: [...good, bad] }, "candidates", CANDIDATES),
+        JSON.stringify(bad),
+      ).toBeNull();
+    expect(part({}, "candidates", CANDIDATES)).toBeNull();
+  });
+});
+
+// Every answer is checked: a call that names its answer's type (`call<T>`) with no shape, or a cast of a body, believes
+// whatever arrives. Give `call` a shape, or take a refusal's parts with `part`.
+describe("a call that believes its answer", () => {
+  it("is nowhere in the source", () => {
     const found: Record<string, number> = {};
     const walk = (dir: string): void => {
       for (const name of readdirSync(dir)) {
@@ -580,6 +668,6 @@ describe("the calls still to check", () => {
       }
     };
     walk("src");
-    expect(found).toEqual(UNCHECKED);
+    expect(found).toEqual({});
   });
 });

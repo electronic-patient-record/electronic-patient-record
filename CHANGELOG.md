@@ -39,6 +39,14 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - The answer to a write is checked too (CQ-32, in part)
+
+- **Clinical:** a merge that was stopped for refusals of treatment, with no list of them in the answer, said there were 0 to look at. It now says that the request failed (H-075).
+- **Clinical:** possible duplicates that arrive garbled are now a failed registration. Before, the side-by-side view could have blank fields (H-002).
+- **Changed:** a save, a registration, a comparison, break-the-glass or a print that is answered as done, with a body that is not what the page expects, is never shown as done. It may have been done. A registration is sent again with the same key, so it stores one patient; a save sent again meets the version check; emergency access sent again may add a second opening to review.
+- **Changed:** no call in the source believes its answer any more, and a test keeps it so.
+- **Not done / not verified:** the `handle` helper that would replace the repeated status chains. `openapi.json` does not describe a comparison or a possible duplicate, so those two checks were written from the matcher's types and tried on made-up answers. Nothing here was tried against a running service.
+
 ## 2026-12-18 - Every read is checked when it arrives (CQ-32, in part)
 
 - **Clinical:** the work lists, the administrator's pages, the page of who may see a record, the patient's own page and its access log, and the aggregates now say that the request failed when the answer is not what the page expects. None of them shows an empty list for it (H-006, H-023, H-024, H-044, H-048, H-055, H-059, H-090).

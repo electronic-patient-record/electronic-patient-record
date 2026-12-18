@@ -3,12 +3,13 @@
   // deleted or moved, so undoing it restores both records exactly. The server decides everything
   // (who may, whether they look like the same person); this page shows its reasons.
   import { page } from "$app/state";
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn, part } from "./api.js";
   import {
+    CONFLICT_CODES,
     notSamePersonText,
     refusalText,
-    type ConflictCode,
   } from "./conflicts.js";
+  import { list, text } from "./shape.js";
   import { DEFAULT_LOCALE } from "./locales.js";
   import { TEXT } from "./i18n.js";
 
@@ -60,13 +61,7 @@
     busy = true;
     let res;
     try {
-      res = await call<{
-        errors?: string[];
-        conflict_codes?: ConflictCode[];
-        refusal?: string;
-        refusal_into?: string;
-        refusals_unseen?: string[];
-      }>("POST", `/api/patients/${targetId}/${path}`, {
+      res = await call("POST", `/api/patients/${targetId}/${path}`, {
         source: sourceId.trim(),
         reason: why.trim(),
         ...(refusalsSeen.length > 0 ? { refusals_seen: refusalsSeen } : {}),
@@ -75,6 +70,10 @@
       busy = false;
     }
     const common = commonProblem(res.status, res.body);
+    const reasons = errorsIn(res.body);
+    const refusal = part(res.body, "refusal", text);
+    // Refusals of treatment that the answer does not name are never shown as none to look at (CQ-32).
+    const ids = part(res.body, "refusals_unseen", list(text));
     if (common) message = TEXT[common];
     else if (res.status === 200 || res.status === 201) {
       message = done;
@@ -83,22 +82,22 @@
       looked = false;
       await onchange();
     } else if (res.status === 404) message = TEXT.notFound;
-    else if (res.status === 422 && res.body?.refusal === "refusals_not_seen") {
-      unseen = {
-        path,
-        sourceId,
-        targetId,
-        done,
-        ids: res.body.refusals_unseen ?? [],
-      };
+    else if (
+      res.status === 422 &&
+      refusal === "refusals_not_seen" &&
+      ids?.length
+    ) {
+      unseen = { path, sourceId, targetId, done, ids };
       looked = false;
-      message = null;
-    } else if (res.status === 422 && res.body?.errors) {
+    } else if (res.status === 422 && reasons) {
       const locale = page.data.locale ?? DEFAULT_LOCALE;
       message =
-        notSamePersonText(res.body.conflict_codes, locale) ??
-        refusalText(res.body.refusal, res.body.refusal_into, locale) ??
-        res.body.errors.join(" ");
+        notSamePersonText(
+          part(res.body, "conflict_codes", CONFLICT_CODES) ?? undefined,
+          locale,
+        ) ??
+        refusalText(refusal, part(res.body, "refusal_into", text), locale) ??
+        reasons;
     } else message = TEXT.error;
   }
 </script>

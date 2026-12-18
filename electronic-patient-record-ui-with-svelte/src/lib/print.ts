@@ -2,6 +2,7 @@
 // the paper says whether that worked. A print is never stopped because it could not be recorded: an
 // emergency sheet that will not print is the greater harm.
 import { call } from "./api.js";
+import { object, text } from "./shape.js";
 
 /** The pages that can be printed, as the service names them. */
 export type PrintPage = "record" | "summary" | "emergency";
@@ -25,12 +26,14 @@ export async function recordPrint(
 ): Promise<PrintState> {
   const at = now().toISOString();
   try {
-    const r = await call<{ printed_at?: string }>(
+    const r = await call(
       "POST",
       `/api/patients/${encodeURIComponent(patientId)}/printed`,
       { page },
+      undefined,
+      { shape: object<{ printed_at: string }>({ printed_at: text }) },
     );
-    if (r.status === 201 && typeof r.body?.printed_at === "string") {
+    if (r.status === 201 && r.body) {
       return { kind: "recorded", at: r.body.printed_at };
     }
   } catch {

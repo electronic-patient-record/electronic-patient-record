@@ -10001,3 +10001,79 @@ test("each list of work, and the patient's own page, says when what arrived is g
   await expect(page.getByText("No consent recorded")).toHaveCount(0);
   await axe(page);
 });
+
+test("a write whose answer is garbled is never called done, and a refusal that names nothing never reads as none (CQ-32)", async ({
+  page,
+}) => {
+  const failed = page.getByText("The request failed.");
+
+  // A registration: first a refusal whose possible duplicates cannot be read, then an answer with no patient in it.
+  const answers: [number, unknown][] = [
+    [409, { candidates: [{ existing: { id: "x" } }] }],
+    [201, { version: 1 }],
+  ];
+  await page.route("**/api/proxy/api/patients", (route) =>
+    json(route, ...answers.shift()!),
+  );
+  await page.goto("/en-001/patients/new");
+  await page.getByLabel("Family name").fill("Smith");
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole("button", { name: "Register", exact: true }).click();
+    await expect.poll(() => answers.length).toBe(1 - i);
+    await expect(failed).toBeVisible();
+    await expect(page).toHaveURL(/\/patients\/new$/);
+    await expect(
+      page.getByRole("heading", {
+        name: "This patient may already be registered",
+      }),
+    ).toHaveCount(0);
+  }
+
+  // A comparison with a decision the page has no words for.
+  await page.route("**/api/proxy/api/patients/compare", (route) =>
+    json(route, 200, { score: 1, decision: "certain" }),
+  );
+  await page.goto("/en-001/patients/compare");
+  await page.getByRole("button", { name: "Compare" }).click();
+  await expect(page.getByRole("alert")).toHaveText("The comparison failed.");
+  await expect(page.getByText("undefined")).toHaveCount(0);
+
+  // A merge stopped for refusals of treatment that the answer does not name, and an opening with no end time.
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, { ...ANN, replaced_by: null, replaces: [] }),
+  );
+  await page.route("**/api/proxy/api/patients/*/allergies", (route) =>
+    json(route, 403, { detail: "forbidden", break_glass_offer: true }),
+  );
+  let merges = 0;
+  await page.route("**/api/proxy/api/patients/*/merge", (route) => {
+    merges += 1;
+    return json(route, 422, { refusal: "refusals_not_seen" });
+  });
+  let opened = 0;
+  await page.route("**/api/proxy/api/patients/*/break-glass", (route) => {
+    opened += 1;
+    return json(route, 201, { id: "g1" });
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const merge = page.getByRole("region", { name: /merge/i });
+  await merge.getByLabel(/^Id of the record/).fill("other");
+  await merge.getByLabel(/^Why are these the same person/).fill("duplicate");
+  await merge.getByRole("button", { name: "Merge into this record" }).click();
+  await expect.poll(() => merges).toBe(1);
+  await expect(merge.getByText("The request failed.")).toBeVisible();
+  await expect(merge.getByText("refusal(s) of treatment")).toHaveCount(0);
+
+  const glass = page.getByRole("region", { name: "Emergency access" });
+  await glass.getByLabel(/^Reason for emergency access/).fill("collapsed");
+  for (const group of await glass.getByRole("group").all())
+    await group.getByRole("radio").last().check();
+  await glass.getByLabel("I understand this is recorded and reviewed").check();
+  await glass.getByRole("button", { name: /Open emergency access/ }).click();
+  await expect.poll(() => opened).toBe(1);
+  await expect(glass.getByText("The request failed.")).toBeVisible();
+  // What was typed is kept, so it can be sent again at once.
+  await expect(glass.getByLabel(/^Reason for emergency access/)).toHaveValue(
+    "collapsed",
+  );
+});

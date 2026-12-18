@@ -2,7 +2,7 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { call, commonProblem } from "#lib/api.js";
+  import { commonProblem, part, reasonsIn } from "#lib/api.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import PatientFields from "#lib/PatientFields.svelte";
@@ -11,12 +11,14 @@
     emptyForm,
     formToPatient,
     isRestricted,
+    CANDIDATES,
+    registerPatient,
     type Candidate,
     type PatientForm,
-    type Stored,
   } from "#lib/patient.js";
   import { conflictList, patientProblemList } from "#lib/conflicts.js";
   import { TEXT } from "#lib/i18n.js";
+  import { anything, flag } from "#lib/shape.js";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
   let form = $state(emptyForm());
@@ -49,36 +51,28 @@
       candidatesCut = false;
       submitted = { ...form };
     }
-    const res = await call<
-      Stored & {
-        errors?: string[];
-        error_codes?: unknown;
-        candidates?: Candidate[];
-        candidates_cut?: boolean;
-      }
-    >(
-      "POST",
-      "/api/patients",
+    const res = await registerPatient(
       {
         patient: formToPatient(override ? submitted : form),
         reason: reason.trim() || undefined,
         override_reason: override ? overrideReason.trim() : undefined,
       },
-      undefined,
-      { idempotencyKey },
+      idempotencyKey,
     );
     const common = commonProblem(res.status, res.body);
+    const reasons = reasonsIn(res.body);
+    const alike = part(res.body, "candidates", CANDIDATES);
     if (common) {
       message = TEXT[common];
-    } else if (res.status === 201) {
+    } else if (res.status === 201 && res.body) {
       await goto(localizePath(`/patients/${res.body.id}`, locale));
-    } else if (res.status === 409 && res.body.candidates) {
-      candidates = res.body.candidates;
-      candidatesCut = res.body.candidates_cut === true;
-    } else if (res.status === 422 && res.body.errors) {
+    } else if (res.status === 409 && alike) {
+      candidates = alike;
+      candidatesCut = part(res.body, "candidates_cut", flag) === true;
+    } else if (res.status === 422 && reasons) {
       problems = patientProblemList(
-        res.body.errors,
-        res.body.error_codes,
+        reasons,
+        part(res.body, "error_codes", anything),
         locale,
       );
     } else {
