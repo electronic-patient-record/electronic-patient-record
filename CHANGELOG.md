@@ -39,6 +39,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Every list on the record page is checked when it arrives (CQ-32, in part)
+
+- **Clinical:** who speaks for a person, judgements of whether they can decide, what they were asked now, disclosures, the watch list, referrals and their suspicions, and requests to correct a record are now checked. One that does not arrive as expected says that it could not be read, and never that there are none (H-035, H-054, H-055, H-080, H-081, H-083, H-090).
+- **Changed:** four of these lists have a module of their own for their types and their loading, which the section and the tests share. A disclosure with a legal basis that the page does not know shows the service's word.
+- **Found, not changed:** the service's `openapi.json` says that three fields may be missing (a speaker's views, the help given before a judgement, leaving against advice), but the service always sends them.
+- **Not done / not verified:** 27 calls in 19 files are not checked yet; a test lists them. The checks were tried against the service's published document and made-up answers, not against a running service.
+
 ## 2026-12-18 - A garbled patient, search or vital sign is a failed look (CQ-32, in part; H-034)
 
 - **Clinical:** a patient, a page of search results and vital signs are now checked when they arrive. A patient without a list of names, or a vital sign with a flag that this page does not know, is shown in the words for a failed look. Before, the page could break or show a gap.

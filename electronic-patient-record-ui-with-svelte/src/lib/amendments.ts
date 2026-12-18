@@ -4,9 +4,25 @@
 // the token: nothing here names a person.
 import { siteWhenText } from "./access-log.js";
 import { call } from "./api.js";
+import {
+  count,
+  either,
+  flag,
+  list,
+  maybe,
+  object,
+  text,
+  word,
+  type Shape,
+} from "./shape.js";
 import { TEXT } from "./i18n.js";
 import { allergyLine, type StoredAllergy } from "./allergies.js";
-import { vitalLine, type Notice, type StoredObservation } from "./vitals.js";
+import {
+  NOTICE,
+  vitalLine,
+  type Notice,
+  type StoredObservation,
+} from "./vitals.js";
 
 export type Ground =
   "not-ours" | "accurate-and-complete" | "not-available-to-requester" | "other";
@@ -174,6 +190,51 @@ export function openCounts(rows: AmendmentView[]): {
   return { open: open.length, overdue: open.filter((a) => a.overdue).length };
 }
 
+type In<S extends State["state"]> = Extract<State, { state: S }>;
+const REQUEST_STATE: Shape<State> = either(
+  either(
+    object<In<"requested">>({ state: word("requested") }),
+    object<In<"withdrawn">>({ state: word("withdrawn") }),
+  ),
+  either(
+    object<In<"accepted">>({ state: word("accepted"), by: text, reason: text }),
+    either(
+      object<In<"applied">>({ state: word("applied"), version: count }),
+      object<In<"denied">>({
+        state: word("denied"),
+        by: text,
+        ground: text,
+        reason: text,
+        disagreement: maybe(text),
+      }),
+    ),
+  ),
+);
+const AMENDMENTS = object<{ amendments: AmendmentView[] }>({
+  amendments: list(
+    object<AmendmentView>({
+      id: text,
+      patient_id: text,
+      version: count,
+      request: object<AmendmentView["request"]>({
+        target: object<AmendmentView["request"]["target"]>({
+          kind: text,
+          id: text,
+          version: count,
+        }),
+        requester: text,
+        text,
+        received_at: text,
+        extension: maybe(text),
+        state: REQUEST_STATE,
+      }),
+      notice: maybe(NOTICE) as Shape<Notice | null>,
+      due: text,
+      overdue: flag,
+    }),
+  ),
+});
+
 export interface AmendmentsLoad {
   status: number;
   amendments: AmendmentView[] | null;
@@ -183,12 +244,12 @@ export async function loadAmendments(
   patientId: string,
   options: { background?: boolean; purpose?: string } = {},
 ): Promise<AmendmentsLoad> {
-  const res = await call<{ amendments: AmendmentView[] }>(
+  const res = await call(
     "GET",
     `/api/patients/${patientId}/amendments`,
     undefined,
     options.purpose,
-    options,
+    { background: options.background, shape: AMENDMENTS },
   );
   return {
     status: res.status,

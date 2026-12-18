@@ -3,7 +3,18 @@
 // answer for the screen, and builds the bodies for raising one and recording its outcome. Amending is
 // not on a screen yet.
 import { call } from "./api.js";
-import type { Priority } from "./referrals.js";
+import {
+  anything,
+  count,
+  flag,
+  list,
+  maybe,
+  object,
+  text,
+  word,
+  type Shape,
+} from "./shape.js";
+import { PRIORITY, type Priority } from "./referrals.js";
 import { siteInput, typedInstant } from "./vitals.js";
 
 export type OutcomeKind = "confirmed" | "ruled-out" | "withdrawn";
@@ -60,6 +71,99 @@ export interface SuspicionHistory {
   outcomes_in_error: unknown[];
 }
 
+const orNull = maybe(text) as Shape<string | null>;
+const PLAN = object<Plan>({
+  pathway: text,
+  version: count,
+  title: text,
+  approved: flag,
+  latest_version: count,
+  clock_from: word<Plan["clock_from"]>("point-of-suspicion", "referral-sent"),
+  clock_start: text,
+  time_zone: text,
+  priority: PRIORITY,
+  instruction: orNull,
+  targets: list(
+    object<Due>({ id: text, text, days: count, due_on: text, overdue: flag }),
+  ),
+  no_target_reason: orNull,
+  subtype: maybe(
+    object<NonNullable<Plan["subtype"]>>({
+      scheme: text,
+      title: text,
+      code: text,
+      name: text,
+    }),
+  ) as Shape<Plan["subtype"]>,
+});
+const HISTORY = object<SuspicionHistory & { pathways?: Pathway[] }>({
+  current: maybe(
+    object<StoredSuspicion>({
+      version: count,
+      suspicion: object<Suspicion>({
+        condition: text,
+        subtype: maybe(
+          object<{ scheme: string; code: string }>({
+            scheme: text,
+            code: text,
+          }),
+        ),
+        point_of_suspicion: text,
+        patient_told: word<Suspicion["patient_told"]>("told", "not-told"),
+        instruction: maybe(text),
+      }),
+      plan: PLAN,
+    }),
+  ) as Shape<StoredSuspicion | null>,
+  open: flag,
+  outcome: maybe(
+    object<NonNullable<SuspicionHistory["outcome"]>>({
+      seq: count,
+      outcome: object<Outcome>({
+        kind: word<OutcomeKind>("confirmed", "ruled-out", "withdrawn"),
+        diagnosis: maybe(text),
+        by: maybe(text),
+        detail: text,
+      }),
+    }),
+  ) as Shape<SuspicionHistory["outcome"]>,
+  outcomes_in_error: list(anything),
+  pathways: maybe(
+    list(
+      object<Pathway>({
+        id: text,
+        version: count,
+        title: text,
+        approved_by: text,
+        priority: maybe(PRIORITY),
+        needs_agreement: flag,
+        instruction: maybe(text),
+        band: list(
+          object<Pathway["band"][number]>({
+            id: text,
+            text,
+            needs_result: flag,
+          }),
+        ),
+        factor: list(object<Pathway["factor"][number]>({ id: text, text })),
+        subtypes: maybe(
+          object<NonNullable<Pathway["subtypes"]>>({
+            scheme: text,
+            title: text,
+            required: flag,
+            code: list(
+              object<{ code: string; name: string }>({
+                code: text,
+                name: text,
+              }),
+            ),
+          }),
+        ),
+      }),
+    ),
+  ),
+});
+
 export interface SuspicionLoad {
   status: number;
   history: SuspicionHistory | null;
@@ -70,9 +174,12 @@ export async function loadSuspicion(
   patientId: string,
   referralId: string,
 ): Promise<SuspicionLoad> {
-  const res = await call<SuspicionHistory & { pathways?: Pathway[] }>(
+  const res = await call(
     "GET",
     `/api/patients/${patientId}/referrals/${referralId}/suspicion`,
+    undefined,
+    undefined,
+    { shape: HISTORY },
   );
   return {
     status: res.status,

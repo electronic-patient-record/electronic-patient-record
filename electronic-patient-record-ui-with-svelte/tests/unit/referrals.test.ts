@@ -9,8 +9,24 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("loading a patient's referrals", () => {
   it("returns the list on 200 and sends the purpose and background marker", async () => {
+    const one = {
+      id: "r1",
+      version: 1,
+      author: "dr",
+      recorded_at: "2026-12-18T09:00:00Z",
+      patient_id: "p1",
+      state: "requested",
+      referral: {
+        recipient: "Cardiology",
+        reason: "murmur",
+        question: "valve?",
+        priority: "routine",
+      },
+      last_event: {},
+      next: [],
+    };
     const fetchMock = vi.fn(
-      async () => new Response('{"referrals":[{"id":"r1"}]}', { status: 200 }),
+      async () => new Response(JSON.stringify({ referrals: [one] })),
     );
     vi.stubGlobal("fetch", fetchMock);
     const got = await loadReferrals("p1", {
@@ -18,7 +34,7 @@ describe("loading a patient's referrals", () => {
       purpose: "treatment",
     });
     expect(got.status).toBe(200);
-    expect(got.referrals).toEqual([{ id: "r1" }]);
+    expect(got.referrals).toEqual([one]);
     const [url, init] = fetchMock.mock.calls[0] as unknown as [
       string,
       RequestInit,

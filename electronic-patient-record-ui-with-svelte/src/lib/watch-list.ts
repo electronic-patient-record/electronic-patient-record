@@ -1,8 +1,9 @@
 // Watch lists (WL-6), as a clinician sees them on a patient's page. The service decides the state
 // (`active`, `ended`, `lapsed` once its end day has passed) and who may end an entry (its owner only);
 // this file holds no copy of either. An entry always has a reason.
-import type { LateEntry } from "./allergies.js";
+import { LATE_ENTRY, type LateEntry } from "./allergies.js";
 import { call } from "./api.js";
+import { count, list, maybe, object, text, word, type Shape } from "./shape.js";
 
 export type WatchState = "active" | "ended" | "lapsed";
 
@@ -21,15 +22,37 @@ export interface WatchEntry {
   late_entry?: LateEntry | null;
 }
 
+const orNull = maybe(text) as Shape<string | null>;
+const ENTRIES = object<{ entries: WatchEntry[] }>({
+  entries: list(
+    object<WatchEntry>({
+      id: text,
+      version: count,
+      owner: text,
+      patient_id: text,
+      since: text,
+      recorded_at: text,
+      state: word<WatchState>("active", "ended", "lapsed"),
+      reason: text,
+      until: orNull,
+      end_reason: orNull,
+      late_entry: maybe(LATE_ENTRY),
+    }),
+  ),
+});
+
 export interface WatchLoad {
   status: number;
   entries: WatchEntry[] | null;
 }
 
 export async function loadWatchList(patientId: string): Promise<WatchLoad> {
-  const res = await call<{ entries: WatchEntry[] }>(
+  const res = await call(
     "GET",
     `/api/patients/${patientId}/watch-list`,
+    undefined,
+    undefined,
+    { shape: ENTRIES },
   );
   return {
     status: res.status,

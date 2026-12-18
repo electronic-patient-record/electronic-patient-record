@@ -9236,6 +9236,7 @@ test.describe("with no site time zone set, no time can be typed", () => {
     });
     await stub("**/api/proxy/api/patients/*/decision-ability**", {
       judgements: [],
+      disputed: [],
     });
     await stub("**/api/proxy/api/patients/*/treatment-refusals**", {
       summary: { state: "recorded" },
@@ -9887,5 +9888,44 @@ test("a garbled patient, search or vital sign is said to have failed, never show
   await expect(vitals).toContainText(/could not be|failed/i);
   await expect(vitals).not.toContainText("undefined");
   await expect(vitals.getByText("190")).toHaveCount(0);
+  await axe(page);
+});
+
+test("each list on a record that arrives garbled says that it failed, and none says none (CQ-32)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  const garbled: Record<string, unknown> = {
+    speakers: { speakers: [] },
+    "decision-ability": { judgements: [] },
+    "asking-now": { records: [{}], left_against_advice: 0 },
+    disclosures: { disclosures: {} },
+    "watch-list": { entries: [{ id: "w1", state: "a new state" }] },
+    referrals: {},
+    amendments: { amendments: [{ id: "a1", request: {} }] },
+  };
+  for (const [path, body] of Object.entries(garbled))
+    await page.route(`**/api/proxy/api/patients/*/${path}`, (route) =>
+      json(route, 200, body),
+    );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  for (const words of [
+    "These entries could not be read. This does not mean there are none.",
+    "These judgements could not be read. This does not mean there are none.",
+    "These records could not be read. This does not mean there are none.",
+    "Disclosures could not be loaded. That is not the same as none.",
+  ])
+    await expect(page.getByText(words).first()).toBeVisible();
+  for (const name of [
+    /^Watch list/,
+    /^Referrals/,
+    /^Requests to (amend|correct)/,
+  ]) {
+    const section = page.getByRole("region", { name });
+    await expect(section).toContainText(/could not be|request failed/i);
+    await expect(section.getByRole("listitem")).toHaveCount(0);
+  }
   await axe(page);
 });

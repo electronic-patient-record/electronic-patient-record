@@ -11,30 +11,13 @@
   import { ltr, TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import { typedInstant } from "./vitals.js";
-
-  type Basis =
-    "consent" | "law" | "court-order" | "vital-interests" | "public-interest";
-  type Told = "yes" | "no" | "not-yet";
-  interface Disclosure {
-    what: string;
-    to: string;
-    why: string;
-    basis: Basis;
-    compelled: boolean;
-    decided_by: string;
-    disclosed_at: string;
-    told: Told;
-    told_at?: string | null;
-    not_told_because?: string | null;
-    review_on?: string | null;
-  }
-  interface Listed {
-    id: string;
-    version: number;
-    state: "recorded" | "entered-in-error";
-    disclosure: Disclosure;
-    from_merged_record: boolean;
-  }
+  import {
+    loadDisclosures,
+    type Basis,
+    type Disclosure,
+    type Listed,
+    type Told,
+  } from "./disclosures.js";
 
   const busy = new Busy();
   let {
@@ -91,10 +74,7 @@
   async function load() {
     const forId = patientId;
     const mine = ++ticket;
-    const res = await call<{ disclosures: Listed[] }>(
-      "GET",
-      `/api/patients/${forId}/disclosures`,
-    );
+    const res = await loadDisclosures(forId);
     if (forId !== patientId || mine !== ticket) return;
     if (res.status === 200 && res.body) {
       loaded = res.body.disclosures;
@@ -273,7 +253,9 @@
           {#each loaded as d (d.id)}
             {@const x = d.disclosure}
             <li>
-              <strong>{x.to}</strong> · {x.what} · {TEXT.dcBasisWords[x.basis]}
+              <strong>{x.to}</strong> · {x.what} · {(
+                TEXT.dcBasisWords as Record<string, string>
+              )[x.basis] ?? x.basis}
               {#if x.compelled}· {TEXT.dcCompelledShort}{/if}
               · {when(x.disclosed_at)} · {x.decided_by} · {x.why}
               <br />{toldText(x)}

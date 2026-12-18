@@ -6,25 +6,8 @@
   // proxy whose terms list the access log reads the same list (decided 2026-12-09), worded about the person, not "you";
   // a reader the API refuses sees no section.
   import { siteWhenText } from "./access-log.js";
-  import { call } from "./api.js";
   import { TEXT } from "./i18n.js";
-
-  interface Disclosure {
-    what: string;
-    to: string;
-    why: string;
-    basis: string;
-    compelled: boolean;
-    decided_by: string;
-    disclosed_at: string;
-    told: string;
-    told_at?: string | null;
-  }
-  interface Listed {
-    id: string;
-    state: string;
-    disclosure: Disclosure;
-  }
+  import { loadDisclosures, type Listed } from "./disclosures.js";
 
   let {
     patientId,
@@ -38,10 +21,7 @@
   async function load() {
     const forId = patientId;
     const mine = ++ticket;
-    const res = await call<{ disclosures: Listed[] }>(
-      "GET",
-      `/api/patients/${forId}/disclosures`,
-    );
+    const res = await loadDisclosures(forId);
     if (forId !== patientId || mine !== ticket) return;
     problem = res.status !== 200 && res.status !== 403;
     shown =

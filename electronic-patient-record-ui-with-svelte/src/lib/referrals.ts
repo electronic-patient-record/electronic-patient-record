@@ -1,8 +1,18 @@
 // Referrals (CA-3), as a clinician sees them. The service owns the state table and sends, with each
 // referral, the events that may follow (`next`), who sends each and whether it needs a note; this file
 // copies none of that. Nothing here names a person: who is acting is the token.
-import type { LateEntry } from "./allergies.js";
+import { LATE_ENTRY, type LateEntry } from "./allergies.js";
 import { call } from "./api.js";
+import {
+  count,
+  flag,
+  list,
+  maybe,
+  object,
+  text,
+  word,
+  type Shape,
+} from "./shape.js";
 
 export type ReferralState =
   | "requested"
@@ -20,6 +30,7 @@ export type ReferralState =
 
 export type Priority = "routine" | "urgent" | "asap" | "stat";
 export const PRIORITIES: Priority[] = ["routine", "urgent", "asap", "stat"];
+export const PRIORITY: Shape<Priority> = word(...PRIORITIES);
 
 export interface NextEvent {
   event: string;
@@ -56,6 +67,57 @@ export const PROVISIONAL: ReferralState[] = [
   "redirected",
 ];
 
+const CODED = object<{ code: string; words: string }>({
+  code: text,
+  words: text,
+});
+/** What may happen next is the service's own list; an event the page has no words for is shown by its name. */
+const REFERRALS = object<{ referrals: StoredReferral[] }>({
+  referrals: list(
+    object<StoredReferral>({
+      id: text,
+      version: count,
+      author: text,
+      recorded_at: text,
+      patient_id: text,
+      state: word<ReferralState>(
+        "requested",
+        "accepted",
+        "declined",
+        "appointment-booked",
+        "no-show",
+        "interim-report",
+        "completed",
+        "cancel-requested",
+        "cancelled",
+        "information-requested",
+        "deferred",
+        "redirected",
+      ),
+      referral: object<StoredReferral["referral"]>({
+        recipient: text,
+        reason: text,
+        question: text,
+        priority: PRIORITY,
+        late_entry: maybe(LATE_ENTRY),
+      }),
+      last_event: maybe(
+        object<NonNullable<StoredReferral["last_event"]>>({
+          missed: maybe(CODED),
+        }),
+      ),
+      next: list(
+        object<NextEvent>({
+          event: text,
+          by: word<NextEvent["by"]>("referrer", "recipient"),
+          needs_note: flag,
+          reasons: maybe(list(CODED)),
+        }),
+      ),
+    }),
+  ),
+});
+
 export interface ReferralsLoad {
   status: number;
   referrals: StoredReferral[] | null;
@@ -65,12 +127,12 @@ export async function loadReferrals(
   patientId: string,
   options: { background?: boolean; purpose?: string } = {},
 ): Promise<ReferralsLoad> {
-  const res = await call<{ referrals: StoredReferral[] }>(
+  const res = await call(
     "GET",
     `/api/patients/${patientId}/referrals`,
     undefined,
     options.purpose,
-    options,
+    { background: options.background, shape: REFERRALS },
   );
   return {
     status: res.status,

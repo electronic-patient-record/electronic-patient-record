@@ -7,6 +7,8 @@
 
 export type Shape<T> = (value: unknown) => value is T;
 
+/** For a part the page only counts or passes on. */
+export const anything: Shape<unknown> = (_v): _v is unknown => true;
 export const text: Shape<string> = (v): v is string => typeof v === "string";
 export const count: Shape<number> = (v): v is number =>
   typeof v === "number" && Number.isFinite(v);

@@ -905,8 +905,9 @@ hazard-log row (AS-1) in the same commit. Keep each entry to description, accept
   behind the patient banner and the emergency sheet (allergies, refusals, implants, adjustments, death) and conditions
   in relatives are checked, against the service's `openapi.json` too; the casts of the 422 reasons are one function. The
   compare page was already on `call`. **Second slice 2026-12-18:** the patient, a
-  search and vital signs. **Open:** the 36 calls in 28 files that `tests/unit/shape.test.ts` lists (patient speakers, the
-  watch list, referrals and the writes among them), and the `handle` helper.
+  search and vital signs. **Third slice 2026-12-18:** the other lists
+  on the record page, each loaded by its own module. **Open:** the 27 calls in 19 files that `tests/unit/shape.test.ts` lists
+  (the work lists, the access page, the administrator's pages and the writes), and the `handle` helper.
 - [x] **CQ-33 (S) — In-flight and accessibility states.** **All write buttons guarded and tested as of 2026-10-25** (search and compare are guarded, untested). **Partly landed 2026-10-25:** save, photo upload and withdraw on the patient page and merge/unmerge ignore a second click while one is in flight; loading text has `role="status"` and `aria-busy`; physical `left` in `app.css` is now logical; one e2e double-click test (save). **Second slice 2026-10-25:** the access page (relationship, consent), allergies, break-glass and the two admin pages use `Busy` (`src/lib/busy.svelte.ts`); one e2e test for relationship and consent. **Open:** ~~register and compare/search forms~~ (use `Busy` 2026-10-25; register test added, H-002 updated) (tests done 2026-10-25 for allergy, break-glass, review, merge, the admin feed page and photo upload), ~~and axe with `ar-001`~~ (done 2026-10-25: five pages, `dir="rtl"` asserted, axe clean). Disable save, upload and withdraw while busy; give the loading
   text `role="status"` and `aria-busy`; replace physical `left`/`right` CSS with logical properties for `dir="rtl"`.
   **Acceptance:** an e2e double-click test makes one request; axe passes with `ar-001`.

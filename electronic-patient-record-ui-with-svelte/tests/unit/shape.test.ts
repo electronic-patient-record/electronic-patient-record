@@ -3,14 +3,22 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadAdjustments } from "../../src/lib/adjustments";
 import { loadAllergies } from "../../src/lib/allergies";
+import { loadAmendments } from "../../src/lib/amendments";
 import { call, errorsIn, offersBreakGlass } from "../../src/lib/api";
+import { loadAsked } from "../../src/lib/asking-now";
 import { loadAssertions, loadDeath } from "../../src/lib/death";
+import { loadJudgements } from "../../src/lib/decision-ability";
+import { loadDisclosures } from "../../src/lib/disclosures";
 import { loadImplants } from "../../src/lib/implants";
 import { readPatient, searchPatients } from "../../src/lib/patient";
+import { loadReferrals } from "../../src/lib/referrals";
 import { RELATIVES } from "../../src/lib/relative-history";
 import { list, maybe, object, text } from "../../src/lib/shape";
+import { loadSpeakers } from "../../src/lib/speakers";
+import { loadSuspicion } from "../../src/lib/suspicions";
 import { loadRefusals } from "../../src/lib/treatment-refusals";
 import { loadHistory, loadObservations } from "../../src/lib/vitals";
+import { loadWatchList } from "../../src/lib/watch-list";
 
 // CQ-32: what a page takes an answer for is checked. Two ways to be wrong: a check that lets a garbled answer through
 // (a blank, or an empty list that reads as "nothing here"), and one stricter than the service (a whole list lost). The
@@ -19,6 +27,7 @@ import { loadHistory, loadObservations } from "../../src/lib/vitals";
 type Schema = {
   $ref?: string;
   allOf?: Schema[];
+  oneOf?: Schema[];
   type?: string | string[];
   enum?: unknown[];
   const?: unknown;
@@ -74,7 +83,28 @@ document.components.schemas.Patient!.properties!.names!.items!.required = [
   "given",
 ];
 
+// The same for these: each is left out only by a sender, and the service always answers with it.
+for (const [name, field] of [
+  ["Speaker", "views"],
+  ["Judgement", "help_given"],
+  ["Asked", "leaving_against_advice"],
+] as const)
+  document.components.schemas[name]!.required!.push(field);
+
 const FORMS: Record<string, unknown[]> = {
+  "AmendmentView.request.state": [
+    { state: "requested" },
+    { state: "accepted", by: "x", reason: "x" },
+    { state: "applied", version: 2 },
+    { state: "denied", by: "x", ground: "other", reason: "x" },
+    { state: "denied", by: "x", ground: "x", reason: "x", disagreement: null },
+    { state: "withdrawn" },
+  ],
+  "AmendmentView.notice": [null, ...NOTICES[1]!.a!],
+  "StoredReferral.last_event": [
+    { event: "x" },
+    { event: "x", missed: { code: "x", words: "x" } },
+  ],
   "ObservationList.amendment_notices": NOTICES,
   DeathAnswer: [
     { answer: "not-known-to-have-died", holds_contact: false },
@@ -128,6 +158,7 @@ function samples(schema: Schema, name = ""): unknown[] {
     }
     return samples({ ...whole, type: "object" }, name);
   }
+  if (schema.oneOf) return schema.oneOf.flatMap((s) => samples(s, name));
   if ("const" in schema) return [schema.const];
   if (schema.enum) return schema.enum;
   const types = [schema.type ?? "object"].flat();
@@ -166,6 +197,9 @@ function samples(schema: Schema, name = ""): unknown[] {
   });
 }
 
+const okBody = (res: { status: number; body: unknown }) =>
+  res.status === 200 ? res.body : null;
+
 const READS: Record<string, (id: string) => Promise<unknown>> = {
   allergies: async (id) => (await loadAllergies(id)).data,
   "treatment-refusals": async (id) => (await loadRefusals(id)).data,
@@ -175,6 +209,13 @@ const READS: Record<string, (id: string) => Promise<unknown>> = {
   observations: async (id) => (await loadObservations(id)).observations,
   "observations/{observation_id}/versions": async (id) =>
     (await loadHistory(id, "o1")).versions,
+  "watch-list": async (id) => (await loadWatchList(id)).entries,
+  referrals: async (id) => (await loadReferrals(id)).referrals,
+  amendments: async (id) => (await loadAmendments(id)).amendments,
+  speakers: async (id) => okBody(await loadSpeakers(id)),
+  "decision-ability": async (id) => okBody(await loadJudgements(id)),
+  disclosures: async (id) => okBody(await loadDisclosures(id)),
+  "asking-now": async (id) => okBody(await loadAsked(id)),
   "death/assertions": async (id) => {
     const load = await loadAssertions(id);
     return load.status === 200 ? load.assertions : null;
@@ -247,8 +288,6 @@ describe("what a clinical read must be (CQ-32)", () => {
     });
   }
 
-  const okBody = (res: { status: number; body: unknown }) =>
-    res.status === 200 ? res.body : null;
   const schemaOf = (path: string) =>
     document.paths[path]!.get.responses["200"].content["application/json"]
       .schema;
@@ -331,6 +370,31 @@ describe("what a clinical read must be (CQ-32)", () => {
     }
   });
 
+  it("a suspicion on a referral: every answer the service's document allows, and no garbled one", async () => {
+    const read = async () => (await loadSuspicion("p1", "r1")).history;
+    const all = samples(
+      schemaOf("/api/patients/{id}/referrals/{referral_id}/suspicion"),
+    ) as Record<string, unknown>[];
+    expect(all.length).toBeGreaterThan(5);
+    for (const body of all) {
+      answer(body);
+      expect(await read(), JSON.stringify(body)).not.toBeNull();
+    }
+    const whole = all.find((b) => b.current && b.outcome)!;
+    for (const change of [
+      { current: {} },
+      { current: "x" },
+      { open: "yes" },
+      { open: undefined },
+      { outcome: { seq: 1, outcome: { kind: "a new word", detail: "x" } } },
+      { pathways: {} },
+      { pathways: [{}] },
+    ]) {
+      answer({ ...whole, ...change });
+      expect(await read(), JSON.stringify(change)).toBeNull();
+    }
+  });
+
   it("a refusal in a state the page does not know is not left out in silence", async () => {
     const refusal = {
       id: "r1",
@@ -405,19 +469,10 @@ describe("the service's reasons", () => {
 // The calls whose answer is still believed to be what the caller names (`call<T>` with no shape). The list gets shorter
 // on purpose: give the read a shape, then take it off.
 const UNCHECKED: Record<string, number> = {
-  "src/lib/AskingNowSection.svelte": 1,
   "src/lib/BreakGlassSection.svelte": 1,
-  "src/lib/DecisionAbilitySection.svelte": 1,
-  "src/lib/DisclosuresSection.svelte": 1,
   "src/lib/MergeSection.svelte": 1,
-  "src/lib/PatientDisclosures.svelte": 1,
-  "src/lib/SpeakersSection.svelte": 1,
-  "src/lib/amendments.ts": 1,
   "src/lib/feed-count.svelte.ts": 4,
   "src/lib/print.ts": 1,
-  "src/lib/referrals.ts": 1,
-  "src/lib/suspicions.ts": 1,
-  "src/lib/watch-list.ts": 1,
   "src/routes/admin/break-glass/+page.svelte": 1,
   "src/routes/admin/feed/+page.svelte": 3,
   "src/routes/admin/referral-queue/+page.svelte": 2,

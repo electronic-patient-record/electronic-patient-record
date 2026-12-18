@@ -11,39 +11,15 @@
   import { TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import { typedInstant } from "./vitals.js";
-  import { gapText } from "./decision-ability.js";
-
-  type Known = "yes" | "no" | "not-known";
-  type Communicates = "speaks" | "other-means" | "no" | "not-known";
-  type Decides = "can" | "cannot" | "not-known";
-  type Help =
-    | "interpreter"
-    | "communication-aid"
-    | "time"
-    | "place"
-    | "supporter"
-    | "information"
-    | "other";
-  interface Judgement {
-    about: string;
-    at: string;
-    conscious: Known;
-    communicates: Communicates;
-    decides: Decides;
-    help_given: Help[];
-    help_words?: string;
-    because: string;
-    by: string;
-  }
-  interface Listed {
-    id: string;
-    version: number;
-    state: "recorded" | "entered-in-error";
-    judgement: Judgement;
-    age_minutes: number | null;
-    gaps: string[];
-    from_merged_record: boolean;
-  }
+  import {
+    gapText,
+    loadJudgements,
+    type Communicates,
+    type Decides,
+    type Help,
+    type Known,
+    type Listed,
+  } from "./decision-ability.js";
 
   const busy = new Busy();
   let {
@@ -104,10 +80,7 @@
   async function load() {
     const forId = patientId;
     const mine = ++ticket;
-    const res = await call<{ judgements: Listed[]; disputed: string[] }>(
-      "GET",
-      `/api/patients/${forId}/decision-ability`,
-    );
+    const res = await loadJudgements(forId);
     if (forId !== patientId || mine !== ticket) return;
     if (res.status === 200 && res.body) {
       loaded = res.body;

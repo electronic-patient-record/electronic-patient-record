@@ -9,46 +9,21 @@
   import {
     lateEntryFromForm,
     lateEntryText,
-    type LateEntry,
     type LateSource,
   } from "./allergies.js";
   import { call, commonProblem, errorsIn } from "./api.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
-
-  type Role =
-    "attorney" | "guardian" | "court" | "parent" | "relative" | "nobody";
-  type Paper = "original" | "copy" | "register" | "not-seen";
-  type Says = "agrees" | "refuses" | "undecided";
-  interface View {
-    about: string;
-    says: Says;
-  }
-  interface Speaker {
-    role: Role;
-    name?: string;
-    paper?: Paper;
-    seen_by?: string;
-    covers?: string;
-    views: View[];
-    late_entry?: LateEntry | null;
-  }
-  interface Listed {
-    id: string;
-    version: number;
-    state: "stands" | "entered-in-error";
-    speaker: Speaker;
-    from_merged_record: boolean;
-  }
-  interface Summary {
-    powers_seen: string[];
-    claimed_not_seen: string[];
-    without_power: string[];
-    nobody_recorded: boolean;
-    contradicts: boolean;
-    powers_disagree: string[];
-  }
+  import {
+    loadSpeakers,
+    type Listed,
+    type Paper,
+    type Role,
+    type Says,
+    type Speaker,
+    type Summary,
+  } from "./speakers.js";
 
   const busy = new Busy();
   let {
@@ -102,10 +77,7 @@
   async function load() {
     const forId = patientId;
     const mine = ++ticket;
-    const res = await call<{ speakers: Listed[]; summary: Summary }>(
-      "GET",
-      `/api/patients/${forId}/speakers`,
-    );
+    const res = await loadSpeakers(forId);
     if (forId !== patientId || mine !== ticket) return;
     if (res.status === 200 && res.body) {
       loaded = res.body;
