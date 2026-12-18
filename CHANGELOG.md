@@ -39,6 +39,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Nine Rust updates; more HL7 senders get the post-quantum key exchange (CQ-72)
+
+- **Changed (dependencies):** tokio 1.54.2, rustls 0.23.49, aws-lc-rs 1.20.0, er7 0.5.2, fhir 4.2.10, tracing 0.1.45, tracing-subscriber 0.3.24, serde 1.0.230 and jiff 1.1.1, as Dependabot #34 proposed. All were past the two-day cooldown.
+- **Changed (HL7 feed over TLS):** a sender that supports the hybrid `X25519MLKEM768` now gets it wherever it lists it. Before, one that listed a classical group first stayed on that. This is rustls's new rule; no group list is written here. A sender without the hybrid, or on TLS 1.2, is still served.
+- **Why #34 was red:** a test recorded the old order. It now expects the stronger group, and `Cargo.toml` asks for at least the version that does this.
+- **Not done / not verified:** not tried with a real sender's TLS library. rustls also now sends a P-384 key share beside the hybrid on outbound connections, which costs a little time per handshake; not measured. Not clinical.
+
 ## 2026-12-18 - A disputed entry keeps its notice after an unmerge (AC-3, H-035)
 
 - **Clinical risk:** when a patient disputed an entry through a merged record and the records were later taken apart, the reader of the entry was no longer told of the dispute. The hazard log has the new control; its status and rating are unchanged.

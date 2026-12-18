@@ -1620,12 +1620,12 @@ async fn a_sender_that_offers_the_hybrid_gets_it_and_an_older_one_is_still_serve
             tls13,
             NamedGroup::X25519MLKEM768,
         ),
-        // rustls takes the sender's order, so a sender that ranks it lower is not moved to it, and is counted.
+        // From rustls 0.23.49 the listener takes the strongest group the sender supports, not the first it lists.
         (
             "a classical group first, the hybrid after it",
             vec![X25519, X25519MLKEM768],
             tls13,
-            NamedGroup::X25519,
+            NamedGroup::X25519MLKEM768,
         ),
         ("no hybrid", vec![X25519], tls13, NamedGroup::X25519),
         (
@@ -1651,8 +1651,8 @@ async fn a_sender_that_offers_the_hybrid_gets_it_and_an_older_one_is_still_serve
         assert_eq!(code(&ack), "AR", "{why}: {ack}");
     }
     // Counted, so a fallback is seen (PQ-5). Other tests share the process, so at least.
-    assert!(MLLP_TLS_HYBRID.get() >= hybrid_before + 2);
-    assert!(MLLP_TLS_CLASSICAL.get() >= classical_before + 3);
+    assert!(MLLP_TLS_HYBRID.get() >= hybrid_before + 3);
+    assert!(MLLP_TLS_CLASSICAL.get() >= classical_before + 2);
 }
 
 #[test]

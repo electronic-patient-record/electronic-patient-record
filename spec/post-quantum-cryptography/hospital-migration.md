@@ -28,7 +28,7 @@ exists; signatures later, because a forged signature needs the machine at the ti
 | --- | --- | --- | --- | --- |
 | CR-10 | Browser to the UI, through your proxy | **Yours** (proxy), ours (UI server's outbound) | Node offers the hybrid outbound; the proxy is not known | Offer `X25519MLKEM768` at the proxy; measure each hop |
 | CR-03 | Service to PostgreSQL | Ours (offers it) and **yours** (the server) | The service offers the hybrid first | Set `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'` on PostgreSQL with OpenSSL 3.5 or later, and `sslmode=verify-full` |
-| CR-01 | HL7 feed in | Ours (listener) and **theirs** (each sender) | Hybrid for a sender that lists it first; counted (M-18) | Ask each sender for TLS 1.3 with the hybrid first; watch `epr_mllp_tls_classical_total` fall to zero |
+| CR-01 | HL7 feed in | Ours (listener) and **theirs** (each sender) | Hybrid for a sender that offers it; counted (M-18) | Ask each sender for TLS 1.3 with the hybrid offered; watch `epr_mllp_tls_classical_total` fall to zero |
 | CR-02 | Sign-in key fetches | Ours and **yours** (Keycloak's TLS) | Offered first | Put Keycloak behind TLS that offers the hybrid |
 | CR-13 | Data at rest and backups | **Yours** | Not known | Find how disk and backup keys are wrapped; RSA or elliptic-curve wrapping is a move **now** |
 | CR-14 | Export files at rest | Ours | AES-256-GCM: not at risk from a quantum computer; the key's custody is yours | Keep the key out of any RSA or elliptic-curve wrapping |

@@ -6,7 +6,7 @@
 
 | Connection | Hybrid `X25519MLKEM768` | How known |
 |---|---|---|
-| HL7 feed over TLS (inbound) | Yes, for a sender that lists it **first**. A sender that lists a classical group first, or speaks TLS 1.2, gets a classical one and is served | `tests/mllp_feed.rs` |
+| HL7 feed over TLS (inbound) | Yes, for a sender that offers it at all, wherever it lists it (since 2026-12-18, `rustls` 0.23.49; before, only one that listed it first). A sender that does not offer it, or speaks TLS 1.2, gets a classical one and is served | `tests/mllp_feed.rs` |
 | Sign-in key fetches (outbound) | Offered first | PASETO fetch of the real binary: `tests/start_binary.rs`. The Keycloak fetch takes the same default provider; not observed |
 | UI server's outbound TLS | Offered by Node's default | `tests/unit/post-quantum-tls.test.ts`, a local server, not each real peer |
 | Service to PostgreSQL, over TLS | Offered first, since 2026-12-06 (PQ-11) | In CI since 2026-12-10 (`service-pq-tls-db`, HO-4): a PostgreSQL 19 that accepts only the hybrid, and refuses a classical-only client, is migrated by the service's binary |
@@ -26,7 +26,7 @@
 
 - **Proxy:** offer `X25519MLKEM768` to browsers, and check each hop behind it, which is a separate connection. Measure with the `openssl s_client` command in [the guidance](index.md#standards).
 - **PostgreSQL 19:** its default `ssl_groups` is `X25519:prime256v1`. With OpenSSL 3.5 or later (the `postgres:19-alpine` image had 3.5.9 on 2026-12-05, and its default `ssl_groups` was still the same as 18's) set `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'`. The service then gets the hybrid when the connection uses TLS (`sslmode=verify-full` in `DB_URL`); so do other clients built to offer it. The development stack's database has no TLS.
-- **HL7 senders:** ask each for TLS 1.3 with the hybrid listed first, and watch the classical count.
+- **HL7 senders:** ask each for TLS 1.3 with the hybrid offered, and watch the classical count.
 - **Theirs entirely:** certificates, disks, backups and how their keys are wrapped, Keycloak, SSH and VPN, network devices.
 
 ## Operational risk

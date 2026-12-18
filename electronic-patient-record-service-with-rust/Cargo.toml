@@ -75,7 +75,7 @@ tracing = { workspace = true }
 # since axa 0.25 (PQ-11): any crate turning on a ring TLS feature of sqlx would put it back on ring. Since
 # authentication-verifier 0.10 (HO-7) no TLS uses ring; it is still compiled in for token signatures only, by
 # jsonwebtoken 9 (through axum-keycloak-auth) and rusty_paseto.
-rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
 rustls-pki-types = { version = "1", features = ["std"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws-lc-rs", "tls12"] }
 # The name on a sender's client certificate (IH-6): webpki is already in the tree through rustls; no crypto needed.
