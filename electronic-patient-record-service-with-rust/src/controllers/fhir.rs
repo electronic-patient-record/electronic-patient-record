@@ -1213,6 +1213,45 @@ pub(super) async fn search_conditions(
     }
 }
 
+/// `GET /fhir/R4/Condition/{id}` (EH-15): one problem. The surviving record it is on is looked up by its id, then the list
+/// service function decides, withholds and audits as for the search. One entered in error says only that it is withdrawn:
+/// a receiver that holds the reference is told so. An id on no record, and one withheld from this reader, are the same 404.
+pub(super) async fn read_condition(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Response {
+    use crate::problem::ProblemRecord;
+    let not_found = || outcome(StatusCode::NOT_FOUND, "not-found", "no such Condition");
+    let patient = match crate::entries_store::record_of::<ProblemRecord>(&ctx.pool(), &id).await {
+        Ok(Some(p)) => p,
+        Ok(None) => return not_found(),
+        Err(e) => return refusal(&ApiError::from(&e), false),
+    };
+    let list: Problems =
+        match super::entries::list_service(&ctx, &agent, &subject, &headers, &patient).await {
+            Ok(list) => list,
+            Err(e) if e.status() == StatusCode::FORBIDDEN => {
+                return outcome(e.status(), "forbidden", "forbidden");
+            }
+            Err(e) => return refusal(&e, false),
+        };
+    let Some(one) = list.entries.iter().find(|p| p.id.eq_ignore_ascii_case(&id)) else {
+        return not_found();
+    };
+    let built = match fhir_condition::retracted_to_fhir(one, &patient) {
+        Ok(None) => fhir_condition::to_fhir(one, &patient, &list.entries),
+        withdrawn => withdrawn,
+    };
+    match built {
+        Ok(Some(c)) => fhir(StatusCode::OK, &serde_json::json!(c), None),
+        Ok(None) => not_found(),
+        Err(e) => internal(&e),
+    }
+}
+
 /// A `searchset` of a patient's reasonable adjustments, ended ones included, as `Flag`s. A list with
 /// nothing in it carries a warning: none recorded here does not mean the person has no needs.
 fn flag_bundle(
@@ -1606,7 +1645,7 @@ fn resource_notes(kind: &str) -> serde_json::Value {
             ],
         }),
         "Condition" => serde_json::json!({
-            "documentation": "The problem list; search by patient only; read-only. verificationStatus is always given: a problem that is unconfirmed, provisional, differential or refuted is returned, and is not a diagnosis. Problems entered in error are not returned, unless verification-status=entered-in-error asks for those alone: each then says only that it is withdrawn. A recorded code is not returned, and a note says so. A recorded cause is the condition-dueTo extension, or a note where it is not on the list returned. A result with no problem in it, or that may not be the whole list, carries an OperationOutcome saying so: it is never a statement that there are none.",
+            "documentation": "The problem list; read by id, and search by patient only; read-only. verificationStatus is always given: a problem that is unconfirmed, provisional, differential or refuted is returned, and is not a diagnosis. Problems entered in error are not returned, unless verification-status=entered-in-error asks for those alone: each then says only that it is withdrawn, as a read of one by its id does. A recorded code is not returned, and a note says so. A recorded cause is the condition-dueTo extension, or a note where it is not on the list returned. A result with no problem in it, or that may not be the whole list, carries an OperationOutcome saying so: it is never a statement that there are none.",
             "searchParam": [
                 { "name": "patient", "type": "reference", "documentation": "required" },
                 { "name": "verification-status", "type": "token", "documentation": "entered-in-error only" },
@@ -1677,7 +1716,7 @@ fn capability() -> serde_json::Value {
         "software": { "name": "electronic-patient-record", "version": env!("CARGO_PKG_VERSION") },
         "fhirVersion": crate::standards::FHIR_VERSION,
         "format": ["json"],
-        "description": format!("NOT FOR CLINICAL USE. Patient identity (read, search-type, create and update with If-Match), allergies and problems (search by patient, read-only) and audit events. No history, delete, conditional create, paging or search prefixes. {}", crate::standards::targets_sentence()),
+        "description": format!("NOT FOR CLINICAL USE. Patient identity (read, search-type, create and update with If-Match), allergies (search by patient, read-only), problems (read, and search by patient, read-only) and audit events. No history, delete, conditional create, paging or search prefixes. {}", crate::standards::targets_sentence()),
         "rest": [{ "mode": "server", "resource": resources }],
     });
     // A guide is listed only once claimed (OM-15); FHIR JSON allows no empty array.
@@ -1709,6 +1748,7 @@ pub fn routes() -> Routes {
         .add("/Patient/$match", post(match_patient))
         .add("/AllergyIntolerance", get(search_allergies))
         .add("/Condition", get(search_conditions))
+        .add("/Condition/{id}", get(read_condition))
         .add("/Observation", get(search_observations))
         .add("/Flag", get(search_flags))
         .add("/Device", get(search_devices))

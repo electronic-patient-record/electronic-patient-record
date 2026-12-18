@@ -22167,6 +22167,57 @@
         "x-epr-resource": "Condition"
       }
     },
+    "/fhir/R4/Condition/{id}": {
+      "get": {
+        "operationId": "getFhirR4ConditionId",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "No valid token."
+          },
+          "403": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "The policy engine refused the request; the refusal is audited."
+          },
+          "default": {
+            "description": "Bodies are not described in this document; see spec/09-api-surface.md."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "GET /fhir/R4/Condition/{id}",
+        "tags": [
+          "fhir-r4"
+        ],
+        "x-epr-action": "Read",
+        "x-epr-resource": "Condition"
+      }
+    },
     "/fhir/R4/Device": {
       "get": {
         "operationId": "getFhirR4Device",
@@ -22678,6 +22729,57 @@
           }
         ],
         "summary": "GET /fhir/R5/Condition",
+        "tags": [
+          "fhir-r5"
+        ],
+        "x-epr-action": "Read",
+        "x-epr-resource": "Condition"
+      }
+    },
+    "/fhir/R5/Condition/{id}": {
+      "get": {
+        "operationId": "getFhirR5ConditionId",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "No valid token."
+          },
+          "403": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "The policy engine refused the request; the refusal is audited."
+          },
+          "default": {
+            "description": "Bodies are not described in this document; see spec/09-api-surface.md."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "GET /fhir/R5/Condition/{id}",
         "tags": [
           "fhir-r5"
         ],

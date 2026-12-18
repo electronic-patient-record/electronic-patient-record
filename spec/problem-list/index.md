@@ -44,7 +44,8 @@ A section on the patient page (`ProblemListSection.svelte`, `lib/problem-list.ts
 4. **A recorded code is withheld** and a note says so, as for an allergy (AG-3).
 5. **The recorded cause** is the HL7 extension `condition-dueTo`, only where the cause is on the list this reader is given. Otherwise a note says that a cause is recorded and not shown. A note also says when the cause was ruled out.
 6. **An empty list, and one that may not be whole, each carry a warning.** Neither is a statement that there are none.
-7. What was not stated (severity, body site, days) is left out. `meta.lastUpdated` is when this version was written. `recordedDate` is not given, because the service does not say when a problem was first recorded in the list.
+7. **One problem by its id** (`/fhir/R4/Condition/{id}` and R5) is what the search of its record gives, with the same checks, withholding and audit row. After a merge it is on the surviving record, so a reader needs a care relationship there. One entered in error answers that it is withdrawn, without being asked for. One that is withheld answers 404, as an id that is not there does, **so a 404 is not a statement that the problem does not exist**. An id that is on a record the reader may not see answers 403, so a guessed id can be told from one that is not there; ids are random.
+8. What was not stated (severity, body site, days) is left out. `meta.lastUpdated` is when this version was written. `recordedDate` is not given, because the service does not say when a problem was first recorded in the list.
 
 ## How it differs from its neighbours
 
@@ -54,6 +55,6 @@ A section on the patient page (`ProblemListSection.svelte`, `lib/problem-list.ts
 
 ## Not done
 
-- On the screen: entering a code; the groups by cause. Labels are [on the screen](../access-control/masking.md). The list as at a time has [a page of its own](../as-at/index.md). A read of one `Condition` by its id, and writing one through FHIR. A lookup of codes; ordering by importance; duplicates of one condition are not found; amendment requests (RC-4) cannot name a problem.
+- On the screen: entering a code; the groups by cause. Labels are [on the screen](../access-control/masking.md). The list as at a time has [a page of its own](../as-at/index.md). Writing a `Condition` through FHIR. A lookup of codes; ordering by importance; duplicates of one condition are not found; amendment requests (RC-4) cannot name a problem.
 - **After an unmerge a cause may be on the other record**: the list says so (rule 8), the screen shows it on the line and nobody is told (OQ-GC2).
 - A title is free text and can hold anything, including another person's name.

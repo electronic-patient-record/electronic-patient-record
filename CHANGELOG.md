@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - One problem by its id in FHIR (EH-15, in part)
+
+- **Added:** `GET /fhir/R4/Condition/{id}` and `/fhir/R5/Condition/{id}`: the same resource the search gives, through the same role, care relationship, purpose, consent, withholding and audit row. After a merge the subject is the surviving record. A problem entered in error answers with its id, version and that it is withdrawn. One withheld from the reader is the same 404 as an id that is not there (H-066).
+- **Not done / not verified:** no FHIR receiver has read it. There is no history read and nothing can be written. A 404 does not say whether something is withheld. A read of one `Device` by id still names the record that was merged away; not changed here.
+
 ## 2026-12-18 - Who may see an entry: security labels on the screen (EH-8, EH-15, in part)
 
 - **Added, clinical:** each problem and each condition in a relative has "Who may see this" on the patient page: the labels it carries, who added or lifted each, and the forms to do either (H-072, H-073). Before a label is added the form says that the person may no longer see the entry themselves, and cannot lift a label they added. Nothing is chosen for them.

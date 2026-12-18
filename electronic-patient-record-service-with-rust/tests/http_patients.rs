@@ -339,6 +339,19 @@ async fn fhir_refusals_are_operation_outcomes_and_never_carry_candidates() {
                 sent[1]["extension"][0]["valueReference"]["reference"],
                 format!("Condition/{}", problems[0])
             );
+            // One by its id is the same resource, cause included, whatever the case of the id (EH-15).
+            for (n, pid) in problems.iter().enumerate() {
+                for asked in [pid.clone(), pid.to_uppercase()] {
+                    let one = server.get(&format!("/fhir/{release}/Condition/{asked}")).await;
+                    assert_eq!(one.status_code(), StatusCode::OK, "{release}: {}", one.text());
+                    assert_eq!(&one.json::<serde_json::Value>(), sent[n], "{release}");
+                }
+            }
+            for missing in ["00000000-0000-4000-8000-000000000000", "not-an-id", &id] {
+                let none = server.get(&format!("/fhir/{release}/Condition/{missing}")).await;
+                assert_eq!(none.status_code(), StatusCode::NOT_FOUND, "{release} {missing}: {}", none.text());
+                assert_eq!(none.json::<serde_json::Value>()["resourceType"], "OperationOutcome");
+            }
         }
         let mistake = server
             .put(&format!("/api/patients/{id}/problems/{}", problems[1]))
@@ -358,6 +371,10 @@ async fn fhir_refusals_are_operation_outcomes_and_never_carry_candidates() {
             let body: serde_json::Value = asked.json();
             assert_eq!(body["entry"][0]["resource"]["id"], problems[1], "{release}: {body}");
             assert!(!body.to_string().contains(&title), "{release}: {body}");
+            // A receiver that holds its id is told that it is withdrawn, and nothing more.
+            let one = server.get(&format!("/fhir/{release}/Condition/{}", problems[1])).await;
+            assert_eq!(one.status_code(), StatusCode::OK, "{release}: {}", one.text());
+            assert_eq!(one.json::<serde_json::Value>(), body["entry"][0]["resource"], "{release}");
         }
         for (more, status) in [
             ("&verification-status=confirmed", StatusCode::BAD_REQUEST),
@@ -384,6 +401,54 @@ async fn fhir_refusals_are_operation_outcomes_and_never_carry_candidates() {
             unprocessable.status_code(),
             StatusCode::UNPROCESSABLE_ENTITY
         );
+    })
+    .await;
+}
+
+/// A problem written on a record that was then merged away reads, by its id, as the search of the surviving record gives
+/// it: the same subject, and a cause on either record.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn one_condition_by_its_id_is_on_the_surviving_record_after_a_merge() {
+    request_with::<App, _, _>(&settings(), |server, ctx| async move {
+        let mut people = Vec::new();
+        // The same person registered twice: the matcher refuses to merge two who do not look alike.
+        let person = patient(&tag("merged"), &dob(40));
+        for _ in 0..2 {
+            let made = server
+                .post("/api/patients")
+                .json(&serde_json::json!({ "patient": person, "override_reason": "test" }))
+                .await;
+            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+            people.push(made.json::<serde_json::Value>()["id"].as_str().expect("id").to_string());
+        }
+        let (kept, gone) = (&people[0], &people[1]);
+        let made = server
+            .post(&format!("/api/patients/{gone}/problems"))
+            .json(&serde_json::json!({ "record": { "title": "t", "certainty": "confirmed", "status": "active" } }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let id = made.json::<serde_json::Value>()["id"].as_str().expect("id").to_string();
+        let subject = async |expected: &str| {
+            for release in ["R4", "R5"] {
+                let one = server.get(&format!("/fhir/{release}/Condition/{id}")).await;
+                assert_eq!(one.status_code(), StatusCode::OK, "{release}: {}", one.text());
+                assert_eq!(
+                    one.json::<serde_json::Value>()["subject"]["reference"],
+                    format!("Patient/{expected}"),
+                    "{release}"
+                );
+            }
+        };
+        subject(gone).await;
+        electronic_patient_record::links::merge(&ctx.pool(), kept, gone, "admin", "same person")
+            .await
+            .expect("merge");
+        subject(kept).await;
+        electronic_patient_record::links::unmerge(&ctx.pool(), kept, gone, "admin", "different people")
+            .await
+            .expect("unmerge");
+        subject(gone).await;
     })
     .await;
 }

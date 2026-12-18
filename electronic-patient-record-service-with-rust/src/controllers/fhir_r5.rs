@@ -295,6 +295,25 @@ async fn search_observations(
     .await
 }
 
+/// `GET /fhir/R5/Condition/{id}` (EH-15): the R4 read, converted. A conversion that loses anything fails the response.
+async fn read_condition(
+    OriginalUri(uri): OriginalUri,
+    state: State<AppContext>,
+    agent: Extension<Agent>,
+    subject: Extension<Subject>,
+    headers: HeaderMap,
+    id: Path<String>,
+) -> Response {
+    if let Some(refused) = wrong_release(&headers) {
+        return refused;
+    }
+    derive(
+        r4::read_condition(state, agent, subject, headers, id).await,
+        &request_of(&uri),
+    )
+    .await
+}
+
 /// `GET /fhir/R5/Condition` (EH-15): the R4 search, converted. A conversion that loses anything fails the response.
 async fn search_conditions(
     OriginalUri(uri): OriginalUri,
@@ -382,11 +401,11 @@ fn capability() -> serde_json::Value {
         "software": { "name": "electronic-patient-record", "version": env!("CARGO_PKG_VERSION") },
         "fhirVersion": "5.0.0",
         "format": ["json"],
-        "description": "NOT FOR CLINICAL USE. A read-only R5 view derived from the R4 record: Patient (read, search-type), AllergyIntolerance, Condition, Observation and Flag (search-type, by patient), DeviceAssociation (search-type, by patient, with each Device included) and Device (read), written as R5 since R5 Device has no patient. Base R5 only: no UK Core or US Core conformance is claimed. A resource that cannot be converted without losing something is not served.",
+        "description": "NOT FOR CLINICAL USE. A read-only R5 view derived from the R4 record: Patient (read, search-type), Condition (read, and search-type by patient), AllergyIntolerance, Observation and Flag (search-type, by patient), DeviceAssociation (search-type, by patient, with each Device included) and Device (read), written as R5 since R5 Device has no patient. Base R5 only: no UK Core or US Core conformance is claimed. A resource that cannot be converted without losing something is not served.",
         "rest": [{ "mode": "server", "resource": [
             read_search("Patient", &["read", "search-type"]),
             read_search("AllergyIntolerance", &["search-type"]),
-            read_search("Condition", &["search-type"]),
+            read_search("Condition", &["read", "search-type"]),
             read_search("Observation", &["search-type"]),
             read_search("Flag", &["search-type"]),
             read_search("DeviceAssociation", &["search-type"]),
@@ -413,6 +432,7 @@ pub fn routes() -> Routes {
         .add("/Patient/{id}", get(read_patient))
         .add("/AllergyIntolerance", get(search_allergies))
         .add("/Condition", get(search_conditions))
+        .add("/Condition/{id}", get(read_condition))
         .add("/Observation", get(search_observations))
         .add("/Flag", get(search_flags))
         .add("/DeviceAssociation", get(search_device_associations))

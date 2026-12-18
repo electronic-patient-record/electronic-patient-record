@@ -70,6 +70,7 @@ async fn a_labelled_entry_does_not_appear_and_who_may_label_and_what_break_the_g
     let (doctor, other) = (token("clinician", 1), token("clinician", 2));
     // A nurse on the team, one who will break the glass on the team, and one with no relationship.
     let (nurse, urgent, stranger) = (token("nurse", 3), token("nurse", 4), token("nurse", 5));
+    let outsider = token("clinician", 9);
 
     request_with::<App, _, _>(&settings, |server, ctx| async move {
         let server = &server;
@@ -179,6 +180,18 @@ async fn a_labelled_entry_does_not_appear_and_who_may_label_and_what_break_the_g
                     assert!(!text.contains("QUOKKA") && !text.contains(&id), "{release}: {text}");
                     assert!(text.contains("1 more withheld"), "{release}: {text}");
                     assert!(get(&doctor, at).await.1.contains("QUOKKA"), "{release}");
+                    // By its id: withheld is answered as an id that is not there, and someone with no relationship is
+                    // refused.
+                    let by_id = |id: &str| format!("/fhir/{release}/Condition/{id}");
+                    let hidden = get(&nurse, by_id(&id)).await;
+                    assert_eq!(hidden.0, StatusCode::NOT_FOUND, "{release}: {}", hidden.1);
+                    assert_eq!(hidden, get(&nurse, by_id("00000000-0000-4000-8000-000000000000")).await);
+                    let (status, text) = get(&doctor, by_id(&id)).await;
+                    assert_eq!(status, StatusCode::OK, "{release}: {text}");
+                    assert!(text.contains("QUOKKA"), "{release}: {text}");
+                    let (status, text) = get(&outsider, by_id(&id)).await;
+                    assert_eq!(status, StatusCode::FORBIDDEN, "{release}: {text}");
+                    assert!(!text.contains("QUOKKA") && !text.contains(&pid), "{release}: {text}");
                 }
             }
             // A write is answered as for an id that is not there (a nurse may write a problem and not a typing).

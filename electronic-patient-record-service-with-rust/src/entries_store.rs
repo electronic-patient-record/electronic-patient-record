@@ -600,6 +600,40 @@ async fn every<R: Entry>(
         .collect()
 }
 
+/// The surviving record that an entry is on, by the entry's id alone, for a read that names no patient
+/// (`GET /fhir/R4/Condition/{id}`). Says nothing of the entry: the caller passes the record to the gate, which decides,
+/// withholds and audits. `None` when there is no such entry.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn record_of<R: Entry>(
+    db: impl Into<Db<'_>>,
+    entry_id: &str,
+) -> Result<Option<String>, StoreError> {
+    let mut conn = db.into().acquire().await.map_err(failed::<R, _>)?;
+    let Some(entry_id) = ids::uuid(entry_id) else {
+        return Ok(None);
+    };
+    let owner: Option<String> = sqlx::query_scalar(AssertSqlSafe(format!(
+        "SELECT patient_id::text FROM {} WHERE {} = $1::uuid",
+        R::VIEW,
+        R::ID
+    )))
+    .bind(entry_id)
+    .fetch_optional(&mut *conn)
+    .await
+    .map_err(failed::<R, _>)?;
+    let Some(owner) = owner else {
+        return Ok(None);
+    };
+    Ok(Some(
+        links::merged_into(&mut *conn, &owner)
+            .await?
+            .unwrap_or(owner),
+    ))
+}
+
 /// Every entry that `viewer` may have today, as it stood at `at`: for each, the latest version written by then, with the entries of the records that
 /// were merged into this one **then**. An entry first written later is not there at all.
 ///

@@ -646,6 +646,18 @@ pub const TABLE: &[(&str, &str, Resource, Action)] = &[
     ),
     (
         "GET",
+        "/fhir/R5/Condition/{id}",
+        Resource::Condition,
+        Action::Read,
+    ),
+    (
+        "GET",
+        "/fhir/R4/Condition/{id}",
+        Resource::Condition,
+        Action::Read,
+    ),
+    (
+        "GET",
         "/fhir/R4/Condition",
         Resource::Condition,
         Action::Read,

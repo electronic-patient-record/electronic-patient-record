@@ -195,6 +195,7 @@ async fn a_successful_read_of_a_patient_record_leaves_an_audit_row() {
             let path = if template.contains("{id}") {
                 template
                     .replace("/Device/{id}", &format!("/Device/{implant_id}"))
+                    .replace("/Condition/{id}", &format!("/Condition/{}", entries[0]))
                     .replace("{id}", &id)
                     .replace("{observation_id}", &observation_id)
                     .replace("{problem_id}", &entries[0])

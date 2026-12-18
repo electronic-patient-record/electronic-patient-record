@@ -198,6 +198,8 @@ async fn who_may_record_read_and_retract_a_problem_or_a_relative_history_entry()
             // FHIR answers the same people, and refuses the same (EH-15).
             if kind == "problems" {
                 reads.extend(["R4", "R5"].map(|r| format!("/fhir/{r}/Condition?patient={pid}")));
+                let id = made["id"].as_str().unwrap();
+                reads.extend(["R4", "R5"].map(|r| format!("/fhir/{r}/Condition/{id}")));
             }
             for path in reads {
                 for (token, expected) in [
