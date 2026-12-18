@@ -924,6 +924,11 @@ export const ID: Strings = {
   glassNote: "Catatan (wajib)",
   glassReview: "Tinjau",
   glassRecord: "Catat tinjauan",
+  glassNecessary: "Apakah akses itu diperlukan? (wajib)",
+  glassMinimum: "Apakah hanya yang diperlukan yang dibaca? (wajib)",
+  glassTold: "Apakah pasien sudah diberi tahu? (wajib)",
+  glassReviewNeeded:
+    "Pilih putusan dan jawab setiap pertanyaan untuk mencatat tinjauan.",
   glassNoteNeeded: "Tulis catatan untuk mencatat tinjauan.",
   glassReviewed: "Tinjauan dicatat.",
   glassAlready: "Orang lain sudah meninjaunya. Daftar telah dimuat ulang.",

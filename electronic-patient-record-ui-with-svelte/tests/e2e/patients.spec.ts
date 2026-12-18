@@ -5017,12 +5017,34 @@ test("the auditor sees the emergency access nobody has reviewed and records a ve
   await expect(page.getByText("collapsed in corridor")).toBeVisible();
   await axe(page);
   await page.getByRole("button", { name: "Review", exact: true }).click();
+  // Nothing is chosen for the reviewer, and a review with a question left out is not sent (EC-11).
+  await expect(page.getByLabel("Verdict")).toHaveValue("");
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  const needed = page.getByText("Choose a verdict and answer each question");
+  await page.getByRole("button", { name: "Record the review" }).click();
+  await expect(needed).toBeVisible();
+  await page.getByLabel("Verdict").selectOption("inappropriate");
+  await page
+    .getByRole("group", { name: "Was the access necessary?" })
+    .getByLabel("No", { exact: true })
+    .check();
+  await page.getByRole("button", { name: "Record the review" }).click();
+  await expect(needed).toBeVisible();
+  for (const [question, answer] of [
+    ["Was the access necessary?", "No"],
+    ["Was only what was needed read?", "Not known"],
+    ["Has the patient been told?", "Yes"],
+  ])
+    await page
+      .getByRole("group", { name: question })
+      .getByLabel(answer, { exact: true })
+      .check();
+  await axe(page);
   await page.getByRole("button", { name: "Record the review" }).click();
   await expect(
     page.getByText("Write a note to record the review."),
   ).toBeVisible();
   expect(sent).toHaveLength(0);
-  await page.getByLabel("Verdict").selectOption("inappropriate");
   await page.getByLabel("Note (required)").fill("no emergency found");
   await page.getByRole("button", { name: "Record the review" }).click();
   await expect(page.getByText("Review recorded.")).toBeVisible();
@@ -5030,8 +5052,49 @@ test("the auditor sees the emergency access nobody has reviewed and records a ve
     page.getByText("No emergency access is waiting for review."),
   ).toBeVisible();
   expect(sent).toEqual([
-    { outcome: "inappropriate", note: "no emergency found" },
+    {
+      outcome: "inappropriate",
+      note: "no emergency found",
+      answers: {
+        necessary: "no",
+        minimum_data: "not-known",
+        patient_told: "yes",
+      },
+    },
   ]);
+});
+
+test("what was entered for one emergency access is not left in the form for the next (EC-11)", async ({
+  page,
+}) => {
+  const grant = (id: string, reason: string) => ({
+    id,
+    patient_id: ANN.id,
+    subject: "sub-dr",
+    reason,
+    granted_at: "2026-10-21T09:00:12.000000Z",
+    expires_at: "2026-10-21T13:00:12.000000Z",
+  });
+  await page.route("**/api/proxy/api/break-glass/reviews", (route) =>
+    json(route, 200, {
+      grants: [grant("g1", "collapsed"), grant("g2", "a fall")],
+      limit: 50,
+    }),
+  );
+  await page.goto("/en-001/admin/break-glass");
+  const review = page.getByRole("button", { name: "Review", exact: true });
+  await review.first().click();
+  await page.getByLabel("Verdict").selectOption("appropriate");
+  await page
+    .getByRole("group", { name: "Has the patient been told?" })
+    .getByLabel("Yes", { exact: true })
+    .check();
+  await page.getByLabel("Note (required)").fill("about the first");
+  await review.nth(1).click();
+  await expect(page.getByLabel("Verdict")).toHaveCount(1);
+  await expect(page.getByLabel("Verdict")).toHaveValue("");
+  await expect(page.getByLabel("Note (required)")).toHaveValue("");
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
 });
 
 // CQ-6: moving from one patient to another must never show the first under the second's address.
@@ -6234,6 +6297,16 @@ test("two clicks at once on open emergency access, and on record the review, sen
   });
   await page.goto("/en-001/admin/break-glass");
   await page.getByRole("button", { name: "Review", exact: true }).click();
+  await page.getByLabel("Verdict").selectOption("inappropriate");
+  for (const [question, answer] of [
+    ["Was the access necessary?", "No"],
+    ["Was only what was needed read?", "Not known"],
+    ["Has the patient been told?", "Yes"],
+  ])
+    await page
+      .getByRole("group", { name: question })
+      .getByLabel(answer, { exact: true })
+      .check();
   await page.getByLabel("Note (required)").fill("no emergency found");
   await click2(page.getByRole("button", { name: "Record the review" }));
   await expect(

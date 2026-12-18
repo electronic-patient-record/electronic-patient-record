@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { loadUnreviewed, type Grant } from "#lib/break-glass.js";
+  import {
+    allAnswered,
+    loadUnreviewed,
+    REVIEW_QUESTIONS,
+    type Grant,
+    type ReviewAnswers,
+  } from "#lib/break-glass.js";
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
   import { handle } from "#lib/answers.js";
@@ -19,7 +25,9 @@
   let siteZone = $state<string | undefined>(undefined);
   let message = $state<string | null>(null);
   let open = $state<string | null>(null);
-  let outcome = $state<"appropriate" | "inappropriate">("appropriate");
+  // Nothing is chosen for the reviewer: a verdict or an answer nobody gave must not be sent.
+  let outcome = $state<"" | "appropriate" | "inappropriate">("");
+  let answers = $state<Partial<ReviewAnswers>>({});
   let note = $state("");
 
   async function load() {
@@ -43,6 +51,19 @@
     void load();
   });
 
+  /** Open the form on one grant, or close it: what was entered for another is never left in it. */
+  function start(id: string | null) {
+    open = id;
+    outcome = "";
+    answers = {};
+    note = "";
+  }
+  const questions = $derived({
+    necessary: TEXT.glassNecessary,
+    minimum_data: TEXT.glassMinimum,
+    patient_told: TEXT.glassTold,
+  });
+
   async function record(event: SubmitEvent) {
     event.preventDefault();
     await busy.run(() => recordNow());
@@ -50,6 +71,11 @@
 
   async function recordNow() {
     if (!open) return;
+    const said = allAnswered(answers);
+    if (!outcome || !said) {
+      message = TEXT.glassReviewNeeded;
+      return;
+    }
     if (!note.trim()) {
       message = TEXT.glassNoteNeeded;
       return;
@@ -57,10 +83,10 @@
     const res = await call("POST", `/api/break-glass/reviews/${open}`, {
       outcome,
       note: note.trim(),
+      answers: said,
     });
     const again = async () => {
-      open = null;
-      note = "";
+      start(null);
       await load();
     };
     await handle(res, (m) => (message = m), {
@@ -119,13 +145,14 @@
           {:else}
             <p>{TEXT.glassNotAsked}</p>
           {/if}
-          <button type="button" onclick={() => (open = g.id)}>
+          <button type="button" onclick={() => start(g.id)}>
             {TEXT.glassReview}
           </button>
           {#if open === g.id}
             <form onsubmit={record}>
               <label for="g-outcome">{TEXT.glassOutcome}</label>
               <select id="g-outcome" bind:value={outcome}>
+                <option value="">{TEXT.raiseChoose}</option>
                 <option value="appropriate">
                   {TEXT.glassOutcomes.appropriate}
                 </option>
@@ -133,6 +160,22 @@
                   {TEXT.glassOutcomes.inappropriate}
                 </option>
               </select>
+              {#each REVIEW_QUESTIONS as q (q)}
+                <fieldset>
+                  <legend>{questions[q]}</legend>
+                  {#each ["yes", "no", "not-known"] as const as a (a)}
+                    <label>
+                      <input
+                        type="radio"
+                        name="g-{q}"
+                        value={a}
+                        bind:group={answers[q]}
+                      />
+                      {TEXT.anKnown[a]}
+                    </label>
+                  {/each}
+                </fieldset>
+              {/each}
               <label for="g-note">{TEXT.glassNote}</label>
               <input id="g-note" bind:value={note} autocomplete="off" />
               <button disabled={busy.on} type="submit">

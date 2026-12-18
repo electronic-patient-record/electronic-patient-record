@@ -905,6 +905,11 @@ export const VI: Strings = {
   glassNote: "Ghi chú (bắt buộc)",
   glassReview: "Xem xét",
   glassRecord: "Ghi nhận việc xem xét",
+  glassNecessary: "Việc truy cập có cần thiết không? (bắt buộc)",
+  glassMinimum: "Có phải chỉ đọc những gì cần thiết không? (bắt buộc)",
+  glassTold: "Bệnh nhân đã được cho biết chưa? (bắt buộc)",
+  glassReviewNeeded:
+    "Chọn một kết luận và trả lời từng câu hỏi để ghi lại đánh giá.",
   glassNoteNeeded: "Hãy viết một ghi chú để ghi nhận việc xem xét.",
   glassReviewed: "Đã ghi nhận việc xem xét.",
   glassAlready: "Một người khác đã xem xét. Danh sách đã được tải lại.",

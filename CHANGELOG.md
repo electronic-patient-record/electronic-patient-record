@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The review of an emergency access asks three questions and chooses nothing (EC-11; H-079)
+
+- **Added:** the form on the emergency access reviews asks whether the access was necessary, whether only what was needed was read, and whether the patient has been told: yes, no or not known, all required.
+- **Fixed:** the verdict was "Appropriate" until changed, so a reviewer who only wrote a note recorded a verdict they had not chosen. Nothing is chosen now. Reviews already stored may include such verdicts, and nothing tells them apart.
+- **Fixed:** what was entered for one grant stayed in the form when another was opened; it is cleared.
+- **Not done / not verified:** a review once recorded is not shown on any screen. Tested with stubbed answers, not against a real service, and with no screen reader. No privacy officer has read the questions, and no speaker the translations (machine-written, 21 languages).
+
 ## 2026-12-18 - A review of emergency access keeps what the reviewer found (EC-11; H-079)
 
 - **Added:** `POST /api/break-glass/reviews/{id}` takes `answers`: whether the access was necessary, whether only what was needed was read, and whether the patient has been told, each yes, no or not known (migration 59). All three or none: a review without them, and every one written before today, reads as "not asked". The audit row holds them.

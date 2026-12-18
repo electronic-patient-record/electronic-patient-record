@@ -888,6 +888,11 @@ export const STRINGS = {
   glassNote: "Note (required)",
   glassReview: "Review",
   glassRecord: "Record the review",
+  glassNecessary: "Was the access necessary? (required)",
+  glassMinimum: "Was only what was needed read? (required)",
+  glassTold: "Has the patient been told? (required)",
+  glassReviewNeeded:
+    "Choose a verdict and answer each question to record the review.",
   glassNoteNeeded: "Write a note to record the review.",
   glassReviewed: "Review recorded.",
   glassAlready: "Someone else reviewed it. The list was reloaded.",

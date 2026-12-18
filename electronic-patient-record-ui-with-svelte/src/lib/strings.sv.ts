@@ -911,6 +911,11 @@ export const SV: Strings = {
   glassNote: "Anteckning (krävs)",
   glassReview: "Granska",
   glassRecord: "Registrera granskningen",
+  glassNecessary: "Var åtkomsten nödvändig? (obligatoriskt)",
+  glassMinimum: "Lästes bara det som behövdes? (obligatoriskt)",
+  glassTold: "Har patienten informerats? (obligatoriskt)",
+  glassReviewNeeded:
+    "Välj ett utslag och besvara varje fråga för att registrera granskningen.",
   glassNoteNeeded: "Skriv en anteckning för att registrera granskningen.",
   glassReviewed: "Granskningen registrerades.",
   glassAlready: "Någon annan granskade den. Listan lästes in på nytt.",

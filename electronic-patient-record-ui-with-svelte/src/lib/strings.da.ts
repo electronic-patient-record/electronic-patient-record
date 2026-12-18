@@ -909,6 +909,11 @@ export const DA: Strings = {
   glassNote: "Notat (påkrævet)",
   glassReview: "Gennemgå",
   glassRecord: "Registrér gennemgangen",
+  glassNecessary: "Var adgangen nødvendig? (påkrævet)",
+  glassMinimum: "Blev kun det nødvendige læst? (påkrævet)",
+  glassTold: "Er patienten blevet informeret? (påkrævet)",
+  glassReviewNeeded:
+    "Vælg en afgørelse, og besvar hvert spørgsmål for at registrere gennemgangen.",
   glassNoteNeeded: "Skriv et notat for at registrere gennemgangen.",
   glassReviewed: "Gennemgang registreret.",
   glassAlready: "En anden har gennemgået den. Listen er indlæst igen.",

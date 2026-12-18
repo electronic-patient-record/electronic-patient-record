@@ -921,6 +921,11 @@ export const NL: Strings = {
   glassNote: "Notitie (verplicht)",
   glassReview: "Beoordelen",
   glassRecord: "Leg de beoordeling vast",
+  glassNecessary: "Was de toegang noodzakelijk? (verplicht)",
+  glassMinimum: "Is alleen gelezen wat nodig was? (verplicht)",
+  glassTold: "Is het de patiënt verteld? (verplicht)",
+  glassReviewNeeded:
+    "Kies een oordeel en beantwoord elke vraag om de beoordeling vast te leggen.",
   glassNoteNeeded: "Schrijf een notitie om de beoordeling vast te leggen.",
   glassReviewed: "Beoordeling vastgelegd.",
   glassAlready:

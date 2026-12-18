@@ -11,6 +11,24 @@ import {
   type Shape,
 } from "./shape.js";
 
+/** One answer of a reviewer. "Not known" is an answer. */
+export type Answer = "yes" | "no" | "not-known";
+/** What a reviewer is asked beside the verdict (EC-11), in the order shown. The names are the API's. */
+export const REVIEW_QUESTIONS = [
+  "necessary",
+  "minimum_data",
+  "patient_told",
+] as const;
+export type ReviewAnswers = Record<(typeof REVIEW_QUESTIONS)[number], Answer>;
+
+/** The answers once every question has one, else null: none is ever filled in for the reviewer. */
+export function allAnswered(a: Partial<ReviewAnswers>): ReviewAnswers | null {
+  const { necessary, minimum_data, patient_told } = a;
+  return necessary && minimum_data && patient_told
+    ? { necessary, minimum_data, patient_told }
+    : null;
+}
+
 export type Grant = {
   id: string;
   patient_id: string;

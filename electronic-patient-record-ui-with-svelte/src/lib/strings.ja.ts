@@ -910,6 +910,11 @@ export const JA: Strings = {
   glassNote: "メモ（必須）",
   glassReview: "確認",
   glassRecord: "確認を記録する",
+  glassNecessary: "アクセスは必要でしたか？（必須）",
+  glassMinimum: "必要なものだけを読みましたか？（必須）",
+  glassTold: "患者に知らせましたか？（必須）",
+  glassReviewNeeded:
+    "レビューを記録するには、判定を選び、各質問に答えてください。",
   glassNoteNeeded: "確認を記録するには、メモを入力してください。",
   glassReviewed: "確認を記録しました。",
   glassAlready: "ほかの方がすでに確認しました。一覧を読み込み直しました。",

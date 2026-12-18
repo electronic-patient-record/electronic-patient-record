@@ -937,6 +937,11 @@ export const CY: Strings = {
   glassNote: "Nodyn (angenrheidiol)",
   glassReview: "Adolygu",
   glassRecord: "Cofnodi'r adolygiad",
+  glassNecessary: "A oedd y mynediad yn angenrheidiol? (gofynnol)",
+  glassMinimum: "Ai dim ond yr hyn oedd ei angen a ddarllenwyd? (gofynnol)",
+  glassTold: "A ddywedwyd wrth y claf? (gofynnol)",
+  glassReviewNeeded:
+    "Dewiswch ddyfarniad ac atebwch bob cwestiwn i gofnodi'r adolygiad.",
   glassNoteNeeded: "Ysgrifennwch nodyn i gofnodi'r adolygiad.",
   glassReviewed: "Cofnodwyd yr adolygiad.",
   glassAlready: "Adolygodd rhywun arall ef. Ail-lwythwyd y rhestr.",

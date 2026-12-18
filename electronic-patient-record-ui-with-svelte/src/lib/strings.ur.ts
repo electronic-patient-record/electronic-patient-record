@@ -910,6 +910,11 @@ export const UR: Strings = {
   glassNote: "نوٹ (ضروری)",
   glassReview: "جائزہ",
   glassRecord: "جائزہ درج کریں",
+  glassNecessary: "کیا رسائی ضروری تھی؟ (لازمی)",
+  glassMinimum: "کیا صرف وہی پڑھا گیا جس کی ضرورت تھی؟ (لازمی)",
+  glassTold: "کیا مریض کو بتایا گیا ہے؟ (لازمی)",
+  glassReviewNeeded:
+    "جائزہ درج کرنے کے لیے فیصلہ منتخب کریں اور ہر سوال کا جواب دیں۔",
   glassNoteNeeded: "جائزہ درج کرنے کے لیے نوٹ لکھیں۔",
   glassReviewed: "جائزہ درج ہو گیا۔",
   glassAlready: "کسی اور نے اس کا جائزہ لے لیا۔ فہرست دوبارہ لوڈ کی گئی۔",

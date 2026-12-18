@@ -930,6 +930,11 @@ export const IT: Strings = {
   glassNote: "Nota (obbligatoria)",
   glassReview: "Riesamina",
   glassRecord: "Registra il riesame",
+  glassNecessary: "L'accesso era necessario? (obbligatorio)",
+  glassMinimum: "È stato letto solo ciò che serviva? (obbligatorio)",
+  glassTold: "Il paziente è stato informato? (obbligatorio)",
+  glassReviewNeeded:
+    "Scegli un giudizio e rispondi a ogni domanda per registrare la revisione.",
   glassNoteNeeded: "Scrivi una nota per registrare il riesame.",
   glassReviewed: "Riesame registrato.",
   glassAlready: "Qualcun altro l'ha riesaminato. L'elenco è stato ricaricato.",

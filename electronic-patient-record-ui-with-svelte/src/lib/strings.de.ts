@@ -943,6 +943,11 @@ export const DE: Strings = {
   glassNote: "Notiz (erforderlich)",
   glassReview: "Prüfen",
   glassRecord: "Die Prüfung erfassen",
+  glassNecessary: "War der Zugriff notwendig? (erforderlich)",
+  glassMinimum: "Wurde nur das Nötige gelesen? (erforderlich)",
+  glassTold: "Wurde der Patient oder die Patientin informiert? (erforderlich)",
+  glassReviewNeeded:
+    "Wählen Sie ein Urteil und beantworten Sie jede Frage, um die Überprüfung zu erfassen.",
   glassNoteNeeded: "Schreiben Sie eine Notiz, um die Prüfung zu erfassen.",
   glassReviewed: "Prüfung erfasst.",
   glassAlready: "Jemand anderes hat sie geprüft. Die Liste wurde neu geladen.",
