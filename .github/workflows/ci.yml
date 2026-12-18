@@ -46,6 +46,7 @@ jobs:
       actions: read
     outputs:
       rust: ${{ steps.which.outputs.rust }}
+      service: ${{ steps.which.outputs.service }}
       ui: ${{ steps.which.outputs.ui }}
       swift: ${{ steps.which.outputs.swift }}
       kotlin: ${{ steps.which.outputs.kotlin }}
@@ -74,7 +75,7 @@ jobs:
             sh scripts/ci-changes.sh < changed.txt | tee -a "$GITHUB_OUTPUT"
           else
             echo "No base commit to compare with ($EVENT): every job runs."
-            printf 'rust=true\nui=true\nswift=true\nkotlin=true\n' | tee -a "$GITHUB_OUTPUT"
+            printf 'rust=true\nservice=true\nui=true\nswift=true\nkotlin=true\n' | tee -a "$GITHUB_OUTPUT"
           fi
 
   matcher:
@@ -132,7 +133,7 @@ jobs:
   fhir-validator:
     name: FHIR validator (what the API writes, base R4 and R5)
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: needs.changes.outputs.service == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -158,7 +159,7 @@ jobs:
   api-db:
     name: API (Postgres 19 tests)
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: needs.changes.outputs.service == 'true'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -423,7 +424,7 @@ jobs:
   container:
     name: Container images build (Podman)
     needs: changes
-    if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.ui == 'true'
+    if: needs.changes.outputs.service == 'true' || needs.changes.outputs.ui == 'true'
     runs-on: ubuntu-latest
     env:
       # `podman compose` would pick the preinstalled docker-compose first; name the Podman-native provider.

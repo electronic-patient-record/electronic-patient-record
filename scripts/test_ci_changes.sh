@@ -25,33 +25,55 @@ check() { # what, expected, paths...
   fi
 }
 
-check "nothing changed" "rust=false ui=false swift=false kotlin=false"
-check "documents only" "rust=false ui=false swift=false kotlin=false" tasks.md plan.md spec/16-open-questions.md governance/hazard-log/x.md \
+check "nothing changed" "rust=false service=false ui=false swift=false kotlin=false"
+check "documents only" "rust=false service=false ui=false swift=false kotlin=false" tasks.md plan.md spec/16-open-questions.md governance/hazard-log/x.md \
   locales/en-us/communications/github-discussions/general.txt llms.txt
-check "the hazard log alone" "rust=false ui=false swift=false kotlin=false" governance/clinical-safety/hazard-log.csv
-check "the matcher" "rust=true ui=false swift=false kotlin=false" electronic-patient-record-matcher-with-rust/src/lib.rs
-check "a service document" "rust=true ui=false swift=false kotlin=false" electronic-patient-record-service-with-rust/spec/index.md
-check "the UI's tests" "rust=false ui=true swift=false kotlin=false" electronic-patient-record-ui-with-svelte/tests/e2e/smoke.spec.ts
-check "the UI's source (read by the service's censuses)" "rust=true ui=true swift=false kotlin=false" \
+check "the hazard log alone" "rust=false service=false ui=false swift=false kotlin=false" governance/clinical-safety/hazard-log.csv
+check "the matcher alone does not build the service" "rust=true service=false ui=false swift=false kotlin=false" electronic-patient-record-matcher-with-rust/src/lib.rs
+check "the matcher's lock file" "rust=true service=false ui=false swift=false kotlin=false" electronic-patient-record-matcher-with-rust/Cargo.lock
+check "the first tutorial, read by the matcher's tests" "rust=true service=false ui=false swift=false kotlin=false" \
+  docs/tutorials/01-match-two-records/any
+check "the matcher and the service together" "rust=true service=true ui=false swift=false kotlin=false" \
+  electronic-patient-record-service-with-rust/Cargo.lock electronic-patient-record-matcher-with-rust/src/lib.rs
+check "a service document" "rust=true service=true ui=false swift=false kotlin=false" electronic-patient-record-service-with-rust/spec/index.md
+check "the UI's tests" "rust=false service=false ui=true swift=false kotlin=false" electronic-patient-record-ui-with-svelte/tests/e2e/smoke.spec.ts
+check "the UI's source (read by the service's censuses)" "rust=true service=true ui=true swift=false kotlin=false" \
   electronic-patient-record-ui-with-svelte/src/lib/strings.ts
-check "the workflow itself" "rust=true ui=true swift=true kotlin=true" .github/workflows/ci.yml
-check "a script" "rust=true ui=true swift=true kotlin=true" scripts/ci-local.sh
-check "an unknown file" "rust=true ui=true swift=true kotlin=true" something-new.yaml
-check "a document among code" "rust=true ui=false swift=false kotlin=false" README.md electronic-patient-record-service-with-rust/src/app.rs
-check "the iOS app" "rust=false ui=false swift=true kotlin=false" electronic-patient-record-mobile-app-with-swift/Sources/EPRCore/Banner.swift
-check "the Android app" "rust=false ui=false swift=false kotlin=true" electronic-patient-record-mobile-app-with-kotlin/app/build.gradle.kts
-check "an iOS gate" "rust=false ui=false swift=true kotlin=false" scripts/gates/mobile-swift-test.sh
-check "an Android gate" "rust=false ui=false swift=false kotlin=true" scripts/gates/mobile-kotlin-build.sh
-check "the Lily pin is both apps'" "rust=false ui=false swift=true kotlin=true" scripts/fetch-lily.sh
-check "the banner cases shared by the web UI and both apps" "rust=false ui=true swift=true kotlin=true" spec/mobile-apps/fixtures/national-numbers.json
-check "a handoff commit (31ea7cf04): changelogs, a generator and its output" "rust=false ui=false swift=false kotlin=false" \
+check "the workflow itself" "rust=true service=true ui=true swift=true kotlin=true" .github/workflows/ci.yml
+check "a script" "rust=true service=true ui=true swift=true kotlin=true" scripts/ci-local.sh
+check "an unknown file" "rust=true service=true ui=true swift=true kotlin=true" something-new.yaml
+check "a document among code" "rust=true service=true ui=false swift=false kotlin=false" README.md electronic-patient-record-service-with-rust/src/app.rs
+check "the iOS app" "rust=false service=false ui=false swift=true kotlin=false" electronic-patient-record-mobile-app-with-swift/Sources/EPRCore/Banner.swift
+check "the Android app" "rust=false service=false ui=false swift=false kotlin=true" electronic-patient-record-mobile-app-with-kotlin/app/build.gradle.kts
+check "an iOS gate" "rust=false service=false ui=false swift=true kotlin=false" scripts/gates/mobile-swift-test.sh
+check "an Android gate" "rust=false service=false ui=false swift=false kotlin=true" scripts/gates/mobile-kotlin-build.sh
+check "the Lily pin is both apps'" "rust=false service=false ui=false swift=true kotlin=true" scripts/fetch-lily.sh
+check "the banner cases shared by the web UI and both apps" "rust=false service=false ui=true swift=true kotlin=true" spec/mobile-apps/fixtures/national-numbers.json
+check "a handoff commit (31ea7cf04): changelogs, a generator and its output" "rust=false service=false ui=false swift=false kotlin=false" \
   CHANGELOG.md electronic-patient-record-service-with-rust/CHANGELOG.md scripts/generate-status.sh spec/14-implementation-status.md tasks.md
-check "a project's changelog" "rust=false ui=false swift=false kotlin=false" electronic-patient-record-ui-with-svelte/CHANGELOG.md \
+check "a project's changelog" "rust=false service=false ui=false swift=false kotlin=false" electronic-patient-record-ui-with-svelte/CHANGELOG.md \
   electronic-patient-record-mobile-app-with-swift/CHANGELOG.md
-check "a generator and a docs gate" "rust=false ui=false swift=false kotlin=false" scripts/generate-llms.py scripts/generate-status.sh \
+check "a generator and a docs gate" "rust=false service=false ui=false swift=false kotlin=false" scripts/generate-llms.py scripts/generate-status.sh \
   scripts/gates/docs-links.sh
-check "a gate that is not a docs gate still runs everything" "rust=true ui=true swift=true kotlin=true" scripts/gates/service-test.sh
-check "the mobile contract is a document" "rust=false ui=false swift=false kotlin=false" spec/mobile-apps/index.md
+check "a gate that is not a docs gate still runs everything" "rust=true service=true ui=true swift=true kotlin=true" scripts/gates/service-test.sh
+check "the mobile contract is a document" "rust=false service=false ui=false swift=false kotlin=false" spec/mobile-apps/index.md
+
+# Why a change to the matcher alone may leave out the service's database, FHIR and image jobs (LC-22): the service takes
+# the matcher from crates.io, its image copies none of it, and no test those jobs run reads it.
+matcher=electronic-patient-record-matcher-with-rust
+service=electronic-patient-record-service-with-rust
+uses="$(
+  grep -nE "path *=.*$matcher|^\[patch" "$service/Cargo.toml" "$service"/*/Cargo.toml || true
+  grep -nE "^COPY.*$matcher" "$service/Containerfile" || true
+  grep -rlE '#\[ignore' "$service/src" "$service/tests" "$service/electronic-patient-record-domain/src" | xargs grep -n "$matcher" || true
+)"
+if [ -z "$uses" ]; then
+  echo "ok: the service's binary, image and ignored tests do not use the matcher's directory"
+else
+  echo "FAIL: the service now uses the matcher's directory, so ci-changes.sh must set service=true for it:" >&2
+  echo "$uses" >&2
+  fails=$((fails + 1))
+fi
 
 # The census: (project, path read) for every read outside the project's directory.
 reads="$(python3 - <<'EOF'

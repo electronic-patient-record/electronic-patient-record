@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - A change to the matcher alone does not build the service's images in CI (LC-22)
+
+- **Changed:** CI left out no job for a change in the matcher's directory, though the service is built from the published matcher. Such a push now skips the Postgres tests, the FHIR validator and the container images. The service's own checks that read the matcher's files still run, and the nightly run still runs everything.
+- **Not done / not verified:** not yet seen on a real push that touches only the matcher; the saving (about half the job-minutes) is worked out from old medians.
+
 ## 2026-12-18 - The pre-push checks run once for a push to four mirrors (LC-23)
 
 - **Changed:** `git push` runs the pre-push hook once for each address of `origin`, so the same gates ran four times. The hook now remembers a pass for an hour and skips a project only if the commit and every uncommitted or untracked file are the same as when it passed. A failure is never remembered.

@@ -187,23 +187,24 @@ for the Clinical Safety Officer; until then it may not.
 
 ## CI runs only what a push needs (LC-7, built 2026-11-15)
 
-A `changes` job in `ci.yml` lists the files changed and runs `scripts/ci-changes.sh` on them, which answers four
-questions: does Rust need checking, the UI, the iOS app, the Android app?
+A `changes` job in `ci.yml` lists the files changed and runs `scripts/ci-changes.sh` on them, which answers five
+questions: does Rust need checking, the service's binary (LC-22), the UI, the iOS app, the Android app?
 
 | Job | Runs when |
 |---|---|
-| Matcher, API, API with Postgres, FHIR validator, cargo deny, coverage | Rust |
+| Matcher, API, minimum Rust, cargo deny, coverage | Rust |
+| API with Postgres, FHIR validator | The service: every Rust change but one to the matcher alone |
 | UI, pnpm audit | UI |
 | iOS app (`mobile-swift`, on `macos-latest`) | iOS app: its directory, its gate scripts, `scripts/fetch-lily.sh` (MP-4) |
 | Android app (`mobile-kotlin`) | Android app: its directory, its gate scripts, `scripts/fetch-lily.sh` (MP-4) |
-| Container images | Rust or UI |
+| Container images | The service or UI |
 | CodeQL | per language: Rust or UI (a skipped language still starts a runner for a few seconds) |
 | Docs, secret scan, toolchain pin, hazard log, `ci-ok` | every push |
 
 Files in a project's directory need that project. The UI's `src/` needs Rust too, because the service's risk and grief
 censuses read it. Documents need neither, except the ones a project's tests read (`SECURITY.md`,
 `governance/personal-data-inventory.csv`, `governance/production-readiness.md`, `governance/translation-review.md`,
-`operations/keycloak/`). Any file the script does not know, such as a workflow or a script, needs all four.
+`operations/keycloak/`). Any file the script does not know, such as a workflow or a script, needs all five.
 
 **Locally (MP-4).** `ci-local.sh` knows the projects `swift` and `kotlin`: `mobile-swift-test` and `mobile-kotlin-test` run
 in `--fast`, the two builds in `--full`. A machine without Xcode, or without a JDK and the Android SDK, shows those gates
@@ -219,6 +220,15 @@ does not cancel the nightly run.
 
 `ci-ok` waits on `changes` as well as every job, and stays the single required check. A job the `changes` job left out
 is `skipped`, which passes; a failed `changes` job fails `ci-ok`.
+
+**The matcher alone (LC-22, 2026-12-18).** The service is built from the matcher published on crates.io, so a change in the
+matcher's directory, or to the first tutorial, which only its tests read, cannot change the service's binary, its
+database tests, the FHIR it writes or either image: those three jobs are left out. The API job still runs, because five
+of the service's database-free censuses read the matcher's files, and CodeQL, cargo deny, coverage and the minimum Rust
+run as before. `test_ci_changes.sh` fails if the service comes to depend on the directory by path, copies it into its
+image, or has an `#[ignore]`d test in a file that names it. A new matcher reaches the service by a change to the
+service's `Cargo.lock`, which runs everything the service has. From LC-1's medians that is about 21 of 42 job-minutes
+on such a push, the container build among them; not yet measured on a real one.
 
 **Known inputs of the docs job (LC-20, 2026-12-10).** A project's own `CHANGELOG.md`, the generators
 (`scripts/generate-*.sh`, `scripts/generate-*.py`) and the docs gates (`scripts/gates/docs-*`) are named in a rule of
