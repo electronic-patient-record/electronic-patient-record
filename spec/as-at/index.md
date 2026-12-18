@@ -35,6 +35,10 @@
 
 `GET /api/patients/{id}/results/as-at?time=` answers which results were on the record, and whether they had been signed off **by then**. The rules above hold, and the access decision is the list's. **The time is when a version was filed, not when it was issued.** The sign-off state and the latest sign-off are worked out from the sign-offs made by then, so one signed later reads as unsigned; `changed_since` is about the result and not about its sign-off. The version that was signed is named by its number and not sent. A sign-off says that someone signed, never that nobody else had seen the result. An empty list is what had been stored by then, never that no test was done. **Not on the screen:** the record page shows no results yet either (OR-4).
 
+## Referrals (EH-15, 2026-12-18)
+
+`GET /api/patients/{id}/referrals/as-at?time=` answers which referrals were on the record, and **where each was then**: its state and what had happened last. The rules above hold, and the access decision is the list's. Why an appointment was missed is for the same readers as in the list (the care team and the patient). `changed_since` means that a step has been taken since. There is no `next`: what may follow is decided by the referral as it stands now, and a past answer must not offer a step. **The time is when a step was written down**, so a referral made on paper and typed later is there only from then, and its `late_entry` says when it was made. **A suspicion is not in the answer**, and the answer does not say whether there was one; its versions are read with the referral. An empty list is what had been stored by then, never that the patient had been referred nowhere. **Not on the screen yet.**
+
 ## The screen (EH-15, 2026-12-18)
 
 "The record at a past time", its own page (`/patients/[id]/as-at`), linked from the patient page. Wording unreviewed, and machine-written outside English.
@@ -51,7 +55,7 @@
 ## Limits
 
 - **It is what was stored, not what was on a screen.** What a reader saw depends on the screen, a cache and the second (EH-10).
-- The time of a problem or relative history version is the clock when the row was written, and it can be seen only after its transaction commits, a moment later, so an answer for that moment has a version nobody could read (`tests/entries_store.rs` holds this). The time of an allergy, adjustment, observation or result version, and of a sign-off, is when its transaction **began** (`now()`), so a write in progress at the time asked may be included.
+- The time of a problem or relative history version is the clock when the row was written, and it can be seen only after its transaction commits, a moment later, so an answer for that moment has a version nobody could read (`tests/entries_store.rs` holds this). The time of an allergy, adjustment, observation, result or referral version, and of a sign-off, is when its transaction **began** (`now()`), so a write in progress at the time asked may be included.
 - **Two clocks (HO-3).** A version's time is the database server's clock; "in the future" is judged by the service's
   clock. Where the two differ (separate hosts, or a container's virtual machine after sleep) a time just written can
   be refused as in the future for as long as the difference, or a time asked "now" can fall before a write just made.
@@ -59,4 +63,4 @@
   for "now" for this reason (`db_now` in `tests/entries_store.rs`).
 - Consent, relationships and the patient's identity are not given as at the time. A patient who exists now is enough; whether they were registered then is not asked.
 - Amendment notices are not part of the answer.
-- Referrals and the rest have no such read yet (EH-15).
+- Assessments, suspicions, consents and the rest have no such read (EH-15).

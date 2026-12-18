@@ -1,6 +1,7 @@
 //! Referral routes (task CA-3, second slice): the closed loop of `spec/interoperability/closed-loop-referral.md`.
 //!
 //! - `GET  /api/patients/{id}/referrals`: the patient's referrals, current version of each.
+//! - `GET  /api/patients/{id}/referrals/as-at?time=`: those on the record at a past time, each where it was then (EH-2).
 //! - `POST /api/patients/{id}/referrals`: send one.
 //! - `GET  /api/patients/{id}/referrals/{referral_id}`: the whole history of one loop, oldest first.
 //! - `POST /api/patients/{id}/referrals/{referral_id}/events`: the next step, `{event, expected_version, note}`.
@@ -17,17 +18,20 @@
 //! the referral names. The audit row records ids, versions, states and the role, never the reason, the
 //! question or a note.
 
-use super::common::{Access, audit_resource, authorize, begin, commit, purpose_of, with_records};
+use super::common::{
+    Access, AsAtQuery, LEFT_OUT, RECONSTRUCTION, audit_resource, authorize, begin, commit,
+    purpose_of, with_records,
+};
 use crate::api_error::ApiError;
 use crate::audit::Action;
 use crate::auth::Agent;
-use crate::patients_store::StoreError;
+use crate::patients_store::{self, StoreError};
 use crate::policy::{self, Purpose, Resource, Subject};
 use crate::pool::Db;
 use crate::pool::Pool;
 use crate::referral::{Actor, Event};
 use crate::referrals_store::{self as store, Referral, Step, StoredReferral};
-use axa::extract::{Json, Path};
+use axa::extract::{Json, Path, Query};
 use axa::prelude::*;
 use axum::{
     Extension,
@@ -150,14 +154,120 @@ async fn on_this_chart(
 
 /// The referrals as this reader may have them ([`sees_reasons`]).
 fn for_reader(reasons: bool, mut referrals: Vec<StoredReferral>) -> Vec<StoredReferral> {
-    if !reasons {
-        for r in &mut referrals {
-            if let Some(event) = r.last_event.as_object_mut() {
-                event.remove("missed");
-            }
-        }
+    for r in &mut referrals {
+        reason_for_reader(reasons, &mut r.last_event);
     }
     referrals
+}
+
+/// What happened last, without why an appointment was missed for a reader who may not have it.
+fn reason_for_reader(reasons: bool, last_event: &mut serde_json::Value) {
+    if !reasons && let Some(event) = last_event.as_object_mut() {
+        event.remove("missed");
+    }
+}
+
+/// One referral as it stood at a past time, and whether it was on a record that was merged into this one then.
+#[derive(Debug, Serialize)]
+pub struct ListedAt {
+    /// The referral as it stood.
+    #[serde(flatten)]
+    pub then: store::ReferralAt,
+    /// True when it was made on a record that was merged into this one then.
+    pub from_merged_record: bool,
+}
+
+/// A patient's referrals as they stood at a past time.
+#[derive(Debug, Serialize)]
+pub struct ReferralsAsAt {
+    /// What this is: rebuilt from stored versions, never what was shown (AG-7).
+    pub basis: &'static str,
+    /// What it leaves out.
+    pub left_out: [&'static str; 5],
+    /// The time asked for (UTC).
+    pub as_at: String,
+    /// When this was read (UTC). It is not the record as it stands now.
+    pub read_at: String,
+    /// Every referral written by then, where it was then, newest written first. None is what had been stored, never that
+    /// the patient had been referred nowhere.
+    pub referrals: Vec<ListedAt>,
+}
+
+/// `GET /api/patients/{id}/referrals/as-at?time=`: which referrals were on the record at a past time, and where each was
+/// (EH-2). The access decision is today's, and the same as for the list, and so is who may have why an appointment was
+/// missed. Audited with the time and the count.
+pub(super) async fn as_at(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+    Path(patient): Path<String>,
+    Query(query): Query<AsAtQuery>,
+) -> Response {
+    let read = async {
+        let purpose = purpose_of(&headers)?;
+        authorize(
+            &ctx.pool(),
+            &agent,
+            &subject,
+            Resource::Referral,
+            policy::Action::Read,
+            purpose,
+            Some(&patient),
+        )
+        .await?;
+        let reasons = sees_reasons(&ctx.pool(), &agent, &patient).await?;
+        let now = jiff::Timestamp::now();
+        let at = query.instant(now)?;
+        let known = match patients_store::current(&ctx.pool(), &patient).await {
+            Ok(p) => p,
+            Err(e) => {
+                if let Some(r) = refused(&ctx, &agent, purpose, Action::Read, &e).await {
+                    return Err(r);
+                }
+                return Err(failure(e));
+            }
+        };
+        let found = store::list_at(&ctx.pool(), &known.id, at)
+            .await
+            .map_err(failure)?;
+        let as_at = crate::clock::rfc3339_micros(at);
+        audit_resource(
+            &ctx.pool(),
+            &agent,
+            Access {
+                action: Action::Read,
+                outcome: 0,
+                purpose,
+                resource: "Referral",
+                patient_id: Some(&known.id),
+            },
+            with_records(
+                serde_json::json!({ "referrals": found.len(), "as_at": as_at }),
+                &known.id,
+                found.iter().map(|r| r.patient_id.as_str()),
+            ),
+        )
+        .await?;
+        Ok(Json(ReferralsAsAt {
+            basis: RECONSTRUCTION,
+            left_out: LEFT_OUT,
+            as_at,
+            read_at: crate::clock::rfc3339_micros(now),
+            referrals: found
+                .into_iter()
+                .map(|mut then| {
+                    reason_for_reader(reasons, &mut then.last_event);
+                    ListedAt {
+                        from_merged_record: then.patient_id != known.id,
+                        then,
+                    }
+                })
+                .collect(),
+        })
+        .into_response())
+    };
+    read.await.unwrap_or_else(|e: ApiError| e.into_response())
 }
 
 /// `GET /api/patients/{id}/referrals`: the patient's referrals, current version of each, newest first.

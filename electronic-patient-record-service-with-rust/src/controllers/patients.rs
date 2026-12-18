@@ -882,6 +882,7 @@ pub fn routes() -> Routes {
             post(super::entries::relabel::<TypingRecord>),
         )
         .add("/{id}/referrals", get(super::referrals::list))
+        .add("/{id}/referrals/as-at", get(super::referrals::as_at))
         .add("/{id}/referrals", post(super::referrals::create))
         .add(
             "/{id}/referrals/{referral_id}",

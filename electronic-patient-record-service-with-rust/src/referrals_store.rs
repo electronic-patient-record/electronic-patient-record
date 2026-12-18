@@ -13,6 +13,7 @@ use crate::ids;
 use crate::links;
 use crate::missed;
 use crate::patients_store::StoreError;
+use crate::pg_time::PgTimestamp;
 use crate::pool::Db;
 use crate::referral::{self, Actor, Event, State};
 use crate::task_rules::Rule;
@@ -422,6 +423,76 @@ pub async fn for_patient(
     .await
     .map_err(db_err)?;
     rows.iter().map(row_to_referral).collect()
+}
+
+/// A referral as it stood at a past time. It has no `next`: what may follow is decided by the referral as it stands now.
+#[derive(Debug, Clone, Serialize)]
+pub struct ReferralAt {
+    /// The referral id.
+    pub id: String,
+    /// The version that was current then.
+    pub version: i32,
+    /// Who wrote that version.
+    pub author: String,
+    /// When it was written (UTC).
+    pub recorded_at: String,
+    /// The record it was made on.
+    pub patient_id: String,
+    /// Where the referral was.
+    pub state: State,
+    /// The request.
+    pub referral: Referral,
+    /// What had happened last by then.
+    pub last_event: serde_json::Value,
+    /// Whether a step has been taken since, so that this is no longer where the referral is.
+    pub changed_since: bool,
+}
+
+/// The referrals of a patient record as they stood at `at` (EH-2): for each, the latest version written by then, with those
+/// of the records that were merged into this one then, newest written first.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] when the read fails.
+pub async fn list_at(
+    db: impl Into<Db<'_>>,
+    patient_id: &str,
+    at: jiff::Timestamp,
+) -> Result<Vec<ReferralAt>, StoreError> {
+    let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let db = &mut *conn;
+    let records = ids::uuids(&links::linked_ids_at(&mut *db, patient_id, at).await?);
+    let rows = sqlx::query(AssertSqlSafe(format!(
+        "SELECT {},
+                 EXISTS (SELECT 1 FROM referral_versions n
+                         WHERE n.referral_id = v.referral_id AND n.version > v.version) AS changed_since
+                 FROM (SELECT DISTINCT ON (referral_id) * FROM referral_versions
+                       WHERE patient_id = ANY($1::uuid[]) AND recorded_at <= $2
+                       ORDER BY referral_id, version DESC) v
+                 ORDER BY recorded_at DESC, referral_id",
+        columns()
+    )))
+    .bind(records)
+    .bind(PgTimestamp(at))
+    .fetch_all(&mut *db)
+    .await
+    .map_err(db_err)?;
+    rows.iter()
+        .map(|row| {
+            let then = row_to_referral(row)?;
+            Ok(ReferralAt {
+                id: then.id,
+                version: then.version,
+                author: then.author,
+                recorded_at: then.recorded_at,
+                patient_id: then.patient_id,
+                state: then.state,
+                referral: then.referral,
+                last_event: then.last_event,
+                changed_since: row.try_get("changed_since").map_err(db_err)?,
+            })
+        })
+        .collect()
 }
 
 /// Every version of one referral, oldest first: the whole history of the loop.

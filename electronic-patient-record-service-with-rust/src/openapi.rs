@@ -672,6 +672,32 @@ fn referral_schemas() -> Value {
             "type": "object", "required": ["referrals"],
             "properties": {"referrals": {"type": "array", "items": {"$ref": "#/components/schemas/StoredReferral"}}}
         },
+        "ReferralAsAt": {
+            "type": "object", "required": ["id", "version", "author", "recorded_at", "patient_id", "state", "referral", "last_event", "changed_since", "from_merged_record"],
+            "description": "A referral where it was then. It has no `next`: what may follow is decided by the referral as it stands now.",
+            "properties": {
+                "id": {"type": "string"}, "version": {"type": "integer"},
+                "author": {"type": "string", "description": "Who wrote that version."},
+                "recorded_at": {"type": "string", "description": "When that version was written, UTC."},
+                "patient_id": {"type": "string"},
+                "state": {"enum": ["requested","accepted","declined","appointment-booked","no-show","interim-report","completed","cancel-requested","cancelled","information-requested","deferred","redirected"]},
+                "referral": {"$ref": "#/components/schemas/ReferralRecord"},
+                "last_event": {"type": "object", "description": "What had happened last by then, as in StoredReferral; `missed` is for the same readers."},
+                "changed_since": {"type": "boolean", "description": "A step has been taken since: this is no longer where the referral is."},
+                "from_merged_record": {"type": "boolean", "description": "Made on a record that was merged into this one then."}
+            }
+        },
+        "ReferralsAsAt": {
+            "type": "object", "required": ["basis", "left_out", "as_at", "read_at", "referrals"],
+            "description": "The referrals written by `as_at`, each where it was then. It is not the record as it stands now, and holds no suspicion.",
+            "properties": {
+                "basis": {"const": crate::controllers::RECONSTRUCTION, "description": "Rebuilt from the versions that were stored. Not what anyone was shown: never use it to say what a clinician saw."},
+                "left_out": {"type": "array", "items": {"enum": crate::controllers::LEFT_OUT}, "description": "What could have changed what was seen, and is not here."},
+                "as_at": {"type": "string", "description": "UTC."},
+                "read_at": {"type": "string", "description": "UTC."},
+                "referrals": {"type": "array", "items": {"$ref": "#/components/schemas/ReferralAsAt"}}
+            }
+        },
         "ReferralHistory": {
             "type": "object", "required": ["versions"],
             "properties": {"versions": {"type": "array", "items": {"$ref": "#/components/schemas/StoredReferral"}}}
@@ -3421,6 +3447,12 @@ const READS: &[(&str, &str, &str, &[&str])] = &[
     ("GET", "/api/patients/{id}/referrals", "ReferralList", &[]),
     (
         "GET",
+        "/api/patients/{id}/referrals/as-at",
+        "ReferralsAsAt",
+        &["time"],
+    ),
+    (
+        "GET",
         "/api/patients/{id}/referrals/{referral_id}",
         "ReferralHistory",
         &[],
@@ -4452,6 +4484,11 @@ mod tests {
                 .collect()
         };
         assert_eq!(
+            words(&schema["ReferralAsAt"]["properties"]["state"]),
+            words(&schema["StoredReferral"]["properties"]["state"]),
+            "the past read names the same states"
+        );
+        assert_eq!(
             words(&schema["StoredReferral"]["properties"]["state"]),
             State::ALL.map(|s| s.as_str().to_string())
         );
@@ -4814,6 +4851,7 @@ mod tests {
             "/api/patients/{id}/adjustments/as-at",
             "/api/patients/{id}/observations/as-at",
             "/api/patients/{id}/results/as-at",
+            "/api/patients/{id}/referrals/as-at",
         ] {
             let get = &doc["paths"][path]["get"];
             let time = get["parameters"]
@@ -4909,6 +4947,38 @@ mod tests {
         .unwrap();
         assert_eq!(keys(&past), properties("AdjustmentsAsAt"));
         assert_eq!(keys(&past["adjustments"][0]), properties("AdjustmentAsAt"));
+    }
+
+    #[test]
+    fn the_referrals_as_at_schema_names_the_fields_the_handler_sends() {
+        use crate::controllers::referrals::{ListedAt, ReferralsAsAt};
+        let then = crate::referrals_store::ReferralAt {
+            id: "r".into(),
+            version: 1,
+            author: "a".into(),
+            recorded_at: "t".into(),
+            patient_id: "p".into(),
+            state: crate::referral::State::Requested,
+            referral: serde_json::from_value(serde_json::json!({
+                "recipient": "Clinic", "reason": "r", "question": "q", "priority": "routine"
+            }))
+            .unwrap(),
+            last_event: serde_json::json!({}),
+            changed_since: false,
+        };
+        let past = serde_json::to_value(ReferralsAsAt {
+            basis: crate::controllers::RECONSTRUCTION,
+            left_out: crate::controllers::LEFT_OUT,
+            as_at: "t".into(),
+            read_at: "t".into(),
+            referrals: vec![ListedAt {
+                then,
+                from_merged_record: false,
+            }],
+        })
+        .unwrap();
+        assert_eq!(keys(&past), properties("ReferralsAsAt"));
+        assert_eq!(keys(&past["referrals"][0]), properties("ReferralAsAt"));
     }
 
     #[test]

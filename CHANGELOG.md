@@ -2,42 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - Referrals as they stood at a past time (EH-15, in part)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+- **Added, clinical:** `GET /api/patients/{id}/referrals/as-at?time=` gives the referrals on the record at a past time, each where it was then, with the merges of then and whether a step has been taken since (H-068). It offers no next step. The access decision is today's, as for the list, and why an appointment was missed goes to the same readers.
+- **Not done / not verified:** no screen shows it yet. A suspicion is not in the answer, which says nothing about one. It says what was stored, not who had seen it. No clinician has read the rules.
 
 ## 2026-12-18 - The referral list says which came from a merged record (CQ-76)
 
@@ -3304,7 +3272,6 @@ the full suite and the Playwright run were not run; `src/api_error.rs` is untouc
 - **Changed:** 27 sites in `engine.rs`, `ihi.rs`, `national_number.rs` and `normalize.rs`: typed float literals; `total` (a fold) replaces `Iterator::sum`; `count` counts as a float with no `as`; the IHI Luhn sum and the national number's modulus 11 use `try_fold`, `checked_mul`, `checked_rem` and `checked_sub`; the phone's leading `0` after the calling code is stripped with `strip_prefix`, not a byte slice; an unreadable number is `false` instead of an empty list read as a wrong length. New `clippy.toml` (the RCA-ENF-2 bans), new gate `matcher-clippy-arithmetic` in `ci.yml` and `ci-local.sh`. Three test and benchmark lines changed for the new bans.
 - **Also:** the "lenient input" in the QA-17 note was checked and is not so: the typed R4 parse already refuses a `name`, `address` or `given` of the wrong shape (new test), and `er7`'s `query` errors only for a malformed path, so `get` in `hl7_adt.rs` cannot hide sender data.
 - **Not done / not verified:** `compound_sim` still divides by a part length that is 0 for an empty part (`Smith  Jones`), giving NaN as before; I did not change it. The matcher's tests and benchmarks are not linted for arithmetic (RCA-SCOPE-4). Matcher tests: 126 passed; the service's tests were not re-run. CI not observed.
-
 
 ## 2026-11-23 - Gates run from a git hook no longer act on this repository (branch `mobile-apps`)
 

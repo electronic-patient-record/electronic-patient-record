@@ -100,6 +100,7 @@ const OUTPUT: &[(&str, &str, Label)] = &[
     ),
     ("GET", "/api/patients/{id}/amendments", NotApplied),
     ("GET", "/api/patients/{id}/referrals", NotApplied),
+    ("GET", "/api/patients/{id}/referrals/as-at", NotApplied),
     (
         "GET",
         "/api/patients/{id}/referrals/{referral_id}",

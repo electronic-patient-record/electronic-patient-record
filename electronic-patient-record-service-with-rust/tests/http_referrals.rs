@@ -424,6 +424,8 @@ async fn a_deployments_own_reasons_reach_the_care_team_and_the_patient_and_nobod
         let (status, text) = step("record-no-show", 3, json!("scared")).await;
         assert_eq!(status, StatusCode::OK, "{text}");
         assert!(text.contains(WORDS));
+        let missed: Value = serde_json::from_str(&text).unwrap();
+        let past = format!("{base}/as-at?time={}", missed["recorded_at"].as_str().unwrap());
 
         let read = async |who: &(HeaderName, HeaderValue), purpose: &'static str, url: String| {
             let r = server
@@ -437,7 +439,8 @@ async fn a_deployments_own_reasons_reach_the_care_team_and_the_patient_and_nobod
             assert_eq!(r.status_code(), StatusCode::OK, "{url}: {}", r.text());
             r.text()
         };
-        for url in [base.clone(), format!("{base}/{rid}")] {
+        // The past read hides it from the same readers.
+        for url in [base.clone(), format!("{base}/{rid}"), past] {
             let seen = read(&doctor, "treatment", url.clone()).await;
             assert!(seen.contains("\"code\":\"scared\""), "{seen}");
             let theirs = read(&own, "patient-access", url.clone()).await;
@@ -633,6 +636,103 @@ async fn a_referral_follows_a_merge_and_goes_back_with_an_unmerge() {
         assert_eq!(server.get(&at(kept, "/suspicion")).await.status_code(), StatusCode::NOT_FOUND);
         let r = server.get(&at(gone, "/suspicion")).await;
         assert_eq!(r.json::<Value>()["current"]["version"], json!(2));
+    })
+    .await;
+}
+
+/// EH-2: which referrals were on the record at a past time, and where each was **then**. One stepped since reads as it did,
+/// one sent later is not there, and the merges are those that stood then. Every time here is the database's own.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn the_referrals_as_at_a_time_are_where_they_were_then() {
+    let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let settings: Vec<(&str, &str)> = vec![("DB_URL", &db_url), ("EPR_REQUIRE_AUTH", "false")];
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        let person = json!({ "names": [{ "family": format!("Referralsthen{}", nanos()), "given": ["R"] }], "birth_date": dob() });
+        let mut people = Vec::new();
+        for _ in 0..2 {
+            let made = server
+                .post("/api/patients")
+                .json(&json!({ "patient": person, "override_reason": "referral route test" }))
+                .await;
+            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+            people.push(made.json::<Value>());
+        }
+        let (kept, gone) = (people[0]["id"].as_str().unwrap(), people[1]["id"].as_str().unwrap());
+        let registered = crate::db_clock::now(&ctx.pool()).await;
+        let list = format!("/api/patients/{kept}/referrals");
+        let then = async |time: &str| {
+            let r = server.get(&format!("{list}/as-at?time={time}")).await;
+            assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+            r.json::<Value>()
+        };
+        let send = async |patient: &str, recipient: &str| {
+            let r = server
+                .post(&format!("/api/patients/{patient}/referrals"))
+                .json(&json!({ "referral": { "recipient": recipient, "reason": REASON, "question": QUESTION, "priority": "urgent" } }))
+                .await;
+            assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+            r.json::<Value>()
+        };
+        let sent = send(kept, "Own clinic").await;
+        let id = sent["id"].as_str().unwrap();
+        let stepped = server
+            .post(&format!("{list}/{id}/events"))
+            .json(&json!({ "event": "request-cancel", "expected_version": 1, "note": NOTE }))
+            .await;
+        assert_eq!(stepped.status_code(), StatusCode::OK, "{}", stepped.text());
+        let stepped = stepped.json::<Value>();
+        let theirs = send(gone, "Their clinic").await;
+        let at = |v: &Value| v["recorded_at"].as_str().unwrap().to_string();
+
+        assert_eq!(then(&registered).await["referrals"], json!([]), "not sent yet");
+        let past = then(&at(&sent)).await;
+        assert_eq!((&past["basis"], &past["as_at"]), (&json!("reconstruction-of-stored-versions"), &sent["recorded_at"]));
+        let all = past["referrals"].as_array().unwrap();
+        assert_eq!(all.len(), 1);
+        let one = &all[0];
+        assert_eq!((&one["version"], &one["state"], &one["last_event"]["event"]), (&json!(1), &json!("requested"), &json!("request")));
+        assert_eq!((&one["changed_since"], &one["from_merged_record"]), (&json!(true), &json!(false)));
+        assert!(one.get("next").is_none(), "a past referral offers no step: {one}");
+        let one = then(&at(&stepped)).await["referrals"][0].clone();
+        assert_eq!((&one["version"], &one["state"], &one["changed_since"]), (&json!(2), &json!("cancel-requested"), &json!(false)));
+
+        // One on another record: on this one only while the two were merged.
+        let pool = ctx.pool();
+        let merge = electronic_patient_record::links::merge(&pool, kept, gone, "admin", "same person").await.expect("merge");
+        let apart = electronic_patient_record::links::unmerge(&pool, kept, gone, "admin", "different people").await.expect("unmerge");
+        let others = |answer: &Value| -> Vec<Value> {
+            answer["referrals"].as_array().unwrap().iter()
+                .filter(|r| r["id"] == theirs["id"])
+                .map(|r| r["from_merged_record"].clone())
+                .collect()
+        };
+        assert!(others(&then(&at(&theirs)).await).is_empty(), "not merged yet");
+        assert_eq!(others(&then(&merge.recorded_at).await), [json!(true)], "merged then");
+        assert!(others(&then(&apart.recorded_at).await).is_empty(), "apart again");
+
+        for bad in ["", "?time=2026-01-01", "?time=2999-01-01T00:00:00Z"] {
+            let r = server.get(&format!("{list}/as-at{bad}")).await;
+            assert_eq!(r.status_code(), StatusCode::BAD_REQUEST, "{bad}: {}", r.text());
+        }
+        let r = server
+            .get(&format!("/api/patients/00000000-0000-4000-8000-000000000000/referrals/as-at?time={registered}"))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::NOT_FOUND);
+
+        // The audit row says which time was asked for, and none of the referral's words.
+        let rows: Vec<String> = sqlx::query_scalar(
+            "SELECT detail::text FROM audit_events WHERE patient_ref = $1 AND detail->>'as_at' = $2",
+        )
+        .bind(format!("Patient/{kept}"))
+        .bind(at(&stepped))
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+        assert_eq!(rows.len(), 1);
+        for secret in [REASON, QUESTION, NOTE, "clinic"] {
+            assert!(!rows[0].contains(secret), "{}", rows[0]);
+        }
     })
     .await;
 }
