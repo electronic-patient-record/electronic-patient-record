@@ -44,6 +44,7 @@ const OUTPUT: &[(&str, &str, Label)] = &[
     ("GET", "/api/patients/{id}/disclosures", NotApplied),
     ("GET", "/api/patients/{id}/speakers", NotApplied),
     ("GET", "/api/patients/{id}/implants", NotApplied),
+    ("GET", "/api/patients/{id}/implants/as-at", NotApplied),
     ("GET", "/api/patients/{id}/relationships", NotApplied),
     ("GET", "/api/patients/{id}/allergies", NotApplied),
     ("GET", "/api/patients/{id}/allergies/as-at", NotApplied),

@@ -3272,6 +3272,62 @@
         ],
         "type": "object"
       },
+      "ImplantAsAt": {
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "changed_since": {
+            "description": "A later version exists: this is no longer what the record says.",
+            "type": "boolean"
+          },
+          "from_merged_record": {
+            "description": "On a record that was merged into this one then.",
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "implant": {
+            "$ref": "#/components/schemas/Implant"
+          },
+          "patient_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recorded_at": {
+            "description": "When that version was written, UTC.",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "stands",
+              "entered-in-error"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "version",
+          "author",
+          "state",
+          "reason",
+          "implant",
+          "recorded_at",
+          "changed_since",
+          "from_merged_record"
+        ],
+        "type": "object"
+      },
       "ImplantList": {
         "properties": {
           "implants": {
@@ -3334,6 +3390,92 @@
           }
         },
         "required": [
+          "implants",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "ImplantsAsAt": {
+        "description": "The implants and what they amounted to as they stood at `as_at`. It is not the record as it stands now, and decides nothing about a scan.",
+        "properties": {
+          "as_at": {
+            "description": "UTC.",
+            "type": "string"
+          },
+          "basis": {
+            "const": "reconstruction-of-stored-versions",
+            "description": "Rebuilt from the versions that were stored. Not what anyone was shown: never use it to say what a clinician saw."
+          },
+          "implants": {
+            "items": {
+              "$ref": "#/components/schemas/ImplantAsAt"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "left_out": {
+            "description": "What could have changed what was seen, and is not here.",
+            "items": {
+              "enum": [
+                "amendment-notices",
+                "access-rules-at-the-time",
+                "patient-identity-at-the-time",
+                "what-a-screen-showed",
+                "whether-a-write-in-progress-had-finished"
+              ]
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "read_at": {
+            "description": "UTC.",
+            "type": "string"
+          },
+          "summary": {
+            "description": "What the implants that stand amount to, by id. none-recorded is not none. It decides nothing about a scan.",
+            "properties": {
+              "in_place": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "type": "array"
+              },
+              "mri_not_known_in_place": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "type": "array"
+              },
+              "mri_unsafe_in_place": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "type": "array"
+              },
+              "state": {
+                "enum": [
+                  "none-recorded",
+                  "recorded"
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "in_place",
+              "mri_unsafe_in_place",
+              "mri_not_known_in_place"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "basis",
+          "left_out",
+          "as_at",
+          "read_at",
           "implants",
           "summary"
         ],
@@ -16254,6 +16396,85 @@
           "patients"
         ],
         "x-epr-action": "Create",
+        "x-epr-resource": "Implant"
+      }
+    },
+    "/api/patients/{id}/implants/as-at": {
+      "get": {
+        "operationId": "getApiPatientsIdImplantsAs-at",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "time",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImplantsAsAt"
+                }
+              }
+            },
+            "description": "OK."
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "time is missing, is not an RFC 3339 time with an offset or Z, or is in the future."
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No valid token."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The policy engine refused the request; the refusal is audited."
+          },
+          "default": {
+            "description": "Bodies are not described in this document; see spec/09-api-surface.md."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "GET /api/patients/{id}/implants/as-at",
+        "tags": [
+          "patients"
+        ],
+        "x-epr-action": "Read",
         "x-epr-resource": "Implant"
       }
     },

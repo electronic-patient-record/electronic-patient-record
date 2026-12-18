@@ -19,6 +19,10 @@
 
 `GET /api/patients/{id}/treatment-refusals/as-at?time=` answers whether a refusal was on the record when a treatment was given. The rules above hold. Each refusal says when its version was written, whether the record has changed since, and whether it was on a record merged into this one **then**. The summary is worked out from the list as it was: `none-recorded` is what had been stored by then, never that nothing was refused. It does not say that a refusal was valid, that anyone had seen it, or that it applied. **On the screen** each is in a line: its state, what is refused in the record's words, when it applies, whether it holds if life is at risk, why it is doubted, and that it may be another person's. The rest of the record (its form, who said it, who heard a withdrawal) is on neither this page nor its history. An answer with a state the page does not know is not shown, and is never read as none.
 
+## Implants (EH-15, 2026-12-18)
+
+`GET /api/patients/{id}/implants/as-at?time=` answers what the record said about a device when a scan was done. The rules above hold, and each entry says what a refusal's does. The summary is worked out from the list as it was: an implant taken out since is in place there if the record said so then. It decides nothing about a scan, and `none-recorded` is not none. The patient may read their own, as they may read the list. **Not on the screen yet.**
+
 ## The screen (EH-15, 2026-12-18)
 
 "The record at a past time", its own page (`/patients/[id]/as-at`), linked from the patient page. Wording unreviewed, and machine-written outside English.
@@ -43,4 +47,4 @@
   for "now" for this reason (`db_now` in `tests/entries_store.rs`).
 - Consent, relationships and the patient's identity are not given as at the time. A patient who exists now is enough; whether they were registered then is not asked.
 - Amendment notices are not part of the answer.
-- Observations, results, referrals, adjustments, implants and the rest have no such read yet (EH-15).
+- Observations, results, referrals, adjustments and the rest have no such read yet (EH-15).

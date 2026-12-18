@@ -1004,6 +1004,7 @@ pub fn routes() -> Routes {
         )
         .add("/{id}/implants", post(super::implants::create))
         .add("/{id}/implants", get(super::implants::list))
+        .add("/{id}/implants/as-at", get(super::implants::as_at))
         .add("/{id}/implants/{implant_id}", put(super::implants::update))
         .add("/{id}/speakers", post(super::speakers::create))
         .add("/{id}/speakers", get(super::speakers::list))

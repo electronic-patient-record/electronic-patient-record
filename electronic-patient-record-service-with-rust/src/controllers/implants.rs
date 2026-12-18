@@ -5,7 +5,10 @@
 //! in place whose MRI status is unsafe or not known, by id; it decides nothing about a scan. Audit rows carry ids, the
 //! version, the MRI status and the state, never the words.
 
-use super::common::{Access, audit_resource, authorize, begin, commit, purpose_of, store_failure};
+use super::common::{
+    Access, AsAtQuery, LEFT_OUT, RECONSTRUCTION, audit_resource, authorize, begin, commit,
+    purpose_of, store_failure, with_records,
+};
 use crate::api_error::ApiError;
 use crate::audit::Action;
 use crate::auth::Agent;
@@ -14,7 +17,7 @@ use crate::implants_store::{self as store, State as EntryState};
 use crate::patients_store::{self, StoreError};
 use crate::policy::{self, Resource, Subject};
 use crate::pool::Pool;
-use axa::extract::{Json, Path};
+use axa::extract::{Json, Path, Query};
 use axa::prelude::*;
 use axum::{
     Extension,
@@ -296,6 +299,105 @@ pub(super) async fn list(
         }
         Err(e) => e.into_response(),
     }
+}
+
+/// One implant as it stood at a past time, and whether it was on a record that was merged into this one then.
+#[derive(Debug, Serialize)]
+pub struct ListedAt {
+    /// The implant as it stood.
+    #[serde(flatten)]
+    pub then: store::ImplantAt,
+    /// True when it is recorded on a record that was merged into this one then.
+    pub from_merged_record: bool,
+}
+
+/// A patient's implants, with what they amounted to, as they stood at a past time.
+#[derive(Debug, Serialize)]
+pub struct ImplantsAsAt {
+    /// What this is: rebuilt from stored versions, never what was shown (AG-7).
+    pub basis: &'static str,
+    /// What it leaves out.
+    pub left_out: [&'static str; 5],
+    /// The time asked for (UTC).
+    pub as_at: String,
+    /// When this was read (UTC). It is not the record as it stands now.
+    pub read_at: String,
+    /// Every implant that had been written by then, at its version of then.
+    pub implants: Vec<ListedAt>,
+    /// What those that stood then amounted to. `none-recorded` is what had been stored, never that there were none.
+    pub summary: serde_json::Value,
+}
+
+/// `GET /api/patients/{id}/implants/as-at?time=`: what the record said about implants at a past time, for example when a
+/// scan was done (EH-2). The access decision is today's, and the same as for the list. Audited with the time and the count.
+pub(super) async fn as_at(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+    Path(patient): Path<String>,
+    Query(query): Query<AsAtQuery>,
+) -> Response {
+    let read = async {
+        let purpose = purpose_of(&headers)?;
+        authorize(
+            &ctx.pool(),
+            &agent,
+            &subject,
+            Resource::Implant,
+            policy::Action::Read,
+            purpose,
+            Some(&patient),
+        )
+        .await?;
+        let now = jiff::Timestamp::now();
+        let at = query.instant(now)?;
+        let known = match patients_store::current(&ctx.pool(), &patient).await {
+            Ok(p) => p,
+            Err(e) => {
+                audit_refusal(&ctx, &agent, purpose, Action::Read, &e).await?;
+                return Err(ApiError::from(&e));
+            }
+        };
+        let found = store::list_at(&ctx.pool(), &known.id, at)
+            .await
+            .map_err(|e| ApiError::from(&e))?;
+        let as_at = crate::clock::rfc3339_micros(at);
+        audit_resource(
+            &ctx.pool(),
+            &agent,
+            Access {
+                action: Action::Read,
+                outcome: 0,
+                purpose,
+                resource: "Implant",
+                patient_id: Some(&known.id),
+            },
+            with_records(
+                serde_json::json!({ "implants": found.len(), "as_at": as_at }),
+                &known.id,
+                found.iter().map(|i| i.stored.patient_id.as_str()),
+            ),
+        )
+        .await?;
+        let then: Vec<store::StoredImplant> = found.iter().map(|i| i.stored.clone()).collect();
+        Ok(Json(ImplantsAsAt {
+            basis: RECONSTRUCTION,
+            left_out: LEFT_OUT,
+            as_at,
+            read_at: crate::clock::rfc3339_micros(now),
+            summary: serde_json::json!(summary(&then)),
+            implants: found
+                .into_iter()
+                .map(|then| ListedAt {
+                    from_merged_record: then.stored.patient_id != known.id,
+                    then,
+                })
+                .collect(),
+        })
+        .into_response())
+    };
+    read.await.unwrap_or_else(|e: ApiError| e.into_response())
 }
 
 /// `PUT /api/patients/{id}/implants/{implant_id}`: change an implant as a new version (a removal, an MRI status found),

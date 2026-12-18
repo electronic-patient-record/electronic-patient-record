@@ -132,6 +132,57 @@ pub async fn list_with_merged(
     rows.iter().map(row_to_stored).collect()
 }
 
+/// An implant as it stood at a past time.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ImplantAt {
+    /// The version that was current then.
+    #[serde(flatten)]
+    pub stored: StoredImplant,
+    /// When that version was written (UTC).
+    pub recorded_at: String,
+    /// Whether a later version has been written since, so that this is no longer what the record says.
+    pub changed_since: bool,
+}
+
+/// The implants of a patient record as they stood at `at` (EH-2): for each, the latest version written by then, with those
+/// of the records that were merged into this one **then**, oldest first. One first written later is not there, and one
+/// marked entered in error later is there as it was.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn list_at(
+    db: impl Into<Db<'_>>,
+    patient_id: &str,
+    at: jiff::Timestamp,
+) -> Result<Vec<ImplantAt>, StoreError> {
+    let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let records = ids::uuids(&crate::links::linked_ids_at(&mut *conn, patient_id, at).await?);
+    let rows = sqlx::query(AssertSqlSafe(format!(
+        "SELECT {COLUMNS}, to_char(recorded_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at,
+                 EXISTS (SELECT 1 FROM implant_versions n
+                         WHERE n.implant_id = v.implant_id AND n.version > v.version) AS changed_since
+                 FROM (SELECT DISTINCT ON (implant_id) * FROM implant_versions
+                       WHERE patient_id = ANY($1::uuid[]) AND recorded_at <= $2
+                       ORDER BY implant_id, version DESC) v
+                 ORDER BY recorded_at, implant_id"
+    )))
+    .bind(records)
+    .bind(crate::pg_time::PgTimestamp(at))
+    .fetch_all(&mut *conn)
+    .await
+    .map_err(db_err)?;
+    rows.iter()
+        .map(|row| {
+            Ok(ImplantAt {
+                stored: row_to_stored(row)?,
+                recorded_at: row.try_get("at").map_err(db_err)?,
+                changed_since: row.try_get("changed_since").map_err(db_err)?,
+            })
+        })
+        .collect()
+}
+
 /// The surviving record an entry is on, by its id alone, for a read that names no patient (`GET /fhir/R4/Device/{id}`). Says
 /// nothing of the entry: the caller passes the record to the gate, which decides and audits.
 ///

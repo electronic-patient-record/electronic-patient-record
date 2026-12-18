@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Implants as they stood at a past time (EH-15, in part)
+
+- **Added, clinical:** `GET /api/patients/{id}/implants/as-at?time=` gives the implants as they were stored at a past time, with what was in place and its MRI status then, the merges of then, and whether the record has changed since (H-068). The access decision is today's, as for the list, so the patient may read their own.
+- **Not done / not verified:** no screen shows it yet. It says what was stored, not what was in the person or what anyone saw before a scan. No clinician or MR safety expert has read the rules. Observations, results and adjustments have no such read.
+
 ## 2026-12-18 - The past-time page shows refusals of treatment (EH-15, in part)
 
 - **Added, clinical:** "The record at a past time" lists the refusals of treatment stored then, under their own heading with the time: the state, what is refused in the record's words, when it applies, whether it holds if life is at risk, any doubt, and whether the record has changed since (H-068). It uses words that were already on the emergency sheet, in every language.

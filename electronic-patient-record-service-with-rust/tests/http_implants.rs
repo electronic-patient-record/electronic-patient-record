@@ -255,6 +255,16 @@ async fn those_who_treat_record_a_pharmacist_and_the_patient_read_and_reception_
             assert_eq!(serde_json::from_str::<Value>(&text).unwrap()["implants"].as_array().unwrap().len(), 1);
         }
         assert_eq!(call(&desk, "operations", "GET", list.clone(), None).await.0, StatusCode::FORBIDDEN);
+        // As at a time, the same people: the patient their own, and reception none.
+        let now = electronic_patient_record::clock::rfc3339_micros(jiff::Timestamp::now());
+        let past = format!("{list}/as-at?time={now}");
+        for (token, purpose, expected) in [
+            (&doctor, "treatment", StatusCode::OK),
+            (&own, "patient-access", StatusCode::OK),
+            (&desk, "operations", StatusCode::FORBIDDEN),
+        ] {
+            assert_eq!(call(token, purpose, "GET", past.clone(), None).await.0, expected, "{purpose}");
+        }
         // One device by its id, in R4 and R5: the same gate as the list; reception is refused, and says nothing of it.
         for release in ["R4", "R5"] {
             let one = format!("/fhir/{release}/Device/{id}");
@@ -425,6 +435,102 @@ async fn one_device_by_its_id_is_on_the_surviving_record_after_a_merge() {
             .await
             .expect("unmerge");
         on(gone).await;
+    })
+    .await;
+}
+
+/// EH-2: what the record said about implants at a past time, for example when a scan was done. One entered in error or
+/// taken out since is there as it was, one written later is not, and the merges are those that stood then.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn the_implants_as_at_a_time_are_those_stored_by_then_with_the_merges_of_then() {
+    let settings = vec![("DB_URL", db_url()), ("EPR_REQUIRE_AUTH", "false")];
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        let person = json!({ "names": [{ "family": format!("ia{}", letters()), "given": ["G"] }], "birth_date": "1970-01-01" });
+        let mut people = Vec::new();
+        for _ in 0..2 {
+            let made = server
+                .post("/api/patients")
+                .json(&json!({ "patient": person, "override_reason": "test setup" }))
+                .await;
+            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+            people.push(made.json::<Value>()["id"].as_str().unwrap().to_string());
+        }
+        let (kept, gone) = (&people[0], &people[1]);
+        let list = format!("/api/patients/{kept}/implants");
+        let then = async |id: &str, time: &str| {
+            let r = server.get(&format!("/api/patients/{id}/implants/as-at?time={time}")).await;
+            assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+            r.json::<Value>()
+        };
+        let now = || electronic_patient_record::clock::rfc3339_micros(jiff::Timestamp::now());
+
+        let r = server.post(&list).json(&json!({ "implant": stimulator() })).await;
+        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+        let id = r.json::<Value>()["id"].as_str().unwrap().to_string();
+        let first = then(kept, &now()).await;
+        assert_eq!(first["implants"][0]["changed_since"], false);
+        let written = first["implants"][0]["recorded_at"].as_str().unwrap().to_string();
+        // Taken out since: in place then, with its MRI status, and not now.
+        let mut out = stimulator();
+        out["removed_on"] = json!("2026-11-01");
+        let r = server
+            .put(&format!("{list}/{id}"))
+            .json(&json!({ "implant": out, "expected_version": 1 }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+        assert_eq!(server.get(&list).await.json::<Value>()["summary"]["mri_unsafe_in_place"], json!([]));
+
+        let past = then(kept, &written).await;
+        assert_eq!((&past["basis"], &past["as_at"]), (&json!("reconstruction-of-stored-versions"), &json!(written)));
+        assert_eq!(past["summary"]["mri_unsafe_in_place"], json!([id]));
+        let one = &past["implants"][0];
+        assert_eq!((&one["version"], &one["changed_since"], &one["from_merged_record"]), (&json!(1), &json!(true), &json!(false)));
+        assert!(one["implant"]["removed_on"].is_null(), "{one}");
+        let before = then(kept, "2020-01-01T00:00:00Z").await;
+        assert_eq!((&before["implants"], &before["summary"]["state"]), (&json!([]), &json!("none-recorded")));
+
+        // One on another record: on this one only while the two were merged.
+        let r = server
+            .post(&format!("/api/patients/{gone}/implants"))
+            .json(&json!({ "implant": pacemaker() }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+        let apart = now();
+        let merge = electronic_patient_record::links::merge(&ctx.pool(), kept, gone, "admin", "same person")
+            .await
+            .expect("merge");
+        electronic_patient_record::links::unmerge(&ctx.pool(), kept, gone, "admin", "different people")
+            .await
+            .expect("unmerge");
+        let others = |answer: &Value| -> Vec<Value> {
+            answer["implants"].as_array().unwrap().iter()
+                .filter(|i| i["implant"]["device"] == "QUOKKA pacemaker")
+                .map(|i| i["from_merged_record"].clone())
+                .collect()
+        };
+        assert!(others(&then(kept, &apart).await).is_empty(), "not merged yet");
+        assert_eq!(others(&then(kept, &merge.recorded_at).await), [json!(true)], "merged then");
+        assert!(others(&then(kept, &now()).await).is_empty(), "apart again");
+
+        for bad in ["", "?time=2026-01-01", "?time=2999-01-01T00:00:00Z"] {
+            let r = server.get(&format!("{list}/as-at{bad}")).await;
+            assert_eq!(r.status_code(), StatusCode::BAD_REQUEST, "{bad}: {}", r.text());
+        }
+        let r = server
+            .get(&format!("/api/patients/00000000-0000-4000-8000-000000000000/implants/as-at?time={written}"))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::NOT_FOUND);
+
+        // The audit row says which time was asked for, and no word of the device.
+        let rows = sqlx::query("SELECT detail::text AS d FROM audit_events WHERE patient_ref = $1 AND detail->>'as_at' = $2")
+            .bind(format!("Patient/{kept}"))
+            .bind(&written)
+            .fetch_all(&ctx.pool())
+            .await
+            .unwrap();
+        assert_eq!(rows.len(), 1);
+        assert!(!rows[0].get::<String, _>("d").contains("stimulator"));
     })
     .await;
 }

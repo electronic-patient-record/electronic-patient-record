@@ -1640,6 +1640,36 @@ fn implant_schemas() -> Value {
                         "mri_unsafe_in_place": {"type": "array", "items": {"type": "string"}},
                         "mri_not_known_in_place": {"type": "array", "items": {"type": "string"}}}}
             }
+        },
+        "ImplantAsAt": {
+            "type": "object", "required": ["id", "patient_id", "version", "author", "state", "reason", "implant", "recorded_at", "changed_since", "from_merged_record"],
+            "properties": {
+                "id": {"type": "string"}, "patient_id": {"type": "string"}, "version": {"type": "integer"},
+                "author": {"type": "string"}, "state": {"enum": ["stands", "entered-in-error"]},
+                "reason": {"type": ["string", "null"]}, "implant": {"$ref": "#/components/schemas/Implant"},
+                "recorded_at": {"type": "string", "description": "When that version was written, UTC."},
+                "changed_since": {"type": "boolean", "description": "A later version exists: this is no longer what the record says."},
+                "from_merged_record": {"type": "boolean", "description": "On a record that was merged into this one then."}
+            }
+        },
+        "ImplantsAsAt": {
+            "type": "object", "required": ["basis", "left_out", "as_at", "read_at", "implants", "summary"],
+            "description": "The implants and what they amounted to as they stood at `as_at`. It is not the record as it stands now, and decides nothing about a scan.",
+            "properties": {
+                "basis": {"const": crate::controllers::RECONSTRUCTION, "description": "Rebuilt from the versions that were stored. Not what anyone was shown: never use it to say what a clinician saw."},
+                "left_out": {"type": "array", "items": {"enum": crate::controllers::LEFT_OUT}, "description": "What could have changed what was seen, and is not here."},
+                "as_at": {"type": "string", "description": "UTC."},
+                "read_at": {"type": "string", "description": "UTC."},
+                "implants": {"type": "array", "items": {"$ref": "#/components/schemas/ImplantAsAt"}},
+                "summary": {"type": "object",
+                    "required": ["state", "in_place", "mri_unsafe_in_place", "mri_not_known_in_place"],
+                    "description": "What the implants that stand amount to, by id. none-recorded is not none. It decides nothing about a scan.",
+                    "properties": {
+                        "state": {"enum": ["none-recorded", "recorded"]},
+                        "in_place": {"type": "array", "items": {"type": "string"}},
+                        "mri_unsafe_in_place": {"type": "array", "items": {"type": "string"}},
+                        "mri_not_known_in_place": {"type": "array", "items": {"type": "string"}}}}
+            }
         }
     })
 }
@@ -3328,6 +3358,12 @@ const READS: &[(&str, &str, &str, &[&str])] = &[
     ),
     ("GET", "/api/patients/{id}/speakers", "SpeakerList", &[]),
     ("GET", "/api/patients/{id}/implants", "ImplantList", &[]),
+    (
+        "GET",
+        "/api/patients/{id}/implants/as-at",
+        "ImplantsAsAt",
+        &["time"],
+    ),
     ("GET", "/api/patients/{id}/amendments", "AmendmentList", &[]),
     (
         "GET",
@@ -4655,6 +4691,7 @@ mod tests {
             "/api/patients/{id}/relative-history/as-at",
             "/api/patients/{id}/compatibility-typing/as-at",
             "/api/patients/{id}/treatment-refusals/as-at",
+            "/api/patients/{id}/implants/as-at",
         ] {
             let get = &doc["paths"][path]["get"];
             let time = get["parameters"]
@@ -4715,6 +4752,41 @@ mod tests {
         assert_eq!(keys(&list), properties("AllergyList"));
         assert_eq!(list["summary"]["state"], "active");
         assert!(list["statement"].is_null());
+    }
+
+    #[test]
+    fn the_implants_as_at_schema_names_the_fields_the_handler_sends() {
+        use crate::controllers::implants::{ImplantsAsAt, ListedAt};
+        let then = crate::implants_store::ImplantAt {
+            stored: crate::implants_store::StoredImplant {
+                id: "i".into(),
+                patient_id: "p".into(),
+                version: 1,
+                author: "a".into(),
+                state: crate::implants_store::State::Stands,
+                reason: None,
+                implant: serde_json::from_value(serde_json::json!({
+                    "device": "d", "site": "s", "implanted_on": "2024-03-14", "mri": "not-known", "source": "s"
+                }))
+                .unwrap(),
+            },
+            recorded_at: "t".into(),
+            changed_since: false,
+        };
+        let past = serde_json::to_value(ImplantsAsAt {
+            basis: crate::controllers::RECONSTRUCTION,
+            left_out: crate::controllers::LEFT_OUT,
+            as_at: "t".into(),
+            read_at: "t".into(),
+            implants: vec![ListedAt {
+                then,
+                from_merged_record: false,
+            }],
+            summary: serde_json::Value::Null,
+        })
+        .unwrap();
+        assert_eq!(keys(&past), properties("ImplantsAsAt"));
+        assert_eq!(keys(&past["implants"][0]), properties("ImplantAsAt"));
     }
 
     #[test]
