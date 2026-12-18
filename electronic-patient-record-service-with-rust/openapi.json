@@ -5478,6 +5478,7 @@
             "type": "string"
           },
           "state": {
+            "description": "cancelled only with open-suspicion.",
             "enum": [
               "requested",
               "accepted",
@@ -5486,6 +5487,7 @@
               "no-show",
               "interim-report",
               "completed",
+              "cancelled",
               "information-requested",
               "deferred",
               "redirected"

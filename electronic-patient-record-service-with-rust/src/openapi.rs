@@ -2279,7 +2279,7 @@ fn referral_queue_schemas() -> Value {
             "properties": {
                 "referral_id": {"type": "string"}, "patient_id": {"type": "string"},
                 "version": {"type": "integer", "description": "The version that waits; acknowledge this one."},
-                "state": {"enum": ["requested", "accepted", "declined", "appointment-booked", "no-show", "interim-report", "completed", "information-requested", "deferred", "redirected"]},
+                "state": {"enum": ["requested", "accepted", "declined", "appointment-booked", "no-show", "interim-report", "completed", "cancelled", "information-requested", "deferred", "redirected"], "description": "cancelled only with open-suspicion."},
                 "why": {"enum": ["reply", "no-response", "no-outcome", "open-suspicion"], "description": "reply: acknowledge it. no-response and no-outcome are timeouts (PC-3): they cannot be acknowledged and leave when the referral moves. open-suspicion: the referral has ended but its suspicion has no outcome (RS-3); it cannot be acknowledged and leaves when an outcome is recorded."},
                 "recorded_at": {"type": "string", "description": "When that version was written, UTC."},
                 "waiting_since": {"type": "string", "description": "When the wait counts from, UTC: recorded_at, or for a request typed later, when it was made (CA-9)."}
@@ -4220,10 +4220,12 @@ mod tests {
             .map(|v| v.as_str().unwrap().to_string())
             .collect();
         // The states a worklist item can be in: those that wait for the sender, those timed for an answer
-        // (`requested`) and those timed for an outcome.
+        // (`requested`), those timed for an outcome, and any that ended with its suspicion open (RS-3).
         let mut real: Vec<String> = ATTENTION.iter().map(|s| s.as_str().to_string()).collect();
         real.push("requested".into());
         real.extend(AWAITING_OUTCOME.iter().map(|s| s.as_str().to_string()));
+        let ended = State::ALL.into_iter().filter(|s| s.is_end());
+        real.extend(ended.map(|s| s.as_str().to_string()));
         let (mut listed, mut real) = (listed, real);
         listed.sort();
         listed.dedup();

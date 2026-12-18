@@ -39,6 +39,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - The API document names every state the referrer's list can hold (RS-3)
+
+- **Fixed (document):** `openapi.json` did not list `cancelled` among the states of a referral on the referrer's list. The service has sent it since 2026-11-09, for a cancelled referral whose suspicion is still open. What the service sends is unchanged.
+- **For a caller:** this is an accepted break in the document. A client made from the old document may refuse a list that holds such a referral, and should be made again.
+- **Fixed (test):** the test that holds the document's states to the ones the list can give had left out the referrals that ended, so it agreed with the wrong document.
+- **Not done / not verified:** no test cancels a referral with an open suspicion and reads the list; the state comes from the query's own words.
+
 ## 2026-12-18 - The referrer's list says why a closed referral is on it (RS-3, H-054)
 
 - **Fixed (clinical):** since 2026-11-09 the service has listed a referral that ended while its suspicion has no outcome, so that the referrer does not lose sight of it. The page had no words for that reason and showed "undefined" and a date. It now says "Referral ended, suspicion still open".
