@@ -1121,9 +1121,9 @@ first, and no face artwork enters the repo before PN-1 is done.
   loaded from a pack, with a checksum test on the asset.
   **Acceptance:** the widget stores instrument FACES with the chosen value, and the checksum test fails if the asset
   is altered.
-- [ ] **PN-7 (S/M) — Pain trend by instrument.** Vitals trend (RC-8) shows pain as separate series per instrument,
+- [x] **PN-7 (S/M) — Pain trend by instrument.** Vitals trend (RC-8) shows pain as separate series per instrument,
   with gaps shown as gaps.
-  **Acceptance:** a test with mixed NRS and FACES readings never draws one joined line.
+  **Acceptance:** a test with mixed NRS and FACES readings never draws one joined line. **Done 2026-12-18:** readings over time are a table for each code, so the two scales were already apart (PN-3); a browser test now holds it. No chart is drawn.
 - [ ] **PN-8 (S) — Reassessment link.** A post-intervention score references the earlier score and the intervention
   time (flowsheet row, DO-5).
   **Acceptance:** a test shows the link and that the earlier observation is unchanged (append-only).

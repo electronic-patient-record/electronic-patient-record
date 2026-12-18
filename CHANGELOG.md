@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - Two pain scales are never one list over time (PN-7; H-095, H-096)
+
+- **Added:** a browser test with numeric and faces scores taken in turn: each scale has its own table, and a score that was not given is a row with its reason. The page already did this, so nothing on it changed.
+- **Not done / not verified:** no chart is drawn, so no gap in a line was tested. The faces scale is shown under its LOINC code, and the service refuses faces scores until OQ-P1 and OQ-P2 are answered.
+
 ## 2026-12-18 - A pain score can be recorded on the patient page (PN-4; H-096, H-097, H-098)
 
 - **Added, clinical:** a "Record a pain score" section on the patient page: the number the patient gave, from 0 ("no pain") to 10 ("the worst pain imaginable"), or why there is none. Nothing is chosen beforehand. The choice and its time are read back before anything is sent, and a second press of Enter does not skip that. It works by keyboard alone.

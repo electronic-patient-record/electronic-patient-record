@@ -8724,6 +8724,60 @@ test("a pain score is read with its scale, is never called not assessed, and one
   await expect(vitals).not.toContainText("0/10");
 });
 
+test("pain on two scales is two lists over time and never one, with a score that was not given shown as its reason (PN-7, H-095, H-096)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, { ...ANN, site_time_zone: "Europe/London" }),
+  );
+  const score = (id: string, hour: number, over: object) =>
+    OBS({
+      id,
+      code: "72514-3",
+      unit: "{score}",
+      effective_at: `2026-12-18T${hour}:00:00.000000Z`,
+      ...over,
+    });
+  // The two scales take turns, so a list by time alone would run 6, 8, no score, 2, 3.
+  await page.route("**/api/proxy/api/patients/*/observations", (route) =>
+    json(route, 200, {
+      observations: [
+        score("n1", 10, { value: 6 }),
+        score("f1", 11, { code: "38221-8", value: 8 }),
+        score("n2", 12, { value: null, unit: null, absent_reason: "asleep" }),
+        score("f2", 13, { code: "38221-8", value: 2 }),
+        score("n3", 14, { value: 3 }),
+      ],
+      amendment_notices: {},
+    }),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Vital signs" });
+  await section
+    .getByRole("button", { name: "Show readings over time" })
+    .click();
+  await expect(section.getByRole("table")).toHaveCount(2);
+  const values = (name: string) =>
+    section
+      .getByRole("table", { name })
+      .getByRole("row")
+      .locator("td:nth-child(3)")
+      .allInnerTexts();
+  expect(await values("Pain, 0 to 10, as the patient said")).toEqual(
+    ["3", "No value: the patient was asleep", "6"].map((t) =>
+      expect.stringContaining(t),
+    ),
+  );
+  // The page does not know the faces scale yet (PN-6), so that list is under its code.
+  expect(await values("38221-8")).toEqual([
+    expect.stringContaining("2"),
+    expect.stringContaining("8"),
+  ]);
+  // Nothing is drawn, so no line can join them.
+  await expect(section.locator("svg, canvas")).toHaveCount(0);
+  await axe(page);
+});
+
 test("a pain score is recorded by keyboard, with nothing chosen beforehand and the choice read back first (PN-4, H-096, H-098)", async ({
   page,
 }) => {
