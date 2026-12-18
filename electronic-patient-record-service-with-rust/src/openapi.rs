@@ -2672,17 +2672,28 @@ fn break_glass_schemas() -> Value {
             "description": "Someone else's verdict on a grant. The note is required. A grant already reviewed is a 409.",
             "properties": {
                 "outcome": {"enum": ["appropriate", "inappropriate"]},
-                "note": {"type": "string"}
+                "note": {"type": "string"},
+                "answers": {"$ref": "#/components/schemas/BreakGlassReviewAnswers"}
+            }
+        },
+        "BreakGlassReviewAnswers": {
+            "type": "object", "required": ["necessary", "minimum_data", "patient_told"], "additionalProperties": false,
+            "description": "What the reviewer says about the access (EC-11): all three, and not-known is an answer. They do not decide the verdict. Left out of a review, it is kept as not asked.",
+            "properties": {
+                "necessary": {"enum": ["yes", "no", "not-known"], "description": "Whether the access was necessary."},
+                "minimum_data": {"enum": ["yes", "no", "not-known"], "description": "Whether only what was needed was read."},
+                "patient_told": {"enum": ["yes", "no", "not-known"], "description": "Whether the patient has been told."}
             }
         },
         "BreakGlassReview": {
             "type": ["object", "null"], "description": "Null until someone reviews the grant.",
-            "required": ["reviewed_by", "reviewed_at", "outcome", "note"],
+            "required": ["reviewed_by", "reviewed_at", "outcome", "note", "answers"],
             "properties": {
                 "reviewed_by": {"type": "string"},
                 "reviewed_at": {"type": "string", "description": "UTC."},
                 "outcome": {"enum": ["appropriate", "inappropriate"]},
-                "note": {"type": "string"}
+                "note": {"type": "string"},
+                "answers": {"oneOf": [{"$ref": "#/components/schemas/BreakGlassReviewAnswers"}, {"type": "null"}], "description": "Null when none were given: not asked, never no."}
             }
         },
         "BreakGlassGrant": {
@@ -5946,6 +5957,11 @@ mod tests {
             reviewed_at: "t".into(),
             outcome: "appropriate".into(),
             note: "n".into(),
+            answers: Some(crate::emergency::ReviewAnswers {
+                necessary: crate::emergency::Answer::Yes,
+                minimum_data: crate::emergency::Answer::NotKnown,
+                patient_told: crate::emergency::Answer::No,
+            }),
         };
         let grant = |review| Grant {
             id: "i".into(),

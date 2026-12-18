@@ -66,6 +66,32 @@ pub struct Emergency {
     pub asked_and_said: Option<String>,
 }
 
+/// One answer of a reviewer. "Not known" is an answer, and never counts as yes or no.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Answer {
+    /// Yes.
+    Yes,
+    /// No.
+    No,
+    /// The reviewer does not know.
+    NotKnown,
+}
+
+/// What the person who reviews an emergency access says about it (EC-11): three answers beside their verdict. Nothing is
+/// worked out from them, and they do not decide the verdict: a verdict that sits oddly with them is the reviewer's to
+/// explain in the note.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReviewAnswers {
+    /// Whether the access was necessary.
+    pub necessary: Answer,
+    /// Whether only what was needed was read.
+    pub minimum_data: Answer,
+    /// Whether the patient has been told.
+    pub patient_told: Answer,
+}
+
 macro_rules! words {
     ($t:ty { $($v:ident => $w:literal),+ $(,)? }) => {
         impl $t {
@@ -90,6 +116,7 @@ macro_rules! words {
 words!(Threat { Life => "life", Limb => "limb", Neither => "neither", NotKnown => "not-known" });
 words!(TimeToHarm { Minutes => "minutes", Hours => "hours", Days => "days", NotKnown => "not-known" });
 words!(CanBeAsked { Yes => "yes", No => "no", NotKnown => "not-known" });
+words!(Answer { Yes => "yes", No => "no", NotKnown => "not-known" });
 
 /// What is wrong with the answers. The words name a field and never quote it.
 #[must_use]
@@ -178,5 +205,24 @@ mod tests {
             assert_eq!(CanBeAsked::parse(c.as_str()), Some(*c));
         }
         assert_eq!(Threat::parse("urgent"), None);
+    }
+
+    #[test]
+    fn a_reviewers_answers_are_all_given_and_not_known_is_one() {
+        let read = |text: &str| serde_json::from_str::<ReviewAnswers>(text);
+        let all = read(r#"{"necessary":"yes","minimum_data":"not-known","patient_told":"no"}"#);
+        let all = all.unwrap();
+        assert_eq!(all.minimum_data, Answer::NotKnown);
+        assert!(
+            read(r#"{"necessary":"yes","minimum_data":"no"}"#).is_err(),
+            "one left out"
+        );
+        assert!(
+            read(r#"{"necessary":"yes","minimum_data":"no","patient_told":""}"#).is_err(),
+            "a blank is not an answer"
+        );
+        for a in Answer::ALL {
+            assert_eq!(Answer::parse(a.as_str()), Some(*a));
+        }
     }
 }

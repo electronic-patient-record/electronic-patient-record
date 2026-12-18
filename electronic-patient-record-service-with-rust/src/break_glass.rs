@@ -11,7 +11,7 @@
 //! There is no real-time notification to a privacy officer: nothing here can send one. The unreviewed
 //! queue and its count are what exists.
 
-use crate::emergency::{self, CanBeAsked, Emergency, Threat, TimeToHarm};
+use crate::emergency::{self, Answer, CanBeAsked, Emergency, ReviewAnswers, Threat, TimeToHarm};
 use crate::ids;
 use crate::patients_store::{self, StoreError};
 use crate::pool::Db;
@@ -105,6 +105,9 @@ pub struct Review {
     pub outcome: String,
     /// Why.
     pub note: String,
+    /// What they said about the access (EC-11). `None` for a review that gave no answers, or was written before they were
+    /// asked: "not asked", never "no".
+    pub answers: Option<ReviewAnswers>,
 }
 
 /// The verdict.
@@ -149,7 +152,7 @@ fn select(at: Option<jiff::Timestamp>) -> Result<String, StoreError> {
                 to_char(g.granted_at AT TIME ZONE 'UTC', {TS}) AS granted_at,
                 to_char(g.expires_at AT TIME ZONE 'UTC', {TS}) AS expires_at,
                 floor(extract(epoch FROM g.expires_at))::bigint AS expires_unix,
-                r.reviewed_by, r.outcome, r.note,
+                r.reviewed_by, r.outcome, r.note, r.necessary, r.minimum_data, r.patient_told,
                 to_char(r.reviewed_at AT TIME ZONE 'UTC', {TS}) AS reviewed_at,
                 (r.grant_id IS NULL
                  AND g.granted_at < {} - make_interval(hours => {hours}::int)) AS overdue
@@ -172,6 +175,7 @@ fn to_grant(row: &PgRow) -> Result<Grant, StoreError> {
             reviewed_at: get("reviewed_at")?,
             outcome: get("outcome")?,
             note: get("note")?,
+            answers: answers_of(row)?,
         }),
         None => None,
     };
@@ -187,6 +191,32 @@ fn to_grant(row: &PgRow) -> Result<Grant, StoreError> {
         review,
         overdue: row.try_get("overdue").map_err(db_err)?,
     })
+}
+
+/// The reviewer's answers of a row, or `None` when there are none. A stored word this build does not know is an error,
+/// never a guess.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] when a column is missing or holds a word this build does not know.
+fn answers_of(row: &PgRow) -> Result<Option<ReviewAnswers>, StoreError> {
+    let word = |c: &str| row.try_get::<Option<String>, _>(c).map_err(db_err);
+    let (Some(necessary), Some(minimum), Some(told)) = (
+        word("necessary")?,
+        word("minimum_data")?,
+        word("patient_told")?,
+    ) else {
+        return Ok(None);
+    };
+    let read = |c: &str, w: &str| {
+        Answer::parse(w)
+            .ok_or_else(|| StoreError::Db(format!("an unknown word in break_glass_reviews.{c}")))
+    };
+    Ok(Some(ReviewAnswers {
+        necessary: read("necessary", &necessary)?,
+        minimum_data: read("minimum_data", &minimum)?,
+        patient_told: read("patient_told", &told)?,
+    }))
 }
 
 /// The answers of a row, or `None` for a grant opened before they were asked. A stored word this build does not know is an
@@ -452,7 +482,8 @@ pub async fn count_overdue_at(
     row.try_get("n").map_err(db_err)
 }
 
-/// Review a grant. A note is required. A grant is reviewed once, and not by the person who opened it.
+/// Review a grant. A note is required; the answers may be left out, which is kept as "not asked". A grant is reviewed
+/// once, and not by the person who opened it.
 ///
 /// # Errors
 ///
@@ -464,6 +495,7 @@ pub async fn review(
     by: &str,
     outcome: Outcome,
     note: &str,
+    answers: Option<&ReviewAnswers>,
 ) -> Result<Grant, StoreError> {
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let db = &mut *conn;
@@ -483,13 +515,17 @@ pub async fn review(
         return Err(StoreError::Conflict { current: 1 });
     }
     let inserted = sqlx::query(
-        "INSERT INTO break_glass_reviews (grant_id, reviewed_by, outcome, note)
-             VALUES ($1::uuid, $2, $3, $4) ON CONFLICT (grant_id) DO NOTHING",
+        "INSERT INTO break_glass_reviews
+                 (grant_id, reviewed_by, outcome, note, necessary, minimum_data, patient_told)
+             VALUES ($1::uuid, $2, $3, $4, $5, $6, $7) ON CONFLICT (grant_id) DO NOTHING",
     )
     .bind(grant.id.clone())
     .bind(by)
     .bind(outcome.as_str())
     .bind(note)
+    .bind(answers.map(|a| a.necessary.as_str()))
+    .bind(answers.map(|a| a.minimum_data.as_str()))
+    .bind(answers.map(|a| a.patient_told.as_str()))
     .execute(&mut *db)
     .await
     .map_err(db_err)?;

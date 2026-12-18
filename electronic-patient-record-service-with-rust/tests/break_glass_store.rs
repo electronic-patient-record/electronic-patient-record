@@ -9,7 +9,9 @@
 //! ```
 
 use electronic_patient_record::break_glass::{self as glass, GRANT_HOURS, Outcome};
-use electronic_patient_record::emergency::{CanBeAsked, Emergency, Threat, TimeToHarm};
+use electronic_patient_record::emergency::{
+    Answer, CanBeAsked, Emergency, ReviewAnswers, Threat, TimeToHarm,
+};
 use electronic_patient_record::patients_store::{self, StoreError};
 use electronic_patient_record_matcher::{HumanName, Patient};
 use sqlx::{AssertSqlSafe, PgPool, Row};
@@ -194,9 +196,16 @@ async fn a_grant_ends_at_four_hours_to_the_microsecond_and_is_overdue_just_after
     if let Some(found) = listed.iter().find(|x| x.id == g.id) {
         assert!(found.overdue);
     }
-    glass::review(&db, &g.id, "auditor", Outcome::Appropriate, "emergency")
-        .await
-        .unwrap();
+    glass::review(
+        &db,
+        &g.id,
+        "auditor",
+        Outcome::Appropriate,
+        "emergency",
+        None,
+    )
+    .await
+    .unwrap();
     assert!(!overdue_at(due + moment).await);
 }
 
@@ -287,11 +296,11 @@ async fn a_grant_waits_for_review_by_someone_else_and_is_reviewed_once() {
 
     // Not by the person who opened it; not without a note.
     assert!(matches!(
-        glass::review(&db, &g.id, &who, Outcome::Appropriate, "me").await,
+        glass::review(&db, &g.id, &who, Outcome::Appropriate, "me", None).await,
         Err(StoreError::BadQuery(_))
     ));
     assert!(matches!(
-        glass::review(&db, &g.id, &auditor, Outcome::Appropriate, "  ").await,
+        glass::review(&db, &g.id, &auditor, Outcome::Appropriate, "  ", None).await,
         Err(StoreError::BadQuery(_))
     ));
     assert_eq!(glass::get(&db, &g.id).await.unwrap().review, None);
@@ -302,6 +311,7 @@ async fn a_grant_waits_for_review_by_someone_else_and_is_reviewed_once() {
         &auditor,
         Outcome::Inappropriate,
         "no emergency found",
+        None,
     )
     .await
     .unwrap();
@@ -312,13 +322,13 @@ async fn a_grant_waits_for_review_by_someone_else_and_is_reviewed_once() {
     );
     assert_eq!(glass::count_unreviewed(&db).await.unwrap(), waiting);
     assert!(matches!(
-        glass::review(&db, &g.id, "another", Outcome::Appropriate, "again").await,
+        glass::review(&db, &g.id, "another", Outcome::Appropriate, "again", None).await,
         Err(StoreError::Conflict { .. })
     ));
     // A reviewed grant still lets its holder in until it ends: review is after the fact.
     assert!(glass::active(&db, &p, &who).await.unwrap().is_some());
     assert_eq!(
-        glass::review(&db, "not-a-uuid", &auditor, Outcome::Appropriate, "x")
+        glass::review(&db, "not-a-uuid", &auditor, Outcome::Appropriate, "x", None)
             .await
             .map(|_| ()),
         Err(StoreError::NotFound)
@@ -333,7 +343,7 @@ async fn grants_and_reviews_cannot_be_changed_or_removed() {
     let (g, _) = glass::open(&db, &p, &who, "emergency", &emergency())
         .await
         .unwrap();
-    glass::review(&db, &g.id, "auditor", Outcome::Appropriate, "fine")
+    glass::review(&db, &g.id, "auditor", Outcome::Appropriate, "fine", None)
         .await
         .unwrap();
     for sql in [
@@ -418,6 +428,7 @@ async fn a_grant_unreviewed_for_longer_than_the_limit_is_overdue_until_it_is_rev
         "an-auditor",
         Outcome::Appropriate,
         "emergency",
+        None,
     )
     .await
     .unwrap();
@@ -512,4 +523,68 @@ async fn a_grant_holds_the_openers_answers_and_one_from_before_they_were_asked_s
     .unwrap()
     .get("id");
     assert_eq!(glass::get(&db, &old).await.unwrap().emergency, None);
+}
+
+/// EC-11: a review keeps the three answers as given; one that gave none reads as not asked, never as "no"; and the table
+/// takes all three or none, and no other word.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_review_holds_the_reviewers_answers_and_one_without_them_says_so() {
+    let db = db().await;
+    let mut grants = Vec::new();
+    for who in ["sub-a", "sub-b", "sub-c"] {
+        let p = patient(&db).await;
+        let (g, _) = glass::open(&db, &p, who, "collapsed", &emergency())
+            .await
+            .unwrap();
+        grants.push(g.id);
+    }
+    let said = ReviewAnswers {
+        necessary: Answer::Yes,
+        minimum_data: Answer::NotKnown,
+        patient_told: Answer::No,
+    };
+    glass::review(
+        &db,
+        &grants[0],
+        "auditor",
+        Outcome::Appropriate,
+        "fine",
+        Some(&said),
+    )
+    .await
+    .unwrap();
+    glass::review(
+        &db,
+        &grants[1],
+        "auditor",
+        Outcome::Appropriate,
+        "fine",
+        None,
+    )
+    .await
+    .unwrap();
+    let kept = |id: String| {
+        let db = db.clone();
+        async move { glass::get(&db, &id).await.unwrap().review.unwrap().answers }
+    };
+    assert_eq!(kept(grants[0].clone()).await, Some(said));
+    assert_eq!(kept(grants[1].clone()).await, None);
+    for (columns, values) in [
+        ("necessary", "'yes'"),
+        ("necessary, minimum_data", "'yes', 'no'"),
+        (
+            "necessary, minimum_data, patient_told",
+            "'yes', 'no', 'maybe'",
+        ),
+    ] {
+        let refused = sqlx::query(AssertSqlSafe(format!(
+            "INSERT INTO break_glass_reviews (grant_id, reviewed_by, outcome, note, {columns})
+             VALUES ('{}', 'auditor', 'appropriate', 'x', {values})",
+            grants[2]
+        )))
+        .execute(&db)
+        .await;
+        assert!(refused.is_err(), "{columns} = {values}");
+    }
 }

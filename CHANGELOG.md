@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - A review of emergency access keeps what the reviewer found (EC-11; H-079)
+
+- **Added:** `POST /api/break-glass/reviews/{id}` takes `answers`: whether the access was necessary, whether only what was needed was read, and whether the patient has been told, each yes, no or not known (migration 59). All three or none: a review without them, and every one written before today, reads as "not asked". The audit row holds them.
+- **Not done / not verified:** the form does not ask them yet. The answers are optional, so that an older client still works, and nothing compares them with the verdict. Nobody is alerted when a review is overdue. The migration was not run on a database with real data. No privacy officer has read the three questions.
+
 ## 2026-12-18 - The hostile-input sweep sends percent signs and broken escapes (PA-12)
 
 - **Added:** the seeded sweep over every route, with login off and as every role, now also sends values holding a literal percent sign, and escapes as they are: bytes that are not UTF-8, a surrogate, an overlong or escaped slash, a broken or cut-off escape. It sent none of these before. A test that needs no database holds it to sending each one.

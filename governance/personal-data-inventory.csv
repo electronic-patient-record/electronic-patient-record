@@ -82,6 +82,9 @@ break_glass_reviews,reviewed_at,none,When the review was written,audit,exclude
 break_glass_reviews,reviewed_by,staff-identifier,Who reviewed the emergency access,audit,exclude
 break_glass_reviews,outcome,none,Outcome code,audit,exclude
 break_glass_reviews,note,free-text,Reviewer note as typed,audit,exclude
+break_glass_reviews,necessary,none,"Reviewer's answer: whether the access was necessary",audit,exclude
+break_glass_reviews,minimum_data,none,"Reviewer's answer: whether only what was needed was read",audit,exclude
+break_glass_reviews,patient_told,none,"Reviewer's answer: whether the patient has been told",audit,exclude
 consent_current,consent_id,none,Random record id,record,pseudonymise
 consent_current,version,none,Version counter,record,release
 consent_current,patient_id,identifier,Links a record to the patient,record,pseudonymise

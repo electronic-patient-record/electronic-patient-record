@@ -293,6 +293,18 @@ fn columns() -> Vec<(&'static str, Words)> {
             Code(words!(emergency::CanBeAsked: Yes, No, NotKnown)),
         ),
         (
+            "break_glass_reviews.necessary",
+            Code(words!(emergency::Answer: Yes, No, NotKnown)),
+        ),
+        (
+            "break_glass_reviews.minimum_data",
+            Code(words!(emergency::Answer: Yes, No, NotKnown)),
+        ),
+        (
+            "break_glass_reviews.patient_told",
+            Code(words!(emergency::Answer: Yes, No, NotKnown)),
+        ),
+        (
             "treatment_refusal_versions.state",
             Code(words!(treatment_refusal::State: Stands, Doubted, Withdrawn, EnteredInError)),
         ),

@@ -1720,6 +1720,17 @@
       "BreakGlassReview": {
         "description": "Null until someone reviews the grant.",
         "properties": {
+          "answers": {
+            "description": "Null when none were given: not asked, never no.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BreakGlassReviewAnswers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "note": {
             "type": "string"
           },
@@ -1741,12 +1752,49 @@
           "reviewed_by",
           "reviewed_at",
           "outcome",
-          "note"
+          "note",
+          "answers"
         ],
         "type": [
           "object",
           "null"
         ]
+      },
+      "BreakGlassReviewAnswers": {
+        "additionalProperties": false,
+        "description": "What the reviewer says about the access (EC-11): all three, and not-known is an answer. They do not decide the verdict. Left out of a review, it is kept as not asked.",
+        "properties": {
+          "minimum_data": {
+            "description": "Whether only what was needed was read.",
+            "enum": [
+              "yes",
+              "no",
+              "not-known"
+            ]
+          },
+          "necessary": {
+            "description": "Whether the access was necessary.",
+            "enum": [
+              "yes",
+              "no",
+              "not-known"
+            ]
+          },
+          "patient_told": {
+            "description": "Whether the patient has been told.",
+            "enum": [
+              "yes",
+              "no",
+              "not-known"
+            ]
+          }
+        },
+        "required": [
+          "necessary",
+          "minimum_data",
+          "patient_told"
+        ],
+        "type": "object"
       },
       "ChangeAdjustment": {
         "additionalProperties": false,
@@ -6982,6 +7030,9 @@
       "ReviewBreakGlass": {
         "description": "Someone else's verdict on a grant. The note is required. A grant already reviewed is a 409.",
         "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/BreakGlassReviewAnswers"
+          },
           "note": {
             "type": "string"
           },

@@ -20,9 +20,9 @@ no network, database or compilation; counts are source lines, not test runs):
 | Service version | 0.2.0 | `version` in the service `Cargo.toml` |
 | Matcher version | 0.10.0 | `version` in the matcher `Cargo.toml` |
 | Front-end version | 0.2.0 | `version` in the front-end `package.json` |
-| Migrations | 58 | files named `*.sql` in `migrations` |
+| Migrations | 59 | files named `*.sql` in `migrations` |
 | Route registrations | 172 | `.add(` calls in `src/controllers/*.rs` |
-| Service tests | 1325, plus 354 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
+| Service tests | 1327, plus 355 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
 | Matcher tests | 157, plus 0 `#[ignore]`d | the same patterns in the matcher |
 | Front-end unit tests (vitest) | 642 | `it(` / `test(` lines in `tests/unit` |
 | Front-end end-to-end tests (Playwright) | 213 | `test(` lines in `tests/e2e` |

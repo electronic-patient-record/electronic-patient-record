@@ -385,7 +385,8 @@ async fn real_responses_of_the_role_gated_routes_validate_against_the_served_sch
             .post(&review_url)
             .add_header(ah.clone(), av.clone())
             .add_header(purpose.clone(), audit.clone())
-            .json(&json!({ "outcome": "appropriate", "note": "a real emergency" }))
+            .json(&json!({ "outcome": "appropriate", "note": "a real emergency", "answers": {
+                "necessary": "yes", "minimum_data": "not-known", "patient_told": "no" } }))
             .await;
         assert_eq!(
             reviewed.status_code(),
@@ -401,6 +402,10 @@ async fn real_responses_of_the_role_gated_routes_validate_against_the_served_sch
             &reviewed.json(),
         );
         assert_eq!(reviewed.json::<Value>()["review"]["outcome"], "appropriate");
+        assert_eq!(
+            reviewed.json::<Value>()["review"]["answers"],
+            json!({ "necessary": "yes", "minimum_data": "not-known", "patient_told": "no" })
+        );
         let twice = server
             .post(&review_url)
             .add_header(ah.clone(), av.clone())
