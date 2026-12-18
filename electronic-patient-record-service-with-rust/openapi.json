@@ -3859,6 +3859,9 @@
       "NewWatchEntry": {
         "additionalProperties": false,
         "properties": {
+          "late_entry": {
+            "$ref": "#/components/schemas/LateEntry"
+          },
           "reason": {
             "description": "Why the patient is on the list. Required.",
             "maxLength": 500,
@@ -9602,6 +9605,9 @@
           },
           "id": {
             "type": "string"
+          },
+          "late_entry": {
+            "$ref": "#/components/schemas/LateEntry"
           },
           "owner": {
             "description": "Whose list it is on.",

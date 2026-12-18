@@ -44,7 +44,7 @@ look instead (another system, the last printed summary, the patient), and say so
    (CA-9); the list then shows **when it was found**, that it was entered later, and why. It does not show when it was
    typed: the API returns that as `recorded_at`, for the latest version, and this screen does not show it. The time is read on the **site's clock**, which the field names, not the
    device's; a time in the hour the clocks went back asks which of the two it was. It needs `EPR_SITE_TIME_ZONE` to be set: without
-   it no time can be given, so set it before relying on this procedure. A **refusal of treatment**, a **need (adjustment)** and **who speaks for a person** can do the same. The
+   it no time can be given, so set it before relying on this procedure. A **refusal of treatment**, a **need (adjustment)**, **who speaks for a person** and a **watch list** entry can do the same. The
    other records **cannot yet**: for those,
    keep the paper as the source for the time and say in the entry's text, where the form has one, that it was recorded on
    paper during a downtime. Most urgent first: allergies, then refusals of treatment and adjustments.
@@ -59,6 +59,6 @@ or not at all, and what is changed as a result. No review form exists here yet; 
 ## Not built, and why it matters
 
 - The downtime snapshot (CA-7): the largest gap; without it, staff have nothing from this record during an outage.
-- A late-entry time on the **screens** for records other than allergies, refusals of treatment, needs and who speaks for a person (CA-9). Over the API, assessments and relative history take one too; neither has a screen. Referrals and the watch list take none.
+- A late-entry time on the **screens** for records other than allergies, refusals of treatment, needs, who speaks for a person and the watch list (CA-9). Over the API, assessments and relative history take one too; neither has a screen. Referrals take none.
 - The downtime snapshot itself: designed in [`spec/downtime-snapshot/index.md`](../../spec/downtime-snapshot/index.md), not built (CA-7, H-104).
 - Batch printing, paper forms, and a test of this procedure (SAFER 2.1 asks for staff to be trained and tested on it).

@@ -584,6 +584,7 @@
       refresh={glassUntil}
     />
     <WatchListSection
+      {entryZone}
       patientId={storedId}
       siteZone={stored.site_time_zone ?? "UTC"}
       refresh={glassUntil}

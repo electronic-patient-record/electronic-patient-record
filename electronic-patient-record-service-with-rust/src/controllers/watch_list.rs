@@ -2,7 +2,7 @@
 //!
 //! - `GET  /api/patients/{id}/watch-list`: who is watching this patient and why: every entry, active
 //!   first, ended and lapsed ones kept.
-//! - `POST /api/patients/{id}/watch-list` `{entry: {reason, until?}}`: put the patient on one's own list;
+//! - `POST /api/patients/{id}/watch-list` `{entry: {reason, until?, late_entry?}}`: put the patient on one's own list;
 //!   409 if already on it.
 //! - `PUT  /api/patients/{id}/watch-list/{entry_id}` `{expected_version, end_reason}`: end one's own entry.
 //! - `GET  /api/watch-list`: one's own active entries across patients, as pointers with no reason.

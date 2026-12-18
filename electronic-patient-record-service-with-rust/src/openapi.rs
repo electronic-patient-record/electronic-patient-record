@@ -917,7 +917,8 @@ fn watch_list_schemas() -> Value {
             "type": "object", "additionalProperties": false, "required": ["reason"],
             "properties": {
                 "reason": {"type": "string", "maxLength": 500, "description": "Why the patient is on the list. Required."},
-                "until": {"type": "string", "description": "The last day the entry holds, YYYY-MM-DD, today or later."}
+                "until": {"type": "string", "description": "The last day the entry holds, YYYY-MM-DD, today or later."},
+                "late_entry": {"$ref": "#/components/schemas/LateEntry"}
             }
         },
         "AddWatchEntry": {
@@ -941,7 +942,8 @@ fn watch_list_schemas() -> Value {
                 "state": {"enum": ["active", "ended", "lapsed"], "description": "lapsed: the last day has passed; worked out when read."},
                 "reason": {"type": "string"},
                 "until": {"type": ["string", "null"]},
-                "end_reason": {"type": ["string", "null"]}
+                "end_reason": {"type": ["string", "null"]},
+                "late_entry": {"$ref": "#/components/schemas/LateEntry"}
             }
         },
         "WatchEntryList": {
@@ -4852,18 +4854,24 @@ mod tests {
             Resource::QuestionnaireResponse => "AssessmentRecord",
             Resource::RelativeHistory => "RelativeHistoryRecord",
             Resource::Speakers => "Speaker",
+            Resource::WatchList => "NewWatchEntry",
             other => panic!(
                 "{} takes a late entry: name its request schema here",
                 other.name()
             ),
         };
-        let (patients, assessments, speakers) =
-            (patient_schemas(), assessment_schemas(), speaker_schemas());
+        let (patients, assessments, speakers, watch) = (
+            patient_schemas(),
+            assessment_schemas(),
+            speaker_schemas(),
+            watch_list_schemas(),
+        );
         let schema = |name: &str| {
             patients
                 .get(name)
                 .or_else(|| assessments.get(name))
                 .or_else(|| speakers.get(name))
+                .or_else(|| watch.get(name))
                 .cloned()
                 .unwrap_or(Value::Null)
         };
@@ -4879,7 +4887,7 @@ mod tests {
                 seen += 1;
             }
         }
-        assert_eq!(seen, 6);
+        assert_eq!(seen, 7);
     }
 
     #[test]

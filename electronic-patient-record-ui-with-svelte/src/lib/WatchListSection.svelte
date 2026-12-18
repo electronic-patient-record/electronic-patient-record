@@ -4,6 +4,11 @@
   // owner may end an entry, which the service decides: anyone else is told so, not hidden the button.
   // A 403 or a failed load says so, never "none". Text from the record is shown as text.
   import { Busy } from "#lib/busy.svelte.js";
+  import {
+    lateEntryFromForm,
+    lateEntryText,
+    type LateSource,
+  } from "./allergies.js";
   import { call, commonProblem } from "./api.js";
   import { siteWhenText } from "./access-log.js";
   import {
@@ -13,17 +18,30 @@
     type WatchLoad,
   } from "./watch-list.js";
   import { TEXT } from "./i18n.js";
+  import SiteTimeInput from "./SiteTimeInput.svelte";
 
   let {
     patientId,
     siteZone = "UTC",
     refresh = null,
-  }: { patientId: string; siteZone?: string; refresh?: unknown } = $props();
+    entryZone = undefined,
+  }: {
+    patientId: string;
+    siteZone?: string;
+    refresh?: unknown;
+    // The zone a typed time is read in; none when the operator set none (CQ-48).
+    entryZone?: string;
+  } = $props();
 
   const busy = new Busy();
   let res = $state<WatchLoad | null>(null);
   let reason = $state("");
   let until = $state("");
+  // Decided earlier and added now (CA-9).
+  let late = $state(false);
+  let lateWhen = $state("");
+  let lateInstant = $state("");
+  let lateSource = $state<LateSource>("downtime");
   let ending = $state<string | null>(null);
   let endReason = $state("");
   let message = $state<string | null>(null);
@@ -53,7 +71,14 @@
 
   async function add(event: SubmitEvent) {
     event.preventDefault();
-    const built = buildWatchEntry(reason, until);
+    const lateEntry = late
+      ? lateEntryFromForm(lateWhen, entryZone, lateInstant, lateSource)
+      : undefined;
+    if (lateEntry && "problem" in lateEntry) {
+      message = lateEntry.problem;
+      return;
+    }
+    const built = buildWatchEntry(reason, until, lateEntry?.entry);
     if (built.problem) {
       message = TEXT.watchNeedReason;
       return;
@@ -67,7 +92,9 @@
       );
       if (r.status === 201) {
         message = TEXT.watchAdded;
-        reason = until = "";
+        reason = until = lateWhen = lateInstant = "";
+        late = false;
+        lateSource = "downtime";
         await load();
       } else if (r.status === 409) message = TEXT.watchAlready;
       else message = problemOf(r.status, r.body) ?? TEXT.error;
@@ -123,6 +150,9 @@
               .replace("{owner}", e.owner)}
             {#if e.until}· {TEXT.watchUntil.replace("{until}", e.until)}{/if}
             <p>{TEXT.watchReason}: {e.reason}</p>
+            {#if e.late_entry}
+              <p data-testid="late-entry">{lateEntryText(e.late_entry)}</p>
+            {/if}
             {#if e.end_reason}
               <p>{TEXT.watchEndReason}: {e.end_reason}</p>
             {/if}
@@ -169,6 +199,26 @@
       />
       <label for="watch-until">{TEXT.watchAddUntil}</label>
       <input id="watch-until" type="date" bind:value={until} />
+      <label>
+        <input type="checkbox" bind:checked={late} />
+        {TEXT.allergyLate}
+      </label>
+      {#if late}
+        <SiteTimeInput
+          id="watch-late-when"
+          label={TEXT.allergyLateWhen}
+          zone={entryZone}
+          past
+          bind:value={lateWhen}
+          bind:instant={lateInstant}
+        />
+        <label for="watch-late-source">{TEXT.allergyLateSource}</label>
+        <select id="watch-late-source" bind:value={lateSource}>
+          {#each Object.entries(TEXT.lateSources) as [k, v] (k)}
+            <option value={k}>{v}</option>
+          {/each}
+        </select>
+      {/if}
       <button disabled={busy.on} type="submit">{TEXT.watchAdd}</button>
     </form>
   {/if}

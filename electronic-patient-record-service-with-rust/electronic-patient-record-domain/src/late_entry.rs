@@ -106,7 +106,8 @@ pub fn when_it_happened(r: crate::policy::Resource) -> WhenItHappened {
         | R::Adjustment
         | R::QuestionnaireResponse
         | R::RelativeHistory
-        | R::Speakers => LateEntry,
+        | R::Speakers
+        | R::WatchList => LateEntry,
         R::Condition => OwnField("onset, abated"),
         R::Observation => OwnField("effective_at"),
         R::CompatibilityTyping => OwnField("collected_at"),
@@ -118,7 +119,7 @@ pub fn when_it_happened(r: crate::policy::Resource) -> WhenItHappened {
         R::DiagnosticReport => OwnField("issued"),
         R::DecisionAbility | R::AskingNow => OwnField("at"),
         R::Encounter | R::MedicationRequest | R::Document => NoStore,
-        R::Referral | R::WatchList => NotYet,
+        R::Referral => NotYet,
         R::PatientIdentity
         | R::DisclosureReviews
         | R::DeathReports
@@ -152,7 +153,7 @@ mod tests {
             .map(Resource::name)
             .collect();
         // Moving one out of this list is CA-9's progress: change the list, the task and the spec together.
-        assert_eq!(open, ["Referral", "WatchList"]);
+        assert_eq!(open, ["Referral"]);
         // Named by the policy with no store behind them (no table, no route uses them): checked 2026-12-14.
         let unbuilt: Vec<&str> = Resource::ALL
             .into_iter()

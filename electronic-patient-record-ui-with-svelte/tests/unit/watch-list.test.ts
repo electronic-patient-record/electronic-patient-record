@@ -11,4 +11,14 @@ describe("adding to a watch list", () => {
       entry: { reason: "Discharge follow-up", until: "2026-12-01" },
     });
   });
+
+  it("carries when it was decided, for one added later (CA-9)", () => {
+    const late = {
+      occurred_at: "2026-12-13T22:15:00Z",
+      source: "downtime" as const,
+    };
+    expect(buildWatchEntry("Raised troponin", "", late).body).toEqual({
+      entry: { reason: "Raised troponin", late_entry: late },
+    });
+  });
 });

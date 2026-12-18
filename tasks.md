@@ -566,9 +566,8 @@ an exception is theirs to approve and is recorded here. Branch `audit/gpt-6.2-as
   schema, the form and the list; hazard H-103). **Refusals of treatment and adjustments landed 2026-12-14** the same way. **Census landed 2026-12-14:** `late_entry::when_it_happened` decides, for every
   resource in an exhaustive `match`, whether it takes a late entry, has its own clinical time (problems' onset,
   observations' `effective_at`, typing's `collected_at` and others), is still open, or is not care; a test pins the
-  open list and an OpenAPI test checks each late-entry schema. **Open:** the two in that list (referrals,
-  the watch list). **Assessments landed 2026-12-14** and **relative history 2026-12-18** (both API only: neither has a screen);
-  **who speaks for a person 2026-12-18**, API and screen. Moved out 2026-12-14: decision ability, results and asking now
+  open list and an OpenAPI test checks each late-entry schema. **Open:** the one in that list (referrals). **Assessments landed 2026-12-14** and **relative history 2026-12-18** (both API only: neither has a screen);
+  **who speaks for a person** and the **watch list 2026-12-18**, API and screen. Moved out 2026-12-14: decision ability, results and asking now
   already take their own clinical time (`at`, `issued`, `at`); encounters, medication requests and documents are
   named by the policy but have no store, so nothing to date (`NoStore`); the late entry in FHIR. **Clinical.** **Acceptance:** each clinical write takes a late entry, kept apart from
   `recorded_at`, shown wherever the entry is shown, and refused when it is after the time of writing.

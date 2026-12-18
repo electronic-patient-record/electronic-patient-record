@@ -115,13 +115,27 @@ async fn a_watch_list_entry_has_a_reason_and_an_end_and_stays_in_the_history() {
                 .await;
             assert_eq!(r.status_code(), StatusCode::UNPROCESSABLE_ENTITY, "{entry}: {}", r.text());
         }
+        // CA-9: one decided on earlier says when, and a time not yet come, or with no offset, is refused.
+        for at in ["2999-01-01T00:00:00Z", "2026-12-13T21:15:00"] {
+            let r = server
+                .post(&url)
+                .add_header(oh.clone(), ov.clone())
+                .json(&json!({ "entry": { "reason": "r", "late_entry": { "occurred_at": at, "source": "downtime" } } }))
+                .await;
+            assert_eq!(r.status_code(), StatusCode::UNPROCESSABLE_ENTITY, "{at}: {}", r.text());
+            assert!(r.text().contains("late_entry.occurred_at"), "{}", r.text());
+        }
         let added = server
             .post(&url)
             .add_header(oh.clone(), ov.clone())
-            .json(&json!({ "entry": { "reason": "Sodium 128 after discharge; recheck Friday" } }))
+            .json(&json!({ "entry": { "reason": "Sodium 128 after discharge; recheck Friday",
+                "late_entry": { "occurred_at": "2026-12-13T22:15:00+01:00", "source": "downtime" } } }))
             .await;
         assert_eq!(added.status_code(), StatusCode::CREATED, "{}", added.text());
         let entry: Value = added.json();
+        let late = json!({ "occurred_at": "2026-12-13T21:15:00.000000Z", "source": "downtime" });
+        assert_eq!(entry["late_entry"], late, "kept in UTC");
+        assert_ne!(entry["since"], late["occurred_at"], "on the list since it was added, not before");
         let entry_id = entry["id"].as_str().unwrap().to_string();
         assert_eq!(entry["state"], "active");
         let twice = server
@@ -248,6 +262,8 @@ async fn a_watch_list_entry_has_a_reason_and_an_end_and_stays_in_the_history() {
             .unwrap();
         assert_eq!(ended["end_reason"], "sodium normal");
         assert_eq!(ended["reason"], "Sodium 128 after discharge; recheck Friday");
+        assert_eq!(ended["late_entry"], late, "ending it keeps when it was decided");
+        assert!(gone["late_entry"].is_null(), "added on the day: {gone}");
 
         // The trail holds ids, versions and states, never a reason.
         let rows = sqlx::query(AssertSqlSafe(format!(

@@ -7813,6 +7813,62 @@ test("a clinician adds a patient to their watch list with a reason; another's en
   });
 });
 
+test("a watch list entry added after a downtime carries when it was decided and why it is late", async ({
+  page,
+}) => {
+  const entry = {
+    id: "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1",
+    version: 1,
+    owner: "me",
+    patient_id: ANN.id,
+    since: "2026-12-14T08:00:00.000000Z",
+    recorded_at: "2026-12-14T08:00:00.000000Z",
+    state: "active",
+    reason: "Raised troponin",
+    until: null,
+    end_reason: null,
+    late_entry: {
+      occurred_at: "2026-12-13T22:15:00.000000Z",
+      source: "downtime",
+    },
+  };
+  let sent: unknown = undefined;
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  await page.route("**/api/proxy/api/patients/*/watch-list", (route) => {
+    if (route.request().method() === "GET")
+      return json(route, 200, { entries: sent ? [entry] : [] });
+    sent = route.request().postDataJSON();
+    return json(route, 201, entry);
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Watch lists" });
+  const late = section.getByLabel(
+    "Recorded after it happened (for example, from paper after a downtime)",
+  );
+  const add = section.getByRole("button", { name: "Add to my watch list" });
+  await section.getByLabel("Why (needed)").fill("Raised troponin");
+  await late.check();
+  // Ticked with no time: nothing is sent, and the page names the field.
+  await add.click();
+  await expect(section.getByRole("status")).toContainText("When it happened");
+  expect(sent).toBeUndefined();
+  await section.getByLabel("When it happened").fill("2026-12-13T22:15");
+  await axe(page);
+  await add.click();
+  await expect(section.getByTestId("late-entry")).toContainText(
+    "entered later: Written on paper during a downtime",
+  );
+  expect(sent).toEqual({
+    entry: {
+      reason: "Raised troponin",
+      late_entry: { occurred_at: "2026-12-13T22:15:00Z", source: "downtime" },
+    },
+  });
+  await expect(late).not.toBeChecked();
+});
+
 test("my watch list shows my own entries, with no reason, each linking to the record", async ({
   page,
 }) => {

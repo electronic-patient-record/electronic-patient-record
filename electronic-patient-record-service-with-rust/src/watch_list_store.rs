@@ -4,6 +4,7 @@
 //! `controllers/watch_list.rs`.
 
 use crate::ids;
+use crate::late_entry::LateEntry;
 use crate::links;
 use crate::patients_store::{self, StoreError};
 use crate::pool::Db;
@@ -25,6 +26,8 @@ struct Body {
     until: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     end_reason: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    late_entry: Option<LateEntry>,
 }
 
 /// One entry as read on the patient's record: who is watching, why, and until when.
@@ -50,6 +53,9 @@ pub struct Entry {
     pub until: Option<String>,
     /// Why it was ended, once ended.
     pub end_reason: Option<String>,
+    /// When the owner decided on it, if it was added later (CA-9); `since` is when it was added.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub late_entry: Option<LateEntry>,
 }
 
 /// One entry on one's own list: a pointer, no reason. Open it through the patient's route.
@@ -103,6 +109,7 @@ fn row_to_entry(row: &PgRow, today: jiff::civil::Date) -> Result<Entry, StoreErr
         reason: body.reason,
         until: body.until,
         end_reason: body.end_reason,
+        late_entry: body.late_entry,
     })
 }
 
@@ -150,10 +157,8 @@ pub async fn add(
     entry: &NewEntry,
     today: jiff::civil::Date,
 ) -> Result<Entry, StoreError> {
-    let problems = watch_list::problems(entry, today);
-    if !problems.is_empty() {
-        return Err(refuse(problems.join("; ")));
-    }
+    let entry = watch_list::prepare(entry, today, jiff::Timestamp::now())
+        .map_err(|problems| refuse(problems.join("; ")))?;
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let db = &mut *conn;
     let patient = patients_store::current(&mut *db, patient_id).await?;
@@ -173,9 +178,10 @@ pub async fn add(
         });
     }
     let body = Body {
-        reason: entry.reason.trim().to_string(),
-        until: entry.until.clone(),
+        reason: entry.reason,
+        until: entry.until,
         end_reason: None,
+        late_entry: entry.late_entry,
     };
     let row = sqlx::query(
         "INSERT INTO watch_entry_versions (entry_id, version, owner, patient_id, author, status, body)
@@ -250,6 +256,7 @@ pub async fn end(
         reason: was.reason.clone(),
         until: was.until.clone(),
         end_reason: end_reason.map(|r| r.trim().to_string()),
+        late_entry: was.late_entry.clone(),
     };
     let new_version = crate::store::next_version(expected_version)?;
     let appended = crate::store::append_version(

@@ -19,6 +19,10 @@ pub struct NewEntry {
     /// The last day the entry holds (`YYYY-MM-DD`), if it is not open-ended.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub until: Option<String>,
+    /// When the owner decided to keep the patient in mind, for an entry added later, as after a downtime on paper (CA-9).
+    /// [`prepare`] checks it and keeps its time in UTC. The patient is on the list from when the entry was added, not before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub late_entry: Option<crate::late_entry::LateEntry>,
 }
 
 /// Where an entry stands.
@@ -72,6 +76,33 @@ pub fn problems(e: &NewEntry, today: jiff::civil::Date) -> Vec<String> {
     out
 }
 
+/// A new entry as it is stored: the reason trimmed, and the time of a late entry checked against `now`, the time of
+/// writing, and kept in UTC (CA-9). `today` is the site's day.
+///
+/// # Errors
+///
+/// Everything [`problems`] finds, and the sentence that says what is wrong with the time.
+pub fn prepare(
+    e: &NewEntry,
+    today: jiff::civil::Date,
+    now: jiff::Timestamp,
+) -> Result<NewEntry, Vec<String>> {
+    let mut found = problems(e, today);
+    let mut ready = e.clone();
+    ready.reason = e.reason.trim().to_string();
+    if let Some(late) = &e.late_entry {
+        match crate::late_entry::normalize(late, now) {
+            Ok(normal) => ready.late_entry = Some(normal),
+            Err(problem) => found.push(problem),
+        }
+    }
+    if found.is_empty() {
+        Ok(ready)
+    } else {
+        Err(found)
+    }
+}
+
 /// Why ending an entry is refused, if it is: no reason, or a reason too long.
 #[must_use]
 pub fn end_problems(end_reason: Option<&str>) -> Vec<String> {
@@ -106,6 +137,7 @@ mod tests {
         let mut e = NewEntry {
             reason: "Low sodium after discharge; recheck".into(),
             until: Some("2026-11-09".into()),
+            late_entry: None,
         };
         assert!(problems(&e, today).is_empty(), "today is allowed");
         e.reason = "  ".into();
@@ -122,6 +154,31 @@ mod tests {
             vec!["the reason for ending must not be blank"]
         );
         assert!(end_problems(Some("seen in clinic, stable")).is_empty());
+    }
+
+    #[test]
+    fn a_late_entry_is_kept_in_utc_and_its_fault_is_told_with_the_others() {
+        let now = crate::clock::parse_rfc3339("2026-12-14T10:00:00Z").unwrap();
+        let today = day("2026-12-14");
+        let mut e = NewEntry {
+            reason: " Raised troponin ".into(),
+            until: None,
+            late_entry: Some(crate::late_entry::LateEntry {
+                occurred_at: "2026-12-13T22:15:00+01:00".into(),
+                source: crate::late_entry::LateSource::Downtime,
+            }),
+        };
+        let ready = prepare(&e, today, now).unwrap();
+        assert_eq!(ready.reason, "Raised troponin");
+        assert_eq!(
+            ready.late_entry.unwrap().occurred_at,
+            "2026-12-13T21:15:00.000000Z"
+        );
+        e.reason = " ".into();
+        e.late_entry.as_mut().unwrap().occurred_at = "2026-12-15T10:00:00Z".into();
+        let found = prepare(&e, today, now).unwrap_err();
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert!(found.iter().any(|p| p.contains("late_entry.occurred_at")));
     }
 
     #[test]
@@ -143,6 +200,7 @@ mod tests {
         let too_long = NewEntry {
             reason: "a".repeat(REASON_LIMIT + 1),
             until: None,
+            late_entry: None,
         };
         assert_eq!(
             problems(&too_long, day("2026-11-09")),

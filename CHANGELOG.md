@@ -39,6 +39,18 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - A watch list entry added later says when it was decided (CA-9, H-103)
+
+- **Clinical:** after a downtime, a clinician can add a patient to their watch list and say when they decided to. The patient counts as on the list from when the entry was added, never before: both times are shown. H-103 names the new kind; its status and rating are unchanged.
+- **Added (API):** `late_entry` `{occurred_at, source}` when adding an entry. It is optional, kept in UTC, refused with 422 when it has no offset or is after the time of writing, and stays with the entry when it ends.
+- **Added (screen):** the same tick box and fields as for an allergy, in the "Watch lists" section.
+- **Tested:** over HTTP with login on, on PostgreSQL 19 (add, refuse, end), and in a browser against a stand-in API, with the accessibility check. The new tests failed on the code before this.
+- **Not done / not verified:**
+  - One kind is still open in CA-9: referrals.
+  - One's own list across patients does not show the time: it holds ids and days only.
+  - An entry whose last day passed before it could be typed in is refused, as before.
+  - The page and the real API were not run together. No clinician has reviewed it, and the translated words are machine-written.
+
 ## 2026-12-18 - Who speaks for a person, written down later, says when it was said (CA-9, H-103)
 
 - **Clinical:** after a downtime, an entry of who speaks for a person can carry when it was said and why it is late, beside when it was typed. The list on the patient page shows it. It gives nobody a power: that still needs the paper to have been seen. H-103 names the new kind; its status and rating are unchanged.
