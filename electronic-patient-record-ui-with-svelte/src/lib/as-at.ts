@@ -7,6 +7,7 @@ import {
 } from "./allergies.js";
 import { siteWhenText } from "./access-log.js";
 import { read } from "./api.js";
+import { IMPLANTS, type ImplantList, type StoredImplant } from "./implants.js";
 import { TEXT } from "./i18n.js";
 import {
   PROBLEMS,
@@ -41,6 +42,7 @@ type Past<T, K extends keyof T, E> = Omit<T, K> &
 export type AllergiesAt = Past<AllergyData, "allergies", StoredAllergy>;
 export type ProblemsAt = Past<ProblemList, "entries", StoredProblem>;
 export type RelativesAt = Past<RelativeList, "entries", StoredRelative>;
+export type ImplantsAt = Past<ImplantList, "implants", StoredImplant>;
 export type RefusalsAt = Past<RefusalData, "refusals", ListedRefusal>;
 
 const FACTS = object<PastFacts>({ as_at: text, left_out: list(text) });
@@ -59,6 +61,7 @@ const past = <T>(today: Shape<unknown>, key: string): Shape<T> =>
 const ALLERGIES_AT = past<AllergiesAt>(ALLERGIES, "allergies");
 const PROBLEMS_AT = past<ProblemsAt>(PROBLEMS, "entries");
 const RELATIVES_AT = past<RelativesAt>(RELATIVES, "entries");
+const IMPLANTS_AT = past<ImplantsAt>(IMPLANTS, "implants");
 const REFUSALS_AT = past<RefusalsAt>(REFUSALS, "refusals");
 
 const path = (patientId: string, kind: string, at: string) =>
@@ -66,6 +69,8 @@ const path = (patientId: string, kind: string, at: string) =>
 
 export const loadAllergiesAt = (patientId: string, at: string) =>
   read(path(patientId, "allergies", at), ALLERGIES_AT);
+export const loadImplantsAt = (patientId: string, at: string) =>
+  read(path(patientId, "implants", at), IMPLANTS_AT);
 export const loadRefusalsAt = (patientId: string, at: string) =>
   read(path(patientId, "treatment-refusals", at), REFUSALS_AT);
 export const loadProblemsAt = (patientId: string, at: string) =>

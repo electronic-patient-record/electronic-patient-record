@@ -11,6 +11,7 @@
   import {
     leftOutText,
     loadAllergiesAt,
+    loadImplantsAt,
     loadProblemsAt,
     loadRefusalsAt,
     loadRelativesAt,
@@ -18,6 +19,7 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { loadDeath, type DeathLoad } from "#lib/death.js";
   import { TEXT } from "#lib/i18n.js";
+  import { implantFullLine } from "#lib/implants.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import PastList from "#lib/PastList.svelte";
   import PatientBanner from "#lib/PatientBanner.svelte";
@@ -52,6 +54,7 @@
   let asked = $state<string | null>(null);
   let pastAllergies = $state<Answer<typeof loadAllergiesAt> | null>(null);
   let pastRefusals = $state<Answer<typeof loadRefusalsAt> | null>(null);
+  let pastImplants = $state<Answer<typeof loadImplantsAt> | null>(null);
   let pastProblems = $state<Answer<typeof loadProblemsAt> | null>(null);
   let pastRelatives = $state<Answer<typeof loadRelativesAt> | null>(null);
   let relativesAsked = $state(false);
@@ -68,7 +71,8 @@
   function clear() {
     ticket++;
     asked = null;
-    pastAllergies = pastRefusals = pastProblems = pastRelatives = null;
+    pastAllergies = pastRefusals = pastImplants = null;
+    pastProblems = pastRelatives = null;
     relativesAsked = false;
   }
 
@@ -116,14 +120,16 @@
     message = null;
     const mine = ticket;
     asked = when.at;
-    const [a, f, p] = await Promise.all([
+    const [a, f, i, p] = await Promise.all([
       loadAllergiesAt(id, when.at),
       loadRefusalsAt(id, when.at),
+      loadImplantsAt(id, when.at),
       loadProblemsAt(id, when.at),
     ]);
     if (mine !== ticket) return;
     pastAllergies = a;
     pastRefusals = f;
+    pastImplants = i;
     pastProblems = p;
   }
 
@@ -136,10 +142,11 @@
 
   const a = $derived(pastAllergies?.status === 200 ? pastAllergies.body : null);
   const f = $derived(pastRefusals?.status === 200 ? pastRefusals.body : null);
+  const i = $derived(pastImplants?.status === 200 ? pastImplants.body : null);
   const p = $derived(pastProblems?.status === 200 ? pastProblems.body : null);
   const r = $derived(pastRelatives?.status === 200 ? pastRelatives.body : null);
   const leftOut = $derived([
-    ...new Set([a, f, p, r].flatMap((answer) => answer?.left_out ?? [])),
+    ...new Set([a, f, i, p, r].flatMap((answer) => answer?.left_out ?? [])),
   ]);
 </script>
 
@@ -203,6 +210,20 @@
       lines={(f?.refusals ?? []).map((e) => ({
         id: e.id,
         text: refusalText(e.refusal),
+        changed: e.changed_since,
+        patient: e.patient_id,
+      }))}
+    />
+    <PastList
+      id="past-implants-h"
+      name={TEXT.summaryImplants}
+      at={i?.as_at ?? at}
+      {zone}
+      patientId={stored.id}
+      status={pastImplants?.status ?? null}
+      lines={(i?.implants ?? []).map((e) => ({
+        id: e.id,
+        text: implantFullLine(e),
         changed: e.changed_since,
         patient: e.patient_id,
       }))}

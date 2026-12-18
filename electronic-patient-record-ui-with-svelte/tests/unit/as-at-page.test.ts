@@ -86,6 +86,37 @@ const refusals = (list: unknown[]) => ({
   summary: { state: list.length ? "recorded" : "none-recorded" },
 });
 
+const implanted = (id: string, implant: object, over = {}) => ({
+  id,
+  patient_id: "p1",
+  version: 1,
+  author: "dr",
+  recorded_at: "2026-11-01T10:00:00.000000Z",
+  state: "stands",
+  reason: null,
+  from_merged_record: false,
+  changed_since: false,
+  implant: {
+    device: "nerve stimulator",
+    site: "lower back",
+    implanted_on: "2010-01-01",
+    mri: "unsafe",
+    source: "operation note",
+    ...implant,
+  },
+  ...over,
+});
+const implants = (list: unknown[]) => ({
+  ...facts,
+  implants: list,
+  summary: {
+    state: list.length ? "recorded" : "none-recorded",
+    in_place: [],
+    mri_unsafe_in_place: [],
+    mri_not_known_in_place: [],
+  },
+});
+
 type Answer = { status: number; body: unknown };
 let answers: Record<string, Answer>;
 let asked: string[];
@@ -103,6 +134,7 @@ beforeEach(() => {
     },
     "relative-history": { status: 200, body: problems([]) },
     "treatment-refusals": { status: 200, body: refusals([]) },
+    implants: { status: 200, body: implants([]) },
   };
   vi.stubGlobal(
     "fetch",
@@ -153,7 +185,7 @@ describe("the record at a past time (EH-15, H-068)", () => {
     const [first, second] = [...s.querySelectorAll("li")].map(words);
     expect(first).toBe(`Confirmed: asthma · active · ${STRINGS.asChanged}`);
     expect(second).toBe("Confirmed: gout · active");
-    expect(asked).toHaveLength(3);
+    expect(asked).toHaveLength(4);
     for (const url of asked)
       expect(decodeURIComponent(url)).toMatch(/as-at\?time=2026-12-01T10:00/);
     const left = screen.getByRole("region", { name: STRINGS.asLeftOut });
@@ -243,6 +275,41 @@ describe("the record at a past time (EH-15, H-068)", () => {
       `${STRINGS.emStates.withdrawn}: dialysis`,
       `${STRINGS.emStates["entered-in-error"]}: surgery · ${STRINGS.refusalFromMerged}`,
     ]);
+  });
+
+  it("says what was implanted then, its MRI status as recorded, and what was taken out or a mistake", async () => {
+    answers.implants!.body = implants([
+      implanted("a", {}, { changed_since: true }),
+      implanted("b", { mri: "not-known", removed_on: "2026-11-01" }),
+      implanted("c", { device: "clip" }, { state: "entered-in-error" }),
+    ]);
+    const { unmount } = render(AsAtPage);
+    await ask();
+    const s = await list(STRINGS.summaryImplants);
+    await waitFor(() => expect(s.querySelectorAll("li")).toHaveLength(3));
+    const lines = [...s.querySelectorAll("li")].map(words);
+    expect(lines[0]).toMatch(/^nerve stimulator · lower back · /);
+    expect(lines[0]).toContain(STRINGS.implantMri.unsafe);
+    expect(lines[0]).toContain(STRINGS.asChanged);
+    expect(lines[0]).not.toContain(STRINGS.anEnteredInError);
+    expect(lines[1]).toContain(STRINGS.implantMri["not-known"]);
+    expect(lines[1]).toContain(
+      STRINGS.implantRemoved.replace("{day}", "2026-11-01"),
+    );
+    expect(lines[2]).toContain(`clip`);
+    expect(lines[2]).toContain(STRINGS.anEnteredInError);
+    unmount();
+
+    // One that does not say whether it has changed since is not shown, and is not "none".
+    answers.implants!.body = implants([
+      implanted("a", {}, { changed_since: undefined }),
+    ]);
+    render(AsAtPage);
+    await ask();
+    expect((await screen.findByText(STRINGS.wsUnreadable)).role).toBe("alert");
+    expect(words(await list(STRINGS.summaryImplants))).not.toContain(
+      STRINGS.asNone,
+    );
   });
 
   it("an answer about refusals that cannot be read is not shown as none", async () => {

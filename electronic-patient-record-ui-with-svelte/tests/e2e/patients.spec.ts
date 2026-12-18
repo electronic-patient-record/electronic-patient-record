@@ -10210,6 +10210,37 @@ test("the record at a past time says on every list that it is past, and does not
       summary: { state: "active", items: [{ substance: "penicillin" }] },
     }),
   );
+  await page.route("**/implants/as-at?**", (route) =>
+    json(route, 200, {
+      ...facts,
+      implants: [
+        {
+          id: "i1",
+          patient_id: ANN.id,
+          version: 1,
+          author: "dr",
+          recorded_at: "2026-11-01T10:00:00.000000Z",
+          state: "stands",
+          reason: null,
+          from_merged_record: false,
+          changed_since: true,
+          implant: {
+            device: "nerve stimulator",
+            site: "lower back",
+            implanted_on: "2010-01-01",
+            mri: "unsafe",
+            source: "operation note",
+          },
+        },
+      ],
+      summary: {
+        state: "recorded",
+        in_place: ["i1"],
+        mri_unsafe_in_place: ["i1"],
+        mri_not_known_in_place: [],
+      },
+    }),
+  );
   await page.route("**/treatment-refusals/as-at?**", (route) =>
     json(route, 200, {
       ...facts,
@@ -10266,6 +10297,11 @@ test("the record at a past time says on every list that it is past, and does not
     "Stands: blood products",
   );
   await expect(refused.getByRole("listitem")).toContainText("changed since");
+  await expect(
+    page
+      .getByRole("region", { name: /^Implants, as stored at 2026-12-01/ })
+      .getByRole("listitem"),
+  ).toContainText("nerve stimulator");
   await expect(warning).toBeVisible();
   await axe(page);
   // On paper: the warning, and nothing of the past.

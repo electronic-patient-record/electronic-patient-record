@@ -21,7 +21,7 @@
 
 ## Implants (EH-15, 2026-12-18)
 
-`GET /api/patients/{id}/implants/as-at?time=` answers what the record said about a device when a scan was done. The rules above hold, and each entry says what a refusal's does. The summary is worked out from the list as it was: an implant taken out since is in place there if the record said so then. It decides nothing about a scan, and `none-recorded` is not none. The patient may read their own, as they may read the list. **Not on the screen yet.**
+`GET /api/patients/{id}/implants/as-at?time=` answers what the record said about a device when a scan was done. The rules above hold, and each entry says what a refusal's does. The summary is worked out from the list as it was: an implant taken out since is in place there if the record said so then. It decides nothing about a scan, and `none-recorded` is not none. The patient may read their own, as they may read the list. **On the screen** each is in a line: the device, where, since when, its MRI status as recorded, and whether it was taken out or entered in error. Each line carries its own MRI status; the record page's note that some in place are MR Unsafe or not known is not repeated.
 
 ## The screen (EH-15, 2026-12-18)
 

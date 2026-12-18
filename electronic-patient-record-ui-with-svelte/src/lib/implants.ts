@@ -53,7 +53,7 @@ export type ImplantList = {
 
 const orNull = maybe(text) as Shape<string | null>;
 /** An MRI status this page does not know is shown as the service gave it (`mriText`), never as safe. */
-const IMPLANTS = object<ImplantList>({
+export const IMPLANTS = object<ImplantList>({
   implants: list(
     object<StoredImplant>({
       id: text,
@@ -109,6 +109,18 @@ export function mriText(i: Implant): string {
     ? `${words}: ${i.mri_conditions}`
     : words;
 }
+
+/** {@link implantLine}, and whether it was taken out or entered in error: for a list that shows every one. */
+export const implantFullLine = (s: StoredImplant): string =>
+  [
+    implantLine(s),
+    s.implant.removed_on
+      ? TEXT.implantRemoved.replace("{day}", ltr(s.implant.removed_on))
+      : null,
+    s.state === "entered-in-error" ? TEXT.anEnteredInError : null,
+  ]
+    .filter((part): part is string => part !== null)
+    .join(" · ");
 
 /** One implant as a line: what, where, since when, and its MRI status. */
 export function implantLine(s: StoredImplant): string {
