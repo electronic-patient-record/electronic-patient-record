@@ -39,10 +39,15 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - An implant read by its id in FHIR names the surviving record after a merge (OM-8)
+
+- **Fixed, clinical:** after a merge `GET /fhir/R4/Device/{id}` named the record that was merged away as the patient, and asked for a care relationship with that record, while the search of the surviving record named the surviving one. Both reads by id (R4 and R5) now use the surviving record (H-092). A reader who has a care relationship only with the record that was merged away is now refused, as they are for the search of the surviving record.
+- **Not done / not verified:** no FHIR receiver has read it. Found by reading the code; whether anyone met it is not known.
+
 ## 2026-12-18 - One problem by its id in FHIR (EH-15, in part)
 
 - **Added:** `GET /fhir/R4/Condition/{id}` and `/fhir/R5/Condition/{id}`: the same resource the search gives, through the same role, care relationship, purpose, consent, withholding and audit row. After a merge the subject is the surviving record. A problem entered in error answers with its id, version and that it is withdrawn. One withheld from the reader is the same 404 as an id that is not there (H-066).
-- **Not done / not verified:** no FHIR receiver has read it. There is no history read and nothing can be written. A 404 does not say whether something is withheld. A read of one `Device` by id still names the record that was merged away; not changed here.
+- **Not done / not verified:** no FHIR receiver has read it. There is no history read and nothing can be written. A 404 does not say whether something is withheld. A read of one `Device` by id still names the record that was merged away: fixed in the entry on that.
 
 ## 2026-12-18 - Who may see an entry: security labels on the screen (EH-8, EH-15, in part)
 

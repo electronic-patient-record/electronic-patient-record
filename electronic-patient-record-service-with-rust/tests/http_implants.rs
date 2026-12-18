@@ -380,3 +380,51 @@ async fn one_device_is_read_by_its_id_in_r4_and_r5() {
     })
     .await;
 }
+
+/// An implant recorded on a record that was then merged away reads, by its id, on the surviving record, as the search of
+/// that record gives it.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn one_device_by_its_id_is_on_the_surviving_record_after_a_merge() {
+    let settings = vec![("DB_URL", db_url()), ("EPR_REQUIRE_AUTH", "false")];
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        // The same person registered twice: the matcher refuses to merge two who do not look alike.
+        let person = json!({ "names": [{ "family": format!("mg{}", letters()), "given": ["G"] }], "birth_date": "1970-01-01" });
+        let mut people = Vec::new();
+        for _ in 0..2 {
+            let made = server
+                .post("/api/patients")
+                .json(&json!({ "patient": person, "override_reason": "test setup" }))
+                .await;
+            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+            people.push(made.json::<Value>()["id"].as_str().unwrap().to_string());
+        }
+        let (kept, gone) = (&people[0], &people[1]);
+        let r = server
+            .post(&format!("/api/patients/{gone}/implants"))
+            .json(&json!({ "implant": pacemaker() }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+        let id = r.json::<Value>()["id"].as_str().unwrap().to_string();
+        let on = async |expected: &str| {
+            let one = server.get(&format!("/fhir/R4/Device/{id}")).await;
+            assert_eq!(one.status_code(), StatusCode::OK, "{}", one.text());
+            let one = one.json::<Value>();
+            assert_eq!(one["patient"]["reference"], format!("Patient/{expected}"));
+            let all = server.get(&format!("/fhir/R4/Device?patient={expected}")).await;
+            assert_eq!(all.json::<Value>()["entry"][0]["resource"], one, "as the search gives it");
+            let r5 = server.get(&format!("/fhir/R5/Device/{id}")).await;
+            assert_eq!(r5.status_code(), StatusCode::OK, "{}", r5.text());
+        };
+        on(gone).await;
+        electronic_patient_record::links::merge(&ctx.pool(), kept, gone, "admin", "same person")
+            .await
+            .expect("merge");
+        on(kept).await;
+        electronic_patient_record::links::unmerge(&ctx.pool(), kept, gone, "admin", "different people")
+            .await
+            .expect("unmerge");
+        on(gone).await;
+    })
+    .await;
+}
