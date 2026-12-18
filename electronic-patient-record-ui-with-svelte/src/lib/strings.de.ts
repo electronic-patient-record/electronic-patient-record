@@ -1363,6 +1363,37 @@ export const DE: Strings = {
     "Einige Einträge werden Ihnen vielleicht nicht gezeigt: Die Liste ist möglicherweise unvollständig.",
   rhRecord: "Erkrankung bei Angehörigen erfassen",
   rhElsewhere: "auf der Patientenseite, hier nicht gezeigt",
+  elOpen: "Wer dies sehen darf",
+  elNote:
+    "Eine Kennzeichnung verbirgt den ganzen Eintrag mit seinem Verlauf vor manchen Rollen. Anderen im Team wird nur gesagt, dass etwas zurückgehalten wird. Nur eine Ärztin oder ein Arzt, die den Patienten behandeln, fügt eine hinzu oder hebt sie auf. Ungeprüfter Wortlaut.",
+  elOn: "Gekennzeichnet: {labels}",
+  elLabel: "Welche Kennzeichnung",
+  elBasis: "Auf wessen Entscheidung",
+  elAdd: "Kennzeichnung hinzufügen",
+  elMayLose:
+    "Danach können Sie den Eintrag vielleicht selbst nicht mehr sehen, und eine von Ihnen hinzugefügte Kennzeichnung können Sie nicht aufheben.",
+  elLift: "Kennzeichnung aufheben",
+  elLiftWhy: "Warum sie aufgehoben wird",
+  elAdded: "{label}: hinzugefügt von {who}, {when} · {basis}",
+  elLifted: "{label}: aufgehoben von {who}, {when} · {basis} · {reason}",
+  elService: "dem Dienst",
+  elNone: "Es wurde keine Kennzeichnung hinzugefügt.",
+  elSaved:
+    "Gespeichert. Wenn Sie den Eintrag jetzt nicht sehen dürfen, steht er nicht mehr auf der Liste.",
+  elUnknown: "eine Kennzeichnung, die diese Seite nicht kennt ({code})",
+  elWords: {
+    R: "Eingeschränkt",
+    V: "Stark eingeschränkt",
+    PSY: "Psychische Gesundheit",
+    HIV: "HIV",
+    SUD: "Substanzgebrauch",
+    ETH: "Substanzgebrauch (älterer Code)",
+  },
+  elBasisWords: {
+    clinical: "Klinisches Urteil",
+    "patient-asked": "Der Patient hat darum gebeten",
+    custody: "Ein Aufenthalt in Gewahrsam",
+  },
   asTitle: "Die Akte zu einem früheren Zeitpunkt",
   asWarning:
     "Dies ist nicht die Akte, wie sie jetzt ist. Sie ist aus dem wiederhergestellt, was bis zum angegebenen Zeitpunkt gespeichert war, und sagt nicht, was jemandem gezeigt wurde oder was jemand wusste. Behandeln Sie niemanden danach. Nur das Patientenbanner ist von heute.",

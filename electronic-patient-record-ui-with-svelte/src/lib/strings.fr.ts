@@ -1342,6 +1342,37 @@ export const FR: Strings = {
     "Des entrées peuvent vous être masquées : cette liste n'est peut-être pas complète.",
   rhRecord: "Enregistrer une maladie d'un apparenté",
   rhElsewhere: "sur la page du patient, non affiché ici",
+  elOpen: "Qui peut voir ceci",
+  elNote:
+    "Une étiquette cache toute l'entrée, avec son historique, à certains rôles. On dit seulement aux autres membres de l'équipe que quelque chose est retenu. Seul un clinicien qui traite le patient en ajoute ou en lève une. Texte non relu.",
+  elOn: "Étiqueté : {labels}",
+  elLabel: "Quelle étiquette",
+  elBasis: "Sur la décision de qui",
+  elAdd: "Ajouter l'étiquette",
+  elMayLose:
+    "Après cela, vous ne pourrez peut-être plus voir l'entrée vous-même, et vous ne pouvez pas lever une étiquette que vous avez ajoutée.",
+  elLift: "Lever l'étiquette",
+  elLiftWhy: "Pourquoi elle est levée",
+  elAdded: "{label} : ajoutée par {who}, {when} · {basis}",
+  elLifted: "{label} : levée par {who}, {when} · {basis} · {reason}",
+  elService: "le service",
+  elNone: "Aucune étiquette n'a été ajoutée.",
+  elSaved:
+    "Enregistré. Si vous ne pouvez plus voir l'entrée, elle n'est plus dans la liste.",
+  elUnknown: "une étiquette que cette page ne connaît pas ({code})",
+  elWords: {
+    R: "Restreint",
+    V: "Très restreint",
+    PSY: "Santé mentale",
+    HIV: "VIH",
+    SUD: "Usage de substances",
+    ETH: "Usage de substances (ancien code)",
+  },
+  elBasisWords: {
+    clinical: "Jugement clinique",
+    "patient-asked": "Le patient l'a demandé",
+    custody: "Un séjour en détention",
+  },
   asTitle: "Le dossier à un moment passé",
   asWarning:
     "Ceci n'est pas le dossier tel qu'il est maintenant. Il est reconstitué à partir de ce qui était enregistré au moment indiqué, et ne dit pas ce qui a été montré à quelqu'un ni ce que quelqu'un savait. Ne traitez pas un patient sur cette base. Seul le bandeau du patient est d'aujourd'hui.",

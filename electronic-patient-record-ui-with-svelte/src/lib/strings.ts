@@ -1280,6 +1280,37 @@ export const STRINGS = {
     "Some entries may be withheld from you: this may not be the whole list.",
   rhRecord: "Record a condition in a relative",
   rhElsewhere: "on the patient's page, not shown here",
+  elOpen: "Who may see this",
+  elNote:
+    "A label hides the whole entry, with its history, from some roles. Others on the team are told only that something is withheld. Only a clinician who treats the patient adds or lifts one. Unreviewed wording.",
+  elOn: "Labelled: {labels}",
+  elLabel: "Which label",
+  elBasis: "On whose decision",
+  elAdd: "Add the label",
+  elMayLose:
+    "After this you may not be able to see the entry yourself, and you cannot lift a label that you added.",
+  elLift: "Lift the label",
+  elLiftWhy: "Why it is lifted",
+  elAdded: "{label}: added by {who}, {when} · {basis}",
+  elLifted: "{label}: lifted by {who}, {when} · {basis} · {reason}",
+  elService: "the service",
+  elNone: "No label has been added.",
+  elSaved:
+    "Saved. If you may not see the entry now, it is no longer on the list.",
+  elUnknown: "a label this page does not know ({code})",
+  elWords: {
+    R: "Restricted",
+    V: "Very restricted",
+    PSY: "Mental health",
+    HIV: "HIV",
+    SUD: "Substance use",
+    ETH: "Substance use (older code)",
+  },
+  elBasisWords: {
+    clinical: "Clinical judgement",
+    "patient-asked": "The patient asked",
+    custody: "A stay in custody",
+  },
   asTitle: "The record at a past time",
   asWarning:
     "This is not the record as it is now. It is rebuilt from what had been stored by the time given, and does not say what anyone was shown or knew. Do not treat a patient from it. Only the patient banner is today's.",

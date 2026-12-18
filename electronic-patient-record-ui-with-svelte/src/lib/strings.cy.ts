@@ -1341,6 +1341,37 @@ export const CY: Strings = {
     "Gall rhai cofnodion fod wedi'u cadw rhagoch: efallai nad dyma'r rhestr gyfan.",
   rhRecord: "Cofnodi cyflwr mewn perthynas",
   rhElsewhere: "ar dudalen y claf, heb ei ddangos yma",
+  elOpen: "Pwy all weld hwn",
+  elNote:
+    "Mae label yn cuddio'r cofnod cyfan, gyda'i hanes, rhag rhai rolau. Dim ond bod rhywbeth wedi'i ddal yn ôl a ddywedir wrth eraill yn y tîm. Dim ond clinigydd sy'n trin y claf sy'n ychwanegu neu'n codi un. Geiriad heb ei adolygu.",
+  elOn: "Wedi'i labelu: {labels}",
+  elLabel: "Pa label",
+  elBasis: "Ar benderfyniad pwy",
+  elAdd: "Ychwanegu'r label",
+  elMayLose:
+    "Ar ôl hyn efallai na fyddwch chi'ch hun yn gallu gweld y cofnod, ac ni allwch godi label a ychwanegwyd gennych.",
+  elLift: "Codi'r label",
+  elLiftWhy: "Pam y mae'n cael ei godi",
+  elAdded: "{label}: ychwanegwyd gan {who}, {when} · {basis}",
+  elLifted: "{label}: codwyd gan {who}, {when} · {basis} · {reason}",
+  elService: "y gwasanaeth",
+  elNone: "Nid oes label wedi'i ychwanegu.",
+  elSaved:
+    "Cadwyd. Os na chewch weld y cofnod nawr, nid yw ar y rhestr mwyach.",
+  elUnknown: "label nad yw'r dudalen hon yn ei adnabod ({code})",
+  elWords: {
+    R: "Cyfyngedig",
+    V: "Cyfyngedig iawn",
+    PSY: "Iechyd meddwl",
+    HIV: "HIV",
+    SUD: "Defnyddio sylweddau",
+    ETH: "Defnyddio sylweddau (cod hŷn)",
+  },
+  elBasisWords: {
+    clinical: "Barn glinigol",
+    "patient-asked": "Gofynnodd y claf",
+    custody: "Cyfnod yn y ddalfa",
+  },
   asTitle: "Y cofnod ar adeg yn y gorffennol",
   asWarning:
     "Nid dyma'r cofnod fel y mae nawr. Mae wedi'i ail-greu o'r hyn a oedd wedi'i storio erbyn yr amser a roddwyd, ac nid yw'n dweud beth a ddangoswyd i neb na beth roedd neb yn ei wybod. Peidiwch â thrin claf ar sail hyn. Dim ond baner y claf sy'n dangos heddiw.",

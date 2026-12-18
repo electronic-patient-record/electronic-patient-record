@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Who may see an entry: security labels on the screen (EH-8, EH-15, in part)
+
+- **Added, clinical:** each problem and each condition in a relative has "Who may see this" on the patient page: the labels it carries, who added or lifted each, and the forms to do either (H-072, H-073). Before a label is added the form says that the person may no longer see the entry themselves, and cannot lift a label they added. Nothing is chosen for them.
+- **Not done / not verified:** no clinician, privacy officer or person with a protected record has read it. It was tried on made-up answers, never with a signed-in clinician. Which roles each label hides an entry from is the author's draft and the page does not list them. A refusal does not say which rule it was. Allergies, observations and results cannot carry a label.
+
 ## 2026-12-18 - A severity and a body site on the problem form (EH-15, in part)
 
 - **Added, clinical:** the problem form takes a severity (mild, moderate or severe) and a body site in words (H-066). Both are optional, with no default. Before this the form only sent back what was there. A change can now take either away, which the history shows.

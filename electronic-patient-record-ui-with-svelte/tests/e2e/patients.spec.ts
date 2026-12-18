@@ -10297,6 +10297,8 @@ test("the problem list says how sure before it names a problem, keeps the unconf
   const sent: { method: string; url: string; body: Json }[] = [];
   await page.route("**/api/proxy/api/patients/*/problems**", (route) => {
     const method = route.request().method();
+    if (route.request().url().endsWith("/p1/labels") && method === "GET")
+      return json(route, 200, { acts: [] });
     if (route.request().url().endsWith("/p1/versions"))
       return json(route, 200, {
         versions: [
@@ -10360,6 +10362,20 @@ test("the problem list says how sure before it names a problem, keeps the unconf
   ]);
   await axe(page);
   await section.getByRole("button", { name: "Hide history" }).click();
+
+  // Who may see it (EH-8): the warning comes before the button, and nothing is sent until both questions are answered.
+  const asthmaEntry = group("Current, confirmed").first();
+  await asthmaEntry
+    .getByRole("button", { name: "Who may see this" })
+    .press("Enter");
+  await expect(asthmaEntry).toContainText(
+    "you may not be able to see the entry yourself",
+  );
+  await asthmaEntry.getByRole("button", { name: "Add the label" }).click();
+  await expect(section.getByRole("status")).toContainText("Which label");
+  expect(sent).toHaveLength(0);
+  await axe(page);
+  await asthmaEntry.getByRole("button", { name: "Who may see this" }).click();
 
   // Nothing is assumed: an unanswered question stops it, and one that was ruled out cannot be called active.
   const save = section.getByRole("button", { name: "Record a problem" });

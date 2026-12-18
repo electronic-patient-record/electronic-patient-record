@@ -1327,6 +1327,37 @@ export const ID: Strings = {
     "Sebagian catatan mungkin disembunyikan dari Anda: daftar ini mungkin tidak lengkap.",
   rhRecord: "Catat penyakit pada kerabat",
   rhElsewhere: "di halaman pasien, tidak ditampilkan di sini",
+  elOpen: "Siapa yang boleh melihat ini",
+  elNote:
+    "Label menyembunyikan seluruh entri, beserta riwayatnya, dari beberapa peran. Anggota tim lain hanya diberi tahu bahwa ada yang ditahan. Hanya klinisi yang merawat pasien yang menambah atau mencabutnya. Kata-kata belum ditinjau.",
+  elOn: "Berlabel: {labels}",
+  elLabel: "Label yang mana",
+  elBasis: "Atas keputusan siapa",
+  elAdd: "Tambahkan label",
+  elMayLose:
+    "Setelah ini Anda sendiri mungkin tidak dapat melihat entri ini, dan Anda tidak dapat mencabut label yang Anda tambahkan.",
+  elLift: "Cabut label",
+  elLiftWhy: "Mengapa dicabut",
+  elAdded: "{label}: ditambahkan oleh {who}, {when} · {basis}",
+  elLifted: "{label}: dicabut oleh {who}, {when} · {basis} · {reason}",
+  elService: "layanan",
+  elNone: "Belum ada label yang ditambahkan.",
+  elSaved:
+    "Tersimpan. Jika sekarang Anda tidak boleh melihat entri ini, entri itu tidak lagi ada di daftar.",
+  elUnknown: "label yang tidak dikenal halaman ini ({code})",
+  elWords: {
+    R: "Terbatas",
+    V: "Sangat terbatas",
+    PSY: "Kesehatan jiwa",
+    HIV: "HIV",
+    SUD: "Penggunaan zat",
+    ETH: "Penggunaan zat (kode lama)",
+  },
+  elBasisWords: {
+    clinical: "Penilaian klinis",
+    "patient-asked": "Pasien meminta",
+    custody: "Masa dalam tahanan",
+  },
   asTitle: "Rekam medis pada waktu lampau",
   asWarning:
     "Ini bukan rekam medis seperti keadaannya sekarang. Ini disusun ulang dari apa yang telah disimpan hingga waktu yang diberikan, dan tidak menyatakan apa yang ditampilkan kepada siapa pun atau diketahui siapa pun. Jangan mengobati pasien berdasarkan ini. Hanya spanduk pasien yang dari hari ini.",

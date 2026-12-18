@@ -43,6 +43,7 @@ const english = new Map(leaves(STRINGS) as [string, string][]);
 // Words kept the same in every language: the ASTM F2503 MRI labels, as printed on a device and its card
 // (OM-8). A reader must match the words on the card, so they are not translated.
 const SAME_IN_EVERY_LANGUAGE = new Set([
+  "elWords.HIV", // the virus is written so in most of these languages
   "implantMri.safe",
   "implantMri.conditional",
   "implantMri.unsafe",

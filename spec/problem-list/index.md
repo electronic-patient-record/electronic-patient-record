@@ -54,6 +54,6 @@ A section on the patient page (`ProblemListSection.svelte`, `lib/problem-list.ts
 
 ## Not done
 
-- On the screen: entering a code; labels; the groups by cause. The list as at a time has [a page of its own](../as-at/index.md). A read of one `Condition` by its id, and writing one through FHIR. A lookup of codes; ordering by importance; duplicates of one condition are not found; amendment requests (RC-4) cannot name a problem.
+- On the screen: entering a code; the groups by cause. Labels are [on the screen](../access-control/masking.md). The list as at a time has [a page of its own](../as-at/index.md). A read of one `Condition` by its id, and writing one through FHIR. A lookup of codes; ordering by importance; duplicates of one condition are not found; amendment requests (RC-4) cannot name a problem.
 - **After an unmerge a cause may be on the other record**: the list says so (rule 8), the screen shows it on the line and nobody is told (OQ-GC2).
 - A title is free text and can hold anything, including another person's name.

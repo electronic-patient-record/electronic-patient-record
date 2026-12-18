@@ -1312,6 +1312,37 @@ export const DA: Strings = {
     "Nogle poster kan være skjult for dig: dette er måske ikke hele listen.",
   rhRecord: "Registrér en sygdom hos en slægtning",
   rhElsewhere: "på patientens side, vises ikke her",
+  elOpen: "Hvem der må se dette",
+  elNote:
+    "En mærkning skjuler hele indtastningen med dens historik for nogle roller. Andre i teamet får kun at vide, at noget er tilbageholdt. Kun en kliniker, der behandler patienten, tilføjer eller ophæver en. Ikke gennemgået tekst.",
+  elOn: "Mærket: {labels}",
+  elLabel: "Hvilken mærkning",
+  elBasis: "Efter hvis beslutning",
+  elAdd: "Tilføj mærkningen",
+  elMayLose:
+    "Herefter kan du måske ikke selv se indtastningen, og du kan ikke ophæve en mærkning, du selv har tilføjet.",
+  elLift: "Ophæv mærkningen",
+  elLiftWhy: "Hvorfor den ophæves",
+  elAdded: "{label}: tilføjet af {who}, {when} · {basis}",
+  elLifted: "{label}: ophævet af {who}, {when} · {basis} · {reason}",
+  elService: "tjenesten",
+  elNone: "Der er ikke tilføjet nogen mærkning.",
+  elSaved:
+    "Gemt. Hvis du ikke må se indtastningen nu, er den ikke længere på listen.",
+  elUnknown: "en mærkning, som denne side ikke kender ({code})",
+  elWords: {
+    R: "Begrænset",
+    V: "Meget begrænset",
+    PSY: "Psykisk helbred",
+    HIV: "HIV",
+    SUD: "Brug af rusmidler",
+    ETH: "Brug af rusmidler (ældre kode)",
+  },
+  elBasisWords: {
+    clinical: "Klinisk skøn",
+    "patient-asked": "Patienten bad om det",
+    custody: "Et ophold i forvaring",
+  },
   asTitle: "Journalen på et tidligere tidspunkt",
   asWarning:
     "Dette er ikke journalen, som den er nu. Den er genskabt ud fra det, der var gemt på det angivne tidspunkt, og siger ikke, hvad nogen fik vist eller vidste. Behandl ikke en patient ud fra den. Kun patientbanneret er fra i dag.",

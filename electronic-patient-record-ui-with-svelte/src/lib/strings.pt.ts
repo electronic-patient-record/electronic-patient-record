@@ -1323,6 +1323,37 @@ export const PT: Strings = {
     "Pode haver entradas ocultas para si: esta pode não ser a lista completa.",
   rhRecord: "Registar uma doença de um familiar",
   rhElsewhere: "na página do paciente, não mostrado aqui",
+  elOpen: "Quem pode ver isto",
+  elNote:
+    "Uma etiqueta oculta a entrada inteira, com o seu histórico, de algumas funções. Aos outros da equipe diz-se apenas que algo está retido. Só um clínico que trata o paciente acrescenta ou retira uma. Texto não revisto.",
+  elOn: "Etiquetado: {labels}",
+  elLabel: "Qual etiqueta",
+  elBasis: "Por decisão de quem",
+  elAdd: "Acrescentar a etiqueta",
+  elMayLose:
+    "Depois disto, talvez você não possa ver a entrada, e não pode retirar uma etiqueta que acrescentou.",
+  elLift: "Retirar a etiqueta",
+  elLiftWhy: "Por que é retirada",
+  elAdded: "{label}: acrescentada por {who}, {when} · {basis}",
+  elLifted: "{label}: retirada por {who}, {when} · {basis} · {reason}",
+  elService: "o serviço",
+  elNone: "Nenhuma etiqueta foi acrescentada.",
+  elSaved:
+    "Guardado. Se agora você não pode ver a entrada, ela já não está na lista.",
+  elUnknown: "uma etiqueta que esta página não conhece ({code})",
+  elWords: {
+    R: "Restrito",
+    V: "Muito restrito",
+    PSY: "Saúde mental",
+    HIV: "HIV",
+    SUD: "Uso de substâncias",
+    ETH: "Uso de substâncias (código antigo)",
+  },
+  elBasisWords: {
+    clinical: "Juízo clínico",
+    "patient-asked": "O paciente pediu",
+    custody: "Uma estadia sob custódia",
+  },
   asTitle: "O registro em um momento passado",
   asWarning:
     "Este não é o registro como está agora. Ele é reconstruído a partir do que estava guardado até o momento indicado, e não diz o que foi mostrado a alguém nem o que alguém sabia. Não trate um paciente com base nele. Só a faixa do paciente é de hoje.",

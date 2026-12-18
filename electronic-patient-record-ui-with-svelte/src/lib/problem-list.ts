@@ -42,6 +42,8 @@ export interface StoredProblem {
   id: string;
   patient_id: string;
   version: number;
+  /** Security labels, as codes (EH-8). */
+  labels?: string[];
   record: ProblemRecord;
 }
 
@@ -83,6 +85,7 @@ export const PROBLEMS = object<ProblemList>({
       id: text,
       patient_id: text,
       version: count,
+      labels: maybe(list(text)),
       record: PROBLEM_RECORD,
     }),
   ),

@@ -1333,6 +1333,37 @@ export const ES: Strings = {
     "Puede haber entradas ocultas para usted: esta puede no ser la lista completa.",
   rhRecord: "Registrar una enfermedad de un familiar",
   rhElsewhere: "en la página del paciente, no se muestra aquí",
+  elOpen: "Quién puede ver esto",
+  elNote:
+    "Una etiqueta oculta toda la entrada, con su historial, a algunos roles. A los demás del equipo solo se les dice que hay algo retenido. Solo un profesional clínico que trata al paciente añade o levanta una. Texto sin revisar.",
+  elOn: "Etiquetado: {labels}",
+  elLabel: "Qué etiqueta",
+  elBasis: "Por decisión de quién",
+  elAdd: "Añadir la etiqueta",
+  elMayLose:
+    "Después de esto, puede que usted no pueda ver la entrada, y no puede levantar una etiqueta que haya añadido.",
+  elLift: "Levantar la etiqueta",
+  elLiftWhy: "Por qué se levanta",
+  elAdded: "{label}: añadida por {who}, {when} · {basis}",
+  elLifted: "{label}: levantada por {who}, {when} · {basis} · {reason}",
+  elService: "el servicio",
+  elNone: "No se ha añadido ninguna etiqueta.",
+  elSaved:
+    "Guardado. Si ahora no puede ver la entrada, ya no está en la lista.",
+  elUnknown: "una etiqueta que esta página no conoce ({code})",
+  elWords: {
+    R: "Restringido",
+    V: "Muy restringido",
+    PSY: "Salud mental",
+    HIV: "VIH",
+    SUD: "Consumo de sustancias",
+    ETH: "Consumo de sustancias (código antiguo)",
+  },
+  elBasisWords: {
+    clinical: "Criterio clínico",
+    "patient-asked": "Lo pidió el paciente",
+    custody: "Una estancia bajo custodia",
+  },
   asTitle: "La historia en un momento pasado",
   asWarning:
     "Esta no es la historia tal como está ahora. Se ha reconstruido con lo que estaba guardado en el momento indicado, y no dice qué se mostró a nadie ni qué sabía nadie. No trate a un paciente basándose en ella. Solo el encabezado del paciente es de hoy.",

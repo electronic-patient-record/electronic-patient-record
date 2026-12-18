@@ -1,6 +1,6 @@
 # Masking (EH-8, the design for SE-4)
 
-**Built 2026-11-25 for three lists: problems, relative history and compatibility typing.** The rules are two pure libraries (`masking.rs`, `labelling.rs`); `entries_store.rs` applies them, so that no handler reads a list without a viewer; labels are in the append-only table `entry_labels`. **Nothing else can carry a label, and no screen shows or sets one.** No clinician, Clinical Safety Officer, data protection officer or person with a protected record has reviewed this. NOT FOR CLINICAL USE. The idea's source is [openEHR and `openehr-rust`](../lessons/openehr-rust/index.md) (replace, keep the answer valid, count, never say what, fail closed); the rest is the author's reasoning. Companion: [Protected information](protected-information.md), which lists the routes by which a record leaks.
+**Built 2026-11-25 for three lists: problems, relative history and compatibility typing.** The rules are two pure libraries (`masking.rs`, `labelling.rs`); `entries_store.rs` applies them, so that no handler reads a list without a viewer; labels are in the append-only table `entry_labels`. **Nothing else can carry a label.** A screen shows and sets them for problems and relative history since 2026-12-18 (below). No clinician, Clinical Safety Officer, data protection officer or person with a protected record has reviewed this. NOT FOR CLINICAL USE. The idea's source is [openEHR and `openehr-rust`](../lessons/openehr-rust/index.md) (replace, keep the answer valid, count, never say what, fail closed); the rest is the author's reasoning. Companion: [Protected information](protected-information.md), which lists the routes by which a record leaks.
 
 ## Rules
 
@@ -36,6 +36,17 @@ Nothing is removed: who added, who lifted, on whose decision and why stay, and a
 | Time taken | Measured once 2026-11-25 in the store, a debug build on a busy laptop, the best of 15: 1,000 problems took 8 ms with none labelled and 15 ms with all; 100 took 1 ms and 2 ms. **So a long list that takes longer can tell that much is labelled.** Nobody who is not told the count reads these lists today. A hidden id and one that is not there do the same work |
 | A retried write (`Idempotency-Key`) | Answers with what the writer was answered at first, if the entry has been labelled since. Not changed |
 
+## The screen (EH-15, 2026-12-18)
+
+"Who may see this", on each entry of the problem list and of conditions in relatives on the patient page. Wording unreviewed, and machine-written outside English. There is no such screen for compatibility typing.
+
+1. An entry that carries a label says so on its line. What was done to its labels is read only when asked for.
+2. **Before a label is added the form says that the person may lose sight of the entry, and cannot lift a label they added.** It does not work out who: the service decides, and the roles for each label are a draft.
+3. Nothing is chosen for the reader. Lifting needs a reason, which is as protected as the entry.
+4. `ETH`, HL7's older code for substance use, is shown and can be lifted and is not offered, since `SUD` hides the same.
+5. A label the page does not know is named as that, with its code.
+6. When the entry is no longer on the list after a change, the page says why that can be.
+
 ## What is needed before real use
 
 | Needed | Who |
@@ -43,10 +54,10 @@ Nothing is removed: who added, who lifted, on whose decision and why stay, and a
 | A review of the three decisions of 2026-11-25 (OQ-PI2, OQ-PI5, OQ-PI7) | Clinical Safety Officer, data protection officer, clinical advisers |
 | The role lists for each label, which are the author's draft | Clinical Safety Officer, privacy officer |
 
-Then: a screen that says what is withheld and lets a clinician label (none shows these lists today); results, observations, allergies and the rest, where a hidden allergy is the hardest case; the label for a stay in custody, which needs a record of custody.
+Then: results, observations, allergies and the rest, where a hidden allergy is the hardest case; the label for a stay in custody, which needs a record of custody.
 
 **By place.** What a viewer may be told, and whether an emergency beats a refusal, differ by law: see [refusal of disclosure](../patient-refusal-of-disclosure-of-records/index.md). The rules above are one setting of it (OQ-DR1).
 
 ## Not done, not verified
 
-No screen and no FHIR. Someone who adds a substance-use label cannot then see the entry without the patient's consent or break-glass, and cannot lift it. A patient's refusal of disclosure that names a label withholds in an emergency too (OQ-PI8). Someone reading in an emergency is told the count, as the care team is. Nobody is asked to review a label. Observations, results and allergies have no rule for what points at a withheld entry. A viewer with several roles has the best of them, as in the policy engine. One gap in an emergency: a reader on the team who may see every known label without break-glass (the patient having permitted substance-use content) is still refused an entry whose code cannot be read, since the engine then has nothing to use the grant for.
+The screen shows a refusal as "your role does not allow this" and not which rule it was, and the patient summary and the page for a past time do not say that an entry is labelled. Someone who adds a substance-use label cannot then see the entry without the patient's consent or break-glass, and cannot lift it. A patient's refusal of disclosure that names a label withholds in an emergency too (OQ-PI8). Someone reading in an emergency is told the count, as the care team is. Nobody is asked to review a label. Observations, results and allergies have no rule for what points at a withheld entry. A viewer with several roles has the best of them, as in the policy engine. One gap in an emergency: a reader on the team who may see every known label without break-glass (the patient having permitted substance-use content) is still refused an entry whose code cannot be read, since the engine then has nothing to use the grant for.

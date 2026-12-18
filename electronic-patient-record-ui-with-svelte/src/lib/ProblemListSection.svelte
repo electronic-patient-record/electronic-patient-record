@@ -7,6 +7,7 @@
   import { call } from "./api.js";
   import { Busy } from "./busy.svelte.js";
   import EntryHistory from "./EntryHistory.svelte";
+  import EntryLabels from "./EntryLabels.svelte";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
   import {
@@ -235,6 +236,15 @@
                   {siteZone}
                 />
               {/key}
+              <EntryLabels
+                {patientId}
+                kind="problems"
+                id={s.id}
+                labels={s.labels ?? []}
+                say={(m) => (message = m)}
+                onchange={load}
+                {siteZone}
+              />
               {#if g !== "error"}
                 <button
                   type="button"

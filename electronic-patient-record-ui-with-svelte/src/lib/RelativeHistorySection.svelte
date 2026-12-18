@@ -13,6 +13,7 @@
   import { call, commonProblem } from "./api.js";
   import { handle } from "./answers.js";
   import EntryHistory from "./EntryHistory.svelte";
+  import EntryLabels from "./EntryLabels.svelte";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
   import {
@@ -329,6 +330,15 @@
                 {siteZone}
               />
             {/key}
+            <EntryLabels
+              {patientId}
+              kind="relative-history"
+              id={s.id}
+              labels={s.labels ?? []}
+              say={(m) => (message = m)}
+              onchange={load}
+              {siteZone}
+            />
             {#if s.record.status !== "entered-in-error"}
               <button
                 type="button"

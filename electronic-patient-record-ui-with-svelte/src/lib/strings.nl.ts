@@ -1328,6 +1328,37 @@ export const NL: Strings = {
     "Er kunnen vermeldingen voor u verborgen zijn: dit is misschien niet de hele lijst.",
   rhRecord: "Aandoening bij een familielid vastleggen",
   rhElsewhere: "op de pagina van de patiënt, hier niet getoond",
+  elOpen: "Wie dit mag zien",
+  elNote:
+    "Een label verbergt de hele vermelding, met de geschiedenis, voor sommige rollen. Anderen in het team horen alleen dat er iets is achtergehouden. Alleen een clinicus die de patiënt behandelt, voegt er een toe of heft er een op. Niet-beoordeelde tekst.",
+  elOn: "Gelabeld: {labels}",
+  elLabel: "Welk label",
+  elBasis: "Op wiens besluit",
+  elAdd: "Label toevoegen",
+  elMayLose:
+    "Hierna kunt u de vermelding mogelijk zelf niet meer zien, en een label dat u hebt toegevoegd kunt u niet opheffen.",
+  elLift: "Label opheffen",
+  elLiftWhy: "Waarom het wordt opgeheven",
+  elAdded: "{label}: toegevoegd door {who}, {when} · {basis}",
+  elLifted: "{label}: opgeheven door {who}, {when} · {basis} · {reason}",
+  elService: "de dienst",
+  elNone: "Er is geen label toegevoegd.",
+  elSaved:
+    "Opgeslagen. Als u de vermelding nu niet mag zien, staat die niet meer op de lijst.",
+  elUnknown: "een label dat deze pagina niet kent ({code})",
+  elWords: {
+    R: "Beperkt",
+    V: "Zeer beperkt",
+    PSY: "Geestelijke gezondheid",
+    HIV: "Hiv",
+    SUD: "Middelengebruik",
+    ETH: "Middelengebruik (oudere code)",
+  },
+  elBasisWords: {
+    clinical: "Klinisch oordeel",
+    "patient-asked": "De patiënt vroeg erom",
+    custody: "Een verblijf in detentie",
+  },
   asTitle: "Het dossier op een eerder moment",
   asWarning:
     "Dit is niet het dossier zoals het nu is. Het is opnieuw opgebouwd uit wat op het opgegeven moment was opgeslagen, en zegt niet wat iemand te zien kreeg of wist. Behandel hiermee geen patiënt. Alleen de patiëntbalk is van vandaag.",

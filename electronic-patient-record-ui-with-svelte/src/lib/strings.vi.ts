@@ -1308,6 +1308,37 @@ export const VI: Strings = {
     "Có thể có mục không hiển thị với bạn: danh sách này có thể chưa đầy đủ.",
   rhRecord: "Ghi nhận bệnh của người thân",
   rhElsewhere: "ở trang của bệnh nhân, không hiển thị ở đây",
+  elOpen: "Ai được xem mục này",
+  elNote:
+    "Nhãn ẩn toàn bộ mục này, cùng lịch sử của nó, khỏi một số vai trò. Những người khác trong nhóm chỉ được cho biết là có điều bị giữ lại. Chỉ bác sĩ lâm sàng đang điều trị bệnh nhân mới thêm hoặc gỡ nhãn. Từ ngữ chưa được duyệt.",
+  elOn: "Đã gắn nhãn: {labels}",
+  elLabel: "Nhãn nào",
+  elBasis: "Theo quyết định của ai",
+  elAdd: "Thêm nhãn",
+  elMayLose:
+    "Sau việc này, chính bạn có thể không xem được mục này nữa, và bạn không thể gỡ nhãn do mình thêm.",
+  elLift: "Gỡ nhãn",
+  elLiftWhy: "Vì sao gỡ",
+  elAdded: "{label}: thêm bởi {who}, {when} · {basis}",
+  elLifted: "{label}: gỡ bởi {who}, {when} · {basis} · {reason}",
+  elService: "dịch vụ",
+  elNone: "Chưa có nhãn nào được thêm.",
+  elSaved:
+    "Đã lưu. Nếu giờ bạn không được xem mục này thì nó không còn trong danh sách.",
+  elUnknown: "nhãn mà trang này không biết ({code})",
+  elWords: {
+    R: "Hạn chế",
+    V: "Rất hạn chế",
+    PSY: "Sức khỏe tâm thần",
+    HIV: "HIV",
+    SUD: "Sử dụng chất",
+    ETH: "Sử dụng chất (mã cũ)",
+  },
+  elBasisWords: {
+    clinical: "Nhận định lâm sàng",
+    "patient-asked": "Bệnh nhân yêu cầu",
+    custody: "Thời gian bị giam giữ",
+  },
   asTitle: "Hồ sơ tại một thời điểm đã qua",
   asWarning:
     "Đây không phải là hồ sơ như hiện nay. Nó được dựng lại từ những gì đã lưu tính đến thời điểm đã cho, và không cho biết ai đã được xem gì hay biết gì. Không điều trị bệnh nhân dựa vào đây. Chỉ có biểu ngữ bệnh nhân là của hôm nay.",

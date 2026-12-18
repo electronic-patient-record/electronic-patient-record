@@ -1312,6 +1312,37 @@ export const SV: Strings = {
     "Vissa poster kan vara dolda för dig: detta är kanske inte hela listan.",
   rhRecord: "Registrera en sjukdom hos en släkting",
   rhElsewhere: "på patientens sida, visas inte här",
+  elOpen: "Vem som får se detta",
+  elNote:
+    "En märkning döljer hela uppgiften, med dess historik, för vissa roller. Andra i teamet får bara veta att något är undanhållet. Endast en kliniker som behandlar patienten lägger till eller häver en. Ogranskad text.",
+  elOn: "Märkt: {labels}",
+  elLabel: "Vilken märkning",
+  elBasis: "På vems beslut",
+  elAdd: "Lägg till märkningen",
+  elMayLose:
+    "Efter detta kan du kanske inte själv se uppgiften, och du kan inte häva en märkning som du har lagt till.",
+  elLift: "Häv märkningen",
+  elLiftWhy: "Varför den hävs",
+  elAdded: "{label}: tillagd av {who}, {when} · {basis}",
+  elLifted: "{label}: hävd av {who}, {when} · {basis} · {reason}",
+  elService: "tjänsten",
+  elNone: "Ingen märkning har lagts till.",
+  elSaved:
+    "Sparat. Om du inte får se uppgiften nu finns den inte längre på listan.",
+  elUnknown: "en märkning som sidan inte känner till ({code})",
+  elWords: {
+    R: "Begränsad",
+    V: "Mycket begränsad",
+    PSY: "Psykisk hälsa",
+    HIV: "HIV",
+    SUD: "Substansbruk",
+    ETH: "Substansbruk (äldre kod)",
+  },
+  elBasisWords: {
+    clinical: "Klinisk bedömning",
+    "patient-asked": "Patienten bad om det",
+    custody: "En vistelse i förvar",
+  },
   asTitle: "Journalen vid en tidigare tidpunkt",
   asWarning:
     "Detta är inte journalen som den är nu. Den är återskapad från det som var sparat vid den angivna tidpunkten och säger inte vad någon fick se eller visste. Behandla inte en patient utifrån den. Endast patientbannern är dagens.",

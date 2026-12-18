@@ -1318,6 +1318,37 @@ export const SW: Strings = {
     "Baadhi ya maingizo huenda yamefichwa kwako: huenda hii si orodha yote.",
   rhRecord: "Rekodi ugonjwa wa ndugu",
   rhElsewhere: "kwenye ukurasa wa mgonjwa, haionyeshwi hapa",
+  elOpen: "Nani anaweza kuona hii",
+  elNote:
+    "Lebo huficha ingizo lote, pamoja na historia yake, kwa baadhi ya majukumu. Wengine kwenye timu huambiwa tu kuwa kuna kitu kimezuiliwa. Ni mtaalamu wa tiba anayemtibu mgonjwa pekee anayeongeza au kuondoa lebo. Maneno hayajakaguliwa.",
+  elOn: "Ina lebo: {labels}",
+  elLabel: "Lebo ipi",
+  elBasis: "Kwa uamuzi wa nani",
+  elAdd: "Ongeza lebo",
+  elMayLose:
+    "Baada ya hili huenda wewe mwenyewe usiweze kuona ingizo, na huwezi kuondoa lebo uliyoongeza.",
+  elLift: "Ondoa lebo",
+  elLiftWhy: "Kwa nini inaondolewa",
+  elAdded: "{label}: iliongezwa na {who}, {when} · {basis}",
+  elLifted: "{label}: iliondolewa na {who}, {when} · {basis} · {reason}",
+  elService: "huduma",
+  elNone: "Hakuna lebo iliyoongezwa.",
+  elSaved:
+    "Imehifadhiwa. Ikiwa huruhusiwi kuona ingizo sasa, halipo tena kwenye orodha.",
+  elUnknown: "lebo ambayo ukurasa huu hauijui ({code})",
+  elWords: {
+    R: "Imezuiliwa",
+    V: "Imezuiliwa sana",
+    PSY: "Afya ya akili",
+    HIV: "VVU",
+    SUD: "Matumizi ya vileo na dawa",
+    ETH: "Matumizi ya vileo na dawa (msimbo wa zamani)",
+  },
+  elBasisWords: {
+    clinical: "Uamuzi wa kitaalamu",
+    "patient-asked": "Mgonjwa aliomba",
+    custody: "Kukaa kizuizini",
+  },
   asTitle: "Rekodi katika wakati uliopita",
   asWarning:
     "Hii si rekodi ilivyo sasa. Imeundwa upya kutokana na kilichokuwa kimehifadhiwa kufikia wakati uliotolewa, na haisemi mtu yeyote alionyeshwa nini au alijua nini. Usimtibu mgonjwa kwa kutumia hii. Ni bango la mgonjwa pekee lililo la leo.",
