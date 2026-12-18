@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - A suspicion shows where its pathway comes from (OM-1; H-053)
+
+- **Added, clinical:** "Where this rule comes from", closed until asked for, on a referral's suspicion, for the pathway version it was raised under, and in the form that records one, for the pathway chosen: author, evidence and its day, whom it is for, known limits, whether it predicts, and who approved it. What nobody can give says "Not known", and a draft says so.
+- **Not done / not verified:** tested with stubbed answers, not against a real service, and with no screen reader. No clinician has read the built-in attributes, which are shown in English on every page, and no speaker the translated labels.
+
 ## 2026-12-18 - Every suspicion pathway says where it comes from (OM-1; H-053)
 
 - **Added:** each pathway version must give its author, its evidence and the evidence's day, whom it is for, its known limits and whether it predicts; one that leaves any out or blank is refused. A suspicion's plan has them as `rule_source`, with who approved the version and when, for the version it was raised under.

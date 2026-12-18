@@ -12,29 +12,13 @@ import {
   type Shape,
 } from "./shape.js";
 import { read } from "./api.js";
+import { RULE_SOURCE, type RuleSource } from "./rule-source.js";
 import { calendarDay } from "./patient.js";
 
 /** The record a task came from. */
 export interface TaskSource {
   kind: "result" | "observation" | "referral" | "treatment-refusal";
   id: string;
-}
-
-/**
- * Where the rule version that made a task comes from (OM-1). The words are the rule's own, so they are in the language
- * it was written in; `not-known` is a value and is shown as one.
- */
-export interface RuleSource {
-  author: string;
-  evidence: string;
-  /** YYYY-MM-DD, or `not-known`. */
-  evidence_on: string;
-  population: string;
-  limits: string;
-  predictive: "yes" | "no" | "not-known";
-  /** Null for a draft. */
-  approved_by: string | null;
-  approved_on: string | null;
 }
 
 /** One open task on a team's list (`GET /api/tasks?team=`). */
@@ -140,18 +124,7 @@ const TASKS = object<TaskList>({
         id: text,
       }),
       reminded_on: maybe(text) as Shape<string | null>,
-      rule_source: maybe(
-        object<RuleSource>({
-          author: text,
-          evidence: text,
-          evidence_on: text,
-          population: text,
-          limits: text,
-          predictive: word<RuleSource["predictive"]>("yes", "no", "not-known"),
-          approved_by: maybe(text) as Shape<string | null>,
-          approved_on: maybe(text) as Shape<string | null>,
-        }),
-      ),
+      rule_source: maybe(RULE_SOURCE),
       drill: maybe(flag),
     }),
   ),

@@ -7767,6 +7767,16 @@ test("a referral shows its suspicion: draft pathway, not told, due days, overdue
               code: "03",
               name: "Lower GI",
             },
+            rule_source: {
+              author: "The maintainers",
+              evidence: "The source listed as WNOP",
+              evidence_on: "not-known",
+              population: "People in Wales",
+              limits: "A draft",
+              predictive: "no",
+              approved_by: null,
+              approved_on: null,
+            },
           },
         },
         versions: [],
@@ -7784,6 +7794,11 @@ test("a referral shows its suspicion: draft pathway, not told, due days, overdue
     page.getByText(/has NOT been told what is suspected/),
   ).toBeVisible();
   await expect(page.getByText(/This pathway is a draft/)).toBeVisible();
+  // OM-1: where the version it was raised under comes from.
+  await page.getByText("Where this rule comes from").click();
+  await expect(page.getByText("suspected-cancer-wales@2")).toBeVisible();
+  await expect(page.getByText("The source listed as WNOP")).toBeVisible();
+  await expect(page.getByText("Nobody yet: it is a draft")).toBeVisible();
   await expect(
     page.getByText(
       "Primary cancer site: Lower GI (03, list wales-primary-cancer-site)",
@@ -7880,7 +7895,16 @@ test.describe("typed point of suspicion", () => {
               id: "suspected-cancer-wales",
               version: 2,
               title: "Suspected cancer (Wales, Single Cancer Pathway)",
-              approved_by: "",
+              approved_by: "Dr A",
+              approved_on: "2026-11-18",
+              source: {
+                author: "The maintainers",
+                evidence: "The source listed as WNOP",
+                evidence_on: "not-known",
+                population: "People in Wales",
+                limits: "A draft",
+                predictive: "no",
+              },
               priority: "urgent",
               needs_agreement: false,
               band: [],
@@ -7923,8 +7947,20 @@ test.describe("typed point of suspicion", () => {
     await page.getByText("Record a suspicion on this referral").click();
     await page.getByLabel("Pathway").selectOption("suspected-cancer-wales");
     await expect(
-      page.getByRole("option", { name: /Suspected cancer.*\(draft\)/ }),
+      page.getByRole("option", { name: /Suspected dementia.*\(draft\)/ }),
     ).toHaveCount(1);
+    await expect(
+      page.getByRole("option", { name: /Suspected cancer.*\(draft\)/ }),
+    ).toHaveCount(0);
+    // OM-1: the pathway chosen says where it comes from, before the suspicion is recorded under it.
+    const why = page.getByText("Where this rule comes from");
+    await why.click();
+    await expect(page.getByText("The source listed as WNOP")).toBeVisible();
+    await expect(page.getByText("Dr A, 2026-11-18")).toBeVisible();
+    // One whose service does not say shows nothing, not the last one's.
+    await page.getByLabel("Pathway").selectOption("dementia");
+    await expect(why).toHaveCount(0);
+    await page.getByLabel("Pathway").selectOption("suspected-cancer-wales");
     await expect(page.getByLabel("Primary cancer site")).toBeVisible();
     await expect(
       page.getByText("Does the person agree to the referral?"),

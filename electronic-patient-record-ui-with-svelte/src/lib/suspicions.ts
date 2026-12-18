@@ -2,6 +2,12 @@
 // plan (priority and due days, counted in the site's days) and the outcome; this file only shapes the
 // answer for the screen, and builds the bodies for raising one and recording its outcome. Amending is
 // not on a screen yet.
+import {
+  RULE_ATTRIBUTES,
+  RULE_SOURCE,
+  type RuleAttributes,
+  type RuleSource,
+} from "./rule-source.js";
 import { call } from "./api.js";
 import {
   anything,
@@ -41,6 +47,8 @@ export interface Plan {
   targets: Due[];
   no_target_reason: string | null;
   subtype: { scheme: string; title: string; code: string; name: string } | null;
+  /** Absent from an older API. */
+  rule_source?: RuleSource;
 }
 
 export interface Suspicion {
@@ -95,6 +103,7 @@ const PLAN = object<Plan>({
       name: text,
     }),
   ) as Shape<Plan["subtype"]>,
+  rule_source: maybe(RULE_SOURCE),
 });
 const HISTORY = object<SuspicionHistory & { pathways?: Pathway[] }>({
   current: maybe(
@@ -135,6 +144,8 @@ const HISTORY = object<SuspicionHistory & { pathways?: Pathway[] }>({
         version: count,
         title: text,
         approved_by: text,
+        approved_on: maybe(text),
+        source: maybe(RULE_ATTRIBUTES),
         priority: maybe(PRIORITY),
         needs_agreement: flag,
         instruction: maybe(text),
@@ -213,6 +224,9 @@ export interface Pathway {
   version: number;
   title: string;
   approved_by: string;
+  approved_on?: string;
+  /** Where it comes from (OM-1). Absent from an older API. */
+  source?: RuleAttributes;
   priority?: Priority;
   needs_agreement: boolean;
   instruction?: string;
@@ -427,4 +441,15 @@ export function buildAmendment(
     },
     problems,
   };
+}
+
+/** Where a pathway on offer comes from, with its approval; undefined when the service does not say. */
+export function pathwaySource(p: Pathway): RuleSource | undefined {
+  return (
+    p.source && {
+      ...p.source,
+      approved_by: p.approved_by.trim() || null,
+      approved_on: p.approved_on?.trim() || null,
+    }
+  );
 }

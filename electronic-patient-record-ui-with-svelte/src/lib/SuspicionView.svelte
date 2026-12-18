@@ -11,6 +11,7 @@
     type SuspicionLoad,
   } from "./suspicions.js";
   import { ltr, TEXT } from "./i18n.js";
+  import RuleSource from "./RuleSource.svelte";
   import SuspicionRaise from "./SuspicionRaise.svelte";
   import SuspicionEnd from "./SuspicionEnd.svelte";
   import SuspicionAmend from "./SuspicionAmend.svelte";
@@ -78,6 +79,11 @@
         {TEXT.suspicionNewer.replace("{latest}", String(c.plan.latest_version))}
       </p>
     {/if}
+    <RuleSource
+      rule={c.plan.pathway}
+      version={c.plan.version}
+      source={c.plan.rule_source}
+    />
     {#if c.plan.subtype}
       <p>
         {TEXT.suspicionSubtype

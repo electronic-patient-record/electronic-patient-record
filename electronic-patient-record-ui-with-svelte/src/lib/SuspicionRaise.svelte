@@ -3,12 +3,14 @@
   // form offers only what the chosen pathway asks for (a band, its factors, its subtype list, the
   // person's agreement) and defaults nothing a clinician must decide: whether the patient was told has
   // no preselected answer. The service checks every rule again and its refusal is shown as it gives it.
+  import RuleSource from "./RuleSource.svelte";
   import { Busy } from "#lib/busy.svelte.js";
   import { call } from "./api.js";
   import { handle } from "./answers.js";
   import {
     EMPTY_FORM,
     buildSuspicion,
+    pathwaySource,
     type Pathway,
     type RaiseForm,
   } from "./suspicions.js";
@@ -74,6 +76,13 @@
         </option>
       {/each}
     </select>
+    {#if chosen}
+      <RuleSource
+        rule={chosen.id}
+        version={chosen.version}
+        source={pathwaySource(chosen)}
+      />
+    {/if}
     <label for={id("condition")}>{TEXT.raiseCondition}</label>
     <input
       id={id("condition")}

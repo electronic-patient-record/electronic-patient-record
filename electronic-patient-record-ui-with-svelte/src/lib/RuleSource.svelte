@@ -1,9 +1,9 @@
 <script lang="ts">
-  // Where the rule that made a task comes from (OM-1, H-059): closed until asked for, so that the list stays short. Each
+  // Where a task's rule or a suspicion's pathway comes from (OM-1, H-053, H-059): closed until asked for, so that the list stays short. Each
   // attribute is shown, and one nobody can give says "Not known", never a blank. Null means the service does not run that
   // version now, and says so. An answer without the field is an older service's: nothing is shown.
   import { ltr, TEXT } from "./i18n.js";
-  import type { RuleSource } from "./tasks.js";
+  import type { RuleSource } from "./rule-source.js";
 
   let {
     rule,
