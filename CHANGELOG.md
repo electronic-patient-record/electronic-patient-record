@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - Short pages for six roles (AS-9)
+
+- **Added:** `docs/for/`, a page each for a chief clinical information officer, a Caldicott guardian, a clinical safety officer, a chief information officer, a chief information security officer and a data protection officer: what exists, what does not, and what to ask. Linked from `index.md`.
+- **Changed from the task:** it named `locales/en-gb-oxendict/for/`. There is no such locale here, and the pages are in one language.
+- **Not done / not verified:** nobody in any of these roles has read them. They are in English only, and were written from the project's own files, which were not checked again line by line.
+
 ## 2026-12-18 - A comparison with five other systems (AS-10)
 
 - **Added:** `COMPARISONS.md`, this project beside OpenEMR, OpenMRS, Medplum, HAPI FHIR and EHRbase. It says first that anyone who needs software to care for patients now should choose one of the others, and lists where this project is behind before where it does something they were not seen to do.

@@ -14,5 +14,6 @@
 | [electronic-patient-record-mobile-app-with-swift/index.md](electronic-patient-record-mobile-app-with-swift/index.md) | iOS app docs |
 | [electronic-patient-record-mobile-app-with-kotlin/index.md](electronic-patient-record-mobile-app-with-kotlin/index.md) | Android app docs |
 | [operations/keycloak/README.md](operations/keycloak/README.md) | Keycloak under Podman, token rules, standalone PostgreSQL and Redis |
+| [docs/for/index.md](docs/for/index.md) | Short pages for a clinical safety officer, Caldicott guardian, data protection officer, and chief clinical, information and security officers |
 | [COMPARISONS.md](COMPARISONS.md) | This project beside OpenEMR, OpenMRS, Medplum, HAPI FHIR and EHRbase, and where it is behind |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, and what was not done |

@@ -672,7 +672,7 @@ an exception is theirs to approve and is recorded here. Branch `audit/gpt-6.2-as
 - [ ] **AS-8 (M) — Demo dataset.** Fictitious patients (Synthea-style),
   seeded by `scripts/seed-demo.mjs`, and the compose `demo` profile.
   **Acceptance:** the demo contains no real identifiers. national health numbers come from the 999 test range only.
-- [ ] **AS-9 (S) — Role-targeted documents.** `locales/en-gb-oxendict/for/`
+- [x] **AS-9 (S) — Role-targeted documents.** **Done 2026-12-18, in [`docs/for/`](docs/for/index.md)** and not in the locale directory named here, which the project does not have; read by nobody in any of the six roles. `locales/en-gb-oxendict/for/`
   documents for the chief clinical information officer, Caldicott guardian,
   clinical safety officer, CIO, CISO and data protection officer.
   **Acceptance:** linked from `index.md`.
