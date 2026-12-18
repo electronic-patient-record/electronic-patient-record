@@ -39,6 +39,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - A national number stays on one line (CQ-75, H-016)
+
+- **Fixed, clinical:** in a narrow column "401 023 2137" could show as "401 023" with "2137" below. Each number now stays whole, in the banner, its strip, the search results, the emergency view and the patient's own page.
+- **Tested:** a new browser test looks for a broken number on those pages at 14 widths from 320 to 1,100 px, and that no page scrolls sideways. It failed on the old code.
+- **Not done / not verified:** a date or a time can still break over two lines. Only Chromium was used, with text at its usual size.
+
 ## 2026-12-18 - Numbers and dates read left to right in Arabic and Urdu (CQ-74, H-014, H-016)
 
 - **Fixed, clinical:** on the Arabic and Urdu pages a national number, date, time, identifier or value with a unit was laid out in reversed groups when it followed Arabic letters: "943 476 5919" showed as "5919 476 943", and "1980-03-14" as "14-03-1980". The stored data and what is sent were always right; only the order on screen was wrong. Other languages are unchanged.

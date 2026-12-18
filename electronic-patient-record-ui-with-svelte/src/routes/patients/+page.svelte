@@ -1,4 +1,5 @@
 <script lang="ts">
+  import NationalNumbers from "#lib/NationalNumbers.svelte";
   import { Busy } from "#lib/busy.svelte.js";
   import { page } from "$app/state";
   import { call, commonProblem } from "#lib/api.js";
@@ -6,7 +7,7 @@
   import PatientFields from "#lib/PatientFields.svelte";
   import {
     emptyForm,
-    nationalNumbersText,
+    nationalNumbers,
     patientToForm,
     searchQuery,
     type Stored,
@@ -133,7 +134,9 @@
                 {ltr(f.birthDate) || TEXT.notAvailable}
               </td>
               <td role="cell" data-label={TEXT.nationalNumber}>
-                {nationalNumbersText(s.patient) || TEXT.notAvailable}
+                {#if nationalNumbers(s.patient).length > 0}<NationalNumbers
+                    patient={s.patient}
+                  />{:else}{TEXT.notAvailable}{/if}
               </td>
               <td role="cell">
                 <a href={localizePath(`/patients/${s.id}`, locale)}>

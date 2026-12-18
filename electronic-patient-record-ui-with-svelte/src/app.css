@@ -198,6 +198,10 @@ small {
   padding: 0.5rem 1rem 1rem;
   margin: 1rem 0;
 }
+/* A number read as one: its parts never go on two lines (CQ-75). */
+.figure {
+  white-space: nowrap;
+}
 .sr-only {
   position: absolute;
   width: 1px;

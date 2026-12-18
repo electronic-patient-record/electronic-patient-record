@@ -1,4 +1,5 @@
 <script lang="ts">
+  import NationalNumbers from "#lib/NationalNumbers.svelte";
   import { call, commonProblem, fetchBlob } from "#lib/api.js";
   import { loadAllergies, type AllergyLoad } from "#lib/allergies.js";
   import { loadAdjustments, type AdjustmentLoad } from "#lib/adjustments.js";
@@ -305,7 +306,11 @@
       <dl>
         {#each fields(entry.patient) as [label, value] (label)}
           <dt>{label}</dt>
-          <dd>{shown(value)}</dd>
+          <dd>
+            {#if value && label === TEXT.nationalNumber}<NationalNumbers
+                patient={entry.patient.patient}
+              />{:else}{shown(value)}{/if}
+          </dd>
         {/each}
       </dl>
       <p>{TEXT.version}: {entry.patient.version}</p>

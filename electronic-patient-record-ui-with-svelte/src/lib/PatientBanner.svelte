@@ -3,10 +3,11 @@
   // typed into a form, so a clinician always sees which person this is. Allergies are not held by
   // this system yet: the banner says so in words rather than showing nothing, because an empty
   // allergy line reads as "none".
+  import NationalNumbers from "#lib/NationalNumbers.svelte";
   import {
     ageOn,
     NATIONAL_NUMBER_SYSTEM,
-    nationalNumbersText,
+    nationalNumbers,
     type Stored,
   } from "./patient.js";
   import {
@@ -127,7 +128,7 @@
       .filter(Boolean)
       .join(", "),
   );
-  const national = $derived(nationalNumbersText(p));
+  const national = $derived(nationalNumbers(p).length > 0);
   const other = $derived(
     p.identifiers.find((i) => i.system !== NATIONAL_NUMBER_SYSTEM),
   );
@@ -170,7 +171,9 @@
     <p>{needsLine.text}</p>
   {/if}
   <p>
-    {TEXT.bannerNationalNumber}: {national || TEXT.bannerNone}
+    {TEXT.bannerNationalNumber}: {#if national}<NationalNumbers
+        patient={p}
+      />{:else}{TEXT.bannerNone}{/if}
   </p>
   <p>
     {TEXT.bannerOtherId}: {other
@@ -205,11 +208,9 @@
   <p>
     <strong>{name || TEXT.notAvailable}</strong>
     · {ltr(p.birth_date ?? "") || TEXT.bannerNoBirthDate}
-    · {national
-      ? national
-      : other
+    · {#if national}<NationalNumbers patient={p} />{:else}{other
         ? ltr(`${other.system} ${other.value}`)
-        : TEXT.bannerNone}
+        : TEXT.bannerNone}{/if}
   </p>
   <p class="allergies" class:high={strip.allergies.high}>
     {TEXT.bannerAllergies}: {strip.allergies.text}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import NationalNumbers from "#lib/NationalNumbers.svelte";
   import ImplantsGlance from "#lib/ImplantsGlance.svelte";
   import PrintNote from "#lib/PrintNote.svelte";
   // The emergency sheet (RF-7): every refusal of treatment on the record, in large type, one key from the record, and
@@ -14,7 +15,7 @@
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import {
     NATIONAL_NUMBER_SYSTEM,
-    nationalNumbersText,
+    nationalNumbers,
     type Stored,
   } from "#lib/patient.js";
   import {
@@ -89,7 +90,7 @@
       .filter(Boolean)
       .join(", ");
   });
-  const national = $derived(nationalNumbersText(stored?.patient));
+  const national = $derived(nationalNumbers(stored?.patient).length > 0);
   const other = $derived(
     stored?.patient.identifiers.find(
       (i) => i.system !== NATIONAL_NUMBER_SYSTEM,
@@ -145,7 +146,9 @@
       <strong>{name || TEXT.notAvailable}</strong>
       · {TEXT.bannerBorn}: {ltr(stored.patient.birth_date ?? "") ||
         TEXT.bannerNoBirthDate}
-      · {TEXT.bannerNationalNumber}: {national ? national : TEXT.bannerNone}
+      · {TEXT.bannerNationalNumber}: {#if national}<NationalNumbers
+          patient={stored.patient}
+        />{:else}{TEXT.bannerNone}{/if}
       {#if other}
         · {TEXT.bannerOtherId}: {ltr(`${other.system} ${other.value}`)}
       {/if}

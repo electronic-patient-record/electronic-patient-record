@@ -5974,6 +5974,77 @@ for (const locale of ["ar-001", "ur-001"])
     await check(["943 476 5919", "1980-03-14"]);
   });
 
+// CQ-75: the parts of a number on two lines read as two numbers.
+test("a national number is never broken over two lines, at any width", async ({
+  page,
+}) => {
+  const patient = {
+    ...ANN.patient,
+    identifiers: [
+      { system: NATIONAL, value: "9434765919" },
+      { system: NATIONAL, value: "4010232137" },
+    ],
+  };
+  const stored = { ...ANN, patient };
+  await stubAllergies(page);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, stored),
+  );
+  await page.route("**/api/proxy/api/patients?**", (route) =>
+    json(route, 200, { results: [stored], limit: 50 }),
+  );
+  const check = async (narrow = 2) => {
+    await expect(page.getByText("401 023 2137").first()).toBeAttached();
+    for (let width = 320; width <= 1100; width += 60) {
+      await page.setViewportSize({ width, height: 700 });
+      const found = await page.evaluate(() => {
+        const out = { seen: 0, broken: [] as string[], sideways: 0 };
+        const walk = document.createTreeWalker(
+          document.body,
+          NodeFilter.SHOW_TEXT,
+        );
+        for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+          if (node.parentElement?.closest("script, select")) continue;
+          for (const m of (node.textContent ?? "").matchAll(
+            /\d{3}\s\d{3}\s\d{4}/g,
+          )) {
+            const range = document.createRange();
+            range.setStart(node, m.index);
+            range.setEnd(node, m.index + m[0].length);
+            const tops = [...range.getClientRects()].map((r) => r.top);
+            if (tops.length === 0) continue;
+            out.seen += 1;
+            if (Math.max(...tops) - Math.min(...tops) > 4)
+              out.broken.push(m[0]);
+          }
+        }
+        const doc = document.documentElement;
+        out.sideways = Math.max(0, doc.scrollWidth - doc.clientWidth - 1);
+        return out;
+      });
+      expect(found.seen).toBeGreaterThanOrEqual(width === 320 ? narrow : 2);
+      expect(
+        { broken: found.broken, sideways: found.sideways },
+        `${page.url()} at ${width} px`,
+      ).toEqual({ broken: [], sideways: 0 });
+    }
+  };
+  // Both numbers, in the banner and, on a narrow screen, in the strip.
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await check(4);
+  await page.goto("/en-001/patients");
+  await page.getByLabel("Family name").fill("Smith");
+  await page.getByRole("button", { name: "Search" }).click();
+  await check();
+  await page.goto(`/en-001/patients/${ANN.id}/emergency`);
+  await check();
+  await page.route("**/api/proxy/api/me/patients", (route) =>
+    json(route, 200, { records: [{ relationship: "self", patient: stored }] }),
+  );
+  await page.goto("/en-001/my-record");
+  await check();
+});
+
 test("two clicks at once on record allergy send one request and switch the other allergy buttons off", async ({
   page,
 }) => {
