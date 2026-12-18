@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Refusals of treatment as they stood at a past time (EH-15, in part)
+
+- **Added, clinical:** `GET /api/patients/{id}/treatment-refusals/as-at?time=` gives the refusals as they were stored at a past time, with the merges of then, when each version was written and whether the record has changed since (H-068). The access decision is today's and the audit row holds the time asked for.
+- **Not done / not verified:** no screen shows it yet. It says what was stored, not whether a refusal was valid, applied or had been seen. No clinician, lawyer or Clinical Safety Officer has read the rules. Other records (observations, results, adjustments, implants) have no such read.
+
 ## 2026-12-18 - An implant read by its id in FHIR names the surviving record after a merge (OM-8)
 
 - **Fixed, clinical:** after a merge `GET /fhir/R4/Device/{id}` named the record that was merged away as the patient, and asked for a care relationship with that record, while the search of the surviving record named the surviving one. Both reads by id (R4 and R5) now use the surviving record (H-092). A reader who has a care relationship only with the record that was merged away is now refused, as they are for the search of the surviving record.

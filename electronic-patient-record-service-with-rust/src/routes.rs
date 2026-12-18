@@ -232,6 +232,12 @@ pub const TABLE: &[(&str, &str, Resource, Action)] = &[
         Action::Read,
     ),
     (
+        "GET",
+        "/api/patients/{id}/treatment-refusals/as-at",
+        Resource::TreatmentRefusal,
+        Action::Read,
+    ),
+    (
         "PUT",
         "/api/patients/{id}/treatment-refusals/{refusal_id}",
         Resource::TreatmentRefusal,

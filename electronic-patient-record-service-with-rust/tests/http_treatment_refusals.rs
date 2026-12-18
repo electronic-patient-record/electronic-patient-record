@@ -204,6 +204,99 @@ async fn a_refusal_is_recorded_doubted_and_entered_in_error_and_none_recorded_is
     .await;
 }
 
+/// EH-2: what the record said was refused at a past time, for example when a treatment was given. One entered in error
+/// since is there as it was, one written later is not, and the merges are those that stood then.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn the_refusals_as_at_a_time_are_those_stored_by_then_with_the_merges_of_then() {
+    request_with::<App, _, _>(&settings(), |server, ctx| async move {
+        let family = format!("ra{}", letters());
+        let (kept, gone) = (new_patient(&server, &family).await, new_patient(&server, &family).await);
+        let path = format!("/api/patients/{kept}/treatment-refusals");
+        let then = async |id: &str, time: &str| {
+            let r = server
+                .get(&format!("/api/patients/{id}/treatment-refusals/as-at?time={time}"))
+                .await;
+            assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+            r.json::<Value>()
+        };
+        let now = || electronic_patient_record::clock::rfc3339_micros(jiff::Timestamp::now());
+
+        let made = server
+            .post(&path)
+            .json(&json!({ "refusal": refusal("blood products", "stands") }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let rid = made.json::<Value>()["id"].as_str().unwrap().to_string();
+        let first = then(&kept, &now()).await;
+        assert_eq!(first["refusals"][0]["changed_since"], false);
+        assert_eq!(first["summary"]["state"], "recorded");
+        let written = first["refusals"][0]["recorded_at"].as_str().unwrap().to_string();
+
+        let mistaken = server
+            .put(&format!("{path}/{rid}"))
+            .json(&json!({ "refusal": refusal("blood products", "entered-in-error"), "expected_version": 1 }))
+            .await;
+        assert_eq!(mistaken.status_code(), StatusCode::OK, "{}", mistaken.text());
+        assert_eq!(server.get(&path).await.json::<Value>()["summary"]["state"], "none-recorded");
+
+        let past = then(&kept, &written).await;
+        assert_eq!(past["basis"], "reconstruction-of-stored-versions");
+        assert_eq!(past["as_at"], written.as_str());
+        assert_eq!(past["summary"], json!({ "state": "recorded", "stands": 1, "doubted": 0, "identity_uncertain": 0 }));
+        let one = &past["refusals"][0];
+        assert_eq!((&one["version"], &one["changed_since"]), (&json!(1), &json!(true)), "{past}");
+        assert_eq!((&one["refusal"]["state"], &one["from_merged_record"]), (&json!("stands"), &json!(false)));
+        let before = then(&kept, "2020-01-01T00:00:00Z").await;
+        assert_eq!((&before["refusals"], &before["summary"]["state"]), (&json!([]), &json!("none-recorded")));
+
+        // One on another record: on this one only while the two were merged.
+        let made = server
+            .post(&format!("/api/patients/{gone}/treatment-refusals"))
+            .json(&json!({ "refusal": refusal("dialysis", "stands") }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let apart = now();
+        let merge = electronic_patient_record::links::merge(&ctx.pool(), &kept, &gone, "admin", "same person")
+            .await
+            .expect("merge");
+        electronic_patient_record::links::unmerge(&ctx.pool(), &kept, &gone, "admin", "different people")
+            .await
+            .expect("unmerge");
+        let others = |answer: &Value| -> Vec<Value> {
+            answer["refusals"].as_array().unwrap().iter()
+                .filter(|r| r["refusal"]["treatment"] == "dialysis")
+                .map(|r| r["from_merged_record"].clone())
+                .collect()
+        };
+        assert!(others(&then(&kept, &apart).await).is_empty(), "not merged yet");
+        assert_eq!(others(&then(&kept, &merge.recorded_at).await), [json!(true)], "merged then");
+        assert!(others(&then(&kept, &now()).await).is_empty(), "apart again");
+        assert_eq!(others(&then(&gone, &now()).await), [json!(false)], "on its own record");
+
+        // No time, an unreadable one and one to come are refused; an unknown patient is not an empty list.
+        for bad in ["", "?time=", "?time=2026-01-01", "?time=2999-01-01T00:00:00Z"] {
+            let r = server.get(&format!("{path}/as-at{bad}")).await;
+            assert_eq!(r.status_code(), StatusCode::BAD_REQUEST, "{bad}: {}", r.text());
+        }
+        let r = server
+            .get(&format!("/api/patients/00000000-0000-4000-8000-000000000000/treatment-refusals/as-at?time={written}"))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::NOT_FOUND);
+
+        // The audit row says which time was asked for, and no word of what was refused.
+        let rows = sqlx::query("SELECT detail::text AS d FROM audit_events WHERE patient_ref = $1 AND detail->>'as_at' = $2")
+            .bind(format!("Patient/{kept}"))
+            .bind(&written)
+            .fetch_all(&ctx.pool())
+            .await
+            .unwrap();
+        assert_eq!(rows.len(), 1);
+        assert!(!rows[0].get::<String, _>("d").contains("blood"));
+    })
+    .await;
+}
+
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn a_merge_and_an_unmerge_stop_for_each_refusal_until_a_person_names_it() {
@@ -429,6 +522,16 @@ async fn only_those_who_treat_read_one_and_only_a_clinician_marks_one_entered_in
             .as_str()
             .unwrap()
             .to_string();
+        // The list as at a time answers the same people.
+        for (token, expected) in [(&nurse, StatusCode::OK), (&pharmacist, StatusCode::FORBIDDEN)] {
+            for path in [
+                list.clone(),
+                format!("{list}/as-at?time={}", electronic_patient_record::clock::rfc3339_micros(jiff::Timestamp::now())),
+            ] {
+                let (status, text) = call("GET", token, path.clone(), Value::Null).await;
+                assert_eq!(status, expected, "{path}: {text}");
+            }
+        }
         let one = format!("{list}/{rid}");
 
         // An administrator, who has no care relationship, and a pharmacist off the team read none.

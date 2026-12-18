@@ -5,7 +5,10 @@
 //! updates to the state. Audit rows carry ids, versions, kind and state, never what is refused. Nothing here answers
 //! whether a person may be treated, and the list says "none recorded" and never "none".
 
-use super::common::{Access, audit_resource, authorize, begin, commit, purpose_of, store_failure};
+use super::common::{
+    Access, AsAtQuery, LEFT_OUT, RECONSTRUCTION, audit_resource, authorize, begin, commit,
+    purpose_of, store_failure, with_records,
+};
 use crate::api_error::ApiError;
 use crate::audit::Action;
 use crate::auth::Agent;
@@ -14,7 +17,7 @@ use crate::policy::{self, Resource, Subject};
 use crate::pool::Pool;
 use crate::treatment_refusal::{self, RefusalRecord};
 use crate::treatment_refusals_store as store;
-use axa::extract::{Json, Path};
+use axa::extract::{Json, Path, Query};
 use axa::prelude::*;
 use axum::{
     Extension,
@@ -53,6 +56,33 @@ pub struct Listed<'a> {
     pub stored: &'a store::StoredRefusal,
     /// True when it is recorded on a record merged into this one: another record's, shown here.
     pub from_merged_record: bool,
+}
+
+/// One refusal as it stood at a past time, and whether it was on a record that was merged into this one then.
+#[derive(Debug, Serialize)]
+pub struct ListedAt {
+    /// The refusal as it stood.
+    #[serde(flatten)]
+    pub then: store::RefusalAt,
+    /// True when it is recorded on a record that was merged into this one then: another record's, shown here.
+    pub from_merged_record: bool,
+}
+
+/// A patient's refusals of treatment, with their summary, as they stood at a past time.
+#[derive(Debug, Serialize)]
+pub struct RefusalsAsAt {
+    /// What this is: rebuilt from stored versions, never what was shown (AG-7).
+    pub basis: &'static str,
+    /// What it leaves out.
+    pub left_out: [&'static str; 5],
+    /// The time asked for (UTC).
+    pub as_at: String,
+    /// When this was read (UTC). It is not the record as it stands now.
+    pub read_at: String,
+    /// Every refusal that had been written by then, at its version of then.
+    pub refusals: Vec<ListedAt>,
+    /// What the list amounted to then. `none-recorded` is what had been stored, never that nothing was refused.
+    pub summary: treatment_refusal::Summary,
 }
 
 fn invalid(problems: &[String]) -> Response {
@@ -216,6 +246,76 @@ pub(super) async fn list(
         }
         Err(e) => store_failure(&e),
     }
+}
+
+/// `GET /api/patients/{id}/treatment-refusals/as-at?time=`: what the record said was refused at a past time, for example
+/// when a treatment was given (EH-2). The access decision is today's. Audited with the time and the count.
+pub(super) async fn as_at(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+    Path(patient): Path<String>,
+    Query(query): Query<AsAtQuery>,
+) -> Response {
+    let read = async {
+        let purpose = purpose_of(&headers)?;
+        authorize(
+            &ctx.pool(),
+            &agent,
+            &subject,
+            Resource::TreatmentRefusal,
+            policy::Action::Read,
+            purpose,
+            Some(&patient),
+        )
+        .await?;
+        let now = jiff::Timestamp::now();
+        let at = query.instant(now)?;
+        let known = match patients_store::current(&ctx.pool(), &patient).await {
+            Ok(p) => p,
+            Err(e) => return Ok(refused(&ctx, &agent, purpose, Action::Read, &e).await),
+        };
+        let found = match store::list_at(&ctx.pool(), &known.id, at).await {
+            Ok(found) => found,
+            Err(e) => return Ok(store_failure(&e)),
+        };
+        let as_at = crate::clock::rfc3339_micros(at);
+        audit_resource(
+            &ctx.pool(),
+            &agent,
+            Access {
+                action: Action::Read,
+                outcome: 0,
+                purpose,
+                resource: "TreatmentRefusal",
+                patient_id: Some(&known.id),
+            },
+            with_records(
+                serde_json::json!({ "refusals": found.len(), "as_at": as_at }),
+                &known.id,
+                found.iter().map(|r| r.stored.patient_id.as_str()),
+            ),
+        )
+        .await?;
+        let summary = treatment_refusal::summarise(found.iter().map(|r| &r.stored.refusal));
+        Ok(Json(RefusalsAsAt {
+            basis: RECONSTRUCTION,
+            left_out: LEFT_OUT,
+            as_at,
+            read_at: crate::clock::rfc3339_micros(now),
+            refusals: found
+                .into_iter()
+                .map(|then| ListedAt {
+                    from_merged_record: then.stored.patient_id != known.id,
+                    then,
+                })
+                .collect(),
+            summary,
+        })
+        .into_response())
+    };
+    read.await.unwrap_or_else(|e: ApiError| e.into_response())
 }
 
 /// `PUT /api/patients/{id}/treatment-refusals/{refusal_id}`: change a refusal as a new version. A stale

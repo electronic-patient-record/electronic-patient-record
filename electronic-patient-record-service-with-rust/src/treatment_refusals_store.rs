@@ -211,6 +211,61 @@ pub async fn list_with_merged(
     rows.iter().map(row_to_stored).collect()
 }
 
+/// A refusal as it stood at a past time.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct RefusalAt {
+    /// The version that was current then.
+    #[serde(flatten)]
+    pub stored: StoredRefusal,
+    /// When that version was written (UTC).
+    pub recorded_at: String,
+    /// Whether a later version has been written since, so that this is no longer what the record says.
+    pub changed_since: bool,
+}
+
+/// The refusals of a patient record as they stood at `at` (EH-2): for each, the latest version written by then, with those
+/// of the records that were merged into this one **then**. One first written later is not there, and one marked entered
+/// in error later is there as it was.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn list_at(
+    db: impl Into<Db<'_>>,
+    patient_id: &str,
+    at: jiff::Timestamp,
+) -> Result<Vec<RefusalAt>, StoreError> {
+    let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let Some(own) = ids::uuid(patient_id) else {
+        return Ok(Vec::new());
+    };
+    let records = ids::uuids(&crate::links::linked_ids_at(&mut *conn, patient_id, at).await?);
+    let rows = sqlx::query(AssertSqlSafe(format!(
+        "SELECT {COLUMNS}, to_char(recorded_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at,
+                 EXISTS (SELECT 1 FROM treatment_refusal_versions n
+                         WHERE n.refusal_id = v.refusal_id AND n.version > v.version) AS changed_since
+                 FROM (SELECT DISTINCT ON (refusal_id) * FROM treatment_refusal_versions
+                       WHERE patient_id = ANY($1::uuid[]) AND recorded_at <= $3
+                       ORDER BY refusal_id, version DESC) v
+                 ORDER BY patient_id <> $2::uuid, recorded_at, refusal_id"
+    )))
+    .bind(records)
+    .bind(own)
+    .bind(crate::pg_time::PgTimestamp(at))
+    .fetch_all(&mut *conn)
+    .await
+    .map_err(db_err)?;
+    rows.iter()
+        .map(|row| {
+            Ok(RefusalAt {
+                stored: row_to_stored(row)?,
+                recorded_at: row.try_get("at").map_err(db_err)?,
+                changed_since: row.try_get("changed_since").map_err(db_err)?,
+            })
+        })
+        .collect()
+}
+
 /// The current version of one refusal of one patient record.
 ///
 /// # Errors

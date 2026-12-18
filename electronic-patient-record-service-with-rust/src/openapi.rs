@@ -1402,6 +1402,32 @@ fn treatment_refusal_schemas() -> Value {
                     "stands": {"type": "integer"}, "doubted": {"type": "integer"}, "identity_uncertain": {"type": "integer"},
                     "withdrawn": {"type": "integer"}}}
             }
+        },
+        "TreatmentRefusalAsAt": {
+            "type": "object", "required": ["id", "patient_id", "version", "author", "refusal", "recorded_at", "changed_since", "from_merged_record"],
+            "properties": {
+                "id": {"type": "string"}, "patient_id": {"type": "string"},
+                "version": {"type": "integer"}, "author": {"type": "string"},
+                "refusal": {"$ref": "#/components/schemas/TreatmentRefusalRecord"},
+                "recorded_at": {"type": "string", "description": "When that version was written, UTC."},
+                "changed_since": {"type": "boolean", "description": "A later version exists: this is no longer what the record says."},
+                "from_merged_record": {"type": "boolean", "description": "On a record that was merged into this one then."}
+            }
+        },
+        "TreatmentRefusalsAsAt": {
+            "type": "object", "required": ["basis", "left_out", "as_at", "read_at", "refusals", "summary"],
+            "description": "The refusals of treatment and their summary as they stood at `as_at`. It is not the record as it stands now. none-recorded is what had been stored by then and never that nothing was refused.",
+            "properties": {
+                "basis": {"const": crate::controllers::RECONSTRUCTION, "description": "Rebuilt from the versions that were stored. Not what anyone was shown: never use it to say what a clinician saw."},
+                "left_out": {"type": "array", "items": {"enum": crate::controllers::LEFT_OUT}, "description": "What could have changed what was seen, and is not here."},
+                "as_at": {"type": "string", "description": "UTC."},
+                "read_at": {"type": "string", "description": "UTC."},
+                "refusals": {"type": "array", "items": {"$ref": "#/components/schemas/TreatmentRefusalAsAt"}},
+                "summary": {"type": "object", "required": ["state"], "properties": {
+                    "state": {"enum": ["recorded", "all-withdrawn", "none-recorded"]},
+                    "stands": {"type": "integer"}, "doubted": {"type": "integer"}, "identity_uncertain": {"type": "integer"},
+                    "withdrawn": {"type": "integer"}}}
+            }
         }
     })
 }
@@ -3277,6 +3303,12 @@ const READS: &[(&str, &str, &str, &[&str])] = &[
     ),
     (
         "GET",
+        "/api/patients/{id}/treatment-refusals/as-at",
+        "TreatmentRefusalsAsAt",
+        &["time"],
+    ),
+    (
+        "GET",
         "/api/patients/{id}/decision-ability",
         "JudgementList",
         &[],
@@ -4622,6 +4654,7 @@ mod tests {
             "/api/patients/{id}/problems/as-at",
             "/api/patients/{id}/relative-history/as-at",
             "/api/patients/{id}/compatibility-typing/as-at",
+            "/api/patients/{id}/treatment-refusals/as-at",
         ] {
             let get = &doc["paths"][path]["get"];
             let time = get["parameters"]
@@ -4979,6 +5012,27 @@ mod tests {
         let mut item = properties("StoredTreatmentRefusal");
         item.insert("from_merged_record".into());
         assert_eq!(keys(&listed), item);
+        let past = crate::controllers::treatment_refusals::RefusalsAsAt {
+            basis: crate::controllers::RECONSTRUCTION,
+            left_out: crate::controllers::LEFT_OUT,
+            as_at: "t".into(),
+            read_at: "t".into(),
+            refusals: vec![crate::controllers::treatment_refusals::ListedAt {
+                then: crate::treatment_refusals_store::RefusalAt {
+                    stored: stored.clone(),
+                    recorded_at: "t".into(),
+                    changed_since: false,
+                },
+                from_merged_record: false,
+            }],
+            summary: Summary::NoneRecorded,
+        };
+        let past = serde_json::to_value(past).unwrap();
+        assert_eq!(keys(&past), properties("TreatmentRefusalsAsAt"));
+        assert_eq!(
+            keys(&past["refusals"][0]),
+            properties("TreatmentRefusalAsAt")
+        );
         // Each summary state the schema names is one the type writes, with its counts.
         let summary = &schema["TreatmentRefusalList"]["properties"]["summary"]["properties"];
         let counts: std::collections::BTreeSet<String> =

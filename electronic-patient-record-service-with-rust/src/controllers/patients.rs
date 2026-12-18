@@ -968,6 +968,10 @@ pub fn routes() -> Routes {
             get(super::treatment_refusals::list),
         )
         .add(
+            "/{id}/treatment-refusals/as-at",
+            get(super::treatment_refusals::as_at),
+        )
+        .add(
             "/{id}/treatment-refusals/{refusal_id}",
             put(super::treatment_refusals::update),
         )

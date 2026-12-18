@@ -1,6 +1,6 @@
 # Reads as at a time (EH-2)
 
-**Built 2026-11-24** in the service, for allergies (with their statement and banner), the problem list and relative history. **A screen since 2026-12-18** (below), unreviewed. NOT FOR CLINICAL USE. Hazard H-068. The idea's source is openEHR's `version_at_time` ([lessons](../lessons/openehr-rust/index.md)).
+**Built 2026-11-24** in the service, for allergies (with their statement and banner), the problem list and relative history, **and for refusals of treatment since 2026-12-18** (not on the screen yet). **A screen since 2026-12-18** (below), unreviewed. NOT FOR CLINICAL USE. Hazard H-068. The idea's source is openEHR's `version_at_time` ([lessons](../lessons/openehr-rust/index.md)).
 
 ## What it answers
 
@@ -14,6 +14,10 @@
 4. **Access is decided as it stands today**: role, relationship, purpose, consent. Someone who may not see the list now may not see it as at a time.
 5. The answer carries `as_at` and `read_at`, and the audit row holds the time asked for.
 6. **It says what it is** (AG-7): `basis` is `reconstruction-of-stored-versions`, and `left_out` lists what could have changed what was seen: amendment notices, the access rules and the identity at the time, what a screen showed, and whether a write in progress had finished. It never says what a clinician saw or knew.
+
+## Refusals of treatment (EH-15, 2026-12-18)
+
+`GET /api/patients/{id}/treatment-refusals/as-at?time=` answers whether a refusal was on the record when a treatment was given. The rules above hold. Each refusal says when its version was written, whether the record has changed since, and whether it was on a record merged into this one **then**. The summary is worked out from the list as it was: `none-recorded` is what had been stored by then, never that nothing was refused. It does not say that a refusal was valid, that anyone had seen it, or that it applied.
 
 ## The screen (EH-15, 2026-12-18)
 
@@ -39,4 +43,4 @@
   for "now" for this reason (`db_now` in `tests/entries_store.rs`).
 - Consent, relationships and the patient's identity are not given as at the time. A patient who exists now is enough; whether they were registered then is not asked.
 - Amendment notices are not part of the answer.
-- Observations, results, referrals, adjustments and the rest have no such read yet (EH-15).
+- Observations, results, referrals, adjustments, implants and the rest have no such read yet (EH-15).
