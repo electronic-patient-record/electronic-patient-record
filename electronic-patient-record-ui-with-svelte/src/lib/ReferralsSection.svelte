@@ -182,6 +182,7 @@
             · {TEXT.referralPriorities[r.referral.priority]}
             · {TEXT.referralStates[r.state]}
             · {siteWhenText(r.recorded_at, siteZone)}
+            {#if r.patient_id !== patientId}· {TEXT.refusalFromMerged}{/if}
             {#if PROVISIONAL.includes(r.state)}
               <p role="note">{TEXT.referralProvisional}</p>
             {/if}

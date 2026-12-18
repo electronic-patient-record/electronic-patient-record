@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - The referral list says which came from a merged record (CQ-76)
+
+- **Added, clinical:** a referral made on a record that is now merged into the open one is marked "on a merged record" in the patient page's list, with the words the other sections already use (H-020). Its steps are taken from the open chart.
+- **Not done / not verified:** tested against stubbed answers, not a running service. The mark does not name the other record. The words are machine-written and unreviewed outside English. Tasks raised by a referral still name only the old record.
+
 ## 2026-12-18 - A merge no longer hides the old record's referrals (CQ-76)
 
 - **Fixed, clinical:** once two records were merged, the old record's referrals were missing from the surviving chart, and no step could be taken on them from there (H-020). They are now in its list, with their history, next steps and suspicions, and a redirected one can be replaced from it. Each still names the record it was made on, and what is written goes on that record, so an unmerge puts them back. From any other chart a referral's id is still a miss.

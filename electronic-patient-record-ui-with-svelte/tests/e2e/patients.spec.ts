@@ -7460,6 +7460,62 @@ test("a clinician sends a referral and takes a step; the service's list of next 
   await expect(page.getByRole("button", { name: /^Accept/ })).toHaveCount(0);
 });
 
+// CQ-76: a merge hides no referral, and the surviving chart says which were made on the other record.
+test("a referral from a merged record is marked, and its step is taken on the chart that is open", async ({
+  page,
+}) => {
+  const R = (id: string, patient: string, recipient: string) => ({
+    id,
+    version: 1,
+    author: "dr",
+    recorded_at: "2026-10-21T09:00:00.000000Z",
+    patient_id: patient,
+    state: "requested",
+    referral: {
+      recipient,
+      reason: "Chest pain",
+      question: "Please assess",
+      priority: "urgent",
+    },
+    next: [{ event: "accept", by: "recipient", needs_note: false }],
+  });
+  const theirs = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const stepped: string[] = [];
+  await stubAllergies(page);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  await page.route("**/api/proxy/api/patients/*/referrals", (route) =>
+    json(route, 200, {
+      referrals: [
+        R("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", ANN.id, "Own clinic"),
+        R(theirs, "dddddddd-dddd-4ddd-8ddd-dddddddddddd", "Their clinic"),
+      ],
+    }),
+  );
+  await page.route(
+    "**/api/proxy/api/patients/*/referrals/*/events",
+    (route) => {
+      stepped.push(new URL(route.request().url()).pathname);
+      return json(route, 200, R(theirs, ANN.id, "Their clinic"));
+    },
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const item = (name: string) =>
+    page.getByRole("listitem").filter({ hasText: name });
+  await expect(item("Their clinic")).toContainText("on a merged record");
+  await expect(item("Own clinic")).toBeVisible();
+  await expect(item("Own clinic")).not.toContainText("on a merged record");
+  await axe(page);
+  await item("Their clinic")
+    .getByRole("button", { name: /^Accept/ })
+    .click();
+  await expect(page.getByText("Done.", { exact: true })).toBeVisible();
+  expect(stepped).toEqual([
+    `/api/proxy/api/patients/${ANN.id}/referrals/${theirs}/events`,
+  ]);
+});
+
 test("a referral typed after a downtime carries when it was made and why it is late", async ({
   page,
 }) => {
