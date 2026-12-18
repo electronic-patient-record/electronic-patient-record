@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The hostile-input sweep sends percent signs and broken escapes (PA-12)
+
+- **Added:** the seeded sweep over every route, with login off and as every role, now also sends values holding a literal percent sign, and escapes as they are: bytes that are not UTF-8, a surrogate, an overlong or escaped slash, a broken or cut-off escape. It sent none of these before. A test that needs no database holds it to sending each one.
+- **Checked:** 16,000 requests on three seeds found no panic, no 500 and no leak, so no fault was found or fixed. A panic planted on `%25`, and one on `%FF`, each failed both sweeps under the seed CI uses; both were removed.
+- **Not done / not verified:** routes are picked at random, so one run does not promise to hit each; as a role, most answers are a 403. The same seed now sends other requests than it did before today.
+
 ## 2026-12-18 - The dependency holds re-checked, and the advisory expiry test sees again (CQ-45, OS-12)
 
 - **Fixed:** `tests/advisory_expiry.rs`, which must fail when an ignored advisory has no expiry date or a past one, read only entries written as a quoted id. The entries of `deny.toml` are tables, with the date in the comment above, so it checked none of them and passed. It now checks every entry of the list, in any form, with the comment directly above it. With one real date set in the past, and with one removed, it passed before and fails now. No date had passed meanwhile.

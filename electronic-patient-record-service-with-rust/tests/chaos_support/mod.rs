@@ -52,6 +52,13 @@ pub fn junk_string(r: &mut Rng) -> String {
         "<script>alert(1)</script>".into(),
         "{{7*7}}".into(),
         "${jndi:ldap://x}".into(),
+        // A percent sign in the value itself: escaped once by [`encode`], so a handler that decodes twice, or takes it
+        // for a pattern or a format, meets it.
+        "100%".into(),
+        "%".into(),
+        "%00".into(),
+        "%2e%2e%2f".into(),
+        "%s%n".into(),
         long,
         "null".into(),
         "true".into(),
@@ -151,6 +158,46 @@ pub fn encode(s: &str) -> String {
         .collect()
 }
 
+/// Escapes sent as they are, which [`encode`] never makes: bytes that are not UTF-8, a surrogate, an overlong slash, a
+/// broken or cut-off escape, and an escaped slash, dot or NUL.
+pub const RAW: &[&str] = &[
+    "%FF",
+    "%C3%28",
+    "%ED%A0%80",
+    "%C0%AF",
+    "%zz",
+    "%2",
+    "%",
+    "%2F",
+    "%2e%2e%2fetc",
+    "%00",
+    "%2525",
+];
+
+/// One hostile value for a path segment or a query value: mostly a string, escaped; sometimes a raw escape.
+pub fn hostile(r: &mut Rng) -> String {
+    if r.chance(15) {
+        (*r.pick(RAW)).to_string()
+    } else {
+        encode(&junk_string(r))
+    }
+}
+
+/// A path template with every parameter filled in.
+pub fn fill(r: &mut Rng, template: &str) -> String {
+    template
+        .split('/')
+        .map(|seg| {
+            if seg.starts_with('{') && seg.ends_with('}') {
+                hostile(r)
+            } else {
+                seg.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
 pub fn query(r: &mut Rng) -> String {
     if r.chance(50) {
         return String::new();
@@ -163,7 +210,7 @@ pub fn query(r: &mut Rng) -> String {
             } else {
                 junk_string(r)
             };
-            format!("{}={}", encode(&k), encode(&junk_string(r)))
+            format!("{}={}", encode(&k), hostile(r))
         })
         .collect();
     format!("?{}", pairs.join("&"))
@@ -249,17 +296,7 @@ pub async fn monkey(
     for _ in 0..iterations {
         let (methods, template) = r.pick(&table).clone();
         let method = r.pick(&methods).clone();
-        let path: String = template
-            .split('/')
-            .map(|seg| {
-                if seg.starts_with('{') && seg.ends_with('}') {
-                    encode(&junk_string(&mut r))
-                } else {
-                    seg.to_string()
-                }
-            })
-            .collect::<Vec<_>>()
-            .join("/");
+        let path = fill(&mut r, &template);
         let url = format!("{path}{}", query(&mut r));
         let mut req = server.method(method.clone(), &url);
         if let Some((h, v)) = r.pick(callers).clone() {
@@ -315,4 +352,27 @@ pub async fn monkey(
         }
     }
     (seen, failures)
+}
+
+/// PA-12: what the sweep claims to send, it sends, within the length CI runs. Needs no database.
+#[test]
+fn the_monkey_sends_a_literal_percent_sign_and_every_raw_escape() {
+    let mut r = Rng(20_261_028);
+    let mut paths = Vec::new();
+    let mut queries = Vec::new();
+    for _ in 0..2000 {
+        paths.push(fill(&mut r, "/api/patients/{id}/referrals/{referral_id}"));
+        queries.push(query(&mut r));
+    }
+    for raw in RAW {
+        let segment = |p: &String| p.split('/').any(|s| s == *raw);
+        assert!(paths.iter().any(segment), "{raw} is never a path segment");
+        let value = |q: &String| q.split(['&', '?']).any(|p| p.ends_with(&format!("={raw}")));
+        assert!(queries.iter().any(value), "{raw} is never a query value");
+    }
+    assert!(paths.iter().any(|p| p.contains("100%25")), "a literal %");
+    assert!(
+        paths.iter().all(|p| p.starts_with("/api/patients/")),
+        "only parameters are filled"
+    );
 }
