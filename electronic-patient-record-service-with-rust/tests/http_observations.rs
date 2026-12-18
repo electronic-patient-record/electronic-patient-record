@@ -549,3 +549,118 @@ async fn the_observations_as_at_a_time_are_those_written_by_then_with_the_merges
     })
     .await;
 }
+
+/// PN-3, H-095, H-096: a pain number is refused without its scale, and one not given is a reason and never 0.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_pain_score_names_its_scale_and_one_not_given_is_a_reason_never_zero() {
+    let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let settings: Vec<(&str, &str)> = vec![("DB_URL", &db_url)];
+    request_with::<App, _, _>(&settings, |server, _ctx| async move {
+        let family = format!("pain{}", nanos());
+        let made = server
+            .post("/api/patients")
+            .json(&json!({ "patient": serde_json::to_value(Patient {
+                names: vec![HumanName { family: Some(family.clone()), given: vec![family] }],
+                birth_date: Some(dob()),
+                ..Default::default()
+            }).unwrap() }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let pid = made.json::<Value>()["id"].as_str().unwrap().to_string();
+        let path = format!("/api/patients/{pid}/observations");
+        let at = electronic_patient_record::clock::rfc3339_offset(
+            jiff::Timestamp::now() - jiff::SignedDuration::from_hours(1),
+        );
+        let send = |mut o: Value| {
+            o["effective_at"] = json!(at);
+            o["status"] = json!("final");
+            json!({ "observation": o })
+        };
+        for (o, code) in [
+            // Pain severity with no scale named; then FACES, refused whole until it is decided.
+            (
+                json!({ "code": "38208-5", "value": 6, "unit": "{score}" }),
+                "code_unsupported",
+            ),
+            (
+                json!({ "code": "38221-8", "value": 5, "unit": "{score}" }),
+                "code_unsupported",
+            ),
+            (json!({ "code": "72514-3", "value": 6 }), "unit_missing"),
+            (
+                json!({ "code": "72514-3", "value": 5.5, "unit": "{score}" }),
+                "value_not_whole",
+            ),
+            (
+                json!({ "code": "72514-3", "value": 11, "unit": "{score}" }),
+                "value_implausible",
+            ),
+            (
+                json!({ "code": "72514-3", "value": 2, "unit": "{score}", "range": { "high": 3 } }),
+                "range_not_used",
+            ),
+            (
+                json!({ "code": "72514-3", "absent_reason": "failed" }),
+                "reason_not_used",
+            ),
+            (
+                json!({ "code": "8867-4", "absent_reason": "asleep" }),
+                "reason_not_used",
+            ),
+            (json!({ "code": "72514-3" }), "value_missing"),
+        ] {
+            let r = server.post(&path).json(&send(o.clone())).await;
+            assert_eq!(
+                r.status_code(),
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "{o} {}",
+                r.text()
+            );
+            assert_eq!(r.json::<Value>()["error_codes"], json!([code]), "{o}");
+        }
+        let listed = server.get(&path).await.json::<Value>();
+        assert_eq!(
+            listed["observations"],
+            json!([]),
+            "a refused score is not stored"
+        );
+
+        for o in [
+            json!({ "code": "72514-3", "value": 0, "unit": "{score}" }),
+            json!({ "code": "72514-3", "absent_reason": "asleep" }),
+        ] {
+            let r = server.post(&path).json(&send(o)).await;
+            assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+        }
+        let listed = server.get(&path).await.json::<Value>();
+        let rows = listed["observations"].as_array().unwrap();
+        assert_eq!(rows.len(), 2);
+        let scored = rows.iter().find(|r| r["absent_reason"].is_null()).unwrap();
+        assert_eq!(scored["value"], 0.0, "zero is a score");
+        assert!(scored["flag"].is_null());
+        let asleep = rows
+            .iter()
+            .find(|r| r["absent_reason"] == "asleep")
+            .unwrap();
+        assert!(asleep["value"].is_null(), "never 0: {asleep}");
+
+        let sent = server
+            .get(&format!("/fhir/R4/Observation?patient={pid}"))
+            .await
+            .json::<Value>();
+        let sent: Vec<&Value> = sent["entry"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| &e["resource"])
+            .collect();
+        assert!(sent.iter().any(|o| o["valueInteger"] == 0));
+        assert!(
+            sent.iter()
+                .any(|o| o["dataAbsentReason"]["text"] == "asleep"
+                    && o.get("valueInteger").is_none())
+        );
+    })
+    .await;
+}

@@ -1,6 +1,6 @@
 # Pain scores (PN-2)
 
-**Not built.** This is the model the pain tasks (PN-3 to PN-9) build to. **NOT FOR CLINICAL USE.** Background and the
+**Built in part (2026-12-18):** the service takes, refuses, stores and exports the numeric scale (PN-3), and the pages show it. Entry on a page (PN-4), FACES (PN-6), a link from a reassessment (PN-8) and the rest are not built. This is the model the pain tasks (PN-3 to PN-9) build to. **NOT FOR CLINICAL USE.** Background and the
 licence reading are in [plan.md §16](../../plan.md). The hazards are H-095 to H-100 in
 [the hazard log](../../governance/clinical-safety/hazard-log.csv).
 
@@ -92,4 +92,4 @@ are illustrative.
 - Observer scales and their codes (OQ-P3, PN-10).
 - Whether `partOf` or an extension carries the intervention, once RC-6 and the medication administration record exist.
 
-Not verified: the examples were not run through the FHIR validator, because no service code renders pain yet.
+Not verified: neither the examples nor the service's own pain Observations were run through the FHIR validator. The service sends no `partOf` or `derivedFrom` (PN-8), and no unit: FHIR's integer has none.

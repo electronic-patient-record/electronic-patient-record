@@ -1,5 +1,4 @@
-//! Vitals and observations (RC-6), first slice: the rules, pure. Nothing calls this yet, so **nothing a
-//! clinician sees has changed**: there is no store, route or screen for an observation.
+//! Vitals and observations (RC-6): the rules, pure.
 //!
 //! An [`Observation`] is one measured value for one LOINC code, with its UCUM unit and, if the sender gave
 //! them, a reference range and a critical range. [`validate`] says what is wrong with one before it is
@@ -13,6 +12,8 @@
 //!   converting °F to °C or lb to kg here would be a second place for an error to hide.
 //! - **Absent evidence is `null` with a reason, never zero.** No value needs an [`AbsentReason`]; a value
 //!   and a reason together are refused; zero is a value like any other and must pass the plausibility bounds.
+//! - **A pain score names its scale** (PN-3): the code is the instrument. It is a whole number, has reasons of its own
+//!   for no score ("asleep" is not "declined"), and takes no range, so it is never called normal ([`is_score`]).
 //! - **Implausible values are refused**, not flagged (a systolic pressure of 3 is a slip of the keys). The
 //!   bounds in [`SUPPORTED`] are wide guesses at what is physically possible, **not clinical limits**.
 //! - **The range is the sender's.** No table of normal values is held, so with no range the flag is `None`
@@ -86,7 +87,23 @@ pub const SUPPORTED: &[Supported] = &[
         min: 20.0,
         max: 280.0,
     }, // body height
+    Supported {
+        loinc: PAIN_NUMERIC,
+        unit: "{score}",
+        min: 0.0,
+        max: 10.0,
+    }, // pain, the patient's own number from 0 to 10
 ];
+
+/// Pain as the patient's own number from 0 to 10 (PN-3, `spec/pain`). The code is the instrument, so a number can not be
+/// sent without one, and the codes of other pain scales are refused until each is decided (OQ-P1 to OQ-P3).
+pub const PAIN_NUMERIC: &str = "72514-3";
+
+/// Whether the code is a score a patient gives: a whole number with no normal range, and its own reasons for none.
+#[must_use]
+pub fn is_score(loinc: &str) -> bool {
+    loinc == PAIN_NUMERIC
+}
 
 /// The entry for a LOINC code, if supported.
 #[must_use]
@@ -106,6 +123,27 @@ pub enum AbsentReason {
     Failed,
     /// The result is not known.
     Unknown,
+    /// Nobody asked the patient. For a score only, as are the two below.
+    NotAsked,
+    /// The patient could not say.
+    UnableToSelfReport,
+    /// The patient was asleep.
+    Asleep,
+}
+
+impl AbsentReason {
+    /// Whether the reason is one for a score (`score`) or for a measurement. A pain score that "failed" would not say
+    /// whether the patient was asked, and a heart rate is not missing because nobody asked.
+    #[must_use]
+    pub fn fits(self, score: bool) -> bool {
+        match self {
+            AbsentReason::Declined => true,
+            AbsentReason::NotDone | AbsentReason::Failed | AbsentReason::Unknown => !score,
+            AbsentReason::NotAsked | AbsentReason::UnableToSelfReport | AbsentReason::Asleep => {
+                score
+            }
+        }
+    }
 }
 
 /// A range of values. Either end may be absent; an absent end is unbounded.
@@ -215,8 +253,8 @@ fn range_problem(name: &str, r: &Range) -> Option<String> {
 
 /// What is wrong with an observation, each as a stable code and a sentence, in a fixed order; empty if
 /// nothing. Codes: `code_unsupported`, `value_missing`, `value_and_reason`, `value_not_finite`,
-/// `unit_missing`, `unit_mismatch`, `value_implausible`, `range_invalid`, `critical_range_invalid`,
-/// `critical_inside_range`.
+/// `unit_missing`, `unit_mismatch`, `value_implausible`, `value_not_whole`, `reason_not_used`, `range_not_used`,
+/// `range_invalid`, `critical_range_invalid`, `critical_inside_range`.
 #[must_use]
 pub fn validate(o: &Observation) -> Vec<(&'static str, String)> {
     let mut problems = Vec::new();
@@ -271,6 +309,25 @@ pub fn validate(o: &Observation) -> Vec<(&'static str, String)> {
                     "{v} is outside what is possible for this code ({} to {})",
                     s.min, s.max
                 ),
+            ));
+        }
+    }
+    if let Some(s) = spec {
+        let score = is_score(s.loinc);
+        if score && o.value.is_some_and(|v| v.fract().abs() > 0.0_f64) {
+            problems.push(("value_not_whole", "a score is a whole number".to_string()));
+        }
+        if o.absent_reason.is_some_and(|r| !r.fits(score)) {
+            problems.push((
+                "reason_not_used",
+                "this reason for no value is not one for this code".to_string(),
+            ));
+        }
+        // A range would give a flag, and "normal" beside a pain score would be read as no need to act.
+        if score && (bounded(o.range).is_some() || bounded(o.critical).is_some()) {
+            problems.push((
+                "range_not_used",
+                "a pain score has no reference or critical range".to_string(),
             ));
         }
     }
@@ -363,6 +420,8 @@ mod tests {
     #[test]
     fn every_supported_code_accepts_a_value_at_each_bound_and_refuses_just_outside() {
         for s in SUPPORTED {
+            // The next number outside: a score is whole, so a fraction would be refused for that as well.
+            let step = if is_score(s.loinc) { 1.0 } else { 0.001 };
             assert!(
                 validate(&obs(s.loinc, s.min, s.unit)).is_empty(),
                 "{} min",
@@ -374,13 +433,13 @@ mod tests {
                 s.loinc
             );
             assert_eq!(
-                codes(&obs(s.loinc, s.min - 0.001, s.unit)),
+                codes(&obs(s.loinc, s.min - step, s.unit)),
                 ["value_implausible"],
                 "{}",
                 s.loinc
             );
             assert_eq!(
-                codes(&obs(s.loinc, s.max + 0.001, s.unit)),
+                codes(&obs(s.loinc, s.max + step, s.unit)),
                 ["value_implausible"],
                 "{}",
                 s.loinc
@@ -389,15 +448,19 @@ mod tests {
     }
 
     #[test]
-    fn zero_is_a_value_not_an_absence_and_is_refused_for_every_vital() {
-        for s in SUPPORTED {
-            assert_eq!(
-                codes(&obs(s.loinc, 0.0, s.unit)),
-                ["value_implausible"],
-                "{}",
-                s.loinc
-            );
-        }
+    fn zero_is_a_value_not_an_absence_and_is_refused_for_every_vital_but_a_pain_score() {
+        let takes_zero: Vec<&str> = SUPPORTED
+            .iter()
+            .filter(|s| match codes(&obs(s.loinc, 0.0, s.unit)).as_slice() {
+                [] => true,
+                other => {
+                    assert_eq!(other, ["value_implausible"], "{}", s.loinc);
+                    false
+                }
+            })
+            .map(|s| s.loinc)
+            .collect();
+        assert_eq!(takes_zero, [PAIN_NUMERIC], "no pain is a score");
     }
 
     #[test]
@@ -406,7 +469,13 @@ mod tests {
         seen.sort_unstable();
         seen.dedup();
         assert_eq!(seen.len(), SUPPORTED.len());
-        assert_eq!(SUPPORTED.len(), 8);
+        assert_eq!(SUPPORTED.len(), 9);
+        let scores: Vec<&str> = SUPPORTED
+            .iter()
+            .map(|s| s.loinc)
+            .filter(|c| is_score(c))
+            .collect();
+        assert_eq!(scores, [PAIN_NUMERIC]);
         assert_eq!(supported("8310-5").map(|s| s.unit), Some("Cel"));
         assert!(supported("2160-0").is_none());
     }
@@ -666,6 +735,87 @@ mod tests {
         });
         assert_eq!(bounded(one), one);
         assert_eq!(bounded(None), None);
+    }
+
+    fn pain(value: Option<f64>, absent_reason: Option<AbsentReason>) -> Observation {
+        Observation {
+            code: PAIN_NUMERIC.into(),
+            value,
+            unit: value.map(|_| "{score}".into()),
+            absent_reason,
+            range: None,
+            critical: None,
+        }
+    }
+
+    #[test]
+    fn a_pain_score_is_a_whole_number_from_0_to_10_and_0_is_a_score() {
+        for v in 0..=10 {
+            assert!(validate(&pain(Some(f64::from(v)), None)).is_empty(), "{v}");
+        }
+        assert_eq!(codes(&pain(Some(5.5), None)), ["value_not_whole"]);
+        for v in [-1.0, 11.0] {
+            assert_eq!(codes(&pain(Some(v), None)), ["value_implausible"], "{v}");
+        }
+        assert!(
+            validate(&heart(71.5)).is_empty(),
+            "a measurement need not be whole"
+        );
+    }
+
+    #[test]
+    fn a_pain_number_without_a_scale_or_on_one_not_decided_is_refused() {
+        // Pain severity with no scale named, then Wong-Baker FACES, which is refused whole until OQ-P1 and OQ-P2.
+        for code in ["38208-5", "38221-8"] {
+            for v in [5.0, 6.0] {
+                let mut o = pain(Some(v), None);
+                o.code = code.into();
+                assert_eq!(codes(&o), ["code_unsupported"], "{code} {v}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_score_and_a_measurement_have_their_own_reasons_for_none() {
+        use AbsentReason::{
+            Asleep, Declined, Failed, NotAsked, NotDone, UnableToSelfReport, Unknown,
+        };
+        for (reason, score, measurement) in [
+            (Declined, true, true),
+            (NotAsked, true, false),
+            (UnableToSelfReport, true, false),
+            (Asleep, true, false),
+            (NotDone, false, true),
+            (Failed, false, true),
+            (Unknown, false, true),
+        ] {
+            let mut beat = heart(70.0);
+            beat.value = None;
+            beat.unit = None;
+            beat.absent_reason = Some(reason);
+            for (o, fits) in [(pain(None, Some(reason)), score), (beat, measurement)] {
+                let want: &[&str] = if fits { &[] } else { &["reason_not_used"] };
+                assert_eq!(codes(&o), want, "{reason:?} {}", o.code);
+            }
+        }
+        assert_eq!(codes(&pain(None, None)), ["value_missing"]);
+        let both = pain(Some(0.0), Some(Asleep));
+        assert_eq!(codes(&both), ["value_and_reason"]);
+    }
+
+    #[test]
+    fn a_pain_score_takes_no_range_so_it_is_never_called_normal() {
+        let range = Some(Range {
+            low: Some(0.0),
+            high: Some(3.0),
+        });
+        let mut o = pain(Some(2.0), None);
+        o.range = range;
+        assert_eq!(codes(&o), ["range_not_used"]);
+        o.range = None;
+        o.critical = range;
+        assert_eq!(codes(&o), ["range_not_used"]);
+        assert_eq!(flag(&pain(Some(2.0), None)), None);
     }
 
     #[test]

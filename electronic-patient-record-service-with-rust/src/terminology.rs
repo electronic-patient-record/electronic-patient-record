@@ -183,6 +183,11 @@ const CODES: &[(&str, &str, &str)] = &[
     ),
     (LOINC, "29463-7", "Body weight"),
     (LOINC, "8302-2", "Body height"),
+    (
+        LOINC,
+        "72514-3",
+        "Pain severity - 0-10 verbal numeric rating [Score] - Reported",
+    ),
     (SNOMED, "22298006", "Myocardial infarction (disorder)"),
     (SNOMED, "364075005", "Heart rate (observable entity)"),
 ];

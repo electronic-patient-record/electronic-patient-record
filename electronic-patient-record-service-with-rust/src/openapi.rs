@@ -711,12 +711,12 @@ fn observation_schemas() -> Value {
     json!({
         "ObservationRecord": {
             "type": "object", "required": ["code", "effective_at", "status"],
-            "description": "A vital sign. A value needs a unit; no value needs an absent_reason; absence is never zero.",
+            "description": "A vital sign, or a pain score (LOINC 72514-3, a whole number from 0 to 10, unit {score}, with no range). A value needs a unit; no value needs an absent_reason; absence is never zero.",
             "properties": {
                 "code": {"type": "string", "description": "LOINC."},
                 "value": {"type": "number"},
                 "unit": {"type": "string", "description": "UCUM; required with a value."},
-                "absent_reason": {"enum": ["not-done", "declined", "failed", "unknown"]},
+                "absent_reason": {"enum": ["not-done", "declined", "failed", "unknown", "not-asked", "unable-to-self-report", "asleep"], "description": "The last three are for a pain score only; not-done, failed and unknown are not for one."},
                 "range": {"type": "object", "properties": {"low": {"type": "number"}, "high": {"type": "number"}}, "description": "Either end may be absent (unbounded); inclusive."}, "critical": {"type": "object", "properties": {"low": {"type": "number"}, "high": {"type": "number"}}, "description": "Either end may be absent (unbounded); inclusive."},
                 "effective_at": {"type": "string", "description": "RFC 3339; stored and returned in UTC."},
                 "status": {"enum": ["final", "entered-in-error"]}
@@ -733,7 +733,7 @@ fn observation_schemas() -> Value {
                 "flag": {"enum": ["critical-low", "low", "normal", "high", "critical-high", null],
                          "description": "Computed now; null when it cannot be said."},
                 "code": {"type": "string"}, "value": {"type": "number"}, "unit": {"type": "string"},
-                "absent_reason": {"enum": ["not-done", "declined", "failed", "unknown"]},
+                "absent_reason": {"enum": ["not-done", "declined", "failed", "unknown", "not-asked", "unable-to-self-report", "asleep"], "description": "The last three are for a pain score only; not-done, failed and unknown are not for one."},
                 "range": {"type": "object", "properties": {"low": {"type": "number"}, "high": {"type": "number"}}, "description": "Either end may be absent (unbounded); inclusive."}, "critical": {"type": "object", "properties": {"low": {"type": "number"}, "high": {"type": "number"}}, "description": "Either end may be absent (unbounded); inclusive."},
                 "effective_at": {"type": "string"},
                 "status": {"enum": ["final", "entered-in-error"]}
@@ -5162,7 +5162,10 @@ mod tests {
                     AbsentReason::NotDone,
                     AbsentReason::Declined,
                     AbsentReason::Failed,
-                    AbsentReason::Unknown
+                    AbsentReason::Unknown,
+                    AbsentReason::NotAsked,
+                    AbsentReason::UnableToSelfReport,
+                    AbsentReason::Asleep
                 ]
                 .map(|r| serde_json::to_value(r).unwrap())
                 .to_vec()

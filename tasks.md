@@ -1106,10 +1106,10 @@ first, and no face artwork enters the repo before PN-1 is done.
   72514-3 and 38221-8 **[uncertain]**), and lists the `dataAbsentReason`s (unable to self-report, declined, not
   asked, asleep).
   **Acceptance:** `spec/` page merged with the FHIR mapping and a worked example. Depends on RC-6.
-- [ ] **PN-3 (M) — Pain observation validation.** Server rules: instrument required, value in range for the
+- [x] **PN-3 (M) — Pain observation validation.** Server rules: instrument required, value in range for the
   instrument (FACES only 0, 2, 4, 6, 8, 10), UCUM `{score}`, and no bare number.
   **Acceptance:** tests show a pain value without an instrument is refused 422, a FACES 5 is refused, and an absent
-  score with a reason is stored as `null`, never 0. **First part 2026-12-18:** the pages can read a pain score, and the reasons for none (UI spec); done before the service, because a list with a reason the page does not know is refused whole.
+  score with a reason is stored as `null`, never 0. **First part 2026-12-18:** the pages can read a pain score, and the reasons for none (UI spec); done before the service, because a list with a reason the page does not know is refused whole. **Done 2026-12-18 for the numeric scale:** the service part (service spec, Observations). Every FACES value is refused, 5 among them, not only those off its scale: which values it takes waits for OQ-P1 and OQ-P2, with PN-6.
 - [ ] **PN-4 (M) — Pain entry in the UI (NRS first).** Accessible single-choice 0-10 entry with text labels, a
   keyboard path, a confirm step, and "unable to self-report" and "declined" as explicit choices.
   **Acceptance:** a Playwright test records a score by keyboard, an axe check passes, and no inline `style=""`.

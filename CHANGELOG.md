@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The service takes a pain score (PN-3; H-095, H-096)
+
+- **Added, clinical:** an observation may be a pain score: the patient's own number from 0 to 10 (LOINC 72514-3, unit `{score}`). The code names the scale, so a pain number cannot be sent without one. It must be a whole number; 0 is a score. It takes no reference or critical range, so it is never flagged and never called normal. A score not given has a reason (declined, not asked, unable to self-report, asleep) and no value.
+- **Changed, and it can break a caller:** `absent_reason` in an answer has three new values, `not-asked`, `unable-to-self-report` and `asleep`, and an observation may have the new code. A caller that refuses a word it does not know will refuse a list that holds one. The clinician UI learned them in the commit before this one.
+- **FHIR:** a score goes out as `valueInteger`; "unable to self-report" and "asleep" as `not-performed` with those words.
+- **Not done / not verified:** every Wong-Baker FACES score is refused, until its licence and value type are settled (OQ-P1, OQ-P2). A pain score cannot be entered on a page (PN-4), nor linked to the one before it or to an analgesic (PN-8). No task rule or early warning reads pain. The FHIR validator was not run on one, and no receiver has read one. No clinician has reviewed the rules.
+
 ## 2026-12-18 - The pages can read a pain score (PN-3, in part; H-095, H-096)
 
 - **Added, clinical:** wherever a vital sign is shown, a pain score on the 0 to 10 numeric scale is shown with the name of its scale, as "6/10". The page does not say "Not assessed" beside it, as it does beside a vital sign with no range: that would be read as pain nobody had assessed. A score not given says why: not asked, declined, unable to say, or asleep.

@@ -4176,11 +4176,15 @@
         "description": "A StoredObservation as it stood at a past time. The flag is worked out now, from the value and range of then.",
         "properties": {
           "absent_reason": {
+            "description": "The last three are for a pain score only; not-done, failed and unknown are not for one.",
             "enum": [
               "not-done",
               "declined",
               "failed",
-              "unknown"
+              "unknown",
+              "not-asked",
+              "unable-to-self-report",
+              "asleep"
             ]
           },
           "author": {
@@ -4300,14 +4304,18 @@
         "type": "object"
       },
       "ObservationRecord": {
-        "description": "A vital sign. A value needs a unit; no value needs an absent_reason; absence is never zero.",
+        "description": "A vital sign, or a pain score (LOINC 72514-3, a whole number from 0 to 10, unit {score}, with no range). A value needs a unit; no value needs an absent_reason; absence is never zero.",
         "properties": {
           "absent_reason": {
+            "description": "The last three are for a pain score only; not-done, failed and unknown are not for one.",
             "enum": [
               "not-done",
               "declined",
               "failed",
-              "unknown"
+              "unknown",
+              "not-asked",
+              "unable-to-self-report",
+              "asleep"
             ]
           },
           "code": {
@@ -4367,11 +4375,15 @@
         "description": "A StoredObservation plus the reason this version was written.",
         "properties": {
           "absent_reason": {
+            "description": "The last three are for a pain score only; not-done, failed and unknown are not for one.",
             "enum": [
               "not-done",
               "declined",
               "failed",
-              "unknown"
+              "unknown",
+              "not-asked",
+              "unable-to-self-report",
+              "asleep"
             ]
           },
           "author": {
@@ -7556,11 +7568,15 @@
         "description": "The ObservationRecord fields sit beside these, not under a key.",
         "properties": {
           "absent_reason": {
+            "description": "The last three are for a pain score only; not-done, failed and unknown are not for one.",
             "enum": [
               "not-done",
               "declined",
               "failed",
-              "unknown"
+              "unknown",
+              "not-asked",
+              "unable-to-self-report",
+              "asleep"
             ]
           },
           "author": {
