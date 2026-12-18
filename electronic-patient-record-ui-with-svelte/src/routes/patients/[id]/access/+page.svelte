@@ -30,6 +30,7 @@
     type StoredRelationship,
   } from "#lib/access.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
+  import { drillTitle } from "#lib/drill.js";
   import { ltr, TEXT } from "#lib/i18n.js";
   import Said from "#lib/Said.svelte";
 
@@ -238,7 +239,9 @@
   }
 </script>
 
-<svelte:head><title>{TEXT.accessTitle}</title></svelte:head>
+<svelte:head>
+  <title>{drillTitle(TEXT.accessTitle, stored?.drill)}</title>
+</svelte:head>
 
 <h1>{TEXT.accessTitle}</h1>
 <p>

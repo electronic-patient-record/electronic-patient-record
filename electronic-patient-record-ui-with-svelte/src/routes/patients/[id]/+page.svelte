@@ -46,6 +46,7 @@
   } from "#lib/patient.js";
   import { dataAge } from "#lib/data-age.js";
   import { anything } from "#lib/shape.js";
+  import { drillTitle } from "#lib/drill.js";
   import { TEXT } from "#lib/i18n.js";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
@@ -360,7 +361,9 @@
   }
 </script>
 
-<svelte:head><title>{TEXT.patientTitle}</title></svelte:head>
+<svelte:head>
+  <title>{drillTitle(TEXT.patientTitle, stored?.drill)}</title>
+</svelte:head>
 
 {#if id}
   <PrintNote

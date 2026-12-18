@@ -27,6 +27,8 @@ export type Grant = {
   expires_at: string;
   /** Unreviewed for longer than the service's limit. Absent from an older API: not overdue. */
   overdue?: boolean;
+  /** A drill or test record, not a real patient (EC-10). Absent from an older API. */
+  drill?: boolean;
 };
 export type GrantList = {
   grants: Grant[];
@@ -68,6 +70,7 @@ const GRANTS = object<GrantList>({
       granted_at: text,
       expires_at: text,
       overdue: maybe(flag),
+      drill: maybe(flag),
     }),
   ),
   limit: maybe(count),

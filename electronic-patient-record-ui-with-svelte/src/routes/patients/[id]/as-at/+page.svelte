@@ -28,6 +28,7 @@
   import DataAge from "#lib/DataAge.svelte";
   import { noAnswer, wouldLose } from "#lib/data-age.js";
   import { loadDeath, type DeathLoad } from "#lib/death.js";
+  import { drillTitle } from "#lib/drill.js";
   import { TEXT } from "#lib/i18n.js";
   import { implantFullLine } from "#lib/implants.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
@@ -238,7 +239,9 @@
   ]);
 </script>
 
-<svelte:head><title>{TEXT.asTitle}</title></svelte:head>
+<svelte:head>
+  <title>{drillTitle(TEXT.asTitle, stored?.drill)}</title>
+</svelte:head>
 
 <h1>{TEXT.asTitle}</h1>
 <p>

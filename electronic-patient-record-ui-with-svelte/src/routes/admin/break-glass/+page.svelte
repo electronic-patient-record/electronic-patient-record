@@ -7,6 +7,7 @@
   import { TEXT } from "#lib/i18n.js";
   import Said from "#lib/Said.svelte";
   import DataAge from "#lib/DataAge.svelte";
+  import DrillMark from "#lib/DrillMark.svelte";
   import { ListRead } from "#lib/list-read.svelte.js";
 
   const busy = new Busy();
@@ -94,6 +95,7 @@
     <ul>
       {#each grants as g (g.id)}
         <li>
+          <DrillMark drill={g.drill} />
           {#if g.overdue}<strong class="overdue">{TEXT.glassOverdue}</strong> ·{/if}
           {siteWhenText(g.granted_at, siteZone)} · {TEXT.glassBy}
           <code>{g.subject}</code>

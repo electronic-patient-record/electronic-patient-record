@@ -28,6 +28,7 @@
     type OwnRecord,
     type Stored,
   } from "#lib/patient.js";
+  import { drillTitle } from "#lib/drill.js";
   import { ltr, TEXT } from "#lib/i18n.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE } from "#lib/locales.js";
@@ -230,7 +231,14 @@
   };
 </script>
 
-<svelte:head><title>{TEXT.myRecordTitle}</title></svelte:head>
+<svelte:head>
+  <title
+    >{drillTitle(
+      TEXT.myRecordTitle,
+      records?.some((r) => r.patient.drill),
+    )}</title
+  >
+</svelte:head>
 
 <h1>{TEXT.myRecordTitle}</h1>
 <p>

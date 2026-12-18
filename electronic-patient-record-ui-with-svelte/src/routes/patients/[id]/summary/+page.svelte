@@ -23,6 +23,7 @@
   import PatientBanner from "#lib/PatientBanner.svelte";
   import { readPatient, type Stored } from "#lib/patient.js";
   import { latestReadings, sectionsFor } from "#lib/summary.js";
+  import { drillTitle } from "#lib/drill.js";
   import { TEXT } from "#lib/i18n.js";
   import {
     assessmentText,
@@ -148,7 +149,9 @@
   );
 </script>
 
-<svelte:head><title>{TEXT.summaryTitle}</title></svelte:head>
+<svelte:head>
+  <title>{drillTitle(TEXT.summaryTitle, stored?.drill)}</title>
+</svelte:head>
 
 {#if id}
   <PrintNote

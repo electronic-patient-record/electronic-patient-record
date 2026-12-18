@@ -2725,6 +2725,23 @@ test("a drill record says so at the top of its banner, and a real one does not",
   await expect(banner).toContainText("DRILL — NOT A REAL PATIENT");
   await expect(banner.getByRole("alert")).toHaveText(/DRILL/);
   await axe(page);
+  // And in the tab, on every page of that record.
+  for (const part of ["", "/access", "/as-at", "/emergency", "/summary"]) {
+    await page.goto(`/en-001/patients/${ANN.id}${part}`);
+    await expect(page).toHaveTitle(/^DRILL — NOT A REAL PATIENT · \S/);
+  }
+  let drill = true;
+  await page.route("**/api/proxy/api/me/patients", (route) =>
+    json(route, 200, {
+      records: [{ relationship: "self", patient: { ...ANN, drill } }],
+    }),
+  );
+  await page.goto("/en-001/my-record");
+  await expect(page).toHaveTitle(/^DRILL — NOT A REAL PATIENT · \S/);
+  drill = false;
+  await page.reload();
+  await expect(page.getByText("SMITH, Ann").first()).toBeVisible();
+  await expect(page).not.toHaveTitle(/DRILL/);
 
   // The same record from an API that does not send the flag, or sends false, carries no notice.
   for (const body of [ANN, { ...ANN, drill: false }]) {
@@ -2735,6 +2752,7 @@ test("a drill record says so at the top of its banner, and a real one does not",
     await page.goto(`/en-001/patients/${ANN.id}`);
     await expect(banner).toContainText("SMITH, Ann");
     await expect(banner).not.toContainText("DRILL");
+    await expect(page).not.toHaveTitle(/DRILL/);
   }
 });
 
@@ -9275,7 +9293,10 @@ for (const [path, shown, answer] of LISTS)
     await expect(again).toHaveCount(0);
   });
 
-for (const [path, , answer] of LISTS.filter(([p]) => !p.startsWith("admin/")))
+for (const [path, , answer] of LISTS.filter(
+  // A refused message is not yet about a patient.
+  ([p]) => !["admin/feed", "admin/referral-queue"].includes(p),
+))
   test(`the ${path} list says which entry is of a drill record (EC-10, H-033)`, async ({
     page,
   }) => {
@@ -9289,7 +9310,11 @@ for (const [path, , answer] of LISTS.filter(([p]) => !p.startsWith("admin/")))
           { ...row, [id]: "o" },
         ];
       });
-    const given = answer() as { items: Json[]; lapsed?: Json[] };
+    const given = answer() as {
+      items: Json[];
+      lapsed?: Json[];
+      grants?: Json[];
+    };
     const api = LIST_API[path] ?? path;
     await page.route(
       (url) => url.pathname.endsWith(`/api/proxy/api/${api}`),
@@ -9298,7 +9323,8 @@ for (const [path, , answer] of LISTS.filter(([p]) => !p.startsWith("admin/")))
           limit: 50,
           more: false,
           ...given,
-          items: beside(given.lapsed ?? given.items),
+          items: beside(given.lapsed ?? given.items ?? []),
+          ...(given.grants ? { grants: beside(given.grants) } : {}),
           ...(given.lapsed ? { lapsed: beside(given.lapsed) } : {}),
         }),
     );

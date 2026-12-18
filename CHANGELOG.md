@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - A drill record is named in the tab and on the emergency access to review (EC-10; H-033)
+
+- **Added, clinical:** the browser tab of every page of a drill or test record begins with "DRILL — NOT A REAL PATIENT", and so does each grant on one in the list of emergency access to review.
+- **Not done / not verified:** the UI cannot register a drill record, and who may create one is not decided. The counts in the navigation include drills. Tested with stubbed answers, not against a real service, and with no screen reader. No speaker has read the words (machine-written, 21 languages).
+
 ## 2026-12-18 - The emergency access to review says which grants are on drills (EC-10; H-033)
 
 - **Added:** each grant in `GET /api/break-glass/reviews` has `drill`, true when the patient is a drill or test record, so that a reviewer does not judge an exercise as an access to a real person's record.

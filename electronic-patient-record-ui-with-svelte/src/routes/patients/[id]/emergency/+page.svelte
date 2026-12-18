@@ -27,6 +27,7 @@
     type ListedRefusal,
     type RefusalLoad,
   } from "#lib/treatment-refusals.js";
+  import { drillTitle } from "#lib/drill.js";
   import { ltr, TEXT } from "#lib/i18n.js";
   import { lateEntryText } from "#lib/allergies.js";
   import { loadImplants, type ImplantLoad } from "#lib/implants.js";
@@ -132,7 +133,9 @@
   };
 </script>
 
-<svelte:head><title>{TEXT.emTitle}</title></svelte:head>
+<svelte:head>
+  <title>{drillTitle(TEXT.emTitle, stored?.drill)}</title>
+</svelte:head>
 
 <div class="emergency">
   {#if id}
