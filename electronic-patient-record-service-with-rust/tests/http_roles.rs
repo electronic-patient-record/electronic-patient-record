@@ -11,6 +11,7 @@
 //!   cargo test --test main http_roles:: -- --ignored --test-threads=1
 //! ```
 
+use crate::birth_dates::unshared as dob;
 use authentication_verifier::test_idp::{AUDIENCE, REALM, TestIdp};
 use axa_test::prelude::request_with;
 use axum::http::{HeaderName, HeaderValue, StatusCode};
@@ -31,23 +32,6 @@ fn tag(label: &str) -> String {
         n /= 26;
     }
     format!("{label}{letters}")
-}
-
-/// A birth date no earlier run shares, so the duplicate check does not shortlist their patients. Never the first of a month:
-/// `break_glass_store.rs` gives its patients, named "Glass-...", the fixed date 1980-01-01, and a match failed CI on 2026-12-18.
-fn dob(seed: u128) -> String {
-    let n = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos()
-        / 1000
-        + seed;
-    format!(
-        "{}-{:02}-{:02}",
-        1900 + n % 100,
-        1 + n / 100 % 12,
-        2 + n / 1200 % 27
-    )
 }
 
 fn patient(family: &str, dob: &str) -> Value {
@@ -102,7 +86,7 @@ async fn roles_consent_and_break_glass_through_the_router() {
     request_with::<App, _, _>(&settings, |server, _ctx| async move {
         let (h, v) = bearer(&admin);
         let family = tag("roles");
-        let born = dob(0);
+        let born = dob();
         let body = json!({ "patient": patient(&family, &born) });
         let first = server
             .post("/api/patients")
@@ -167,7 +151,7 @@ async fn roles_consent_and_break_glass_through_the_router() {
         let other = server
             .post("/api/patients")
             .add_header(h.clone(), v.clone())
-            .json(&json!({ "patient": patient(&tag("other"), &dob(555)) }))
+            .json(&json!({ "patient": patient(&tag("other"), &dob()) }))
             .await;
         assert_eq!(other.status_code(), StatusCode::CREATED, "{}", other.text());
         let pid = other.json::<Value>()["id"].as_str().unwrap().to_string();
@@ -278,7 +262,7 @@ async fn roles_consent_and_break_glass_through_the_router() {
         // record it is merged into, and the refusal's audit row says which record it came from.
         let (h, v) = bearer(&admin);
         let family = tag("merged");
-        let born = dob(777);
+        let born = dob();
         let person = json!({ "patient": patient(&family, &born) });
         let survivor = server
             .post("/api/patients")

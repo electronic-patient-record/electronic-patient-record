@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Tests no longer draw the same birth date by chance
+
+- **Fixed (tests only):** CI run 50341205883 failed with 409 "possible duplicate" in `http_audit_refusal`, the third such failure. Tests drew birth dates at random and their made-up names end alike, so two patients sometimes looked like one person and the duplicate check refused the second, as it should. Every such test now takes its date from `tests/birth_dates`, which gives no date twice in a run and only days 16 to 28; a test refuses a new random date, and a written out birth date with one of those days.
+- **Not done / not verified:** which two patients met in that CI run is not known: the log does not name the other. Runs on one kept database, and the test programs outside `tests/main.rs`, can still meet by chance. The duplicate check itself is unchanged.
+
 ## 2026-12-18 - The past-time page shows implants (EH-15, in part)
 
 - **Added, clinical:** "The record at a past time" lists the implants stored then, under their own heading with the time: the device, where, since when, its MRI status as recorded, whether it was taken out or entered in error, and whether the record has changed since (H-068). It uses words that were already on the record page, in every language.

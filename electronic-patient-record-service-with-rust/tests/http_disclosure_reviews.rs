@@ -92,7 +92,7 @@ async fn the_clinical_administrator_alone_sees_disclosures_due_a_look() {
     request_with::<App, _, _>(&settings, |server, ctx| async move {
         let n = nanos();
         let family = format!("disclosurereviews{n}");
-        let born = format!("19{:02}-0{}-1{}", n % 100, n % 9 + 1, n % 9);
+        let born = crate::birth_dates::unshared();
         let made = server
             .post("/api/patients")
             .add_header(admin.0.clone(), admin.1.clone())
@@ -249,42 +249,53 @@ async fn the_day_to_look_again_comes_on_the_site_s_day() {
             let found = std::sync::Arc::new(std::sync::Mutex::new((String::new(), false)));
             let out = found.clone();
             request_with::<App, _, _>(&pairs, |server, _ctx| async move {
-                let pid = match pid {
-                    Some(p) => p,
-                    None => {
-                        let n = nanos();
-                        let family = format!("disclosurezone{n}");
-                        let made = server
-                            .post("/api/patients")
-                            .add_header(admin.0.clone(), admin.1.clone())
-                            .json(&json!({ "patient": {
+                let pid =
+                    match pid {
+                        Some(p) => p,
+                        None => {
+                            let n = nanos();
+                            let family = format!("disclosurezone{n}");
+                            let made = server
+                                .post("/api/patients")
+                                .add_header(admin.0.clone(), admin.1.clone())
+                                .json(&json!({ "patient": {
                                 "names": [{ "family": family, "given": [family] }],
-                                "birth_date": format!("19{:02}-0{}-1{}", n % 100, n % 9 + 1, n % 9) },
+                                "birth_date": crate::birth_dates::unshared() },
                                 "override_reason": "test setup: a repeat run on one database" }))
-                            .await;
-                        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
-                        let pid = made.json::<Value>()["id"].as_str().unwrap().to_string();
-                        let r = server
+                                .await;
+                            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+                            let pid = made.json::<Value>()["id"].as_str().unwrap().to_string();
+                            let r = server
                             .post(&format!("/api/patients/{pid}/relationships"))
                             .add_header(admin.0.clone(), admin.1.clone())
                             .json(&json!({ "relationship": { "subject": DOCTOR, "kind": "care-team",
                                 "status": "active" }, "reason": "test" }))
                             .await;
-                        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
-                        let r = server
-                            .post(&format!("/api/patients/{pid}/disclosures"))
-                            .add_header(doctor.0.clone(), doctor.1.clone())
-                            .json(&withheld(&east_today))
-                            .await;
-                        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
-                        pid
-                    }
-                };
-                let r = server.get("/api/disclosure-reviews").add_header(admin.0, admin.1).await;
+                            assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+                            let r = server
+                                .post(&format!("/api/patients/{pid}/disclosures"))
+                                .add_header(doctor.0.clone(), doctor.1.clone())
+                                .json(&withheld(&east_today))
+                                .await;
+                            assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+                            pid
+                        }
+                    };
+                let r = server
+                    .get("/api/disclosure-reviews")
+                    .add_header(admin.0, admin.1)
+                    .await;
                 assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
                 let body = r.json::<Value>();
-                let here = body["items"].as_array().unwrap().iter().any(|i| i["patient_id"] == json!(pid));
-                assert!(here || body["more"] == json!(false), "a list cut short cannot say");
+                let here = body["items"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|i| i["patient_id"] == json!(pid));
+                assert!(
+                    here || body["more"] == json!(false),
+                    "a list cut short cannot say"
+                );
                 *out.lock().unwrap() = (pid, here);
             })
             .await;

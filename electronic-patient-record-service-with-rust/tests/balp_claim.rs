@@ -31,13 +31,7 @@ fn unique() -> (String, String) {
         letters.push(char::from(b'a' + (left % 26) as u8));
         left /= 26;
     }
-    let date = format!(
-        "{}-{:02}-{:02}",
-        1900 + n % 100,
-        1 + n / 100 % 12,
-        1 + n / 1200 % 28
-    );
-    (format!("Balp{letters}"), date)
+    (format!("Balp{letters}"), crate::birth_dates::unshared())
 }
 
 /// The newest row `filter` selects (bound to `value`), as the export would read it.

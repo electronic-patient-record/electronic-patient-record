@@ -35,7 +35,7 @@ fn patient() -> Value {
             family: Some(format!("Printer{n}")),
             given: vec!["Ada".into()],
         }],
-        birth_date: Some(format!("19{:02}-0{}-1{}", n % 100, 1 + n % 9, n % 10)),
+        birth_date: Some(crate::birth_dates::unshared()),
         ..Default::default()
     })
     .unwrap()

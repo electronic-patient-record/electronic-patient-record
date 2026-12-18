@@ -7,6 +7,7 @@
 //!   cargo test --test main http_entry_labels:: -- --ignored --test-threads=1
 //! ```
 
+use crate::birth_dates::unshared as dob;
 use authentication_verifier::test_idp::{AUDIENCE, REALM, TestIdp};
 use axa_test::prelude::request_with;
 use axum::http::{HeaderName, HeaderValue, StatusCode};
@@ -21,17 +22,6 @@ fn nanos() -> u128 {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_nanos()
-}
-
-/// A birth date no earlier run shares, so the duplicate check does not shortlist their patients.
-fn dob(seed: u128) -> String {
-    let n = nanos() / 1000 + seed;
-    format!(
-        "{}-{:02}-{:02}",
-        1900 + n % 100,
-        1 + n / 100 % 12,
-        1 + n / 1200 % 28
-    )
 }
 
 fn bearer(token: &str) -> (HeaderName, HeaderValue) {
@@ -97,7 +87,7 @@ async fn a_labelled_entry_does_not_appear_and_who_may_label_and_what_break_the_g
         let (status, text) = call("POST", &admin, "/api/patients".into(),
             json!({ "patient": serde_json::to_value(Patient {
                 names: vec![HumanName { family: Some(family.clone()), given: vec![family] }],
-                birth_date: Some(dob(3)),
+                birth_date: Some(dob()),
                 ..Default::default()
             }).unwrap() })).await;
         assert_eq!(status, StatusCode::CREATED, "{text}");
@@ -311,7 +301,7 @@ async fn a_consent_that_names_a_label_decides_for_the_entries_that_carry_it() {
             "/api/patients".into(),
             json!({ "patient": serde_json::to_value(Patient {
                 names: vec![HumanName { family: Some(family.clone()), given: vec![family] }],
-                birth_date: Some(dob(5)),
+                birth_date: Some(dob()),
                 ..Default::default()
             }).unwrap() }),
         )

@@ -66,16 +66,10 @@ fn tag(label: &str) -> String {
     format!("{letters}{label}")
 }
 
-/// A birth date unlikely to repeat, so look-alike test patients are not (rightly) taken for one
+/// A birth date no other test is given, as HL7 v2 writes one, so look-alike test patients are not (rightly) taken for one
 /// person by the duplicate rule.
 fn dob() -> String {
-    let n = mixed();
-    format!(
-        "{}{:02}{:02}",
-        1930 + n % 90,
-        1 + n / 90 % 12,
-        1 + n / 1080 % 28
-    )
+    crate::birth_dates::unshared().replace('-', "")
 }
 
 /// `19800314` as `1980-03-14`.

@@ -11,6 +11,7 @@
 //!   cargo test --test main http_results:: -- --ignored --test-threads=1
 //! ```
 
+use crate::birth_dates::unshared as dob;
 use authentication_verifier::test_idp::{AUDIENCE, REALM, TestIdp};
 use axa_test::prelude::request_with;
 use axum::http::{HeaderName, HeaderValue, StatusCode};
@@ -25,17 +26,6 @@ fn nanos() -> u128 {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_nanos()
-}
-
-/// A birth date no earlier run shares, so the duplicate check does not shortlist their patients.
-fn dob(seed: u128) -> String {
-    let n = nanos() / 1000 + seed;
-    format!(
-        "{}-{:02}-{:02}",
-        1900 + n % 100,
-        1 + n / 100 % 12,
-        1 + n / 1200 % 28
-    )
 }
 
 fn bearer(token: &str) -> (HeaderName, HeaderValue) {
@@ -97,7 +87,7 @@ async fn a_sign_off_names_the_version_and_a_change_reopens_it() {
             .add_header(ah.clone(), av.clone())
             .json(&json!({ "patient": serde_json::to_value(Patient {
                 names: vec![HumanName { family: Some(family.clone()), given: vec![family] }],
-                birth_date: Some(dob(0)),
+                birth_date: Some(dob()),
                 ..Default::default()
             }).unwrap() }))
             .await;

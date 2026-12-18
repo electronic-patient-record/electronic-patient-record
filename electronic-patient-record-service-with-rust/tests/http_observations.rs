@@ -10,6 +10,7 @@
 //!   cargo test --test main http_observations:: -- --ignored --test-threads=1
 //! ```
 
+use crate::birth_dates::unshared as dob;
 use authentication_verifier::test_idp::{AUDIENCE, REALM, TestIdp};
 use axa_test::prelude::request_with;
 use axum::http::{HeaderName, HeaderValue, StatusCode};
@@ -28,17 +29,6 @@ fn nanos() -> u128 {
 
 fn unix() -> i64 {
     i64::try_from(nanos() / 1_000_000_000).unwrap()
-}
-
-/// A birth date no earlier run shares, so the duplicate check does not shortlist their patients.
-fn dob(seed: u128) -> String {
-    let n = nanos() / 1000 + seed;
-    format!(
-        "{}-{:02}-{:02}",
-        1900 + n % 100,
-        1 + n / 100 % 12,
-        1 + n / 1200 % 28
-    )
 }
 
 fn bearer(token: &str) -> (HeaderName, HeaderValue) {
@@ -103,25 +93,25 @@ async fn who_may_record_read_and_retract_an_observation() {
         let (nh, nv) = bearer(&nurse);
         let (rh, rv) = bearer(&receptionist);
         let (ph, pv) = bearer(&proxy);
-        let make = |label: &str, seed: u128| {
+        let make = |label: &str| {
             let family = format!("obs{label}{}", nanos());
             json!({ "patient": serde_json::to_value(Patient {
                 names: vec![HumanName { family: Some(family.clone()), given: vec![family] }],
-                birth_date: Some(dob(seed)),
+                birth_date: Some(dob()),
                 ..Default::default()
             }).unwrap() })
         };
         let made = server
             .post("/api/patients")
             .add_header(ah.clone(), av.clone())
-            .json(&make("a", 0))
+            .json(&make("a"))
             .await;
         assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
         let pid = made.json::<Value>()["id"].as_str().unwrap().to_string();
         let stranger = server
             .post("/api/patients")
             .add_header(ah.clone(), av.clone())
-            .json(&make("b", 777))
+            .json(&make("b"))
             .await;
         assert_eq!(stranger.status_code(), StatusCode::CREATED);
         let sid = stranger.json::<Value>()["id"].as_str().unwrap().to_string();

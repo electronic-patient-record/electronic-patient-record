@@ -48,24 +48,13 @@ fn tag(label: &str) -> String {
     format!("{label}{letters}")
 }
 
-fn patient(family: &str, seed: u128) -> Value {
-    let n = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos()
-        / 1000
-        + seed;
+fn patient(family: &str) -> Value {
     serde_json::to_value(Patient {
         names: vec![HumanName {
             family: Some(family.into()),
             given: vec![family.into()],
         }],
-        birth_date: Some(format!(
-            "{}-{:02}-{:02}",
-            1900 + n % 100,
-            1 + n / 100 % 12,
-            1 + n / 1200 % 28
-        )),
+        birth_date: Some(crate::birth_dates::unshared()),
         ..Default::default()
     })
     .unwrap()
@@ -108,10 +97,10 @@ async fn a_write_whose_audit_row_cannot_be_written_is_refused_on_every_covered_r
 
         // Two real patients to work on, created with audit working.
         let mut ids = Vec::new();
-        for seed in [0, 7_000_000] {
+        for _ in 0..2 {
             let made = server
                 .post("/api/patients")
-                .json(&json!({ "patient": patient(&tag("aud"), seed) }))
+                .json(&json!({ "patient": patient(&tag("aud")) }))
                 .await;
             assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
             ids.push(made.json::<Value>()["id"].as_str().unwrap().to_string());
@@ -120,7 +109,7 @@ async fn a_write_whose_audit_row_cannot_be_written_is_refused_on_every_covered_r
         let other = ids[1].clone();
 
         // Patient create (API), and update.
-        let new_patient = patient(&tag("audnew"), 14_000_000);
+        let new_patient = patient(&tag("audnew"));
         refused_then_accepted(db, "POST /api/patients", || async {
             let r = server
                 .post("/api/patients")
@@ -147,7 +136,7 @@ async fn a_write_whose_audit_row_cannot_be_written_is_refused_on_every_covered_r
 
         // FHIR create.
         let fhir = {
-            let n = patient(&tag("audfhir"), 21_000_000);
+            let n = patient(&tag("audfhir"));
             json!({
                 "resourceType": "Patient",
                 "name": [{ "family": n["names"][0]["family"], "given": n["names"][0]["given"] }],
@@ -1086,7 +1075,7 @@ async fn a_write_whose_audit_row_cannot_be_written_is_refused_on_every_covered_r
         // Merge, then unmerge. The two patients are different people, so merge is refused as a
         // proposal only if the matcher says no; use two records of one person.
         let twin_family = tag("audtwin");
-        let twin = patient(&twin_family, 28_000_000);
+        let twin = patient(&twin_family);
         let mut twin_ids = Vec::new();
         for override_reason in [None, Some("same person, second record for the test")] {
             let mut body = json!({ "patient": twin });

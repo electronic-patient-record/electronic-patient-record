@@ -70,17 +70,10 @@ async fn the_aggregate_reporter_reads_anonymous_counts_and_nothing_else() {
         .unwrap()
         .as_nanos();
     let family = format!("aggr{nanos}");
-    // A birth date no earlier run shares: with one fixed date, two runs' long numbered family names are alike
-    // enough for the duplicate check to refuse the registration (seen 2026-12-11 on a database many runs old).
-    let dob = move || {
-        let n = nanos / 1000;
-        format!(
-            "{}-{:02}-{:02}",
-            1900 + n % 100,
-            1 + n / 100 % 12,
-            1 + n / 1200 % 28
-        )
-    };
+    // With one fixed date, two runs' long numbered family names are alike enough for the duplicate check to refuse the
+    // registration (seen 2026-12-11 on a database many runs old).
+    let date = crate::birth_dates::unshared();
+    let dob = move || date.clone();
 
     request_with::<App, _, _>(&settings, |server, _ctx| async move {
         let (ah, av) = bearer(&admin);

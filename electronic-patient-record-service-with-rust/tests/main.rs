@@ -12,6 +12,8 @@
 mod alert_rules;
 #[path = "audit_switch/mod.rs"]
 mod audit_switch;
+#[path = "birth_dates/mod.rs"]
+mod birth_dates;
 #[path = "chaos_support/mod.rs"]
 mod chaos_support;
 #[path = "http_log_privacy.rs"]

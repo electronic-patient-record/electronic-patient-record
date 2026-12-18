@@ -95,11 +95,7 @@ async fn nothing_about_a_person_reaches_a_log_line() {
 
     let mark = marker();
     let number = national_number(nanos() / 1000);
-    let born = format!(
-        "{}-03-{:02}",
-        1900 + nanos() / 1000 % 100,
-        1 + nanos() / 100_000 % 28
-    );
+    let born = crate::birth_dates::unshared();
     let (m, n, b) = (mark.clone(), number.clone(), born.clone());
     let record = Arc::new(Mutex::new(String::new()));
     let kept = record.clone();

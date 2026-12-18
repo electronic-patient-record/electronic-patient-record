@@ -257,7 +257,8 @@ async fn the_stored_consents_drive_the_decision_and_other_patients_are_untouched
 }
 
 /// A person the matcher will agree may be merged with another made with the same family name. The
-/// birth date comes from the name, so these people do not crowd other tests' candidate searches.
+/// birth date comes from the name, so these people do not crowd other tests' candidate searches; its
+/// day is never one that `birth_dates` gives.
 async fn alike(db: &PgPool, family: &str) -> String {
     let n = family
         .bytes()
@@ -271,7 +272,7 @@ async fn alike(db: &PgPool, family: &str) -> String {
             "{}-{:02}-{:02}",
             1900 + n % 100,
             1 + n / 100 % 12,
-            1 + n / 1200 % 28
+            1 + n / 1200 % 15
         )),
         ..Default::default()
     };

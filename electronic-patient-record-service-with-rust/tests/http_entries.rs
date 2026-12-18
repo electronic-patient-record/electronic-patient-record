@@ -9,6 +9,7 @@
 //!   cargo test --test main http_entries:: -- --ignored --test-threads=1
 //! ```
 
+use crate::birth_dates::unshared as dob;
 use authentication_verifier::test_idp::{AUDIENCE, REALM, TestIdp};
 use axa_test::prelude::request_with;
 use axum::http::{HeaderName, HeaderValue, StatusCode};
@@ -23,17 +24,6 @@ fn nanos() -> u128 {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_nanos()
-}
-
-/// A birth date no earlier run shares, so the duplicate check does not shortlist their patients.
-fn dob(seed: u128) -> String {
-    let n = nanos() / 1000 + seed;
-    format!(
-        "{}-{:02}-{:02}",
-        1900 + n % 100,
-        1 + n / 100 % 12,
-        1 + n / 1200 % 28
-    )
 }
 
 fn bearer(token: &str) -> (HeaderName, HeaderValue) {
@@ -117,18 +107,18 @@ async fn who_may_record_read_and_retract_a_problem_or_a_relative_history_entry()
                     .status_code()
             }
         };
-        let person = |label: &str, seed: u128| {
+        let person = |label: &str| {
             let family = format!("ent{label}{}", nanos());
             json!({ "patient": serde_json::to_value(Patient {
                 names: vec![HumanName { family: Some(family.clone()), given: vec![family] }],
-                birth_date: Some(dob(seed)),
+                birth_date: Some(dob()),
                 ..Default::default()
             }).unwrap() })
         };
         let mut ids = Vec::new();
-        for (label, seed) in [("a", 0), ("b", 777)] {
+        for label in ["a", "b"] {
             let (status, text) =
-                call("POST", &admin, "/api/patients".into(), person(label, seed)).await;
+                call("POST", &admin, "/api/patients".into(), person(label)).await;
             assert_eq!(status, StatusCode::CREATED, "{text}");
             let made: Value = serde_json::from_str(&text).unwrap();
             ids.push(made["id"].as_str().unwrap().to_string());

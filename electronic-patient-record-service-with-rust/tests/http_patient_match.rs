@@ -51,11 +51,7 @@ async fn match_answers_the_stored_record_with_a_score_and_grade_links_nothing_an
 {
     request_with::<App, _, _>(&settings(), |server, ctx| async move {
         // A birth date of this run's own, so an earlier run's patient is no duplicate of this one.
-        let n = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_micros();
-        let born = format!("{}-{:02}-{:02}", 1900 + n % 100, 1 + n / 100 % 12, 13 + n / 1200 % 16);
+        let born = crate::birth_dates::unshared();
         let family = tag("Matchfam");
         let given = tag("Matchgiv");
         let fhir_patient = json!({
@@ -70,7 +66,7 @@ async fn match_answers_the_stored_record_with_a_score_and_grade_links_nothing_an
         let other = json!({
             "resourceType": "Patient",
             "name": [{ "family": tag("Otherfam"), "given": [tag("Othergiv")] }],
-            "birthDate": format!("{}-{:02}-{:02}", 1900 + (n / 7 + 50) % 100, 1 + n / 300 % 12, 13 + n / 3600 % 16),
+            "birthDate": crate::birth_dates::unshared(),
         });
         let made_other = server.post("/fhir/R4/Patient").text(other.to_string()).await;
         assert_eq!(made_other.status_code(), StatusCode::CREATED, "{}", made_other.text());
@@ -195,14 +191,10 @@ async fn match_leaves_out_a_patient_whose_refusal_of_disclosure_hides_them() {
                     .await
             }
         };
-        let n = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_micros();
         let fhir_patient = json!({
             "resourceType": "Patient",
             "name": [{ "family": tag("Hidfam"), "given": [tag("Hidgiv")] }],
-            "birthDate": format!("{}-{:02}-{:02}", 1900 + n % 100, 1 + n / 100 % 12, 13 + n / 1200 % 16),
+            "birthDate": crate::birth_dates::unshared(),
         });
         let made = call(&admin, "/fhir/R4/Patient", fhir_patient.clone()).await;
         assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());

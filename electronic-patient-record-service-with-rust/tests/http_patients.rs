@@ -9,6 +9,7 @@
 //!   cargo test --test main http_patients:: -- --ignored --test-threads=1
 //! ```
 
+use crate::birth_dates::unshared as dob;
 use axa_test::prelude::request_with;
 use axum::http::{HeaderName, HeaderValue, StatusCode};
 use electronic_patient_record::app::App;
@@ -28,22 +29,6 @@ fn tag(label: &str) -> String {
         n /= 26;
     }
     format!("{label}{letters}")
-}
-
-/// A birth date no earlier run shares, so the duplicate check does not shortlist their patients.
-fn dob(seed: u128) -> String {
-    let n = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos()
-        / 1000
-        + seed;
-    format!(
-        "{}-{:02}-{:02}",
-        1900 + n % 100,
-        1 + n / 100 % 12,
-        1 + n / 1200 % 28
-    )
 }
 
 fn patient(family: &str, dob: &str) -> serde_json::Value {
@@ -75,7 +60,7 @@ fn settings() -> Vec<(&'static str, &'static str)> {
 async fn a_photo_can_be_added_again_after_a_withdrawal_with_the_version_the_read_gives() {
     request_with::<App, _, _>(&settings(), |server, _ctx| async move {
         let png: &[u8] = &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
-        let body = serde_json::json!({ "patient": patient(&tag("photo"), &dob(7)) });
+        let body = serde_json::json!({ "patient": patient(&tag("photo"), &dob()) });
         let made = server.post("/api/patients").json(&body).await;
         assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
         let id = made.json::<serde_json::Value>()["id"]
@@ -128,7 +113,7 @@ async fn a_photo_can_be_added_again_after_a_withdrawal_with_the_version_the_read
 async fn a_likely_duplicate_is_409_with_candidates_and_an_override_needs_a_reason() {
     request_with::<App, _, _>(&settings(), |server, _ctx| async move {
         let family = tag("dup");
-        let born = dob(0);
+        let born = dob();
         let body = serde_json::json!({ "patient": patient(&family, &born) });
         let first = server.post("/api/patients").json(&body).await;
         assert_eq!(first.status_code(), StatusCode::CREATED, "{}", first.text());
@@ -167,7 +152,7 @@ async fn fhir_refusals_are_operation_outcomes_and_never_carry_candidates() {
             // Setup, not the thing under test: a long-lived test database can hold a record this one
             // resembles by chance (a birth date repeats), which would answer 409, so the override is given.
             .json(&serde_json::json!({
-                "patient": patient(&family, &dob(777)),
+                "patient": patient(&family, &dob()),
                 "override_reason": "test setup; earlier runs may have left a similar record"
             }))
             .await;
@@ -413,7 +398,7 @@ async fn one_condition_by_its_id_is_on_the_surviving_record_after_a_merge() {
     request_with::<App, _, _>(&settings(), |server, ctx| async move {
         let mut people = Vec::new();
         // The same person registered twice: the matcher refuses to merge two who do not look alike.
-        let person = patient(&tag("merged"), &dob(40));
+        let person = patient(&tag("merged"), &dob());
         for _ in 0..2 {
             let made = server
                 .post("/api/patients")
@@ -479,7 +464,7 @@ async fn a_refused_patient_carries_an_error_code_for_each_problem() {
 async fn the_request_id_is_echoed_and_written_into_the_audit_row() {
     request_with::<App, _, _>(&settings(), |server, ctx| async move {
         let family = tag("rid");
-        let body = serde_json::json!({ "patient": patient(&family, &dob(31)) });
+        let body = serde_json::json!({ "patient": patient(&family, &dob()) });
         // A caller's id is kept, minus characters outside `[\w-@]`. Unique per run: the database persists.
         let supplied = format!("trace-{}drop", tag("id"));
         let response = server
@@ -501,7 +486,7 @@ async fn the_request_id_is_echoed_and_written_into_the_audit_row() {
 
         // With none supplied the middleware makes one, and the row has the same.
         let made = server.post("/api/patients").json(&serde_json::json!({
-            "patient": patient(&tag("rid2"), &dob(32))
+            "patient": patient(&tag("rid2"), &dob())
         })).await;
         let id = made.header("x-request-id").to_str().unwrap().to_string();
         assert!(!id.is_empty());
@@ -522,7 +507,7 @@ async fn the_request_id_is_echoed_and_written_into_the_audit_row() {
 async fn a_temporary_identity_stays_until_a_person_gives_a_reason() {
     request_with::<App, _, _>(&settings(), |server, _ctx| async move {
         let family = tag("Whisky");
-        let born = dob(11);
+        let born = dob();
         let mut body = patient(&family, &born);
         body["temporary_identity"] = true.into();
         let made = server
@@ -602,7 +587,7 @@ async fn a_temporary_identity_stays_until_a_person_gives_a_reason() {
 async fn a_drill_registration_is_kept_apart_from_real_patients() {
     request_with::<App, _, _>(&settings(), |server, _ctx| async move {
         let family = tag("drill");
-        let born = dob(7);
+        let born = dob();
         let real = server
             .post("/api/patients")
             .json(&serde_json::json!({ "patient": patient(&family, &born) }))

@@ -49,24 +49,13 @@ fn tag(label: &str) -> String {
     format!("{label}{letters}")
 }
 
-fn patient(family: &str, seed: u128) -> Value {
-    let n = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos()
-        / 1000
-        + seed;
+fn patient(family: &str) -> Value {
     serde_json::to_value(Patient {
         names: vec![HumanName {
             family: Some(family.into()),
             given: vec![family.into()],
         }],
-        birth_date: Some(format!(
-            "{}-{:02}-{:02}",
-            1900 + n % 100,
-            1 + n / 100 % 12,
-            1 + n / 1200 % 28
-        )),
+        birth_date: Some(crate::birth_dates::unshared()),
         ..Default::default()
     })
     .unwrap()
@@ -101,10 +90,10 @@ fn settings() -> Vec<(&'static str, &'static str)> {
 async fn stale_versions_are_409_with_the_current_version_and_bad_merges_are_422() {
     request_with::<App, _, _>(&settings(), |server, _ctx| async move {
         let mut ids = Vec::new();
-        for seed in [0, 7_000_000] {
+        for _ in 0..2 {
             let created = server
                 .post("/api/patients")
-                .json(&json!({ "patient": patient(&tag("conf"), seed) }))
+                .json(&json!({ "patient": patient(&tag("conf")) }))
                 .await;
             assert_eq!(created.status_code(), StatusCode::CREATED, "{}", created.text());
             ids.push(created.json::<Value>()["id"].as_str().unwrap().to_string());
@@ -241,7 +230,7 @@ async fn stale_versions_are_409_with_the_current_version_and_bad_merges_are_422(
         // has another, so each direct pair is acceptable and the three together are not. The refusal carries the
         // matcher's stable code, and the first link stays.
         let family = tag("bridge");
-        let dob = patient(&family, 0)["birth_date"].clone();
+        let dob = patient(&family)["birth_date"].clone();
         let (x, y) = (national_number(1), national_number(2));
         let mut chain = Vec::new();
         for number in [Some(&x), None, Some(&y)] {

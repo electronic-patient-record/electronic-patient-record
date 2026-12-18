@@ -10,6 +10,7 @@
 //!   cargo test --test main http_audit_refusal_roles:: -- --ignored --test-threads=1
 //! ```
 
+use crate::birth_dates::unshared as dob;
 use authentication_verifier::test_idp::{AUDIENCE, REALM, TestIdp};
 use axa_test::prelude::request_with;
 use axum::http::{HeaderName, HeaderValue};
@@ -31,21 +32,6 @@ fn tag(label: &str) -> String {
         n /= 26;
     }
     format!("{label}{letters}")
-}
-
-/// A birth date no earlier run shares, so the duplicate check does not shortlist their patients.
-fn dob() -> String {
-    let n = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos()
-        / 1000;
-    format!(
-        "{}-{:02}-{:02}",
-        1900 + n % 100,
-        1 + n / 100 % 12,
-        1 + n / 1200 % 28
-    )
 }
 
 fn bearer(token: &str) -> (HeaderName, HeaderValue) {
