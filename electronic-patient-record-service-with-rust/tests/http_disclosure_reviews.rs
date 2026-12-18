@@ -96,7 +96,7 @@ async fn the_clinical_administrator_alone_sees_disclosures_due_a_look() {
         let made = server
             .post("/api/patients")
             .add_header(admin.0.clone(), admin.1.clone())
-            .json(&json!({ "patient": {
+            .json(&json!({ "drill": true, "patient": {
                 "names": [{ "family": family, "given": [family] }], "birth_date": born },
                 "override_reason": "test setup: a repeat run on one database" }))
             .await;
@@ -161,6 +161,7 @@ async fn the_clinical_administrator_alone_sees_disclosures_due_a_look() {
         }
         let item = body["items"].as_array().unwrap().iter().find(|i| i["disclosure_id"] == json!(older)).unwrap();
         assert_eq!(item["review_on"], "2001-01-01");
+        assert_eq!(item["drill"], true, "the patient is a drill record, and the entry says so (EC-10)");
         assert_eq!(item["told"], "not-yet");
         assert_eq!(item["version"], 1);
 

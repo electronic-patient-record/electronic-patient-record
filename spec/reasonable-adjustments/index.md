@@ -62,7 +62,7 @@ Decided by the maintainer on 2026-11-06, not yet reviewed by a Clinical Safety O
 |---|---|
 | `GET /api/patients/{id}/adjustments` | Every adjustment, newest first, ended ones included, each with `overdue` |
 | `POST /api/patients/{id}/adjustments` | Record one: `{code, note?, review_by?, reason, late_entry?}` |
-| `GET /api/overdue-reviews` | `{items: [{adjustment_id, patient_id, version, review_by, contact_held}], limit, more, accountable_role}`, oldest date first |
+| `GET /api/overdue-reviews` | `{items: [{adjustment_id, patient_id, version, review_by, contact_held, drill}], limit, more, accountable_role}`, oldest date first |
 | `GET /api/overdue-reviews/count` | `{open}` |
 | `PUT /api/patients/{id}/adjustments/{adjustment_id}` | `{expected_version, action, review_by?, reason}`, where `action` is `review` or `end` |
 

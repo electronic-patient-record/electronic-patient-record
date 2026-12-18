@@ -535,11 +535,16 @@ pub(super) async fn overdue(
         Err(e) => return failure(e).into_response(),
     };
     let seen = i64::try_from(page.len()).unwrap_or(i64::MAX);
+    let items =
+        match crate::patients_store::mark_drills(&ctx.pool(), page.rows, |i| &i.patient_id).await {
+            Ok(i) => i,
+            Err(e) => return failure(e).into_response(),
+        };
     if let Err(r) = audit_overdue(&ctx, &agent, purpose, seen).await {
         return r.into_response();
     }
     Json(serde_json::json!({
-        "items": page.rows, "limit": store::OVERDUE_LIMIT, "more": page.more,
+        "items": items, "limit": store::OVERDUE_LIMIT, "more": page.more,
         "accountable_role": ACCOUNTABLE.as_str()
     }))
     .into_response()

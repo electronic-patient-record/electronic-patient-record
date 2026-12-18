@@ -78,7 +78,7 @@ async fn a_watch_list_entry_has_a_reason_and_an_end_and_stays_in_the_history() {
         let made = server
             .post("/api/patients")
             .add_header(ah.clone(), av.clone())
-            .json(&json!({ "patient": serde_json::to_value(Patient {
+            .json(&json!({ "drill": true, "patient": serde_json::to_value(Patient {
                 names: vec![HumanName { family: Some(family.clone()), given: vec![family] }],
                 birth_date: Some(dob()),
                 ..Default::default()
@@ -163,6 +163,7 @@ async fn a_watch_list_entry_has_a_reason_and_an_end_and_stays_in_the_history() {
             .clone();
         assert!(item.get("reason").is_none(), "no reason on the own list: {item}");
         assert_eq!(item["patient_id"], json!(pid));
+        assert_eq!(item["drill"], true, "the patient is a drill record, and the entry says so (EC-10)");
 
         // Only the owner ends it, and only with a reason.
         let end_url = format!("{url}/{entry_id}");
@@ -226,8 +227,8 @@ async fn a_watch_list_entry_has_a_reason_and_an_end_and_stays_in_the_history() {
             .find(|e| e["state"] == "lapsed").unwrap().clone();
         let theirs = own(ch.clone(), cv.clone()).await;
         assert!(
-            theirs["lapsed"].as_array().unwrap().iter().any(|i| i["id"] == gone["id"]),
-            "lapsed: on the colleague's lapsed list: {theirs}"
+            theirs["lapsed"].as_array().unwrap().iter().any(|i| i["id"] == gone["id"] && i["drill"] == json!(true)),
+            "lapsed: on the colleague's lapsed list, and marked as a drill: {theirs}"
         );
         assert!(
             !own(oh.clone(), ov.clone()).await["lapsed"].as_array().unwrap().iter()

@@ -86,7 +86,7 @@ async fn every_alerted_role_sees_what_waits_and_nobody_else_does() {
         let made = server
             .post("/api/patients")
             .add_header(admin.0.clone(), admin.1.clone())
-            .json(&json!({ "patient": {
+            .json(&json!({ "drill": true, "patient": {
                 "names": [{ "family": family, "given": [family] }], "birth_date": "1931-02-03" },
                 // Setup: a database kept from an earlier run holds a record like this one, which would be a 409.
                 "override_reason": "test setup; earlier runs may have left a similar record" }))
@@ -131,6 +131,12 @@ async fn every_alerted_role_sees_what_waits_and_nobody_else_does() {
             let body = list.json::<Value>();
             assert_eq!(body["accountable_role"], "on-duty-clinician");
             assert_eq!(mine(&body), vec![first.clone(), second.clone()]);
+            // The patient is a drill record, and the entry says so (EC-10).
+            for item in body["items"].as_array().unwrap() {
+                if item["patient_id"] == json!(pid) {
+                    assert_eq!(item["drill"], true, "{item}");
+                }
+            }
             let n = server
                 .get("/api/death-reports/count")
                 .add_header(who.0.clone(), who.1.clone())

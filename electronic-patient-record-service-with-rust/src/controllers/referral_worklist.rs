@@ -89,6 +89,11 @@ async fn list(
         Ok(p) => p,
         Err(e) => return failure(e),
     };
+    let items =
+        match crate::patients_store::mark_drills(&ctx.pool(), page.rows, |i| &i.patient_id).await {
+            Ok(i) => i,
+            Err(e) => return failure(e),
+        };
     if let Err(r) = audit_resource(
         &ctx.pool(),
         &agent,
@@ -99,14 +104,14 @@ async fn list(
             resource: "ReferralWorklist",
             patient_id: None,
         },
-        serde_json::json!({ "waiting": page.len() }),
+        serde_json::json!({ "waiting": items.len() }),
     )
     .await
     {
         return r.into_response();
     }
     Json(serde_json::json!({
-        "items": page.rows, "limit": worklist::LIST_LIMIT, "more": page.more,
+        "items": items, "limit": worklist::LIST_LIMIT, "more": page.more,
         "untimed": { "no_response": timeouts.untimed_no_response(), "no_outcome": timeouts.untimed_no_outcome() },
         "site_time_zone": crate::site::time_zone()
     }))

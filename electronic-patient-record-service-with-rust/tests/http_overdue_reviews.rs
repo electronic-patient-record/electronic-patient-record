@@ -90,7 +90,7 @@ async fn the_on_duty_clinician_alone_sees_what_is_overdue() {
         let made = server
             .post("/api/patients")
             .add_header(admin.0.clone(), admin.1.clone())
-            .json(&json!({ "patient": {
+            .json(&json!({ "drill": true, "patient": {
                 "names": [{ "family": family, "given": [family] }], "birth_date": born },
                 "override_reason": "test setup: a repeat run on one database" }))
             .await;
@@ -157,6 +157,10 @@ async fn the_on_duty_clinician_alone_sees_what_is_overdue() {
             "not {in_time}"
         );
         assert_eq!(rows[0]["review_by"], "2001-01-01");
+        assert_eq!(
+            rows[0]["drill"], true,
+            "the patient is a drill record, and the entry says so (EC-10)"
+        );
         assert_eq!(rows[0]["contact_held"], false);
         assert!(rows[0].get("code").is_none() && rows[0].get("note").is_none());
 

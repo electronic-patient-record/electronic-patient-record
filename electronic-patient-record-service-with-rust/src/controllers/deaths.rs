@@ -182,11 +182,16 @@ pub(super) async fn reports(
         Err(e) => return failure(e).into_response(),
     };
     let seen = i64::try_from(page.len()).unwrap_or(i64::MAX);
+    let items =
+        match crate::patients_store::mark_drills(&ctx.pool(), page.rows, |i| &i.patient_id).await {
+            Ok(i) => i,
+            Err(e) => return failure(e).into_response(),
+        };
     if let Err(r) = audit_reports(&ctx, &agent, purpose, seen).await {
         return r.into_response();
     }
     Json(serde_json::json!({
-        "items": page.rows, "limit": store::WAITING_LIMIT, "more": page.more,
+        "items": items, "limit": store::WAITING_LIMIT, "more": page.more,
         "accountable_role": ACCOUNTABLE.as_str(),
         "site_time_zone": crate::site::time_zone()
     }))

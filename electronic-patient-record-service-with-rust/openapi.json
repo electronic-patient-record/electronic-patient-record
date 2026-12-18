@@ -2425,6 +2425,10 @@
           "assertion_id": {
             "type": "string"
           },
+          "drill": {
+            "description": "The patient is a drill or test record, not a real patient (EC-10).",
+            "type": "boolean"
+          },
           "patient_id": {
             "description": "The record to open: the surviving record, if the report was made on one merged away.",
             "type": "string"
@@ -2441,7 +2445,8 @@
           "assertion_id",
           "patient_id",
           "version",
-          "reported_at"
+          "reported_at",
+          "drill"
         ],
         "type": "object"
       },
@@ -2709,6 +2714,10 @@
           "disclosure_id": {
             "type": "string"
           },
+          "drill": {
+            "description": "The patient is a drill or test record, not a real patient (EC-10).",
+            "type": "boolean"
+          },
           "patient_id": {
             "description": "The record to open: the surviving record if it was recorded on one merged away.",
             "type": "string"
@@ -2733,7 +2742,8 @@
           "patient_id",
           "version",
           "review_on",
-          "told"
+          "told",
+          "drill"
         ],
         "type": "object"
       },
@@ -4635,6 +4645,10 @@
             "description": "A report of this person's death stands, confirmed or not, so nobody should contact them to check.",
             "type": "boolean"
           },
+          "drill": {
+            "description": "The patient is a drill or test record, not a real patient (EC-10).",
+            "type": "boolean"
+          },
           "patient_id": {
             "description": "The record to open: the surviving record, if the need was recorded on one merged away.",
             "type": "string"
@@ -4652,7 +4666,8 @@
           "patient_id",
           "version",
           "review_by",
-          "contact_held"
+          "contact_held",
+          "drill"
         ],
         "type": "object"
       },
@@ -4737,6 +4752,10 @@
           "items": {
             "items": {
               "properties": {
+                "drill": {
+                  "description": "The patient is a drill or test record, not a real patient (EC-10).",
+                  "type": "boolean"
+                },
                 "id": {
                   "type": "string"
                 },
@@ -4761,7 +4780,8 @@
                 "version",
                 "patient_id",
                 "since",
-                "until"
+                "until",
+                "drill"
               ],
               "type": "object"
             },
@@ -4771,6 +4791,10 @@
           "lapsed": {
             "items": {
               "properties": {
+                "drill": {
+                  "description": "The patient is a drill or test record, not a real patient (EC-10).",
+                  "type": "boolean"
+                },
                 "id": {
                   "type": "string"
                 },
@@ -4795,7 +4819,8 @@
                 "version",
                 "patient_id",
                 "since",
-                "until"
+                "until",
+                "drill"
               ],
               "type": "object"
             },
@@ -6041,6 +6066,10 @@
       "ReferralWorklistItem": {
         "description": "One referral the caller sent that waits for them. A pointer: no recipient, reason, question or note; open the referral through the patient's route.",
         "properties": {
+          "drill": {
+            "description": "The patient is a drill or test record, not a real patient (EC-10).",
+            "type": "boolean"
+          },
           "patient_id": {
             "type": "string"
           },
@@ -6092,7 +6121,8 @@
           "state",
           "why",
           "recorded_at",
-          "waiting_since"
+          "waiting_since",
+          "drill"
         ],
         "type": "object"
       },
@@ -9296,7 +9326,7 @@
         "type": "object"
       },
       "TaskListItem": {
-        "description": "A task on a team's list, with the day it was last reminded.",
+        "description": "A task on a team's list, with the day it was last reminded and whether its patient is a drill.",
         "properties": {
           "author": {
             "description": "rule:<id>@<version>, or the person who closed it.",
@@ -9314,6 +9344,10 @@
               "string",
               "null"
             ]
+          },
+          "drill": {
+            "description": "The patient is a drill or test record, not a real patient (EC-10).",
+            "type": "boolean"
           },
           "due_on": {
             "description": "YYYY-MM-DD, the site's day.",
@@ -9415,7 +9449,8 @@
           "recorded_at",
           "close_reason",
           "cancelled_by",
-          "reminded_on"
+          "reminded_on",
+          "drill"
         ],
         "type": "object"
       },

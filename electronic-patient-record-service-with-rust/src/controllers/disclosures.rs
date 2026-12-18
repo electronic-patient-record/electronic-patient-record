@@ -493,10 +493,15 @@ pub(super) async fn due(
         Err(e) => return store_failure(&e),
     };
     let seen = i64::try_from(page.len()).unwrap_or(i64::MAX);
+    let items =
+        match crate::patients_store::mark_drills(&ctx.pool(), page.rows, |i| &i.patient_id).await {
+            Ok(i) => i,
+            Err(e) => return store_failure(&e),
+        };
     if let Err(r) = audit_due(&ctx, &agent, purpose, seen).await {
         return r.into_response();
     }
-    Json(serde_json::json!({ "items": page.rows, "limit": store::DUE_LIMIT, "more": page.more }))
+    Json(serde_json::json!({ "items": items, "limit": store::DUE_LIMIT, "more": page.more }))
         .into_response()
 }
 

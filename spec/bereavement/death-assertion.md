@@ -60,7 +60,7 @@ Decided by the maintainer on 2026-11-06 as OQ-BV4, not yet reviewed by a Clinica
 | `GET /api/patients/{id}/death/assertions` | Every assertion, newest first, withdrawn ones included |
 | `POST /api/patients/{id}/death/assertions` | Report: `{source, occurred, reason}`. The reporter is the token |
 | `PUT /api/patients/{id}/death/assertions/{assertion_id}` | One step: `{expected_version, to, reason}` |
-| `GET /api/death-reports` | Every report that waits for a person: `{items: [{assertion_id, patient_id, version, reported_at}], limit, more, accountable_role, site_time_zone}` |
+| `GET /api/death-reports` | Every report that waits for a person: `{items: [{assertion_id, patient_id, version, reported_at, drill}], limit, more, accountable_role, site_time_zone}` |
 | `GET /api/death-reports/count` | `{open}` |
 
 A stale `expected_version` is a 409 and a refused step a 422. Every read and write is audited; the audit row holds ids, versions and statuses, never a reason or a date.

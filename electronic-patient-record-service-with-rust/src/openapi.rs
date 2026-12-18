@@ -994,11 +994,13 @@ fn watch_list_schemas() -> Value {
             "type": "object", "required": ["items", "limit", "more", "lapsed", "lapsed_more"],
             "description": "The caller's own active entries, as pointers: no reason. `lapsed`: entries whose last day has passed and that the caller has not ended, oldest last day first.",
             "properties": {
-                "items": {"type": "array", "items": {"type": "object", "required": ["id", "version", "patient_id", "since", "until"], "properties": {
+                "items": {"type": "array", "items": {"type": "object", "required": ["id", "version", "patient_id", "since", "until", "drill"], "properties": {
+                    "drill": {"type": "boolean", "description": "The patient is a drill or test record, not a real patient (EC-10)."},
                     "id": {"type": "string"}, "version": {"type": "integer"}, "patient_id": {"type": "string"},
                     "since": {"type": "string"}, "until": {"type": ["string", "null"]}}}},
                 "limit": {"type": "integer"}, "more": {"type": "boolean"},
-                "lapsed": {"type": "array", "items": {"type": "object", "required": ["id", "version", "patient_id", "since", "until"], "properties": {
+                "lapsed": {"type": "array", "items": {"type": "object", "required": ["id", "version", "patient_id", "since", "until", "drill"], "properties": {
+                    "drill": {"type": "boolean", "description": "The patient is a drill or test record, not a real patient (EC-10)."},
                     "id": {"type": "string"}, "version": {"type": "integer"}, "patient_id": {"type": "string"},
                     "since": {"type": "string"}, "until": {"type": ["string", "null"]}}}},
                 "lapsed_more": {"type": "boolean"}
@@ -1093,6 +1095,12 @@ fn task_schemas() -> Value {
     // A list item is a task and the day the reminder sender last reminded it.
     let mut item = all.get("Task").cloned().unwrap_or(Value::Null);
     crate::json::push_at(&mut item, "required", json!("reminded_on"));
+    crate::json::push_at(&mut item, "required", json!("drill"));
+    crate::json::set_at(
+        &mut item,
+        &["properties", "drill"],
+        json!({"type": "boolean", "description": "The patient is a drill or test record, not a real patient (EC-10)."}),
+    );
     crate::json::set_at(
         &mut item,
         &["properties", "reminded_on"],
@@ -1102,7 +1110,9 @@ fn task_schemas() -> Value {
     crate::json::set(
         &mut item,
         "description",
-        json!("A task on a team's list, with the day it was last reminded."),
+        json!(
+            "A task on a team's list, with the day it was last reminded and whether its patient is a drill."
+        ),
     );
     crate::json::set(&mut all, "TaskListItem", item);
     all
@@ -2381,13 +2391,14 @@ fn referral_queue_schemas() -> Value {
             }
         },
         "DeathReportItem": {
-            "type": "object", "required": ["assertion_id", "patient_id", "version", "reported_at"],
+            "type": "object", "required": ["assertion_id", "patient_id", "version", "reported_at", "drill"],
             "description": "A report of a death that waits for a person. A pointer: no reason, source, reporter or date; a clinician or nurse reads those through the patient's route.",
             "properties": {
                 "assertion_id": {"type": "string"},
                 "patient_id": {"type": "string", "description": "The record to open: the surviving record, if the report was made on one merged away."},
                 "version": {"type": "integer"},
-                "reported_at": {"type": "string", "description": "UTC."}
+                "reported_at": {"type": "string", "description": "UTC."},
+                "drill": {"type": "boolean", "description": "The patient is a drill or test record, not a real patient (EC-10)."}
             }
         },
         "DeathReportList": {
@@ -2402,14 +2413,15 @@ fn referral_queue_schemas() -> Value {
             }
         },
         "OverdueReviewItem": {
-            "type": "object", "required": ["adjustment_id", "patient_id", "version", "review_by", "contact_held"],
+            "type": "object", "required": ["adjustment_id", "patient_id", "version", "review_by", "contact_held", "drill"],
             "description": "A need whose date to check it with the person has passed. A pointer: no code, note or reason; open the patient for those.",
             "properties": {
                 "adjustment_id": {"type": "string"},
                 "patient_id": {"type": "string", "description": "The record to open: the surviving record, if the need was recorded on one merged away."},
                 "version": {"type": "integer"},
                 "review_by": {"type": "string", "description": "`YYYY-MM-DD`, the day that has passed."},
-                "contact_held": {"type": "boolean", "description": "A report of this person's death stands, confirmed or not, so nobody should contact them to check."}
+                "contact_held": {"type": "boolean", "description": "A report of this person's death stands, confirmed or not, so nobody should contact them to check."},
+                "drill": {"type": "boolean", "description": "The patient is a drill or test record, not a real patient (EC-10)."}
             }
         },
         "OverdueReviewList": {
@@ -2423,14 +2435,15 @@ fn referral_queue_schemas() -> Value {
             }
         },
         "DisclosureReviewItem": {
-            "type": "object", "required": ["disclosure_id", "patient_id", "version", "review_on", "told"],
+            "type": "object", "required": ["disclosure_id", "patient_id", "version", "review_on", "told", "drill"],
             "description": "One disclosure outside the patient was not told of, whose day to look again has come (OM-4). A pointer: no words of what went, to whom or why; open the disclosure through the patient's route.",
             "properties": {
                 "disclosure_id": {"type": "string"},
                 "patient_id": {"type": "string", "description": "The record to open: the surviving record if it was recorded on one merged away."},
                 "version": {"type": "integer", "description": "The version a step would be taken on."},
                 "review_on": {"type": "string", "description": "YYYY-MM-DD: today or before, in UTC."},
-                "told": {"enum": ["no", "not-yet"]}
+                "told": {"enum": ["no", "not-yet"]},
+                "drill": {"type": "boolean", "description": "The patient is a drill or test record, not a real patient (EC-10)."}
             }
         },
         "DisclosureReviewList": {
@@ -2443,7 +2456,7 @@ fn referral_queue_schemas() -> Value {
             }
         },
         "ReferralWorklistItem": {
-            "type": "object", "required": ["referral_id", "patient_id", "version", "state", "why", "recorded_at", "waiting_since"],
+            "type": "object", "required": ["referral_id", "patient_id", "version", "state", "why", "recorded_at", "waiting_since", "drill"],
             "description": "One referral the caller sent that waits for them. A pointer: no recipient, reason, question or note; open the referral through the patient's route.",
             "properties": {
                 "referral_id": {"type": "string"}, "patient_id": {"type": "string"},
@@ -2451,7 +2464,8 @@ fn referral_queue_schemas() -> Value {
                 "state": {"enum": ["requested", "accepted", "declined", "appointment-booked", "no-show", "interim-report", "completed", "cancelled", "information-requested", "deferred", "redirected"], "description": "cancelled only with open-suspicion."},
                 "why": {"enum": ["reply", "no-response", "no-outcome", "open-suspicion"], "description": "reply: acknowledge it. no-response and no-outcome are timeouts (PC-3): they cannot be acknowledged and leave when the referral moves. open-suspicion: the referral has ended but its suspicion has no outcome (RS-3); it cannot be acknowledged and leaves when an outcome is recorded."},
                 "recorded_at": {"type": "string", "description": "When that version was written, UTC."},
-                "waiting_since": {"type": "string", "description": "When the wait counts from, UTC: recorded_at, or for a request typed later, when it was made (CA-9)."}
+                "waiting_since": {"type": "string", "description": "When the wait counts from, UTC: recorded_at, or for a request typed later, when it was made (CA-9)."},
+                "drill": {"type": "boolean", "description": "The patient is a drill or test record, not a real patient (EC-10)."}
             }
         },
         "ReferralWorklistList": {
@@ -4450,7 +4464,13 @@ mod tests {
             waiting_since: "t".into(),
         };
         assert_eq!(
-            keys(&serde_json::to_value(&item).unwrap()),
+            keys(
+                &serde_json::to_value(crate::patients_store::Marked {
+                    entry: item,
+                    drill: false
+                })
+                .unwrap()
+            ),
             properties("ReferralWorklistItem")
         );
         let listed: Vec<String> = schema["ReferralWorklistItem"]["properties"]["state"]["enum"]

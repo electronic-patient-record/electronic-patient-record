@@ -203,12 +203,18 @@ async fn list(
     } else {
         (tasks, 0)
     };
-    let ids: Vec<String> = tasks.iter().map(|t| t.id.clone()).collect();
+    let tasks =
+        match crate::patients_store::mark_drills(&ctx.pool(), tasks, |t| &t.patient_id).await {
+            Ok(t) => t,
+            Err(e) => return failure(e),
+        };
+    let ids: Vec<String> = tasks.iter().map(|t| t.entry.id.clone()).collect();
     let reminded = match store::reminded_on(&ctx.pool(), &ids).await {
         Ok(r) => r,
         Err(e) => return failure(e),
     };
-    // Each task with the day it was last reminded, or null: what the reminder sender has put on the list.
+    // Each task with whether its patient is a drill, and the day it was last reminded, or null: what the reminder sender
+    // has put on the list.
     let items: Vec<serde_json::Value> = tasks
         .iter()
         .map(|t| {
@@ -217,7 +223,7 @@ async fn list(
                 &mut v,
                 "reminded_on",
                 reminded
-                    .get(&t.id)
+                    .get(&t.entry.id)
                     .map_or(serde_json::Value::Null, |d| d.to_string().into()),
             );
             v

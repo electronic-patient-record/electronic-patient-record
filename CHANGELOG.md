@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The service marks drill records on every worklist (EC-10; H-033)
+
+- **Added, clinical:** every entry of the six worklists (tasks, referral replies, my watch list, overdue checks, disclosures to look at again, reports of death) has `drill`, true when the patient is a drill or test record. The lists carry no name, so a drill's task looked like any other.
+- **Decided:** a drill entry is marked, not left out. Leaving it out would hide a real patient registered as a drill by mistake, and an exercise would have no tasks to do.
+- **Not done / not verified:** no screen shows it yet. The counts beside the lists include drills, and a drill entry takes one of a list's 50 or 200 places. The list of emergency access to review does not mark one. Nobody who runs exercises has been asked.
+
 ## 2026-12-18 - The anonymous counts leave out drill records (EC-10, AR-1; H-033)
 
 - **Fixed:** `GET /api/aggregates` counted drill and test records as patients and as registrations, and the emergency grants on them and disclosures from them. It no longer does. **A deployment that has held drills will see four of its six figures fall**, and a report made before is not comparable.

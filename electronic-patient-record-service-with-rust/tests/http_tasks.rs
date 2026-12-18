@@ -93,7 +93,7 @@ async fn a_teams_tasks_are_for_its_role_closed_with_a_reason_and_the_dry_run_wri
         let made = server
             .post("/api/patients")
             .add_header(admin.0.clone(), admin.1.clone())
-            .json(&json!({ "patient": serde_json::to_value(Patient {
+            .json(&json!({ "drill": true, "patient": serde_json::to_value(Patient {
                 names: vec![HumanName { family: Some(family.clone()), given: vec![family.clone()] }],
                 birth_date: Some("1933-03-03".into()),
                 ..Default::default()
@@ -152,7 +152,9 @@ late_reminder = "skip"
             .await;
         assert_eq!(listed.status_code(), StatusCode::OK, "{}", listed.text());
         let body = listed.json::<Value>();
-        assert!(body["items"].as_array().unwrap().iter().any(|t| t["id"] == task.id.as_str()));
+        let mine = body["items"].as_array().unwrap().iter().find(|t| t["id"] == task.id.as_str()).unwrap();
+        assert_eq!(mine["drill"], true, "the patient is a drill record, and the entry says so (EC-10)");
+        assert!(mine["reminded_on"].is_null(), "{mine}");
         assert_eq!(body["team"], "clinician");
         assert!(audit_rows(db).await > before, "the list is audited");
 

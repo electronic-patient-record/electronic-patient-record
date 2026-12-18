@@ -246,3 +246,31 @@ async fn an_aggregate_counts_no_drill_record_and_nothing_done_on_one() {
     assert_eq!(growth(&db, false).await, expected(1));
     assert_eq!(growth(&db, true).await, expected(0));
 }
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_list_across_patients_marks_the_drill_records_and_keeps_every_entry_in_order() {
+    let db = db().await;
+    let mut ids = Vec::new();
+    for drill in [true, false, true] {
+        let made = store::create_as(&db, "t", None, &person(&tag("marked")), drill)
+            .await
+            .unwrap();
+        // The flag is on every version, so a later one changes nothing.
+        store::update(&db, &made.id, 1, "t", None, &person(&tag("marked")))
+            .await
+            .unwrap();
+        ids.push(made.id);
+    }
+    // One patient can be on a list twice.
+    ids.push(ids[0].clone());
+    let marked = store::mark_drills(&db, ids.clone(), |id| id).await.unwrap();
+    let order: Vec<String> = marked.iter().map(|m| m.entry.clone()).collect();
+    assert_eq!(order, ids);
+    let drills: Vec<bool> = marked.iter().map(|m| m.drill).collect();
+    assert_eq!(drills, vec![true, false, true, true]);
+    let none = store::mark_drills(&db, Vec::<String>::new(), |id| id)
+        .await
+        .unwrap();
+    assert!(none.is_empty());
+}

@@ -86,7 +86,7 @@ async fn the_sender_sees_what_came_back_and_nobody_else_does() {
         let made = server
             .post("/api/patients")
             .add_header(ah.clone(), av.clone())
-            .json(&json!({ "patient": {
+            .json(&json!({ "drill": true, "patient": {
                 "names": [{ "family": family, "given": [family] }], "birth_date": dob() } }))
             .await;
         assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
@@ -157,6 +157,10 @@ async fn the_sender_sees_what_came_back_and_nobody_else_does() {
             .find(|i| i["referral_id"] == rid.as_str())
             .expect("the declined referral is listed");
         assert_eq!(item["state"], "declined");
+        assert_eq!(
+            item["drill"], true,
+            "the patient is a drill record, and the entry says so (EC-10)"
+        );
         assert_eq!(item["patient_id"], pid.as_str());
         let version = item["version"].as_i64().unwrap();
         let other_list = server
