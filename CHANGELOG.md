@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The pages can read a pain score (PN-3, in part; H-095, H-096)
+
+- **Added, clinical:** wherever a vital sign is shown, a pain score on the 0 to 10 numeric scale is shown with the name of its scale, as "6/10". The page does not say "Not assessed" beside it, as it does beside a vital sign with no range: that would be read as pain nobody had assessed. A score not given says why: not asked, declined, unable to say, or asleep.
+- **Nothing sends one yet:** the service refuses pain scores until its own part lands. The page comes first because it refuses a whole list that holds a reason it does not know.
+- **Not done / not verified:** a pain score cannot be recorded or corrected on a page (PN-4). Wong-Baker FACES waits for its licence and its value type (OQ-P1, OQ-P2). No clinician has read the words, and no speaker the translations (machine-written, 21 languages).
+
 ## 2026-12-18 - The summary and the emergency sheet say how old they are (EC-12, H-016)
 
 - **Added, clinical:** neither page looks at the record again by itself. The summary did not say when it was read, and the emergency sheet said so but never that it had become old. Both now show the time they were read; after two and a half minutes they warn that the page does not update itself and should be read again before anybody acts on it; and they have a "Read again" button.

@@ -717,6 +717,13 @@ export const CY: Strings = {
     failed: "methodd yr ymgais",
     unknown: "anhysbys",
   },
+  painNumeric: "Poen, 0 i 10, fel y dywedodd y claf",
+  painNoRange: "Sgôr, heb ystod arferol",
+  painAbsent: {
+    "not-asked": "heb ei ofyn",
+    "unable-to-self-report": "nid oedd y claf yn gallu dweud",
+    asleep: "roedd y claf yn cysgu",
+  },
   vitalAbsentUnstated: "dim rheswm wedi'i roi",
   vitalNoValue: "Dim gwerth:",
   vitalNotAssessedNoValue: "Heb ei asesu (dim gwerth)",

@@ -695,6 +695,13 @@ export const UR: Strings = {
     failed: "کوشش ناکام رہی",
     unknown: "معلوم نہیں",
   },
+  painNumeric: "درد، 0 سے 10، جیسا مریض نے بتایا",
+  painNoRange: "ایک اسکور، جس کی کوئی معمول کی حد نہیں",
+  painAbsent: {
+    "not-asked": "پوچھا نہیں گیا",
+    "unable-to-self-report": "مریض خود بتانے کے قابل نہیں تھا",
+    asleep: "مریض سو رہا تھا",
+  },
   vitalAbsentUnstated: "کوئی وجہ نہیں دی گئی",
   vitalNoValue: "کوئی قدر نہیں:",
   vitalNotAssessedNoValue: "جائزہ نہیں لیا گیا (کوئی قدر نہیں)",

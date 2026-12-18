@@ -704,6 +704,13 @@ export const ID: Strings = {
     failed: "percobaan gagal",
     unknown: "tidak diketahui",
   },
+  painNumeric: "Nyeri, 0 sampai 10, menurut pasien",
+  painNoRange: "Skor, tanpa rentang normal",
+  painAbsent: {
+    "not-asked": "tidak ditanyakan",
+    "unable-to-self-report": "pasien tidak mampu mengatakannya",
+    asleep: "pasien sedang tidur",
+  },
   vitalAbsentUnstated: "tidak ada alasan yang diberikan",
   vitalNoValue: "Tidak ada nilai:",
   vitalNotAssessedNoValue: "Tidak dinilai (tidak ada nilai)",

@@ -231,7 +231,10 @@
     vital = v.key;
     noValue = o.value === null || o.value === undefined;
     value = noValue ? "" : String(o.value);
-    absentReason = o.absent_reason ?? "";
+    // The reasons a pain score has are not among this form's, and no pain score is corrected here.
+    const reason = o.absent_reason;
+    absentReason =
+      reason && reason in TEXT.vitalAbsent ? (reason as AbsentReason) : "";
     low = o.range?.low != null ? String(o.range.low) : "";
     high = o.range?.high != null ? String(o.range.high) : "";
     startAt(o.effective_at, true);

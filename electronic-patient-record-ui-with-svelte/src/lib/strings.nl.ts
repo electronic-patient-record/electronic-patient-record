@@ -702,6 +702,13 @@ export const NL: Strings = {
     failed: "poging mislukt",
     unknown: "niet bekend",
   },
+  painNumeric: "Pijn, 0 tot 10, zoals de patiënt zei",
+  painNoRange: "Een score, zonder normaal bereik",
+  painAbsent: {
+    "not-asked": "niet gevraagd",
+    "unable-to-self-report": "de patiënt kon het niet zeggen",
+    asleep: "de patiënt sliep",
+  },
   vitalAbsentUnstated: "geen reden opgegeven",
   vitalNoValue: "Geen waarde:",
   vitalNotAssessedNoValue: "Niet beoordeeld (geen waarde)",

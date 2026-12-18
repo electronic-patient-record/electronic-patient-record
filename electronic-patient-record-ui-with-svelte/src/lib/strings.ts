@@ -673,6 +673,13 @@ export const STRINGS = {
     failed: "attempt failed",
     unknown: "not known",
   },
+  painNumeric: "Pain, 0 to 10, as the patient said",
+  painNoRange: "A score, with no normal range",
+  painAbsent: {
+    "not-asked": "not asked",
+    "unable-to-self-report": "the patient was unable to say",
+    asleep: "the patient was asleep",
+  },
   vitalAbsentUnstated: "no reason given",
   vitalNoValue: "No value:",
   vitalNotAssessedNoValue: "Not assessed (no value)",

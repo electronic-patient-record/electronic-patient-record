@@ -8668,6 +8668,62 @@ test("an assessment is shown with the form version it was made on, and a look th
   }
 });
 
+test("a pain score is read with its scale, is never called not assessed, and one not given says why (PN-3, H-096)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  const at = (hour: string) => `2026-12-18T${hour}:00:00.000000Z`;
+  const score = (id: string, hour: string, over: object) => ({
+    id,
+    patient_id: ANN.id,
+    version: 1,
+    author: "nurse-1",
+    recorded_at: at(hour),
+    site_zone: "UTC",
+    code: "72514-3",
+    effective_at: at(hour),
+    status: "final",
+    flag: null,
+    ...over,
+  });
+  await page.route("**/api/proxy/api/patients/*/observations", (route) =>
+    json(route, 200, {
+      observations: [
+        score("b1b1b1b1-0000-4000-8000-000000000001", "09", {
+          value: 0,
+          unit: "{score}",
+        }),
+        score("b1b1b1b1-0000-4000-8000-000000000002", "10", {
+          absent_reason: "unable-to-self-report",
+        }),
+      ],
+      amendment_notices: {},
+    }),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Vital signs" });
+  const scored = section.getByRole("listitem").filter({ hasText: "0/10" });
+  await expect(scored).toContainText("Pain, 0 to 10, as the patient said");
+  await expect(scored).toContainText("A score, with no normal range");
+  await expect(scored).not.toContainText("Not assessed");
+  await expect(
+    section.getByRole("listitem").filter({ hasText: "unable to say" }),
+  ).toContainText("No value: the patient was unable to say");
+  // It can be read and not yet recorded here.
+  await expect(section.getByLabel("Vital sign").locator("option")).toHaveCount(
+    8,
+  );
+  await axe(page);
+
+  // The newest says there is no score: the summary does not show the older one in its place.
+  await page.goto(`/en-001/patients/${ANN.id}/summary`);
+  const vitals = page.locator("section[aria-labelledby=sum-vitals-h]");
+  await expect(vitals).toContainText("the patient was unable to say");
+  await expect(vitals).not.toContainText("0/10");
+});
+
 for (const sheet of ["emergency", "summary"])
   test(`the ${sheet} page says when it was read, says when that is old, and keeps what it shows when it cannot be read again (EC-12)`, async ({
     page,

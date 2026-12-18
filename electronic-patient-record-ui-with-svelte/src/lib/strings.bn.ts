@@ -694,6 +694,13 @@ export const BN: Strings = {
     failed: "চেষ্টা ব্যর্থ",
     unknown: "জানা নেই",
   },
+  painNumeric: "ব্যথা, ০ থেকে ১০, রোগী যেমন বলেছেন",
+  painNoRange: "একটি স্কোর, যার কোনো স্বাভাবিক সীমা নেই",
+  painAbsent: {
+    "not-asked": "জিজ্ঞাসা করা হয়নি",
+    "unable-to-self-report": "রোগী বলতে পারেননি",
+    asleep: "রোগী ঘুমাচ্ছিলেন",
+  },
   vitalAbsentUnstated: "কোনো কারণ দেওয়া হয়নি",
   vitalNoValue: "কোনো মান নেই:",
   vitalNotAssessedNoValue: "মূল্যায়ন করা হয়নি (কোনো মান নেই)",

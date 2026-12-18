@@ -693,6 +693,13 @@ export const SV: Strings = {
     failed: "försöket misslyckades",
     unknown: "okänt",
   },
+  painNumeric: "Smärta, 0 till 10, enligt patienten",
+  painNoRange: "En poäng, utan normalintervall",
+  painAbsent: {
+    "not-asked": "inte tillfrågad",
+    "unable-to-self-report": "patienten kunde inte säga det",
+    asleep: "patienten sov",
+  },
   vitalAbsentUnstated: "ingen orsak angiven",
   vitalNoValue: "Inget värde:",
   vitalNotAssessedNoValue: "Inte bedömt (inget värde)",

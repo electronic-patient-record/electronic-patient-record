@@ -704,6 +704,13 @@ export const PT: Strings = {
     failed: "tentativa falhou",
     unknown: "desconhecido",
   },
+  painNumeric: "Dor, de 0 a 10, segundo o doente",
+  painNoRange: "Uma pontuação, sem intervalo normal",
+  painAbsent: {
+    "not-asked": "não perguntado",
+    "unable-to-self-report": "o doente não conseguia dizer",
+    asleep: "o doente estava a dormir",
+  },
   vitalAbsentUnstated: "nenhum motivo informado",
   vitalNoValue: "Sem valor:",
   vitalNotAssessedNoValue: "Não avaliado (sem valor)",

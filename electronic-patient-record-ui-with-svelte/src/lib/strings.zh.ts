@@ -646,6 +646,13 @@ export const ZH: Strings = {
     failed: "尝试失败",
     unknown: "不详",
   },
+  painNumeric: "疼痛，0 至 10，患者自述",
+  painNoRange: "这是评分，没有正常范围",
+  painAbsent: {
+    "not-asked": "未询问",
+    "unable-to-self-report": "患者无法自述",
+    asleep: "患者在睡觉",
+  },
   vitalAbsentUnstated: "未说明原因",
   vitalNoValue: "无数值：",
   vitalNotAssessedNoValue: "未评估（无数值）",

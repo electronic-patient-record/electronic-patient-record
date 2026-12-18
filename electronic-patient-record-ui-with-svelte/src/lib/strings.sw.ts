@@ -695,6 +695,13 @@ export const SW: Strings = {
     failed: "jaribio lilishindikana",
     unknown: "haijulikani",
   },
+  painNumeric: "Maumivu, 0 hadi 10, kama mgonjwa alivyosema",
+  painNoRange: "Alama, isiyo na kiwango cha kawaida",
+  painAbsent: {
+    "not-asked": "hakuulizwa",
+    "unable-to-self-report": "mgonjwa hakuweza kusema",
+    asleep: "mgonjwa alikuwa amelala",
+  },
   vitalAbsentUnstated: "hakuna sababu iliyotolewa",
   vitalNoValue: "Hakuna thamani:",
   vitalNotAssessedNoValue: "Haijatathminiwa (hakuna thamani)",

@@ -690,6 +690,13 @@ export const KO: Strings = {
     failed: "시도 실패",
     unknown: "알 수 없음",
   },
+  painNumeric: "통증, 0~10, 환자가 말한 대로",
+  painNoRange: "점수이며 정상 범위가 없음",
+  painAbsent: {
+    "not-asked": "묻지 않음",
+    "unable-to-self-report": "환자가 스스로 말할 수 없었음",
+    asleep: "환자가 자고 있었음",
+  },
   vitalAbsentUnstated: "사유 미기재",
   vitalNoValue: "값 없음:",
   vitalNotAssessedNoValue: "평가하지 않음(값 없음)",

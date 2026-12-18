@@ -695,6 +695,13 @@ export const JA: Strings = {
     failed: "試行に失敗",
     unknown: "不明",
   },
+  painNumeric: "痛み（0～10、患者本人の申告）",
+  painNoRange: "スコアです。正常範囲はありません",
+  painAbsent: {
+    "not-asked": "質問していない",
+    "unable-to-self-report": "患者は自分で伝えられなかった",
+    asleep: "患者は眠っていた",
+  },
   vitalAbsentUnstated: "理由の記載なし",
   vitalNoValue: "値なし：",
   vitalNotAssessedNoValue: "未評価（値なし）",

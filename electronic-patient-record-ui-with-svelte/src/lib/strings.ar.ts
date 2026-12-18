@@ -670,6 +670,13 @@ export const AR: Strings = {
     failed: "فشلت المحاولة",
     unknown: "غير معروف",
   },
+  painNumeric: "الألم، من 0 إلى 10، كما قال المريض",
+  painNoRange: "درجة ليس لها نطاق طبيعي",
+  painAbsent: {
+    "not-asked": "لم يُسأل",
+    "unable-to-self-report": "تعذّر على المريض أن يقول",
+    asleep: "كان المريض نائمًا",
+  },
   vitalAbsentUnstated: "لم يُذكر سبب",
   vitalNoValue: "لا قيمة:",
   vitalNotAssessedNoValue: "لم يُقيَّم (لا قيمة)",

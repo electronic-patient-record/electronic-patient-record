@@ -687,6 +687,13 @@ export const HI: Strings = {
     failed: "प्रयास विफल रहा",
     unknown: "ज्ञात नहीं",
   },
+  painNumeric: "दर्द, 0 से 10, जैसा रोगी ने बताया",
+  painNoRange: "एक स्कोर, जिसकी कोई सामान्य सीमा नहीं है",
+  painAbsent: {
+    "not-asked": "पूछा नहीं गया",
+    "unable-to-self-report": "रोगी बताने में असमर्थ था",
+    asleep: "रोगी सो रहा था",
+  },
   vitalAbsentUnstated: "कोई कारण नहीं दिया गया",
   vitalNoValue: "कोई मान नहीं:",
   vitalNotAssessedNoValue: "आकलन नहीं हुआ (कोई मान नहीं)",

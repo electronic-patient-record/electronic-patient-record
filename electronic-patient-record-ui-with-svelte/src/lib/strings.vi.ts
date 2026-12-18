@@ -692,6 +692,13 @@ export const VI: Strings = {
     failed: "thử không thành công",
     unknown: "không rõ",
   },
+  painNumeric: "Đau, 0 đến 10, theo lời bệnh nhân",
+  painNoRange: "Một điểm số, không có khoảng bình thường",
+  painAbsent: {
+    "not-asked": "không hỏi",
+    "unable-to-self-report": "bệnh nhân không thể tự nói",
+    asleep: "bệnh nhân đang ngủ",
+  },
   vitalAbsentUnstated: "không nêu lý do",
   vitalNoValue: "Không có giá trị:",
   vitalNotAssessedNoValue: "Chưa đánh giá (không có giá trị)",

@@ -700,6 +700,13 @@ export const RU: Strings = {
     failed: "попытка не удалась",
     unknown: "неизвестно",
   },
+  painNumeric: "Боль, от 0 до 10, со слов пациента",
+  painNoRange: "Балл, у которого нет нормального диапазона",
+  painAbsent: {
+    "not-asked": "не спрашивали",
+    "unable-to-self-report": "пациент не мог сказать сам",
+    asleep: "пациент спал",
+  },
   vitalAbsentUnstated: "причина не указана",
   vitalNoValue: "Нет значения:",
   vitalNotAssessedNoValue: "Не оценено (нет значения)",

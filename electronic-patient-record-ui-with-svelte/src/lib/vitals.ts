@@ -21,6 +21,9 @@ import { ltr, TEXT } from "./i18n.js";
 
 export type Flag = "critical-low" | "low" | "normal" | "high" | "critical-high";
 export type AbsentReason = "not-done" | "declined" | "failed" | "unknown";
+/** Why a patient gave no pain score: for a pain score only (PN-3, H-096). */
+export type ScoreAbsentReason =
+  "not-asked" | "unable-to-self-report" | "asleep";
 export type ObservationStatus = "final" | "entered-in-error";
 
 export interface Range {
@@ -39,7 +42,7 @@ export interface StoredObservation {
   code: string;
   value?: number | null;
   unit?: string | null;
-  absent_reason?: AbsentReason | null;
+  absent_reason?: AbsentReason | ScoreAbsentReason | null;
   range?: Range | null;
   critical?: Range | null;
   effective_at: string;
@@ -96,6 +99,13 @@ export const VITALS = [
 
 export type VitalKey = (typeof VITALS)[number]["key"];
 
+/**
+ * Pain scores that can be read here and not yet recorded (PN-3; the form is PN-4). The code is the instrument, so two
+ * instruments are two lists and never one (H-095). A score is out of something, and has no normal range.
+ */
+const SCORES = [{ loinc: "72514-3", of: 10 }] as const;
+const scoreOf = (code: string) => SCORES.find((s) => s.loinc === code);
+
 const UNIT_LABEL: Record<string, string> = {
   "mm[Hg]": "mmHg",
   "/min": "/min",
@@ -110,6 +120,7 @@ export const unitLabel = (unit: string): string => UNIT_LABEL[unit] ?? unit;
 
 /** The vital's name, or the code itself for one this does not know. */
 export function vitalName(code: string): string {
+  if (scoreOf(code)) return TEXT.painNumeric;
   const v = VITALS.find((x) => x.loinc === code);
   return v ? TEXT.vitalNames[v.key] : code;
 }
@@ -126,10 +137,12 @@ export function parseNumber(text: string): number | null {
 export function valueText(o: StoredObservation): string {
   if (o.value === null || o.value === undefined) {
     const why = o.absent_reason
-      ? TEXT.vitalAbsent[o.absent_reason]
+      ? { ...TEXT.vitalAbsent, ...TEXT.painAbsent }[o.absent_reason]
       : TEXT.vitalAbsentUnstated;
     return `${TEXT.vitalNoValue} ${why}`;
   }
+  const score = scoreOf(o.code);
+  if (score) return ltr(`${o.value}/${score.of}`);
   const unit = o.unit ? ` ${unitLabel(o.unit)}` : "";
   return ltr(
     `${new Intl.NumberFormat("en", { maximumFractionDigits: 6 }).format(o.value)}${unit}`,
@@ -143,6 +156,8 @@ export function valueText(o: StoredObservation): string {
 export function assessmentText(o: StoredObservation): string {
   if (o.value === null || o.value === undefined)
     return TEXT.vitalNotAssessedNoValue;
+  // "Not assessed" beside a pain score would be read as pain that nobody assessed.
+  if (scoreOf(o.code)) return TEXT.painNoRange;
   if (o.flag === null || o.flag === undefined)
     return TEXT.vitalNotAssessedNoRange;
   return TEXT.vitalFlags[o.flag];
@@ -230,7 +245,7 @@ export interface Trend {
  */
 export function trends(observations: StoredObservation[]): Trend[] {
   const standing = observations.filter((o) => o.status !== "entered-in-error");
-  const known: string[] = VITALS.map((v) => v.loinc);
+  const known: string[] = [...VITALS, ...SCORES].map((v) => v.loinc);
   const codes = [
     ...known.filter((c) => standing.some((o) => o.code === c)),
     ...[...new Set(standing.map((o) => o.code))]
@@ -270,7 +285,15 @@ const OBSERVED: {
   value: maybe(count),
   unit: maybe(text),
   absent_reason: maybe(
-    word<AbsentReason>("not-done", "declined", "failed", "unknown"),
+    word<AbsentReason | ScoreAbsentReason>(
+      "not-done",
+      "declined",
+      "failed",
+      "unknown",
+      "not-asked",
+      "unable-to-self-report",
+      "asleep",
+    ),
   ),
   range: RANGE,
   critical: RANGE,

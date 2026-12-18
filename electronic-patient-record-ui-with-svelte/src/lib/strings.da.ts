@@ -691,6 +691,13 @@ export const DA: Strings = {
     failed: "forsøget mislykkedes",
     unknown: "ikke kendt",
   },
+  painNumeric: "Smerte, 0 til 10, som patienten sagde",
+  painNoRange: "En score uden normalområde",
+  painAbsent: {
+    "not-asked": "ikke spurgt",
+    "unable-to-self-report": "patienten kunne ikke sige det",
+    asleep: "patienten sov",
+  },
   vitalAbsentUnstated: "ingen begrundelse angivet",
   vitalNoValue: "Ingen værdi:",
   vitalNotAssessedNoValue: "Ikke vurderet (ingen værdi)",

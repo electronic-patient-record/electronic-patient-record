@@ -1109,7 +1109,7 @@ first, and no face artwork enters the repo before PN-1 is done.
 - [ ] **PN-3 (M) — Pain observation validation.** Server rules: instrument required, value in range for the
   instrument (FACES only 0, 2, 4, 6, 8, 10), UCUM `{score}`, and no bare number.
   **Acceptance:** tests show a pain value without an instrument is refused 422, a FACES 5 is refused, and an absent
-  score with a reason is stored as `null`, never 0.
+  score with a reason is stored as `null`, never 0. **First part 2026-12-18:** the pages can read a pain score, and the reasons for none (UI spec); done before the service, because a list with a reason the page does not know is refused whole.
 - [ ] **PN-4 (M) — Pain entry in the UI (NRS first).** Accessible single-choice 0-10 entry with text labels, a
   keyboard path, a confirm step, and "unable to self-report" and "declined" as explicit choices.
   **Acceptance:** a Playwright test records a score by keyboard, an axe check passes, and no inline `style=""`.
