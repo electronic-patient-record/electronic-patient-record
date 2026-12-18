@@ -8,7 +8,7 @@ locally first with GitHub as a second, independent witness, and what that does a
 | Tier | What runs | Where | Source |
 |---|---|---|---|
 | 0 | UI lint, `cargo fmt --check`, generated docs, links, only for staged files | the author's machine, on commit | `.githooks/pre-commit` |
-| 0b | `scripts/ci-local.sh --fast` for the projects the pushed commits touch | the author's machine, on push | `.githooks/pre-push` (LC-5) |
+| 0b | `scripts/ci-local.sh --smoke` (`--fast`/`--full`/`off` via `EPR_PRE_PUSH_MODE`) for the changed projects, deduplicated across mirror `pushurl`s | the author's machine, on push | `.githooks/pre-push` (LC-5, LC-23) |
 | 1 | The gates in AGENTS.md: fmt, clippy, tests, docs, UI lint, check, unit and browser tests | the author's machine, by hand before a push | AGENTS.md "Gates" |
 | 2 | Fifteen jobs behind one required check, `ci-ok`; a clean x86-64 Linux machine each time | GitHub Actions on `ubuntu-latest` | `.github/workflows/ci.yml` |
 | 3 | The release build on a version tag (see "Releases" below) | GitHub Actions | `.github/workflows/release.yml` |
@@ -280,8 +280,7 @@ UI job, pnpm audit and CodeQL for JavaScript) and about 21 on a UI-only push. Th
 average, some 16% of LC-1's median**. The wall time of a code push does not change: the container build still sets
 it. The estimate takes one run's job times as typical and the last 200 commits as the future mix.
 
-**Not done:** the pre-push hook (LC-5) still maps files by directory and does not use `ci-changes.sh`, so a change to
-`SECURITY.md` alone runs only the document checks before a push. The census sees only literal paths; a path built at
+**Not done:** the census sees only literal paths; a path built at
 run time would escape it, and the nightly run is then the backstop.
 
 ## A preflight (LC-12, built 2026-11-15)
@@ -312,23 +311,23 @@ twice. With port 4183 really taken, `--full` stopped in 1 s with the message and
 **Not done:** the thresholds (30 s, 16,000 MB, 20 GB) are judgements from the failures seen, not measured limits. The
 VM checks were tried only on macOS with `applehv`. A remote `DB_URL` is not checked; the database gates find it.
 
-## A pre-push hook (LC-5, built 2026-11-14)
+## A pre-push hook (LC-5, built 2026-11-14; smoke default and ci-changes classifier, LC-23, 2026-12-18)
 
-`.githooks/pre-push` runs `sh scripts/ci-local.sh --fast` before each push, for the projects the pushed commits touch,
-and `scripts/install-hooks.sh` installs it with the pre-commit hook. For each ref git pushes it lists the files changed
-since the remote's commit, or since where a new branch left `origin/main`. A file under a project's directory selects
-that project, `rust-toolchain.toml` selects both Rust projects, and the document checks run whenever anything is
-pushed. A deleted branch, or a push with no new commits, checks nothing. When the remote's commit is not in the clone
-(fetch first), every project is checked. `git push --no-verify` skips it once.
+`.githooks/pre-push` classifies the files changed between the remote's commit (or `merge-base` with `origin/main` for a
+new branch) and the local commit via `scripts/ci-changes.sh --local-projects`, adds `docs` whenever commits are pushed,
+and runs `sh scripts/ci-local.sh --smoke` by default (`EPR_PRE_PUSH_MODE=smoke|fast|full|off`; `scripts/install-hooks.sh`
+installs it with the pre-commit hook). A deleted branch, or a push with no new commits, checks nothing. When the remote's
+commit is not in the clone (fetch first), every project is checked. `git push --no-verify` or `EPR_PRE_PUSH_MODE=off`
+skips it once.
 
-**A pass is remembered, so that a push to the mirrors runs the gates once (LC-23, 2026-12-18).** `origin` has four push
-addresses and git runs the hook once for each, so one push ran the same gates four times. The hook now keeps which
-projects passed in `target/ci-local/pre-push-passed`, with a hash of what was checked: the commit, the uncommitted
-changes, the untracked files and what is in them, and `EPR_CI_ALLOW_SKIP` and `EPR_CI_KEEP_CACHE`. A project that passed in
-that same state less than an hour ago is not run again; anything else is. A failure is not remembered, nor is a pass
-during which a file changed. Ignored files (`node_modules`, `target`) and the tools' versions are not in the hash, which
-is why a pass lasts only an hour. Remove the file to run the gates again. `scripts/test_pre_push.sh` makes one real push
-to two throwaway repositories and counts the runs; with the earlier hook it counts two.
+**Mirror deduplication (LC-23).** Pushing to `origin` across the four configured `pushurl` mirrors (GitHub, GitLab,
+CodeFloe, Codeberg) invokes `.githooks/pre-push` once per destination. The hook hashes `mode`, `EPR_SMOKE_SCRIPT_TESTS`,
+`EPR_CI_ALLOW_SKIP`, `EPR_CI_KEEP_CACHE`, `HEAD`, `git status --porcelain`, `git diff --binary HEAD`, untracked file
+hashes, and `.private-identifiers.local` (when present) into `target/ci-local/pre-push.stamp` alongside the verified
+projects (`EPR_PRE_PUSH_NO_CACHE=1` bypasses it). When a subsequent mirror push shares the exact same fingerprint:
+- if all needed projects are already stamped, the hook skips the duplicate run;
+- if an older mirror needs extra projects, only the missing delta projects run and the union is recorded;
+- a failed gate leaves no new stamp, and any working-tree, `HEAD`, or mode change invalidates it.
 
 `ci-local.sh` takes the selection as `EPR_CI_ONLY` (`matcher`, `service`, `ui`, `docs`, space-separated). A gate left
 out shows in the table as `off`, so a narrowed run never reads as a whole one, and an unknown project is refused (exit 64).

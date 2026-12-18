@@ -39,6 +39,14 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Default pre-push hook to --smoke and use ci-changes classifier (LC-23)
+
+- **Changed:**
+  - Updated `.githooks/pre-push` to classify pushed paths via `scripts/ci-changes.sh --local-projects`, default to `--smoke` (`EPR_PRE_PUSH_MODE=smoke|fast|full|off`), and store a SHA-256 fingerprint (mode, script-test flag, `EPR_CI_ALLOW_SKIP`, `EPR_CI_KEEP_CACHE`, `HEAD`, `git status --porcelain`, `git diff --binary HEAD`, untracked file hashes, and `.private-identifiers.local` when present) + verified project list in `target/ci-local/pre-push.stamp` (older mirrors needing extra projects run only the missing delta).
+  - Extended `scripts/test_pre_push.sh` with `CHANGELOG.md`, `SECURITY.md`, 4-mirror deduplication, older-mirror delta execution, failed-run retry, dirty-tree, untracked-file, `EPR_CI_ALLOW_SKIP` and mode-change invalidation tests.
+  - Updated `governance/private-identifiers-allowed.txt`, `spec/local-ci.md`, `tasks.md` and `AGENTS.md`.
+- **Not done / not verified:** not exercised against live remote repositories on a multi-remote `git push`. Not clinical: no rule, threshold or clinical wording changed.
+
 ## 2026-12-18 - Add --smoke, --changed, and local path classifier (LC-27)
 
 - **Changed:**
