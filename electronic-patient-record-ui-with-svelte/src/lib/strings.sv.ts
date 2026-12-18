@@ -1030,6 +1030,9 @@ export const SV: Strings = {
   accessSaved: "Sparad.",
   accessChanged: "Det ändrades under tiden. Listan lästes in på nytt.",
   dataReadAt: "Journalen lästes {time}.",
+  dataReadOld:
+    "Den här sidan uppdaterar inte sig själv. Den lästes {time}. Läs den igen innan du handlar utifrån den.",
+  dataReadAgain: "Läs igen",
   dataMayBeOld:
     "Den här journalen kanske inte är aktuell: den lästes senast {time} och den senaste kontrollen misslyckades eller är försenad. Kontrollera din anslutning.",
   bannerDrill:

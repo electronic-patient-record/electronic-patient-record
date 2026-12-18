@@ -20,6 +20,24 @@ export function clock(at: Date, locale?: string): string {
   });
 }
 
+/** An answer that says nothing about the record: none came, the service failed, or it would not be asked now. */
+export const noAnswer = (status: number): boolean =>
+  status === 0 || status === 429 || status >= 500;
+
+/**
+ * Whether a page read again would lose something it shows: a part that was answered before and is not now. Then the
+ * page keeps all of what it has and says it may be old. A part that had no answer before either does not hold the
+ * others back.
+ */
+export const wouldLose = (
+  before: ({ status: number } | null)[],
+  after: { status: number }[],
+): boolean =>
+  after.some((a, i) => {
+    const was = before[i];
+    return noAnswer(a.status) && !!was && !noAnswer(was.status);
+  });
+
 /** The age notice for a record last read at `lastRead`, or null when nothing was read yet. */
 export function dataAge(
   lastRead: Date | null,

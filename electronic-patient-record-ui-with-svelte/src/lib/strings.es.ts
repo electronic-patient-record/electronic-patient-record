@@ -1051,6 +1051,9 @@ export const ES: Strings = {
   accessSaved: "Guardado.",
   accessChanged: "Eso cambió entretanto. La lista se recargó.",
   dataReadAt: "Historia leída a las {time}.",
+  dataReadOld:
+    "Esta página no se actualiza sola. Se leyó a las {time}. Vuelva a leerla antes de actuar según ella.",
+  dataReadAgain: "Leer de nuevo",
   dataMayBeOld:
     "Es posible que esta historia no esté al día: se leyó por última vez a las {time} y la última comprobación falló o está vencida. Compruebe su conexión.",
   bannerDrill:

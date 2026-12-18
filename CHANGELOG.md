@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The summary and the emergency sheet say how old they are (EC-12, H-016)
+
+- **Added, clinical:** neither page looks at the record again by itself. The summary did not say when it was read, and the emergency sheet said so but never that it had become old. Both now show the time they were read; after two and a half minutes they warn that the page does not update itself and should be read again before anybody acts on it; and they have a "Read again" button.
+- **What is shown is not lost:** when reading again gets no answer, the page keeps what it had, refusals and allergies included, and says that it may not be current. When access has ended it is cleared.
+- **Not done / not verified:** two and a half minutes is the figure the patient page uses; no clinician has said it is right for a sheet used in an emergency, or has read the new words, and no speaker has read the translations (machine-written, 21 languages). The past-time page, the worklists and the compare page have no such notice. Not tried against a real service.
+
 ## 2026-12-18 - A request that is never answered ends (CQ-77, H-018)
 
 - **Fixed, clinical:** the browser set no limit on a request. When a connection was lost without a word, a list stayed on "Loading", a button stayed disabled, and the look the patient page takes once a minute never said that it had failed. A request now ends after 45 seconds (3 minutes for a photo or a file) and is treated as one that got no answer: the list says it could not be loaded; a write says it is not known whether it was saved, and keeps what was typed.

@@ -1027,6 +1027,9 @@ export const JA: Strings = {
   accessSaved: "保存しました。",
   accessChanged: "その間に変更されました。一覧を読み込み直しました。",
   dataReadAt: "記録の読み込み時刻：{time}。",
+  dataReadOld:
+    "このページは自動では更新されません。{time} に読み込まれました。これに基づいて行動する前に、もう一度読み込んでください。",
+  dataReadAgain: "もう一度読み込む",
   dataMayBeOld:
     "この記録は最新でない可能性があります。最後に読み込んだのは {time} で、直近の確認が失敗したか、期限が過ぎています。接続をご確認ください。",
   bannerDrill:

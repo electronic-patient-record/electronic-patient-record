@@ -1059,6 +1059,9 @@ export const CY: Strings = {
   accessSaved: "Cadwyd.",
   accessChanged: "Newidiodd hynny yn y cyfamser. Ail-lwythwyd y rhestr.",
   dataReadAt: "Darllenwyd y cofnod am {time}.",
+  dataReadOld:
+    "Nid yw'r dudalen hon yn diweddaru ei hun. Fe'i darllenwyd am {time}. Darllenwch hi eto cyn gweithredu arni.",
+  dataReadAgain: "Darllen eto",
   dataMayBeOld:
     "Efallai nad yw'r cofnod hwn yn gyfredol: cafodd ei ddarllen ddiwethaf am {time} ac mae'r gwiriad diweddaraf wedi methu neu'n hwyr. Gwiriwch eich cysylltiad.",
   bannerDrill:

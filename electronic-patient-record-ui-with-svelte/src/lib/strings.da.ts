@@ -1028,6 +1028,9 @@ export const DA: Strings = {
   accessSaved: "Gemt.",
   accessChanged: "Det er ændret i mellemtiden. Listen er indlæst igen.",
   dataReadAt: "Journalen læst kl. {time}.",
+  dataReadOld:
+    "Denne side opdaterer ikke sig selv. Den blev læst {time}. Læs den igen, før du handler ud fra den.",
+  dataReadAgain: "Læs igen",
   dataMayBeOld:
     "Denne journal er måske ikke aktuel: den blev sidst læst kl. {time}, og den seneste kontrol mislykkedes eller er forsinket. Kontrollér din forbindelse.",
   bannerDrill:

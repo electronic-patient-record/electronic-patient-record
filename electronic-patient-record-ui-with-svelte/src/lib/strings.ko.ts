@@ -1020,6 +1020,9 @@ export const KO: Strings = {
   accessSaved: "저장되었습니다.",
   accessChanged: "그 사이 변경되었습니다. 목록을 다시 불러왔습니다.",
   dataReadAt: "기록을 {time}에 읽음.",
+  dataReadOld:
+    "이 페이지는 자동으로 갱신되지 않습니다. {time}에 읽었습니다. 이를 근거로 행동하기 전에 다시 읽으십시오.",
+  dataReadAgain: "다시 읽기",
   dataMayBeOld:
     "이 기록은 최신이 아닐 수 있습니다. 마지막으로 {time}에 읽었으며 가장 최근의 확인이 실패했거나 기한이 지났습니다. 연결 상태를 확인하십시오.",
   bannerDrill:

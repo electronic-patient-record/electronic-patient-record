@@ -1036,6 +1036,9 @@ export const SW: Strings = {
   accessSaved: "Imehifadhiwa.",
   accessChanged: "Hilo lilibadilika wakati huo. Orodha imepakiwa upya.",
   dataReadAt: "Rekodi ilisomwa saa {time}.",
+  dataReadOld:
+    "Ukurasa huu haujisasishi wenyewe. Ulisomwa {time}. Usome tena kabla ya kuchukua hatua kwa kuutegemea.",
+  dataReadAgain: "Soma tena",
   dataMayBeOld:
     "Rekodi hii huenda si ya sasa: ilisomwa mara ya mwisho saa {time} na ukaguzi wa karibuni ulishindikana au umechelewa. Angalia muunganisho wako.",
   bannerDrill:

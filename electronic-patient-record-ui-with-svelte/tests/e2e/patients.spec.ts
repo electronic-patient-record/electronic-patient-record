@@ -8668,6 +8668,89 @@ test("an assessment is shown with the form version it was made on, and a look th
   }
 });
 
+for (const sheet of ["emergency", "summary"])
+  test(`the ${sheet} page says when it was read, says when that is old, and keeps what it shows when it cannot be read again (EC-12)`, async ({
+    page,
+  }) => {
+    await page.clock.install();
+    let reads = 0;
+    let treatment = "blood products";
+    let patient: number | null = 200;
+    await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) => {
+      reads++;
+      return patient === null
+        ? route.abort("failed")
+        : json(route, patient, patient === 200 ? ANN : {});
+    });
+    let refusals: number | null = 200;
+    await page.route(
+      "**/api/proxy/api/patients/*/treatment-refusals",
+      (route) =>
+        refusals === null
+          ? route.abort("failed")
+          : json(route, refusals, {
+              summary: { state: "recorded" },
+              refusals: [
+                {
+                  id: "r1",
+                  from_merged_record: false,
+                  refusal: {
+                    kind: "advance",
+                    treatment,
+                    state: "stands",
+                    identity: "certain",
+                  },
+                },
+              ],
+            }),
+    );
+    await page.goto(`/en-001/patients/${ANN.id}/${sheet}`);
+    const main = page.getByRole("main");
+    const again = main.getByRole("button", { name: "Read again" });
+    await expect(main).toContainText("blood products");
+    await expect(main).toContainText("Record read at");
+    await page.clock.runFor(120_000);
+    await expect(main).toContainText("Record read at");
+
+    // Old: it says so, and has not looked by itself, because each look is an audited read.
+    await page.clock.runFor(60_000);
+    const old = main.getByRole("alert").filter({ hasText: "It was read at" });
+    await expect(old).toContainText("Read it again before you act on it.");
+    expect(reads).toBe(1);
+    await axe(page);
+
+    // No answer to the record, then to the list alone: what is on screen stays, and the page says it may be old.
+    const failed = main
+      .getByRole("alert")
+      .filter({ hasText: "the latest check failed" });
+    patient = null;
+    await again.click();
+    await expect(failed).toBeVisible();
+    await expect(main).toContainText("blood products");
+    patient = 200;
+    await again.click();
+    await expect(failed).toHaveCount(0);
+    refusals = null;
+    await again.click();
+    await expect(failed).toBeVisible();
+    await expect(main).toContainText("blood products");
+
+    refusals = 200;
+    treatment = "dialysis";
+    await again.click();
+    await expect(main).toContainText("dialysis");
+    await expect(main).not.toContainText("blood products");
+    await expect(main).toContainText("Record read at");
+    await expect(failed).toHaveCount(0);
+
+    // Access has ended: nothing of the record stays.
+    patient = 403;
+    await again.click();
+    await expect(main).not.toContainText("dialysis");
+    await expect(main).not.toContainText(ANN.patient.names[0]!.family!);
+    await expect(again).toHaveCount(0);
+  });
+
 test("a list that is never answered stops loading and says it failed, and a write can be pressed again (CQ-77)", async ({
   page,
 }) => {

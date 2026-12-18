@@ -1005,6 +1005,9 @@ export const STRINGS = {
   accessSaved: "Saved.",
   accessChanged: "That changed meanwhile. The list was reloaded.",
   dataReadAt: "Record read at {time}.",
+  dataReadOld:
+    "This page does not update itself. It was read at {time}. Read it again before you act on it.",
+  dataReadAgain: "Read again",
   dataMayBeOld:
     "This record may not be current: it was last read at {time} and the latest check failed or is overdue. Check your connection.",
   bannerDrill:

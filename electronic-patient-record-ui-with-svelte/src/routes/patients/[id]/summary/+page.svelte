@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { Busy } from "#lib/busy.svelte.js";
+  import DataAge from "#lib/DataAge.svelte";
+  import { noAnswer, wouldLose } from "#lib/data-age.js";
   import PrintNote from "#lib/PrintNote.svelte";
   import { untrack } from "svelte";
   import { page } from "$app/state";
@@ -46,16 +49,70 @@
   let implants = $state<ImplantLoad | null>(null);
   let problems = $state<ProblemLoad | null>(null);
   let loading = $state(true);
+  // When it was read, and whether the last try to read it again got no answer (EC-12).
+  let lastRead = $state<Date | null>(null);
+  let againFailed = $state(false);
+  const busy = new Busy();
   let message = $state<string | null>(null);
 
   // The page is reused when the address moves to another patient: every answer is checked against
   // the patient now on screen before it is used (CQ-6, hazard H-016).
   let ticket = 0;
 
+  const lists = (forId: string) =>
+    Promise.all([
+      loadAllergies(forId),
+      loadObservations(forId),
+      loadDeath(forId),
+      loadAdjustments(forId),
+      loadRefusals(forId),
+      loadImplants(forId),
+      loadProblems(forId),
+    ]);
+  function show([a, v, d, n, r, i, p]: Awaited<ReturnType<typeof lists>>) {
+    allergies = a;
+    vitals = v;
+    death = d;
+    adjustments = n;
+    refusals = r;
+    implants = i;
+    problems = p;
+  }
+
+  // Read again, everything stays on screen until every answer is there, and after it when one that was shown has none
+  // now: a lost connection must not take an allergy off the page.
+  async function readAgain() {
+    const forId = id ?? "";
+    const mine = ++ticket;
+    const [res, all] = await Promise.all([readPatient(forId), lists(forId)]);
+    if (mine !== ticket) return;
+    const before = [
+      allergies,
+      vitals,
+      death,
+      adjustments,
+      refusals,
+      implants,
+      problems,
+    ];
+    if (noAnswer(res.status) || wouldLose(before, all)) {
+      againFailed = true;
+      return;
+    }
+    // Access has ended, or the record is not there: the page says which, and shows nothing of it.
+    if (res.status !== 200) return load();
+    stored = res.body;
+    show(all);
+    lastRead = new Date();
+    againFailed = false;
+  }
+
   async function load() {
     const forId = id ?? "";
     const mine = ++ticket;
     stored = null;
+    lastRead = null;
+    againFailed = false;
     allergies = null;
     vitals = null;
     death = null;
@@ -74,23 +131,9 @@
     else if (res.status !== 200) message = TEXT.error;
     else {
       stored = res.body;
-      const [a, v, d, n, r, i, p] = await Promise.all([
-        loadAllergies(forId),
-        loadObservations(forId),
-        loadDeath(forId),
-        loadAdjustments(forId),
-        loadRefusals(forId),
-        loadImplants(forId),
-        loadProblems(forId),
-      ]);
-      if (mine !== ticket) return;
-      allergies = a;
-      vitals = v;
-      death = d;
-      adjustments = n;
-      refusals = r;
-      implants = i;
-      problems = p;
+      lastRead = new Date();
+      const all = await lists(forId);
+      if (mine === ticket) show(all);
     }
   }
 
@@ -128,6 +171,15 @@
 {/if}
 
 {#if stored}
+  {#if lastRead}
+    <DataAge
+      {lastRead}
+      failed={againFailed}
+      zone={siteZone}
+      busy={busy.on}
+      onagain={() => void busy.run(readAgain)}
+    />
+  {/if}
   {#each sections as section (section)}
     {#if section === "banner"}
       <PatientBanner {stored} {allergies} {death} {adjustments} {refusals} />

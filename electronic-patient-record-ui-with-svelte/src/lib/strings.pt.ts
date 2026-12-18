@@ -1045,6 +1045,9 @@ export const PT: Strings = {
   accessSaved: "Salvo.",
   accessChanged: "Isso mudou entretanto. A lista foi recarregada.",
   dataReadAt: "Registro lido às {time}.",
+  dataReadOld:
+    "Esta página não se atualiza sozinha. Foi lida às {time}. Leia-a de novo antes de agir com base nela.",
+  dataReadAgain: "Ler de novo",
   dataMayBeOld:
     "Este registro pode não estar atualizado: foi lido pela última vez às {time} e a última verificação falhou ou está em atraso. Verifique a sua conexão.",
   bannerDrill:

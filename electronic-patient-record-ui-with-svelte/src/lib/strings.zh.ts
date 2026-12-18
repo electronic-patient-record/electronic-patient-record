@@ -965,6 +965,9 @@ export const ZH: Strings = {
   accessSaved: "已保存。",
   accessChanged: "此项在此期间已更改。列表已重新加载。",
   dataReadAt: "记录读取于 {time}。",
+  dataReadOld:
+    "此页面不会自动更新。读取时间为 {time}。在据此采取行动之前，请重新读取。",
+  dataReadAgain: "重新读取",
   dataMayBeOld:
     "此记录可能不是最新的：最近一次读取在 {time}，而最新的检查失败或已逾期。请检查您的网络连接。",
   bannerDrill: "演练——并非真实患者。此处记录的任何内容都不属于任何人。",

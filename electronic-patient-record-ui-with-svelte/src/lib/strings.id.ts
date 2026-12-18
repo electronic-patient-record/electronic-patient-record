@@ -1043,6 +1043,9 @@ export const ID: Strings = {
   accessSaved: "Disimpan.",
   accessChanged: "Itu berubah sementara itu. Daftar telah dimuat ulang.",
   dataReadAt: "Rekam dibaca pada {time}.",
+  dataReadOld:
+    "Halaman ini tidak memperbarui dirinya sendiri. Halaman ini dibaca pada {time}. Baca lagi sebelum Anda bertindak berdasarkan halaman ini.",
+  dataReadAgain: "Baca lagi",
   dataMayBeOld:
     "Rekam ini mungkin tidak mutakhir: terakhir dibaca pada {time} dan pemeriksaan terakhir gagal atau terlambat. Periksa sambungan Anda.",
   bannerDrill:

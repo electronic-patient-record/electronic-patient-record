@@ -1070,6 +1070,9 @@ export const DE: Strings = {
   accessChanged:
     "Das hat sich inzwischen geändert. Die Liste wurde neu geladen.",
   dataReadAt: "Akte gelesen um {time}.",
+  dataReadOld:
+    "Diese Seite aktualisiert sich nicht selbst. Sie wurde um {time} gelesen. Lesen Sie sie erneut, bevor Sie danach handeln.",
+  dataReadAgain: "Erneut lesen",
   dataMayBeOld:
     "Diese Akte ist möglicherweise nicht aktuell: Sie wurde zuletzt um {time} gelesen, und die letzte Prüfung ist fehlgeschlagen oder überfällig. Prüfen Sie Ihre Verbindung.",
   bannerDrill:

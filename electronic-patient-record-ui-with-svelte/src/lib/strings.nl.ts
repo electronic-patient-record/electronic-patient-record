@@ -1043,6 +1043,9 @@ export const NL: Strings = {
   accessSaved: "Opgeslagen.",
   accessChanged: "Dat is intussen gewijzigd. De lijst is opnieuw geladen.",
   dataReadAt: "Dossier gelezen om {time}.",
+  dataReadOld:
+    "Deze pagina werkt zichzelf niet bij. Zij is gelezen om {time}. Lees haar opnieuw voordat u ernaar handelt.",
+  dataReadAgain: "Opnieuw lezen",
   dataMayBeOld:
     "Dit dossier is mogelijk niet actueel: het is voor het laatst gelezen om {time} en de laatste controle is mislukt of achterstallig. Controleer uw verbinding.",
   bannerDrill:

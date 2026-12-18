@@ -951,6 +951,9 @@ export const ZH_TW: Strings = {
   accessSaved: "已儲存。",
   accessChanged: "此項在此期間已更改。列表已重新載入。",
   dataReadAt: "記錄讀取於 {time}。",
+  dataReadOld:
+    "此頁面不會自動更新。讀取時間為 {time}。在據此採取行動之前，請重新讀取。",
+  dataReadAgain: "重新讀取",
   dataMayBeOld:
     "此記錄可能不是最新的：最近一次讀取在 {time}，而最新的檢查失敗或已逾期。請檢查您的網路連線。",
   bannerDrill: "演練——並非真實患者。此處記錄的任何內容都不屬於任何人。",
