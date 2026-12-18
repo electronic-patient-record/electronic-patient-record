@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - A result entered in error says so first (OR-4; H-050)
+
+- **Fixed:** a result entered in error showed its value in bold, with "entered in error" in the middle of the line. It is said first now, and the value is not stressed. Found on a screenshot of the live run.
+- **Verified against a real service,** login off, on a scratch database: the order of the list; a corrected result shows what was signed; one press signs nothing and two sign the version read; a result changed while it was being read is not signed and the new value is shown; one Arabic page.
+- **Not done / not verified:** no signed-in clinician has signed a result off on the page, and the live run was before this fix.
+
 ## 2026-12-18 - Results and their sign-off are on the record page (OR-4; H-050)
 
 - **Added:** a "Test results" section on a patient's record. What waits for a signature comes first, critical before abnormal. A result that changed after it was signed says so and shows what was signed. Signing takes two presses, since it cannot be taken back, and names the version that was read.

@@ -77,9 +77,14 @@
     {#if r.sign_off === "changed-since-sign-off"}
       <strong>{TEXT.resChanged}</strong><br />
     {/if}
-    <strong><bdi>{now.test}</bdi>: {valueText(now)}</strong>
+    {#if r.sign_off === "not-applicable"}
+      <strong>{statusText(now)}</strong> · <bdi>{now.test}</bdi>:
+      {valueText(now)}
+    {:else}
+      <strong><bdi>{now.test}</bdi>: {valueText(now)}</strong>
+    {/if}
     ·
-    {#if now.interpretation === "critical" || now.interpretation === "abnormal"}
+    {#if r.sign_off !== "not-applicable" && (now.interpretation === "critical" || now.interpretation === "abnormal")}
       <strong>{flagText(now)}</strong>
     {:else}
       {flagText(now)}
@@ -87,7 +92,7 @@
     {#if now.reference_range}
       · {TEXT.resRange.replace("{range}", ltr(now.reference_range))}
     {/if}
-    · {statusText(now)}
+    {#if r.sign_off !== "not-applicable"}· {statusText(now)}{/if}
     · {TEXT.resIssued.replace("{when}", siteWhenText(now.issued, siteZone))}
     {#if now.performer}· <bdi>{now.performer}</bdi>{/if}
     {#if r.current.patient_id !== patientId}· {TEXT.refusalFromMerged}{/if}

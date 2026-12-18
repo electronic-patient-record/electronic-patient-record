@@ -4039,6 +4039,16 @@ test("results: what waits for a signature comes first, one changed since shows w
           last_sign_off: signed,
           signed_version: result("r2", 1, {}),
         },
+        {
+          current: result("r3", 1, {
+            test: "Filed wrongly",
+            interpretation: "critical",
+            status: "entered-in-error",
+          }),
+          sign_off: "not-applicable",
+          last_sign_off: null,
+          signed_version: null,
+        },
       ],
     }),
   );
@@ -4060,7 +4070,12 @@ test("results: what waits for a signature comes first, one changed since shows w
   await page.goto(`/en-001/patients/${ANN.id}`);
   const section = page.getByRole("region", { name: "Test results" });
   const items = section.getByRole("listitem");
-  await expect(items).toHaveCount(2);
+  await expect(items).toHaveCount(3);
+  // A mistake says so before anything else, is not stressed, and cannot be signed.
+  const wrong = items.filter({ hasText: "Filed wrongly" });
+  await expect(wrong).toHaveText(/^\s*entered in error\s*· Filed wrongly/);
+  await expect(wrong.locator("strong")).toHaveText(["entered in error"]);
+  await expect(wrong.getByRole("button")).toHaveCount(0);
   for (const words of [
     "CHANGED SINCE IT WAS SIGNED OFF",
     "Serum potassium: 6.9 mmol/L",
