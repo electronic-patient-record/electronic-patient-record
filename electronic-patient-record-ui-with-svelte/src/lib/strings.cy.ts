@@ -295,6 +295,7 @@ export const CY: Strings = {
     unknown: "Anhysbys",
   },
   givenHint: "Gwahanwch sawl enw cyntaf â bylchau.",
+  identityEdit: "Golygu'r hunaniaeth",
   temporaryIdentity: "Hunaniaeth dros dro",
   temporaryIdentityHint:
     "Ar gyfer rhywun na ellir ei adnabod eto. Nid yw'r enw a'r dyddiad geni yn cael eu defnyddio i baru cofnodion. I ddileu hyn, rhowch y manylion go iawn a rhowch reswm.",

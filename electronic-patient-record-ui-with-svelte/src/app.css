@@ -184,6 +184,12 @@ textarea {
 small {
   color: var(--muted);
 }
+/* A field's hint in Lily's record editor sits between its label and its box (CQ-70). */
+.record-editor-hint {
+  margin: 0 0 0.25rem;
+  font-size: smaller;
+  color: var(--muted);
+}
 .same {
   color: var(--muted);
 }

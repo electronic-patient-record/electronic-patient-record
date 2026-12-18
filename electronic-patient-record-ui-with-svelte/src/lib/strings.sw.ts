@@ -279,6 +279,7 @@ export const SW: Strings = {
     unknown: "Haijulikani",
   },
   givenHint: "Tenganisha majina kadhaa ya kwanza kwa nafasi.",
+  identityEdit: "Hariri utambulisho",
   temporaryIdentity: "Utambulisho wa muda",
   temporaryIdentityHint:
     "Kwa mtu ambaye bado hawezi kutambuliwa. Jina na tarehe ya kuzaliwa havitumiki kulinganisha rekodi. Ili kuondoa hili, weka maelezo halisi na utoe sababu.",

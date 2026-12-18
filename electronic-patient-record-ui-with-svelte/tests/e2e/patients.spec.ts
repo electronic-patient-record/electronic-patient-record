@@ -1011,6 +1011,44 @@ test("editing sends the expected version and keeps what the form does not show",
   expect(put!.patient.telecom).toEqual(ANN.patient.telecom);
 });
 
+// CQ-70: the form shows given names as one line, and once sent them back split at every space, changed or not.
+test("an identity edit sends back every field it did not change exactly as it was read", async ({
+  page,
+}) => {
+  const patient = {
+    ...ANN.patient,
+    names: [
+      { family: "Smith", given: ["Mary Ann", "Rose"] },
+      { family: "Jones", given: [] },
+    ],
+    addresses: [{ postal_code: "AB1 2CD" }, { postal_code: "ZZ9 9ZZ" }],
+  };
+  const puts: Json[] = [];
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, async (route) => {
+    if (route.request().method() === "PUT") {
+      puts.push(route.request().postDataJSON());
+      return json(route, 200, saved(2 + puts.length, puts.at(-1)!.patient));
+    }
+    return json(route, 200, { ...ANN, version: 2 + puts.length, patient });
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await expect(page.getByLabel("Given name")).toHaveValue("Mary Ann Rose");
+  // Typed and put back: not a change.
+  await page.getByLabel("Family name").fill("Smythe");
+  await page.getByLabel("Family name").fill("Smith");
+  await page.getByLabel("Postcode").fill("NN1 1NN");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saved." }),
+  ).toHaveText("Saved. Version 3.");
+  const read: Partial<typeof patient> = { ...patient };
+  delete read.id;
+  expect(puts[0].patient).toEqual({
+    ...read,
+    addresses: [{ postal_code: "NN1 1NN" }, { postal_code: "ZZ9 9ZZ" }],
+  });
+});
+
 // CQ-47: the form once read the first national number and wrote it over every one.
 test("a record with two national numbers shows both, an edit keeps both, and a correction names which", async ({
   page,

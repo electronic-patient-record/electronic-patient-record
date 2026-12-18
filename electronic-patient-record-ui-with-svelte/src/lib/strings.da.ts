@@ -273,6 +273,7 @@ export const DA: Strings = {
   sexUnset: "Ikke registreret",
   sexes: { male: "Mand", female: "Kvinde", other: "Andet", unknown: "Ukendt" },
   givenHint: "Adskil flere fornavne med mellemrum.",
+  identityEdit: "Rediger identitet",
   temporaryIdentity: "Midlertidig identitet",
   temporaryIdentityHint:
     "Til en person, der endnu ikke kan identificeres. Navnet og fødselsdatoen bruges ikke til at matche journaler. For at fjerne dette skal du indtaste de rigtige oplysninger og angive en begrundelse.",

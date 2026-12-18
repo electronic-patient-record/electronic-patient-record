@@ -278,6 +278,7 @@ export const IT: Strings = {
     unknown: "Sconosciuto",
   },
   givenHint: "Separa più nomi con spazi.",
+  identityEdit: "Modifica l'identità",
   temporaryIdentity: "Identità temporanea",
   temporaryIdentityHint:
     "Per qualcuno che non può ancora essere identificato. Il nome e la data di nascita non sono usati per abbinare i record. Per rimuoverla, inserisci i dati reali e indica un motivo.",

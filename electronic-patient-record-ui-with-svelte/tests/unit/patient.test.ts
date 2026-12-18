@@ -105,6 +105,35 @@ describe("patientToForm / formToPatient", () => {
     expect(out.telecom).toEqual(rich.telecom);
   });
 
+  // CQ-70: what the form did not change goes back exactly as it was read, not rebuilt from the form's text.
+  it("leaves every untouched field as it was stored", () => {
+    const held: PatientRecord & { not_known_here: string } = {
+      ...rich,
+      names: [{ family: "Smith", given: ["Mary Ann", "Rose"] }],
+      not_known_here: "kept",
+    };
+    const form = { ...patientToForm(held), postalCode: "NN1 1NN" };
+    expect(formToPatient(form, held)).toEqual({
+      ...held,
+      id: undefined,
+      addresses: [{ postal_code: "NN1 1NN" }, ...held.addresses.slice(1)],
+    });
+    const unnamed: PatientRecord = { ...held, names: [] };
+    expect(formToPatient(patientToForm(unnamed), unnamed).names).toEqual([]);
+  });
+
+  it("changes the number chosen even to the one first shown, and nothing when only a number was chosen", () => {
+    const chosen = { ...patientToForm(two), correcting: "4010232137" };
+    expect(
+      formToPatient({ ...chosen, nationalNumber: "4010232137" }, two)
+        .identifiers,
+    ).toEqual(two.identifiers);
+    expect(
+      formToPatient({ ...chosen, nationalNumber: "9434765919" }, two)
+        .identifiers,
+    ).toEqual([two.identifiers[0], two.identifiers[1], two.identifiers[0]]);
+  });
+
   it("never sends an id", () => {
     expect(
       "id" in formToPatient(patientToForm(rich), rich) &&

@@ -282,6 +282,7 @@ export const ES: Strings = {
     unknown: "Desconocido",
   },
   givenHint: "Separe varios nombres con espacios.",
+  identityEdit: "Editar la identidad",
   temporaryIdentity: "Identidad temporal",
   temporaryIdentityHint:
     "Para alguien que aún no puede ser identificado. El nombre y la fecha de nacimiento no se usan para asociar registros. Para quitar esto, introduzca los datos reales e indique un motivo.",

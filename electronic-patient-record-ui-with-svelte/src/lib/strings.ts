@@ -257,6 +257,7 @@ export const STRINGS = {
   sexUnset: "Not recorded",
   sexes: { male: "Male", female: "Female", other: "Other", unknown: "Unknown" },
   givenHint: "Separate several given names with spaces.",
+  identityEdit: "Edit identity",
   temporaryIdentity: "Temporary identity",
   temporaryIdentityHint:
     "For someone who cannot yet be identified. The name and birth date are not used to match records. To remove this, enter the real details and give a reason.",

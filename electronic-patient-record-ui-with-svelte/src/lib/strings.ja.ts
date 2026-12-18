@@ -276,6 +276,7 @@ export const JA: Strings = {
   sexUnset: "未記録",
   sexes: { male: "男性", female: "女性", other: "その他", unknown: "不明" },
   givenHint: "複数の名はスペースで区切ってください。",
+  identityEdit: "身元情報を編集",
   temporaryIdentity: "仮の身元",
   temporaryIdentityHint:
     "まだ身元を特定できない方のためのものです。氏名と生年月日は記録の照合には使われません。これを解除するには、正しい情報を入力し、理由を記入してください。",

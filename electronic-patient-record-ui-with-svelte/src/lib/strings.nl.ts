@@ -277,6 +277,7 @@ export const NL: Strings = {
   sexUnset: "Niet vastgelegd",
   sexes: { male: "Man", female: "Vrouw", other: "Anders", unknown: "Onbekend" },
   givenHint: "Scheid meerdere voornamen met spaties.",
+  identityEdit: "Identiteit bewerken",
   temporaryIdentity: "Tijdelijke identiteit",
   temporaryIdentityHint:
     "Voor iemand die nog niet kan worden geïdentificeerd. De naam en geboortedatum worden niet gebruikt om dossiers te koppelen. Om dit te verwijderen, voert u de echte gegevens in en geeft u een reden.",

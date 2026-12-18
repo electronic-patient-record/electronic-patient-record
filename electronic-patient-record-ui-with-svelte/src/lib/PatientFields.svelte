@@ -1,29 +1,18 @@
 <script lang="ts">
   import { TEXT } from "#lib/i18n.js";
-  import {
-    SEXES,
-    nationalNumberDisplay,
-    type PatientForm,
-  } from "#lib/patient.js";
+  import { SEXES, type PatientForm } from "#lib/patient.js";
 
-  // The identity fields shared by search, register and edit. `prefix` keeps the element ids
+  // The identity fields shared by search and register; an edit has its own form (IdentityEditor). `prefix` keeps the element ids
   // unique when a page shows two of these.
   let {
     form = $bindable(),
     prefix,
     only = undefined,
-    numbers = [],
   }: {
     form: PatientForm;
     prefix: string;
     only?: (keyof PatientForm)[];
-    /** The record's different national numbers: with more than one, the person says which to correct. */
-    numbers?: string[];
   } = $props();
-  function choose(event: Event & { currentTarget: HTMLSelectElement }) {
-    form.correcting = event.currentTarget.value;
-    form.nationalNumber = form.correcting;
-  }
   const show = (f: keyof PatientForm) => !only || only.includes(f);
 </script>
 
@@ -58,18 +47,6 @@
   </select>
 {/if}
 {#if show("nationalNumber")}
-  {#if numbers.length > 1}
-    <label for="{prefix}-national-which">{TEXT.nationalNumberWhich}</label>
-    <select
-      id="{prefix}-national-which"
-      value={form.correcting ?? numbers[0]}
-      onchange={choose}
-    >
-      {#each numbers as n (n)}
-        <option value={n}>{nationalNumberDisplay(n)}</option>
-      {/each}
-    </select>
-  {/if}
   <label for="{prefix}-national-number">{TEXT.nationalNumber}</label>
   <input
     id="{prefix}-national-number"

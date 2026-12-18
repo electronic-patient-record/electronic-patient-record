@@ -248,6 +248,7 @@ export const ZH_TW: Strings = {
   sexUnset: "未記錄",
   sexes: { male: "男", female: "女", other: "其他", unknown: "未知" },
   givenHint: "多個名字請用空格分隔。",
+  identityEdit: "編輯身份資料",
   temporaryIdentity: "臨時身份",
   temporaryIdentityHint:
     "用於尚無法確認身份的人。姓名和出生日期不用於匹配記錄。要移除此狀態，請輸入真實資訊並說明原因。",

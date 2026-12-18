@@ -284,6 +284,7 @@ export const FR: Strings = {
     unknown: "Inconnu",
   },
   givenHint: "Séparez plusieurs prénoms par des espaces.",
+  identityEdit: "Modifier l'identité",
   temporaryIdentity: "Identité provisoire",
   temporaryIdentityHint:
     "Pour une personne qui ne peut pas encore être identifiée. Le nom et la date de naissance ne servent pas à rapprocher les dossiers. Pour retirer cette mention, saisissez les vraies informations et indiquez un motif.",

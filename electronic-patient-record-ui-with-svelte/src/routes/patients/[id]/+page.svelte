@@ -27,12 +27,15 @@
   import AmendmentsSection from "#lib/AmendmentsSection.svelte";
   import VitalsSection from "#lib/VitalsSection.svelte";
   import PatientBanner from "#lib/PatientBanner.svelte";
-  import PatientFields from "#lib/PatientFields.svelte";
+  import IdentityEditor from "#lib/IdentityEditor.svelte";
   import {
-    emptyForm,
-    formToPatient,
+    identityDraft,
+    identityPatch,
+    type IdentityDraft,
+  } from "#lib/identity-draft.js";
+  import {
     nationalNumbers,
-    patientToForm,
+    patchToPatient,
     type Saved,
     type Stored,
   } from "#lib/patient.js";
@@ -50,7 +53,9 @@
   // The patient the sections are for. A background look replaces `stored` whole; read through this, a section is
   // told of a change only when the patient changes, so the same patient starts no form and no list again (CQ-67).
   const storedId = $derived(stored?.id ?? "");
-  let form = $state(emptyForm());
+  // What is being typed into the identity form, over the version it was opened on (CQ-70). Replaced whole, never by a
+  // background look while something is typed.
+  let draft = $state.raw<IdentityDraft | null>(null);
   let reason = $state("");
   let loading = $state(true);
   let message = $state<string | null>(null);
@@ -121,7 +126,7 @@
       death = null;
       adjustments = null;
       refusals = null;
-      form = emptyForm();
+      draft = null;
       reason = "";
       glassUntil = null;
       saved = null;
@@ -149,7 +154,7 @@
     } else if (res.status === 200) {
       stored = res.body;
       lastRead = now = new Date();
-      form = patientToForm(res.body.patient);
+      draft = identityDraft(res.body.patient);
       reason = "";
       allergies = null;
       void reloadAllergies();
@@ -176,11 +181,9 @@
   let lookFailed = $state(false);
   let now = $state(new Date());
   const age = $derived(dataAge(lastRead, now, lookFailed, locale));
-  const dirty = $derived(
-    stored !== null &&
-      (JSON.stringify(form) !== JSON.stringify(patientToForm(stored.patient)) ||
-        reason.trim() !== ""),
-  );
+  // Asked when a look answers, not derived: the draft tells its editor of each change, not the page.
+  const dirty = () =>
+    stored !== null && (!!draft?.changed.length || reason.trim() !== "");
 
   async function look() {
     if (!stored || document.hidden || loading) return;
@@ -224,7 +227,7 @@
       glassUntil = null;
       lookFailed = false;
       // What was typed, and every notice about it, goes too: some offer an action on the record (CQ-54).
-      form = emptyForm();
+      draft = null;
       reason = "";
       saved = null;
       conflict = false;
@@ -264,14 +267,14 @@
       }
       return;
     }
-    if (dirty) {
+    if (dirty()) {
       // The typing is kept, and so is the version it was typed against. What the read adds is taken
       // now: a record merged away must say so and stop taking writes, typed into or not (CQ-62).
       latest = res.body;
       if (viewChanged) stored = { ...stored, ...view };
     } else {
       stored = res.body;
-      form = patientToForm(res.body.patient);
+      draft = identityDraft(res.body.patient);
       latest = null;
     }
   }
@@ -384,12 +387,15 @@
     else photoMessage = TEXT.error;
   }
 
-  async function save(event: SubmitEvent) {
-    event.preventDefault();
-    if (!stored || saving) return;
+  async function save() {
+    if (!stored || !draft || saving) return;
     saving = true;
     try {
-      await saveNow(stored.id, stored.version, stored.patient);
+      await saveNow(
+        stored.id,
+        stored.version,
+        patchToPatient(identityPatch(draft), stored.patient),
+      );
     } finally {
       saving = false;
     }
@@ -398,7 +404,7 @@
   async function saveNow(
     forId: string,
     version: number,
-    base: Stored["patient"],
+    patient: Stored["patient"],
   ) {
     message = null;
     problems = [];
@@ -407,7 +413,7 @@
     const res = await call<
       Saved & { errors?: string[]; error_codes?: unknown }
     >("PUT", `/api/patients/${forId}`, {
-      patient: formToPatient(form, base),
+      patient,
       expected_version: version,
       reason: reason.trim() || undefined,
     });
@@ -420,7 +426,7 @@
       // site's time zone) stays on screen, and is then read again.
       stored = { ...stored, ...res.body };
       latest = null;
-      form = patientToForm(res.body.patient);
+      draft = identityDraft(res.body.patient);
       reason = "";
       saved = TEXT.saved.replace("{v}", String(res.body.version));
       void look();
@@ -631,16 +637,15 @@
       {/if}
       {#if photoMessage}<p role="status">{photoMessage}</p>{/if}
     </section>
-    <form onsubmit={save}>
-      <PatientFields
-        bind:form
-        prefix="e"
+    {#if draft}
+      <IdentityEditor
+        {draft}
+        bind:reason
         numbers={nationalNumbers(stored.patient)}
+        {saving}
+        onsave={() => void save()}
       />
-      <label for="e-reason">{TEXT.reason}</label>
-      <input id="e-reason" bind:value={reason} autocomplete="off" />
-      <button type="submit" disabled={saving}>{TEXT.save}</button>
-    </form>
+    {/if}
     <!-- Last on the page: each loads on its own, and a late one pushes nothing below it. -->
     <ImplantsSection patientId={storedId} refresh={glassUntil} />
     <DisclosuresSection

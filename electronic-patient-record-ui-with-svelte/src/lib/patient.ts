@@ -1,9 +1,9 @@
 // The patient identity record as the API sends it, and the pure functions that turn it into form
 // fields and back. No runes and no `$app/*` imports, so unit tests can use them.
 //
-// The edit form shows only some fields. `formToPatient` therefore starts from the record being
-// edited and changes only what the form owns: a PUT replaces the whole record, so anything the
-// form dropped would be deleted from the next version.
+// The edit form shows only some fields. An edit therefore starts from the record as it was read and
+// changes only the fields the person changed (`patchToPatient`): a PUT replaces the whole record, so
+// anything dropped would be deleted from the next version.
 import type { ConflictCode } from "./conflicts.js";
 
 /** The FHIR identifier system real records carry for the national health number, kept as it is so they are recognised. */
@@ -204,49 +204,111 @@ export function patientToForm(p: PatientRecord): PatientForm {
   };
 }
 
+const givenNames = (s: string): string[] => s.split(/\s+/).filter(Boolean);
+
 /**
- * The record to send. `base` is the record being edited; names after the first, identifiers in
- * other systems, other addresses and every phone number or email survive untouched. The `id` is
- * never sent: the server assigns it.
+ * The identifiers with the national number `original` replaced by `national` where it sits, added when there was
+ * none, or taken out when `national` is empty. Every other identifier stays (CQ-47).
+ */
+function correctNationalNumber(
+  identifiers: PatientRecord["identifiers"],
+  original: string,
+  national: string,
+): PatientRecord["identifiers"] {
+  if (national === original) return identifiers;
+  const value = { system: NATIONAL_NUMBER_SYSTEM, value: national };
+  if (!original) return [value, ...identifiers];
+  return identifiers.flatMap((i) =>
+    i.system !== NATIONAL_NUMBER_SYSTEM ||
+    nationalNumberDigits(i.value) !== original
+      ? [i]
+      : national
+        ? [value]
+        : [],
+  );
+}
+
+/**
+ * The record to send for an edit: `base`, the record as it was read, with only the fields in `patch` changed (CQ-70).
+ * Everything else goes back as it came, a field this form does not know included: a PUT replaces the whole record.
+ * The `id` is never sent: the server assigns it. With `correcting`, `nationalNumber` must be there too.
+ */
+export function patchToPatient(
+  patch: Partial<PatientForm>,
+  base: PatientRecord,
+): PatientRecord {
+  const out: PatientRecord = { ...base };
+  delete out.id;
+  if (patch.family !== undefined || patch.given !== undefined) {
+    const first = base.names[0];
+    out.names = [
+      {
+        ...first,
+        family:
+          patch.family === undefined
+            ? (first?.family ?? null)
+            : blankToNull(patch.family),
+        given:
+          patch.given === undefined
+            ? (first?.given ?? [])
+            : givenNames(patch.given),
+      },
+      ...base.names.slice(1),
+    ];
+  }
+  if (patch.birthDate !== undefined)
+    out.birth_date = blankToNull(patch.birthDate);
+  if (patch.sex !== undefined) out.sex = patch.sex || null;
+  if (patch.nationalNumber !== undefined)
+    out.identifiers = correctNationalNumber(
+      base.identifiers,
+      patch.correcting ?? nationalNumbers(base)[0] ?? "",
+      nationalNumberDigits(patch.nationalNumber),
+    );
+  if (patch.postalCode !== undefined) {
+    const postal = blankToNull(patch.postalCode);
+    if (base.addresses[0] || postal)
+      out.addresses = [
+        { ...base.addresses[0], postal_code: postal },
+        ...base.addresses.slice(1),
+      ];
+  }
+  if (patch.temporaryIdentity === true) out.temporary_identity = true;
+  else if (patch.temporaryIdentity === false) delete out.temporary_identity;
+  return out;
+}
+
+/**
+ * The record to send. Without `base`, a new record. With it, an edit: only the fields that differ from what the form
+ * opened with are changed (`patchToPatient`).
  */
 export function formToPatient(
   form: PatientForm,
   base?: PatientRecord,
 ): PatientRecord {
-  const first = {
-    family: blankToNull(form.family),
-    given: form.given.split(/\s+/).filter(Boolean),
-  };
+  if (base) {
+    const opened = patientToForm(base);
+    const patch = Object.fromEntries(
+      Object.entries(form).filter(
+        ([key, value]) =>
+          value !== opened[key as keyof PatientForm] ||
+          // Which number is being corrected says nothing without the number typed.
+          (key === "nationalNumber" && form.correcting !== undefined),
+      ),
+    ) as Partial<PatientForm>;
+    return patchToPatient(patch, base);
+  }
   const national = nationalNumberDigits(form.nationalNumber);
-  // CQ-47: identifiers stay as they were unless this field changed, and then only the number it was
-  // showing changes, where it already sits.
-  const original = form.correcting ?? nationalNumbers(base)[0] ?? "";
-  let identifiers = [...(base?.identifiers ?? [])];
-  if (national !== original) {
-    const value = { system: NATIONAL_NUMBER_SYSTEM, value: national };
-    if (!original) identifiers.unshift(value);
-    else
-      identifiers = identifiers.flatMap((i) =>
-        i.system !== NATIONAL_NUMBER_SYSTEM ||
-        nationalNumberDigits(i.value) !== original
-          ? [i]
-          : national
-            ? [value]
-            : [],
-      );
-  }
   const postal = blankToNull(form.postalCode);
-  const addresses = [...(base?.addresses ?? [])];
-  if (addresses[0] || postal) {
-    addresses[0] = { ...addresses[0], postal_code: postal };
-  }
   return {
-    names: [first, ...(base?.names ?? []).slice(1)],
+    names: [
+      { family: blankToNull(form.family), given: givenNames(form.given) },
+    ],
     birth_date: blankToNull(form.birthDate),
     sex: form.sex || null,
-    identifiers,
-    addresses,
-    telecom: base?.telecom ?? [],
+    identifiers: correctNationalNumber([], "", national),
+    addresses: postal ? [{ postal_code: postal }] : [],
+    telecom: [],
     ...(form.temporaryIdentity ? { temporary_identity: true } : {}),
   };
 }

@@ -275,6 +275,7 @@ export const VI: Strings = {
   sexUnset: "Chưa ghi nhận",
   sexes: { male: "Nam", female: "Nữ", other: "Khác", unknown: "Không rõ" },
   givenHint: "Phân tách nhiều tên bằng dấu cách.",
+  identityEdit: "Sửa danh tính",
   temporaryIdentity: "Danh tính tạm thời",
   temporaryIdentityHint:
     "Dành cho người chưa thể xác định danh tính. Tên và ngày sinh không được dùng để đối chiếu hồ sơ. Để gỡ danh tính này, hãy nhập thông tin thật và nêu lý do.",

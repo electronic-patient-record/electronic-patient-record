@@ -283,6 +283,7 @@ export const DE: Strings = {
     unknown: "Unbekannt",
   },
   givenHint: "Trennen Sie mehrere Vornamen durch Leerzeichen.",
+  identityEdit: "Identität bearbeiten",
   temporaryIdentity: "Vorläufige Identität",
   temporaryIdentityHint:
     "Für jemanden, der noch nicht identifiziert werden kann. Name und Geburtsdatum werden nicht zum Abgleich von Akten verwendet. Um dies zu entfernen, geben Sie die echten Angaben und eine Begründung ein.",

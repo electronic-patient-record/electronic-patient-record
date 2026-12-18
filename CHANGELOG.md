@@ -39,6 +39,18 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - The identity form is Lily's record editor, and leaves what it did not change (CQ-70, H-085, H-016)
+
+- **Fixed, clinical:** editing any identity field on a patient's record also split a given name that held a space: "Mary Ann" became "Mary" and "Ann". Every field the person did not change now goes back exactly as it was read.
+- **Changed:** the form on `/patients/[id]` is `@lilydesignsystem/svelte-record-editor` over a draft that knows which fields changed. It stays in the page, under the banner. The given name's hint is now above its box.
+- **Added:** the form has a name for screen readers ("Edit identity"), in all 22 word tables; machine-written outside English.
+- **Tested:** the existing browser tests for editing, conflicts, background looks, merged records and several national numbers pass unchanged. A new browser test and a new unit test failed on the old code.
+- **Not done / not verified:**
+  - Records already changed this way are not listed or put right, and how many there are is not known.
+  - The FHIR update still replaces the whole record with what the client sends.
+  - Changing the language drops what is typed, as before (CQ-73).
+  - No clinician has used the form. It was run against a stand-in API, not the real one; the nightly sign-in suite edits identity against the real service and has not run on this change.
+
 ## 2026-12-18 - The sign-in key fetches are counted by their key exchange (PQ-5, H-084)
 
 - **Added:** `epr_outbound_tls_hybrid_total` and `epr_outbound_tls_classical_total` at `/metrics`, and in measure M-18. A classical count that rises means the identity provider, or a proxy in front of it, does not support the hybrid post-quantum key exchange.

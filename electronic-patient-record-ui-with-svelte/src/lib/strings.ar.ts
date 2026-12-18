@@ -273,6 +273,7 @@ export const AR: Strings = {
   sexUnset: "غير مسجَّل",
   sexes: { male: "ذكر", female: "أنثى", other: "آخر", unknown: "غير معروف" },
   givenHint: "افصل بين عدة أسماء أولى بمسافات.",
+  identityEdit: "تعديل الهوية",
   temporaryIdentity: "هوية مؤقتة",
   temporaryIdentityHint:
     "لمن لا يمكن التعرف عليه بعد. لا يُستخدم الاسم وتاريخ الميلاد في مطابقة السجلات. لإزالة هذا، أدخل البيانات الحقيقية واذكر السبب.",

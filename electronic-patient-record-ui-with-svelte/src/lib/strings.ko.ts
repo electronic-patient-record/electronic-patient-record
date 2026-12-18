@@ -276,6 +276,7 @@ export const KO: Strings = {
   sexUnset: "기록되지 않음",
   sexes: { male: "남성", female: "여성", other: "기타", unknown: "알 수 없음" },
   givenHint: "이름이 여러 개이면 공백으로 구분하십시오.",
+  identityEdit: "신원 정보 수정",
   temporaryIdentity: "임시 신원",
   temporaryIdentityHint:
     "아직 신원을 확인할 수 없는 사람을 위한 것입니다. 이름과 생년월일은 기록 대조에 사용되지 않습니다. 이를 해제하려면 실제 정보를 입력하고 사유를 적으십시오.",

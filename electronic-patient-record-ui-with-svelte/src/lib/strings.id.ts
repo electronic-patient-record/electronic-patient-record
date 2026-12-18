@@ -285,6 +285,7 @@ export const ID: Strings = {
     unknown: "Tidak diketahui",
   },
   givenHint: "Pisahkan beberapa nama depan dengan spasi.",
+  identityEdit: "Ubah identitas",
   temporaryIdentity: "Identitas sementara",
   temporaryIdentityHint:
     "Untuk seseorang yang belum dapat diidentifikasi. Nama dan tanggal lahir tidak dipakai untuk mencocokkan rekam. Untuk menghapus status ini, masukkan data yang sebenarnya dan berikan alasan.",

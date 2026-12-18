@@ -275,6 +275,7 @@ export const SV: Strings = {
   sexUnset: "Inte registrerat",
   sexes: { male: "Man", female: "Kvinna", other: "Annat", unknown: "Okänt" },
   givenHint: "Separera flera förnamn med mellanslag.",
+  identityEdit: "Redigera identitet",
   temporaryIdentity: "Tillfällig identitet",
   temporaryIdentityHint:
     "För någon som ännu inte kan identifieras. Namnet och födelsedatumet används inte för att matcha poster. För att ta bort detta, ange de verkliga uppgifterna och ge en orsak.",
