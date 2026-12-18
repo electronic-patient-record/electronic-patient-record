@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - A test that could meet another test's patient (service tests only)
+
+- **Fixed:** `http_roles.rs` gives its patient a random birth date, which could be 1980-01-01, the fixed date `break_glass_store.rs` gives patients with a like name. The duplicate check then rightly asked for a person, and the test failed in CI on 2026-12-18 (AC-3's run, about 1 chance in 33,600). The random date is now never the first of a month, and the name is not alike. Nothing in the service changed.
+- **Not done:** the other tests that share the database were not searched for the same kind of chance.
+
 ## 2026-12-18 - Changing the language asks before it drops what is typed (CQ-73)
 
 - **Fixed:** a change of language starts the page again, and used to drop anything typed and not saved without a word. The page now says so first, and offers to stay (the typing is kept) or to go on. It asks for the language list, the link to English and the browser's back button, and only when something is typed.

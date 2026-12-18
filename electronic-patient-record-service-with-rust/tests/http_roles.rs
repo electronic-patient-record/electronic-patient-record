@@ -33,7 +33,8 @@ fn tag(label: &str) -> String {
     format!("{label}{letters}")
 }
 
-/// A birth date no earlier run shares, so the duplicate check does not shortlist their patients.
+/// A birth date no earlier run shares, so the duplicate check does not shortlist their patients. Never the first of a month:
+/// `break_glass_store.rs` gives its patients, named "Glass-...", the fixed date 1980-01-01, and a match failed CI on 2026-12-18.
 fn dob(seed: u128) -> String {
     let n = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -45,7 +46,7 @@ fn dob(seed: u128) -> String {
         "{}-{:02}-{:02}",
         1900 + n % 100,
         1 + n / 100 % 12,
-        1 + n / 1200 % 28
+        2 + n / 1200 % 27
     )
 }
 
@@ -166,7 +167,7 @@ async fn roles_consent_and_break_glass_through_the_router() {
         let other = server
             .post("/api/patients")
             .add_header(h.clone(), v.clone())
-            .json(&json!({ "patient": patient(&tag("glass"), &dob(555)) }))
+            .json(&json!({ "patient": patient(&tag("other"), &dob(555)) }))
             .await;
         assert_eq!(other.status_code(), StatusCode::CREATED, "{}", other.text());
         let pid = other.json::<Value>()["id"].as_str().unwrap().to_string();
