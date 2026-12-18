@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The printing pages say which version they showed (OM-5; H-089)
+
+- **Added:** the record, summary and emergency pages send the version of the identity record on the screen when a print is recorded, from the Print button and from the browser's own print. A page that could not read the record sends none.
+- **Not done / not verified:** the paper does not name the version. Tested with stubbed answers, not against a real service. The service from the entry below must be in place first.
+
 ## 2026-12-18 - A recorded print names the version that was printed (OM-5; H-089)
 
 - **Added:** `POST /api/patients/{id}/printed` takes `version`, the version of the identity record the page was showing. The audit row keeps it beside the version current at that moment, so a sheet that was out of date as it was printed can be told. It may be left out, and the row then says it was not said. A version the record has not reached is refused, and a print for a patient who does not exist is now a 404.

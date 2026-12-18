@@ -157,6 +157,7 @@
   <PrintNote
     patientId={id}
     page="summary"
+    version={stored?.version ?? null}
     zone={stored?.site_time_zone ?? "UTC"}
   />
 {/if}

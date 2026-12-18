@@ -491,7 +491,7 @@ test("the emergency sheet shows each refusal of treatment in full, says none rec
   await expect(
     page.getByText(/This print is recorded in the record's access log/),
   ).toBeVisible();
-  expect(printedBodies).toEqual([{ page: "emergency" }]);
+  expect(printedBodies).toEqual([{ page: "emergency", version: ANN.version }]);
   // Sign-in is off here, so the paper names nobody.
   await expect(page.getByText(/Printed by/)).toHaveCount(0);
   printedStatus = 500;
@@ -3974,6 +3974,32 @@ test("disclosures: the record page lists each with whether the patient was told,
     expected_version: 1,
     reason: "wrong patient",
   });
+});
+
+test("a print of the record and of the summary names the version that was on the screen (OM-5)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, { ...ANN, version: 7 }),
+  );
+  const sent: unknown[] = [];
+  await page.route("**/api/proxy/api/patients/*/printed", (route) => {
+    sent.push(route.request().postDataJSON());
+    return json(route, 201, {
+      page: "record",
+      printed_at: "2026-12-18T10:00:00Z",
+    });
+  });
+  for (const path of ["", "/summary"]) {
+    await page.goto(`/en-001/patients/${ANN.id}${path}`);
+    await expect(page.getByText("Smith").first()).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+    await expect.poll(() => sent.length).toBe(path ? 2 : 1);
+  }
+  expect(sent).toEqual([
+    { page: "record", version: 7 },
+    { page: "summary", version: 7 },
+  ]);
 });
 
 test("results: what waits for a signature comes first, one changed since shows what was signed, and signing takes two presses (OR-4, H-050)", async ({

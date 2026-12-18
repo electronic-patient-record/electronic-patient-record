@@ -370,6 +370,7 @@
   <PrintNote
     patientId={id}
     page="record"
+    version={stored?.version ?? null}
     zone={stored?.site_time_zone ?? "UTC"}
   />
 {/if}

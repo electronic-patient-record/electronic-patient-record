@@ -20,18 +20,28 @@ describe("recordPrint (OM-5)", () => {
       page: "emergency",
       printed_at: "2026-12-08T10:00:01Z",
     });
-    expect(await recordPrint("p 1", "emergency", at)).toEqual({
+    expect(await recordPrint("p 1", "emergency", 3, at)).toEqual({
       kind: "recorded",
       at: "2026-12-08T10:00:01Z",
     });
     const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toContain("/api/patients/p%201/printed");
-    expect(JSON.parse(String(init.body))).toEqual({ page: "emergency" });
+    expect(JSON.parse(String(init.body))).toEqual({
+      page: "emergency",
+      version: 3,
+    });
+  });
+
+  it("says no version when the page could not read one, rather than a guess", async () => {
+    const fetch = answer(201, { page: "record", printed_at: "x" });
+    await recordPrint("p", "record", null, at);
+    const [, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({ page: "record" });
   });
 
   it("is not recorded, with the browser's time, on any other answer", async () => {
     answer(500, { code: "audit" });
-    expect(await recordPrint("p", "summary", at)).toEqual({
+    expect(await recordPrint("p", "summary", 1, at)).toEqual({
       kind: "not-recorded",
       at: "2026-12-08T10:00:00.000Z",
     });
@@ -42,7 +52,7 @@ describe("recordPrint (OM-5)", () => {
       "fetch",
       vi.fn(async () => Promise.reject(new Error("offline"))),
     );
-    expect((await recordPrint("p", "record", at)).kind).toBe("not-recorded");
+    expect((await recordPrint("p", "record", 1, at)).kind).toBe("not-recorded");
   });
 });
 
