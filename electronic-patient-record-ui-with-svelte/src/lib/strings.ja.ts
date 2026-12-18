@@ -1223,6 +1223,8 @@ export const JA: Strings = {
   plPast: "現在はない",
   plSeverityWords: { mild: "軽度", moderate: "中等度", severe: "重度" },
   plTitleField: "問題（言葉で）",
+  plSeverity: "重症度（任意）",
+  plBodySite: "体の部位と左右（任意）",
   plOnset: "始まった時期（任意）。例：2019、2019-05、2019-05-31",
   plAbated: "終わった、または寛解した時期（任意）",
   plSince: "{day}から",

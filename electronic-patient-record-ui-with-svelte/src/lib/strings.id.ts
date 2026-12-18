@@ -1249,6 +1249,8 @@ export const ID: Strings = {
   plPast: "Tidak lagi berlangsung",
   plSeverityWords: { mild: "ringan", moderate: "sedang", severe: "berat" },
   plTitleField: "Masalahnya, dalam kata-kata",
+  plSeverity: "Seberapa parah (opsional)",
+  plBodySite: "Di bagian tubuh mana, dengan sisinya (opsional)",
   plOnset: "Kapan dimulai (opsional), seperti 2019, 2019-05 atau 2019-05-31",
   plAbated: "Kapan berakhir atau masuk remisi (opsional)",
   plSince: "sejak {day}",

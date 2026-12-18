@@ -22,6 +22,7 @@
     loadProblems,
     PROBLEM_RECORD,
     problemText,
+    SEVERITIES,
     statusesFor,
     type ProblemList,
     type StoredProblem,
@@ -175,6 +176,20 @@
     <label for="{id}-abated">{TEXT.plAbated}</label>
     <input id="{id}-abated" autocomplete="off" bind:value={form.abated} />
   {/if}
+  <label for="{id}-severity">{TEXT.plSeverity}</label>
+  <select id="{id}-severity" bind:value={form.severity}>
+    <option value="">{TEXT.rhNotStated}</option>
+    {#each SEVERITIES as s (s)}
+      <option value={s}>{TEXT.plSeverityWords[s]}</option>
+    {/each}
+  </select>
+  <label for="{id}-site">{TEXT.plBodySite}</label>
+  <input
+    id="{id}-site"
+    maxlength="200"
+    autocomplete="off"
+    bind:value={form.bodySite}
+  />
   <label for="{id}-cause">{TEXT.plCause}</label>
   <select id="{id}-cause" bind:value={form.dueTo}>
     <option value="">{TEXT.rhNotStated}</option>

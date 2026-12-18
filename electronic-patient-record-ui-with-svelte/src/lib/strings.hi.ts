@@ -1208,6 +1208,8 @@ export const HI: Strings = {
   plPast: "अब वर्तमान नहीं",
   plSeverityWords: { mild: "हल्का", moderate: "मध्यम", severe: "गंभीर" },
   plTitleField: "समस्या, शब्दों में",
+  plSeverity: "कितना गंभीर (वैकल्पिक)",
+  plBodySite: "शरीर में कहाँ, किस ओर (वैकल्पिक)",
   plOnset: "कब शुरू हुआ (वैकल्पिक), जैसे 2019, 2019-05 या 2019-05-31",
   plAbated: "कब समाप्त हुआ या रोगमुक्ति शुरू हुई (वैकल्पिक)",
   plSince: "{day} से",

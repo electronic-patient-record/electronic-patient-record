@@ -1192,6 +1192,8 @@ export const AR: Strings = {
   plPast: "لم تعد حالية",
   plSeverityWords: { mild: "خفيفة", moderate: "متوسطة", severe: "شديدة" },
   plTitleField: "المشكلة، بالكلمات",
+  plSeverity: "مدى الشدة (اختياري)",
+  plBodySite: "الموضع في الجسم مع تحديد الجانب (اختياري)",
   plOnset:
     "متى بدأت (اختياري)، مثل 2019 أو \u{2066}2019-05\u{2069} أو \u{2066}2019-05-31\u{2069}",
   plAbated: "متى انتهت أو هدأت (اختياري)",

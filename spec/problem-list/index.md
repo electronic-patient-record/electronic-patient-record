@@ -30,7 +30,7 @@ A section on the patient page (`ProblemListSection.svelte`, `lib/problem-list.ts
 3. **The recorded cause is said on the line.** One that was ruled out says so, and so does one that is not on the list this reader is given. A problem with no recorded cause says nothing.
 4. **An empty list says "None recorded here"** under a note that this does not mean there are no problems. A refused, failed or garbled answer is said and never reads as empty. Withheld entries are counted where the service counts them.
 5. **Recording asks for the title, the certainty and the status, and fills in none of them.** A problem that was ruled out is not offered a current status.
-6. **A change needs a reason** and names the version that was read. What the form does not show (a code, a severity, a body site) is sent back as it was. The title of a coded entry cannot be changed here, so that the words and the code stay together.
+6. **A change needs a reason** and names the version that was read. What the form does not show (a code) is sent back as it was. A severity (mild, moderate or severe) and a body site in words are optional, neither has a default, and a change can take either away. The title of a coded entry cannot be changed here, so that the words and the code stay together.
 7. **Each entry has a history**, read only when it is opened: every version, oldest first, in the words of the list, with who wrote it, when and why. A cause named in an old version is shown with the title it has today.
 8. **The patient summary shows the current problems** (`ProblemsGlance.svelte`), with those not confirmed apart. It counts the ones no longer current and those ruled out, so that a short list never looks like the whole one, and leaves out entries made in error. A care-setting layout may move or hide it (assumed; for the Clinical Safety Officer to confirm). Hidden, it is named among what the summary does not show.
 
@@ -54,6 +54,6 @@ A section on the patient page (`ProblemListSection.svelte`, `lib/problem-list.ts
 
 ## Not done
 
-- On the screen: entering a code, a severity or a body site; labels; the list as at a time; the groups by cause. A read of one `Condition` by its id, and writing one through FHIR. A lookup of codes; ordering by importance; duplicates of one condition are not found; amendment requests (RC-4) cannot name a problem.
+- On the screen: entering a code; labels; the groups by cause. The list as at a time has [a page of its own](../as-at/index.md). A read of one `Condition` by its id, and writing one through FHIR. A lookup of codes; ordering by importance; duplicates of one condition are not found; amendment requests (RC-4) cannot name a problem.
 - **After an unmerge a cause may be on the other record**: the list says so (rule 8), the screen shows it on the line and nobody is told (OQ-GC2).
 - A title is free text and can hold anything, including another person's name.

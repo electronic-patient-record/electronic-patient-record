@@ -10379,6 +10379,8 @@ test("the problem list says how sure before it names a problem, keeps the unconf
   await sure.selectOption("provisional");
   await current.selectOption("active");
   await section.getByLabel(/^When it started/).fill("2026-11");
+  await section.getByLabel(/^How severe/).selectOption("mild");
+  await section.getByLabel(/^Where in the body/).fill("left elbow");
   await section.getByLabel(/^Caused by/).selectOption("p1");
   await save.click();
   await expect(status).toHaveText("Recorded.");
@@ -10390,6 +10392,8 @@ test("the problem list says how sure before it names a problem, keeps the unconf
         certainty: "provisional",
         status: "active",
         onset: "2026-11",
+        severity: "mild",
+        body_site: "left elbow",
         due_to: "p1",
       },
     },

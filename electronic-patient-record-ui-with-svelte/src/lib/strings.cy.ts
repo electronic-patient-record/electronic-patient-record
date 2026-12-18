@@ -1263,6 +1263,8 @@ export const CY: Strings = {
   plPast: "Ddim yn gyfredol mwyach",
   plSeverityWords: { mild: "ysgafn", moderate: "cymedrol", severe: "difrifol" },
   plTitleField: "Y broblem, mewn geiriau",
+  plSeverity: "Pa mor ddifrifol (dewisol)",
+  plBodySite: "Ble yn y corff, gyda'r ochr (dewisol)",
   plOnset: "Pryd y dechreuodd (dewisol), fel 2019, 2019-05 neu 2019-05-31",
   plAbated: "Pryd y daeth i ben neu yr aeth i wellhad (dewisol)",
   plSince: "ers {day}",

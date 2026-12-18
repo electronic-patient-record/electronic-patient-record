@@ -1240,6 +1240,8 @@ export const SW: Strings = {
   plPast: "Halipo tena",
   plSeverityWords: { mild: "kidogo", moderate: "wastani", severe: "kali" },
   plTitleField: "Tatizo, kwa maneno",
+  plSeverity: "Ukali kiasi gani (si lazima)",
+  plBodySite: "Mahali mwilini, pamoja na upande (si lazima)",
   plOnset: "Lilianza lini (si lazima), kama 2019, 2019-05 au 2019-05-31",
   plAbated: "Liliisha au kupungua lini (si lazima)",
   plSince: "tangu {day}",

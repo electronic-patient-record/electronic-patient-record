@@ -1250,6 +1250,8 @@ export const NL: Strings = {
   plPast: "Niet meer actueel",
   plSeverityWords: { mild: "licht", moderate: "matig", severe: "ernstig" },
   plTitleField: "Het probleem, in woorden",
+  plSeverity: "Hoe ernstig (optioneel)",
+  plBodySite: "Waar in het lichaam, met de zijde (optioneel)",
   plOnset: "Wanneer het begon (optioneel), als 2019, 2019-05 of 2019-05-31",
   plAbated: "Wanneer het eindigde of in remissie ging (optioneel)",
   plSince: "sinds {day}",

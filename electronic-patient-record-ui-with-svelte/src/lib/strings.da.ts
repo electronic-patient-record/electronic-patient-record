@@ -1234,6 +1234,8 @@ export const DA: Strings = {
   plPast: "Ikke længere aktuelt",
   plSeverityWords: { mild: "let", moderate: "moderat", severe: "svær" },
   plTitleField: "Problemet, med ord",
+  plSeverity: "Hvor alvorligt (valgfrit)",
+  plBodySite: "Hvor i kroppen, med side (valgfrit)",
   plOnset:
     "Hvornår det begyndte (valgfrit), som 2019, 2019-05 eller 2019-05-31",
   plAbated: "Hvornår det ophørte eller gik i remission (valgfrit)",

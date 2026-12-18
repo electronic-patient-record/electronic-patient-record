@@ -1228,6 +1228,8 @@ export const UR: Strings = {
   plPast: "اب موجود نہیں",
   plSeverityWords: { mild: "ہلکا", moderate: "درمیانہ", severe: "شدید" },
   plTitleField: "مسئلہ، الفاظ میں",
+  plSeverity: "کتنا شدید (اختیاری)",
+  plBodySite: "جسم میں کہاں، کس طرف (اختیاری)",
   plOnset:
     "کب شروع ہوا (اختیاری)، جیسے 2019، \u{2066}2019-05\u{2069} یا \u{2066}2019-05-31\u{2069}",
   plAbated: "کب ختم ہوا یا افاقہ ہوا (اختیاری)",

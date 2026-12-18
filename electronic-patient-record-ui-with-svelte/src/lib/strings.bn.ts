@@ -1222,6 +1222,8 @@ export const BN: Strings = {
   plPast: "আর বর্তমান নয়",
   plSeverityWords: { mild: "মৃদু", moderate: "মাঝারি", severe: "গুরুতর" },
   plTitleField: "সমস্যাটি, কথায়",
+  plSeverity: "কতটা গুরুতর (ঐচ্ছিক)",
+  plBodySite: "শরীরের কোথায়, কোন পাশে (ঐচ্ছিক)",
   plOnset: "কখন শুরু হয়েছে (ঐচ্ছিক), যেমন 2019, 2019-05 বা 2019-05-31",
   plAbated: "কখন শেষ হয়েছে বা উপশম হয়েছে (ঐচ্ছিক)",
   plSince: "{day} থেকে",

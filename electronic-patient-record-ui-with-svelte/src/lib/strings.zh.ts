@@ -1157,6 +1157,8 @@ export const ZH: Strings = {
   plPast: "目前已不存在",
   plSeverityWords: { mild: "轻度", moderate: "中度", severe: "重度" },
   plTitleField: "问题（用文字描述）",
+  plSeverity: "严重程度（可选）",
+  plBodySite: "身体部位及左右侧（可选）",
   plOnset: "何时开始（可选），如 2019、2019-05 或 2019-05-31",
   plAbated: "何时结束或进入缓解期（可选）",
   plSince: "自 {day}",

@@ -1281,6 +1281,8 @@ export const DE: Strings = {
     severe: "schwer",
   },
   plTitleField: "Das Problem, in Worten",
+  plSeverity: "Wie schwer (optional)",
+  plBodySite: "Wo im Körper, mit der Seite (optional)",
   plOnset: "Wann es begann (optional), als 2019, 2019-05 oder 2019-05-31",
   plAbated: "Wann es endete oder in Remission ging (optional)",
   plSince: "seit {day}",

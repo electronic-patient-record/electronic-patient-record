@@ -23,6 +23,7 @@ export const SEVERITIES = ["mild", "moderate", "severe"] as const;
 
 export type Certainty = (typeof CERTAINTIES)[number];
 export type Status = (typeof STATUSES)[number];
+export type Severity = (typeof SEVERITIES)[number];
 
 export interface ProblemRecord {
   title: string;
@@ -190,6 +191,8 @@ export interface ProblemForm {
   status: Status | "";
   onset: string;
   abated: string;
+  severity: Severity | "";
+  bodySite: string;
   dueTo: string;
 }
 
@@ -199,6 +202,8 @@ export const emptyProblem = (): ProblemForm => ({
   status: "",
   onset: "",
   abated: "",
+  severity: "",
+  bodySite: "",
   dueTo: "",
 });
 
@@ -208,6 +213,8 @@ export const formOf = (r: ProblemRecord): ProblemForm => ({
   status: r.status === "entered-in-error" ? "" : r.status,
   onset: r.onset ?? "",
   abated: r.abated ?? "",
+  severity: r.severity ?? "",
+  bodySite: r.body_site ?? "",
   dueTo: r.due_to ?? "",
 });
 
@@ -218,8 +225,8 @@ export const statusesFor = (c: Certainty | ""): readonly Status[] =>
 const DAY = /^\d{4}(-\d{2}(-\d{2})?)?$/;
 
 /**
- * The record to send, or what is missing. `was` is the version being changed: what the form does not show (a code, a
- * severity, a body site) is sent back as it was, because the service takes the record whole.
+ * The record to send, or what is missing. `was` is the version being changed: what the form does not show (a code)
+ * is sent back as it was, because the service takes the record whole.
  */
 export function buildProblem(
   f: ProblemForm,
@@ -245,8 +252,7 @@ export function buildProblem(
     return { problem: TEXT.plDate };
   const kept: Partial<ProblemRecord> = {};
   if (was?.coding) kept.coding = was.coding;
-  if (was?.severity) kept.severity = was.severity;
-  if (was?.body_site) kept.body_site = was.body_site;
+  const site = f.bodySite.trim();
   return {
     record: {
       ...kept,
@@ -255,6 +261,8 @@ export function buildProblem(
       status: f.status as Status,
       ...(days.onset ? { onset: days.onset } : {}),
       ...(days.abated ? { abated: days.abated } : {}),
+      ...(f.severity ? { severity: f.severity } : {}),
+      ...(site ? { body_site: site } : {}),
       ...(f.dueTo ? { due_to: f.dueTo } : {}),
     },
   };

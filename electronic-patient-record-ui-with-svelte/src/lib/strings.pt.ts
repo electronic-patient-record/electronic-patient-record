@@ -1245,6 +1245,8 @@ export const PT: Strings = {
   plPast: "Não é mais atual",
   plSeverityWords: { mild: "leve", moderate: "moderado", severe: "grave" },
   plTitleField: "O problema, em palavras",
+  plSeverity: "Gravidade (opcional)",
+  plBodySite: "Em que parte do corpo, com o lado (opcional)",
   plOnset: "Quando começou (opcional), como 2019, 2019-05 ou 2019-05-31",
   plAbated: "Quando terminou ou entrou em remissão (opcional)",
   plSince: "desde {day}",

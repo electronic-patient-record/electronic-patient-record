@@ -164,6 +164,21 @@ describe("the problem list (EH-1, EH-15, H-066)", () => {
       });
   });
 
+  it("sends a severity and a body site only when they are given, and a change can take them away", () => {
+    const was = record({ severity: "moderate", body_site: "left knee" });
+    expect(
+      buildProblem(
+        { ...formOf(was), severity: "severe", bodySite: "  right knee " },
+        was,
+      ),
+    ).toEqual({
+      record: record({ severity: "severe", body_site: "right knee" }),
+    });
+    expect(
+      buildProblem({ ...formOf(was), severity: "", bodySite: "  " }, was),
+    ).toEqual({ record: record() });
+  });
+
   it("a change sends back what the form does not show", () => {
     const was = record({
       coding: { system: "http://snomed.info/sct", code: "195967001" },

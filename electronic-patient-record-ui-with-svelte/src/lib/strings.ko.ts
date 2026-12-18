@@ -1217,6 +1217,8 @@ export const KO: Strings = {
   plPast: "더 이상 현재 문제가 아님",
   plSeverityWords: { mild: "경증", moderate: "중등도", severe: "중증" },
   plTitleField: "문제(말로)",
+  plSeverity: "중증도(선택 사항)",
+  plBodySite: "신체 부위와 좌우(선택 사항)",
   plOnset: "시작 시기(선택), 예: 2019, 2019-05 또는 2019-05-31",
   plAbated: "끝나거나 관해된 시기(선택)",
   plSince: "{day}부터",

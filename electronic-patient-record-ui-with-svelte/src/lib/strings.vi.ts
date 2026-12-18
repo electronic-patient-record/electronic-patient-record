@@ -1229,6 +1229,8 @@ export const VI: Strings = {
   plPast: "Không còn hiện diện",
   plSeverityWords: { mild: "nhẹ", moderate: "trung bình", severe: "nặng" },
   plTitleField: "Vấn đề, bằng lời",
+  plSeverity: "Mức độ nặng (không bắt buộc)",
+  plBodySite: "Ở đâu trên cơ thể, kèm bên trái hay phải (không bắt buộc)",
   plOnset:
     "Khi nào bắt đầu (không bắt buộc), dạng 2019, 2019-05 hoặc 2019-05-31",
   plAbated: "Khi nào kết thúc hoặc thuyên giảm (không bắt buộc)",

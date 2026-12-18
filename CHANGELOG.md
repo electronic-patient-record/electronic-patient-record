@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - A severity and a body site on the problem form (EH-15, in part)
+
+- **Added, clinical:** the problem form takes a severity (mild, moderate or severe) and a body site in words (H-066). Both are optional, with no default. Before this the form only sent back what was there. A change can now take either away, which the history shows.
+- **Not done / not verified:** no clinician has read it. The body site is free text: no code, and nothing checks that a side is given. The words outside English are machine-written and unreviewed.
+
 ## 2026-12-18 - A page for the record at a past time (EH-15, in part)
 
 - **Added, clinical:** `/patients/[id]/as-at` shows the allergies, the problem list and, when asked for, conditions in relatives as they were stored at a past time (H-068). Every list is headed with its time, an entry changed since says so, and a warning that this is not the current record is always there.
