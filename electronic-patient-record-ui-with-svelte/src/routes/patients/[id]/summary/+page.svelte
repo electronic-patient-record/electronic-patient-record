@@ -193,10 +193,16 @@
         <h2 id="sum-elsewhere-h">{TEXT.summaryElsewhere}</h2>
         <p>{TEXT.summaryElsewhereNote}</p>
         <ul>
-          {#each Object.values(TEXT.summaryElsewhereItems) as name (name)}
-            <li>{name}</li>
+          {#each Object.entries(TEXT.summaryElsewhereItems) as [key, name] (key)}
+            <!-- Conditions in relatives have a screen (EH-15), so the note above is not true of them. -->
+            {#if key !== "relatives"}<li>{name}</li>{/if}
           {/each}
         </ul>
+        <p>
+          <a href={localizePath(`/patients/${id}`, locale)}>
+            {TEXT.summaryElsewhereItems.relatives}
+          </a>: {TEXT.rhElsewhere}
+        </p>
       </section>
     {:else if section === "not-kept"}
       <section aria-labelledby="sum-notkept-h">

@@ -1,6 +1,6 @@
 # Relative history: inherited and shared-risk history (EH-3)
 
-**Built 2026-11-24, service only**, and reshaped the same day on the maintainer's instruction. No screen, no FHIR, no clinician or clinical geneticist review. NOT FOR CLINICAL USE. The idea's source is [openEHR and `openehr-rust`](../lessons/openehr-rust/index.md): an entry about a relative that does not say so reads as a finding about the patient. Hazard H-067. For CF-4.
+**Built 2026-11-24**, and reshaped the same day on the maintainer's instruction. **A screen since 2026-12-18** (below). No FHIR, no clinician or clinical geneticist review. NOT FOR CLINICAL USE. The idea's source is [openEHR and `openehr-rust`](../lessons/openehr-rust/index.md): an entry about a relative that does not say so reads as a finding about the patient. Hazard H-067. For CF-4.
 
 ## Three questions in place of one word
 
@@ -50,6 +50,18 @@ A link of `none`, a half-sibling, or a genetic parent who did not carry the preg
 
 `GET` and `POST /api/patients/{id}/relative-history`, `PUT …/{entry_id}`, `GET …/{entry_id}/versions`, `GET …/as-at?time=`. Policy resource `RelativeHistory`; its FHIR type is `FamilyMemberHistory`.
 
+## The screen (EH-15, 2026-12-18)
+
+"Conditions in relatives" on the patient page, last but for disclosures. Wording unreviewed, and machine-written outside English.
+
+1. **It is closed, and nothing is read until the reader opens it.** An entry can tell of a parentage, so it does not appear to someone who came for something else, and the audit trail shows a read only when there was one. Closing it, or opening another patient, removes what it showed and what was typed.
+2. **Every entry starts with the relative** (link, number, side, sex), then the condition and whether they had it, so that it is not read as the patient's. One with no genetic link says "not an inherited risk".
+3. The links are asked apart and none has a default; a question is asked only where the service asks it, and one left out is named and nothing is sent.
+4. Entries withheld from the reader are counted; a reader who may not see the list is told so, and an unreadable list is never "none".
+5. An entry told earlier says when and why it is late (CA-9). One can be marked entered in error, with a reason.
+
+The summary page does not show these, and links to the patient page.
+
 ## Not done
 
-The screen and FHIR (EH-15); genetic test results (RC-12); a relative's consent; consanguinity, mitochondrial donation, pregnancy losses and pedigrees. No code system was looked up: HL7 is believed to have codes for natural, gestational, adoptive, half-sibling and twin relations, from memory. The condition is free text of up to 120 characters and **can hold a name**: nothing can refuse that.
+On the screen: changing an entry (mark it entered in error and record it again), a code for the condition, its versions, the list as at a time, and its labels. FHIR (EH-15); genetic test results (RC-12); a relative's consent; consanguinity, mitochondrial donation, pregnancy losses and pedigrees. No code system was looked up: HL7 is believed to have codes for natural, gestational, adoptive, half-sibling and twin relations, from memory. The condition is free text of up to 120 characters and **can hold a name**: nothing can refuse that.

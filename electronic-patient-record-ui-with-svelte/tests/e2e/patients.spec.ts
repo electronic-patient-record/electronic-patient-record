@@ -7093,6 +7093,15 @@ test("the summary shows the allergies, the latest reading of each vital with its
   for (const name of ["Problems and diagnoses", "Results and their sign-off"])
     await expect(elsewhere).toContainText(name);
   await expect(elsewhere).toContainText("Some may be recorded");
+  // Conditions in relatives have a screen, so they are not in the list of those that have none (EH-15).
+  await expect(
+    elsewhere
+      .getByRole("listitem")
+      .filter({ hasText: "Conditions in relatives" }),
+  ).toHaveCount(0);
+  await expect(
+    elsewhere.getByRole("link", { name: "Conditions in relatives" }),
+  ).toHaveAttribute("href", `/en-001/patients/${ANN.id}`);
   const notKept = page.getByRole("region", { name: "Not kept in this system" });
   await expect(notKept).toContainText("Active medications");
   await expect(notKept).not.toContainText("Results");
@@ -9600,4 +9609,175 @@ test("the chart follows the browser's text size, forced colours and contrast pre
   await page.emulateMedia({ forcedColors: "none", contrast: "more" });
   expect(await unreadable(), "with more contrast asked for").toEqual([]);
   await axe(page);
+});
+
+test("conditions in relatives are read only when asked for, start with the relative, and one told earlier says when (EH-15, CA-9, H-067)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  const stored = (id: string, record: Record<string, unknown>) => ({
+    id,
+    patient_id: ANN.id,
+    version: 1,
+    author: "dr",
+    record: {
+      environment: "childhood",
+      presence: "present",
+      source: "patient",
+      status: "recorded",
+      ...record,
+    },
+  });
+  const lateEntry = {
+    occurred_at: "2026-12-13T22:15:00.000000Z",
+    source: "downtime",
+  };
+  const entries = [
+    stored("r1", {
+      genetic: "full-sibling",
+      member: 1,
+      condition: "Huntington disease",
+      presence: "absent",
+      late_entry: lateEntry,
+    }),
+    stored("r2", { genetic: "none", condition: "asthma" }),
+  ];
+  let reads = 0;
+  const sent: { method: string; body: Json }[] = [];
+  await page.route(
+    "**/api/proxy/api/patients/*/relative-history**",
+    (route) => {
+      const method = route.request().method();
+      if (method === "GET") {
+        reads++;
+        return json(route, 200, {
+          entries,
+          completeness: "partial",
+          withheld: 1,
+          summary: {},
+        });
+      }
+      sent.push({ method, body: route.request().postDataJSON() });
+      return json(route, method === "POST" ? 201 : 200, entries[0]);
+    },
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Conditions in relatives" });
+  const open = section.getByRole("button", { name: "Open the entries" });
+  await expect(open).toHaveAttribute("aria-expanded", "false");
+  await page.waitForLoadState("networkidle");
+  expect(reads).toBe(0);
+
+  await open.press("Enter");
+  await expect(open).toHaveAttribute("aria-expanded", "true");
+  await expect(section).toContainText(
+    "1 more withheld from you: this is not the whole list.",
+  );
+  const items = section.getByRole("listitem");
+  await expect(items).toHaveCount(2);
+  await expect(items.first()).toContainText(
+    /^\s*Full sibling 1 · Huntington disease: did not have it/,
+  );
+  await expect(items.first().getByTestId("late-entry")).toContainText(
+    "entered later: Written on paper during a downtime",
+  );
+  await expect(items.nth(1)).toContainText("not an inherited risk");
+
+  // Nothing is guessed: each unanswered question is named, and nothing is sent.
+  const save = section.getByRole("button", {
+    name: "Record a condition in a relative",
+  });
+  await section.getByLabel("Genetic link").selectOption("genetic-parent");
+  await section
+    .getByLabel("Through which genetic parent")
+    .selectOption("maternal");
+  await save.click();
+  const status = section.getByRole("status");
+  await expect(status).toContainText("The pregnancy the patient was born from");
+  await expect(status).toContainText("When they lived with the patient");
+  await expect(status).toContainText("Whether they had it");
+  expect(sent).toHaveLength(0);
+  await section
+    .getByLabel("The pregnancy the patient was born from")
+    .selectOption("no");
+  await section
+    .getByLabel("When they lived with the patient")
+    .selectOption("never");
+  await section
+    .getByLabel("The condition (never a name)")
+    .fill("breast cancer");
+  await section.getByLabel("Whether they had it").selectOption("present");
+  await section
+    .getByLabel("Age when it started, in years (optional)")
+    .fill("41");
+  await section.getByLabel("Who said so").selectOption("genetics-service");
+  await section
+    .getByLabel(
+      "Recorded after it happened (for example, from paper after a downtime)",
+    )
+    .check();
+  await section.getByLabel("When it happened").fill("2026-12-13T22:15");
+  await axe(page);
+  await save.click();
+  await expect(status).toHaveText("Recorded.");
+  expect(sent[0]).toEqual({
+    method: "POST",
+    body: {
+      record: {
+        genetic: "genetic-parent",
+        line: "maternal",
+        gestational: "no",
+        environment: "never",
+        condition: "breast cancer",
+        presence: "present",
+        onset_age: 41,
+        source: "genetics-service",
+        status: "recorded",
+        late_entry: { occurred_at: "2026-12-13T22:15:00Z", source: "downtime" },
+      },
+    },
+  });
+
+  // Entered in error keeps what was recorded, when it was told included.
+  await items.first().getByRole("button", { name: "Entered in error" }).click();
+  await section.getByLabel(/^Why it was entered in error/).fill("wrong record");
+  await section.getByRole("button", { name: "Save the change" }).click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toEqual({
+    method: "PUT",
+    body: {
+      record: { ...entries[0]!.record, status: "entered-in-error" },
+      expected_version: 1,
+      reason: "wrong record",
+    },
+  });
+
+  // Closed again: nothing about a relative is left on the page.
+  await open.click();
+  await expect(section).not.toContainText("Huntington");
+});
+
+test("a reader who may not see conditions in relatives is told so, not that there are none (EH-15)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  let status = 403;
+  await page.route("**/api/proxy/api/patients/*/relative-history**", (route) =>
+    json(route, status, {}),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Conditions in relatives" });
+  const open = section.getByRole("button", { name: "Open the entries" });
+  await open.click();
+  await expect(section.getByRole("status")).not.toBeEmpty();
+  await expect(section).not.toContainText("None recorded here");
+  await expect(section.getByRole("combobox")).toHaveCount(0);
+  await open.click();
+  status = 404;
+  await open.click();
+  await expect(section).toContainText("This does not mean there are none.");
 });

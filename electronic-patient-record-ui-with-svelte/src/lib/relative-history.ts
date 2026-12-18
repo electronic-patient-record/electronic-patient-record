@@ -1,0 +1,132 @@
+// Relative history (EH-3): a finding about a relative, kept in the patient's record. The genetic link, the pregnancy and
+// the shared home are asked apart and none is guessed from another; the rules are the service's (`relative_history.rs`)
+// and it decides. Every line starts with the relative, so that a condition is never read as the patient's (H-067).
+import type { LateEntry } from "./allergies.js";
+import { TEXT } from "./i18n.js";
+
+export const GENETIC = [
+  "genetic-parent",
+  "full-sibling",
+  "half-sibling",
+  "identical-twin",
+  "fraternal-twin",
+  "genetic-child",
+  "grandparent",
+  "aunt-uncle",
+  "cousin",
+  "none",
+  "unknown",
+] as const;
+export const LINES = ["maternal", "paternal", "unknown"] as const;
+export const GESTATIONAL = ["yes", "no", "unknown"] as const;
+export const ENVIRONMENTS = [
+  "childhood",
+  "adulthood",
+  "both",
+  "never",
+  "unknown",
+] as const;
+export const PRESENCES = ["present", "absent", "unknown"] as const;
+export const SOURCES = [
+  "patient",
+  "acting-for-patient",
+  "genetics-service",
+  "professional",
+] as const;
+
+export type Genetic = (typeof GENETIC)[number];
+export type Line = (typeof LINES)[number];
+export type Gestational = (typeof GESTATIONAL)[number];
+
+export interface RelativeRecord {
+  genetic: Genetic;
+  line?: Line | null;
+  gestational?: Gestational | null;
+  environment: (typeof ENVIRONMENTS)[number];
+  sex?: "female" | "male" | null;
+  member?: number | null;
+  condition: string;
+  coding?: { system: string; code: string } | null;
+  presence: (typeof PRESENCES)[number];
+  onset_age?: number | null;
+  source: (typeof SOURCES)[number];
+  status: "recorded" | "entered-in-error";
+  late_entry?: LateEntry | null;
+}
+
+export interface StoredRelative {
+  id: string;
+  patient_id: string;
+  version: number;
+  record: RelativeRecord;
+}
+
+export interface RelativeList {
+  entries: StoredRelative[];
+  completeness: "whole" | "partial" | "unstated";
+  withheld?: number;
+}
+
+/** Whether the link has a side, so that it must be asked. */
+export function hasLine(genetic: Genetic | ""): boolean {
+  return (
+    genetic === "genetic-parent" ||
+    genetic === "half-sibling" ||
+    genetic === "grandparent" ||
+    genetic === "aunt-uncle" ||
+    genetic === "cousin"
+  );
+}
+
+/** Whether to ask who carried the pregnancy: it must be answered, may be, or makes no sense for this relative. */
+export function askGestational(
+  genetic: Genetic | "",
+  line: Line | "",
+): "required" | "optional" | "no" {
+  if (
+    genetic === "" ||
+    genetic === "identical-twin" ||
+    genetic === "fraternal-twin" ||
+    genetic === "genetic-child"
+  )
+    return "no";
+  if (genetic !== "genetic-parent") return "optional";
+  return line === "paternal" || line === "" ? "no" : "required";
+}
+
+/** Who the entry is about: "Full sibling 1", "Half-sibling, maternal (egg), Female". Never a name. */
+export function relativeText(r: RelativeRecord): string {
+  return [
+    TEXT.rhGeneticWords[r.genetic] + (r.member ? ` ${r.member}` : ""),
+    r.line ? TEXT.rhLineWords[r.line] : "",
+    r.sex ? TEXT.sexes[r.sex] : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** The rest of the line: the condition, whether they had it, and what decides which risk it bears on. */
+export function findingText(r: RelativeRecord): string {
+  const had =
+    TEXT.rhPresenceWords[r.presence] +
+    (r.onset_age === null || r.onset_age === undefined
+      ? ""
+      : `, ${TEXT.rhOnsetShown.replace("{n}", String(r.onset_age))}`);
+  return [
+    `${r.condition}: ${had}`,
+    r.genetic === "none" ? TEXT.rhNotInherited : "",
+    r.gestational ? TEXT.rhGestationalWords[r.gestational] : "",
+    TEXT.rhEnvironmentWords[r.environment],
+    `${TEXT.rhSource}: ${TEXT.rhSourceWords[r.source]}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** What the reader is told about entries they may not see; null when the list is whole. */
+export function withheldText(list: RelativeList): string | null {
+  if (list.completeness === "whole") return null;
+  return list.completeness === "partial"
+    ? TEXT.rhWithheld.replace("{n}", String(list.withheld ?? "?"))
+    : TEXT.rhUnstated;
+}

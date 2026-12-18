@@ -13,6 +13,7 @@
   import DecisionAbilitySection from "#lib/DecisionAbilitySection.svelte";
   import SpeakersSection from "#lib/SpeakersSection.svelte";
   import ImplantsSection from "#lib/ImplantsSection.svelte";
+  import RelativeHistorySection from "#lib/RelativeHistorySection.svelte";
   import DisclosuresSection from "#lib/DisclosuresSection.svelte";
   import BreakGlassSection from "#lib/BreakGlassSection.svelte";
   import { siteWhenText } from "#lib/access-log.js";
@@ -648,6 +649,11 @@
     {/if}
     <!-- Last on the page: each loads on its own, and a late one pushes nothing below it. -->
     <ImplantsSection patientId={storedId} refresh={glassUntil} />
+    <RelativeHistorySection
+      {entryZone}
+      patientId={storedId}
+      refresh={glassUntil}
+    />
     <DisclosuresSection
       {entryZone}
       patientId={storedId}

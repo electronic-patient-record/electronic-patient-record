@@ -39,6 +39,15 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - A screen for conditions in relatives (EH-15, EH-3, CA-9, H-067)
+
+- **Added:** "Conditions in relatives" on the patient page: the list, a form to record one (with when it was told, for a late entry) and a way to mark one entered in error. It is closed until someone opens it and reads nothing before that, because an entry can tell of an adoption, a donor or a parentage. Every entry starts with the relative, so that it is not read as the patient's condition.
+- **Changed:** the summary said that no screen shows conditions in relatives. It now links to the patient page for them.
+- **Not done / not verified:**
+  - Not run against the real service: the browser tests use a stand-in for the API. A unit test checks the form's words against the service's source.
+  - On the screen an entry cannot be changed, coded or labelled, and its versions and the list as at a time are not shown. No FHIR.
+  - No clinician or clinical geneticist has read the rules or the words, and the words are machine-written in every language but English.
+
 ## 2026-12-18 - FHIR says when a late entry happened (CA-9, H-103)
 
 - **Added:** an allergy or a reasonable adjustment entered later now says in FHIR when it was found or told, and why it was late, in R4 and R5. It goes out as an extension (`fhir/StructureDefinition-late-entry.json`), and for an allergy also as a sentence in `note`. `recordedDate` is unchanged: it is still the time of typing. Until now a receiver could take the time of typing for the time it was found.
