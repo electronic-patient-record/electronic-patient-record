@@ -94,6 +94,7 @@ export const DE: Strings = {
   wlWhy: {
     "no-response": "Noch keine Antwort",
     "no-outcome": "Angenommen, noch kein Ergebnis",
+    "open-suspicion": "Überweisung beendet, Verdacht noch offen",
   },
   wlUntimed:
     "Für diese Dringlichkeiten ist keine Wartezeit festgelegt: {list}. Eine Überweisung dieser Dringlichkeit, auf die nichts mehr folgt, erscheint hier nicht.",

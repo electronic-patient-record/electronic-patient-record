@@ -90,6 +90,7 @@ export const ZH: Strings = {
   wlWhy: {
     "no-response": "尚无答复",
     "no-outcome": "已接受，尚无结果",
+    "open-suspicion": "转诊已结束，疑似情况仍未结",
   },
   wlUntimed:
     "以下优先级未设定等待期限：{list}。这些优先级的转诊若无回音，不会出现在此处。",

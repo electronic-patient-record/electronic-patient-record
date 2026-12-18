@@ -91,6 +91,7 @@ export const SW: Strings = {
   wlWhy: {
     "no-response": "Bado hakuna jibu",
     "no-outcome": "Imekubaliwa, bado hakuna matokeo",
+    "open-suspicion": "Rufaa imeisha, shaka bado iko wazi",
   },
   wlUntimed:
     "Hakuna muda wa kusubiri uliowekwa kwa: {list}. Rufaa za vipaumbele hivyo ambazo hazipati jibu hazitaonekana hapa.",

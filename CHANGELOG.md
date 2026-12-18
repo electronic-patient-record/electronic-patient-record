@@ -39,6 +39,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - The referrer's list says why a closed referral is on it (RS-3, H-054)
+
+- **Fixed (clinical):** since 2026-11-09 the service has listed a referral that ended while its suspicion has no outcome, so that the referrer does not lose sight of it. The page had no words for that reason and showed "undefined" and a date. It now says "Referral ended, suspicion still open".
+- **Added:** a test that holds the page's words to every reason in the service's `openapi.json`. It fails on the old page.
+- **Not done / not verified:** the wording is not reviewed by a clinician, and in the 21 other language tables it is machine-written. The list was not tried against a running service. The line does not say what was suspected, and links to the patient, not to the suspicion.
+
 ## 2026-12-18 - Every list on the record page is checked when it arrives (CQ-32, in part)
 
 - **Clinical:** who speaks for a person, judgements of whether they can decide, what they were asked now, disclosures, the watch list, referrals and their suspicions, and requests to correct a record are now checked. One that does not arrive as expected says that it could not be read, and never that there are none (H-035, H-054, H-055, H-080, H-081, H-083, H-090).

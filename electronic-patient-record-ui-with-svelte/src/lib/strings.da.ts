@@ -90,6 +90,7 @@ export const DA: Strings = {
   wlWhy: {
     "no-response": "Intet svar endnu",
     "no-outcome": "Accepteret, intet udfald endnu",
+    "open-suspicion": "Henvisning afsluttet, mistanke stadig åben",
   },
   wlUntimed:
     "Der er ikke fastsat nogen ventetid for: {list}. En henvisning med disse prioriteter, der går i stå, vises ikke her.",

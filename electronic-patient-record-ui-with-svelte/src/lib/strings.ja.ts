@@ -92,6 +92,7 @@ export const JA: Strings = {
   wlWhy: {
     "no-response": "まだ回答がありません",
     "no-outcome": "受理済み、結果はまだありません",
+    "open-suspicion": "紹介は終了、疑いは未解決のまま",
   },
   wlUntimed:
     "次の優先度には待機期間が設定されていません：{list}。これらの優先度の紹介が止まっても、ここには表示されません。",

@@ -92,6 +92,7 @@ export const KO: Strings = {
   wlWhy: {
     "no-response": "아직 답이 없음",
     "no-outcome": "수락됨, 아직 결과 없음",
+    "open-suspicion": "의뢰 종료, 의심 소견은 아직 열려 있음",
   },
   wlUntimed:
     "다음 우선순위에는 대기 기간이 정해져 있지 않습니다: {list}. 이 우선순위의 의뢰가 소식이 끊겨도 여기에 나타나지 않습니다.",

@@ -91,6 +91,7 @@ export const SV: Strings = {
   wlWhy: {
     "no-response": "Inget svar än",
     "no-outcome": "Accepterad, inget utfall än",
+    "open-suspicion": "Remiss avslutad, misstanke fortfarande öppen",
   },
   wlUntimed:
     "Ingen väntetid är angiven för: {list}. En remiss med dessa prioriteringar som blir tyst visas inte här.",

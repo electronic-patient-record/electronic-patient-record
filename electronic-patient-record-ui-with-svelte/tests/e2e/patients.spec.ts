@@ -8560,6 +8560,30 @@ test("a referral that has gone quiet is listed without a Mark as seen button, an
   ).toBeVisible();
 });
 
+test("a referral that ended with its suspicion open says so, and cannot be marked as seen (RS-3)", async ({
+  page,
+}) => {
+  await page.route("**/api/proxy/api/referrals/worklist/count", (route) =>
+    json(route, 200, { open: 1 }),
+  );
+  await page.route("**/api/proxy/api/referrals/worklist", (route) =>
+    json(route, 200, {
+      items: [WORK({ state: "cancelled", why: "open-suspicion" })],
+      limit: 50,
+      more: false,
+    }),
+  );
+  await page.goto("/en-001/referrals");
+  await expect(
+    page.getByText("Referral ended, suspicion still open ·"),
+  ).toBeVisible();
+  await expect(page.getByText("undefined")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Mark as seen" })).toHaveCount(
+    0,
+  );
+  await axe(page);
+});
+
 test("the reply list says when it was cut short, and a role without one is told so", async ({
   page,
 }) => {

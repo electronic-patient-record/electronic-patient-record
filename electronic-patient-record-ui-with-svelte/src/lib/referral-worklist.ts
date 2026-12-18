@@ -13,15 +13,19 @@ export type WorklistState =
   | "deferred"
   | "information-requested"
   | "interim-report"
-  | "completed";
+  | "completed"
+  | "cancelled";
 
 export type WorkItem = {
   referral_id: string;
   patient_id: string;
   version: number;
   state: WorklistState;
-  /** reply: acknowledge it. The others are timeouts (PC-3) and cannot be acknowledged. */
-  why: "reply" | "no-response" | "no-outcome";
+  /**
+   * reply: acknowledge it. No other can be acknowledged: two are timeouts (PC-3), and open-suspicion is a referral that
+   * ended while its suspicion has no outcome (RS-3), which leaves the list when one is recorded.
+   */
+  why: "reply" | "no-response" | "no-outcome" | "open-suspicion";
   recorded_at: string;
   /** When the wait counts from: when it was made, for a request typed later (CA-9). */
   waiting_since?: string;

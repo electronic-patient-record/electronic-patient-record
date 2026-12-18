@@ -75,6 +75,7 @@ export const STRINGS = {
   wlWhy: {
     "no-response": "No answer yet",
     "no-outcome": "Accepted, no outcome yet",
+    "open-suspicion": "Referral ended, suspicion still open",
   },
   wlUntimed:
     "No waiting period is set for: {list}. A referral of those priorities that goes quiet will not appear here.",

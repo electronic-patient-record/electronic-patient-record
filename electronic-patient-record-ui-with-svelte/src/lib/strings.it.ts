@@ -91,6 +91,8 @@ export const IT: Strings = {
   wlWhy: {
     "no-response": "Nessuna risposta ancora",
     "no-outcome": "Accettata, nessun esito ancora",
+    "open-suspicion":
+      "Richiesta di consulenza conclusa, sospetto ancora aperto",
   },
   wlUntimed:
     "Non è impostato alcun tempo di attesa per: {list}. Una richiesta di consulenza di queste priorità che resta senza risposta non comparirà qui.",

@@ -94,6 +94,7 @@ export const ES: Strings = {
   wlWhy: {
     "no-response": "Aún sin respuesta",
     "no-outcome": "Aceptada, aún sin resultado",
+    "open-suspicion": "Derivación finalizada, sospecha aún abierta",
   },
   wlUntimed:
     "No se ha fijado un plazo de espera para: {list}. Una derivación de esas prioridades que quede sin respuesta no aparecerá aquí.",

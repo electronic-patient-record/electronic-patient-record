@@ -93,6 +93,7 @@ export const NL: Strings = {
   wlWhy: {
     "no-response": "Nog geen antwoord",
     "no-outcome": "Geaccepteerd, nog geen uitkomst",
+    "open-suspicion": "Verwijzing beëindigd, vermoeden nog open",
   },
   wlUntimed:
     "Voor {list} is geen wachttijd ingesteld. Een verwijzing met die prioriteiten waar het stil om wordt, verschijnt hier niet.",

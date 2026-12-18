@@ -96,6 +96,7 @@ export const ID: Strings = {
   wlWhy: {
     "no-response": "Belum ada jawaban",
     "no-outcome": "Diterima, belum ada hasil",
+    "open-suspicion": "Rujukan berakhir, dugaan masih terbuka",
   },
   wlUntimed:
     "Tidak ada batas waktu menunggu yang ditetapkan untuk: {list}. Rujukan dengan prioritas tersebut yang tidak ada kabarnya tidak akan muncul di sini.",

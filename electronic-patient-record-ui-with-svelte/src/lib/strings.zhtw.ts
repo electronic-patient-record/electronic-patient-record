@@ -76,6 +76,7 @@ export const ZH_TW: Strings = {
   wlWhy: {
     "no-response": "尚無答覆",
     "no-outcome": "已接受，尚無結果",
+    "open-suspicion": "轉診已結束，疑似情況仍未結",
   },
   wlUntimed:
     "以下優先順序未設定等待期限：{list}。這些優先順序的轉診若無迴音，不會出現在此處。",

@@ -93,6 +93,7 @@ export const PT: Strings = {
   wlWhy: {
     "no-response": "Ainda sem resposta",
     "no-outcome": "Aceito, ainda sem desfecho",
+    "open-suspicion": "Encaminhamento encerrado, suspeita ainda aberta",
   },
   wlUntimed:
     "Não está definido prazo de espera para: {list}. Um encaminhamento dessas prioridades que fique sem resposta não aparecerá aqui.",
