@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
+
+- **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
+- **Checked by breaking it:** five faults planted in a copy of the engine. Four were caught. The fifth, the guard against an empty name part, cannot be reached through `compare`; a unit test covers it.
+- **Fixed:** the matcher's specification listed transliteration, benchmarks and phonetic comparison as gaps, and its `AGENTS.md` benchmarks and phonetic matching as not built. All three exist.
+- **Not done / not verified:** it is run by hand and not in CI. Only the default weights and thresholds were tried. No matcher rule changed. The service's mutation run is still to do.
+
 ## 2026-12-18 - The privacy papers and the readiness page say what the HL7 port does now
 
 - **Fixed:** the impact assessment, the record of processing, the data flow and the path to production (the document and the page) said that the HL7 listener has no encryption or authentication. Since 2026-11-17 it speaks only TLS when given certificates, and can require one of the sender (IH-10, IH-6). They now say that it is plain text unless they are set. The path to production also said there were no alerts: eleven alert rules are written and tested on made-up figures, and no deployment uses them.

@@ -86,5 +86,5 @@ values** (ID-1 asks for a 200-pair labelled corpus before they are trusted).
 
 ## 5. Known gaps
 
-Labelled corpus, fuzz, benches; phonetic comparison; address lines; name-change history (maiden names) beyond
-multiple `names`; transliteration; configurable per-site weights from a file.
+Labelled corpus; the fuzz target ([`fuzz/`](../fuzz/README.md)) is run by hand and not in CI; address lines; name-change history (maiden names) beyond
+multiple `names`; configurable per-site weights from a file.

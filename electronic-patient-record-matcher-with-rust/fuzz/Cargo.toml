@@ -1,0 +1,26 @@
+# The matcher's fuzz target (CQ-30, SF-2): `cargo +nightly fuzz run compare` from the matcher's directory. Not part of the
+# matcher's package, so a stable build never sees it; README.md says how to run it.
+[package]
+name = "electronic-patient-record-matcher-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 OR CC-BY-SA-4.0 OR CECILL-B"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+electronic-patient-record-matcher = { path = ".." }
+
+# Its own workspace: nothing else lists it.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "compare"
+path = "fuzz_targets/compare.rs"
+test = false
+doc = false
+bench = false

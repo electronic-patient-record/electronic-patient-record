@@ -8,4 +8,5 @@
 | `src/engine.rs` | `MatchingEngine`, `MatchConfig`, `MatchResult` |
 | `src/national_number.rs` | National health number validation |
 | `src/normalize.rs` | Name folding, postcodes, partial dates |
-| `tests/matching.rs` | Behaviour tests |
+| `tests/main/` | Behaviour tests, a file per subject |
+| [fuzz/README.md](fuzz/README.md) | The fuzz target, how to run it, and when it was last run |

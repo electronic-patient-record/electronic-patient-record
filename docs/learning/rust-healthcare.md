@@ -138,7 +138,7 @@ green without reading the new use: `AGENTS.md` forbids weakening a census test.
 - **Mutation:** break a rule on purpose and check a test fails, as in pattern 2. The service has a `cargo-mutants` configuration
   (`.cargo/mutants.toml`); it is run by hand, not in CI. A change to a clinical rule should be seen failing a test before it is trusted.
 - **Fuzzing:** `fuzz/fuzz_targets/` in the service has targets for the MLLP framer, the HL7 reader and the FHIR
-  Patient reader: any input from another system.
+  Patient reader: any input from another system. The matcher has one for `compare`, and its README lists planted faults.
 - **Golden files:** `tests/golden/` keeps answers (HL7 acknowledgements) that must not drift.
 
 ## Exercises

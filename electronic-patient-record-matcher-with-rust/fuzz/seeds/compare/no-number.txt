@@ -1,0 +1,12 @@
+fJones
+gMary
+b1975-07-01
+pCF10 1AA
+t029 2000 0000
+eann@example.org
+FJones
+GMary
+B1975-07-01
+PCF101AA
+T+442920000000
+Eann@example.org

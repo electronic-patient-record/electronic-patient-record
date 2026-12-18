@@ -33,7 +33,7 @@ no network, database or compilation; counts are source lines, not test runs):
 
 | Prefix | Ticked | Open |
 |---|---|---|
-| SF | 6 | 3 |
+| SF | 7 | 2 |
 | ID | 3 | 5 |
 | AU | 1 | 2 |
 | RC | 1 | 11 |
@@ -102,6 +102,6 @@ no network, database or compilation; counts are source lines, not test runs):
 | AR | 1 | 1 |
 | NA | 16 | 6 |
 | AC | 10 | 2 |
-| **Total** | **299** | **553** |
+| **Total** | **300** | **552** |
 
 <!-- generated:end -->

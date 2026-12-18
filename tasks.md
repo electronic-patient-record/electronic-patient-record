@@ -243,7 +243,7 @@ an exception is theirs to approve and is recorded here. Branch `audit/gpt-6.2-as
   - `git init`
 
   **Acceptance:** `scripts/check-links.py` passes. `rust-toolchain.toml` matches the reference pin.
-- [ ] **SF-2 (S) — Matcher crate.** **Partly landed 2026-10-20** (`src/{patient,national_number,normalize,engine}.rs`, 13 tests, fmt and clippy clean). **`benches/` landed 2026-11-15** (criterion 0.8: normalisation, identifiers, six comparison shapes, a register of 1 to 1,000 candidates; `matcher-bench` gate). **Not built:** `fuzz/`, `AGENTS.md`-level agent docs beyond the stub. Left open until those exist. Description:
+- [x] **SF-2 (S) — Matcher crate.** **Done 2026-12-18 with the fuzz target (CQ-30).** **Partly landed 2026-10-20** (`src/{patient,national_number,normalize,engine}.rs`, 13 tests, fmt and clippy clean). **`benches/` landed 2026-11-15** (criterion 0.8: normalisation, identifiers, six comparison shapes, a register of 1 to 1,000 candidates; `matcher-bench` gate). Description:
   `electronic-patient-record-matcher-with-rust`:
   - lib `electronic_patient_record_matcher` plus a demo bin
   - dependencies limited to serde, strsim, unicode-normalization, thiserror and mimalloc
@@ -806,7 +806,7 @@ hazard-log row (AS-1) in the same commit. Keep each entry to description, accept
   - `MatchConfig::validate()`.
 
   **Acceptance:** each rule has a named test, and the ID-1 labelled corpus shows no increase in false AutoLinks.
-- [ ] **CQ-30 (M) — Matcher test depth.** **Mutation run 2026-11-17 ([`docs/maintainability/mutation-testing.md`](docs/maintainability/mutation-testing.md)):** every matcher file, 36 missed of 348; pins for 31, five listed as not killable with reasons; not re-run to confirm. The service's run (12 hazard-weighted files, both crates) was interrupted and is still to do; `scripts/mutants.sh` and each crate's `.cargo/mutants.toml` run it. **Landed 2026-10-23 except the fuzz target** (`tests/properties.rs`, 6 tests; `tests/fields.rs`, 11; `cargo mutants` on `engine.rs` and `national_number.rs`: 147 caught, 5 unviable, none missed; see CHANGELOG). **Open:** the `cargo fuzz` target (SF-2) and mutants on the other matcher files. Hand-rolled generator, not proptest. proptest for symmetry, totality and "removing a field never raises the
+- [ ] **CQ-30 (M) — Matcher test depth.** **Mutation run 2026-11-17 ([`docs/maintainability/mutation-testing.md`](docs/maintainability/mutation-testing.md)):** every matcher file, 36 missed of 348; pins for 31, five listed as not killable with reasons; not re-run to confirm. The service's run (12 hazard-weighted files, both crates) was interrupted and is still to do; `scripts/mutants.sh` and each crate's `.cargo/mutants.toml` run it. **Landed 2026-10-23 except the fuzz target** (`tests/properties.rs`, 6 tests; `tests/fields.rs`, 11; `cargo mutants` on `engine.rs` and `national_number.rs`: 147 caught, 5 unviable, none missed; see CHANGELOG). **Fuzz target landed 2026-12-18:** [`fuzz/`](electronic-patient-record-matcher-with-rust/fuzz/README.md) in the matcher, `compare` on two records, run by hand for 10 minutes (1,401,237 runs, no failure); four of five planted faults caught, the fifth out of reach of `compare`. **Open:** the mutation re-run and the service's mutation run. Hand-rolled generator, not proptest. proptest for symmetry, totality and "removing a field never raises the
   decision"; cargo-mutants on `engine.rs` and `national_number.rs`; a `cargo fuzz` target (closes part of SF-2).
   **Acceptance:** surviving mutants are fixed or listed with a reason.
 
