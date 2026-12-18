@@ -27,7 +27,7 @@ Health data (allergies, vital signs, the raw HL7 messages kept when the feed ref
 | Risk | State |
 | --- | --- |
 | Deletion and erasure requests conflict with an append-only record | Open: no policy. See the retention schedule |
-| The HL7 MLLP listener has no authentication or encryption (off unless configured) | Documented; do not expose |
+| The HL7 MLLP listener is off unless configured, and speaks plain text with no authentication unless certificates are set. With them it speaks only TLS, and with a client CA it hears only senders holding a certificate from it | Built (IH-10, IH-6); tried with no real sender. Do not expose it without both |
 | Raw refused HL7 messages are kept with no period | Open |
 | No multi-factor sign-in requirement is shipped in the development realm | Open |
 | A proxy cannot ask for a correction; a cross-patient alert of overdue requests does not exist | Not built |

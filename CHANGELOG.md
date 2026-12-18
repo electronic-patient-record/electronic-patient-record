@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The privacy papers and the readiness page say what the HL7 port does now
+
+- **Fixed:** the impact assessment, the record of processing, the data flow and the path to production (the document and the page) said that the HL7 listener has no encryption or authentication. Since 2026-11-17 it speaks only TLS when given certificates, and can require one of the sender (IH-10, IH-6). They now say that it is plain text unless they are set. The path to production also said there were no alerts: eleven alert rules are written and tested on made-up figures, and no deployment uses them.
+- **Not changed:** the readiness estimates, which are judgements, and the other lines of those papers, which were not checked again. No data protection officer has read any of them.
+
 ## 2026-12-18 - Short pages for six roles (AS-9)
 
 - **Added:** `docs/for/`, a page each for a chief clinical information officer, a Caldicott guardian, a clinical safety officer, a chief information officer, a chief information security officer and a data protection officer: what exists, what does not, and what to ask. Linked from `index.md`.

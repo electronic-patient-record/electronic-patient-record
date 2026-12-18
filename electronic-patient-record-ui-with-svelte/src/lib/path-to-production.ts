@@ -63,9 +63,10 @@ export const PRODUCTION_STEPS: readonly ProductionStep[] = [
     area: "Transport",
     question:
       "TLS everywhere, including in front of MLLP, and `DB_URL` sets `sslmode` to `require`, `verify-ca` or `verify-full`",
-    today: "Not built here; MLLP is plaintext",
+    today:
+      "TLS for the API and the pages is not built here; MLLP speaks TLS, with client certificates, only when they are set, and is plaintext otherwise",
     estimate: 20,
-    why: "The service refuses an unencrypted database connection in production; the HL7 feed has no encryption.",
+    why: "The service refuses an unencrypted database connection in production; the HL7 feed is encrypted only when it is given certificates, and has been tried with no real sender.",
   },
   {
     area: "Secrets",
@@ -93,7 +94,8 @@ export const PRODUCTION_STEPS: readonly ProductionStep[] = [
   {
     area: "Operations",
     question: "Metrics scraped, alerts set, logs kept",
-    today: "`/metrics` exists (off by default); no alerts",
+    today:
+      "`/metrics` exists (off by default); alert rules are written and tested on made-up figures, and no deployment uses them",
     estimate: 20,
     why: "Metrics can be read; nothing collects them or raises an alert.",
   },

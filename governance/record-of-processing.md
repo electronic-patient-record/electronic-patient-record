@@ -11,7 +11,7 @@ The controller, its representative and the data protection officer are **[contro
 | Matching and merging patients | Avoid duplicates and wrong-patient errors | Patients | Identity fields; match scores | Staff | `record`: not set | Merges are versions, not deletions |
 | Emergency access | Care when consent or relationship is missing | Patients; staff | Who, whom, why, how long | Reviewers | `audit`: not set | Reason required; every grant reviewed |
 | Audit | Accountability | Patients; staff | Who did what to whose record, when, from which address | Reviewers; the patient (own log) | `audit`: not set | Append-only, hash-chained |
-| Receiving HL7 messages | Keep identity in step with a feeder system | Patients | The raw message when refused | Staff resolving refusals | `feed`: not set | MLLP listener has no authentication or encryption; off by default |
+| Receiving HL7 messages | Keep identity in step with a feeder system | Patients | The raw message when refused | Staff resolving refusals | `feed`: not set | MLLP listener is off by default; TLS and client certificates only when set, otherwise plain text with no authentication |
 | FHIR facade | Exchange with other systems | Patients | Patient, Observation and AllergyIntolerance resources | Authorised clients | Not applicable | Same policy gate as the REST API |
 
 Processors and sub-processors (hosting, identity provider, any carrier): **[controller to decide]**. International transfers: none are made by the software itself; hosting is the deployer's choice.
