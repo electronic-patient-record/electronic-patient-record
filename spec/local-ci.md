@@ -60,11 +60,33 @@ Successful runs: wall time **median 13.4 min, p90 15.6, max 38.3**. Job minutes 
 
 **Not measured:** minutes are start to end, not GitHub's per-job rounding up; queue time before a job starts is not in these numbers (it is where a platform slowdown would show); one 38.3-minute wall time was not looked into.
 
-## One command (LC-2, built 2026-11-05)
+## One command (LC-2, built 2026-11-05; `--smoke` and `--changed` added 2026-12-18, LC-27)
 
-`sh scripts/ci-local.sh --fast` runs fmt, clippy, the docs, the database-free tests, the UI's lint, type checks and unit tests, and the document checks. `--full` adds the database tests, the UI browser tests, the FHIR validator and both container builds. `--list` names the gates.
+`sh scripts/ci-local.sh --smoke` runs cheap-first smoke checks and stops on the first failure (`--keep-going` overrides):
+formatting (`matcher-fmt`, `service-fmt`), checked-arithmetic grep (`service-checked-arithmetic`), UI lint (`ui-lint`),
+fast repository document checks, single-pass production clippy/type checks (`matcher-clippy-arithmetic`,
+`service-clippy-arithmetic`, `ui-check`), and fast unit/smoke tests (`matcher-test-smoke`, skipping the 7 exhaustive
+property/grid loops; `service-test-smoke`, `--workspace --lib` without linking `tests/main.rs` or building `rustdoc`;
+`ui-unit`; mobile unit tests when selected). It defers integration test binaries, exhaustive matcher grids, `rustdoc`,
+database/browser/container suites and Podman/Postgres script drills to `--fast`, `--full`, and free GitHub Actions CI.
 
-It prints a table of gate, result and seconds, keeps each gate's output in `target/ci-local/`, and runs every gate even after a failure, so one run shows everything that is wrong. It exits 0 when all passed, 1 when a gate failed, and 2 when a gate could not run. A gate that cannot run says `SKIP` and why, and that fails the run, so nothing is skipped silently. `EPR_CI_ALLOW_SKIP=1` lets it exit 0; the table still shows the skip.
+`sh scripts/ci-local.sh --changed [base]` inspects uncommitted working-tree files when dirty (otherwise `HEAD~1..HEAD`,
+or `<base>..HEAD` plus working tree when `<base>` or `upstream` is given), selects only the affected local projects
+via `scripts/ci-changes.sh --local-projects`, and defaults to `--smoke` when no mode flag (`--smoke`, `--fast`,
+`--full`, `--list`) is passed. When nothing changed, it exits 0 without compiling or testing anything.
+
+`sh scripts/ci-local.sh --fast` runs fmt, clippy, the docs, the database-free tests, the UI's lint, type checks and unit tests, and the document checks. `--full` adds the database tests, the UI browser tests, the FHIR validator and both container builds. `--list` names the gates (combinable with `--smoke`, `--fast`, `--changed`).
+
+Measured warm on macOS (`arm64`, 2026-12-18):
+
+| Slice (`sh scripts/ci-local.sh --smoke`) | Wall s | User CPU s | Sys CPU s |
+|---|---|---|---|
+| `EPR_CI_ONLY=docs` | 3.36 | 2.36 | 0.60 |
+| `EPR_CI_ONLY=matcher` | 3.35 | 1.23 | 1.05 |
+| `EPR_CI_ONLY=service` | 22.14 | 15.26 | 4.40 |
+| `EPR_CI_ONLY=ui` | 23.94 | 34.16 | 5.45 |
+
+It prints a table of gate, result and seconds, keeps each gate's output in `target/ci-local/`, and in `--fast` and `--full` runs every gate even after a failure (`--fail-fast` stops on first failure), so one run shows everything that is wrong. It exits 0 when all passed, 1 when a gate failed, and 2 when a gate could not run. A gate that cannot run says `SKIP` and why, and that fails the run, so nothing is skipped silently. `EPR_CI_ALLOW_SKIP=1` lets it exit 0; the table still shows the skip.
 
 It bypasses the `kache` compiler cache by default, because kache has served stale libraries and fails under load (`EPR_CI_KEEP_CACHE=1` keeps it). The database gates use a scratch database (LC-4, below).
 
@@ -201,10 +223,17 @@ questions: does Rust need checking, the service's binary (LC-22), the UI, the iO
 | CodeQL | per language: Rust or UI (a skipped language still starts a runner for a few seconds) |
 | Docs, secret scan, toolchain pin, hazard log, `ci-ok` | every push |
 
-Files in a project's directory need that project. The UI's `src/` needs Rust too, because the service's risk and grief
-censuses read it. Documents need neither, except the ones a project's tests read (`SECURITY.md`,
-`governance/personal-data-inventory.csv`, `governance/production-readiness.md`, `governance/translation-review.md`,
-`operations/keycloak/`). Any file the script does not know, such as a workflow or a script, needs all five.
+Files in a project's directory need that project. The UI's `src/` sets `ui` and `rust` (`service=false`), so the
+service's risk and grief censuses run in `api` without running Postgres or FHIR. `scripts/load/` sets `rust` and `service`
+(skipping mobile runners); `operations/monitoring/` sets `rust` (skipping DB, FHIR, container and mobile). Documents
+need none of the five, except the ones a project's tests read (`SECURITY.md`, `governance/personal-data-inventory.csv`,
+`governance/production-readiness.md`, `governance/translation-review.md`, `operations/keycloak/`). Any file the script
+does not know, such as a workflow or an unlisted script, sets all five.
+
+With `--local-projects`, `scripts/ci-changes.sh` also prints the local `ci-local.sh` project names (`matcher`, `service`,
+`ui`, `swift`, `kotlin`, `docs`) for a set of changed paths, deferring cross-project Rust census checks for UI/matcher-only
+changes to GitHub Actions CI so local UI edits do not compile Rust. (`--needs-script-docs` reports whether script
+harnesses, hooks, workflows, monitoring or tutorials changed.)
 
 **Locally (MP-4).** `ci-local.sh` knows the projects `swift` and `kotlin`: `mobile-swift-test` and `mobile-kotlin-test` run
 in `--fast`, the two builds in `--full`. A machine without Xcode, or without a JDK and the Android SDK, shows those gates

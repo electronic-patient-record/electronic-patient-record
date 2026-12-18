@@ -26,7 +26,7 @@ Service 0.2.0, domain 0.3.0, matcher 0.10.0 (crates.io). Rust 1.100.1 (pinned in
 
 ## Gates
 
-`sh scripts/ci-local.sh --fast` runs the gates below that need no database, and `--full` runs them all, with a table of results ([`spec/local-ci.md`](spec/local-ci.md)). By hand:
+`sh scripts/ci-local.sh --changed` runs `--smoke` (fmt, checked-arithmetic, lint, single-pass clippy/check, unit/smoke tests, fail-fast) on only the changed projects and defers integration, DB, browser and container suites to `--fast`, `--full` or free GitHub Actions CI ([`spec/local-ci.md`](spec/local-ci.md)). By hand:
 
 ```bash
 # matcher and service

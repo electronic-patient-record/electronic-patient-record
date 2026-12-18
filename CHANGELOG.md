@@ -39,6 +39,16 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Add --smoke, --changed, and local path classifier (LC-27)
+
+- **Changed:**
+  - Added `--local-projects` and `--needs-script-docs` modes to `scripts/ci-changes.sh` (preserving EPR-specific cross-read rules including `relative_history.rs`, `problem.rs` and `openapi.json`, setting `service=false` on UI `src/` and `operations/monitoring/*`, and routing `scripts/load/*` to `rust` + `service`); updated `scripts/test_ci_changes.sh` with `--local-projects`, `--needs-script-docs`, and `#[ignore]` external-read checks.
+  - Added `--smoke` (cheap-first, fail-fast by default; `--keep-going` overrides) and `--changed [base]` (classifies working-tree or commit-range files via `scripts/ci-changes.sh --local-projects`, defaulting to `--smoke`) to `scripts/ci-local.sh`, deferring integration binaries, exhaustive matcher property grids, `rustdoc`, database, browser and container suites to `--fast`, `--full` and free GitHub Actions CI.
+  - Added `scripts/test_ci_local.sh` and wired it into `scripts/gates/docs-hooks.sh`.
+  - Updated `spec/local-ci.md`, `AGENTS.md`, `CONTRIBUTING.md`, `scripts/generate-llms.py`, `llms.txt` and `llms.json`.
+  - Measured warm `--smoke` runs: `docs` 3.36 s (2.36 s user), `matcher` 3.35 s (1.23 s user), `service` 22.14 s (15.26 s user), `ui` 23.94 s (34.16 s user).
+- **Not done / not verified:** `--smoke` skips `tests/main.rs` integration/census tests and `rustdoc` locally, relying on `--fast` or GitHub Actions CI; `--changed upstream` was not tested against a live remote tracking branch; GitHub Actions CI was not run. Not clinical: no rule, threshold or clinical wording changed.
+
 ## 2026-12-18 - Eliminate Cargo clippy cache ping-pong and speed up pure-CPU tests (LC-26)
 
 - **Changed:**

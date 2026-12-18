@@ -68,7 +68,7 @@ the link says where.
       ([`agents/spec-driven-development.md`](agents/spec-driven-development.md)).
 - [ ] No guard, census or test was weakened to get green; a test that was wrong says why in the change.
 - [ ] The `CHANGELOG.md` entry says what was not done and what was not run or not verified.
-- [ ] The gates for what it touches pass: `sh scripts/ci-local.sh --fast`, or the `scripts/gates/*.sh` scripts one by
+- [ ] The gates for what it touches pass: `sh scripts/ci-local.sh --changed` (smoke checks on changed projects), `sh scripts/ci-local.sh --fast`, or the `scripts/gates/*.sh` scripts one by
       one; for Rust that includes the arithmetic gates, which plain `cargo clippy` does not run
       ([`spec/local-ci.md`](spec/local-ci.md)).
 - [ ] Generated pages are regenerated where the change needs it (status, `llms.txt`, schema map, requirements trace,
