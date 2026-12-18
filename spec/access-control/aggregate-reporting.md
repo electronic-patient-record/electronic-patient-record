@@ -52,6 +52,10 @@ The measures, each one whole-service count (`aggregates_store.rs`):
 | `break-glass-grants-last-12-months` | Emergency access grants in the last 12 months |
 | `disclosures-outside-last-12-months` | Disclosures outside the organisation first recorded in the last 12 months |
 
+A drill or test record (EC-10) is not a patient: neither it, nor an emergency grant on it, nor a disclosure from it is
+counted. The two counts of requests are of the service's use, so requests made in a drill are in them. Until 2026-12-18
+drill records were counted.
+
 No measure is broken down by anything about a person (age, sex, place, condition), since a breakdown multiplies the
 small cells that identify people.
 
@@ -93,6 +97,7 @@ H-093: an aggregate that identifies a person, or the role reaching more than agg
 
 - No breakdowns, periods chosen by the reader, trends, exports or scheduled returns.
 - The threshold and rounding are fixed in code, not set per deployment.
+- A patient with two records, one merged into the other, is counted twice in `patients-on-record`: it counts records.
 - Differencing across measures (two counts whose difference is small) is not prevented beyond rounding.
 - No check that a deployment gives the role only to people who should hold it; the identity provider decides.
 - The measures were not compared with any real statutory return.

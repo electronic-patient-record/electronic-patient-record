@@ -8,6 +8,10 @@
 //!   cargo test --test main drill_records:: -- --ignored --test-threads=1
 //! ```
 
+use electronic_patient_record::aggregates_store;
+use electronic_patient_record::break_glass;
+use electronic_patient_record::disclosures_store;
+use electronic_patient_record::emergency::{CanBeAsked, Emergency, Threat, TimeToHarm};
 use electronic_patient_record::links;
 use electronic_patient_record::patients_store::{self as store, Search, StoreError};
 use electronic_patient_record_matcher::{HumanName, Patient};
@@ -179,4 +183,66 @@ async fn a_drill_record_can_never_be_merged_with_a_real_record() {
         .await
         .unwrap();
     assert!(merge(&db, &drill.id, &other.id).await.is_ok());
+}
+
+/// How much each aggregate grows, in one snapshot that is rolled back, when a record is registered, opened in an
+/// emergency and disclosed from.
+async fn growth(db: &PgPool, drill: bool) -> Vec<(&'static str, u64)> {
+    let mut tx = db.begin().await.unwrap();
+    sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    let before = aggregates_store::counts(&mut *tx).await.unwrap();
+    let patient = store::create_as(&mut *tx, "t", None, &person(&tag("count")), drill)
+        .await
+        .unwrap();
+    let emergency = Emergency {
+        threat: Threat::Life,
+        time_to_harm: TimeToHarm::Minutes,
+        can_be_asked: CanBeAsked::No,
+        asked_and_said: None,
+    };
+    break_glass::open(&mut *tx, &patient.id, "t", "collapsed", &emergency)
+        .await
+        .unwrap();
+    let disclosure = serde_json::from_value(serde_json::json!({
+        "what": "a letter", "to": "a court", "why": "an order", "basis": "court-order", "compelled": true,
+        "decided_by": "Dr T", "disclosed_at": "2026-12-01T10:00:00Z", "told": "yes",
+        "told_at": "2026-12-01T10:00:00Z",
+    }))
+    .unwrap();
+    disclosures_store::create(&mut *tx, &patient.id, "t", &disclosure)
+        .await
+        .unwrap();
+    // A later version, as an edit makes one, is neither another patient nor another registration.
+    store::update(&mut *tx, &patient.id, 1, "t", None, &person(&tag("count")))
+        .await
+        .unwrap();
+    let after = aggregates_store::counts(&mut *tx).await.unwrap();
+    tx.rollback().await.unwrap();
+    after
+        .into_iter()
+        .zip(before)
+        .map(|((name, after), (_, before))| (name, after - before))
+        .collect()
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn an_aggregate_counts_no_drill_record_and_nothing_done_on_one() {
+    let db = db().await;
+    let expected = |n| {
+        vec![
+            ("patients-on-record", n),
+            ("patients-registered-last-12-months", n),
+            ("audited-requests-last-30-days", 0),
+            ("refused-requests-last-30-days", 0),
+            ("break-glass-grants-last-12-months", n),
+            ("disclosures-outside-last-12-months", n),
+        ]
+    };
+    // A real one is counted, so a zero for a drill is not a count that never moves.
+    assert_eq!(growth(&db, false).await, expected(1));
+    assert_eq!(growth(&db, true).await, expected(0));
 }

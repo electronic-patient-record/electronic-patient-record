@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The anonymous counts leave out drill records (EC-10, AR-1; H-033)
+
+- **Fixed:** `GET /api/aggregates` counted drill and test records as patients and as registrations, and the emergency grants on them and disclosures from them. It no longer does. **A deployment that has held drills will see four of its six figures fall**, and a report made before is not comparable.
+- **Not changed:** the two counts of requests include those made in a drill, since they are of the service's use.
+- **Not done / not verified:** the worklists (tasks, referral replies, my watch list, overdue checks, disclosures to look at again, reports of death) hold drill records and do not say so. A patient whose records were merged is counted once per record. Nobody has read the measures against a real return (OQ-AR1).
+
 ## 2026-12-18 - The past-time page says how old it is (EC-12, in part; H-016, H-068)
 
 - **Added, clinical:** the page for the record at a past time says when it was read, warns after 2.5 minutes that it does not update itself, and has "Read again", which reads the banner and the same past time once more. An entry changed meanwhile is then marked as changed since. When a part that was shown gets no answer, everything stays and the page says it may not be current.

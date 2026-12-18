@@ -1,5 +1,7 @@
 //! The counts behind the anonymous aggregates (AR-1): whole-application totals, each one number, never a row about a
-//! person. Suppression and rounding are the domain's (`aggregates.rs`); this module only counts.
+//! person. Suppression and rounding are the domain's (`aggregates.rs`); this module only counts. A drill or test record
+//! (EC-10) is not a patient, so neither it nor what was done on it is counted; the two counts of audited requests are of
+//! the service's use, and a drill's requests are in them.
 
 use crate::patients_store::StoreError;
 use crate::pool::Db;
@@ -11,12 +13,12 @@ use sqlx::Row;
 pub const MEASURES: [(&str, &str); 6] = [
     (
         "patients-on-record",
-        "SELECT count(*)::bigint AS n FROM patient_current",
+        "SELECT count(*)::bigint AS n FROM patient_current WHERE NOT drill",
     ),
     (
         "patients-registered-last-12-months",
         "SELECT count(*)::bigint AS n FROM patient_versions \
-         WHERE version = 1 AND recorded_at >= now() - interval '12 months'",
+         WHERE version = 1 AND NOT drill AND recorded_at >= now() - interval '12 months'",
     ),
     (
         "audited-requests-last-30-days",
@@ -29,12 +31,16 @@ pub const MEASURES: [(&str, &str); 6] = [
     ),
     (
         "break-glass-grants-last-12-months",
-        "SELECT count(*)::bigint AS n FROM break_glass_grants WHERE granted_at >= now() - interval '12 months'",
+        "SELECT count(*)::bigint AS n FROM break_glass_grants g WHERE granted_at >= now() - interval '12 months' \
+         AND NOT EXISTS (SELECT 1 FROM patient_versions p \
+                         WHERE p.patient_id = g.patient_id AND p.version = 1 AND p.drill)",
     ),
     (
         "disclosures-outside-last-12-months",
-        "SELECT count(*)::bigint AS n FROM disclosure_versions \
-         WHERE version = 1 AND recorded_at >= now() - interval '12 months'",
+        "SELECT count(*)::bigint AS n FROM disclosure_versions d \
+         WHERE version = 1 AND recorded_at >= now() - interval '12 months' \
+         AND NOT EXISTS (SELECT 1 FROM patient_versions p \
+                         WHERE p.patient_id = d.patient_id AND p.version = 1 AND p.drill)",
     ),
 ];
 
