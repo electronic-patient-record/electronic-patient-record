@@ -79,7 +79,7 @@ Not listed: tables made by a statement built at run time (the monthly `audit_eve
 | `amendment_current` | `20261027000015_amendments` |
 | `api_token_current` | `20261118000041_api_tokens` |
 | `asking_now_current` | `20261127000051_asking_now` |
-| `assessment_current` | `20261109000030_assessments` |
+| `assessment_current` | `20261109000030_assessments`, `20261218000058_assessment_entered_in_error` |
 | `audit_events_all` | `20261031000019_audit_archive_view` |
 | `consent_current` | `20261021000003_consent_versions`, `20261021000011_current_views_seek` |
 | `death_assertion_current` | `20261105000025_death_assertions` |

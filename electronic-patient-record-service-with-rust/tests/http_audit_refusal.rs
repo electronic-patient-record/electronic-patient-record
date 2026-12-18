@@ -634,6 +634,26 @@ async fn a_write_whose_audit_row_cannot_be_written_is_refused_on_every_covered_r
         })
         .await;
 
+        let assessment_id = server
+            .get(&format!("/api/patients/{id}/assessments"))
+            .await
+            .json::<Value>()["assessments"][0]["id"]
+            .as_str()
+            .expect("an assessment id")
+            .to_string();
+        refused_then_accepted(
+            db,
+            "POST /api/patients/{id}/assessments/{assessment_id}/entered-in-error",
+            || async {
+                let r = server
+                    .post(&format!("/api/patients/{id}/assessments/{assessment_id}/entered-in-error"))
+                    .json(&json!({ "expected_version": 1, "reason": "wrong patient" }))
+                    .await;
+                (r.status_code(), r.text())
+            },
+        )
+        .await;
+
         // A result, a correction and a sign-off of the corrected version (WL-1).
         let result = json!({ "test": "Serum sodium", "value": "131", "unit": "mmol/L",
             "status": "final", "issued": "2026-11-09T09:00:00Z" });

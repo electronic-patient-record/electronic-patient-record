@@ -23,7 +23,7 @@ clinician,clinical,Implant,create entered-in-error read search update
 clinician,clinical,Speakers,create entered-in-error read search update
 clinician,clinical,Observation,create entered-in-error read search update
 clinician,clinical,DiagnosticReport,create entered-in-error read search update
-clinician,clinical,QuestionnaireResponse,create read search
+clinician,clinical,QuestionnaireResponse,create entered-in-error read search
 clinician,clinical,MedicationRequest,create entered-in-error read search update
 clinician,clinical,Amendment,read search update
 clinician,resource,Adjustment,create read search update

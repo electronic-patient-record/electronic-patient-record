@@ -9,7 +9,7 @@ use sqlx::{AssertSqlSafe, PgPool};
 use std::future::Future;
 
 /// The write routes driven with login off (`http_audit_refusal.rs`), spelled as in `routes::TABLE`.
-pub const LOGIN_OFF: [&str; 68] = [
+pub const LOGIN_OFF: [&str; 69] = [
     "POST /api/patients",
     "PUT /api/patients/{id}",
     "POST /fhir/R4/Patient",
@@ -41,6 +41,7 @@ pub const LOGIN_OFF: [&str; 68] = [
     "POST /api/patients/{id}/observations",
     "PUT /api/patients/{id}/observations/{observation_id}",
     "POST /api/patients/{id}/assessments",
+    "POST /api/patients/{id}/assessments/{assessment_id}/entered-in-error",
     "POST /api/patients/{id}/results",
     "PUT /api/patients/{id}/results/{result_id}",
     "POST /api/patients/{id}/results/{result_id}/sign-off",

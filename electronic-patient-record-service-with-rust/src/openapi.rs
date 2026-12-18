@@ -1229,11 +1229,21 @@ fn assessment_schemas() -> Value {
             "type": "object", "required": ["assessment"], "additionalProperties": false,
             "properties": {"assessment": {"$ref": "#/components/schemas/AssessmentRecord"}}
         },
+        "MarkAssessmentInError": {
+            "type": "object", "required": ["expected_version", "reason"], "additionalProperties": false,
+            "properties": {"expected_version": {"type": "integer"}, "reason": {"type": "string", "maxLength": 500}}
+        },
         "StoredAssessment": {
             "type": "object", "required": ["id", "patient_id", "version", "author", "recorded_at", "form", "answers"],
+            "description": "Its answers are never changed: one recorded by mistake is marked, stays in the list, and a correct one is recorded anew.",
             "properties": {
                 "id": {"type": "string"}, "patient_id": {"type": "string"},
-                "version": {"type": "integer"}, "author": {"type": "string"}, "recorded_at": {"type": "string"},
+                "version": {"type": "integer", "description": "1 as recorded, 2 once marked entered in error."},
+                "author": {"type": "string", "description": "Who recorded it, also once it is marked."}, "recorded_at": {"type": "string"},
+                "entered_in_error": {"description": "Who said it was recorded by mistake, when and why; null for one that stands.", "oneOf": [
+                    {"type": "object", "required": ["author", "recorded_at", "reason"], "properties": {
+                        "author": {"type": "string"}, "recorded_at": {"type": "string"}, "reason": {"type": "string"}}},
+                    {"type": "null"}]},
                 "form": {
                     "type": "object",
                     "required": ["id", "version", "title", "approved", "approved_by", "approved_on", "latest_version"],
@@ -1250,7 +1260,8 @@ fn assessment_schemas() -> Value {
                     "properties": {
                         "question": {"type": "string"},
                         "text": {"type": "string", "description": "As that form version asked it."},
-                        "value": {}, "absent_reason": {"type": ["string", "null"]}
+                        "value": {"type": ["boolean", "string", "null"], "description": "As the question takes it; null when not answered."},
+                        "absent_reason": {"type": ["string", "null"]}
                     }
                 }},
                 "late_entry": {"oneOf": [{"$ref": "#/components/schemas/LateEntry"}, {"type": "null"}],
@@ -3004,6 +3015,14 @@ const BODIES: &[(&str, &str, &str, &str, &str, &str)] = &[
         "201",
         "StoredAssessment",
         "",
+    ),
+    (
+        "POST",
+        "/api/patients/{id}/assessments/{assessment_id}/entered-in-error",
+        "MarkAssessmentInError",
+        "200",
+        "StoredAssessment",
+        "VersionConflict",
     ),
     (
         "POST",

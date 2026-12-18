@@ -813,8 +813,9 @@ fn permitted(role: Role, resource: Resource) -> &'static [Action] {
         (Role::Clinician, Results) => &[Read, Search, Create, Update, Eie],
         (Role::Nurse | Role::Pharmacist | Role::AlliedHealth, Results) => &[Read, Search],
         // Assessments under versioned forms (WL-3, unreviewed): those who assess record them; a pharmacist
-        // reads. No correction route exists yet, so no Update.
-        (Role::Clinician | Role::Nurse | Role::AlliedHealth, Assess) => &[Read, Search, Create],
+        // reads. An assessment is never changed, so there is no Update; only a clinician marks one entered in error.
+        (Role::Clinician, Assess) => &[Read, Search, Create, Eie],
+        (Role::Nurse | Role::AlliedHealth, Assess) => &[Read, Search, Create],
         (Role::Pharmacist, Assess) => &[Read, Search],
         // Amendments: a clinician reads and decides; the patient asks, withdraws and disagrees. Which
         // step belongs to which role is checked by the route.

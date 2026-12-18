@@ -928,6 +928,10 @@ pub fn routes() -> Routes {
         )
         .add("/{id}/assessments", get(super::assessments::list))
         .add("/{id}/assessments", post(super::assessments::create))
+        .add(
+            "/{id}/assessments/{assessment_id}/entered-in-error",
+            post(super::assessments::entered_in_error),
+        )
         .add("/{id}/results", get(super::results::list))
         .add("/{id}/results/as-at", get(super::results::as_at))
         .add("/{id}/results", post(super::results::create))

@@ -389,6 +389,8 @@ assessment_versions,author,staff-identifier,Who recorded it,record,exclude
 assessment_versions,form_id,none,The form it was made under,record,pseudonymise
 assessment_versions,form_version,none,The form version it was made under,record,release
 assessment_versions,body,health,The answers and any reasons for no answer,record,map
+assessment_versions,state,none,Recorded or entered in error,record,release
+assessment_versions,reason,health,Why the assessment was marked entered in error as typed by the person,record,exclude
 assessment_current,assessment_id,none,Random record id,record,pseudonymise
 assessment_current,version,none,Version counter,record,release
 assessment_current,patient_id,identifier,Links a record to the patient,record,pseudonymise
@@ -397,6 +399,8 @@ assessment_current,author,staff-identifier,Who recorded it,record,exclude
 assessment_current,form_id,none,The form it was made under,record,pseudonymise
 assessment_current,form_version,none,The form version it was made under,record,release
 assessment_current,body,health,The answers and any reasons for no answer,record,map
+assessment_current,state,none,Recorded or entered in error,record,release
+assessment_current,reason,health,Why the assessment was marked entered in error as typed by the person,record,exclude
 referral_suspicion_versions,referral_id,none,The referral the suspicion belongs to,record,pseudonymise
 referral_suspicion_versions,version,none,Version counter,record,release
 referral_suspicion_versions,patient_id,identifier,Links a record to the patient,record,pseudonymise

@@ -161,6 +161,30 @@ pub fn latest(id: &str) -> Option<i32> {
     FORMS.iter().filter(|f| f.id == id).map(|f| f.version).max()
 }
 
+/// The longest reason kept for marking an assessment entered in error.
+pub const MARK_REASON_LIMIT: usize = 500;
+
+/// Where a stored assessment stands. Its answers are never changed: a correct one is recorded anew.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum State {
+    /// As recorded.
+    Recorded,
+    /// Recorded by mistake (on the wrong person, or wrongly). It stays, and counts for nothing.
+    EnteredInError,
+}
+
+impl State {
+    /// The stored word.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            State::Recorded => "recorded",
+            State::EnteredInError => "entered-in-error",
+        }
+    }
+}
+
 /// One answer.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

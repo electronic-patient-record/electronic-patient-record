@@ -16,8 +16,8 @@ use sqlx::{PgPool, Row};
 use std::collections::BTreeSet;
 
 use electronic_patient_record::{
-    adjustments, allergies, consent, death, decision_ability, declined_refusal, disclosure,
-    emergency, implant, implants_store, problem, referral, relative_history, results,
+    adjustments, allergies, assessments, consent, death, decision_ability, declined_refusal,
+    disclosure, emergency, implant, implants_store, problem, referral, relative_history, results,
     speakers_store, suspicion, treatment_refusal, typing, watch_list, who_speaks,
 };
 
@@ -267,6 +267,10 @@ fn columns() -> Vec<(&'static str, Words)> {
         (
             "asking_now_versions.state",
             Code(words!(decision_ability::State: Recorded, EnteredInError)),
+        ),
+        (
+            "assessment_versions.state",
+            Code(words!(assessments::State: Recorded, EnteredInError)),
         ),
         (
             "decision_ability_versions.state",

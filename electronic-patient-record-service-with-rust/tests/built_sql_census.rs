@@ -16,7 +16,6 @@ const REVIEWED: &[(&str, usize)] = &[
     ("src/amendments_store.rs", 4),
     ("src/api_tokens_store.rs", 2),
     ("src/asking_now_store.rs", 4),
-    ("src/assessments_store.rs", 2),
     ("src/audit.rs", 6),
     ("src/break_glass.rs", 5),
     ("src/consents_store.rs", 5),

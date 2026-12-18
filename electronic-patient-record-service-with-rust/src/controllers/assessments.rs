@@ -5,6 +5,9 @@
 //!   questions.
 //! - `POST /api/patients/{id}/assessments`: record one against a named form version.
 //!
+//! - `POST /api/patients/{id}/assessments/{assessment_id}/entered-in-error`: say that one was recorded by mistake. It stays in
+//!   the list, marked; its answers are never changed, and a correct one is recorded anew.
+//!
 //! Assessments are clinical content: the role, a care relationship, the purpose and the patient's consent
 //! apply. The write and its audit row are one transaction; the row holds ids and the form version, never
 //! an answer or a reason.
@@ -35,6 +38,16 @@ pub struct CreateRequest {
     pub assessment: AssessmentRecord,
 }
 
+/// Marking an assessment entered in error.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EnteredInErrorRequest {
+    /// The version this was decided from; anything else is a 409.
+    pub expected_version: i32,
+    /// Why. Required.
+    pub reason: String,
+}
+
 /// The catalogue and a patient's assessments.
 #[derive(Debug, Serialize)]
 pub struct AssessmentList {
@@ -60,14 +73,13 @@ async fn refused(
     action: Action,
     e: &StoreError,
 ) -> Option<ApiError> {
-    if !matches!(e, StoreError::NotFound | StoreError::BadQuery(_)) {
-        return None;
-    }
     // The refusal is named by kind only: the store's words can quote a question id, never an answer.
-    let kind = if matches!(e, StoreError::NotFound) {
-        "not_found"
-    } else {
-        "answers_refused"
+    let kind = match e {
+        StoreError::BadQuery(_) if matches!(action, Action::Create) => "answers_refused",
+        StoreError::NotFound | StoreError::Conflict { .. } | StoreError::BadQuery(_) => {
+            e.refusal_kind()
+        }
+        _ => return None,
     };
     audit_resource(
         &ctx.pool(),
@@ -220,6 +232,89 @@ pub(super) async fn create(
         Err(e) => {
             let _ = tx.rollback().await;
             if let Some(r) = refused(&ctx, &agent, purpose, Action::Create, &e).await {
+                return r.into_response();
+            }
+            failure(e).into_response()
+        }
+    }
+}
+
+/// `POST /api/patients/{id}/assessments/{assessment_id}/entered-in-error`: 200 with the assessment, now marked. The audit row
+/// says which, never why.
+pub(super) async fn entered_in_error(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+    Path((patient, assessment_id)): Path<(String, String)>,
+    Json(request): Json<EnteredInErrorRequest>,
+) -> Response {
+    let purpose = match purpose_of(&headers) {
+        Ok(p) => p,
+        Err(r) => return r.into_response(),
+    };
+    if let Err(r) = authorize(
+        &ctx.pool(),
+        &agent,
+        &subject,
+        Resource::QuestionnaireResponse,
+        policy::Action::MarkEnteredInError,
+        purpose,
+        Some(&patient),
+    )
+    .await
+    {
+        return r.into_response();
+    }
+    let mut tx = match begin(&ctx.pool()).await {
+        Ok(t) => t,
+        Err(r) => return r.into_response(),
+    };
+    match store::mark_entered_in_error(
+        &mut *tx,
+        &patient,
+        &assessment_id,
+        request.expected_version,
+        &agent.0,
+        &request.reason,
+    )
+    .await
+    {
+        Ok(stored) => {
+            // As the store spells it, for the audit row.
+            let patient = patient.to_ascii_lowercase();
+            if let Err(r) = audit_resource(
+                &mut *tx,
+                &agent,
+                Access {
+                    action: Action::Update,
+                    outcome: 0,
+                    purpose,
+                    resource: RESOURCE,
+                    patient_id: Some(&patient),
+                },
+                with_records(
+                    serde_json::json!({
+                        "assessment": stored.id,
+                        "version": stored.version,
+                        "entered_in_error": true,
+                    }),
+                    &patient,
+                    [stored.patient_id.as_str()],
+                ),
+            )
+            .await
+            {
+                return r.into_response();
+            }
+            if let Err(r) = commit(tx).await {
+                return r.into_response();
+            }
+            Json(stored).into_response()
+        }
+        Err(e) => {
+            let _ = tx.rollback().await;
+            if let Some(r) = refused(&ctx, &agent, purpose, Action::Update, &e).await {
                 return r.into_response();
             }
             failure(e).into_response()

@@ -195,3 +195,142 @@ async fn answers_keep_the_form_version_they_were_given_under() {
     })
     .await;
 }
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn one_recorded_by_mistake_is_marked_stays_in_the_list_and_keeps_who_recorded_it() {
+    use electronic_patient_record::links;
+    let idp = TestIdp::start().await;
+    let roles = ["clinical-admin", "clinician", "nurse"];
+    let map: Value = roles
+        .iter()
+        .map(|r| ((*r).to_string(), json!({ "role": [r] })))
+        .collect();
+    let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let role_map = map.to_string();
+    let settings: Vec<(&str, &str)> = vec![
+        ("DB_URL", &db_url),
+        ("EPR_REQUIRE_AUTH", "true"),
+        ("EPR_KEYCLOAK_URL", &idp.base_url),
+        ("EPR_KEYCLOAK_REALM", REALM),
+        ("EPR_KEYCLOAK_AUDIENCES", AUDIENCE),
+        ("EPR_KEYCLOAK_ROLE_MAP", &role_map),
+    ];
+    const NURSE: &str = "0c4f1e2a-0000-4000-8000-0000000000d7";
+    const CLINICIAN: &str = "0c4f1e2a-0000-4000-8000-0000000000d8";
+    let token = |role: &str, sub: &str| {
+        idp.token(|c| {
+            c["realm_access"] = json!({ "roles": [role] });
+            c["sub"] = json!(sub);
+        })
+    };
+    let admin = token("clinical-admin", "0c4f1e2a-0000-4000-8000-0000000000d6");
+    let nurse = token("nurse", NURSE);
+    let clinician = token("clinician", CLINICIAN);
+
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        let db = ctx.pool();
+        let send = async |who: &str, url: &str, body: Value| {
+            let (h, v) = bearer(who);
+            let r = server.post(url).add_header(h, v).json(&body).await;
+            (r.status_code(), r.text())
+        };
+        let read = async |who: &str, pid: &str| {
+            let (h, v) = bearer(who);
+            let r = server.get(&format!("/api/patients/{pid}/assessments")).add_header(h, v).await;
+            assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+            r.json::<Value>()["assessments"].clone()
+        };
+        let mut people = Vec::new();
+        for n in 0..3 {
+            let family = format!("mark{n}x{}", nanos());
+            let (s, t) = send(&admin, "/api/patients", json!({ "patient": serde_json::to_value(Patient {
+                names: vec![HumanName { family: Some(family.clone()), given: vec![family] }],
+                birth_date: Some(dob()),
+                ..Default::default()
+            }).unwrap() })).await;
+            assert_eq!(s, StatusCode::CREATED, "{t}");
+            let pid = serde_json::from_str::<Value>(&t).unwrap()["id"].as_str().unwrap().to_string();
+            for sub in [NURSE, CLINICIAN] {
+                let (s, t) = send(&admin, &format!("/api/patients/{pid}/relationships"),
+                    json!({ "relationship": { "subject": sub, "kind": "care-team", "status": "active" }, "reason": "test" })).await;
+                assert_eq!(s, StatusCode::CREATED, "{t}");
+            }
+            people.push(pid);
+        }
+        let [old, surviving, other] = <[String; 3]>::try_from(people).unwrap();
+        let record = async |pid: &str, intact: bool| {
+            let (s, t) = send(&nurse, &format!("/api/patients/{pid}/assessments"), json!({ "assessment": {
+                "form": "skin-check", "form_version": 1, "answers": [
+                    { "question": "intact", "value": intact }, { "question": "redness", "value": false }] } })).await;
+            assert_eq!(s, StatusCode::CREATED, "{t}");
+            serde_json::from_str::<Value>(&t).unwrap()
+        };
+        let mistaken = record(&old, false).await;
+        assert_eq!(mistaken["entered_in_error"], Value::Null, "one that stands says so");
+        let right = record(&old, true).await;
+        let id = mistaken["id"].as_str().unwrap();
+        let mark = |pid: &str| format!("/api/patients/{pid}/assessments/{id}/entered-in-error");
+        let why = json!({ "expected_version": 1, "reason": " done on the wrong person " });
+
+        // Only a clinician, with a reason, at the version read, and on this patient's chart.
+        let (s, t) = send(&nurse, &mark(&old), why.clone()).await;
+        assert_eq!(s, StatusCode::FORBIDDEN, "{t}");
+        for (body, want) in [
+            (json!({ "expected_version": 1, "reason": "  " }), StatusCode::UNPROCESSABLE_ENTITY),
+            (json!({ "expected_version": 1, "reason": "x".repeat(501) }), StatusCode::UNPROCESSABLE_ENTITY),
+            (json!({ "expected_version": 2, "reason": "early" }), StatusCode::CONFLICT),
+        ] {
+            let (s, t) = send(&clinician, &mark(&old), body.clone()).await;
+            assert_eq!(s, want, "{body}: {t}");
+        }
+        for chart in [&surviving, &other] {
+            let (s, t) = send(&clinician, &mark(chart), why.clone()).await;
+            assert_eq!(s, StatusCode::NOT_FOUND, "{t}");
+        }
+        assert_eq!(read(&nurse, &old).await[1], mistaken, "nothing above changed it");
+
+        // Two records of one person are merged: it can be marked from the chart that survives, on its own record.
+        links::merge(&db, &surviving, &old, "admin", "same person").await.unwrap();
+        let (s, t) = send(&clinician, &mark(&surviving), why.clone()).await;
+        assert_eq!(s, StatusCode::OK, "{t}");
+        let marked: Value = serde_json::from_str(&t).unwrap();
+        assert_eq!(marked["version"], 2);
+        assert_eq!(marked["patient_id"], json!(old));
+        assert_eq!(marked["entered_in_error"]["reason"], "done on the wrong person");
+        assert_eq!(marked["entered_in_error"]["author"], CLINICIAN);
+        // Who recorded it, when, and what they answered stay as they were.
+        for kept in ["author", "recorded_at", "form", "answers", "late_entry", "id"] {
+            assert_eq!(marked[kept], mistaken[kept], "{kept}");
+        }
+        assert_ne!(marked["entered_in_error"]["recorded_at"], marked["recorded_at"]);
+
+        // It stays in the list, in its place, and the one that stands is untouched.
+        let list = read(&nurse, &surviving).await;
+        assert_eq!(list, json!([right, marked]));
+
+        // It is final.
+        for version in [1, 2] {
+            let (s, t) = send(&clinician, &mark(&surviving), json!({ "expected_version": version, "reason": "again" })).await;
+            let want = if version == 1 { StatusCode::CONFLICT } else { StatusCode::UNPROCESSABLE_ENTITY };
+            assert_eq!(s, want, "{t}");
+        }
+        let rows: i64 = sqlx::query_scalar("SELECT count(*) FROM assessment_versions WHERE assessment_id = $1::uuid")
+            .bind(id).fetch_one(&db).await.unwrap();
+        assert_eq!(rows, 2, "both versions are kept");
+
+        // The trail says which and that it was marked, and names both records; never why.
+        let trail: Vec<String> = sqlx::query_scalar(
+            "SELECT detail::text FROM audit_events WHERE resource_ref = 'QuestionnaireResponse' AND patient_ref = $1
+             AND detail::text LIKE '%entered_in_error%'",
+        )
+        .bind(format!("Patient/{surviving}"))
+        .fetch_all(&db)
+        .await
+        .unwrap();
+        assert_eq!(trail.len(), 1, "{trail:?}");
+        assert!(trail[0].contains(id) && trail[0].contains(&old), "{trail:?}");
+        assert!(!trail[0].contains("wrong person"), "{trail:?}");
+    })
+    .await;
+}

@@ -933,6 +933,12 @@ pub const TABLE: &[(&str, &str, Resource, Action)] = &[
         Action::Create,
     ),
     (
+        "POST",
+        "/api/patients/{id}/assessments/{assessment_id}/entered-in-error",
+        Resource::QuestionnaireResponse,
+        Action::MarkEnteredInError,
+    ),
+    (
         "GET",
         "/api/patients/{id}/results",
         Resource::DiagnosticReport,

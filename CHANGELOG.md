@@ -2,6 +2,14 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - An assessment recorded by mistake can be marked (WL-3, H-052)
+
+- **Added, clinical:** `POST /api/patients/{id}/assessments/{assessment_id}/entered-in-error`, with a reason. Until now an assessment on the wrong person, or with a wrong answer, stood for good. Its answers are never changed: it stays in the list, marked, with who recorded it and who marked it, and a correct one is recorded anew. It can be marked from the chart that survives a merge.
+- **Who:** a clinician only, as for the other clinical records. A nurse or allied professional records assessments and cannot mark one. This is the author's draft, unreviewed.
+- **Migration 58** adds two columns to `assessment_versions`; every assessment already there stands as recorded. As with any migration, the release before it will not start on the migrated database.
+- **In the answer:** each assessment now has `entered_in_error`, null for one that stands. A program that lists assessments and does not read it would show a marked one as if it stood.
+- **Not done / not verified:** no screen yet (CA-9, next). No clinician or Clinical Safety Officer has read the rule. The migration was run on empty and test databases only.
+
 ## 2026-12-18 - A message about a suspicion follows a merge (CQ-76)
 
 - **Fixed, clinical:** the check that stops a message naming a suspected condition before the patient was told looked only at the referrals of the record the message was addressed to. It now also looks at those of the records merged into it, so a patient who was told is not refused because their records were merged (H-054). After an unmerge it refuses again. Nobody who was not told gets more than before.
