@@ -39,6 +39,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - An entry about a relative can be changed on the screen (EH-15, in part)
+
+- **Added, clinical:** the patient page can change a condition in a relative (H-067). The form starts from what was recorded and a reason is required. A recorded code, and the time an entry written later was told, are kept as they were. Before this an entry could only be marked entered in error and recorded again.
+- **Changed:** the form to record an entry is hidden while another is being changed or marked.
+- **Not done / not verified:** no clinician or clinical geneticist has read it. The words of an entry with a code, the code itself, and the time an entry was told cannot be changed on the screen. It was tried on made-up answers.
+
 ## 2026-12-18 - Problems as FHIR Condition (EH-15, in part)
 
 - **Added, clinical:** `GET /fhir/R4/Condition?patient=` and `GET /fhir/R5/Condition?patient=` give a patient's problem list, read-only, to the same people as the JSON list and with the same audit row (H-066). How sure the author was always goes out, as `verificationStatus`. An empty list, and one from which entries are withheld, each carry a warning.

@@ -9802,12 +9802,40 @@ test("conditions in relatives are read only when asked for, start with the relat
     },
   });
 
+  // A change starts from what was recorded, needs a reason, and keeps when it was told, which the form does not show.
+  const first = items.first();
+  await first.getByRole("button", { name: "Change", exact: true }).click();
+  await expect(save).toHaveCount(0);
+  await expect(first.getByLabel("Genetic link")).toHaveValue("full-sibling");
+  await expect(first.getByLabel("The condition (never a name)")).toHaveValue(
+    "Huntington disease",
+  );
+  await first.getByLabel("Whether they had it").selectOption("present");
+  await first.getByLabel("Age when it started, in years (optional)").fill("52");
+  const saveChange = first.getByRole("button", { name: "Save the change" });
+  await saveChange.click();
+  await expect(status).toContainText("Say why");
+  expect(sent).toHaveLength(1);
+  await axe(page);
+  await first.getByLabel(/^Why it is changed/).fill("the letter came");
+  await saveChange.click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toEqual({
+    method: "PUT",
+    body: {
+      record: { ...entries[0]!.record, presence: "present", onset_age: 52 },
+      expected_version: 1,
+      reason: "the letter came",
+    },
+  });
+  await expect(save).toBeVisible();
+
   // Entered in error keeps what was recorded, when it was told included.
   await items.first().getByRole("button", { name: "Entered in error" }).click();
   await section.getByLabel(/^Why it was entered in error/).fill("wrong record");
   await section.getByRole("button", { name: "Save the change" }).click();
-  await expect.poll(() => sent.length).toBe(2);
-  expect(sent[1]).toEqual({
+  await expect.poll(() => sent.length).toBe(3);
+  expect(sent[2]).toEqual({
     method: "PUT",
     body: {
       record: { ...entries[0]!.record, status: "entered-in-error" },

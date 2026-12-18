@@ -59,9 +59,10 @@ A link of `none`, a half-sibling, or a genetic parent who did not carry the preg
 3. The links are asked apart and none has a default; a question is asked only where the service asks it, and one left out is named and nothing is sent.
 4. Entries withheld from the reader are counted; a reader who may not see the list is told so, and an unreadable list is never "none".
 5. An entry told earlier says when and why it is late (CA-9). One can be marked entered in error, with a reason.
+6. **A change starts from what was recorded and needs a reason.** A recorded code, and when the entry was told, are sent back as they were. The words of an entry with a code cannot be changed here, so that the two stay together. An answer to a question that no longer arises is not sent.
 
 The summary page does not show these, and links to the patient page.
 
 ## Not done
 
-On the screen: changing an entry (mark it entered in error and record it again), a code for the condition, its versions, the list as at a time, and its labels. FHIR (EH-15); genetic test results (RC-12); a relative's consent; consanguinity, mitochondrial donation, pregnancy losses and pedigrees. No code system was looked up: HL7 is believed to have codes for natural, gestational, adoptive, half-sibling and twin relations, from memory. The condition is free text of up to 120 characters and **can hold a name**: nothing can refuse that.
+On the screen: a code for the condition, when an entry already recorded was told, its versions, the list as at a time, and its labels. FHIR (EH-15); genetic test results (RC-12); a relative's consent; consanguinity, mitochondrial donation, pregnancy losses and pedigrees. No code system was looked up: HL7 is believed to have codes for natural, gestational, adoptive, half-sibling and twin relations, from memory. The condition is free text of up to 120 characters and **can hold a name**: nothing can refuse that.

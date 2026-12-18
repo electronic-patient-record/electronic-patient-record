@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { TEXT } from "../../src/lib/i18n";
 import {
   askGestational,
+  buildRelative,
+  emptyRelative,
   ENVIRONMENTS,
   findingText,
   GENETIC,
@@ -9,6 +12,7 @@ import {
   hasLine,
   LINES,
   PRESENCES,
+  relativeFormOf,
   relativeText,
   SOURCES,
   withheldText,
@@ -97,6 +101,72 @@ describe("conditions in relatives (EH-3, EH-15, H-067)", () => {
       expect(
         findingText(record({ genetic })).includes("not an inherited risk"),
       ).toBe(genetic === "none");
+  });
+
+  it("a change sends back everything that was recorded, a code and when it was told included", () => {
+    const was = record({
+      genetic: "genetic-parent",
+      line: "maternal",
+      gestational: "no",
+      sex: "female",
+      presence: "present",
+      onset_age: 0,
+      coding: { system: "http://snomed.info/sct", code: "58756001" },
+      late_entry: {
+        occurred_at: "2026-12-13T22:15:00.000000Z",
+        source: "downtime",
+      },
+    });
+    expect(buildRelative(relativeFormOf(was), was)).toEqual({ record: was });
+    // A new entry has neither.
+    expect(buildRelative(relativeFormOf(was))).toEqual({
+      record: { ...was, coding: undefined, late_entry: undefined },
+    });
+  });
+
+  it("does not send an answer to a question that no longer arises", () => {
+    const form = relativeFormOf(
+      record({
+        genetic: "genetic-parent",
+        line: "maternal",
+        gestational: "yes",
+        presence: "present",
+        onset_age: 40,
+      }),
+    );
+    expect(
+      buildRelative({ ...form, genetic: "full-sibling", presence: "absent" }),
+    ).toEqual({
+      record: record({ member: 1, gestational: "yes" }),
+    });
+    expect(buildRelative({ ...form, genetic: "identical-twin" })).toEqual({
+      record: record({
+        genetic: "identical-twin",
+        presence: "present",
+        onset_age: 40,
+      }),
+    });
+  });
+
+  it("names every question that has no answer, and assumes none", () => {
+    const missing = (f: Parameters<typeof buildRelative>[0]) => {
+      const built = buildRelative(f);
+      return "problem" in built ? built.problem : "";
+    };
+    for (const label of [
+      TEXT.rhGenetic,
+      TEXT.rhEnvironment,
+      TEXT.rhCondition,
+      TEXT.rhPresence,
+      TEXT.rhSource,
+    ])
+      expect(missing(emptyRelative())).toContain(label);
+    expect(missing(emptyRelative())).not.toContain(TEXT.rhLine);
+    const parent = { ...emptyRelative(), genetic: "genetic-parent" } as const;
+    expect(missing(parent)).toContain(TEXT.rhLine);
+    expect(missing({ ...parent, line: "maternal" })).toContain(
+      TEXT.rhGestational,
+    );
   });
 
   it("says when entries are withheld, and when the reader is not told", () => {

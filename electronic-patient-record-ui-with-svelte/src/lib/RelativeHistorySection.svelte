@@ -1,8 +1,8 @@
 <script lang="ts">
   // Conditions in relatives (EH-3, EH-15; UNREVIEWED wording). Closed until the reader opens it, and nothing is read before
   // that: an entry can tell of an adoption, a donor or a parentage, so it is not put on the screen of someone who came for
-  // something else. Every entry starts with the relative (H-067). A relative is never named. An entry is recorded, or marked
-  // entered in error (a clinician's act: the API refuses anyone else).
+  // something else. Every entry starts with the relative (H-067). A relative is never named. An entry is recorded, changed with
+  // a reason, or marked entered in error (a clinician's act: the API refuses anyone else).
   import { untrack } from "svelte";
   import { Busy } from "#lib/busy.svelte.js";
   import {
@@ -16,6 +16,8 @@
   import { TEXT } from "./i18n.js";
   import {
     askGestational,
+    buildRelative,
+    emptyRelative,
     ENVIRONMENTS,
     findingText,
     GENETIC,
@@ -23,15 +25,12 @@
     hasLine,
     LINES,
     PRESENCES,
+    relativeFormOf,
     RELATIVES,
     relativeText,
     SOURCES,
     withheldText,
-    type Genetic,
-    type Gestational,
-    type Line,
     type RelativeList,
-    type RelativeRecord,
     type StoredRelative,
   } from "./relative-history.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
@@ -54,16 +53,9 @@
   let loadProblem = $state<string | null>(null);
   let message = $state<string | null>(null);
 
-  let genetic = $state<Genetic | "">("");
-  let line = $state<Line | "">("");
-  let gestational = $state<Gestational | "">("");
-  let environment = $state<RelativeRecord["environment"] | "">("");
-  let sex = $state<"" | "female" | "male">("");
-  let member = $state<number | null>(null);
-  let condition = $state("");
-  let presence = $state<RelativeRecord["presence"] | "">("");
-  let onsetAge = $state<number | null>(null);
-  let source = $state<RelativeRecord["source"] | "">("");
+  let form = $state(emptyRelative());
+  // The entry being changed, and the one being marked entered in error: one at a time.
+  let changing = $state<StoredRelative | null>(null);
   // Written down after it was told (CA-9).
   let late = $state(false);
   let lateWhen = $state("");
@@ -74,12 +66,12 @@
   let marking = $state<string | null>(null);
   let why = $state("");
 
-  const pregnancy = $derived(askGestational(genetic, line));
+  const pregnancy = $derived(askGestational(form.genetic, form.line));
 
-  function clearForm() {
-    genetic = line = gestational = environment = sex = presence = source = "";
-    member = onsetAge = null;
-    condition = lateWhen = lateInstant = "";
+  function settle() {
+    form = emptyRelative();
+    changing = marking = null;
+    why = lateWhen = lateInstant = "";
     late = false;
     lateSource = "downtime";
     idempotencyKey = newIdempotencyKey();
@@ -112,9 +104,8 @@
     ticket++;
     open = false;
     loaded = null;
-    loadProblem = message = marking = null;
-    why = "";
-    clearForm();
+    loadProblem = message = null;
+    settle();
   }
 
   // Another patient: closed, with nothing of the last one left on the page.
@@ -130,26 +121,11 @@
     });
   });
 
-  async function record(event: SubmitEvent) {
-    event.preventDefault();
-    await busy.run(() => recordNow());
-  }
-
-  async function recordNow() {
+  async function record() {
     message = null;
-    const unanswered = [
-      [genetic, TEXT.rhGenetic],
-      [hasLine(genetic) ? line : "set", TEXT.rhLine],
-      [pregnancy === "required" ? gestational : "set", TEXT.rhGestational],
-      [environment, TEXT.rhEnvironment],
-      [condition.trim(), TEXT.rhCondition],
-      [presence, TEXT.rhPresence],
-      [source, TEXT.rhSource],
-    ]
-      .filter(([v]) => v === "")
-      .map(([, label]) => label);
-    if (unanswered.length > 0) {
-      message = TEXT.rfUnanswered.replace("{fields}", unanswered.join(", "));
+    const built = buildRelative(form);
+    if ("problem" in built) {
+      message = built.problem;
       return;
     }
     const lateEntry = late
@@ -159,74 +135,147 @@
       message = lateEntry.problem;
       return;
     }
-    const res = await call(
-      "POST",
-      `/api/patients/${patientId}/relative-history`,
-      {
-        record: {
-          genetic,
-          ...(hasLine(genetic) ? { line } : {}),
-          ...(pregnancy !== "no" && gestational ? { gestational } : {}),
-          environment,
-          ...(sex ? { sex } : {}),
-          ...(member === null ? {} : { member }),
-          condition: condition.trim(),
-          presence,
-          ...(presence === "present" && onsetAge !== null
-            ? { onset_age: onsetAge }
-            : {}),
-          source,
-          status: "recorded",
-          ...(lateEntry ? { late_entry: lateEntry.entry } : {}),
+    await answered(
+      await call(
+        "POST",
+        `/api/patients/${patientId}/relative-history`,
+        {
+          record: {
+            ...built.record,
+            ...(lateEntry ? { late_entry: lateEntry.entry } : {}),
+          },
         },
-      },
-      undefined,
-      { idempotencyKey },
+        undefined,
+        { idempotencyKey },
+      ),
     );
-    if (await answered(res)) clearForm();
   }
 
-  /** The service's answer to a write, as the message to show; true when it was saved. */
+  /** Say what came of a write. Saved, or changed by someone else meanwhile: nothing of it stays, and the list is read. */
   async function answered(res: {
     status: number;
     body: unknown;
-  }): Promise<boolean> {
-    return handle(res, (m) => (message = m), {
-      ok: { say: TEXT.rfSaved, then: load },
-      conflict: {
-        say: TEXT.rfChanged,
-        then: async () => {
-          marking = null;
-          await load();
-        },
-      },
+  }): Promise<void> {
+    const then = async () => {
+      settle();
+      await load();
+    };
+    await handle(res, (m) => (message = m), {
+      ok: { say: TEXT.rfSaved, then },
+      conflict: { say: TEXT.rfChanged, then },
     });
   }
 
-  async function markError(event: SubmitEvent, s: StoredRelative) {
-    event.preventDefault();
-    await busy.run(async () => {
-      message = null;
-      if (!why.trim()) {
-        message = TEXT.rfWhyNeeded;
-        return;
-      }
-      const res = await call(
-        "PUT",
-        `/api/patients/${patientId}/relative-history/${s.id}`,
-        {
-          record: { ...s.record, status: "entered-in-error" },
-          expected_version: s.version,
-          reason: why.trim(),
-        },
-      );
-      if (await answered(res)) {
-        marking = null;
-        why = "";
-      }
-    });
+  /** A new version of `s`: the change in the form, or that it was entered in error. */
+  async function change(s: StoredRelative) {
+    message = null;
+    const built = changing
+      ? buildRelative(form, s.record)
+      : { record: { ...s.record, status: "entered-in-error" } };
+    if ("problem" in built) {
+      message = built.problem;
+      return;
+    }
+    if (!why.trim()) {
+      message = TEXT.rfWhyNeeded;
+      return;
+    }
+    await answered(
+      await call("PUT", `/api/patients/${patientId}/relative-history/${s.id}`, {
+        record: built.record,
+        expected_version: s.version,
+        reason: why.trim(),
+      }),
+    );
   }
 </script>
+
+{#snippet fields(id: string, coded: boolean)}
+  <label for="{id}-genetic">{TEXT.rhGenetic}</label>
+  <select id="{id}-genetic" bind:value={form.genetic}>
+    <option value="" disabled>{TEXT.anChoose}</option>
+    {#each GENETIC as o (o)}<option value={o}>
+        {TEXT.rhGeneticWords[o]}
+      </option>{/each}
+  </select>
+  {#if hasLine(form.genetic)}
+    <label for="{id}-line">{TEXT.rhLine}</label>
+    <select id="{id}-line" bind:value={form.line}>
+      <option value="" disabled>{TEXT.anChoose}</option>
+      {#each LINES as o (o)}<option value={o}>
+          {TEXT.rhLineWords[o]}
+        </option>{/each}
+    </select>
+  {/if}
+  {#if pregnancy !== "no"}
+    <label for="{id}-gestational">{TEXT.rhGestational}</label>
+    <select id="{id}-gestational" bind:value={form.gestational}>
+      <option value="" disabled={pregnancy === "required"}>
+        {pregnancy === "required" ? TEXT.anChoose : TEXT.rhNotStated}
+      </option>
+      {#each GESTATIONAL as o (o)}<option value={o}>
+          {TEXT.rhGestationalWords[o]}
+        </option>{/each}
+    </select>
+  {/if}
+  <label for="{id}-environment">{TEXT.rhEnvironment}</label>
+  <select id="{id}-environment" bind:value={form.environment}>
+    <option value="" disabled>{TEXT.anChoose}</option>
+    {#each ENVIRONMENTS as o (o)}<option value={o}>
+        {TEXT.rhEnvironmentWords[o]}
+      </option>{/each}
+  </select>
+  <label for="{id}-sex">{TEXT.rhSex}</label>
+  <select id="{id}-sex" bind:value={form.sex}>
+    <option value="">{TEXT.rhNotStated}</option>
+    <option value="female">{TEXT.sexes.female}</option>
+    <option value="male">{TEXT.sexes.male}</option>
+  </select>
+  <label for="{id}-member">{TEXT.rhMember}</label>
+  <input
+    id="{id}-member"
+    type="number"
+    min="1"
+    max="20"
+    step="1"
+    bind:value={form.member}
+  />
+  <label for="{id}-condition">{TEXT.rhCondition}</label>
+  <input
+    id="{id}-condition"
+    readonly={coded}
+    aria-describedby={coded ? `${id}-coded` : undefined}
+    maxlength="120"
+    bind:value={form.condition}
+    autocomplete="off"
+  />
+  {#if coded}<p id="{id}-coded">{TEXT.plCodedTitle}</p>{/if}
+  <label for="{id}-presence">{TEXT.rhPresence}</label>
+  <select id="{id}-presence" bind:value={form.presence}>
+    <option value="" disabled>{TEXT.anChoose}</option>
+    {#each PRESENCES as o (o)}<option value={o}>
+        {TEXT.rhPresenceWords[o]}
+      </option>{/each}
+  </select>
+  {#if form.presence === "present"}
+    <label for="{id}-onset">{TEXT.rhOnsetAge}</label>
+    <input
+      id="{id}-onset"
+      type="number"
+      min="0"
+      max="130"
+      step="1"
+      bind:value={form.onsetAge}
+    />
+  {/if}
+  <label for="{id}-source">{TEXT.rhSource}</label>
+  <select id="{id}-source" bind:value={form.source}>
+    <option value="" disabled>{TEXT.anChoose}</option>
+    {#each SOURCES as o (o)}<option value={o}>
+        {TEXT.rhSourceWords[o]}
+      </option>{/each}
+  </select>
+{/snippet}
 
 <section aria-labelledby="relatives-h">
   <h2 id="relatives-h">{TEXT.summaryElsewhereItems.relatives}</h2>
@@ -268,21 +317,47 @@
               <button
                 type="button"
                 onclick={() => {
-                  marking = s.id;
-                  why = "";
+                  settle();
                   message = null;
+                  changing = s;
+                  form = relativeFormOf(s.record);
+                }}
+              >
+                {TEXT.plChange}
+              </button>
+              <button
+                type="button"
+                onclick={() => {
+                  settle();
+                  message = null;
+                  marking = s.id;
                 }}
               >
                 {TEXT.rfError}
               </button>
-              {#if marking === s.id}
-                <form onsubmit={(e) => markError(e, s)}>
-                  <label for="rh-why">{TEXT.rfErrorWhy}</label>
-                  <input id="rh-why" bind:value={why} autocomplete="off" />
+              {#if changing?.id === s.id || marking === s.id}
+                <form
+                  onsubmit={(e) => {
+                    e.preventDefault();
+                    void busy.run(() => change(s));
+                  }}
+                >
+                  {#if changing}
+                    {@render fields("rh-change", !!s.record.coding)}
+                  {/if}
+                  <label for="rh-why">
+                    {changing ? TEXT.plWhy : TEXT.rfErrorWhy}
+                  </label>
+                  <input
+                    id="rh-why"
+                    maxlength="500"
+                    autocomplete="off"
+                    bind:value={why}
+                  />
                   <button type="submit" disabled={busy.on}>
                     {TEXT.rfSaveChange}
                   </button>
-                  <button type="button" onclick={() => (marking = null)}>
+                  <button type="button" onclick={settle}>
                     {TEXT.rfCancel}
                   </button>
                 </form>
@@ -292,111 +367,38 @@
         {/each}
       </ul>
     {/if}
-    <h3>{TEXT.rhRecord}</h3>
-    <form onsubmit={record}>
-      <label for="rh-genetic">{TEXT.rhGenetic}</label>
-      <select id="rh-genetic" bind:value={genetic}>
-        <option value="" disabled>{TEXT.anChoose}</option>
-        {#each GENETIC as o (o)}<option value={o}>
-            {TEXT.rhGeneticWords[o]}
-          </option>{/each}
-      </select>
-      {#if hasLine(genetic)}
-        <label for="rh-line">{TEXT.rhLine}</label>
-        <select id="rh-line" bind:value={line}>
-          <option value="" disabled>{TEXT.anChoose}</option>
-          {#each LINES as o (o)}<option value={o}>
-              {TEXT.rhLineWords[o]}
-            </option>{/each}
-        </select>
-      {/if}
-      {#if pregnancy !== "no"}
-        <label for="rh-gestational">{TEXT.rhGestational}</label>
-        <select id="rh-gestational" bind:value={gestational}>
-          <option value="" disabled={pregnancy === "required"}>
-            {pregnancy === "required" ? TEXT.anChoose : TEXT.rhNotStated}
-          </option>
-          {#each GESTATIONAL as o (o)}<option value={o}>
-              {TEXT.rhGestationalWords[o]}
-            </option>{/each}
-        </select>
-      {/if}
-      <label for="rh-environment">{TEXT.rhEnvironment}</label>
-      <select id="rh-environment" bind:value={environment}>
-        <option value="" disabled>{TEXT.anChoose}</option>
-        {#each ENVIRONMENTS as o (o)}<option value={o}>
-            {TEXT.rhEnvironmentWords[o]}
-          </option>{/each}
-      </select>
-      <label for="rh-sex">{TEXT.rhSex}</label>
-      <select id="rh-sex" bind:value={sex}>
-        <option value="">{TEXT.rhNotStated}</option>
-        <option value="female">{TEXT.sexes.female}</option>
-        <option value="male">{TEXT.sexes.male}</option>
-      </select>
-      <label for="rh-member">{TEXT.rhMember}</label>
-      <input
-        id="rh-member"
-        type="number"
-        min="1"
-        max="20"
-        step="1"
-        bind:value={member}
-      />
-      <label for="rh-condition">{TEXT.rhCondition}</label>
-      <input
-        id="rh-condition"
-        maxlength="120"
-        bind:value={condition}
-        autocomplete="off"
-      />
-      <label for="rh-presence">{TEXT.rhPresence}</label>
-      <select id="rh-presence" bind:value={presence}>
-        <option value="" disabled>{TEXT.anChoose}</option>
-        {#each PRESENCES as o (o)}<option value={o}>
-            {TEXT.rhPresenceWords[o]}
-          </option>{/each}
-      </select>
-      {#if presence === "present"}
-        <label for="rh-onset">{TEXT.rhOnsetAge}</label>
-        <input
-          id="rh-onset"
-          type="number"
-          min="0"
-          max="130"
-          step="1"
-          bind:value={onsetAge}
-        />
-      {/if}
-      <label for="rh-source">{TEXT.rhSource}</label>
-      <select id="rh-source" bind:value={source}>
-        <option value="" disabled>{TEXT.anChoose}</option>
-        {#each SOURCES as o (o)}<option value={o}>
-            {TEXT.rhSourceWords[o]}
-          </option>{/each}
-      </select>
-      <label>
-        <input type="checkbox" bind:checked={late} />
-        {TEXT.allergyLate}
-      </label>
-      {#if late}
-        <SiteTimeInput
-          id="rh-late-when"
-          label={TEXT.allergyLateWhen}
-          zone={entryZone}
-          past
-          bind:value={lateWhen}
-          bind:instant={lateInstant}
-        />
-        <label for="rh-late-source">{TEXT.allergyLateSource}</label>
-        <select id="rh-late-source" bind:value={lateSource}>
-          {#each Object.entries(TEXT.lateSources) as [k, v] (k)}
-            <option value={k}>{v}</option>
-          {/each}
-        </select>
-      {/if}
-      <button type="submit" disabled={busy.on}>{TEXT.rhRecord}</button>
-    </form>
+    {#if !changing && !marking}
+      <h3>{TEXT.rhRecord}</h3>
+      <form
+        onsubmit={(e) => {
+          e.preventDefault();
+          void busy.run(record);
+        }}
+      >
+        {@render fields("rh", false)}
+        <label>
+          <input type="checkbox" bind:checked={late} />
+          {TEXT.allergyLate}
+        </label>
+        {#if late}
+          <SiteTimeInput
+            id="rh-late-when"
+            label={TEXT.allergyLateWhen}
+            zone={entryZone}
+            past
+            bind:value={lateWhen}
+            bind:instant={lateInstant}
+          />
+          <label for="rh-late-source">{TEXT.allergyLateSource}</label>
+          <select id="rh-late-source" bind:value={lateSource}>
+            {#each Object.entries(TEXT.lateSources) as [k, v] (k)}
+              <option value={k}>{v}</option>
+            {/each}
+          </select>
+        {/if}
+        <button type="submit" disabled={busy.on}>{TEXT.rhRecord}</button>
+      </form>
+    {/if}
   {/if}
   {#if message}<p role="status">{message}</p>{/if}
 </section>

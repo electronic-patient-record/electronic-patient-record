@@ -170,3 +170,91 @@ export function withheldText(
     ? TEXT.rhWithheld.replace("{n}", String(list.withheld ?? "?"))
     : TEXT.rhUnstated;
 }
+
+export interface RelativeForm {
+  genetic: Genetic | "";
+  line: Line | "";
+  gestational: Gestational | "";
+  environment: RelativeRecord["environment"] | "";
+  sex: "" | "female" | "male";
+  member: number | null;
+  condition: string;
+  presence: RelativeRecord["presence"] | "";
+  onsetAge: number | null;
+  source: RelativeRecord["source"] | "";
+}
+
+export const emptyRelative = (): RelativeForm => ({
+  genetic: "",
+  line: "",
+  gestational: "",
+  environment: "",
+  sex: "",
+  member: null,
+  condition: "",
+  presence: "",
+  onsetAge: null,
+  source: "",
+});
+
+export const relativeFormOf = (r: RelativeRecord): RelativeForm => ({
+  genetic: r.genetic,
+  line: r.line ?? "",
+  gestational: r.gestational ?? "",
+  environment: r.environment,
+  sex: r.sex ?? "",
+  member: r.member ?? null,
+  condition: r.condition,
+  presence: r.presence,
+  onsetAge: r.onset_age ?? null,
+  source: r.source,
+});
+
+/**
+ * The record to send, or which questions have no answer. A question that does not arise for this relative is not sent,
+ * whatever was chosen before. `was` is the version being changed: what the form does not show (a code, when it was told)
+ * is sent back as it was, because the service takes the record whole.
+ */
+export function buildRelative(
+  f: RelativeForm,
+  was?: RelativeRecord,
+): { record: RelativeRecord } | { problem: string } {
+  const pregnancy = askGestational(f.genetic, f.line);
+  const condition = f.condition.trim();
+  const unanswered = [
+    [f.genetic, TEXT.rhGenetic],
+    [hasLine(f.genetic) ? f.line : "set", TEXT.rhLine],
+    [pregnancy === "required" ? f.gestational : "set", TEXT.rhGestational],
+    [f.environment, TEXT.rhEnvironment],
+    [condition, TEXT.rhCondition],
+    [f.presence, TEXT.rhPresence],
+    [f.source, TEXT.rhSource],
+  ]
+    .filter(([answer]) => answer === "")
+    .map(([, label]) => label);
+  if (unanswered.length > 0)
+    return {
+      problem: TEXT.rfUnanswered.replace("{fields}", unanswered.join(", ")),
+    };
+  return {
+    record: {
+      genetic: f.genetic as Genetic,
+      ...(hasLine(f.genetic) ? { line: f.line as Line } : {}),
+      ...(pregnancy !== "no" && f.gestational
+        ? { gestational: f.gestational }
+        : {}),
+      environment: f.environment as RelativeRecord["environment"],
+      ...(f.sex ? { sex: f.sex } : {}),
+      ...(f.member === null ? {} : { member: f.member }),
+      condition,
+      ...(was?.coding ? { coding: was.coding } : {}),
+      presence: f.presence as RelativeRecord["presence"],
+      ...(f.presence === "present" && f.onsetAge !== null
+        ? { onset_age: f.onsetAge }
+        : {}),
+      source: f.source as RelativeRecord["source"],
+      status: "recorded",
+      ...(was?.late_entry ? { late_entry: was.late_entry } : {}),
+    },
+  };
+}
