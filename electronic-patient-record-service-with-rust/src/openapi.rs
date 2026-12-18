@@ -735,6 +735,17 @@ fn observation_schemas() -> Value {
                 "amendment_notices": {"type": "object", "description": "By observation id; described only as an object."}
             }
         },
+        "ObservationsAsAt": {
+            "type": "object", "required": ["basis", "left_out", "as_at", "read_at", "observations"],
+            "description": "The observations that had been written by `as_at`, as they stood then. A reading taken before and written down after is not here. It is not the record as it stands now.",
+            "properties": {
+                "basis": {"const": crate::controllers::RECONSTRUCTION, "description": "Rebuilt from the versions that were stored. Not what anyone was shown: never use it to say what a clinician saw."},
+                "left_out": {"type": "array", "items": {"enum": crate::controllers::LEFT_OUT}, "description": "What could have changed what was seen, and is not here."},
+                "as_at": {"type": "string", "description": "UTC."},
+                "read_at": {"type": "string", "description": "UTC."},
+                "observations": {"type": "array", "items": {"$ref": "#/components/schemas/ObservationAsAt"}}
+            }
+        },
         "ObservationVersions": {
             "type": "object", "required": ["versions"],
             "description": "Oldest first.",
@@ -2709,6 +2720,33 @@ fn patient_schemas() -> Value {
         json!("A StoredObservation plus the reason this version was written."),
     );
     all.insert("ObservationVersion".into(), version);
+    // And one as it stood at a past time says two things more.
+    let mut then = all.get("StoredObservation").cloned().unwrap_or(Value::Null);
+    for (name, said) in [
+        (
+            "changed_since",
+            "A later version exists: this is no longer what the record says.",
+        ),
+        (
+            "from_merged_record",
+            "On a record that was merged into this one then.",
+        ),
+    ] {
+        crate::json::set_at(
+            &mut then,
+            &["properties", name],
+            json!({"type": "boolean", "description": said}),
+        );
+        crate::json::push_at(&mut then, "required", json!(name));
+    }
+    crate::json::set(
+        &mut then,
+        "description",
+        json!(
+            "A StoredObservation as it stood at a past time. The flag is worked out now, from the value and range of then."
+        ),
+    );
+    all.insert("ObservationAsAt".into(), then);
     Value::Object(all)
 }
 
@@ -3528,6 +3566,12 @@ const READS: &[(&str, &str, &str, &[&str])] = &[
         "/api/patients/{id}/observations",
         "ObservationList",
         &[],
+    ),
+    (
+        "GET",
+        "/api/patients/{id}/observations/as-at",
+        "ObservationsAsAt",
+        &["time"],
     ),
     (
         "GET",
@@ -4737,6 +4781,7 @@ mod tests {
             "/api/patients/{id}/treatment-refusals/as-at",
             "/api/patients/{id}/implants/as-at",
             "/api/patients/{id}/adjustments/as-at",
+            "/api/patients/{id}/observations/as-at",
         ] {
             let get = &doc["paths"][path]["get"];
             let time = get["parameters"]
@@ -4913,7 +4958,9 @@ mod tests {
 
     #[test]
     fn the_observation_schemas_match_the_types() {
-        use crate::controllers::observations::{ObservationList, VersionList};
+        use crate::controllers::observations::{
+            ListedAt, ObservationList, ObservationsAsAt, VersionList,
+        };
         use crate::observations::{AbsentReason, Flag, Range};
         use crate::observations_store::{
             ObservationRecord, ObservationVersion, Status, StoredObservation,
@@ -5003,6 +5050,25 @@ mod tests {
         })
         .unwrap();
         assert_eq!(keys(&list), properties("ObservationList"));
+        let past = serde_json::to_value(ObservationsAsAt {
+            basis: crate::controllers::RECONSTRUCTION,
+            left_out: crate::controllers::LEFT_OUT,
+            as_at: "t".into(),
+            read_at: "t".into(),
+            observations: vec![ListedAt {
+                then: crate::observations_store::ObservationAt {
+                    stored: stored.clone(),
+                    changed_since: false,
+                },
+                from_merged_record: false,
+            }],
+        })
+        .unwrap();
+        assert_eq!(keys(&past), properties("ObservationsAsAt"));
+        assert_eq!(
+            keys(&past["observations"][0]),
+            properties("ObservationAsAt")
+        );
         let versions = serde_json::to_value(VersionList {
             versions: vec![ObservationVersion {
                 reason: None,

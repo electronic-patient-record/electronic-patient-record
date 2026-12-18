@@ -27,6 +27,10 @@
 
 `GET /api/patients/{id}/adjustments/as-at?time=` answers what the record said a person needed on the day of a visit. The rules above hold, and whoever may read the list may read it as at a time. One ended since is there as it was. `overdue` is whether the date to check it had passed **then**, on the site's day. The words for a code are today's, from the catalogue. An empty list is what had been stored by then, never that the person needed nothing, and it does not say that a need was met. **On the screen** each is in a line: the need with its note, when that version was written, the date to check it or that the check was overdue then, or when it ended. Why it was recorded stays in its history.
 
+## Observations (EH-15, 2026-12-18)
+
+`GET /api/patients/{id}/observations/as-at?time=` answers which readings were on the record when a decision was made. The rules above hold, and the access decision is the list's. **The time is when a reading was written down, not when it was taken:** one taken before the time and written down after it is not there, because the record did not say it yet. Each reading has both times. One corrected or marked in error since is there as it was. The flag is worked out now, by today's rule, from the value and the range of then. An empty list is what had been stored by then, never that nothing was measured. **Not on the screen yet.**
+
 ## The screen (EH-15, 2026-12-18)
 
 "The record at a past time", its own page (`/patients/[id]/as-at`), linked from the patient page. Wording unreviewed, and machine-written outside English.
@@ -43,7 +47,7 @@
 ## Limits
 
 - **It is what was stored, not what was on a screen.** What a reader saw depends on the screen, a cache and the second (EH-10).
-- The time of a problem or relative history version is the clock when the row was written, and it can be seen only after its transaction commits, a moment later, so an answer for that moment has a version nobody could read (`tests/entries_store.rs` holds this). An allergy or adjustment version's time is when its transaction **began** (`now()`), so a write in progress at the time asked may be included.
+- The time of a problem or relative history version is the clock when the row was written, and it can be seen only after its transaction commits, a moment later, so an answer for that moment has a version nobody could read (`tests/entries_store.rs` holds this). The time of an allergy, adjustment or observation version is when its transaction **began** (`now()`), so a write in progress at the time asked may be included.
 - **Two clocks (HO-3).** A version's time is the database server's clock; "in the future" is judged by the service's
   clock. Where the two differ (separate hosts, or a container's virtual machine after sleep) a time just written can
   be refused as in the future for as long as the difference, or a time asked "now" can fall before a write just made.
@@ -51,4 +55,4 @@
   for "now" for this reason (`db_now` in `tests/entries_store.rs`).
 - Consent, relationships and the patient's identity are not given as at the time. A patient who exists now is enough; whether they were registered then is not asked.
 - Amendment notices are not part of the answer.
-- Observations, results, referrals and the rest have no such read yet (EH-15).
+- Results, referrals and the rest have no such read yet (EH-15).

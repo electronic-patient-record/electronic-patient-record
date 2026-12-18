@@ -915,6 +915,7 @@ pub fn routes() -> Routes {
         .add("/{id}/watch-list", post(super::watch_list::add))
         .add("/{id}/watch-list/{entry_id}", put(super::watch_list::end))
         .add("/{id}/observations", get(super::observations::list))
+        .add("/{id}/observations/as-at", get(super::observations::as_at))
         .add("/{id}/observations", post(super::observations::create))
         .add(
             "/{id}/observations/{observation_id}/versions",

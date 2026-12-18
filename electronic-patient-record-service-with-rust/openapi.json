@@ -4155,6 +4155,113 @@
         ],
         "type": "object"
       },
+      "ObservationAsAt": {
+        "description": "A StoredObservation as it stood at a past time. The flag is worked out now, from the value and range of then.",
+        "properties": {
+          "absent_reason": {
+            "enum": [
+              "not-done",
+              "declined",
+              "failed",
+              "unknown"
+            ]
+          },
+          "author": {
+            "type": "string"
+          },
+          "changed_since": {
+            "description": "A later version exists: this is no longer what the record says.",
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "critical": {
+            "description": "Either end may be absent (unbounded); inclusive.",
+            "properties": {
+              "high": {
+                "type": "number"
+              },
+              "low": {
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "effective_at": {
+            "type": "string"
+          },
+          "flag": {
+            "description": "Computed now; null when it cannot be said.",
+            "enum": [
+              "critical-low",
+              "low",
+              "normal",
+              "high",
+              "critical-high",
+              null
+            ]
+          },
+          "from_merged_record": {
+            "description": "On a record that was merged into this one then.",
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string"
+          },
+          "range": {
+            "description": "Either end may be absent (unbounded); inclusive.",
+            "properties": {
+              "high": {
+                "type": "number"
+              },
+              "low": {
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "recorded_at": {
+            "type": "string"
+          },
+          "site_zone": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "final",
+              "entered-in-error"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "version",
+          "author",
+          "recorded_at",
+          "site_zone",
+          "code",
+          "effective_at",
+          "status",
+          "flag",
+          "changed_since",
+          "from_merged_record"
+        ],
+        "type": "object"
+      },
       "ObservationList": {
         "properties": {
           "amendment_notices": {
@@ -4356,6 +4463,52 @@
         },
         "required": [
           "versions"
+        ],
+        "type": "object"
+      },
+      "ObservationsAsAt": {
+        "description": "The observations that had been written by `as_at`, as they stood then. A reading taken before and written down after is not here. It is not the record as it stands now.",
+        "properties": {
+          "as_at": {
+            "description": "UTC.",
+            "type": "string"
+          },
+          "basis": {
+            "const": "reconstruction-of-stored-versions",
+            "description": "Rebuilt from the versions that were stored. Not what anyone was shown: never use it to say what a clinician saw."
+          },
+          "left_out": {
+            "description": "What could have changed what was seen, and is not here.",
+            "items": {
+              "enum": [
+                "amendment-notices",
+                "access-rules-at-the-time",
+                "patient-identity-at-the-time",
+                "what-a-screen-showed",
+                "whether-a-write-in-progress-had-finished"
+              ]
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/ObservationAsAt"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "read_at": {
+            "description": "UTC.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "left_out",
+          "as_at",
+          "read_at",
+          "observations"
         ],
         "type": "object"
       },
@@ -17113,6 +17266,85 @@
           "patients"
         ],
         "x-epr-action": "Create",
+        "x-epr-resource": "Observation"
+      }
+    },
+    "/api/patients/{id}/observations/as-at": {
+      "get": {
+        "operationId": "getApiPatientsIdObservationsAs-at",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "time",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservationsAsAt"
+                }
+              }
+            },
+            "description": "OK."
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "time is missing, is not an RFC 3339 time with an offset or Z, or is in the future."
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No valid token."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The policy engine refused the request; the refusal is audited."
+          },
+          "default": {
+            "description": "Bodies are not described in this document; see spec/09-api-surface.md."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "GET /api/patients/{id}/observations/as-at",
+        "tags": [
+          "patients"
+        ],
+        "x-epr-action": "Read",
         "x-epr-resource": "Observation"
       }
     },

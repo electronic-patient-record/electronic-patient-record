@@ -30,7 +30,7 @@ const REVIEWED: &[(&str, usize)] = &[
     ("src/hazard_store.rs", 4),
     ("src/implants_store.rs", 5),
     ("src/links.rs", 4),
-    ("src/observations_store.rs", 5),
+    ("src/observations_store.rs", 6),
     ("src/patients_store.rs", 6),
     ("src/photos_store.rs", 2),
     ("src/referral_unmatched.rs", 2),

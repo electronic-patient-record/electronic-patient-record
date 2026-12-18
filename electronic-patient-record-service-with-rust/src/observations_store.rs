@@ -315,6 +315,55 @@ pub fn refusal(
 const TS: &str = "to_char(recorded_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')";
 const EFF: &str = "to_char(effective_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')";
 
+/// An observation as it stood at a past time.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ObservationAt {
+    /// The version that was current then. Its `flag` is worked out now, from the value and the range of then.
+    #[serde(flatten)]
+    pub stored: StoredObservation,
+    /// Whether a later version has been written since, so that this is no longer what the record says.
+    pub changed_since: bool,
+}
+
+/// The observations of a patient record as they stood at `at` (EH-2): for each, the latest version **written** by then,
+/// with those of the records that were merged into this one then, newest measurement first. A reading taken before `at`
+/// and written down after it is not there: the record did not say it yet.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn list_at(
+    db: impl Into<Db<'_>>,
+    patient_id: &str,
+    at: jiff::Timestamp,
+) -> Result<Vec<ObservationAt>, StoreError> {
+    let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let records = ids::uuids(&links::linked_ids_at(&mut *conn, patient_id, at).await?);
+    let rows = sqlx::query(AssertSqlSafe(format!(
+        "SELECT {},
+                 EXISTS (SELECT 1 FROM observation_versions n
+                         WHERE n.observation_id = v.observation_id AND n.version > v.version) AS changed_since
+                 FROM (SELECT DISTINCT ON (observation_id) * FROM observation_versions
+                       WHERE patient_id = ANY($1::uuid[]) AND recorded_at <= $2
+                       ORDER BY observation_id, version DESC) v
+                 ORDER BY effective_at DESC, observation_id",
+        columns()
+    )))
+    .bind(records)
+    .bind(crate::pg_time::PgTimestamp(at))
+    .fetch_all(&mut *conn)
+    .await
+    .map_err(db_err)?;
+    rows.iter()
+        .map(|row| {
+            Ok(ObservationAt {
+                stored: row_to_observation(row)?,
+                changed_since: row.try_get("changed_since").map_err(db_err)?,
+            })
+        })
+        .collect()
+}
+
 /// The columns every observation read selects, aliased to the names [`row_to_observation`] reads. `at` is when the
 /// version was written and `effective` when the reading was taken, both UTC.
 fn columns() -> String {

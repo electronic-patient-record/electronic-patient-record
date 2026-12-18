@@ -2,6 +2,7 @@
 //!
 //! - `GET  /api/patients/{id}/observations`: every observation (all statuses), newest measurement
 //!   first, each with its computed flag.
+//! - `GET  /api/patients/{id}/observations/as-at?time=`: those on the record at a past time (EH-2).
 //! - `POST /api/patients/{id}/observations`: record one.
 //! - `GET  /api/patients/{id}/observations/{observation_id}/versions`: every version, oldest first.
 //! - `PUT  /api/patients/{id}/observations/{observation_id}`: correct it, or mark it entered in error.
@@ -14,15 +15,18 @@
 //!
 //! A refused record is 422 `{errors, error_codes}` and the refusal is audited like any other.
 
-use super::common::{Access, audit_resource, authorize, begin, commit, purpose_of, with_records};
+use super::common::{
+    Access, AsAtQuery, LEFT_OUT, RECONSTRUCTION, audit_resource, authorize, begin, commit,
+    purpose_of, with_records,
+};
 use crate::api_error::ApiError;
 use crate::audit::Action;
 use crate::auth::Agent;
 use crate::observations_store::{self as store, ObservationRecord, Status};
-use crate::patients_store::StoreError;
+use crate::patients_store::{self, StoreError};
 use crate::policy::{self, Purpose, Resource, Subject};
 use crate::pool::Pool;
-use axa::extract::{Json, Path};
+use axa::extract::{Json, Path, Query};
 use axa::prelude::*;
 use axum::{
     Extension,
@@ -181,6 +185,105 @@ pub(super) async fn list(
         Ok(list) => Json(list).into_response(),
         Err(e) => e.into_response(),
     }
+}
+
+/// One observation as it stood at a past time, and whether it was on a record that was merged into this one then.
+#[derive(Debug, Serialize)]
+pub struct ListedAt {
+    /// The observation as it stood.
+    #[serde(flatten)]
+    pub then: store::ObservationAt,
+    /// True when it is recorded on a record that was merged into this one then.
+    pub from_merged_record: bool,
+}
+
+/// A patient's observations as they stood at a past time.
+#[derive(Debug, Serialize)]
+pub struct ObservationsAsAt {
+    /// What this is: rebuilt from stored versions, never what was shown (AG-7).
+    pub basis: &'static str,
+    /// What it leaves out.
+    pub left_out: [&'static str; 5],
+    /// The time asked for (UTC).
+    pub as_at: String,
+    /// When this was read (UTC). It is not the record as it stands now.
+    pub read_at: String,
+    /// Every observation that had been **written** by then, at its version of then, newest measurement first. None is what
+    /// had been stored, never that nothing was measured.
+    pub observations: Vec<ListedAt>,
+}
+
+/// `GET /api/patients/{id}/observations/as-at?time=`: which readings were on the record at a past time, for example when a
+/// decision was made (EH-2). The access decision is today's, and the same as for the list. Audited with the time and the
+/// count.
+pub(super) async fn as_at(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+    Path(patient): Path<String>,
+    Query(query): Query<AsAtQuery>,
+) -> Response {
+    let read = async {
+        let purpose = purpose_of(&headers)?;
+        authorize(
+            &ctx.pool(),
+            &agent,
+            &subject,
+            Resource::Observation,
+            policy::Action::Read,
+            purpose,
+            Some(&patient),
+        )
+        .await?;
+        let now = jiff::Timestamp::now();
+        let at = query.instant(now)?;
+        let known = match patients_store::current(&ctx.pool(), &patient).await {
+            Ok(p) => p,
+            Err(e) => {
+                if let Some(r) = refused(&ctx, &agent, purpose, Action::Read, &e).await {
+                    return Err(r);
+                }
+                return Err(failure(e));
+            }
+        };
+        let found = store::list_at(&ctx.pool(), &known.id, at)
+            .await
+            .map_err(failure)?;
+        let as_at = crate::clock::rfc3339_micros(at);
+        audit_resource(
+            &ctx.pool(),
+            &agent,
+            Access {
+                action: Action::Read,
+                outcome: 0,
+                purpose,
+                resource: "Observation",
+                patient_id: Some(&known.id),
+            },
+            with_records(
+                serde_json::json!({ "observations": found.len(), "as_at": as_at }),
+                &known.id,
+                found.iter().map(|o| o.stored.patient_id.as_str()),
+            ),
+        )
+        .await?;
+        Ok(Json(ObservationsAsAt {
+            basis: RECONSTRUCTION,
+            left_out: LEFT_OUT,
+            as_at,
+            read_at: crate::clock::rfc3339_micros(now),
+            observations: found
+                .into_iter()
+                .map(|then| ListedAt {
+                    from_merged_record: then.stored.patient_id != known.id,
+                    then,
+                })
+                .collect(),
+        })
+        .into_response())
+    };
+    read.await.unwrap_or_else(|e: ApiError| e.into_response())
 }
 
 /// Every version of one observation, oldest first, each with the reason it was written. A read of

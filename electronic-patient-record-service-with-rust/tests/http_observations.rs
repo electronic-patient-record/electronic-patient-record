@@ -208,6 +208,20 @@ async fn who_may_record_read_and_retract_an_observation() {
             .await;
         assert_eq!(denied.status_code(), StatusCode::FORBIDDEN);
         assert_eq!(denied.json::<Value>()["break_glass_offer"], true);
+        // As at a time it is the same decision: not for reception, a proxy, or someone with no relationship.
+        let now = electronic_patient_record::clock::rfc3339_micros(jiff::Timestamp::now());
+        for (patient, who, expected) in [
+            (&pid, (ch.clone(), cv.clone()), StatusCode::OK),
+            (&pid, (rh.clone(), rv.clone()), StatusCode::FORBIDDEN),
+            (&pid, (ph.clone(), pv.clone()), StatusCode::FORBIDDEN),
+            (&sid, (ch.clone(), cv.clone()), StatusCode::FORBIDDEN),
+        ] {
+            let r = server
+                .get(&format!("/api/patients/{patient}/observations/as-at?time={now}"))
+                .add_header(who.0, who.1)
+                .await;
+            assert_eq!(r.status_code(), expected, "{}", r.text());
+        }
         assert_eq!(
             server
                 .post(&format!("/api/patients/{sid}/observations"))
@@ -429,6 +443,109 @@ async fn who_may_record_read_and_retract_an_observation() {
                 json!(["effective_at_before_birth"])
             );
         }
+    })
+    .await;
+}
+
+/// EH-2: which readings were on the record at a past time, for example when a decision was made. One taken before and
+/// written down after is not there; one corrected or marked in error since is there as it was; the merges are those that
+/// stood then.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn the_observations_as_at_a_time_are_those_written_by_then_with_the_merges_of_then() {
+    let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let settings: Vec<(&str, &str)> = vec![("DB_URL", &db_url), ("EPR_REQUIRE_AUTH", "false")];
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        let person = json!({ "names": [{ "family": format!("Readingsthen{}", nanos()), "given": ["R"] }], "birth_date": dob() });
+        let mut people = Vec::new();
+        for _ in 0..2 {
+            let made = server
+                .post("/api/patients")
+                .json(&json!({ "patient": person, "override_reason": "observation route test" }))
+                .await;
+            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+            people.push(made.json::<Value>()["id"].as_str().unwrap().to_string());
+        }
+        let (kept, gone) = (&people[0], &people[1]);
+        let list = format!("/api/patients/{kept}/observations");
+        let then = async |time: &str| {
+            let r = server.get(&format!("{list}/as-at?time={time}")).await;
+            assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+            r.json::<Value>()
+        };
+        let now = || electronic_patient_record::clock::rfc3339_micros(jiff::Timestamp::now());
+
+        // Taken an hour ago, and written down only now: a moment before that, the record did not have it.
+        let unwritten = now();
+        let made = server
+            .post(&list)
+            .json(&json!({ "observation": observation(71.37, "/min", "final") }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let made = made.json::<Value>();
+        let (id, written) = (made["id"].as_str().unwrap(), made["recorded_at"].as_str().unwrap());
+        assert!(made["effective_at"].as_str().unwrap() < unwritten.as_str());
+        assert_eq!(then(&unwritten).await["observations"], json!([]));
+
+        // Corrected since, then marked in error since.
+        for (version, value, status) in [(1, 117.25, "final"), (2, 117.25, "entered-in-error")] {
+            let r = server
+                .put(&format!("{list}/{id}"))
+                .json(&json!({ "observation": observation(value, "/min", status),
+                               "expected_version": version, "reason": "misread" }))
+                .await;
+            assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+        }
+        let past = then(written).await;
+        assert_eq!((&past["basis"], &past["as_at"]), (&json!("reconstruction-of-stored-versions"), &json!(written)));
+        let one = &past["observations"][0];
+        assert_eq!((&one["version"], &one["changed_since"], &one["from_merged_record"]), (&json!(1), &json!(true), &json!(false)));
+        assert_eq!((&one["value"], &one["flag"], &one["status"]), (&json!(71.37), &json!("normal"), &json!("final")));
+        let latest = then(&now()).await;
+        let one = &latest["observations"][0];
+        assert_eq!((&one["version"], &one["changed_since"], &one["status"]), (&json!(3), &json!(false), &json!("entered-in-error")));
+
+        // One on another record: on this one only while the two were merged.
+        let r = server
+            .post(&format!("/api/patients/{gone}/observations"))
+            .json(&json!({ "observation": observation(64.5, "/min", "final") }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+        let apart = now();
+        let merge = electronic_patient_record::links::merge(&ctx.pool(), kept, gone, "admin", "same person")
+            .await
+            .expect("merge");
+        electronic_patient_record::links::unmerge(&ctx.pool(), kept, gone, "admin", "different people")
+            .await
+            .expect("unmerge");
+        let others = |answer: &Value| -> Vec<Value> {
+            answer["observations"].as_array().unwrap().iter()
+                .filter(|o| o["value"] == 64.5)
+                .map(|o| o["from_merged_record"].clone())
+                .collect()
+        };
+        assert!(others(&then(&apart).await).is_empty(), "not merged yet");
+        assert_eq!(others(&then(&merge.recorded_at).await), [json!(true)], "merged then");
+        assert!(others(&then(&now()).await).is_empty(), "apart again");
+
+        for bad in ["", "?time=2026-01-01", "?time=2999-01-01T00:00:00Z"] {
+            let r = server.get(&format!("{list}/as-at{bad}")).await;
+            assert_eq!(r.status_code(), StatusCode::BAD_REQUEST, "{bad}: {}", r.text());
+        }
+        let r = server
+            .get(&format!("/api/patients/00000000-0000-4000-8000-000000000000/observations/as-at?time={written}"))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::NOT_FOUND);
+
+        // The audit row says which time was asked for, and no value.
+        let rows = sqlx::query("SELECT detail::text AS d FROM audit_events WHERE patient_ref = $1 AND detail->>'as_at' = $2")
+            .bind(format!("Patient/{kept}"))
+            .bind(written)
+            .fetch_all(&ctx.pool())
+            .await
+            .unwrap();
+        assert_eq!(rows.len(), 1);
+        assert!(!rows[0].get::<String, _>("d").contains("71.37"));
     })
     .await;
 }

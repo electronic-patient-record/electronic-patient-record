@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Observations as they stood at a past time (EH-15, in part)
+
+- **Added, clinical:** `GET /api/patients/{id}/observations/as-at?time=` gives the readings that had been written down by a past time, as they stood then, with the merges of then and whether the record has changed since (H-068). A reading taken before the time and written down after it is not in the answer. The access decision is today's, as for the list.
+- **Not done / not verified:** no screen shows it yet. It says what was stored, not what anyone saw. The flag is worked out by today's rule, not by the rule in force then. No clinician has read the rules. Results and referrals have no such read.
+
 ## 2026-12-18 - The past-time page shows reasonable adjustments (EH-15, in part)
 
 - **Added, clinical:** "The record at a past time" lists the needs and reasonable adjustments stored then, under their own heading with the time: the need with its note, when that version was written, the date to check it or that the check was overdue then, or when it ended, and whether the record has changed since (H-068). It uses words that were already on the record page, in every language.
