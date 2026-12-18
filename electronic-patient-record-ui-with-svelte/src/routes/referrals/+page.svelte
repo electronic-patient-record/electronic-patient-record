@@ -14,6 +14,7 @@
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import { TEXT } from "#lib/i18n.js";
+  import Said from "#lib/Said.svelte";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
   const busy = new Busy();
@@ -63,7 +64,7 @@
 <svelte:head><title>{TEXT.wlTitle}</title></svelte:head>
 <h1>{TEXT.wlTitle}</h1>
 <p>{TEXT.wlIntro}</p>
-{#if message}<p role="status">{message}</p>{/if}
+<Said bind:message />
 {#if untimedWarning(untimed)}<p role="status">{untimedWarning(untimed)}</p>{/if}
 {#if items !== null}
   {#if items.length === 0}

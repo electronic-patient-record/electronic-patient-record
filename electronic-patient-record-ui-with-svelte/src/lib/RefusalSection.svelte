@@ -19,6 +19,7 @@
   import { TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import { typedInstant } from "./vitals.js";
+  import Said from "./Said.svelte";
 
   const busy = new Busy();
   let {
@@ -451,5 +452,5 @@
     </button>
     <button type="submit" disabled={busy.on}>{TEXT.rfRecord}</button>
   </form>
-  {#if message}<p role="status">{message}</p>{/if}
+  <Said bind:message />
 </section>

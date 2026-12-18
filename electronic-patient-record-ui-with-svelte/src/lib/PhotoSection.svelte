@@ -7,6 +7,7 @@
   import { Busy } from "./busy.svelte.js";
   import { TEXT } from "./i18n.js";
   import { cleanPhoto } from "./photo-metadata.js";
+  import Said from "./Said.svelte";
 
   let {
     patientId,
@@ -111,5 +112,5 @@
       {TEXT.photoWithdraw}
     </button>
   {/if}
-  {#if message}<p role="status">{message}</p>{/if}
+  <Said bind:message />
 </section>

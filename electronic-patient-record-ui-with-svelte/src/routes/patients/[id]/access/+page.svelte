@@ -31,6 +31,7 @@
   } from "#lib/access.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import { ltr, TEXT } from "#lib/i18n.js";
+  import Said from "#lib/Said.svelte";
 
   const con = new Busy();
   const rel = new Busy();
@@ -333,7 +334,7 @@
       <button disabled={rel.on} type="submit">{TEXT.relAdd}</button>
     </form>
   {/if}
-  {#if relMessage}<p role="status">{relMessage}</p>{/if}
+  <Said bind:message={relMessage} />
 </section>
 
 <section aria-labelledby="consent-h">
@@ -405,5 +406,5 @@
       <button disabled={con.on} type="submit">{TEXT.consentAdd}</button>
     </form>
   {/if}
-  {#if consentMessage}<p role="status">{consentMessage}</p>{/if}
+  <Said bind:message={consentMessage} />
 </section>

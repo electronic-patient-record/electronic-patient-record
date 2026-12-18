@@ -2,7 +2,12 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { handle, writeFailed, writeProblem } from "../../src/lib/answers";
+import {
+  handle,
+  saidDone,
+  writeFailed,
+  writeProblem,
+} from "../../src/lib/answers";
 import { KEY_REUSED } from "../../src/lib/api";
 import { TEXT } from "../../src/lib/i18n";
 
@@ -118,5 +123,50 @@ describe("what a page does with the answer to a write (CQ-32)", () => {
       "src/routes/patients/[id]/+page.svelte", // a save
       "src/routes/patients/new/+page.svelte", // the possible duplicates
     ]);
+  });
+});
+
+describe("words that end when the next write is being filled in (CQ-78)", () => {
+  it("are those of a write that was done, and never a refusal, a conflict or a doubt", async () => {
+    const said = async (status: number, body: unknown, words: string) => {
+      let last = "";
+      const outcome = (name: string) => ({ say: `${words} ${name}` });
+      await handle({ status, body }, (m) => (last = m), {
+        ok: outcome("saved"),
+        conflict: outcome("changed"),
+        invalid: outcome("refused"),
+      });
+      return [last, saidDone(last)];
+    };
+    expect(await said(201, {}, "a")).toEqual(["a saved", true]);
+    expect(await said(200, {}, "b")).toEqual(["b saved", true]);
+    expect(await said(409, {}, "c")).toEqual(["c changed", false]);
+    expect(await said(422, {}, "d")).toEqual(["d refused", false]);
+    for (const status of [0, 403, 500])
+      expect((await said(status, {}, "e"))[1]).toBe(false);
+    expect(saidDone(TEXT.saveUnknown)).toBe(false);
+  });
+
+  it("are shown through one component by every page that handles a write", () => {
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (path.endsWith(".svelte")) files.push(path);
+      }
+    };
+    walk(join(import.meta.dirname, "../../src"));
+    const writes = files.filter((f) =>
+      /\bhandle\(/.test(readFileSync(f, "utf8")),
+    );
+    expect(writes.length).toBeGreaterThan(25);
+    const without = writes.filter(
+      (f) =>
+        !readFileSync(f, "utf8").includes("<Said ") &&
+        // It has no message of its own: it gives the words to the section it is in.
+        !f.endsWith("EntryLabels.svelte"),
+    );
+    expect(without).toEqual([]);
   });
 });

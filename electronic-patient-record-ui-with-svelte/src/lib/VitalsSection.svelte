@@ -35,6 +35,7 @@
   } from "./vitals.js";
   import { siteWhenText } from "./access-log.js";
   import { TEXT } from "./i18n.js";
+  import Said from "./Said.svelte";
 
   const busy = new Busy();
   let {
@@ -605,7 +606,7 @@
       {/if}
     </form>
   {/if}
-  {#if message}<p role="status">{message}</p>{/if}
+  <Said bind:message />
 </section>
 
 <!-- A section of its own: its fields have the same names as those above, and a score is not a vital sign with a unit. -->

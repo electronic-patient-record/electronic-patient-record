@@ -5,6 +5,7 @@
   import { handle } from "#lib/answers.js";
   import { siteWhenText } from "#lib/access-log.js";
   import { TEXT } from "#lib/i18n.js";
+  import Said from "#lib/Said.svelte";
 
   const busy = new Busy();
   let grants = $state<Grant[] | null>(null);
@@ -65,7 +66,7 @@
 <svelte:head><title>{TEXT.glassReviewTitle}</title></svelte:head>
 <h1>{TEXT.glassReviewTitle}</h1>
 <p>{TEXT.glassReviewIntro}</p>
-{#if message}<p role="status">{message}</p>{/if}
+<Said bind:message />
 {#if grants !== null}
   {#if grants.length === 0}
     <p>{TEXT.glassReviewNone}</p>

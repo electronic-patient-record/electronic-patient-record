@@ -11,6 +11,7 @@
     type OutcomeForm,
   } from "./suspicions.js";
   import { TEXT } from "./i18n.js";
+  import Said from "./Said.svelte";
 
   let {
     patientId,
@@ -133,4 +134,4 @@
     </form>
   </details>
 {/if}
-{#if message}<p role="status">{message}</p>{/if}
+<Said bind:message />

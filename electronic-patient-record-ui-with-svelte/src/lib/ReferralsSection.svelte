@@ -25,6 +25,7 @@
   import { TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import SuspicionView from "./SuspicionView.svelte";
+  import Said from "./Said.svelte";
 
   const busy = new Busy();
   let {
@@ -307,5 +308,5 @@
       <button disabled={busy.on} type="submit">{TEXT.referralSend}</button>
     </form>
   {/if}
-  {#if message}<p role="status">{message}</p>{/if}
+  <Said bind:message />
 </section>

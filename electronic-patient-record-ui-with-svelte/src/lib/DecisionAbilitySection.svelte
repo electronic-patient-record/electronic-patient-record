@@ -21,6 +21,7 @@
     type Known,
     type Listed,
   } from "./decision-ability.js";
+  import Said from "./Said.svelte";
 
   const busy = new Busy();
   let {
@@ -367,6 +368,6 @@
         <button type="submit" disabled={busy.on}>{TEXT.daSave}</button>
       </form>
     {/if}
-    {#if message}<p role="status">{message}</p>{/if}
+    <Said bind:message />
   </section>
 {/if}

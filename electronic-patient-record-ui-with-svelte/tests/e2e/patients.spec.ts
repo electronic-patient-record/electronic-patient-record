@@ -8884,6 +8884,48 @@ test("pain on two scales is two lists over time and never one, with a score that
   await axe(page);
 });
 
+test("a vital sign that was recorded is not said beside the next one being typed, and a doubt stays (CQ-78, H-018)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, {
+      ...ANN,
+      site_time_zone: "Europe/London",
+      site_time_zone_set: true,
+    }),
+  );
+  let lost = false;
+  await page.route("**/api/proxy/api/patients/*/observations", (route) => {
+    if (route.request().method() === "GET")
+      return json(route, 200, { observations: [], amendment_notices: {} });
+    return lost ? route.abort("failed") : json(route, 201, {});
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Vital signs" });
+  const value = section.getByLabel(/^Value/);
+  const said = section.getByRole("status");
+  await value.fill("72");
+  await section.getByRole("button", { name: "Record vital sign" }).click();
+  await expect(said).toHaveCount(1);
+  // A field of another section does not take it away; one of this section does.
+  await page
+    .getByRole("region", { name: "Record a pain score" })
+    .getByLabel("0: no pain")
+    .check();
+  await expect(said).toHaveCount(1);
+  await value.fill("9");
+  await expect(said).toHaveCount(0);
+
+  // Not known whether it was saved: that stays while the next thing is typed.
+  lost = true;
+  await value.fill("95");
+  await section.getByRole("button", { name: "Record vital sign" }).click();
+  const doubt = "It is not known whether this was saved.";
+  await expect(said).toContainText(doubt);
+  await value.fill("96");
+  await expect(said).toContainText(doubt);
+});
+
 test("a pain score is recorded by keyboard, with nothing chosen beforehand and the choice read back first (PN-4, H-096, H-098)", async ({
   page,
 }) => {

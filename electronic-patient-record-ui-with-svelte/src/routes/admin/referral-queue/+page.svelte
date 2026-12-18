@@ -15,6 +15,7 @@
   import { refreshReferralQueueCount } from "#lib/feed-count.svelte.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import { TEXT } from "#lib/i18n.js";
+  import Said from "#lib/Said.svelte";
 
   const busy = new Busy();
   let open = $state<QueueEntry[] | null>(null);
@@ -103,7 +104,7 @@
 <svelte:head><title>{TEXT.rqTitle}</title></svelte:head>
 <h1>{TEXT.rqTitle}</h1>
 <p>{TEXT.rqIntro}</p>
-{#if message}<p role="status">{message}</p>{/if}
+<Said bind:message />
 {#if open !== null}
   {#if open.length === 0}
     <p>{TEXT.rqNone}</p>

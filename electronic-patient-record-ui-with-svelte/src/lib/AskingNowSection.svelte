@@ -19,6 +19,7 @@
     type Known,
     type Listed,
   } from "./asking-now.js";
+  import Said from "./Said.svelte";
 
   const busy = new Busy();
   let {
@@ -404,6 +405,6 @@
         <button type="submit" disabled={busy.on}>{TEXT.anSave}</button>
       </form>
     {/if}
-    {#if message}<p role="status">{message}</p>{/if}
+    <Said bind:message />
   </section>
 {/if}

@@ -15,6 +15,7 @@
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import { ltr, TEXT } from "#lib/i18n.js";
+  import Said from "#lib/Said.svelte";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
   const busy = new Busy();
@@ -120,7 +121,7 @@
   </select>
   <button type="submit" disabled={busy.on}>{TEXT.tkShow}</button>
 </form>
-{#if message}<p role="status">{message}</p>{/if}
+<Said bind:message />
 {#if items !== null}
   {#if items.length === 0}
     <p>{TEXT.tkNone}</p>

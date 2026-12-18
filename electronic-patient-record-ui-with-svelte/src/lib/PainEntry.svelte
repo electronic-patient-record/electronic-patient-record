@@ -25,6 +25,7 @@
     type Reassessment,
     type StoredObservation,
   } from "./vitals.js";
+  import Said from "./Said.svelte";
 
   let {
     patientId,
@@ -184,8 +185,7 @@
       {TEXT.painChange}
     </button>
   {:else}
-    <!-- What was said of the last score must not stand beside the next one being entered (H-098). -->
-    <form onsubmit={check} onchange={() => (message = null)} novalidate>
+    <form onsubmit={check} novalidate>
       <p>{TEXT.painNote}</p>
       <fieldset>
         <legend>{TEXT.painAsk}</legend>
@@ -237,5 +237,5 @@
       <button type="submit">{TEXT.painCheck}</button>
     </form>
   {/if}
-  {#if message}<p role="status">{message}</p>{/if}
+  <Said bind:message />
 </section>

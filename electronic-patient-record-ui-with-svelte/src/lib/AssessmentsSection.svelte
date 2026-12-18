@@ -26,6 +26,7 @@
   import { ltr, TEXT } from "./i18n.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
+  import Said from "./Said.svelte";
 
   let {
     patientId,
@@ -353,5 +354,5 @@
       </form>
     {/if}
   {/if}
-  {#if message}<p role="status">{message}</p>{/if}
+  <Said bind:message />
 </section>

@@ -20,6 +20,7 @@
   } from "./watch-list.js";
   import { ltr, TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
+  import Said from "./Said.svelte";
 
   let {
     patientId,
@@ -227,5 +228,5 @@
       <button disabled={busy.on} type="submit">{TEXT.watchAdd}</button>
     </form>
   {/if}
-  {#if message}<p role="status">{message}</p>{/if}
+  <Said bind:message />
 </section>

@@ -15,6 +15,7 @@
     type MriSafety,
     type StoredImplant,
   } from "./implants.js";
+  import Said from "./Said.svelte";
 
   const busy = new Busy();
   let {
@@ -288,6 +289,6 @@
         <button type="submit" disabled={busy.on}>{TEXT.implantSave}</button>
       </form>
     {/if}
-    {#if message}<p role="status">{message}</p>{/if}
+    <Said bind:message />
   </section>
 {/if}

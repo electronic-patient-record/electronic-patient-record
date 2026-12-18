@@ -19,6 +19,7 @@
     type FeedHealthAnswer,
   } from "#lib/feed-health.js";
   import { TEXT } from "#lib/i18n.js";
+  import Said from "#lib/Said.svelte";
 
   const busy = new Busy();
   let open = $state<Refusal[] | null>(null);
@@ -127,7 +128,7 @@
     {/each}
   {/if}
 </section>
-{#if message}<p role="status">{message}</p>{/if}
+<Said bind:message />
 {#if open !== null}
   {#if open.length === 0}
     <p>{TEXT.feedNone}</p>

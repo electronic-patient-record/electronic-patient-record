@@ -31,6 +31,7 @@
     vitalLine,
     type StoredObservation,
   } from "./vitals.js";
+  import Said from "./Said.svelte";
 
   const PURPOSE = "patient-access";
   const busy = new Busy();
@@ -259,4 +260,4 @@
     </ul>
   {/if}
 {/if}
-{#if message}<p role="status">{message}</p>{/if}
+<Said bind:message />

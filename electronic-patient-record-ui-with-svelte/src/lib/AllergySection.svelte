@@ -18,6 +18,7 @@
   import { ltr, TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import { noticeText } from "./vitals.js";
+  import Said from "./Said.svelte";
 
   const busy = new Busy();
   let {
@@ -262,5 +263,5 @@
       </button>
     {/if}
   </p>
-  {#if message}<p role="status">{message}</p>{/if}
+  <Said bind:message />
 </section>

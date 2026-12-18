@@ -14,6 +14,7 @@
   } from "./suspicions.js";
   import { TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
+  import Said from "./Said.svelte";
 
   let {
     patientId,
@@ -179,5 +180,5 @@
     />
     <button disabled={busy.on} type="submit">{TEXT.raiseSend}</button>
   </form>
-  {#if message}<p role="status">{message}</p>{/if}
+  <Said bind:message />
 </details>

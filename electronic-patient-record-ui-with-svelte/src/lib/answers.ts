@@ -27,6 +27,19 @@ export function writeProblem(status: number, body?: unknown): string | null {
   return problem === "error" ? writeFailed(status) : TEXT[problem];
 }
 
+// The words said of a write that was done. They are about that write and stop being true of the page once the next one is
+// being filled in, so `Said.svelte` takes them away then (CQ-78). A refusal or a doubt is never among them.
+const doneWords = new Set<string>();
+
+/** Say these words of a write that was done. */
+export function done(words: string): string {
+  doneWords.add(words);
+  return words;
+}
+
+/** Whether these words were said of a write that was done. */
+export const saidDone = (words: string): boolean => doneWords.has(words);
+
 /**
  * Say what came of a write, and run what follows from it. True when the write was done.
  *
@@ -44,8 +57,8 @@ export async function handle(
 ): Promise<boolean> {
   const common = writeProblem(res.status, res.body);
   const reasons = errorsIn(res.body);
-  const done = res.status === 200 || res.status === 201;
-  const outcome = done
+  const written = res.status === 200 || res.status === 201;
+  const outcome = written
     ? ok
     : res.status === 409
       ? conflict
@@ -54,9 +67,9 @@ export async function handle(
         : undefined;
   if (common) say(common);
   else if (outcome) {
-    say(outcome.say);
+    say(written ? done(outcome.say) : outcome.say);
     await outcome.then?.();
   } else if (res.status === 422 && reasons) say(reasons);
   else say(writeFailed(res.status));
-  return done;
+  return written;
 }

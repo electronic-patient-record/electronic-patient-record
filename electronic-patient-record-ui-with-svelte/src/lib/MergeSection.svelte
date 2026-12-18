@@ -3,7 +3,7 @@
   // deleted or moved, so undoing it restores both records exactly. The server decides everything
   // (who may, whether they look like the same person); this page shows its reasons.
   import { page } from "$app/state";
-  import { writeFailed, writeProblem } from "./answers.js";
+  import { done as sayDone, writeFailed, writeProblem } from "./answers.js";
   import { call, errorsIn, part } from "./api.js";
   import {
     CONFLICT_CODES,
@@ -13,6 +13,7 @@
   import { list, text } from "./shape.js";
   import { DEFAULT_LOCALE } from "./locales.js";
   import { TEXT } from "./i18n.js";
+  import Said from "./Said.svelte";
 
   let {
     patientId,
@@ -77,7 +78,7 @@
     const ids = part(res.body, "refusals_unseen", list(text));
     if (common) message = common;
     else if (res.status === 200 || res.status === 201) {
-      message = done;
+      message = sayDone(done);
       source = why = "";
       unseen = null;
       looked = false;
@@ -169,5 +170,5 @@
       </button>
     </div>
   {/if}
-  {#if message}<p role="status">{message}</p>{/if}
+  <Said bind:message />
 </section>

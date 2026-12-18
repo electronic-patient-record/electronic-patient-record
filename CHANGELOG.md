@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - "Recorded" no longer stays beside the next entry (CQ-78; H-018)
+
+- **Fixed, clinical:** on every form that writes, the message that an entry was recorded stayed on the page while the next one was being typed, where it could be read as being about that one. It now goes at the first change to a field of the same section. A refusal, a conflict and "It is not known whether this was saved" stay.
+- **Not done / not verified:** the browser tests cover the vital signs and the pain form; the other forms use the same component, which a unit test checks. Pressing a button does not take the message away. Not tried with a screen reader or by a nurse.
+
 ## 2026-12-18 - The patient page links a pain score to the score before an intervention (PN-8; H-100)
 
 - **Added, clinical:** when recording a pain score, a nurse can say it was taken after an intervention, choose the score before it and give the time of the intervention. Nothing is chosen beforehand, and all of it is read back before it is sent. The vital signs list, the readings over time and an entry's history then show both scores and the time from the intervention to the later one.

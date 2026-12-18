@@ -29,6 +29,7 @@
     type StoredProblem,
   } from "./problem-list.js";
   import { withheldText } from "./relative-history.js";
+  import Said from "./Said.svelte";
 
   let {
     patientId,
@@ -316,5 +317,5 @@
       </form>
     {/if}
   {/if}
-  {#if message}<p role="status">{message}</p>{/if}
+  <Said bind:message />
 </section>
