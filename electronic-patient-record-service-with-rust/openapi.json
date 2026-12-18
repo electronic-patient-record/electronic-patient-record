@@ -5861,6 +5861,9 @@
               "unknown"
             ]
           },
+          "late_entry": {
+            "$ref": "#/components/schemas/LateEntry"
+          },
           "line": {
             "description": "Through which genetic parent. Required for genetic-parent, half-sibling, grandparent, aunt-uncle and cousin; refused for the rest.",
             "enum": [

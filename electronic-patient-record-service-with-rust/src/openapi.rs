@@ -565,6 +565,7 @@ fn relative_history_schemas() -> Value {
                 "condition": {"type": "string", "minLength": 1_u32, "maxLength": 120_u32},
                 "coding": coding_schema(),
                 "presence": {"enum": relative::Presence::ALL, "description": "`absent` and `unknown` are findings; an entry that is not there is neither."},
+                "late_entry": {"$ref": "#/components/schemas/LateEntry"},
                 "onset_age": {"type": "integer", "minimum": 0_u32, "maximum": 130_u32, "description": "Whole years. Only when they had it."},
                 "source": {"enum": relative::Source::ALL},
                 "status": {"enum": relative::Status::ALL}
@@ -4531,6 +4532,10 @@ mod tests {
                 onset_age: Some(40),
                 source: relative::Source::Patient,
                 status: relative::Status::Recorded,
+                late_entry: Some(crate::late_entry::LateEntry {
+                    occurred_at: "2026-12-13T09:30:00.000000Z".into(),
+                    source: crate::late_entry::LateSource::Downtime,
+                }),
             },
             "RelativeHistoryRecord",
             "StoredRelativeHistory",
@@ -4844,6 +4849,7 @@ mod tests {
             Resource::TreatmentRefusal => "TreatmentRefusalRecord",
             Resource::Adjustment => "RecordAdjustment",
             Resource::QuestionnaireResponse => "AssessmentRecord",
+            Resource::RelativeHistory => "RelativeHistoryRecord",
             other => panic!(
                 "{} takes a late entry: name its request schema here",
                 other.name()
@@ -4869,7 +4875,7 @@ mod tests {
                 seen += 1;
             }
         }
-        assert_eq!(seen, 4);
+        assert_eq!(seen, 5);
     }
 
     #[test]

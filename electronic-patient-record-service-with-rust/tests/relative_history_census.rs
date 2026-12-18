@@ -30,7 +30,9 @@ fn an_entry_has_nowhere_to_put_another_person() {
         "genetic": "genetic-parent", "line": "maternal", "gestational": "yes",
         "environment": "childhood", "sex": "female", "member": 1, "condition": "c",
         "coding": { "system": "urn:x", "code": "1" }, "presence": "present", "onset_age": 1,
-        "source": "patient", "status": "recorded"
+        "source": "patient", "status": "recorded",
+        // Looked at 2026-12-18 (CA-9): a time and one of two words about this patient's record, nothing about the relative.
+        "late_entry": { "occurred_at": "2026-12-13T21:15:00.000000Z", "source": "downtime" }
     });
     let record: RelativeHistoryRecord = serde_json::from_value(full.clone()).unwrap();
     // `full` is every field there is: a new one makes this fail until someone has looked at it here.

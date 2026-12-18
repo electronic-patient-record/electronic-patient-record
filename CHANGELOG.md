@@ -39,6 +39,18 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - A relative history entry written down later says when it was told (CA-9, H-103)
+
+- **Clinical:** after a downtime, what a patient said about a relative can be entered with the time it was said, beside when it was typed. H-103 names the new kind; its status and rating are unchanged.
+- **Added (API):** `late_entry` `{occurred_at, source}` on relative history, when recording and when changing one. It is optional, kept in UTC, and refused with 422 when it has no offset or is after the time of writing. It dates the account, not the relative's condition.
+- **Privacy:** the test that keeps other people out of these entries was updated on purpose: the field holds a time and one of two words.
+- **Tested:** over HTTP with login on, on PostgreSQL 19: kept in UTC on both writes, shown in the list, and a bad time refused on both with nothing written.
+- **Not done / not verified:**
+  - No screen: relative history has none (EH-15).
+  - Three kinds are still open in CA-9: who a patient speaks with, referrals and the watch list.
+  - A program that leaves the field out when it changes an entry drops it from the new version; the earlier one keeps it.
+  - No clinician has reviewed it.
+
 ## 2026-12-18 - Nine Rust updates; more HL7 senders get the post-quantum key exchange (CQ-72)
 
 - **Changed (dependencies):** tokio 1.54.2, rustls 0.23.49, aws-lc-rs 1.20.0, er7 0.5.2, fhir 4.2.10, tracing 0.1.45, tracing-subscriber 0.3.24, serde 1.0.230 and jiff 1.1.1, as Dependabot #34 proposed. All were past the two-day cooldown.

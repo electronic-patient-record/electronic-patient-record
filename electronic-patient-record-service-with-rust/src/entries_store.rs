@@ -63,6 +63,15 @@ pub trait Entry: Clone + Serialize + DeserializeOwned + Send + Sync + 'static {
     fn set_status(&mut self, word: &str) -> bool;
     /// Whether it is entered in error.
     fn in_error(&self) -> bool;
+    /// The record as it is stored: the time of a late entry checked against `now`, the time of writing, and kept in UTC
+    /// (CA-9). A kind that takes none is stored as it was sent.
+    ///
+    /// # Errors
+    ///
+    /// The sentence that says what is wrong with the time.
+    fn prepared(self, _now: jiff::Timestamp) -> Result<Self, String> {
+        Ok(self)
+    }
     /// What is wrong with the record on its own. The words name a field and never quote it.
     fn faults(&self) -> Vec<String>;
     /// What is wrong with the record beside the rest of the list. `own` is its id, or `None` for a new one.
@@ -190,6 +199,13 @@ impl Entry for RelativeHistoryRecord {
         self.status == relative_history::Status::EnteredInError
     }
 
+    fn prepared(mut self, now: jiff::Timestamp) -> Result<Self, String> {
+        if let Some(late) = &self.late_entry {
+            self.late_entry = Some(crate::late_entry::normalize(late, now)?);
+        }
+        Ok(self)
+    }
+
     fn faults(&self) -> Vec<String> {
         let mut out = relative_history::validate(self);
         out.extend(coding_fault(self.coding.as_ref()));
@@ -231,6 +247,18 @@ impl Entry for TypingRecord {
 
     fn summary(all: &[&Stored<Self>]) -> serde_json::Value {
         serde_json::json!(typing::summarise(all.iter().map(|s| &s.record)))
+    }
+}
+
+/// [`Entry::prepared`] at the time of writing, with everything wrong with the record.
+fn prepare<R: Entry>(record: &R) -> (R, Vec<String>) {
+    let mut problems = record.faults();
+    match record.clone().prepared(jiff::Timestamp::now()) {
+        Ok(ready) => (ready, problems),
+        Err(problem) => {
+            problems.push(problem);
+            (record.clone(), problems)
+        }
     }
 }
 
@@ -498,7 +526,7 @@ pub async fn create<R: Entry>(
 ) -> Result<Stored<R>, StoreError> {
     let mut conn = db.into().acquire().await.map_err(failed::<R, _>)?;
     let db = &mut *conn;
-    let mut problems = record.faults();
+    let (record, mut problems) = prepare(record);
     problems.extend(reason_fault(reason, false));
     if record.in_error() {
         problems.push("a new entry cannot start as entered in error".into());
@@ -519,7 +547,7 @@ pub async fn create<R: Entry>(
     .bind(author)
     .bind(reason.map(str::to_string))
     .bind(record.status())
-    .bind(serde_json::to_value(record).map_err(failed::<R, _>)?)
+    .bind(serde_json::to_value(&record).map_err(failed::<R, _>)?)
     .fetch_optional(&mut *db)
     .await
     .map_err(failed::<R, _>)?
@@ -726,7 +754,7 @@ pub async fn update<R: Entry>(
 ) -> Result<Stored<R>, StoreError> {
     let mut conn = db.into().acquire().await.map_err(failed::<R, _>)?;
     let db = &mut *conn;
-    let mut problems = change.record.faults();
+    let (sent, mut problems) = prepare(change.record);
     problems.extend(reason_fault(change.reason, true));
     refuse(problems)?;
     let entry_id = ids::uuid(entry_id).ok_or(StoreError::NotFound)?;
@@ -750,15 +778,12 @@ pub async fn update<R: Entry>(
         ));
     }
     // The rules see what the writer sees, so that a refusal does not tell of an entry withheld from them.
-    refuse(change.record.faults_in(Some(&entry_id), &view.entries))?;
+    refuse(sent.faults_in(Some(&entry_id), &view.entries))?;
     let stored = all
         .iter()
         .find(|s| s.id == entry_id)
         .ok_or(StoreError::NotFound)?;
-    let record = change
-        .record
-        .clone()
-        .keeping(&stored.record, &view.withheld);
+    let record = sent.keeping(&stored.record, &view.withheld);
     let next = crate::store::next_version(change.expected_version)?;
     // A concurrent writer took this version: the primary key refuses the second (CQ-12).
     let insert = format!(

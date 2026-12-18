@@ -277,6 +277,11 @@ pub struct RelativeHistoryRecord {
     pub source: Source,
     /// Whether the entry stands.
     pub status: Status,
+    /// When this was told or read, for an entry written down later, as after a downtime on paper (CA-9). It dates the
+    /// account and never the relative's condition ([`RelativeHistoryRecord::onset_age`] is for that). The service checks
+    /// it and keeps its time in UTC; `recorded_at` stays the time of writing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub late_entry: Option<crate::late_entry::LateEntry>,
 }
 
 impl RelativeHistoryRecord {
@@ -423,6 +428,7 @@ mod tests {
             onset_age: None,
             source: Source::Patient,
             status: Status::Recorded,
+            late_entry: None,
         }
     }
 

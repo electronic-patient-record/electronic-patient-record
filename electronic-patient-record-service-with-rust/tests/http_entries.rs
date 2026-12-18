@@ -286,6 +286,60 @@ async fn who_may_record_read_and_retract_a_problem_or_a_relative_history_entry()
             }
         }
 
+        // CA-9: an entry written down later says when it was told, in UTC, beside when it was typed.
+        let history = format!("/api/patients/{pid}/relative-history");
+        let late = |at: &str| {
+            let mut record = relative("recorded");
+            record["late_entry"] = json!({ "occurred_at": at, "source": "downtime" });
+            record
+        };
+        let told = json!({ "occurred_at": "2026-12-13T21:15:00.000000Z", "source": "downtime" });
+        let (status, text) = call(
+            "POST",
+            &nurse,
+            history.clone(),
+            json!({ "record": late("2026-12-13T22:15:00+01:00") }),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CREATED, "{text}");
+        let made: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(made["record"]["late_entry"], told, "{text}");
+        assert_ne!(made["recorded_at"], told["occurred_at"]);
+        let entry = format!("{history}/{}", made["id"].as_str().unwrap());
+        // Changed through the other path that writes one: checked and kept in UTC there too.
+        let (status, text) = call(
+            "PUT",
+            &nurse,
+            entry.clone(),
+            json!({ "record": late("2026-12-13T21:45:00Z"), "expected_version": 1, "reason": "the paper says 21:45" }),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        let (_, text) = call("GET", &clinician, history.clone(), Value::Null).await;
+        let list: Value = serde_json::from_str(&text).unwrap();
+        let shown = list["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["id"] == made["id"])
+            .unwrap_or_else(|| panic!("not in the list: {text}"));
+        assert_eq!(shown["record"]["late_entry"]["occurred_at"], "2026-12-13T21:45:00.000000Z");
+        // Not yet happened, or with no offset: refused on both paths, and nothing is written.
+        for bad in ["2999-01-01T00:00:00Z", "2026-12-13T21:15:00"] {
+            let change = json!({ "record": late(bad), "expected_version": 2, "reason": "r" });
+            for (method, url, body) in [
+                ("POST", &history, json!({ "record": late(bad) })),
+                ("PUT", &entry, change),
+            ] {
+                let (status, text) = call(method, &nurse, url.clone(), body).await;
+                assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{method} {bad}: {text}");
+                assert!(text.contains("late_entry.occurred_at"), "{text}");
+            }
+        }
+        let (_, text) = call("GET", &clinician, history, Value::Null).await;
+        let after: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(after["entries"], list["entries"], "a refused write leaves nothing");
+
         // A relative has no name, whatever the client sends.
         let mut named = relative("recorded");
         named["name"] = json!("Aunt Example");

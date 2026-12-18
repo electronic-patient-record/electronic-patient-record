@@ -59,6 +59,6 @@ or not at all, and what is changed as a result. No review form exists here yet; 
 ## Not built, and why it matters
 
 - The downtime snapshot (CA-7): the largest gap; without it, staff have nothing from this record during an outage.
-- A late-entry time on records other than allergies, refusals of treatment and needs (CA-9).
+- A late-entry time on the **screens** for records other than allergies, refusals of treatment and needs (CA-9). Over the API, assessments and relative history take one too; neither has a screen. Who a patient speaks with, referrals and the watch list take none.
 - The downtime snapshot itself: designed in [`spec/downtime-snapshot/index.md`](../../spec/downtime-snapshot/index.md), not built (CA-7, H-104).
 - Batch printing, paper forms, and a test of this procedure (SAFER 2.1 asks for staff to be trained and tested on it).

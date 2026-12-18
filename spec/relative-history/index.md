@@ -36,6 +36,7 @@
 8. Every change is a new version with a reason; entered in error is final and is a clinician's.
 9. A patient and a proxy read none yet (OQ-EH1). A pharmacist reads none.
 10. Nothing is worked out from it: no score, no pedigree, no recall.
+11. **An entry written down later can say when it was told** (`late_entry`, CA-9, 2026-12-18): `occurred_at`, kept in UTC and not after the time of writing, and why it is late (`downtime` or `retrospective`). It dates the account, never the relative's condition, and `recorded_at` stays the time of writing.
 
 ## It is not a family view, and the word stays refused
 

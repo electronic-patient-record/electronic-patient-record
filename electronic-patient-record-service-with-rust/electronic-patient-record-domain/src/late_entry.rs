@@ -101,9 +101,11 @@ pub fn when_it_happened(r: crate::policy::Resource) -> WhenItHappened {
     use crate::policy::Resource as R;
     use WhenItHappened::{LateEntry, NoStore, NotCare, NotYet, OwnField};
     match r {
-        R::AllergyIntolerance | R::TreatmentRefusal | R::Adjustment | R::QuestionnaireResponse => {
-            LateEntry
-        }
+        R::AllergyIntolerance
+        | R::TreatmentRefusal
+        | R::Adjustment
+        | R::QuestionnaireResponse
+        | R::RelativeHistory => LateEntry,
         R::Condition => OwnField("onset, abated"),
         R::Observation => OwnField("effective_at"),
         R::CompatibilityTyping => OwnField("collected_at"),
@@ -115,7 +117,7 @@ pub fn when_it_happened(r: crate::policy::Resource) -> WhenItHappened {
         R::DiagnosticReport => OwnField("issued"),
         R::DecisionAbility | R::AskingNow => OwnField("at"),
         R::Encounter | R::MedicationRequest | R::Document => NoStore,
-        R::RelativeHistory | R::Speakers | R::Referral | R::WatchList => NotYet,
+        R::Speakers | R::Referral | R::WatchList => NotYet,
         R::PatientIdentity
         | R::DisclosureReviews
         | R::DeathReports
@@ -149,10 +151,7 @@ mod tests {
             .map(Resource::name)
             .collect();
         // Moving one out of this list is CA-9's progress: change the list, the task and the spec together.
-        assert_eq!(
-            open,
-            ["RelativeHistory", "Speakers", "Referral", "WatchList"]
-        );
+        assert_eq!(open, ["Speakers", "Referral", "WatchList"]);
         // Named by the policy with no store behind them (no table, no route uses them): checked 2026-12-14.
         let unbuilt: Vec<&str> = Resource::ALL
             .into_iter()
