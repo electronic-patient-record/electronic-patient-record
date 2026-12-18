@@ -2002,6 +2002,44 @@ fn amendment_schemas() -> Value {
         "AdjustmentList": {
             "type": "object", "required": ["adjustments"],
             "properties": {"adjustments": {"type": "array", "items": {"$ref": "#/components/schemas/Adjustment"}}}
+        },
+        "AdjustmentAsAt": {
+            "type": "object",
+            "required": ["id", "patient_id", "version", "author", "recorded_at", "adjustment", "category", "display", "overdue", "changed_since", "from_merged_record"],
+            "properties": {
+                "id": {"type": "string"},
+                "patient_id": {"type": "string"},
+                "version": {"type": "integer"},
+                "author": {"type": "string"},
+                "recorded_at": {"type": "string"},
+                "adjustment": {
+                    "type": "object", "required": ["code", "note", "status", "review_by", "reason"],
+                    "properties": {
+                        "code": {"type": "string"},
+                        "note": {"type": ["string", "null"]},
+                        "status": {"enum": ["active", "ended"]},
+                        "review_by": {"type": ["string", "null"]},
+                        "reason": {"type": "string"},
+                        "late_entry": {"$ref": "#/components/schemas/LateEntry"}
+                    }
+                },
+                "category": {"type": "string"},
+                "display": {"type": "string"},
+                "overdue": {"type": "boolean", "description": "The date to check it with the person has passed."},
+                "changed_since": {"type": "boolean", "description": "A later version exists: this is no longer what the record says."},
+                "from_merged_record": {"type": "boolean", "description": "On a record that was merged into this one then."}
+            }
+        },
+        "AdjustmentsAsAt": {
+            "type": "object", "required": ["basis", "left_out", "as_at", "read_at", "adjustments"],
+            "description": "The adjustments as they stood at `as_at`. It is not the record as it stands now. overdue is whether the date had passed then.",
+            "properties": {
+                "basis": {"const": crate::controllers::RECONSTRUCTION, "description": "Rebuilt from the versions that were stored. Not what anyone was shown: never use it to say what a clinician saw."},
+                "left_out": {"type": "array", "items": {"enum": crate::controllers::LEFT_OUT}, "description": "What could have changed what was seen, and is not here."},
+                "as_at": {"type": "string", "description": "UTC."},
+                "read_at": {"type": "string", "description": "UTC."},
+                "adjustments": {"type": "array", "items": {"$ref": "#/components/schemas/AdjustmentAsAt"}}
+            }
         }
     })
 }
@@ -3371,6 +3409,12 @@ const READS: &[(&str, &str, &str, &[&str])] = &[
         "AdjustmentList",
         &[],
     ),
+    (
+        "GET",
+        "/api/patients/{id}/adjustments/as-at",
+        "AdjustmentsAsAt",
+        &["time"],
+    ),
     ("GET", "/api/patients/{id}/death", "DeathAnswer", &[]),
     (
         "GET",
@@ -4692,6 +4736,7 @@ mod tests {
             "/api/patients/{id}/compatibility-typing/as-at",
             "/api/patients/{id}/treatment-refusals/as-at",
             "/api/patients/{id}/implants/as-at",
+            "/api/patients/{id}/adjustments/as-at",
         ] {
             let get = &doc["paths"][path]["get"];
             let time = get["parameters"]
@@ -4752,6 +4797,41 @@ mod tests {
         assert_eq!(keys(&list), properties("AllergyList"));
         assert_eq!(list["summary"]["state"], "active");
         assert!(list["statement"].is_null());
+    }
+
+    #[test]
+    fn the_adjustments_as_at_schema_names_the_fields_the_handler_sends() {
+        use crate::controllers::adjustments::{AdjustmentsAsAt, ListedAt};
+        let then = crate::adjustments_store::AdjustmentAt {
+            stored: crate::adjustments_store::StoredAdjustment {
+                id: "a".into(),
+                patient_id: "p".into(),
+                version: 1,
+                author: "a".into(),
+                recorded_at: "t".into(),
+                adjustment: serde_json::from_value(serde_json::json!({
+                    "code": "braille", "note": null, "status": "active", "review_by": null, "reason": "r"
+                }))
+                .unwrap(),
+                category: "communication".into(),
+                display: "Braille".into(),
+                overdue: false,
+            },
+            changed_since: false,
+        };
+        let past = serde_json::to_value(AdjustmentsAsAt {
+            basis: crate::controllers::RECONSTRUCTION,
+            left_out: crate::controllers::LEFT_OUT,
+            as_at: "t".into(),
+            read_at: "t".into(),
+            adjustments: vec![ListedAt {
+                then,
+                from_merged_record: false,
+            }],
+        })
+        .unwrap();
+        assert_eq!(keys(&past), properties("AdjustmentsAsAt"));
+        assert_eq!(keys(&past["adjustments"][0]), properties("AdjustmentAsAt"));
     }
 
     #[test]

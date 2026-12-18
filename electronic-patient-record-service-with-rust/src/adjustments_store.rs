@@ -113,6 +113,55 @@ pub async fn list(
     rows.iter().map(|r| row_to_stored(r, today)).collect()
 }
 
+/// An adjustment as it stood at a past time.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct AdjustmentAt {
+    /// The version that was current then. `overdue` is whether its date had passed **then**, on the site's day.
+    #[serde(flatten)]
+    pub stored: StoredAdjustment,
+    /// Whether a later version has been written since, so that this is no longer what the record says.
+    pub changed_since: bool,
+}
+
+/// The adjustments of a patient record as they stood at `at` (EH-2): for each, the latest version written by then, with
+/// those of the records that were merged into this one **then**, newest first. One first written later is not there, and
+/// one ended later is there as it was. `day` is the site's day at that time.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn list_at(
+    db: impl Into<Db<'_>>,
+    patient_id: &str,
+    at: jiff::Timestamp,
+    day: jiff::civil::Date,
+) -> Result<Vec<AdjustmentAt>, StoreError> {
+    let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let records = ids::uuids(&links::linked_ids_at(&mut *conn, patient_id, at).await?);
+    let rows = sqlx::query(AssertSqlSafe(format!(
+        "SELECT {COLUMNS},
+                 EXISTS (SELECT 1 FROM adjustment_versions n
+                         WHERE n.adjustment_id = v.adjustment_id AND n.version > v.version) AS changed_since
+                 FROM (SELECT DISTINCT ON (adjustment_id) * FROM adjustment_versions
+                       WHERE patient_id = ANY($1::uuid[]) AND recorded_at <= $2
+                       ORDER BY adjustment_id, version DESC) v
+                 ORDER BY recorded_at DESC, adjustment_id"
+    )))
+    .bind(records)
+    .bind(crate::pg_time::PgTimestamp(at))
+    .fetch_all(&mut *conn)
+    .await
+    .map_err(db_err)?;
+    rows.iter()
+        .map(|row| {
+            Ok(AdjustmentAt {
+                stored: row_to_stored(row, day)?,
+                changed_since: row.try_get("changed_since").map_err(db_err)?,
+            })
+        })
+        .collect()
+}
+
 /// The most overdue checks a listing returns.
 pub const OVERDUE_LIMIT: u64 = 50;
 

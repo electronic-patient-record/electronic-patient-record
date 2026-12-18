@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 /// Files that build SQL, with how many `AssertSqlSafe(` calls each holds. Raise a count only after reading the new
 /// call and checking that nothing from a request reaches its text.
 const REVIEWED: &[(&str, usize)] = &[
-    ("src/adjustments_store.rs", 6),
+    ("src/adjustments_store.rs", 7),
     ("src/allergies.rs", 8),
     ("src/amendments_store.rs", 4),
     ("src/api_tokens_store.rs", 2),

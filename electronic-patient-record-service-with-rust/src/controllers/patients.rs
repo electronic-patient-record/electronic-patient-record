@@ -934,6 +934,7 @@ pub fn routes() -> Routes {
             post(super::results::sign_off),
         )
         .add("/{id}/adjustments", get(super::adjustments::list))
+        .add("/{id}/adjustments/as-at", get(super::adjustments::as_at))
         .add("/{id}/adjustments", post(super::adjustments::create))
         .add(
             "/{id}/adjustments/{adjustment_id}",

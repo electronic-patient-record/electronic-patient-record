@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Reasonable adjustments as they stood at a past time (EH-15, in part)
+
+- **Added, clinical:** `GET /api/patients/{id}/adjustments/as-at?time=` gives the adjustments as they were stored at a past time, with the merges of then, whether a check was overdue then, and whether the record has changed since (H-068). The access decision is today's, as for the list.
+- **Not done / not verified:** no screen shows it yet. It says what was stored, not whether a need was met. The words for a code are today's. No clinician, and nobody who uses adjustments, has read the rules. Observations, results and referrals have no such read.
+
 ## 2026-12-18 - Tests no longer draw the same birth date by chance
 
 - **Fixed (tests only):** CI run 50341205883 failed with 409 "possible duplicate" in `http_audit_refusal`, the third such failure. Tests drew birth dates at random and their made-up names end alike, so two patients sometimes looked like one person and the duplicate check refused the second, as it should. Every such test now takes its date from `tests/birth_dates`, which gives no date twice in a run and only days 16 to 28; a test refuses a new random date, and a written out birth date with one of those days.

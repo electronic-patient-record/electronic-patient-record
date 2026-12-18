@@ -21,8 +21,8 @@ no network, database or compilation; counts are source lines, not test runs):
 | Matcher version | 0.10.0 | `version` in the matcher `Cargo.toml` |
 | Front-end version | 0.2.0 | `version` in the front-end `package.json` |
 | Migrations | 57 | files named `*.sql` in `migrations` |
-| Route registrations | 167 | `.add(` calls in `src/controllers/*.rs` |
-| Service tests | 1300, plus 344 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
+| Route registrations | 168 | `.add(` calls in `src/controllers/*.rs` |
+| Service tests | 1302, plus 345 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
 | Matcher tests | 157, plus 0 `#[ignore]`d | the same patterns in the matcher |
 | Front-end unit tests (vitest) | 607 | `it(` / `test(` lines in `tests/unit` |
 | Front-end end-to-end tests (Playwright) | 199 | `test(` lines in `tests/e2e` |

@@ -2,6 +2,7 @@
 //! [`crate::adjustments_store`], and the spec is `spec/reasonable-adjustments/index.md`.
 //!
 //! - `GET  /api/patients/{id}/adjustments`: every adjustment, ended ones included.
+//! - `GET  /api/patients/{id}/adjustments/as-at?time=`: those on the record at a past time (EH-2).
 //! - `POST /api/patients/{id}/adjustments`: record one, `{code, note?, review_by?, reason}`.
 //! - `PUT  /api/patients/{id}/adjustments/{adjustment_id}`: review or end one,
 //!   `{expected_version, action, review_by?, reason}`.
@@ -14,16 +15,19 @@
 //! acting is the token, never the body.** A write and its audit row are one transaction; the audit row
 //! holds ids, versions and statuses, never a code, a note or a reason.
 
-use super::common::{Access, audit_resource, authorize, begin, commit, purpose_of, with_records};
+use super::common::{
+    Access, AsAtQuery, LEFT_OUT, RECONSTRUCTION, audit_resource, authorize, begin, commit,
+    purpose_of, with_records,
+};
 use crate::adjustments::{self, Change};
 use crate::adjustments_store::{self as store, StoredAdjustment};
 use crate::api_error::ApiError;
 use crate::audit::Action;
 use crate::auth::Agent;
-use crate::patients_store::StoreError;
+use crate::patients_store::{self, StoreError};
 use crate::policy::{self, Purpose, Resource, Role, Subject};
 use crate::pool::Pool;
-use axa::extract::{Json, Path};
+use axa::extract::{Json, Path, Query};
 use axa::prelude::*;
 use axum::{
     Extension,
@@ -179,6 +183,106 @@ pub(super) async fn list(
         Ok(list) => Json(list).into_response(),
         Err(e) => e.into_response(),
     }
+}
+
+/// One adjustment as it stood at a past time, and whether it was on a record that was merged into this one then.
+#[derive(Debug, Serialize)]
+pub struct ListedAt {
+    /// The adjustment as it stood.
+    #[serde(flatten)]
+    pub then: store::AdjustmentAt,
+    /// True when it is recorded on a record that was merged into this one then.
+    pub from_merged_record: bool,
+}
+
+/// A patient's adjustments as they stood at a past time.
+#[derive(Debug, Serialize)]
+pub struct AdjustmentsAsAt {
+    /// What this is: rebuilt from stored versions, never what was shown (AG-7).
+    pub basis: &'static str,
+    /// What it leaves out.
+    pub left_out: [&'static str; 5],
+    /// The time asked for (UTC).
+    pub as_at: String,
+    /// When this was read (UTC). It is not the record as it stands now.
+    pub read_at: String,
+    /// Every adjustment that had been written by then, at its version of then, newest first. None is what had been
+    /// stored, never that the person needed nothing.
+    pub adjustments: Vec<ListedAt>,
+}
+
+/// `GET /api/patients/{id}/adjustments/as-at?time=`: what the record said a person needed at a past time, for example on
+/// the day of a visit (EH-2). The access decision is today's, and the same as for the list. Audited with the time and the
+/// count.
+pub(super) async fn as_at(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+    Path(patient): Path<String>,
+    Query(query): Query<AsAtQuery>,
+) -> Response {
+    let read = async {
+        let purpose = purpose_of(&headers)?;
+        authorize(
+            &ctx.pool(),
+            &agent,
+            &subject,
+            Resource::Adjustment,
+            policy::Action::Search,
+            purpose,
+            Some(&patient),
+        )
+        .await?;
+        let now = jiff::Timestamp::now();
+        let at = query.instant(now)?;
+        let known = match patients_store::current(&ctx.pool(), &patient).await {
+            Ok(p) => p,
+            Err(e) => {
+                if let Some(r) = refused(&ctx, &agent, purpose, Action::Read, &e).await {
+                    return Err(r);
+                }
+                return Err(failure(e));
+            }
+        };
+        let day = crate::site::zone().to_datetime(at).date();
+        let found = store::list_at(&ctx.pool(), &known.id, at, day)
+            .await
+            .map_err(failure)?;
+        let as_at = crate::clock::rfc3339_micros(at);
+        audit_resource(
+            &ctx.pool(),
+            &agent,
+            Access {
+                action: Action::Read,
+                outcome: 0,
+                purpose,
+                resource: "Adjustment",
+                patient_id: Some(&known.id),
+            },
+            with_records(
+                serde_json::json!({ "adjustments": found.len(), "as_at": as_at }),
+                &known.id,
+                found.iter().map(|a| a.stored.patient_id.as_str()),
+            ),
+        )
+        .await?;
+        Ok(Json(AdjustmentsAsAt {
+            basis: RECONSTRUCTION,
+            left_out: LEFT_OUT,
+            as_at,
+            read_at: crate::clock::rfc3339_micros(now),
+            adjustments: found
+                .into_iter()
+                .map(|then| ListedAt {
+                    from_merged_record: then.stored.patient_id != known.id,
+                    then,
+                })
+                .collect(),
+        })
+        .into_response())
+    };
+    read.await.unwrap_or_else(|e: ApiError| e.into_response())
 }
 
 /// `POST /api/patients/{id}/adjustments`: record one. The author is the token.

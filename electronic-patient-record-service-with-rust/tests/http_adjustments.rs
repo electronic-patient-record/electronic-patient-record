@@ -127,6 +127,15 @@ async fn who_may_record_review_and_end_an_adjustment() {
                 "{}",
                 refused.text()
             );
+            // Nor as at a time: who may not see the list now may not see the one of then.
+            let (h, v) = bearer(who);
+            let now = electronic_patient_record::clock::rfc3339_micros(jiff::Timestamp::now());
+            let past = server
+                .get(&format!("{path}/as-at?time={now}"))
+                .add_header(h, v)
+                .add_header(purpose.clone(), ops.clone())
+                .await;
+            assert_eq!(past.status_code(), StatusCode::FORBIDDEN, "{}", past.text());
             let refused = post(who.clone(), json!({ "code": "braille", "reason": "x" })).await;
             assert_eq!(
                 refused.status_code(),
@@ -451,6 +460,119 @@ async fn who_may_record_review_and_end_an_adjustment() {
 .execute(&ctx.pool())
             .await;
         assert!(change.is_err(), "an adjustment was edited");
+    })
+    .await;
+}
+
+/// EH-2: what the record said a person needed at a past time, for example on the day of a visit. One ended since is there
+/// as it was, one written later is not, the merges are those that stood then, and a check is overdue if it was so then.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn the_adjustments_as_at_a_time_are_those_stored_by_then_with_the_merges_of_then() {
+    let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let settings: Vec<(&str, &str)> = vec![("DB_URL", &db_url), ("EPR_REQUIRE_AUTH", "false")];
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        let person = json!({ "names": [{ "family": format!("Needsthen{}", nanos()), "given": ["N"] }], "birth_date": dob() });
+        let mut people = Vec::new();
+        for _ in 0..2 {
+            let made = server
+                .post("/api/patients")
+                .json(&json!({ "patient": person, "override_reason": "adjustment route test" }))
+                .await;
+            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+            people.push(made.json::<Value>()["id"].as_str().unwrap().to_string());
+        }
+        let (kept, gone) = (&people[0], &people[1]);
+        let list = format!("/api/patients/{kept}/adjustments");
+        let then = async |time: &str| {
+            let r = server.get(&format!("{list}/as-at?time={time}")).await;
+            assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+            r.json::<Value>()
+        };
+        let now = || electronic_patient_record::clock::rfc3339_micros(jiff::Timestamp::now());
+
+        let made = server
+            .post(&list)
+            .json(&json!({ "code": "interpreter-spoken", "note": "Polish", "reason": "their daughter said" }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let made = made.json::<Value>();
+        let (id, written) = (made["id"].as_str().unwrap(), made["recorded_at"].as_str().unwrap());
+        assert_eq!(then(written).await["adjustments"][0]["changed_since"], false);
+        let ended = server
+            .put(&format!("{list}/{id}"))
+            .json(&json!({ "expected_version": 1, "action": "end", "reason": "speaks English now" }))
+            .await;
+        assert_eq!(ended.status_code(), StatusCode::OK, "{}", ended.text());
+
+        let past = then(written).await;
+        assert_eq!((&past["basis"], &past["as_at"]), (&json!("reconstruction-of-stored-versions"), &json!(written)));
+        let one = &past["adjustments"][0];
+        assert_eq!((&one["version"], &one["changed_since"], &one["from_merged_record"]), (&json!(1), &json!(true), &json!(false)));
+        assert_eq!((&one["adjustment"]["status"], &one["adjustment"]["note"]), (&json!("active"), &json!("Polish")));
+        assert_eq!(then("2020-01-01T00:00:00Z").await["adjustments"], json!([]));
+
+        // One written in January 2024, to be checked by 1 February: overdue in March, and not yet in January.
+        sqlx::query(
+            "INSERT INTO adjustment_versions (adjustment_id, version, patient_id, recorded_at, author, status, body)
+             SELECT gen_random_uuid(), 1, patient_id, '2024-01-10T00:00:00Z', author, status,
+                    body || '{\"code\": \"braille\", \"note\": null, \"review_by\": \"2024-02-01\"}'
+             FROM adjustment_versions WHERE adjustment_id = $1::uuid AND version = 1",
+        )
+        .bind(id)
+        .execute(&ctx.pool())
+        .await
+        .unwrap();
+        for (time, overdue) in [("2024-01-20T12:00:00Z", false), ("2024-03-01T12:00:00Z", true)] {
+            let found = then(time).await;
+            assert_eq!(found["adjustments"].as_array().unwrap().len(), 1, "{time}: {found}");
+            assert_eq!(found["adjustments"][0]["overdue"], overdue, "{time}");
+        }
+
+        // One on another record: on this one only while the two were merged.
+        let r = server
+            .post(&format!("/api/patients/{gone}/adjustments"))
+            .json(&json!({ "code": "hoist", "reason": "seen in clinic" }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+        let apart = now();
+        let merge = electronic_patient_record::links::merge(&ctx.pool(), kept, gone, "admin", "same person")
+            .await
+            .expect("merge");
+        electronic_patient_record::links::unmerge(&ctx.pool(), kept, gone, "admin", "different people")
+            .await
+            .expect("unmerge");
+        let others = |answer: &Value| -> Vec<Value> {
+            answer["adjustments"].as_array().unwrap().iter()
+                .filter(|a| a["adjustment"]["code"] == "hoist")
+                .map(|a| a["from_merged_record"].clone())
+                .collect()
+        };
+        assert!(others(&then(&apart).await).is_empty(), "not merged yet");
+        assert_eq!(others(&then(&merge.recorded_at).await), [json!(true)], "merged then");
+        assert!(others(&then(&now()).await).is_empty(), "apart again");
+
+        for bad in ["", "?time=2026-01-01", "?time=2999-01-01T00:00:00Z"] {
+            let r = server.get(&format!("{list}/as-at{bad}")).await;
+            assert_eq!(r.status_code(), StatusCode::BAD_REQUEST, "{bad}: {}", r.text());
+        }
+        let r = server
+            .get(&format!("/api/patients/00000000-0000-4000-8000-000000000000/adjustments/as-at?time={written}"))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::NOT_FOUND);
+
+        // The audit rows say which time was asked for, and neither the need nor why.
+        let rows = sqlx::query("SELECT detail::text AS d FROM audit_events WHERE patient_ref = $1 AND detail->>'as_at' = $2")
+            .bind(format!("Patient/{kept}"))
+            .bind(written)
+            .fetch_all(&ctx.pool())
+            .await
+            .unwrap();
+        assert_eq!(rows.len(), 2);
+        for row in rows {
+            let detail = row.get::<String, _>("d");
+            assert!(!["Polish", "interpreter", "daughter"].iter().any(|s| detail.contains(s)), "{detail}");
+        }
     })
     .await;
 }
