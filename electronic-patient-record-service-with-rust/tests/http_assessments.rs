@@ -242,13 +242,19 @@ async fn one_recorded_by_mistake_is_marked_stays_in_the_list_and_keeps_who_recor
             r.json::<Value>()["assessments"].clone()
         };
         let mut people = Vec::new();
+        // The first two are one person registered twice, so that the matcher always agrees to merge them.
+        let one_person = (format!("mark{}", nanos()), dob());
         for n in 0..3 {
-            let family = format!("mark{n}x{}", nanos());
+            let (family, born) = if n < 2 {
+                one_person.clone()
+            } else {
+                (format!("other{}", nanos()), dob())
+            };
             let (s, t) = send(&admin, "/api/patients", json!({ "patient": serde_json::to_value(Patient {
                 names: vec![HumanName { family: Some(family.clone()), given: vec![family] }],
-                birth_date: Some(dob()),
+                birth_date: Some(born),
                 ..Default::default()
-            }).unwrap() })).await;
+            }).unwrap(), "override_reason": "test setup" })).await;
             assert_eq!(s, StatusCode::CREATED, "{t}");
             let pid = serde_json::from_str::<Value>(&t).unwrap()["id"].as_str().unwrap().to_string();
             for sub in [NURSE, CLINICIAN] {

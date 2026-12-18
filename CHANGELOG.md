@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - A test that merged two unlike records by luck no longer does
+
+- **Fixed (a test only):** `http_assessments.rs` merged two records with different names and birth dates and counted on the matcher to score them high enough. The names come from the clock, so it failed now and then; a gate stopped on it (score 0.60). The two records are now one person registered twice, as in the other merge tests. Nothing in the service changed.
+- **Not done / not verified:** on a database kept between runs, two runs can still draw the same birth date for a patient and be refused as a possible duplicate. Use a fresh one for the whole suite.
+
 ## 2026-12-18 - A result withdrawn after its sign-off says what was signed (EC-3; H-050)
 
 - **Fixed:** a result entered in error after someone signed it off was listed with no signed version, so nothing showed what the signer may have acted on. `signed_version` is now given for it too.
