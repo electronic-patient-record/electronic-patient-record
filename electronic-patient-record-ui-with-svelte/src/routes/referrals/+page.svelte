@@ -12,6 +12,7 @@
   } from "#lib/referral-worklist.js";
   import { refreshWorklistCount } from "#lib/feed-count.svelte.js";
   import DataAge from "#lib/DataAge.svelte";
+  import DrillMark from "#lib/DrillMark.svelte";
   import { ListRead } from "#lib/list-read.svelte.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
@@ -94,6 +95,7 @@
     <ul>
       {#each items as i (i.referral_id)}
         <li>
+          <DrillMark drill={i.drill} />
           <strong>{itemHeadline(i, siteZone)}</strong>
           <a href={localizePath(`/patients/${i.patient_id}`, locale)}>
             {TEXT.wlOpen}

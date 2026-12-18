@@ -7,6 +7,7 @@
   import { loadOwnWatchList, type Pointer } from "#lib/watch-list.js";
   import { Busy } from "#lib/busy.svelte.js";
   import DataAge from "#lib/DataAge.svelte";
+  import DrillMark from "#lib/DrillMark.svelte";
   import { ListRead } from "#lib/list-read.svelte.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
@@ -64,6 +65,7 @@
     <ul>
       {#each lapsed as i (i.id)}
         <li>
+          <DrillMark drill={i.drill} />
           {TEXT.myWatchLapsedOn.replace("{until}", ltr(i.until ?? ""))}
           <a href={localizePath(`/patients/${i.patient_id}`, locale)}>
             {TEXT.myWatchLapsedOpen}
@@ -82,6 +84,7 @@
     <ul>
       {#each items as i (i.id)}
         <li>
+          <DrillMark drill={i.drill} />
           {TEXT.myWatchSince.replace("{since}", siteWhenText(i.since))}
           {#if i.until}· {TEXT.watchUntil.replace("{until}", ltr(i.until))}{/if}
           <a href={localizePath(`/patients/${i.patient_id}`, locale)}>

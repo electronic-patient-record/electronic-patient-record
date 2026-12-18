@@ -73,6 +73,8 @@ export interface DueDisclosure {
   version: number;
   review_on: string;
   told: "no" | "not-yet";
+  /** A drill or test record, not a real patient (EC-10). Absent from an older API. */
+  drill?: boolean;
 }
 export interface DueList {
   items: DueDisclosure[];
@@ -87,6 +89,7 @@ const DUE = object<DueList>({
       version: count,
       review_on: text,
       told: word<"no" | "not-yet">("no", "not-yet"),
+      drill: maybe(flag),
     }),
   ),
   limit: count,

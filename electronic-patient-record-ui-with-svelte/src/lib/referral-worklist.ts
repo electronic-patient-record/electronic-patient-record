@@ -31,6 +31,8 @@ export type WorkItem = {
   recorded_at: string;
   /** When the wait counts from: when it was made, for a request typed later (CA-9). */
   waiting_since?: string;
+  /** A drill or test record, not a real patient (EC-10). Absent from an older API. */
+  drill?: boolean;
 };
 
 /** "Declined · 2026-10-21 09:00 UTC": what came back and when, or what has not and since when. */
@@ -101,6 +103,7 @@ const WORKLIST = object<Worklist>({
       ),
       recorded_at: text,
       waiting_since: maybe(text),
+      drill: maybe(flag),
     }),
   ),
   limit: count,

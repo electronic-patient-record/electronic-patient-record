@@ -19,7 +19,7 @@
   import { bannerDeath, type DeathLoad } from "./death.js";
   import { bannerAdjustments, type AdjustmentLoad } from "./adjustments.js";
   import { bannerRefusals, type RefusalLoad } from "./treatment-refusals.js";
-  import { ltr, TEXT } from "./i18n.js";
+  import { firstSentence, ltr, TEXT } from "./i18n.js";
 
   // `purpose` is the purpose of use the photo is fetched under: "my record" passes
   // `patient-access`; staff pages leave it to the picker.
@@ -97,7 +97,6 @@
   // A small or zoomed screen has no room for the whole banner to stay (H-070): the banner scrolls with the page and
   // this strip stays: whose record it is, what it must not be taken for, and allergies. Hidden from a screen reader,
   // which has the banner itself; and not shown at all on a large screen, where the banner stays.
-  const firstSentence = (text: string) => text.split(/[.。।]\s/)[0] ?? text;
   const strip = $derived({
     allergies: stripAllergies(allergies, stored.site_time_zone),
     // A refusal stays in sight, as allergies do; so does a list that could not be read.

@@ -29,6 +29,8 @@ export interface OverdueReview {
   version: number;
   review_by: string;
   contact_held: boolean;
+  /** A drill or test record, not a real patient (EC-10). Absent from an older API. */
+  drill?: boolean;
 }
 
 /** The catalogue, by category. `tests/unit/adjustments.test.ts` fails if it differs from the service's. */
@@ -274,6 +276,7 @@ const OVERDUE = object<OverdueList>({
       version: count,
       review_by: text,
       contact_held: flag,
+      drill: maybe(flag),
     }),
   ),
   limit: count,

@@ -267,6 +267,13 @@ export function currentLocale(): Locale {
 }
 
 /**
+ * The first sentence of a text, without its full stop: what must be said where there is no room for the rest. Chinese and
+ * Japanese put no space after a full stop.
+ */
+export const firstSentence = (text: string): string =>
+  text.split(/[.।۔]\s|。/)[0] ?? text;
+
+/**
  * `value` (a date, a time, a number with spaces or a unit, a code) as it must be read: left to right. After Arabic
  * letters a browser lays such text out in reversed groups, "943 476 5919" as "5919 476 943" and "1980-03-14" as
  * "14-03-1980" (CQ-74), so in a right-to-left locale it is put between Unicode isolates (U+2066, U+2069). In every

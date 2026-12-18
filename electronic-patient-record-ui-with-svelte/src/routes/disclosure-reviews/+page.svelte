@@ -6,6 +6,7 @@
   import { loadDueDisclosures, type DueDisclosure } from "#lib/disclosures.js";
   import { Busy } from "#lib/busy.svelte.js";
   import DataAge from "#lib/DataAge.svelte";
+  import DrillMark from "#lib/DrillMark.svelte";
   import { ListRead } from "#lib/list-read.svelte.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
@@ -64,6 +65,7 @@
     <ul>
       {#each items as i (i.disclosure_id)}
         <li>
+          <DrillMark drill={i.drill} />
           <strong>{TEXT.dvDue.replace("{day}", ltr(i.review_on))}</strong>
           · {TEXT.dcToldWords[i.told]}
           <a

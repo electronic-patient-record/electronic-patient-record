@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The worklists say which entries are drills (EC-10; H-033)
+
+- **Added, clinical:** on tasks, referral replies, my watch list, overdue checks, disclosures to look at again and reports of death, an entry of a drill or test record begins with "DRILL — NOT A REAL PATIENT".
+- **Fixed:** the strip that stays at the top of a small window shows the first sentence of a warning. In Chinese, Japanese and Urdu it showed all of it, because their full stops were not seen.
+- **Not done / not verified:** the list of emergency access to review and the tab title do not say it, and the counts in the navigation include drills. An older service does not send the flag, and then nothing is said. Tested with stubbed answers, not against a real service. No speaker has read the words (machine-written, 21 languages).
+
 ## 2026-12-18 - The service marks drill records on every worklist (EC-10; H-033)
 
 - **Added, clinical:** every entry of the six worklists (tasks, referral replies, my watch list, overdue checks, disclosures to look at again, reports of death) has `drill`, true when the patient is a drill or test record. The lists carry no name, so a drill's task looked like any other.

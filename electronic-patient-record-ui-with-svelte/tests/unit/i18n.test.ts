@@ -4,6 +4,7 @@ import PatientBanner from "../../src/lib/PatientBanner.svelte";
 import {
   currentLocale,
   ENGLISH,
+  firstSentence,
   ltr,
   REGION_WORDS,
   REVIEW,
@@ -338,5 +339,27 @@ describe("ltr", () => {
       );
       expect(ltr(""), locale).toBe("");
     }
+  });
+});
+
+describe("the first sentence, where there is no room for the rest (EC-10, H-033)", () => {
+  const all = Object.entries({ en: STRINGS, ...TABLES });
+  it("is cut at the full stop of every language", () => {
+    expect(all).toHaveLength(22);
+    for (const [locale, table] of all)
+      for (const key of [
+        "bannerDrill",
+        "bannerTemporaryIdentity",
+        "bannerMerged",
+      ] as const) {
+        const short = firstSentence(table[key]);
+        expect(short.length, `${locale} ${key}`).toBeGreaterThan(5);
+        expect(short, `${locale} ${key}`).not.toMatch(/[.。।۔]/);
+        expect(table[key].startsWith(short)).toBe(true);
+      }
+  });
+
+  it("is all of a text that has only one", () => {
+    expect(firstSentence("Only one")).toBe("Only one");
   });
 });

@@ -132,6 +132,8 @@ export interface WaitingReport {
   patient_id: string;
   version: number;
   reported_at: string;
+  /** A drill or test record, not a real patient (EC-10). Absent from an older API. */
+  drill?: boolean;
 }
 
 export interface DeathLoad {
@@ -295,6 +297,7 @@ const WAITING = object<WaitingList>({
       patient_id: text,
       version: count,
       reported_at: text,
+      drill: maybe(flag),
     }),
   ),
   limit: count,

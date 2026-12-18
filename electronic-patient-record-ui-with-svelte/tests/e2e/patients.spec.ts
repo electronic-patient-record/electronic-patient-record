@@ -9275,6 +9275,49 @@ for (const [path, shown, answer] of LISTS)
     await expect(again).toHaveCount(0);
   });
 
+for (const [path, , answer] of LISTS.filter(([p]) => !p.startsWith("admin/")))
+  test(`the ${path} list says which entry is of a drill record (EC-10, H-033)`, async ({
+    page,
+  }) => {
+    // Beside each entry, first a second one of a drill record, then one from a service that does not say.
+    const beside = (rows: Json[]) =>
+      rows.flatMap((row) => {
+        const id = Object.keys(row)[0]!;
+        return [
+          { ...row, drill: false },
+          { ...row, [id]: "d", drill: true },
+          { ...row, [id]: "o" },
+        ];
+      });
+    const given = answer() as { items: Json[]; lapsed?: Json[] };
+    const api = LIST_API[path] ?? path;
+    await page.route(
+      (url) => url.pathname.endsWith(`/api/proxy/api/${api}`),
+      (route) =>
+        json(route, 200, {
+          limit: 50,
+          more: false,
+          ...given,
+          items: beside(given.lapsed ?? given.items),
+          ...(given.lapsed ? { lapsed: beside(given.lapsed) } : {}),
+        }),
+    );
+    await page.goto(`/en-001/${path}`);
+    const lists = page
+      .getByRole("main")
+      .getByRole("list")
+      .filter({ has: page.getByRole("listitem") });
+    await expect(lists).toHaveCount(given.lapsed ? 2 : 1);
+    for (const list of await lists.all()) {
+      const rows = list.getByRole("listitem");
+      await expect(rows).toHaveCount(3);
+      await expect(rows.nth(0)).not.toContainText("DRILL");
+      await expect(rows.nth(1)).toContainText("DRILL — NOT A REAL PATIENT");
+      await expect(rows.nth(2)).not.toContainText("DRILL");
+    }
+    await axe(page);
+  });
+
 for (const sheet of ["emergency", "summary"])
   test(`the ${sheet} page says when it was read, says when that is old, and keeps what it shows when it cannot be read again (EC-12)`, async ({
     page,

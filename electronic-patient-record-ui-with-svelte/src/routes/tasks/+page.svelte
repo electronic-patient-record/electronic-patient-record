@@ -13,6 +13,7 @@
     type TaskItem,
   } from "#lib/tasks.js";
   import DataAge from "#lib/DataAge.svelte";
+  import DrillMark from "#lib/DrillMark.svelte";
   import { ListRead } from "#lib/list-read.svelte.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
@@ -151,6 +152,7 @@
     <ul>
       {#each items as t (t.id)}
         <li>
+          <DrillMark drill={t.drill} />
           <strong>{t.title}</strong>
           <p>
             {overdue(t.due_on, today)
