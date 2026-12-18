@@ -1,7 +1,15 @@
 // How many refused HL7 messages wait, shown in the navigation on the admin pages only. Each fetch is
 // an audited search of the queue on the server, so it is not made on other pages, and a role that
 // may not see the queue (any status but 200) shows nothing.
-import { call } from "./api.js";
+import { read } from "./api.js";
+import { count, object } from "./shape.js";
+
+const OPEN = object<{ open: number }>({ open: count });
+/** How many wait, or null when that is not known: any status but 200, or an answer that is no count. */
+async function openCount(path: string): Promise<number | null> {
+  const res = await read(path, OPEN);
+  return res.status === 200 ? res.body.open : null;
+}
 
 /**
  * Whether the refused-message count is fetched on this path: the queue itself and a patient's access
@@ -19,11 +27,7 @@ export function isAdminPage(pathname: string): boolean {
 export const feedCount = $state<{ open: number | null }>({ open: null });
 
 export async function refreshFeedCount(): Promise<void> {
-  const res = await call<{ open: number }>("GET", "/api/feed/refusals/count");
-  feedCount.open =
-    res.status === 200 && Number.isInteger(res.body?.open)
-      ? res.body.open
-      : null;
+  feedCount.open = await openCount("/api/feed/refusals/count");
 }
 
 // How many inbound referral messages wait unmatched (PC-2). Same rules as the feed count: admin pages only,
@@ -33,11 +37,7 @@ export const referralQueueCount = $state<{ open: number | null }>({
 });
 
 export async function refreshReferralQueueCount(): Promise<void> {
-  const res = await call<{ open: number }>("GET", "/api/referral-queue/count");
-  referralQueueCount.open =
-    res.status === 200 && Number.isInteger(res.body?.open)
-      ? res.body.open
-      : null;
+  referralQueueCount.open = await openCount("/api/referral-queue/count");
 }
 
 /** Whether the referral-reply count is fetched on this path: the list itself and a patient's record, where a
@@ -66,23 +66,12 @@ export const deathReportsCount = $state<{ open: number | null }>({
 });
 
 export async function refreshDeathReportsCount(): Promise<void> {
-  const res = await call<{ open: number }>("GET", "/api/death-reports/count");
-  deathReportsCount.open =
-    res.status === 200 && Number.isInteger(res.body?.open)
-      ? res.body.open
-      : null;
+  deathReportsCount.open = await openCount("/api/death-reports/count");
 }
 
 // How many of this person's referrals have an answer they have not seen (H-044). Any status but 200 shows nothing.
 export const worklistCount = $state<{ open: number | null }>({ open: null });
 
 export async function refreshWorklistCount(): Promise<void> {
-  const res = await call<{ open: number }>(
-    "GET",
-    "/api/referrals/worklist/count",
-  );
-  worklistCount.open =
-    res.status === 200 && Number.isInteger(res.body?.open)
-      ? res.body.open
-      : null;
+  worklistCount.open = await openCount("/api/referrals/worklist/count");
 }

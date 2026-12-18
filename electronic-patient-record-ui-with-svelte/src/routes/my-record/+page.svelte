@@ -1,6 +1,6 @@
 <script lang="ts">
   import NationalNumbers from "#lib/NationalNumbers.svelte";
-  import { call, commonProblem, fetchBlob } from "#lib/api.js";
+  import { commonProblem, fetchBlob } from "#lib/api.js";
   import { loadAllergies, type AllergyLoad } from "#lib/allergies.js";
   import { loadAdjustments, type AdjustmentLoad } from "#lib/adjustments.js";
   import AdjustmentsSection from "#lib/AdjustmentsSection.svelte";
@@ -16,13 +16,16 @@
     NO_FILTER,
     whenText,
     type LogFilter,
+    loadLogPage,
     type LogPage,
   } from "#lib/access-log.js";
   import { Busy } from "#lib/busy.svelte.js";
   import { logFormStrings } from "#lib/translations.js";
   import {
+    loadOwnRecords,
     nationalNumbersText,
     patientToForm,
+    type OwnRecord,
     type Stored,
   } from "#lib/patient.js";
   import { ltr, TEXT } from "#lib/i18n.js";
@@ -30,13 +33,7 @@
   import { DEFAULT_LOCALE } from "#lib/locales.js";
   import { dataAge } from "#lib/data-age.js";
 
-  type Entry = {
-    relationship: "self" | "proxy";
-    patient: Stored;
-    photo_version?: number | null;
-  };
-
-  let records = $state<Entry[] | null>(null);
+  let records = $state<OwnRecord[] | null>(null);
   let message = $state<string | null>(null);
   let loading = $state(true);
   let allergyById = $state<Record<string, AllergyLoad>>({});
@@ -69,13 +66,7 @@
   // `patient-access`, and the API fixes it for this endpoint too.
   async function load(refresh = false) {
     const ticket = ++sent;
-    const res = await call<{ records: Entry[] }>(
-      "GET",
-      "/api/me/patients",
-      undefined,
-      "patient-access",
-      { background: refresh },
-    );
+    const res = await loadOwnRecords(refresh);
     loading = false;
     if (ticket < decided) return;
     // Only an answer that says what may be shown decides: a failed look leaves an earlier read to arrive.
@@ -174,12 +165,7 @@
       };
       return;
     }
-    const res = await call<LogPage>(
-      "GET",
-      `/api/me/patients/${id}/access-log${q}`,
-      undefined,
-      "patient-access",
-    );
+    const res = await loadLogPage(id, q);
     if (res.status === 200) applied[id] = { ...filter };
     const problem = commonProblem(res.status, res.body);
     const prior = before === undefined ? [] : (logs[id]?.entries ?? []);

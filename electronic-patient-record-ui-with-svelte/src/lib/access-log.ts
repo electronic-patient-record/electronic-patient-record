@@ -1,4 +1,15 @@
 // The patient-visible access log (SE-6): the API's entries, turned into a sentence.
+import {
+  object,
+  list,
+  text,
+  count,
+  flag,
+  word,
+  maybe,
+  type Shape,
+} from "./shape.js";
+import { read } from "./api.js";
 import { ltr, TEXT } from "./i18n.js";
 
 export type LogEntry = {
@@ -223,3 +234,27 @@ export function logCsvQuery(f: LogFilter, zone = "UTC"): string | null {
   const q = logQuery(f, undefined, zone);
   return q === null ? null : `${q}${q ? "&" : "?"}format=csv`;
 }
+
+// What was done, and to what, is shown as it came when the page has no words for it.
+const LOG_PAGE = object<LogPage>({
+  entries: list(
+    object<LogEntry>({
+      id: count,
+      at: text,
+      by: word<LogEntry["by"]>("you", "staff"),
+      roles: maybe(list(text)),
+      organisations: maybe(list(text)),
+      did: text,
+      what: text,
+      refused: flag,
+      purpose: maybe(text) as Shape<string | null>,
+      break_glass: flag,
+    }),
+  ),
+  next: maybe(count) as Shape<number | null>,
+});
+/** One page of the patient's own access log; `query` is a filter's query string, with its question mark, or empty. */
+export const loadLogPage = (patientId: string, query: string) =>
+  read(`/api/me/patients/${patientId}/access-log${query}`, LOG_PAGE, {
+    purpose: "patient-access",
+  });

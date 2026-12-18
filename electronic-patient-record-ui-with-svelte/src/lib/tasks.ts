@@ -1,6 +1,17 @@
 // Tasks that rules made for a team (TL-3): the shapes `GET /api/tasks` answers, and the few rules the page applies.
 // A task is a pointer: the title is the rule's own words, and the record opens through the patient's page.
 
+import {
+  object,
+  list,
+  text,
+  count,
+  flag,
+  word,
+  maybe,
+  type Shape,
+} from "./shape.js";
+import { read } from "./api.js";
 import { calendarDay } from "./patient.js";
 
 /** The record a task came from. */
@@ -83,3 +94,36 @@ export function siteToday(now: Date, zone: string): string {
   const two = (n: number) => String(n).padStart(2, "0");
   return `${d.year}-${two(d.month)}-${two(d.day)}`;
 }
+
+const TASKS = object<TaskList>({
+  team: text,
+  items: list(
+    object<TaskItem>({
+      id: text,
+      version: count,
+      patient_id: text,
+      rule: text,
+      rule_version: count,
+      team: text,
+      status: word<TaskItem["status"]>("open", "done", "cancelled"),
+      title: text,
+      due_on: text,
+      reminders: list(text),
+      source: object<TaskSource>({
+        kind: word<TaskSource["kind"]>(
+          "result",
+          "observation",
+          "referral",
+          "treatment-refusal",
+        ),
+        id: text,
+      }),
+      reminded_on: maybe(text) as Shape<string | null>,
+    }),
+  ),
+  limit: count,
+  more: flag,
+  site_time_zone: text,
+});
+export const loadTasks = (team: string) =>
+  read(`/api/tasks?team=${encodeURIComponent(team)}`, TASKS);

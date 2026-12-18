@@ -2,7 +2,7 @@
   // Anonymous aggregates (AR-1, H-093; UNREVIEWED wording): counts across the whole service for the
   // aggregate-reporter role. The page declares the reporting purpose itself, as "My record" declares patient access.
   // A suppressed count says so and never reads as zero. Anyone else is told they may not, which never reads as none.
-  import { call, commonProblem } from "#lib/api.js";
+  import { commonProblem } from "#lib/api.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE } from "#lib/locales.js";
   import { TEXT } from "#lib/i18n.js";
@@ -10,7 +10,7 @@
     type AggregateReport,
     isKnownMeasure,
     largestHidden,
-    REPORTING,
+    loadAggregates,
     shownCount,
   } from "#lib/aggregates.js";
 
@@ -19,17 +19,12 @@
   let message = $state<string | null>(null);
 
   async function load() {
-    const res = await call<AggregateReport>(
-      "GET",
-      "/api/aggregates",
-      undefined,
-      REPORTING,
-    );
+    const res = await loadAggregates();
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       report = null;
       message = TEXT[problem];
-    } else if (res.status === 200 && Array.isArray(res.body?.measures)) {
+    } else if (res.status === 200) {
       report = res.body;
       message = null;
     } else message = TEXT.error;

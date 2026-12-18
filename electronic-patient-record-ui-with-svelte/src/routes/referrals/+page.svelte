@@ -5,6 +5,7 @@
     acknowledgeBody,
     itemHeadline,
     untimedWarning,
+    loadWorklist,
     type Untimed,
     type WorkItem,
   } from "#lib/referral-worklist.js";
@@ -24,13 +25,7 @@
   let siteZone = $state<string | undefined>(undefined);
 
   async function load() {
-    const res = await call<{
-      items: WorkItem[];
-      limit: number;
-      more?: boolean;
-      untimed?: Untimed;
-      site_time_zone?: string;
-    }>("GET", "/api/referrals/worklist");
+    const res = await loadWorklist();
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       items = null;

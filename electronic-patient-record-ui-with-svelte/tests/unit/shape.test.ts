@@ -1,16 +1,36 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { loadAdjustments } from "../../src/lib/adjustments";
+import { loadConsents, loadRelationships } from "../../src/lib/access";
+import { loadLogPage } from "../../src/lib/access-log";
+import { loadAggregates } from "../../src/lib/aggregates";
+import { loadUnreviewed } from "../../src/lib/break-glass";
+import { loadFeedHealth } from "../../src/lib/feed-health";
+import { loadFeedRefusal, loadFeedRefusals } from "../../src/lib/feed-queue";
+import {
+  loadReferralQueue,
+  loadReferralQueueEntry,
+} from "../../src/lib/referral-queue";
+import { loadWorklist } from "../../src/lib/referral-worklist";
+import { loadTasks } from "../../src/lib/tasks";
+import { loadAdjustments, loadOverdueReviews } from "../../src/lib/adjustments";
 import { loadAllergies } from "../../src/lib/allergies";
 import { loadAmendments } from "../../src/lib/amendments";
 import { call, errorsIn, offersBreakGlass } from "../../src/lib/api";
 import { loadAsked } from "../../src/lib/asking-now";
-import { loadAssertions, loadDeath } from "../../src/lib/death";
+import {
+  loadAssertions,
+  loadDeath,
+  loadWaitingReports,
+} from "../../src/lib/death";
 import { loadJudgements } from "../../src/lib/decision-ability";
-import { loadDisclosures } from "../../src/lib/disclosures";
+import { loadDisclosures, loadDueDisclosures } from "../../src/lib/disclosures";
 import { loadImplants } from "../../src/lib/implants";
-import { readPatient, searchPatients } from "../../src/lib/patient";
+import {
+  readPatient,
+  searchPatients,
+  loadOwnRecords,
+} from "../../src/lib/patient";
 import { loadReferrals } from "../../src/lib/referrals";
 import { RELATIVES } from "../../src/lib/relative-history";
 import { list, maybe, object, text } from "../../src/lib/shape";
@@ -18,7 +38,7 @@ import { loadSpeakers } from "../../src/lib/speakers";
 import { loadSuspicion } from "../../src/lib/suspicions";
 import { loadRefusals } from "../../src/lib/treatment-refusals";
 import { loadHistory, loadObservations } from "../../src/lib/vitals";
-import { loadWatchList } from "../../src/lib/watch-list";
+import { loadWatchList, loadOwnWatchList } from "../../src/lib/watch-list";
 
 // CQ-32: what a page takes an answer for is checked. Two ways to be wrong: a check that lets a garbled answer through
 // (a blank, or an empty list that reads as "nothing here"), and one stricter than the service (a whole list lost). The
@@ -88,8 +108,13 @@ for (const [name, field] of [
   ["Speaker", "views"],
   ["Judgement", "help_given"],
   ["Asked", "leaving_against_advice"],
+  ["ConsentRecord", "kind"],
+  ["ConsentRecord", "provisions"],
 ] as const)
   document.components.schemas[name]!.required!.push(field);
+
+document.components.schemas.ConsentRecord!.properties!.provisions!.items!.required =
+  ["effect", "actors", "purposes", "resources", "labels"];
 
 const FORMS: Record<string, unknown[]> = {
   "AmendmentView.request.state": [
@@ -199,6 +224,33 @@ function samples(schema: Schema, name = ""): unknown[] {
 
 const okBody = (res: { status: number; body: unknown }) =>
   res.status === 200 ? res.body : null;
+
+/** The lists that are not one patient's, or not on the record page, and how each is read. */
+const LISTS: Record<string, () => Promise<{ status: number; body: unknown }>> =
+  {
+    "/api/patients/{id}/relationships": () => loadRelationships("p1"),
+    "/api/patients/{id}/consents": () => loadConsents("p1"),
+    "/api/me/patients": () => loadOwnRecords(false),
+    "/api/me/patients/{id}/access-log": () => loadLogPage("p1", ""),
+    "/api/aggregates": loadAggregates,
+    "/api/break-glass/reviews": loadUnreviewed,
+    "/api/death-reports": loadWaitingReports,
+    "/api/disclosure-reviews": loadDueDisclosures,
+    "/api/feed/health": loadFeedHealth,
+    "/api/feed/refusals": loadFeedRefusals,
+    "/api/feed/refusals/{id}": () => loadFeedRefusal("f1"),
+    "/api/overdue-reviews": loadOverdueReviews,
+    "/api/referral-queue": loadReferralQueue,
+    "/api/referral-queue/{id}": () => loadReferralQueueEntry("q1"),
+    "/api/referrals/worklist": loadWorklist,
+    "/api/tasks": () => loadTasks("nurse"),
+    "/api/watch-list": loadOwnWatchList,
+  };
+
+const resolved = (schema: Schema): Schema =>
+  schema.$ref
+    ? resolved(document.components.schemas[schema.$ref.split("/").at(-1)!]!)
+    : schema;
 
 const READS: Record<string, (id: string) => Promise<unknown>> = {
   allergies: async (id) => (await loadAllergies(id)).data,
@@ -395,6 +447,40 @@ describe("what a clinical read must be (CQ-32)", () => {
     }
   });
 
+  for (const [path, read] of Object.entries(LISTS)) {
+    it(`${path}: every answer the service's document allows, and no garbled one`, async () => {
+      const all = samples(schemaOf(path)) as Record<string, unknown>[];
+      expect(all.length).toBeGreaterThan(3);
+      for (const body of all) {
+        answer(body);
+        expect(await read(), JSON.stringify(body)).toEqual({
+          status: 200,
+          body,
+        });
+      }
+      const whole = all[0]!;
+      const needed =
+        resolved(schemaOf(path)).required?.filter((k) =>
+          Array.isArray(whole[k]),
+        ) ?? [];
+      expect(needed.length, "a list to garble").toBeGreaterThan(0);
+      const garbled: unknown[] = [null, [], {}, "text"];
+      for (const k of needed)
+        garbled.push(
+          { ...whole, [k]: undefined },
+          { ...whole, [k]: {} },
+          { ...whole, [k]: [null] },
+        );
+      for (const body of garbled) {
+        answer(body);
+        expect(await read(), JSON.stringify(body)).toEqual({
+          status: 0,
+          body: null,
+        });
+      }
+    });
+  }
+
   it("a refusal in a state the page does not know is not left out in silence", async () => {
     const refusal = {
       id: "r1",
@@ -471,23 +557,10 @@ describe("the service's reasons", () => {
 const UNCHECKED: Record<string, number> = {
   "src/lib/BreakGlassSection.svelte": 1,
   "src/lib/MergeSection.svelte": 1,
-  "src/lib/feed-count.svelte.ts": 4,
   "src/lib/print.ts": 1,
-  "src/routes/admin/break-glass/+page.svelte": 1,
-  "src/routes/admin/feed/+page.svelte": 3,
-  "src/routes/admin/referral-queue/+page.svelte": 2,
-  "src/routes/aggregates/+page.svelte": 1,
-  "src/routes/death-reports/+page.svelte": 1,
-  "src/routes/disclosure-reviews/+page.svelte": 1,
-  "src/routes/my-record/+page.svelte": 2,
-  "src/routes/overdue-reviews/+page.svelte": 1,
   "src/routes/patients/[id]/+page.svelte": 1,
-  "src/routes/patients/[id]/access/+page.svelte": 2,
   "src/routes/patients/compare/+page.svelte": 1,
   "src/routes/patients/new/+page.svelte": 1,
-  "src/routes/referrals/+page.svelte": 1,
-  "src/routes/tasks/+page.svelte": 1,
-  "src/routes/watch-list/+page.svelte": 1,
 };
 
 describe("the calls still to check", () => {

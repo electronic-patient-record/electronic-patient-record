@@ -2,30 +2,20 @@
   // Disclosures to look at again (OM-4, H-090; UNREVIEWED wording): those the patient was not told of whose day to look
   // again has come, across patients. Pointers and days only: what went, to whom and why open with the record. For the
   // clinical administrator; anyone else is told they may not, which never reads as none due.
-  import { call, commonProblem } from "#lib/api.js";
+  import { commonProblem } from "#lib/api.js";
+  import { loadDueDisclosures, type DueDisclosure } from "#lib/disclosures.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import { ltr, TEXT } from "#lib/i18n.js";
 
-  interface Due {
-    disclosure_id: string;
-    patient_id: string;
-    version: number;
-    review_on: string;
-    told: "no" | "not-yet";
-  }
-
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
-  let items = $state<Due[] | null>(null);
+  let items = $state<DueDisclosure[] | null>(null);
   let limit = $state(50);
   let more = $state(false);
   let message = $state<string | null>(null);
 
   async function load() {
-    const res = await call<{ items: Due[]; limit: number; more: boolean }>(
-      "GET",
-      "/api/disclosure-reviews",
-    );
+    const res = await loadDueDisclosures();
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       items = null;

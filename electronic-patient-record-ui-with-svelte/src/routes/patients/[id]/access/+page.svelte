@@ -20,6 +20,8 @@
     relationshipRecord,
     RESOURCES,
     ROLES,
+    loadConsents as readConsents,
+    loadRelationships,
     type ProxyBasis,
     type ProxyScope,
     type RelationshipKind,
@@ -68,10 +70,7 @@
   async function loadRels() {
     const forId = id;
     const mine = ++relTicket;
-    const res = await call<{ relationships: StoredRelationship[] }>(
-      "GET",
-      `/api/patients/${forId}/relationships`,
-    );
+    const res = await loadRelationships(forId);
     if (forId !== id || mine !== relTicket) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {
@@ -85,10 +84,7 @@
   async function loadConsents() {
     const forId = id;
     const mine = ++consentTicket;
-    const res = await call<{ consents: StoredConsent[] }>(
-      "GET",
-      `/api/patients/${forId}/consents`,
-    );
+    const res = await readConsents(forId);
     if (forId !== id || mine !== consentTicket) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {

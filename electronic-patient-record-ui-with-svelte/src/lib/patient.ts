@@ -4,7 +4,7 @@
 // The edit form shows only some fields. An edit therefore starts from the record as it was read and
 // changes only the fields the person changed (`patchToPatient`): a PUT replaces the whole record, so
 // anything dropped would be deleted from the next version.
-import { call } from "./api.js";
+import { call, read } from "./api.js";
 import type { ConflictCode } from "./conflicts.js";
 import { ltr } from "./i18n.js";
 import { count, flag, list, maybe, object, text, word } from "./shape.js";
@@ -428,3 +428,24 @@ export function comparisonRows(
       norm(field, entered[field]) !== "",
   }));
 }
+
+/** A record the signed-in person may read as the patient, or for them. */
+export interface OwnRecord {
+  relationship: "self" | "proxy";
+  patient: Stored;
+  photo_version?: number | null;
+}
+const OWN_RECORDS = object<{ records: OwnRecord[] }>({
+  records: list(
+    object<OwnRecord>({
+      relationship: word<OwnRecord["relationship"]>("self", "proxy"),
+      patient: PATIENT,
+      photo_version: maybe(count),
+    }),
+  ),
+});
+export const loadOwnRecords = (background: boolean) =>
+  read("/api/me/patients", OWN_RECORDS, {
+    purpose: "patient-access",
+    background,
+  });

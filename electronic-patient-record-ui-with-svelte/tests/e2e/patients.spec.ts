@@ -9953,3 +9953,51 @@ test("each list on a record that arrives garbled says that it failed, and none s
   }
   await axe(page);
 });
+
+test("each list of work, and the patient's own page, says when what arrived is garbled, and none says none (CQ-32)", async ({
+  page,
+}) => {
+  // Every list is missing from a 200, as if a proxy or a fault had answered.
+  const pages: [path: string, api: string, none: string][] = [
+    ["tasks", "tasks?*", "No open tasks for this team."],
+    ["referrals", "referrals/worklist", "No replies are waiting for you."],
+    ["death-reports", "death-reports", "No reports of death are waiting."],
+    ["overdue-reviews", "overdue-reviews", "No checks are overdue."],
+    ["disclosure-reviews", "disclosure-reviews", "None are due a look."],
+    ["watch-list", "watch-list", "Your watch list is empty."],
+    ["admin/feed", "feed/refusals", "No refused messages are waiting."],
+    [
+      "admin/referral-queue",
+      "referral-queue",
+      "No unmatched referral replies are waiting.",
+    ],
+    ["admin/break-glass", "break-glass/reviews", "undefined"],
+    ["aggregates", "aggregates", "undefined"],
+    ["my-record", "me/patients", "undefined"],
+  ];
+  for (const [path, api, none] of pages) {
+    await page.route(`**/api/proxy/api/${api}`, (route) =>
+      json(route, 200, { limit: 50, more: false }),
+    );
+    await page.goto(`/en-001/${path}`);
+    await expect(
+      page.getByText("The request failed.").first(),
+      path,
+    ).toBeVisible();
+    await expect(page.getByText(none), path).toHaveCount(0);
+  }
+
+  // Who may see a record: no relationship and no consent are statements, and neither is made.
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  for (const list of ["relationships", "consents"])
+    await page.route(`**/api/proxy/api/patients/*/${list}`, (route) =>
+      json(route, 200, { [list]: [{ id: "x1" }] }),
+    );
+  await page.goto(`/en-001/patients/${ANN.id}/access`);
+  await expect(page.getByText("The request failed.")).toHaveCount(2);
+  await expect(page.getByText("No relationships recorded.")).toHaveCount(0);
+  await expect(page.getByText("No consent recorded")).toHaveCount(0);
+  await axe(page);
+});

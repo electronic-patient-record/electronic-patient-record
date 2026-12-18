@@ -2,8 +2,17 @@
 // (`active`, `ended`, `lapsed` once its end day has passed) and who may end an entry (its owner only);
 // this file holds no copy of either. An entry always has a reason.
 import { LATE_ENTRY, type LateEntry } from "./allergies.js";
-import { call } from "./api.js";
-import { count, list, maybe, object, text, word, type Shape } from "./shape.js";
+import { call, read } from "./api.js";
+import {
+  count,
+  list,
+  maybe,
+  object,
+  text,
+  word,
+  type Shape,
+  flag,
+} from "./shape.js";
 
 export type WatchState = "active" | "ended" | "lapsed";
 
@@ -78,3 +87,37 @@ export function buildWatchEntry(
     problem: null,
   };
 }
+
+/** One entry on the reader's own list: a pointer, with no reason in it. */
+export interface Pointer {
+  id: string;
+  version: number;
+  patient_id: string;
+  since: string;
+  until: string | null;
+}
+export interface OwnWatchList {
+  items: Pointer[];
+  limit: number;
+  more: boolean;
+  /** Entries whose end day has passed. Required: without it the page would not say that any had lapsed (H-055). */
+  lapsed: Pointer[];
+  lapsed_more: boolean;
+}
+const POINTERS = list(
+  object<Pointer>({
+    id: text,
+    version: count,
+    patient_id: text,
+    since: text,
+    until: orNull,
+  }),
+);
+const OWN = object<OwnWatchList>({
+  items: POINTERS,
+  limit: count,
+  more: flag,
+  lapsed: POINTERS,
+  lapsed_more: flag,
+});
+export const loadOwnWatchList = () => read("/api/watch-list", OWN);

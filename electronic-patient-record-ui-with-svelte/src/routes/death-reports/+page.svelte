@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { call, commonProblem } from "#lib/api.js";
+  import { commonProblem } from "#lib/api.js";
   import { siteWhenText } from "#lib/access-log.js";
-  import type { WaitingReport } from "#lib/death.js";
+  import { loadWaitingReports, type WaitingReport } from "#lib/death.js";
   import { refreshDeathReportsCount } from "#lib/feed-count.svelte.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
@@ -15,12 +15,7 @@
   let siteZone = $state<string | undefined>(undefined);
 
   async function load() {
-    const res = await call<{
-      items: WaitingReport[];
-      limit: number;
-      more: boolean;
-      site_time_zone?: string;
-    }>("GET", "/api/death-reports");
+    const res = await loadWaitingReports();
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       items = null;

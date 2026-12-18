@@ -9,7 +9,7 @@ import {
   type LateEntry,
   type LateSource,
 } from "./allergies.js";
-import { call } from "./api.js";
+import { call, read } from "./api.js";
 import {
   count,
   flag,
@@ -257,3 +257,23 @@ export function adjustmentDetail(a: StoredAdjustment, zone?: string): string {
     : TEXT.adjustmentNoReview;
   return `${TEXT.adjustmentRecorded.replace("{when}", when)} ${review}`;
 }
+
+export interface OverdueList {
+  items: OverdueReview[];
+  limit: number;
+  more: boolean;
+}
+const OVERDUE = object<OverdueList>({
+  items: list(
+    object<OverdueReview>({
+      adjustment_id: text,
+      patient_id: text,
+      version: count,
+      review_by: text,
+      contact_held: flag,
+    }),
+  ),
+  limit: count,
+  more: flag,
+});
+export const loadOverdueReviews = () => read("/api/overdue-reviews", OVERDUE);

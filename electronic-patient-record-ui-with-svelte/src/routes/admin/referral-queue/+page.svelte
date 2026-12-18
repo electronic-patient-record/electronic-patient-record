@@ -6,6 +6,8 @@
     HOWS,
     queueHeadline,
     type How,
+    loadReferralQueue,
+    loadReferralQueueEntry,
     type QueueEntry,
   } from "#lib/referral-queue.js";
   import { readable } from "#lib/feed-queue.js";
@@ -28,12 +30,7 @@
   let idempotencyKey = newIdempotencyKey();
 
   async function load() {
-    const res = await call<{
-      entries: QueueEntry[];
-      limit: number;
-      more?: boolean;
-      site_time_zone?: string;
-    }>("GET", "/api/referral-queue");
+    const res = await loadReferralQueue();
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       open = null;
@@ -59,7 +56,7 @@
       shown = null;
       return;
     }
-    const res = await call<QueueEntry>("GET", `/api/referral-queue/${e.id}`);
+    const res = await loadReferralQueueEntry(e.id);
     const problem = commonProblem(res.status, res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200) {

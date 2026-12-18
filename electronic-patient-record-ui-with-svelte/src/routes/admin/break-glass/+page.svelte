@@ -1,26 +1,9 @@
 <script lang="ts">
+  import { loadUnreviewed, type Grant } from "#lib/break-glass.js";
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem, errorsIn } from "#lib/api.js";
   import { siteWhenText } from "#lib/access-log.js";
   import { TEXT } from "#lib/i18n.js";
-
-  type Grant = {
-    id: string;
-    patient_id: string;
-    subject: string;
-    reason: string;
-    /** The opener's answers (RF-6, PI-10). Null for a grant opened before they were asked; absent from an older API. */
-    emergency?: {
-      threat: "life" | "limb" | "neither" | "not-known";
-      time_to_harm: "minutes" | "hours" | "days" | "not-known";
-      can_be_asked: "yes" | "no" | "not-known";
-      asked_and_said: string | null;
-    } | null;
-    granted_at: string;
-    expires_at: string;
-    /** Unreviewed for longer than the service's limit. Absent from an older API: not overdue. */
-    overdue?: boolean;
-  };
 
   const busy = new Busy();
   let grants = $state<Grant[] | null>(null);
@@ -34,12 +17,7 @@
   let note = $state("");
 
   async function load() {
-    const res = await call<{
-      grants: Grant[];
-      limit?: number;
-      more?: boolean;
-      site_time_zone?: string;
-    }>("GET", "/api/break-glass/reviews");
+    const res = await loadUnreviewed();
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       grants = null;

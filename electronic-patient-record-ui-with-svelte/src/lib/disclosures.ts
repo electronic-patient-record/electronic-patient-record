@@ -1,6 +1,6 @@
 // What was told to someone outside, and whether the patient was told of it, as the API sends it: for the clinician's
 // section and the patient's own page.
-import { call } from "./api.js";
+import { call, read } from "./api.js";
 import {
   anyWord,
   count,
@@ -65,3 +65,31 @@ export const loadDisclosures = (patientId: string) =>
   call("GET", `/api/patients/${patientId}/disclosures`, undefined, undefined, {
     shape: DISCLOSURES,
   });
+
+/** One disclosure whose patient has not been told, that someone must look at again. */
+export interface DueDisclosure {
+  disclosure_id: string;
+  patient_id: string;
+  version: number;
+  review_on: string;
+  told: "no" | "not-yet";
+}
+export interface DueList {
+  items: DueDisclosure[];
+  limit: number;
+  more: boolean;
+}
+const DUE = object<DueList>({
+  items: list(
+    object<DueDisclosure>({
+      disclosure_id: text,
+      patient_id: text,
+      version: count,
+      review_on: text,
+      told: word<"no" | "not-yet">("no", "not-yet"),
+    }),
+  ),
+  limit: count,
+  more: flag,
+});
+export const loadDueDisclosures = () => read("/api/disclosure-reviews", DUE);

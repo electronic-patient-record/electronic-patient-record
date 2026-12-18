@@ -8,8 +8,8 @@
     siteToday,
     sourceAnchor,
     TEAMS,
+    loadTasks,
     type TaskItem,
-    type TaskList,
   } from "#lib/tasks.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
@@ -35,10 +35,7 @@
     const forTeam = team;
     const mine = ++ticket;
     if (!keepMessage) message = null;
-    const res = await call<TaskList>(
-      "GET",
-      `/api/tasks?team=${encodeURIComponent(forTeam)}`,
-    );
+    const res = await loadTasks(forTeam);
     if (forTeam !== team || mine !== ticket) return;
     if (res.status === 403) {
       // The list is only for those who hold the team's role: never read as "no tasks".

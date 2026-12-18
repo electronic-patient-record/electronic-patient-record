@@ -90,6 +90,14 @@ export async function call<T = unknown>(
   return { status: res.status, body: answer as T, ...(next ? { next } : {}) };
 }
 
+/** A read whose answer must have this shape: what most lists need. */
+export const read = <T>(
+  path: string,
+  shape: Shape<T>,
+  { purpose, background }: { purpose?: string; background?: boolean } = {},
+): Promise<ApiResult<T>> =>
+  call("GET", path, undefined, purpose, { background, shape });
+
 /** Fetch a binary answer (a photo) as a Blob, with the same purpose-of-use rule as `call`. */
 export async function fetchBlob(
   path: string,

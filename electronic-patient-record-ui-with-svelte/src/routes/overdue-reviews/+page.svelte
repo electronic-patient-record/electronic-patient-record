@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { call, commonProblem } from "#lib/api.js";
-  import type { OverdueReview } from "#lib/adjustments.js";
+  import { commonProblem } from "#lib/api.js";
+  import { loadOverdueReviews, type OverdueReview } from "#lib/adjustments.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import { ltr, TEXT } from "#lib/i18n.js";
@@ -12,11 +12,7 @@
   let message = $state<string | null>(null);
 
   async function load() {
-    const res = await call<{
-      items: OverdueReview[];
-      limit: number;
-      more: boolean;
-    }>("GET", "/api/overdue-reviews");
+    const res = await loadOverdueReviews();
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       items = null;

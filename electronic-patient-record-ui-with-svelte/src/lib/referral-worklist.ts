@@ -1,5 +1,7 @@
 // The referrer's worklist (service `referral_worklist.rs`, hazard H-044): the referrals this person sent that
 // have an answer they have not yet seen. The list carries ids and a state, never the referral's text.
+import { object, list, text, count, flag, word, maybe } from "./shape.js";
+import { read } from "./api.js";
 import { siteWhenText } from "./access-log.js";
 import { TEXT } from "./i18n.js";
 
@@ -64,3 +66,48 @@ export function untimedWarning(u: Untimed | undefined): string | null {
 export function acknowledgeBody(i: WorkItem): { version: number } {
   return { version: i.version };
 }
+
+export type Worklist = {
+  items: WorkItem[];
+  limit: number;
+  more?: boolean;
+  untimed?: Untimed;
+  site_time_zone?: string;
+};
+const WORKLIST = object<Worklist>({
+  items: list(
+    object<WorkItem>({
+      referral_id: text,
+      patient_id: text,
+      version: count,
+      state: word<WorklistState>(
+        "requested",
+        "accepted",
+        "appointment-booked",
+        "declined",
+        "redirected",
+        "no-show",
+        "deferred",
+        "information-requested",
+        "interim-report",
+        "completed",
+        "cancelled",
+      ),
+      why: word<WorkItem["why"]>(
+        "reply",
+        "no-response",
+        "no-outcome",
+        "open-suspicion",
+      ),
+      recorded_at: text,
+      waiting_since: maybe(text),
+    }),
+  ),
+  limit: count,
+  more: maybe(flag),
+  untimed: maybe(
+    object<Untimed>({ no_response: list(text), no_outcome: list(text) }),
+  ),
+  site_time_zone: maybe(text),
+});
+export const loadWorklist = () => read("/api/referrals/worklist", WORKLIST);

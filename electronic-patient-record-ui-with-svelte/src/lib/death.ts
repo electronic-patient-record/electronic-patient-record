@@ -3,7 +3,7 @@
 // assertion stands, and sends nothing without the words the service requires. Who is acting is the
 // token: nothing here names a person. "Not known to have died" never means alive, so no text here says so.
 import { siteWhenText } from "./access-log.js";
-import { call } from "./api.js";
+import { call, read } from "./api.js";
 import {
   anyWord,
   count,
@@ -281,3 +281,24 @@ export function assertionLine(a: StoredAssertion, zone?: string): string {
     .replace("{date}", date)
     .replace("{when}", siteWhenText(a.recorded_at, zone));
 }
+
+export interface WaitingList {
+  items: WaitingReport[];
+  limit: number;
+  more: boolean;
+  site_time_zone?: string;
+}
+const WAITING = object<WaitingList>({
+  items: list(
+    object<WaitingReport>({
+      assertion_id: text,
+      patient_id: text,
+      version: count,
+      reported_at: text,
+    }),
+  ),
+  limit: count,
+  more: flag,
+  site_time_zone: maybe(text),
+});
+export const loadWaitingReports = () => read("/api/death-reports", WAITING);

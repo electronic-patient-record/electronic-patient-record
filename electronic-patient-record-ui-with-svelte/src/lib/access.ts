@@ -1,6 +1,8 @@
 // Who may see a patient's record: care relationships (who is the patient, a proxy, on the care team)
 // and the patient's consent. The pages in `/patients/[id]/access` use these types and helpers; the
 // server decides everything, this only builds and shows requests.
+import { object, list as listOf, text, count, word, maybe } from "./shape.js";
+import { read } from "./api.js";
 import { TEXT } from "./i18n.js";
 
 export type RelationshipKind =
@@ -246,3 +248,64 @@ export function describeConsent(c: ConsentRecord): string {
     : c.provisions.map(describeProvision).join(" | ") ||
         TEXT.consentNoProvisions;
 }
+
+const PERIOD = maybe(object<Period>({ start: maybe(text), end: maybe(text) }));
+const RELATIONSHIPS = object<{ relationships: StoredRelationship[] }>({
+  relationships: listOf(
+    object<StoredRelationship>({
+      id: text,
+      patient_id: text,
+      version: count,
+      author: text,
+      relationship: object<RelationshipRecord>({
+        subject: text,
+        kind: word(...RELATIONSHIP_KINDS),
+        status: word<RelationshipRecord["status"]>("active", "ended"),
+        period: PERIOD,
+        proxy: maybe(
+          object<ProxyTerms>({
+            basis: word(...PROXY_BASES),
+            scopes: listOf(word(...PROXY_SCOPES)),
+            expires_at: count,
+          }),
+        ),
+      }),
+    }),
+  ),
+});
+export const loadRelationships = (patientId: string) =>
+  read(`/api/patients/${patientId}/relationships`, RELATIONSHIPS);
+
+// A role, a purpose, a kind of record or a label that the page does not know is shown as it came; whether it is a permit
+// or a refusal, and whether it stands, must be words it knows.
+const CONSENTS = object<{ consents: StoredConsent[] }>({
+  consents: listOf(
+    object<StoredConsent>({
+      id: text,
+      patient_id: text,
+      version: count,
+      author: text,
+      consent: object<ConsentRecord>({
+        kind: word<ConsentRecord["kind"]>("general", "national-data-opt-out"),
+        status: word<ConsentRecord["status"]>(
+          "active",
+          "inactive",
+          "entered-in-error",
+        ),
+        provisions: listOf(
+          object<Provision>({
+            effect: word<Effect>("permit", "deny"),
+            actors: listOf(text),
+            purposes: listOf(text),
+            resources: listOf(text),
+            labels: listOf(text),
+            period: PERIOD,
+          }),
+        ),
+        period: PERIOD,
+      }),
+    }),
+  ),
+});
+export const loadConsents = (patientId: string) =>
+  read(`/api/patients/${patientId}/consents`, CONSENTS);

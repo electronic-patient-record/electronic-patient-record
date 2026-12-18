@@ -39,6 +39,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Every read is checked when it arrives (CQ-32, in part)
+
+- **Clinical:** the work lists, the administrator's pages, the page of who may see a record, the patient's own page and its access log, and the aggregates now say that the request failed when the answer is not what the page expects. None of them shows an empty list for it (H-006, H-023, H-024, H-044, H-048, H-055, H-059, H-090).
+- **Clinical:** a watch list that arrives without its lapsed entries is now a failed request. Before, the page showed it as if none had lapsed.
+- **Not done / not verified:** the answers to six writes are still believed as they come: a save, a registration, a merge, a comparison, break-the-glass and a print. The checks were tried against the service's published document and made-up answers, not against a running service.
+
 ## 2026-12-18 - The API document names every state the referrer's list can hold (RS-3)
 
 - **Fixed (document):** `openapi.json` did not list `cancelled` among the states of a referral on the referrer's list. The service has sent it since 2026-11-09, for a cancelled referral whose suspicion is still open. What the service sends is unchanged.

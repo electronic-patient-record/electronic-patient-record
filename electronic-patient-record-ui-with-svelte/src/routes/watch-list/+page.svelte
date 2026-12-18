@@ -2,19 +2,13 @@
   // My watch list (WL-6): the reader's own active entries, oldest first, as the service sends them
   // (`GET /api/watch-list`): which patient, since when, until when. The list carries no reason, so a
   // reason is read on the patient's page, where it is audited as a read of that record.
-  import { call, commonProblem } from "#lib/api.js";
+  import { commonProblem } from "#lib/api.js";
   import { siteWhenText } from "#lib/access-log.js";
+  import { loadOwnWatchList, type Pointer } from "#lib/watch-list.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import { ltr, TEXT } from "#lib/i18n.js";
 
-  type Pointer = {
-    id: string;
-    version: number;
-    patient_id: string;
-    since: string;
-    until: string | null;
-  };
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
   let items = $state<Pointer[] | null>(null);
   let lapsed = $state<Pointer[]>([]);
@@ -25,21 +19,15 @@
 
   $effect(() => {
     void (async () => {
-      const res = await call<{
-        items: Pointer[];
-        limit: number;
-        more: boolean;
-        lapsed?: Pointer[];
-        lapsed_more?: boolean;
-      }>("GET", "/api/watch-list");
+      const res = await loadOwnWatchList();
       const problem = commonProblem(res.status, res.body);
       if (problem) message = TEXT[problem];
       else if (res.status === 200) {
         items = res.body.items;
         more = res.body.more;
         limit = res.body.limit;
-        lapsed = res.body.lapsed ?? [];
-        lapsedMore = res.body.lapsed_more ?? false;
+        lapsed = res.body.lapsed;
+        lapsedMore = res.body.lapsed_more;
       } else message = TEXT.error;
     })();
   });

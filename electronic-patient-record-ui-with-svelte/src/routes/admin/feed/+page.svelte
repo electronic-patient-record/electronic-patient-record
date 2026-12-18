@@ -7,10 +7,16 @@
     readable,
     resolveBody,
     type Outcome,
+    loadFeedRefusal,
+    loadFeedRefusals,
     type Refusal,
   } from "#lib/feed-queue.js";
   import { refreshFeedCount } from "#lib/feed-count.svelte.js";
-  import { healthLines, type FeedHealthAnswer } from "#lib/feed-health.js";
+  import {
+    healthLines,
+    loadFeedHealth,
+    type FeedHealthAnswer,
+  } from "#lib/feed-health.js";
   import { TEXT } from "#lib/i18n.js";
 
   const busy = new Busy();
@@ -29,18 +35,13 @@
   let healthFailed = $state(false);
 
   async function loadHealth() {
-    const res = await call<FeedHealthAnswer>("GET", "/api/feed/health");
+    const res = await loadFeedHealth();
     healthFailed = res.status !== 200;
     health = res.status === 200 ? res.body : null;
   }
 
   async function load() {
-    const res = await call<{
-      refusals: Refusal[];
-      limit: number;
-      more?: boolean;
-      site_time_zone?: string;
-    }>("GET", "/api/feed/refusals");
+    const res = await loadFeedRefusals();
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       open = null;
@@ -67,7 +68,7 @@
       shown = null;
       return;
     }
-    const res = await call<Refusal>("GET", `/api/feed/refusals/${r.id}`);
+    const res = await loadFeedRefusal(r.id);
     const problem = commonProblem(res.status, res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200) {
