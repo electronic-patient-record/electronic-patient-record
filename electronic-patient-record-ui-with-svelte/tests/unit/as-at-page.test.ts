@@ -64,6 +64,28 @@ const allergies = (over = {}) => ({
   ...over,
 });
 
+const refused = (id: string, refusal: object, over = {}) => ({
+  id,
+  patient_id: "p1",
+  version: 1,
+  author: "dr",
+  recorded_at: "2026-11-01T10:00:00.000000Z",
+  from_merged_record: false,
+  changed_since: false,
+  refusal: {
+    treatment: "blood products",
+    state: "stands",
+    identity: "certain",
+    ...refusal,
+  },
+  ...over,
+});
+const refusals = (list: unknown[]) => ({
+  ...facts,
+  refusals: list,
+  summary: { state: list.length ? "recorded" : "none-recorded" },
+});
+
 type Answer = { status: number; body: unknown };
 let answers: Record<string, Answer>;
 let asked: string[];
@@ -80,6 +102,7 @@ beforeEach(() => {
       ]),
     },
     "relative-history": { status: 200, body: problems([]) },
+    "treatment-refusals": { status: 200, body: refusals([]) },
   };
   vi.stubGlobal(
     "fetch",
@@ -130,7 +153,7 @@ describe("the record at a past time (EH-15, H-068)", () => {
     const [first, second] = [...s.querySelectorAll("li")].map(words);
     expect(first).toBe(`Confirmed: asthma · active · ${STRINGS.asChanged}`);
     expect(second).toBe("Confirmed: gout · active");
-    expect(asked).toHaveLength(2);
+    expect(asked).toHaveLength(3);
     for (const url of asked)
       expect(decodeURIComponent(url)).toMatch(/as-at\?time=2026-12-01T10:00/);
     const left = screen.getByRole("region", { name: STRINGS.asLeftOut });
@@ -190,6 +213,53 @@ describe("the record at a past time (EH-15, H-068)", () => {
       const { unmount } = render(AsAtPage);
       await ask();
       expect((await screen.findByText(text)).role).toBe("alert");
+      unmount();
+    }
+  });
+
+  it("says what was refused then in the record's words, whatever its state, and what has changed since", async () => {
+    answers["treatment-refusals"]!.body = refusals([
+      refused("a", { if_life_at_risk: "yes" }, { changed_since: true }),
+      refused("b", {
+        state: "doubted",
+        doubt: "said in pain",
+        circumstances: "at any time",
+        identity: "uncertain",
+      }),
+      refused("c", { state: "withdrawn", treatment: "dialysis" }),
+      refused(
+        "d",
+        { state: "entered-in-error", treatment: "surgery" },
+        { patient_id: "p2", from_merged_record: true },
+      ),
+    ]);
+    render(AsAtPage);
+    await ask();
+    const s = await list(STRINGS.emRefusals);
+    await waitFor(() => expect(s.querySelectorAll("li")).toHaveLength(4));
+    expect([...s.querySelectorAll("li")].map(words)).toEqual([
+      `Stands: blood products · ${STRINGS.emLifeAtRisk}: ${STRINGS.emLifeWords.yes} · ${STRINGS.asChanged}`,
+      `${STRINGS.emStates.doubted}: blood products · ${STRINGS.emCircumstances}: at any time · ${STRINGS.emDoubt}: said in pain · ${STRINGS.refusalIdentityUncertain}`,
+      `${STRINGS.emStates.withdrawn}: dialysis`,
+      `${STRINGS.emStates["entered-in-error"]}: surgery · ${STRINGS.refusalFromMerged}`,
+    ]);
+  });
+
+  it("an answer about refusals that cannot be read is not shown as none", async () => {
+    for (const body of [
+      refusals([refused("a", { state: "lapsed" })]),
+      refusals([refused("a", {}, { changed_since: undefined })]),
+      refusals([refused("a", {}, { patient_id: undefined })]),
+    ]) {
+      answers["treatment-refusals"] = { status: 200, body };
+      const { unmount } = render(AsAtPage);
+      await ask();
+      expect((await screen.findByText(STRINGS.wsUnreadable)).role).toBe(
+        "alert",
+      );
+      expect(words(await list(STRINGS.emRefusals))).not.toContain(
+        STRINGS.asNone,
+      );
       unmount();
     }
   });

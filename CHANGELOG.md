@@ -39,10 +39,15 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - The past-time page shows refusals of treatment (EH-15, in part)
+
+- **Added, clinical:** "The record at a past time" lists the refusals of treatment stored then, under their own heading with the time: the state, what is refused in the record's words, when it applies, whether it holds if life is at risk, any doubt, and whether the record has changed since (H-068). It uses words that were already on the emergency sheet, in every language.
+- **Not done / not verified:** no clinician or person who refused a treatment has read it. Tried on made-up answers, not against a running service. The form of a refusal and who said it are not shown here.
+
 ## 2026-12-18 - Refusals of treatment as they stood at a past time (EH-15, in part)
 
 - **Added, clinical:** `GET /api/patients/{id}/treatment-refusals/as-at?time=` gives the refusals as they were stored at a past time, with the merges of then, when each version was written and whether the record has changed since (H-068). The access decision is today's and the audit row holds the time asked for.
-- **Not done / not verified:** no screen shows it yet. It says what was stored, not whether a refusal was valid, applied or had been seen. No clinician, lawyer or Clinical Safety Officer has read the rules. Other records (observations, results, adjustments, implants) have no such read.
+- **Not done / not verified:** the screen is in the entry on that. It says what was stored, not whether a refusal was valid, applied or had been seen. No clinician, lawyer or Clinical Safety Officer has read the rules. Other records (observations, results, adjustments, implants) have no such read.
 
 ## 2026-12-18 - An implant read by its id in FHIR names the surviving record after a merge (OM-8)
 

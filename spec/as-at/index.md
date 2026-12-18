@@ -1,6 +1,6 @@
 # Reads as at a time (EH-2)
 
-**Built 2026-11-24** in the service, for allergies (with their statement and banner), the problem list and relative history, **and for refusals of treatment since 2026-12-18** (not on the screen yet). **A screen since 2026-12-18** (below), unreviewed. NOT FOR CLINICAL USE. Hazard H-068. The idea's source is openEHR's `version_at_time` ([lessons](../lessons/openehr-rust/index.md)).
+**Built 2026-11-24** in the service, for allergies (with their statement and banner), the problem list and relative history, **and for refusals of treatment since 2026-12-18**, on the screen too. **A screen since 2026-12-18** (below), unreviewed. NOT FOR CLINICAL USE. Hazard H-068. The idea's source is openEHR's `version_at_time` ([lessons](../lessons/openehr-rust/index.md)).
 
 ## What it answers
 
@@ -17,7 +17,7 @@
 
 ## Refusals of treatment (EH-15, 2026-12-18)
 
-`GET /api/patients/{id}/treatment-refusals/as-at?time=` answers whether a refusal was on the record when a treatment was given. The rules above hold. Each refusal says when its version was written, whether the record has changed since, and whether it was on a record merged into this one **then**. The summary is worked out from the list as it was: `none-recorded` is what had been stored by then, never that nothing was refused. It does not say that a refusal was valid, that anyone had seen it, or that it applied.
+`GET /api/patients/{id}/treatment-refusals/as-at?time=` answers whether a refusal was on the record when a treatment was given. The rules above hold. Each refusal says when its version was written, whether the record has changed since, and whether it was on a record merged into this one **then**. The summary is worked out from the list as it was: `none-recorded` is what had been stored by then, never that nothing was refused. It does not say that a refusal was valid, that anyone had seen it, or that it applied. **On the screen** each is in a line: its state, what is refused in the record's words, when it applies, whether it holds if life is at risk, why it is doubted, and that it may be another person's. The rest of the record (its form, who said it, who heard a withdrawal) is on neither this page nor its history. An answer with a state the page does not know is not shown, and is never read as none.
 
 ## The screen (EH-15, 2026-12-18)
 

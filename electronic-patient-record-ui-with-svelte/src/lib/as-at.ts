@@ -19,9 +19,15 @@ import {
   type StoredRelative,
 } from "./relative-history.js";
 import { flag, list, object, text, type Shape } from "./shape.js";
+import {
+  REFUSALS,
+  type ListedRefusal,
+  type RefusalData,
+} from "./treatment-refusals.js";
 
-/** On every entry: whether a later version exists, so that the record no longer says this. */
+/** On every entry: whose record it is on, and whether a later version exists, so that the record no longer says this. */
 export interface Since {
+  patient_id: string;
   changed_since: boolean;
 }
 export interface PastFacts {
@@ -35,9 +41,10 @@ type Past<T, K extends keyof T, E> = Omit<T, K> &
 export type AllergiesAt = Past<AllergyData, "allergies", StoredAllergy>;
 export type ProblemsAt = Past<ProblemList, "entries", StoredProblem>;
 export type RelativesAt = Past<RelativeList, "entries", StoredRelative>;
+export type RefusalsAt = Past<RefusalData, "refusals", ListedRefusal>;
 
 const FACTS = object<PastFacts>({ as_at: text, left_out: list(text) });
-const SINCE = list(object<Since>({ changed_since: flag }));
+const SINCE = list(object<Since>({ patient_id: text, changed_since: flag }));
 
 /**
  * The list's own shape, and what an answer about the past must also say. One that does not say its time, or whether an
@@ -52,12 +59,15 @@ const past = <T>(today: Shape<unknown>, key: string): Shape<T> =>
 const ALLERGIES_AT = past<AllergiesAt>(ALLERGIES, "allergies");
 const PROBLEMS_AT = past<ProblemsAt>(PROBLEMS, "entries");
 const RELATIVES_AT = past<RelativesAt>(RELATIVES, "entries");
+const REFUSALS_AT = past<RefusalsAt>(REFUSALS, "refusals");
 
 const path = (patientId: string, kind: string, at: string) =>
   `/api/patients/${patientId}/${kind}/as-at?time=${encodeURIComponent(at)}`;
 
 export const loadAllergiesAt = (patientId: string, at: string) =>
   read(path(patientId, "allergies", at), ALLERGIES_AT);
+export const loadRefusalsAt = (patientId: string, at: string) =>
+  read(path(patientId, "treatment-refusals", at), REFUSALS_AT);
 export const loadProblemsAt = (patientId: string, at: string) =>
   read(path(patientId, "problems", at), PROBLEMS_AT);
 export const loadRelativesAt = (patientId: string, at: string) =>

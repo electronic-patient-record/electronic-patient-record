@@ -80,7 +80,7 @@ type Refused = ListedRefusal["refusal"];
 const known = word<Known>("yes", "no", "not-known");
 // The state and who it is about decide whether a refusal is shown, and how loudly: one with a state this page does not
 // know must not be left out in silence, so the whole list is then unreadable. The rest is shown as text.
-const REFUSALS = object<RefusalData>({
+export const REFUSALS = object<RefusalData>({
   refusals: list(
     object<ListedRefusal>({
       id: text,
@@ -169,6 +169,21 @@ export async function loadRefusals(
     data: res.status === 200 ? res.body : null,
     offer,
   };
+}
+
+/** One refusal in a line, whatever its state: what is refused, in the record's own words, and what would change its meaning. */
+export function refusalText(r: Refused): string {
+  return [
+    `${TEXT.emStates[r.state]}: ${r.treatment}`,
+    r.circumstances ? `${TEXT.emCircumstances}: ${r.circumstances}` : null,
+    r.if_life_at_risk
+      ? `${TEXT.emLifeAtRisk}: ${TEXT.emLifeWords[r.if_life_at_risk]}`
+      : null,
+    r.doubt ? `${TEXT.emDoubt}: ${r.doubt}` : null,
+    r.identity === "uncertain" ? TEXT.refusalIdentityUncertain : null,
+  ]
+    .filter((part): part is string => part !== null)
+    .join(" · ");
 }
 
 /** The banner's line: `show` false for a role that may not read refusals; `loud` for one recorded, break-the-glass-gated, or unreadable. */

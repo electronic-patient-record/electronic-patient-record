@@ -10210,6 +10210,29 @@ test("the record at a past time says on every list that it is past, and does not
       summary: { state: "active", items: [{ substance: "penicillin" }] },
     }),
   );
+  await page.route("**/treatment-refusals/as-at?**", (route) =>
+    json(route, 200, {
+      ...facts,
+      refusals: [
+        {
+          id: "r1",
+          patient_id: ANN.id,
+          version: 1,
+          author: "dr",
+          recorded_at: "2026-11-01T10:00:00.000000Z",
+          from_merged_record: false,
+          changed_since: true,
+          refusal: {
+            treatment: "blood products",
+            state: "stands",
+            identity: "certain",
+            if_life_at_risk: "yes",
+          },
+        },
+      ],
+      summary: { state: "recorded" },
+    }),
+  );
   await page.route("**/problems/as-at?**", (route) =>
     json(route, 200, {
       ...facts,
@@ -10235,6 +10258,14 @@ test("the record at a past time says on every list that it is past, and does not
   await expect(past.getByRole("listitem")).toContainText(
     "changed since: the record no longer says this",
   );
+  // What was refused then is under its own heading, with the time, and says that it has changed.
+  const refused = page.getByRole("region", {
+    name: /^Refusals of treatment, as stored at 2026-12-01/,
+  });
+  await expect(refused.getByRole("listitem")).toContainText(
+    "Stands: blood products",
+  );
+  await expect(refused.getByRole("listitem")).toContainText("changed since");
   await expect(warning).toBeVisible();
   await axe(page);
   // On paper: the warning, and nothing of the past.

@@ -12,6 +12,7 @@
     leftOutText,
     loadAllergiesAt,
     loadProblemsAt,
+    loadRefusalsAt,
     loadRelativesAt,
   } from "#lib/as-at.js";
   import { Busy } from "#lib/busy.svelte.js";
@@ -24,7 +25,11 @@
   import { detailText, problemText } from "#lib/problem-list.js";
   import { relativeLine, withheldText } from "#lib/relative-history.js";
   import SiteTimeInput from "#lib/SiteTimeInput.svelte";
-  import { loadRefusals, type RefusalLoad } from "#lib/treatment-refusals.js";
+  import {
+    loadRefusals,
+    refusalText,
+    type RefusalLoad,
+  } from "#lib/treatment-refusals.js";
   import { typedInstant } from "#lib/vitals.js";
 
   type Answer<T extends (...a: never[]) => unknown> = Awaited<ReturnType<T>>;
@@ -46,6 +51,7 @@
   // The time asked for, and what came back for it.
   let asked = $state<string | null>(null);
   let pastAllergies = $state<Answer<typeof loadAllergiesAt> | null>(null);
+  let pastRefusals = $state<Answer<typeof loadRefusalsAt> | null>(null);
   let pastProblems = $state<Answer<typeof loadProblemsAt> | null>(null);
   let pastRelatives = $state<Answer<typeof loadRelativesAt> | null>(null);
   let relativesAsked = $state(false);
@@ -62,7 +68,7 @@
   function clear() {
     ticket++;
     asked = null;
-    pastAllergies = pastProblems = pastRelatives = null;
+    pastAllergies = pastRefusals = pastProblems = pastRelatives = null;
     relativesAsked = false;
   }
 
@@ -110,12 +116,14 @@
     message = null;
     const mine = ticket;
     asked = when.at;
-    const [a, p] = await Promise.all([
+    const [a, f, p] = await Promise.all([
       loadAllergiesAt(id, when.at),
+      loadRefusalsAt(id, when.at),
       loadProblemsAt(id, when.at),
     ]);
     if (mine !== ticket) return;
     pastAllergies = a;
+    pastRefusals = f;
     pastProblems = p;
   }
 
@@ -127,10 +135,11 @@
   }
 
   const a = $derived(pastAllergies?.status === 200 ? pastAllergies.body : null);
+  const f = $derived(pastRefusals?.status === 200 ? pastRefusals.body : null);
   const p = $derived(pastProblems?.status === 200 ? pastProblems.body : null);
   const r = $derived(pastRelatives?.status === 200 ? pastRelatives.body : null);
   const leftOut = $derived([
-    ...new Set([a, p, r].flatMap((answer) => answer?.left_out ?? [])),
+    ...new Set([a, f, p, r].flatMap((answer) => answer?.left_out ?? [])),
   ]);
 </script>
 
@@ -180,6 +189,20 @@
       lines={(a?.allergies ?? []).map((e) => ({
         id: e.id,
         text: allergyLine(e),
+        changed: e.changed_since,
+        patient: e.patient_id,
+      }))}
+    />
+    <PastList
+      id="past-refusals-h"
+      name={TEXT.emRefusals}
+      at={f?.as_at ?? at}
+      {zone}
+      patientId={stored.id}
+      status={pastRefusals?.status ?? null}
+      lines={(f?.refusals ?? []).map((e) => ({
+        id: e.id,
+        text: refusalText(e.refusal),
         changed: e.changed_since,
         patient: e.patient_id,
       }))}
