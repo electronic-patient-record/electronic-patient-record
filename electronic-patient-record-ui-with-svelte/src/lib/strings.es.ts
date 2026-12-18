@@ -1914,8 +1914,39 @@ export const ES: Strings = {
     "not-known": "seguridad en RM desconocida",
   },
   summaryElsewhere: "No se muestra en este resumen",
+  resTitle: "Resultados de pruebas",
+  resIntro:
+    "Aquí solo están los resultados registrados en este sistema. Ningún laboratorio los envía todavía: busque en otros lugares antes de confiar en que no hay ninguno.",
+  resNone:
+    "No hay resultados registrados aquí. Esto no significa que no haya ninguno.",
+  resLoadFailed:
+    "No se pudieron leer los resultados. No lo interprete como ninguno.",
+  resToSign: "Pendientes de firma",
+  resRest: "Firmados, o introducidos por error",
+  resFlags: {
+    normal: "marcado como normal",
+    abnormal: "ANORMAL",
+    critical: "CRÍTICO",
+  },
+  resNoFlag: "sin marca, lo que no significa normal",
+  resNoValue: "sin valor comunicado",
+  resRange: "intervalo {range}",
+  resStatuses: {
+    preliminary: "preliminar",
+    final: "definitivo",
+    amended: "modificado",
+    corrected: "corregido",
+  },
+  resIssued: "comunicado {when}",
+  resSignedBy: "Última firma de",
+  resChanged: "HA CAMBIADO DESDE QUE SE FIRMÓ",
+  resWas: "Cuando se firmó decía",
+  resWhy: "Por qué cambió",
+  resSign: "Firmar",
+  resConfirm: "He leído este resultado: firmarlo",
+  resSaved: "Firmado.",
   summaryElsewhereNote:
-    "Este sistema puede contener esto y este resumen no lo muestra. Puede haber algo registrado para este paciente. Ninguna pantalla lo muestra todavía: pregunte al equipo responsable antes de dar por hecho que no hay nada.",
+    "Este sistema puede contener estos datos y este resumen no los muestra. Puede que algunos estén registrados para este paciente. Mire en la historia del paciente, que tampoco los muestra todos, y pregunte al equipo responsable antes de confiar en que no hay ninguno.",
   summaryElsewhereItems: {
     problems: "Problemas y diagnósticos",
     results: "Resultados y su aprobación",

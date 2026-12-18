@@ -1956,8 +1956,39 @@ export const DE: Strings = {
     "not-known": "MRT-Sicherheit nicht bekannt",
   },
   summaryElsewhere: "Auf dieser Zusammenfassung nicht angezeigt",
+  resTitle: "Untersuchungsergebnisse",
+  resIntro:
+    "Hier stehen nur Ergebnisse, die in diesem System abgelegt sind. Noch sendet sie kein Labor; sehen Sie anderswo nach, bevor Sie davon ausgehen, dass es keine gibt.",
+  resNone:
+    "Hier sind keine Ergebnisse abgelegt. Das heißt nicht, dass es keine gibt.",
+  resLoadFailed:
+    "Die Ergebnisse konnten nicht gelesen werden. Werten Sie das nicht als keine.",
+  resToSign: "Warten auf Abzeichnung",
+  resRest: "Abgezeichnet oder irrtümlich eingetragen",
+  resFlags: {
+    normal: "als normal gekennzeichnet",
+    abnormal: "AUFFÄLLIG",
+    critical: "KRITISCH",
+  },
+  resNoFlag: "keine Kennzeichnung, was nicht normal bedeutet",
+  resNoValue: "kein Wert berichtet",
+  resRange: "Bereich {range}",
+  resStatuses: {
+    preliminary: "vorläufig",
+    final: "endgültig",
+    amended: "ergänzt",
+    corrected: "korrigiert",
+  },
+  resIssued: "berichtet {when}",
+  resSignedBy: "Zuletzt abgezeichnet von",
+  resChanged: "SEIT DER ABZEICHNUNG GEÄNDERT",
+  resWas: "Bei der Abzeichnung stand dort",
+  resWhy: "Grund der Änderung",
+  resSign: "Abzeichnen",
+  resConfirm: "Ich habe dieses Ergebnis gelesen: abzeichnen",
+  resSaved: "Abgezeichnet.",
   summaryElsewhereNote:
-    "Dieses System kann diese Angaben enthalten, und diese Zusammenfassung zeigt sie nicht. Für diese Patientin oder diesen Patienten können welche erfasst sein. Noch kein Bildschirm zeigt sie an: Fragen Sie das zuständige Team, bevor Sie sich darauf verlassen, dass es keine gibt.",
+    "Dieses System kann diese Angaben enthalten, und diese Übersicht zeigt sie nicht. Einige können zu dieser Person erfasst sein. Sehen Sie in der Patientenakte nach, die ebenfalls nicht alle zeigt, und fragen Sie das zuständige Team, bevor Sie davon ausgehen, dass es keine gibt.",
   summaryElsewhereItems: {
     problems: "Probleme und Diagnosen",
     results: "Ergebnisse und ihre Freigabe",

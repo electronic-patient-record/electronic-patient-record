@@ -1867,8 +1867,35 @@ export const JA: Strings = {
     "not-known": "MRI の安全性は不明",
   },
   summaryElsewhere: "このサマリーには表示されないもの",
+  resTitle: "検査結果",
+  resIntro:
+    "ここにあるのはこのシステムに登録された結果だけです。まだどの検査室からも送られないため、結果がないと判断する前に他も確認してください。",
+  resNone:
+    "ここに登録された結果はありません。結果がないという意味ではありません。",
+  resLoadFailed:
+    "結果を読み取れませんでした。結果がないとは考えないでください。",
+  resToSign: "確認署名待ち",
+  resRest: "署名済み、または誤入力",
+  resFlags: { normal: "正常と表示", abnormal: "異常", critical: "緊急" },
+  resNoFlag: "表示なし（正常という意味ではありません）",
+  resNoValue: "値の報告なし",
+  resRange: "範囲 {range}",
+  resStatuses: {
+    preliminary: "暫定",
+    final: "最終",
+    amended: "追記あり",
+    corrected: "訂正済み",
+  },
+  resIssued: "報告 {when}",
+  resSignedBy: "最後の署名者",
+  resChanged: "署名後に変更されました",
+  resWas: "署名時の内容",
+  resWhy: "変更の理由",
+  resSign: "署名する",
+  resConfirm: "この結果を読みました：署名する",
+  resSaved: "署名しました。",
   summaryElsewhereNote:
-    "このシステムはこれらを保持できますが、このサマリーには表示されません。この患者について記録されているものがあるかもしれません。まだこれらを表示する画面はありません。ないものと信じる前に、責任のあるチームに尋ねてください。",
+    "このシステムはこれらを保持できますが、この要約には表示されません。この患者について記録されているものがあるかもしれません。患者の記録を確認し（そこにもすべては表示されません）、ないと判断する前に担当チームに確認してください。",
   summaryElsewhereItems: {
     problems: "問題と診断",
     results: "結果とその承認",

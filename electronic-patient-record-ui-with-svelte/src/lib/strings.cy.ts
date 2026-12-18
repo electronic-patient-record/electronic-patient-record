@@ -1923,8 +1923,39 @@ export const CY: Strings = {
     "not-known": "diogelwch MRI ddim yn hysbys",
   },
   summaryElsewhere: "Heb eu dangos ar y crynodeb hwn",
+  resTitle: "Canlyniadau profion",
+  resIntro:
+    "Dim ond canlyniadau a ffeiliwyd yn y system hon sydd yma. Nid oes labordy yn eu hanfon eto, felly edrychwch mewn mannau eraill cyn dibynnu nad oes rhai.",
+  resNone:
+    "Nid oes canlyniadau wedi'u ffeilio yma. Nid yw hyn yn golygu nad oes rhai.",
+  resLoadFailed:
+    "Ni ellid darllen y canlyniadau. Peidiwch â chymryd nad oes rhai.",
+  resToSign: "Yn aros am lofnod",
+  resRest: "Wedi'u llofnodi, neu wedi'u cofnodi mewn camgymeriad",
+  resFlags: {
+    normal: "wedi'i nodi'n normal",
+    abnormal: "ANNORMAL",
+    critical: "CRITIGOL",
+  },
+  resNoFlag: "dim nodyn wedi'i roi, ac nid yw hynny'n golygu normal",
+  resNoValue: "dim gwerth wedi'i adrodd",
+  resRange: "ystod {range}",
+  resStatuses: {
+    preliminary: "rhagarweiniol",
+    final: "terfynol",
+    amended: "diwygiedig",
+    corrected: "wedi'i gywiro",
+  },
+  resIssued: "adroddwyd {when}",
+  resSignedBy: "Llofnodwyd ddiwethaf gan",
+  resChanged: "WEDI NEWID ERS EI LOFNODI",
+  resWas: "Pan lofnodwyd ef, dywedodd",
+  resWhy: "Pam y newidiodd",
+  resSign: "Llofnodi",
+  resConfirm: "Rwyf wedi darllen y canlyniad hwn: llofnodi",
+  resSaved: "Wedi'i lofnodi.",
   summaryElsewhereNote:
-    "Gall y system hon gadw'r rhain ac nid yw'r crynodeb hwn yn eu dangos. Efallai fod rhai wedi'u cofnodi ar gyfer y claf hwn. Nid oes sgrin yn eu dangos eto: gofynnwch i'r tîm cyfrifol cyn dibynnu ar nad oes rhai.",
+    "Gall y system hon gadw'r rhain ac nid yw'r crynodeb hwn yn eu dangos. Gall rhai fod wedi'u cofnodi ar gyfer y claf hwn. Edrychwch ar gofnod y claf, nad yw'n dangos pob un ohonynt chwaith, a gofynnwch i'r tîm cyfrifol cyn dibynnu nad oes rhai.",
   summaryElsewhereItems: {
     problems: "Problemau a diagnosisau",
     results: "Canlyniadau a'u cymeradwyo",

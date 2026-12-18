@@ -1927,8 +1927,39 @@ export const FR: Strings = {
     "not-known": "sécurité IRM inconnue",
   },
   summaryElsewhere: "Non affiché dans cette synthèse",
+  resTitle: "Résultats d'examens",
+  resIntro:
+    "Seuls les résultats classés dans ce système sont ici. Aucun laboratoire ne les envoie encore : cherchez ailleurs avant de conclure qu'il n'y en a pas.",
+  resNone:
+    "Aucun résultat n'est classé ici. Cela ne veut pas dire qu'il n'y en a pas.",
+  resLoadFailed:
+    "Les résultats n'ont pas pu être lus. Ne concluez pas qu'il n'y en a pas.",
+  resToSign: "En attente de validation",
+  resRest: "Validés, ou saisis par erreur",
+  resFlags: {
+    normal: "signalé normal",
+    abnormal: "ANORMAL",
+    critical: "CRITIQUE",
+  },
+  resNoFlag: "aucun signalement, ce qui ne veut pas dire normal",
+  resNoValue: "aucune valeur communiquée",
+  resRange: "intervalle {range}",
+  resStatuses: {
+    preliminary: "préliminaire",
+    final: "définitif",
+    amended: "modifié",
+    corrected: "corrigé",
+  },
+  resIssued: "communiqué {when}",
+  resSignedBy: "Dernière validation par",
+  resChanged: "MODIFIÉ DEPUIS SA VALIDATION",
+  resWas: "Lors de la validation, il indiquait",
+  resWhy: "Raison du changement",
+  resSign: "Valider",
+  resConfirm: "J'ai lu ce résultat : le valider",
+  resSaved: "Validé.",
   summaryElsewhereNote:
-    "Ce système peut contenir ces éléments et cette synthèse ne les affiche pas. Certains peuvent être enregistrés pour ce patient. Aucun écran ne les affiche encore : demandez à l'équipe responsable avant de vous fier à leur absence.",
+    "Ce système peut contenir ces informations et ce résumé ne les montre pas. Certaines sont peut-être enregistrées pour ce patient. Regardez dans le dossier du patient, qui ne les montre pas toutes non plus, et interrogez l'équipe responsable avant de conclure qu'il n'y en a pas.",
   summaryElsewhereItems: {
     problems: "Problèmes et diagnostics",
     results: "Résultats et leur validation",

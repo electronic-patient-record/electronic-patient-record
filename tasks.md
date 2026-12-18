@@ -481,7 +481,7 @@ an exception is theirs to approve and is recorded here. Branch `audit/gpt-6.2-as
   ADT A01/A03/A04/A08/A40 and ORU R01, mapped to FHIR. Unmatched messages go
   to a work queue.
   **Acceptance:** the sample message corpus parses. A message for an unknown patient is queued, not dropped. The parser is fuzzed.
-- [ ] **OR-4 (L) — Results inbox and closed loop.** **First slice landed 2026-11-09 (WL-1, H-050):** results as append-only versions with a version-named sign-off, through `/api/patients/{id}/results`, filed by a clinician by hand; see the service spec. **Not built:** everything below. Routing to the ordering
+- [ ] **OR-4 (L) — Results inbox and closed loop.** **First slice landed 2026-11-09 (WL-1, H-050):** results as append-only versions with a version-named sign-off, through `/api/patients/{id}/results`, filed by a clinician by hand; see the service spec. **On the record page 2026-12-18:** a section lists them, those waiting for a signature first, critical before abnormal, shows what was signed beside a later change, and signs a version off with two presses. **Not built:** everything below, but for abnormal first on one patient's page. Routing to the ordering
   clinician or the team. Abnormal results first. Bulk acknowledge of normal
   results. An unacknowledged abnormal result escalates after a configured
   time (SAFER guide: test results).

@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - Results and their sign-off are on the record page (OR-4; H-050)
+
+- **Added:** a "Test results" section on a patient's record. What waits for a signature comes first, critical before abnormal. A result that changed after it was signed says so and shows what was signed. Signing takes two presses, since it cannot be taken back, and names the version that was read.
+- **Fixed:** the summary said that no screen shows problems, results or conditions in relatives. Problems and conditions in relatives have been on the record page for some time. It now says to look there.
+- **Not done / not verified:** no laboratory sends results, so a clinician files them through the API, and no form does it. Nothing lists results across patients, routes one to whoever ordered it, or escalates one left unsigned. Tested with stubbed answers, not against a real service, and with no screen reader. No clinician has read the order or the words, and no speaker the translations (machine-written, 21 languages).
+
 ## 2026-12-18 - The emergency access review says what is missing beside its button (EC-11; H-079)
 
 - **Fixed:** pressing "Record the review" with a question unanswered said so only at the top of the page, which is out of sight in a long list, so nothing seemed to happen. It is said beside the button now, as is a failed request.

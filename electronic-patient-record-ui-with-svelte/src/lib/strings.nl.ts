@@ -1915,8 +1915,39 @@ export const NL: Strings = {
     "not-known": "MRI-veiligheid niet bekend",
   },
   summaryElsewhere: "Niet getoond in deze samenvatting",
+  resTitle: "Testuitslagen",
+  resIntro:
+    "Hier staan alleen uitslagen die in dit systeem zijn vastgelegd. Nog geen laboratorium stuurt ze, dus kijk elders voordat u ervan uitgaat dat er geen zijn.",
+  resNone:
+    "Hier zijn geen uitslagen vastgelegd. Dit betekent niet dat er geen zijn.",
+  resLoadFailed:
+    "De uitslagen konden niet worden gelezen. Vat dit niet op als geen.",
+  resToSign: "Wacht op aftekenen",
+  resRest: "Afgetekend, of per vergissing ingevoerd",
+  resFlags: {
+    normal: "gemarkeerd als normaal",
+    abnormal: "AFWIJKEND",
+    critical: "KRITIEK",
+  },
+  resNoFlag: "geen markering, wat niet normaal betekent",
+  resNoValue: "geen waarde gemeld",
+  resRange: "bereik {range}",
+  resStatuses: {
+    preliminary: "voorlopig",
+    final: "definitief",
+    amended: "gewijzigd",
+    corrected: "gecorrigeerd",
+  },
+  resIssued: "gemeld {when}",
+  resSignedBy: "Laatst afgetekend door",
+  resChanged: "GEWIJZIGD SINDS HET AFTEKENEN",
+  resWas: "Bij het aftekenen stond er",
+  resWhy: "Waarom het is gewijzigd",
+  resSign: "Aftekenen",
+  resConfirm: "Ik heb deze uitslag gelezen: aftekenen",
+  resSaved: "Afgetekend.",
   summaryElsewhereNote:
-    "Dit systeem kan deze gegevens bevatten en deze samenvatting toont ze niet. Sommige kunnen voor deze patiënt zijn vastgelegd. Geen scherm toont ze nog: vraag het aan het verantwoordelijke team voordat u erop vertrouwt dat er geen zijn.",
+    "Dit systeem kan deze gegevens bevatten en deze samenvatting toont ze niet. Sommige kunnen voor deze patiënt zijn vastgelegd. Kijk in het dossier van de patiënt, dat ze ook niet allemaal toont, en vraag het verantwoordelijke team voordat u ervan uitgaat dat er geen zijn.",
   summaryElsewhereItems: {
     problems: "Problemen en diagnoses",
     results: "Uitslagen en hun akkoord",

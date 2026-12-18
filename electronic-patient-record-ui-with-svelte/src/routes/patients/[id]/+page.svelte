@@ -13,6 +13,7 @@
   import DecisionAbilitySection from "#lib/DecisionAbilitySection.svelte";
   import SpeakersSection from "#lib/SpeakersSection.svelte";
   import ImplantsSection from "#lib/ImplantsSection.svelte";
+  import ResultsSection from "#lib/ResultsSection.svelte";
   import RelativeHistorySection from "#lib/RelativeHistorySection.svelte";
   import DisclosuresSection from "#lib/DisclosuresSection.svelte";
   import BreakGlassSection from "#lib/BreakGlassSection.svelte";
@@ -552,6 +553,11 @@
     {/if}
     <!-- Last on the page: each loads on its own, and a late one pushes nothing below it. -->
     <ProblemListSection
+      patientId={storedId}
+      refresh={glassUntil}
+      siteZone={stored.site_time_zone ?? "UTC"}
+    />
+    <ResultsSection
       patientId={storedId}
       refresh={glassUntil}
       siteZone={stored.site_time_zone ?? "UTC"}

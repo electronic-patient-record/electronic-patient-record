@@ -3976,6 +3976,158 @@ test("disclosures: the record page lists each with whether the patient was told,
   });
 });
 
+test("results: what waits for a signature comes first, one changed since shows what was signed, and signing takes two presses (OR-4, H-050)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  const result = (id: string, version: number, over: object) => ({
+    id,
+    patient_id: ANN.id,
+    version,
+    author: "dr",
+    recorded_at: "2026-12-01T08:05:00.000000Z",
+    reason: null,
+    result: {
+      test: "Serum potassium",
+      value: "4.1",
+      unit: "mmol/L",
+      reference_range: "3.5-5.3",
+      interpretation: "normal",
+      status: "final",
+      issued: "2026-12-01T08:00:00Z",
+      performer: "St Elsewhere laboratory",
+      ...over,
+    },
+  });
+  const signed = {
+    id: "s1",
+    result_id: "r2",
+    version: 1,
+    signed_by: "sub-dr",
+    signed_at: "2026-12-01T09:00:00.000000Z",
+  };
+  const plain = result("r1", 1, {
+    test: "Haemoglobin",
+    value: "131",
+    unit: "g/L",
+    interpretation: null,
+  });
+  let conflict = true;
+  let done = false;
+  const sent: { url: string; body: Json }[] = [];
+  await page.route("**/api/proxy/api/patients/*/results", (route) =>
+    json(route, 200, {
+      results: [
+        {
+          current: plain,
+          sign_off: done ? "signed" : "unsigned",
+          last_sign_off: done ? { ...signed, result_id: "r1" } : null,
+          signed_version: null,
+        },
+        {
+          current: {
+            ...result("r2", 2, {
+              value: "6.9",
+              interpretation: "critical",
+              status: "corrected",
+            }),
+            reason: "sample mix-up",
+          },
+          sign_off: "changed-since-sign-off",
+          last_sign_off: signed,
+          signed_version: result("r2", 1, {}),
+        },
+      ],
+    }),
+  );
+  await page.route(
+    "**/api/proxy/api/patients/*/results/*/sign-off",
+    (route) => {
+      sent.push({
+        url: new URL(route.request().url()).pathname.split("/results/")[1]!,
+        body: route.request().postDataJSON() as Json,
+      });
+      if (conflict) {
+        conflict = false;
+        return json(route, 409, { detail: "version conflict" });
+      }
+      done = true;
+      return json(route, 201, { ...signed, result_id: "r1" });
+    },
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Test results" });
+  const items = section.getByRole("listitem");
+  await expect(items).toHaveCount(2);
+  for (const words of [
+    "CHANGED SINCE IT WAS SIGNED OFF",
+    "Serum potassium: 6.9 mmol/L",
+    "CRITICAL",
+    "range 3.5-5.3",
+    "When it was signed off it said: 4.1 mmol/L · flagged normal",
+    "Why it changed: sample mix-up",
+  ])
+    await expect(items.first()).toContainText(words);
+  await expect(items.nth(1)).toContainText("does not mean normal");
+  await axe(page);
+
+  // One press signs nothing. The version that was read is the one that is named.
+  const one = items.nth(1);
+  await one.getByRole("button", { name: "Sign off", exact: true }).click();
+  const confirm = one.getByRole("button", { name: /^I have read this result/ });
+  await expect(confirm).toBeVisible();
+  expect(sent).toHaveLength(0);
+  await confirm.click();
+  await expect(section.getByRole("status")).toContainText(
+    "Someone changed this meanwhile",
+  );
+  await expect(confirm).toHaveCount(0);
+  await one.getByRole("button", { name: "Sign off", exact: true }).click();
+  await confirm.click();
+  await expect(section.getByRole("status")).toHaveText("Signed off.");
+  await expect(
+    section.getByRole("heading", { name: "Signed off, or entered in error" }),
+  ).toBeVisible();
+  expect(sent).toEqual([
+    { url: "r1/sign-off", body: { version: 1 } },
+    { url: "r1/sign-off", body: { version: 1 } },
+  ]);
+});
+
+test("results: none here, a failure and a refusal are three different things, and it reads in Arabic (OR-4)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  let answer: [number, unknown] = [200, { results: [] }];
+  await page.route("**/api/proxy/api/patients/*/results", (route) =>
+    json(route, ...answer),
+  );
+  const section = page.getByRole("region", { name: "Test results" });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await expect(section).toContainText("This does not mean there are none.");
+  answer = [500, {}];
+  await page.reload();
+  await expect(section).toContainText("Do not take this as none.");
+  await expect(section).not.toContainText("No results are filed here");
+  answer = [403, { detail: "forbidden" }];
+  const read = page.waitForResponse("**/api/proxy/api/patients/*/results");
+  await page.reload();
+  await read;
+  await expect(page.getByRole("region", { name: "Implants" })).toBeVisible();
+  await expect(section).toHaveCount(0);
+
+  answer = [200, { results: [] }];
+  await page.goto(`/ar-001/patients/${ANN.id}`);
+  await expect(
+    page.getByRole("heading", { name: AR.resTitle, exact: true }),
+  ).toBeVisible();
+  await axe(page);
+});
+
 test("implants: the record page lists every one, records one with its MRI status as found, a removal, and an entry in error (OM-8)", async ({
   page,
 }) => {

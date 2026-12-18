@@ -1922,8 +1922,39 @@ export const IT: Strings = {
     "not-known": "sicurezza in RM non nota",
   },
   summaryElsewhere: "Non mostrato in questa sintesi",
+  resTitle: "Risultati degli esami",
+  resIntro:
+    "Qui ci sono solo i risultati registrati in questo sistema. Nessun laboratorio li invia ancora: cerchi altrove prima di concludere che non ce ne siano.",
+  resNone:
+    "Nessun risultato è registrato qui. Questo non significa che non ce ne siano.",
+  resLoadFailed:
+    "Non è stato possibile leggere i risultati. Non lo interpreti come nessuno.",
+  resToSign: "In attesa di firma",
+  resRest: "Firmati, o inseriti per errore",
+  resFlags: {
+    normal: "segnalato normale",
+    abnormal: "ANOMALO",
+    critical: "CRITICO",
+  },
+  resNoFlag: "nessuna segnalazione, il che non significa normale",
+  resNoValue: "nessun valore riportato",
+  resRange: "intervallo {range}",
+  resStatuses: {
+    preliminary: "preliminare",
+    final: "definitivo",
+    amended: "modificato",
+    corrected: "corretto",
+  },
+  resIssued: "riportato {when}",
+  resSignedBy: "Ultima firma di",
+  resChanged: "CAMBIATO DOPO LA FIRMA",
+  resWas: "Quando è stato firmato diceva",
+  resWhy: "Perché è cambiato",
+  resSign: "Firma",
+  resConfirm: "Ho letto questo risultato: firmarlo",
+  resSaved: "Firmato.",
   summaryElsewhereNote:
-    "Questo sistema può contenere questi elementi e questa sintesi non li mostra. Alcuni potrebbero essere registrati per questo paziente. Nessuna schermata li mostra ancora: chiedi al team responsabile prima di fare affidamento sul fatto che non ce ne siano.",
+    "Questo sistema può contenere questi dati e questo riepilogo non li mostra. Alcuni possono essere registrati per questo paziente. Guardi nella cartella del paziente, che a sua volta non li mostra tutti, e chieda al team responsabile prima di concludere che non ce ne siano.",
   summaryElsewhereItems: {
     problems: "Problemi e diagnosi",
     results: "Risultati e relativa validazione",
