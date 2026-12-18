@@ -9,7 +9,7 @@
     lateEntryText,
     type LateSource,
   } from "./allergies.js";
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import { siteWhenText } from "./access-log.js";
   import {
     buildWatchEntry,
@@ -63,9 +63,9 @@
 
   function problemOf(status: number, body: unknown): string | null {
     const common = commonProblem(status);
-    const errors = (body as { errors?: string[] } | null)?.errors;
+    const errors = errorsIn(body);
     if (common) return TEXT[common];
-    if (status === 422 && errors) return errors.join(" ");
+    if (status === 422 && errors) return errors;
     return null;
   }
 

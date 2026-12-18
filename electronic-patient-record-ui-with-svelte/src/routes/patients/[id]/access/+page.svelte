@@ -2,7 +2,7 @@
   import { untrack } from "svelte";
   import { Busy } from "#lib/busy.svelte.js";
   import { page } from "$app/state";
-  import { call, commonProblem } from "#lib/api.js";
+  import { call, commonProblem, errorsIn } from "#lib/api.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import PatientBanner from "#lib/PatientBanner.svelte";
   import type { Stored } from "#lib/patient.js";
@@ -125,7 +125,7 @@
     reload: () => Promise<void>,
   ) {
     const common = commonProblem(res.status, res.body);
-    const body = res.body as { errors?: string[] } | null;
+    const reasons = errorsIn(res.body);
     if (common) set(TEXT[common]);
     else if (res.status === 200 || res.status === 201) {
       set(TEXT.accessSaved);
@@ -133,7 +133,7 @@
     } else if (res.status === 409) {
       set(TEXT.accessChanged);
       await reload();
-    } else if (res.status === 422 && body?.errors) set(body.errors.join(" "));
+    } else if (res.status === 422 && reasons) set(reasons);
     else set(TEXT.error);
   }
 

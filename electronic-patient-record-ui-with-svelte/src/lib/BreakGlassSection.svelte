@@ -5,7 +5,7 @@
   // the emergency (RF-6, PI-10) and an acknowledgement are required; nothing is sent without all of
   // them. "Not known" is an answer. Each answer is the opener's word: nothing here works one out.
   // The grant lasts 4 hours and is reviewed afterwards.
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import { TEXT } from "./i18n.js";
 
   type Threat = "life" | "limb" | "neither" | "not-known";
@@ -64,7 +64,7 @@
       },
     );
     const problem = commonProblem(res.status, res.body);
-    const body = res.body as { errors?: string[] } | null;
+    const reasons = errorsIn(res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200 || res.status === 201) {
       reason = "";
@@ -72,8 +72,7 @@
       threat = timeToHarm = canBeAsked = null;
       acknowledged = false;
       await onopened(res.body.expires_at);
-    } else if (res.status === 422 && body?.errors)
-      message = body.errors.join(" ");
+    } else if (res.status === 422 && reasons) message = reasons;
     else message = TEXT.error;
   }
 </script>

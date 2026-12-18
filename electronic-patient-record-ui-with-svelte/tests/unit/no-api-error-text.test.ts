@@ -23,10 +23,20 @@ const sources = files(join(process.cwd(), "src")).map(
 describe("API error text on pages", () => {
   it("shows a list of problems only when the status is 422", () => {
     const bad: string[] = [];
+    let shown = 0;
     for (const [path, text] of sources) {
       const lines = text.split("\n");
       lines.forEach((line, i) => {
-        if (!/errors\??\.join\(/.test(line)) return;
+        // The list is made a text in one place (`errorsIn`); a page shows that text, or joins the list itself.
+        if (path.endsWith("lib/api.ts")) return;
+        if (
+          !/errors\??\.join\(/.test(line) &&
+          !/(message = |Message = |set\(|return )(reasons|errors|errorsIn\(res\.body\))\b/i.test(
+            line,
+          )
+        )
+          return;
+        shown++;
         // The 422 test is on this line or the six before it.
         const near = lines.slice(Math.max(0, i - 6), i + 1).join("\n");
         if (!/status === 422/.test(near))
@@ -34,6 +44,7 @@ describe("API error text on pages", () => {
       });
     }
     expect(bad, bad.join("\n")).toEqual([]);
+    expect(shown, "the scan finds the places").toBeGreaterThan(20);
   });
 
   it("never shows the `error` or `message` field of an API answer", () => {

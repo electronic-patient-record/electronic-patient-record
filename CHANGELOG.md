@@ -39,6 +39,14 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - A garbled answer is a failed look, not an empty list (CQ-32, in part; H-018, H-076, H-092)
+
+- **Clinical:** the clinician UI believed that an answer was what it asked for. An answer of 200 with a missing or garbled part could show as a blank or as an empty list. Allergies, refusals of treatment, implants, adjustments, death and conditions in relatives are now checked, and one that does not fit is shown in the words for a failed look.
+- **Clinical:** a refusal, allergy, need or death report in a state that this page does not know makes the whole list unreadable, and the page says so. A newer service that adds a state needs a UI that knows it.
+- **Changed:** one request function is under every call; the service's reasons for a 422 are read in one place.
+- **CI:** a change to the service's `openapi.json` runs the UI's tests, which read it.
+- **Not done / not verified:** 46 calls in 32 files are not checked yet, the patient, vital signs and the summary among them; a test lists them. The checks were tried against the service's published document and made-up answers, not against a running service. The page does not say that an answer was garbled, only that the look failed, and nothing is logged.
+
 ## 2026-12-18 - The Android app builds with Gradle 9.9.4 (HO-2)
 
 - **Changed:** Gradle 9.9.3 to 9.9.4, with the checksum Gradle publishes. Dependabot no longer offers Kotlin or Compose alone, because they follow the version Lily builds with.

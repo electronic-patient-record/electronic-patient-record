@@ -4,11 +4,12 @@
   // asked for as recorded on the card, by the maker or by a radiology check; "not known" is an answer, and nothing here
   // infers one. Shown only when the API lets the reader list them.
   import { Busy } from "#lib/busy.svelte.js";
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { ltr, TEXT } from "./i18n.js";
   import {
     implantLine,
+    loadImplants,
     type ImplantList,
     type MriSafety,
     type StoredImplant,
@@ -45,13 +46,10 @@
   async function load() {
     const forId = patientId;
     const mine = ++ticket;
-    const res = await call<ImplantList>(
-      "GET",
-      `/api/patients/${forId}/implants`,
-    );
+    const res = await loadImplants(forId);
     if (forId !== patientId || mine !== ticket) return;
-    if (res.status === 200 && res.body) {
-      loaded = res.body;
+    if (res.data) {
+      loaded = res.data;
       loadProblem = null;
     } else if (res.status === 403) {
       loaded = null;
@@ -74,7 +72,7 @@
     body: unknown;
   }): Promise<boolean> {
     const common = commonProblem(res.status, res.body);
-    const body = res.body as { errors?: string[] } | null;
+    const reasons = errorsIn(res.body);
     if (common) message = TEXT[common];
     else if (res.status === 200 || res.status === 201) {
       message = TEXT.rfSaved;
@@ -84,8 +82,7 @@
       acting = null;
       message = TEXT.rfChanged;
       await load();
-    } else if (res.status === 422 && body?.errors)
-      message = body.errors.join(" ");
+    } else if (res.status === 422 && reasons) message = reasons;
     else message = TEXT.error;
     return false;
   }

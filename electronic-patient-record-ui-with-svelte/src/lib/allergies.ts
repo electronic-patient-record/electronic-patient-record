@@ -4,9 +4,22 @@
 // not KNOW says so in words ("not recorded", "not shown to your role", "could not be loaded"), and
 // each of them adds that this does not mean there are none.
 import { readerZone, siteWhenText } from "./access-log.js";
-import { call } from "./api.js";
+import { call, offersBreakGlass } from "./api.js";
+import {
+  anyWord,
+  byKey,
+  count,
+  either,
+  flag,
+  list,
+  maybe,
+  object,
+  text,
+  word,
+  type Shape,
+} from "./shape.js";
 import { TEXT } from "./i18n.js";
-import { typedInstant, type Notice } from "./vitals.js";
+import { NOTICE, typedInstant, type Notice } from "./vitals.js";
 
 export type Criticality = "low" | "high" | "unable-to-assess";
 export type AllergyStatus = "active" | "inactive" | "entered-in-error";
@@ -89,6 +102,77 @@ export interface AllergyData {
   amendment_notices?: Record<string, Notice[]>;
 }
 
+/** A late entry's two facts; both are there or the entry is not one. */
+export const LATE_ENTRY = object<LateEntry>({
+  occurred_at: text,
+  source: word<LateSource>("downtime", "retrospective"),
+});
+
+// A risk or kind the page does not know is shown as one not known, never as low (`stripAllergies`), so any text is let
+// through there; a status or a state of the list it does not know makes the whole answer unreadable.
+const ALLERGIES = object<AllergyData>({
+  allergies: list(
+    object<StoredAllergy>({
+      id: text,
+      patient_id: text,
+      version: count,
+      author: text,
+      recorded_at: text,
+      allergy: object<AllergyRecord>({
+        substance: text,
+        coding: maybe(
+          object<{ system: string; code: string }>({
+            system: text,
+            code: text,
+          }),
+        ),
+        category: maybe(anyWord<Category>()),
+        criticality: maybe(anyWord<Criticality>()),
+        reaction: maybe(text),
+        onset: maybe(text),
+        status: word<AllergyStatus>("active", "inactive", "entered-in-error"),
+        late_entry: maybe(LATE_ENTRY),
+      }),
+    }),
+  ),
+  statement: maybe(
+    object<NonNullable<AllergyData["statement"]>>({
+      version: count,
+      author: text,
+      recorded_at: text,
+      no_known_allergies: flag,
+    }),
+  ) as Shape<AllergyData["statement"]>,
+  summary: either(
+    either(
+      object<Extract<AllergySummary, { state: "active" }>>({
+        state: word("active"),
+        items: list(
+          object<{ substance: string; criticality?: Criticality | null }>({
+            substance: text,
+            criticality: maybe(anyWord<Criticality>()),
+          }),
+        ),
+      }),
+      object<Extract<AllergySummary, { state: "no-known" }>>({
+        state: word("no-known"),
+        asserted_at: text,
+        asserted_by: text,
+      }),
+    ),
+    either(
+      object<Extract<AllergySummary, { state: "none-active" }>>({
+        state: word("none-active"),
+        inactive: count,
+      }),
+      object<Extract<AllergySummary, { state: "not-recorded" }>>({
+        state: word("not-recorded"),
+      }),
+    ),
+  ),
+  amendment_notices: maybe(byKey(list(NOTICE))),
+});
+
 /** One allergy in a line: the substance, its risk in words, and its status. */
 export function allergyLine(a: StoredAllergy): string {
   return [
@@ -115,17 +199,14 @@ export async function loadAllergies(
   purpose?: string,
   options: { background?: boolean } = {},
 ): Promise<AllergyLoad> {
-  const res = await call<AllergyData>(
+  const res = await call(
     "GET",
     `/api/patients/${patientId}/allergies`,
     undefined,
     purpose,
-    options,
+    { ...options, shape: ALLERGIES },
   );
-  const offer =
-    res.status === 403 &&
-    (res.body as { break_glass_offer?: boolean } | null)?.break_glass_offer ===
-      true;
+  const offer = res.status === 403 && offersBreakGlass(res.body);
   return {
     status: res.status,
     data: res.status === 200 ? res.body : null,

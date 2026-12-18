@@ -27,8 +27,9 @@ describe("loaders keep a failed look apart from nothing found", () => {
   });
 
   it("the death answer is null unless the answer is 200", async () => {
-    answer(200, { kind: "none" });
-    expect((await loadDeath("p1")).answer).toEqual({ kind: "none" });
+    const none = { answer: "not-known-to-have-died", holds_contact: false };
+    answer(200, none);
+    expect((await loadDeath("p1")).answer).toEqual(none);
     answer(403, {});
     expect(await loadDeath("p1", { background: true })).toEqual({
       status: 403,
@@ -37,15 +38,34 @@ describe("loaders keep a failed look apart from nothing found", () => {
   });
 
   it("assertions are an empty list unless the answer is 200", async () => {
-    answer(200, { assertions: [{ id: "a1" }] });
-    expect((await loadAssertions("p1")).assertions).toEqual([{ id: "a1" }]);
+    const one = {
+      id: "a1",
+      patient_id: "p1",
+      version: 1,
+      author: "dr",
+      recorded_at: "2026-12-18T09:00:00Z",
+      assertion: {
+        source: "hospital",
+        reported_by: { kind: "person", id: "dr" },
+        occurred: { kind: "known", at: "2026-12-17" },
+        status: "verified",
+        reason: "seen",
+      },
+    };
+    answer(200, { assertions: [one] });
+    expect((await loadAssertions("p1")).assertions).toEqual([one]);
     answer(404, {});
     expect(await loadAssertions("p1")).toEqual({ status: 404, assertions: [] });
   });
 
   it("allergies carry data on 200 and offer break-glass only on a 403 that says so", async () => {
-    answer(200, { allergies: [] });
-    expect((await loadAllergies("p1")).data).toEqual({ allergies: [] });
+    const none = {
+      allergies: [],
+      statement: null,
+      summary: { state: "not-recorded" },
+    };
+    answer(200, none);
+    expect((await loadAllergies("p1")).data).toEqual(none);
     answer(403, { break_glass_offer: true });
     expect(await loadAllergies("p1")).toEqual({
       status: 403,

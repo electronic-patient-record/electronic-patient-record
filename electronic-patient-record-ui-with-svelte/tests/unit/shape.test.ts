@@ -1,0 +1,354 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { loadAdjustments } from "../../src/lib/adjustments";
+import { loadAllergies } from "../../src/lib/allergies";
+import { call, errorsIn, offersBreakGlass } from "../../src/lib/api";
+import { loadAssertions, loadDeath } from "../../src/lib/death";
+import { loadImplants } from "../../src/lib/implants";
+import { RELATIVES } from "../../src/lib/relative-history";
+import { list, maybe, object, text } from "../../src/lib/shape";
+import { loadRefusals } from "../../src/lib/treatment-refusals";
+
+// CQ-32: what a page takes an answer for is checked. Two ways to be wrong: a check that lets a garbled answer through
+// (a blank, or an empty list that reads as "nothing here"), and one stricter than the service (a whole list lost). The
+// second is held to the service's own document, `openapi.json`, which its tests hold to its real answers.
+
+type Schema = {
+  $ref?: string;
+  allOf?: Schema[];
+  type?: string | string[];
+  enum?: unknown[];
+  const?: unknown;
+  properties?: Record<string, Schema>;
+  required?: string[];
+  items?: Schema;
+};
+const document = JSON.parse(
+  readFileSync(
+    "../electronic-patient-record-service-with-rust/openapi.json",
+    "utf8",
+  ),
+) as {
+  paths: Record<
+    string,
+    {
+      get: {
+        responses: {
+          "200": { content: { "application/json": { schema: Schema } } };
+        };
+      };
+    }
+  >;
+  components: { schemas: Record<string, Schema> };
+};
+
+// The document says less than the service's types do here, so these are the forms of `death.rs`, `allergies.rs` and
+// `amendment.rs`.
+const FORMS: Record<string, unknown[]> = {
+  DeathAnswer: [
+    { answer: "not-known-to-have-died", holds_contact: false },
+    ...["reported", "verified", "certified", "registered"].map((status) => ({
+      answer: "asserted",
+      status,
+      confirmed: status !== "reported",
+      occurred: null,
+      dates_differ: false,
+      holds_contact: true,
+    })),
+  ],
+  DeathOccurred: [
+    { kind: "known", at: "2026-12" },
+    { kind: "not-known", reason: "x" },
+  ],
+  "AllergyList.summary": [
+    { state: "not-recorded" },
+    { state: "none-active", inactive: 1 },
+    { state: "no-known", asserted_at: "x", asserted_by: "x" },
+    {
+      state: "active",
+      items: [
+        { substance: "x", criticality: null },
+        { substance: "y", criticality: "high" },
+      ],
+    },
+  ],
+  "AllergyList.statement": [
+    null,
+    { version: 1, author: "x", recorded_at: "x", no_known_allergies: true },
+  ],
+  "AllergyList.amendment_notices": [
+    {},
+    {
+      a: [
+        { notice: "pending" },
+        { notice: "amended", version: 2 },
+        { notice: "refused", ground: "other", disagreement: null },
+        { notice: "a kind of notice from a newer service" },
+      ],
+    },
+  ],
+};
+
+/** Answers the document allows: the least, the most, and each value of each field with the most of the rest. */
+function samples(schema: Schema, name = ""): unknown[] {
+  if (FORMS[name]) return FORMS[name];
+  if (schema.$ref) {
+    const ref = schema.$ref.split("/").at(-1)!;
+    return samples(document.components.schemas[ref]!, ref);
+  }
+  if (schema.allOf) {
+    const whole: Schema = { properties: {}, required: [] };
+    for (const part of [...schema.allOf, { ...schema, allOf: undefined }]) {
+      const s = part.$ref
+        ? document.components.schemas[part.$ref.split("/").at(-1)!]!
+        : part;
+      Object.assign(whole.properties!, s.properties);
+      whole.required!.push(...(s.required ?? []));
+    }
+    return samples({ ...whole, type: "object" }, name);
+  }
+  if ("const" in schema) return [schema.const];
+  if (schema.enum) return schema.enum;
+  const types = [schema.type ?? "object"].flat();
+  return types.flatMap((type): unknown[] => {
+    switch (type) {
+      case "null":
+        return [null];
+      case "string":
+        return ["x"];
+      case "integer":
+      case "number":
+        return [1];
+      case "boolean":
+        return [true, false];
+      case "array":
+        return [[], samples(schema.items!)];
+      default: {
+        const fields = Object.entries(schema.properties ?? {}).map(
+          ([key, s]) => [key, samples(s, `${name}.${key}`)] as const,
+        );
+        const full = Object.fromEntries(fields.map(([k, v]) => [k, v[0]]));
+        const least = Object.fromEntries(
+          fields
+            .filter(([k]) => schema.required?.includes(k))
+            .map(([k, v]) => [k, v.includes(null) ? null : v[0]]),
+        );
+        return [
+          full,
+          least,
+          ...fields.flatMap(([k, values]) =>
+            values.map((v) => ({ ...full, [k]: v })),
+          ),
+        ];
+      }
+    }
+  });
+}
+
+const READS: Record<string, (id: string) => Promise<unknown>> = {
+  allergies: async (id) => (await loadAllergies(id)).data,
+  "treatment-refusals": async (id) => (await loadRefusals(id)).data,
+  implants: async (id) => (await loadImplants(id)).data,
+  adjustments: async (id) => (await loadAdjustments(id)).adjustments,
+  death: async (id) => (await loadDeath(id)).answer,
+  "death/assertions": async (id) => {
+    const load = await loadAssertions(id);
+    return load.status === 200 ? load.assertions : null;
+  },
+  "relative-history": async (id) => {
+    const res = await call(
+      "GET",
+      `/api/patients/${id}/relative-history`,
+      undefined,
+      undefined,
+      { shape: RELATIVES },
+    );
+    return res.status === 200 ? res.body : null;
+  },
+};
+
+const answer = (body: unknown, status = 200) =>
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(JSON.stringify(body), { status })),
+  );
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("what a clinical read must be (CQ-32)", () => {
+  for (const [route, read] of Object.entries(READS)) {
+    const schema =
+      document.paths[`/api/patients/{id}/${route}`]!.get.responses["200"]
+        .content["application/json"].schema;
+
+    it(`${route}: takes every answer the service's document allows`, async () => {
+      const all = samples(schema);
+      expect(all.length).toBeGreaterThan(3);
+      for (const body of all) {
+        answer(body);
+        expect(await read("p1"), JSON.stringify(body)).not.toBeNull();
+      }
+    });
+
+    it(`${route}: a garbled answer is a failed look, never an empty one`, async () => {
+      const first = samples(schema).find(
+        (b) =>
+          Object.values(b as object).some(
+            (v) => Array.isArray(v) && v.length > 0,
+          ) || route === "death",
+      ) as Record<string, unknown>;
+      const rows = Object.entries(first).find(([, v]) => Array.isArray(v));
+      const bad: unknown[] = [
+        null,
+        [],
+        {},
+        "text",
+        { error: "x" },
+        ...(rows
+          ? [
+              { ...first, [rows[0]]: {} },
+              { ...first, [rows[0]]: null },
+              { ...first, [rows[0]]: [{}] },
+              { ...first, [rows[0]]: [...(rows[1] as unknown[]), null] },
+            ]
+          : [
+              { ...first, answer: "a new word" },
+              { answer: "asserted", holds_contact: true },
+            ]),
+      ];
+      for (const body of bad) {
+        answer(body);
+        expect(await read("p1"), JSON.stringify(body)).toBeNull();
+      }
+    });
+  }
+
+  it("a refusal in a state the page does not know is not left out in silence", async () => {
+    const refusal = {
+      id: "r1",
+      from_merged_record: false,
+      refusal: { treatment: "blood", state: "stands", identity: "certain" },
+    };
+    const body = { refusals: [refusal], summary: { state: "recorded" } };
+    answer(body);
+    expect((await loadRefusals("p1")).data).toEqual(body);
+    answer({
+      ...body,
+      refusals: [
+        { ...refusal, refusal: { ...refusal.refusal, state: "suspended" } },
+      ],
+    });
+    expect(await loadRefusals("p1")).toMatchObject({ status: 0, data: null });
+  });
+});
+
+describe("call with a shape", () => {
+  const shape = object<{ a: string; b?: string[] }>({
+    a: text,
+    b: maybe(list(text)),
+  });
+  it("a read that does not fit is as if no answer came; one that fits keeps what it did not expect", async () => {
+    answer({ a: "x", b: null, c: 1 });
+    expect(await call("GET", "/x", undefined, undefined, { shape })).toEqual({
+      status: 200,
+      body: { a: "x", b: null, c: 1 },
+    });
+    answer({ a: 1 });
+    expect(await call("GET", "/x", undefined, undefined, { shape })).toEqual({
+      status: 0,
+      body: null,
+    });
+  });
+
+  it("a write that does not fit keeps its status, because it may have been carried out", async () => {
+    answer({ a: 1 }, 201);
+    expect(await call("POST", "/x", {}, undefined, { shape })).toEqual({
+      status: 201,
+      body: null,
+    });
+  });
+
+  it("a refusal is not checked, and its body is kept", async () => {
+    answer({ break_glass_offer: true }, 403);
+    const res = await call("GET", "/x", undefined, undefined, { shape });
+    expect(res.status).toBe(403);
+    expect(offersBreakGlass(res.body)).toBe(true);
+  });
+});
+
+describe("the service's reasons", () => {
+  it("are one text, or null when there are none to show", () => {
+    expect(errorsIn({ errors: ["One.", "Two."] })).toBe("One. Two.");
+    for (const none of [
+      null,
+      "x",
+      [],
+      {},
+      { errors: [] },
+      { errors: "x" },
+      { errors: [1] },
+    ])
+      expect(errorsIn(none), JSON.stringify(none)).toBeNull();
+    expect(offersBreakGlass({ break_glass_offer: "yes" })).toBe(false);
+    expect(offersBreakGlass(null)).toBe(false);
+  });
+});
+
+// The calls whose answer is still believed to be what the caller names (`call<T>` with no shape). The list gets shorter
+// on purpose: give the read a shape, then take it off.
+const UNCHECKED: Record<string, number> = {
+  "src/lib/AskingNowSection.svelte": 1,
+  "src/lib/BreakGlassSection.svelte": 1,
+  "src/lib/DecisionAbilitySection.svelte": 1,
+  "src/lib/DisclosuresSection.svelte": 1,
+  "src/lib/MergeSection.svelte": 1,
+  "src/lib/PatientDisclosures.svelte": 1,
+  "src/lib/SpeakersSection.svelte": 1,
+  "src/lib/amendments.ts": 1,
+  "src/lib/feed-count.svelte.ts": 4,
+  "src/lib/print.ts": 1,
+  "src/lib/referrals.ts": 1,
+  "src/lib/suspicions.ts": 1,
+  "src/lib/vitals.ts": 2,
+  "src/lib/watch-list.ts": 1,
+  "src/routes/admin/break-glass/+page.svelte": 1,
+  "src/routes/admin/feed/+page.svelte": 3,
+  "src/routes/admin/referral-queue/+page.svelte": 2,
+  "src/routes/aggregates/+page.svelte": 1,
+  "src/routes/death-reports/+page.svelte": 1,
+  "src/routes/disclosure-reviews/+page.svelte": 1,
+  "src/routes/my-record/+page.svelte": 2,
+  "src/routes/overdue-reviews/+page.svelte": 1,
+  "src/routes/patients/+page.svelte": 2,
+  "src/routes/patients/[id]/+page.svelte": 4,
+  "src/routes/patients/[id]/access/+page.svelte": 3,
+  "src/routes/patients/[id]/emergency/+page.svelte": 1,
+  "src/routes/patients/[id]/summary/+page.svelte": 1,
+  "src/routes/patients/compare/+page.svelte": 1,
+  "src/routes/patients/new/+page.svelte": 1,
+  "src/routes/referrals/+page.svelte": 1,
+  "src/routes/tasks/+page.svelte": 1,
+  "src/routes/watch-list/+page.svelte": 1,
+};
+
+describe("the calls still to check", () => {
+  it("are these, and no new one", () => {
+    const found: Record<string, number> = {};
+    const walk = (dir: string): void => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (/\.(svelte|ts)$/.test(name) && !path.endsWith("lib/api.ts")) {
+          const code = readFileSync(path, "utf8");
+          const n =
+            (code.match(/\b(call|sendBytes)\s*</g) ?? []).length +
+            (code.match(/\.body as\b/g) ?? []).length;
+          if (n > 0) found[path] = n;
+        }
+      }
+    };
+    walk("src");
+    expect(found).toEqual(UNCHECKED);
+  });
+});

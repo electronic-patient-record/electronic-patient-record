@@ -76,6 +76,11 @@ while IFS= read -r path; do
       rust=true
       service=true
       ui=true ;;
+    # Read by the UI's tests (shape.test.ts holds what a page takes an answer for to the service's own document).
+    electronic-patient-record-service-with-rust/openapi.json)
+      rust=true
+      service=true
+      ui=true ;;
     # The matcher alone: not the service's binary (LC-22). scripts/test_ci_changes.sh fails if that stops being true.
     electronic-patient-record-matcher-with-rust/*)
       rust=true ;;

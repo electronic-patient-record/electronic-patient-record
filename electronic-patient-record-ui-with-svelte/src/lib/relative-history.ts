@@ -1,8 +1,9 @@
 // Relative history (EH-3): a finding about a relative, kept in the patient's record. The genetic link, the pregnancy and
 // the shared home are asked apart and none is guessed from another; the rules are the service's (`relative_history.rs`)
 // and it decides. Every line starts with the relative, so that a condition is never read as the patient's (H-067).
-import type { LateEntry } from "./allergies.js";
+import { LATE_ENTRY, type LateEntry } from "./allergies.js";
 import { TEXT } from "./i18n.js";
+import { count, list, maybe, object, text, word } from "./shape.js";
 
 export const GENETIC = [
   "genetic-parent",
@@ -66,6 +67,43 @@ export interface RelativeList {
   completeness: "whole" | "partial" | "unstated";
   withheld?: number;
 }
+
+/** What the list must be (CQ-32). Every word decides what the line says, so one that is not known is not guessed at. */
+export const RELATIVES = object<RelativeList>({
+  entries: list(
+    object<StoredRelative>({
+      id: text,
+      patient_id: text,
+      version: count,
+      record: object<RelativeRecord>({
+        genetic: word(...GENETIC),
+        line: maybe(word(...LINES)),
+        gestational: maybe(word(...GESTATIONAL)),
+        environment: word(...ENVIRONMENTS),
+        sex: maybe(word<"female" | "male">("female", "male")),
+        member: maybe(count),
+        condition: text,
+        coding: maybe(
+          object<{ system: string; code: string }>({
+            system: text,
+            code: text,
+          }),
+        ),
+        presence: word(...PRESENCES),
+        onset_age: maybe(count),
+        source: word(...SOURCES),
+        status: word<RelativeRecord["status"]>("recorded", "entered-in-error"),
+        late_entry: maybe(LATE_ENTRY),
+      }),
+    }),
+  ),
+  completeness: word<RelativeList["completeness"]>(
+    "whole",
+    "partial",
+    "unstated",
+  ),
+  withheld: maybe(count),
+});
 
 /** Whether the link has a side, so that it must be asked. */
 export function hasLine(genetic: Genetic | ""): boolean {

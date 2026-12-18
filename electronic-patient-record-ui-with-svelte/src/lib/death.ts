@@ -4,6 +4,18 @@
 // token: nothing here names a person. "Not known to have died" never means alive, so no text here says so.
 import { siteWhenText } from "./access-log.js";
 import { call } from "./api.js";
+import {
+  anyWord,
+  count,
+  either,
+  flag,
+  list,
+  maybe,
+  object,
+  text,
+  word,
+  type Shape,
+} from "./shape.js";
 import { ltr, TEXT } from "./i18n.js";
 
 export type Status =
@@ -57,6 +69,63 @@ export type Answer =
       holds_contact: true;
     };
 
+type Asserted = Extract<Answer, { answer: "asserted" }>;
+const ANSWER = either(
+  object<Extract<Answer, { answer: "not-known-to-have-died" }>>({
+    answer: word("not-known-to-have-died"),
+    holds_contact: word(false),
+  }),
+  object<Asserted>({
+    answer: word("asserted"),
+    status: word<Asserted["status"]>(
+      "reported",
+      "verified",
+      "certified",
+      "registered",
+    ),
+    confirmed: flag,
+    occurred: maybe(text) as Shape<string | null>,
+    dates_differ: flag,
+    holds_contact: word(true),
+  }),
+);
+const ASSERTIONS = object<{ assertions: StoredAssertion[] }>({
+  assertions: list(
+    object<StoredAssertion>({
+      id: text,
+      patient_id: text,
+      version: count,
+      author: text,
+      recorded_at: text,
+      assertion: object<StoredAssertion["assertion"]>({
+        source: anyWord<Source>(),
+        reported_by: object<{ kind: "person" | "feed"; id: string }>({
+          kind: anyWord<"person" | "feed">(),
+          id: text,
+        }),
+        occurred: either(
+          object<Extract<Occurred, { kind: "known" }>>({
+            kind: word("known"),
+            at: text,
+          }),
+          object<Extract<Occurred, { kind: "not-known" }>>({
+            kind: word("not-known"),
+            reason: text,
+          }),
+        ),
+        status: word<Status>(
+          "reported",
+          "verified",
+          "certified",
+          "registered",
+          "withdrawn-in-error",
+        ),
+        reason: text,
+      }),
+    }),
+  ),
+});
+
 /** One report that waits for a person (`GET /api/death-reports`): a pointer, with no reason. */
 export interface WaitingReport {
   assertion_id: string;
@@ -75,12 +144,12 @@ export async function loadDeath(
   patientId: string,
   options: { background?: boolean; purpose?: string } = {},
 ): Promise<DeathLoad> {
-  const res = await call<Answer>(
+  const res = await call(
     "GET",
     `/api/patients/${patientId}/death`,
     undefined,
     options.purpose,
-    options,
+    { background: options.background, shape: ANSWER },
   );
   return {
     status: res.status,
@@ -92,9 +161,12 @@ export async function loadAssertions(patientId: string): Promise<{
   status: number;
   assertions: StoredAssertion[];
 }> {
-  const res = await call<{ assertions: StoredAssertion[] }>(
+  const res = await call(
     "GET",
     `/api/patients/${patientId}/death/assertions`,
+    undefined,
+    undefined,
+    { shape: ASSERTIONS },
   );
   return {
     status: res.status,

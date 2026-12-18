@@ -3201,6 +3201,7 @@ test("break-the-glass and allergy-statement times are on the site's clock, with 
       summary: {
         state: "no-known",
         asserted_at: "2026-10-21T13:00:00.000000Z",
+        asserted_by: "dr-who",
       },
     }),
   );
@@ -9780,4 +9781,46 @@ test("a reader who may not see conditions in relatives is told so, not that ther
   status = 404;
   await open.click();
   await expect(section).toContainText("This does not mean there are none.");
+});
+
+test("an answer that is not what the page takes it for is said to have failed, never shown as nothing recorded (CQ-32)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  // Each is a 200 whose list is there and empty, or nearly right.
+  await page.route("**/api/proxy/api/patients/*/allergies", (route) =>
+    json(route, 200, { allergies: [], summary: {} }),
+  );
+  await page.route("**/api/proxy/api/patients/*/treatment-refusals", (route) =>
+    json(route, 200, {
+      refusals: [
+        {
+          id: "r1",
+          from_merged_record: false,
+          refusal: {
+            treatment: "blood products",
+            state: "suspended",
+            identity: "certain",
+          },
+        },
+      ],
+      summary: { state: "recorded" },
+    }),
+  );
+  await page.route("**/api/proxy/api/patients/*/implants", (route) =>
+    json(route, 200, { implants: [] }),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const banner = page.getByRole("region", { name: "Patient banner" });
+  await expect(banner).toContainText("Allergies: Could not be loaded.");
+  await expect(banner).toContainText(
+    "could not be read. Treat refusals as not known, not as none.",
+  );
+  const implants = page.getByRole("region", { name: /^Implants/ });
+  await expect(implants).toBeVisible();
+  await expect(implants.getByRole("listitem")).toHaveCount(0);
+  await expect(implants.getByRole("button")).toHaveCount(0);
+  await axe(page);
 });

@@ -3,7 +3,7 @@
   // who may read the reasons and take a step is the service's to decide (OQ-BV2), so a role that may
   // not sees the report form and a sentence saying the rest is not shown. Who acts is the token.
   import { Busy } from "#lib/busy.svelte.js";
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import {
     SOURCES,
     assertionLine,
@@ -59,12 +59,12 @@
     void load();
   });
 
-  function failed(res: { status: number; body?: { errors?: string[] } }) {
+  function failed(res: { status: number; body?: unknown }) {
     const common = commonProblem(res.status, res.body);
     if (common) return TEXT[common];
     if (res.status === 409) return TEXT.deathConflict;
-    if (res.status === 422 && res.body?.errors)
-      return res.body.errors.join(" ");
+    const reasons = errorsIn(res.body);
+    if (res.status === 422 && reasons) return reasons;
     return TEXT.error;
   }
 
@@ -77,7 +77,7 @@
         message = built.problem;
         return;
       }
-      const res = await call<{ errors?: string[] }>(
+      const res = await call(
         "POST",
         `/api/patients/${patientId}/death/assertions`,
         built.body,
@@ -102,7 +102,7 @@
         message = built.problem;
         return;
       }
-      const res = await call<{ errors?: string[] }>(
+      const res = await call(
         "PUT",
         `/api/patients/${patientId}/death/assertions/${a.id}`,
         built.body,

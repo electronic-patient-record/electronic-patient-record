@@ -3,7 +3,7 @@
   // service decides who may and refuses what it must; this says so in words. An ended need stays in the
   // history. Who acts is the token.
   import { Busy } from "#lib/busy.svelte.js";
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import {
     CATALOGUE,
     CATEGORIES,
@@ -68,12 +68,12 @@
     message = null;
   });
 
-  function failed(res: { status: number; body?: { errors?: string[] } }) {
+  function failed(res: { status: number; body?: unknown }) {
     const common = commonProblem(res.status, res.body);
     if (common) return TEXT[common];
     if (res.status === 409) return TEXT.adjustmentConflict;
-    if (res.status === 422 && res.body?.errors)
-      return res.body.errors.join(" ");
+    const reasons = errorsIn(res.body);
+    if (res.status === 422 && reasons) return reasons;
     return TEXT.error;
   }
 
@@ -86,7 +86,7 @@
         message = built.problem;
         return;
       }
-      const res = await call<{ errors?: string[] }>(
+      const res = await call(
         "POST",
         `/api/patients/${patientId}/adjustments`,
         built.body,
@@ -112,7 +112,7 @@
         message = built.problem;
         return;
       }
-      const res = await call<{ errors?: string[] }>(
+      const res = await call(
         "PUT",
         `/api/patients/${patientId}/adjustments/${a.id}`,
         built.body,

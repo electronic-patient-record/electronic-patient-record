@@ -4,7 +4,7 @@
   // yes-or-no allows "not known", and one button marks each question not yet answered as not known, so a form is never
   // stuck and nothing is guessed. Nothing here says whether the refusal is valid or whether the person may be treated.
   // Shown only to a role that may read refusals; the API refuses one that may not record.
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import type {
     Kind,
@@ -148,7 +148,7 @@
       { refusal: next, expected_version: r.version ?? 1, reason: why.trim() },
     );
     const common = commonProblem(res.status, res.body);
-    const body = res.body as { errors?: string[] } | null;
+    const reasons = errorsIn(res.body);
     if (common) message = TEXT[common];
     else if (res.status === 200) {
       changing = null;
@@ -158,8 +158,7 @@
       changing = null;
       message = TEXT.rfChanged;
       await onchange();
-    } else if (res.status === 422 && body?.errors)
-      message = body.errors.join(" ");
+    } else if (res.status === 422 && reasons) message = reasons;
     else message = TEXT.error;
   }
 
@@ -235,7 +234,7 @@
       { idempotencyKey },
     );
     const common = commonProblem(res.status, res.body);
-    const body = res.body as { errors?: string[] } | null;
+    const reasons = errorsIn(res.body);
     if (common) message = TEXT[common];
     else if (res.status === 201) {
       treatment = accepts = circumstances = kept = madeOn = confirmedOn = "";
@@ -254,8 +253,7 @@
       idempotencyKey = newIdempotencyKey();
       message = TEXT.rfSaved;
       await onchange();
-    } else if (res.status === 422 && body?.errors)
-      message = body.errors.join(" ");
+    } else if (res.status === 422 && reasons) message = reasons;
     else message = TEXT.error;
   }
 </script>

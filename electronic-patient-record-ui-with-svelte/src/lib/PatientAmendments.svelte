@@ -5,7 +5,7 @@
   // request, withdraws one before it is decided, and states that they disagree with a refusal (RC-4,
   // H-035). The purpose is `patient-access`. Who is asking is the token. A statement is kept as
   // written and shown as text.
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import { siteWhenText } from "./access-log.js";
   import {
     aboutText,
@@ -80,7 +80,7 @@
   });
 
   function report(
-    res: { status: number; body: { errors?: string[] } | null },
+    res: { status: number; body: unknown },
     ok: number,
     done: string,
   ) {
@@ -88,8 +88,8 @@
     if (common) message = TEXT[common];
     else if (res.status === ok) message = done;
     else if (res.status === 409) message = TEXT.amendConflict;
-    else if (res.status === 422 && res.body?.errors)
-      message = res.body.errors.join(" ");
+    else if (res.status === 422 && errorsIn(res.body))
+      message = errorsIn(res.body);
     else message = TEXT.error;
     return res.status === ok;
   }
@@ -112,7 +112,7 @@
         message = built.problem;
         return;
       }
-      const res = await call<{ errors?: string[] }>(
+      const res = await call(
         "POST",
         `/api/patients/${patientId}/amendments`,
         built.body,
@@ -132,7 +132,7 @@
   ) {
     await busy.run(async () => {
       message = null;
-      const res = await call<{ errors?: string[] }>(
+      const res = await call(
         "PUT",
         `/api/patients/${patientId}/amendments/${a.id}`,
         body,

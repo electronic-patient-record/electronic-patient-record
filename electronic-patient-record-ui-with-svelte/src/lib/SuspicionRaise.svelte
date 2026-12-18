@@ -4,7 +4,7 @@
   // person's agreement) and defaults nothing a clinician must decide: whether the patient was told has
   // no preselected answer. The service checks every rule again and its refusal is shown as it gives it.
   import { Busy } from "#lib/busy.svelte.js";
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import {
     EMPTY_FORM,
     buildSuspicion,
@@ -53,7 +53,7 @@
         built.body,
       );
       const common = commonProblem(res.status, res.body);
-      const body = res.body as { errors?: string[] } | null;
+      const reasons = errorsIn(res.body);
       if (common) message = TEXT[common];
       else if (res.status === 201) {
         message = TEXT.raiseDone;
@@ -61,8 +61,7 @@
       } else if (res.status === 409) {
         message = TEXT.referralChanged;
         done();
-      } else if (res.status === 422 && body?.errors)
-        message = body.errors.join(" ");
+      } else if (res.status === 422 && reasons) message = reasons;
       else message = TEXT.error;
     });
   }

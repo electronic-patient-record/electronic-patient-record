@@ -5,10 +5,21 @@
 import { siteWhenText } from "./access-log.js";
 import {
   lateEntryFromForm,
+  LATE_ENTRY,
   type LateEntry,
   type LateSource,
 } from "./allergies.js";
 import { call } from "./api.js";
+import {
+  count,
+  flag,
+  list,
+  maybe,
+  object,
+  text,
+  word,
+  type Shape,
+} from "./shape.js";
 import { ltr, TEXT } from "./i18n.js";
 
 /** One need whose check is overdue (`GET /api/overdue-reviews`): a pointer, with no code, note or reason. */
@@ -72,6 +83,30 @@ export interface StoredAdjustment {
   overdue: boolean;
 }
 
+const orNull = maybe(text) as Shape<string | null>;
+const ADJUSTMENTS = object<{ adjustments: StoredAdjustment[] }>({
+  adjustments: list(
+    object<StoredAdjustment>({
+      id: text,
+      patient_id: text,
+      version: count,
+      author: text,
+      recorded_at: text,
+      adjustment: object<StoredAdjustment["adjustment"]>({
+        code: text,
+        note: orNull,
+        status: word<"active" | "ended">("active", "ended"),
+        review_by: orNull,
+        reason: text,
+        late_entry: maybe(LATE_ENTRY),
+      }),
+      category: text,
+      display: text,
+      overdue: flag,
+    }),
+  ),
+});
+
 export interface AdjustmentLoad {
   status: number;
   adjustments: StoredAdjustment[] | null;
@@ -82,12 +117,12 @@ export async function loadAdjustments(
   patientId: string,
   options: { background?: boolean; purpose?: string } = {},
 ): Promise<AdjustmentLoad> {
-  const res = await call<{ adjustments: StoredAdjustment[] }>(
+  const res = await call(
     "GET",
     `/api/patients/${patientId}/adjustments`,
     undefined,
     options.purpose,
-    options,
+    { background: options.background, shape: ADJUSTMENTS },
   );
   return {
     status: res.status,

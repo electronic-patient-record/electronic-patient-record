@@ -2,8 +2,18 @@
 // seconds. "None recorded" is what this record knows and never "none", and a list that could not be read is louder than
 // an empty one: treat it as not known. A role that may not read refusals (403) is shown no line at all.
 // The wording is the author's and is UNREVIEWED: no clinician has timed or read it (RF-7, RF-1).
-import type { LateEntry } from "./allergies.js";
-import { call } from "./api.js";
+import { LATE_ENTRY, type LateEntry } from "./allergies.js";
+import { call, offersBreakGlass } from "./api.js";
+import {
+  anyWord,
+  count,
+  flag,
+  list,
+  maybe,
+  object,
+  text,
+  word,
+} from "./shape.js";
 import { TEXT } from "./i18n.js";
 
 /** One refusal as the API lists it: only what the banner needs. */
@@ -66,6 +76,74 @@ export interface RefusalData {
   summary: { state: "recorded" | "all-withdrawn" | "none-recorded" };
 }
 
+type Refused = ListedRefusal["refusal"];
+const known = word<Known>("yes", "no", "not-known");
+// The state and who it is about decide whether a refusal is shown, and how loudly: one with a state this page does not
+// know must not be left out in silence, so the whole list is then unreadable. The rest is shown as text.
+const REFUSALS = object<RefusalData>({
+  refusals: list(
+    object<ListedRefusal>({
+      id: text,
+      version: maybe(count),
+      from_merged_record: flag,
+      refusal: object<Refused>({
+        treatment: text,
+        state: word<Refused["state"]>(
+          "stands",
+          "doubted",
+          "withdrawn",
+          "entered-in-error",
+        ),
+        identity: word<Refused["identity"]>("certain", "uncertain"),
+        kind: maybe(anyWord<Kind>()),
+        accepts: maybe(text),
+        circumstances: maybe(text),
+        if_life_at_risk: maybe(
+          word<"yes" | "no" | "not-stated">("yes", "no", "not-stated"),
+        ),
+        form: maybe(
+          object<NonNullable<Refused["form"]>>({
+            written: known,
+            signed: known,
+            witnessed: known,
+            witnesses: maybe(count),
+            seen: word<"original" | "copy" | "not-seen">(
+              "original",
+              "copy",
+              "not-seen",
+            ),
+            kept: maybe(text),
+          }),
+        ),
+        made_on: maybe(text),
+        confirmed_on: maybe(text),
+        said_by: maybe(anyWord<SaidBy>()),
+        power_seen: maybe(known),
+        doubt: maybe(text),
+        withdrawal: maybe(
+          object<NonNullable<Refused["withdrawal"]>>({
+            how: word<"spoken" | "written" | "conduct">(
+              "spoken",
+              "written",
+              "conduct",
+            ),
+            noticed_by: text,
+            at: text,
+          }),
+        ),
+        late_entry: maybe(LATE_ENTRY),
+      }),
+    }),
+  ),
+  summary: object<RefusalData["summary"]>({
+    state: word<RefusalData["summary"]["state"]>(
+      "recorded",
+      "all-withdrawn",
+      "none-recorded",
+    ),
+  }),
+});
+
 export interface RefusalLoad {
   status: number;
   data: RefusalData | null;
@@ -78,18 +156,14 @@ export async function loadRefusals(
   purpose?: string,
   options: { background?: boolean } = {},
 ): Promise<RefusalLoad> {
-  const res = await call<RefusalData>(
+  const res = await call(
     "GET",
     `/api/patients/${patientId}/treatment-refusals`,
     undefined,
     purpose,
-    options,
+    { ...options, shape: REFUSALS },
   );
-  const offer =
-    res.status === 403 &&
-    Boolean(
-      (res.body as { break_glass_offer?: unknown } | null)?.break_glass_offer,
-    );
+  const offer = res.status === 403 && offersBreakGlass(res.body);
   return {
     status: res.status,
     data: res.status === 200 ? res.body : null,

@@ -3,7 +3,7 @@
   // outcome entered in error (RS-7). Nothing is preselected; each kind asks only for what it carries.
   // A 409 means the suspicion changed: the view reloads. The service's refusals are shown as it words them.
   import { Busy } from "#lib/busy.svelte.js";
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import {
     EMPTY_OUTCOME,
     buildOutcome,
@@ -40,7 +40,7 @@
     okStatus: number,
   ) {
     const common = commonProblem(res.status, res.body);
-    const body = res.body as { errors?: string[] } | null;
+    const reasons = errorsIn(res.body);
     if (common) message = TEXT[common];
     else if (res.status === okStatus) {
       message = ok;
@@ -48,8 +48,7 @@
     } else if (res.status === 409) {
       message = TEXT.referralChanged;
       done();
-    } else if (res.status === 422 && body?.errors)
-      message = body.errors.join(" ");
+    } else if (res.status === 422 && reasons) message = reasons;
     else message = TEXT.error;
   }
 

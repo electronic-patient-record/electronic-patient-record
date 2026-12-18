@@ -10,7 +10,7 @@
     lateEntryText,
     type LateSource,
   } from "./allergies.js";
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
   import {
@@ -22,6 +22,7 @@
     hasLine,
     LINES,
     PRESENCES,
+    RELATIVES,
     relativeText,
     SOURCES,
     withheldText,
@@ -86,9 +87,12 @@
   async function load() {
     const forId = patientId;
     const mine = ++ticket;
-    const res = await call<RelativeList>(
+    const res = await call(
       "GET",
       `/api/patients/${forId}/relative-history`,
+      undefined,
+      undefined,
+      { shape: RELATIVES },
     );
     if (forId !== patientId || mine !== ticket || !open) return;
     if (res.status === 200 && res.body) {
@@ -187,7 +191,7 @@
     body: unknown;
   }): Promise<boolean> {
     const common = commonProblem(res.status, res.body);
-    const body = res.body as { errors?: string[] } | null;
+    const reasons = errorsIn(res.body);
     if (common) message = TEXT[common];
     else if (res.status === 200 || res.status === 201) {
       message = TEXT.rfSaved;
@@ -197,8 +201,7 @@
       marking = null;
       message = TEXT.rfChanged;
       await load();
-    } else if (res.status === 422 && body?.errors)
-      message = body.errors.join(" ");
+    } else if (res.status === 422 && reasons) message = reasons;
     else message = TEXT.error;
     return false;
   }

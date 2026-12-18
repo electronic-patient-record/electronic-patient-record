@@ -3,7 +3,7 @@
   // instruction, with a reason. The form starts from what is recorded; the rest of the suspicion is sent
   // as it is, against the version on screen (a 409 reloads). The earlier version is kept by the service.
   import { Busy } from "#lib/busy.svelte.js";
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import { buildAmendment, type AmendForm } from "./suspicions.js";
   import { siteInput } from "./vitals.js";
   import { TEXT } from "./i18n.js";
@@ -55,7 +55,7 @@
         built.body,
       );
       const common = commonProblem(res.status, res.body);
-      const body = res.body as { errors?: string[] } | null;
+      const reasons = errorsIn(res.body);
       if (common) message = TEXT[common];
       else if (res.status === 200) {
         message = TEXT.amendSuspicionDone;
@@ -63,8 +63,7 @@
       } else if (res.status === 409) {
         message = TEXT.referralChanged;
         done();
-      } else if (res.status === 422 && body?.errors)
-        message = body.errors.join(" ");
+      } else if (res.status === 422 && reasons) message = reasons;
       else message = TEXT.error;
     });
   }

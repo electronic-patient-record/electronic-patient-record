@@ -7,7 +7,7 @@
   // lets the reader list these records.
   import { Busy } from "#lib/busy.svelte.js";
   import { siteWhenText } from "./access-log.js";
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import { ltr, TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
@@ -210,7 +210,7 @@
     );
     sentNow.answered(res.status);
     const common = commonProblem(res.status, res.body);
-    const body = res.body as { errors?: string[] } | null;
+    const reasons = errorsIn(res.body);
     if (common) message = TEXT[common];
     else if (res.status === 201) {
       offered =
@@ -236,8 +236,7 @@
       idempotencyKey = newIdempotencyKey();
       message = TEXT.rfSaved;
       await load();
-    } else if (res.status === 422 && body?.errors)
-      message = body.errors.join(" ");
+    } else if (res.status === 422 && reasons) message = reasons;
     else message = TEXT.error;
   }
 
@@ -255,7 +254,7 @@
         { expected_version: r.version, reason: why.trim() },
       );
       const common = commonProblem(res.status, res.body);
-      const body = res.body as { errors?: string[] } | null;
+      const reasons = errorsIn(res.body);
       if (common) message = TEXT[common];
       else if (res.status === 200) {
         marking = null;
@@ -266,8 +265,7 @@
         marking = null;
         message = TEXT.rfChanged;
         await load();
-      } else if (res.status === 422 && body?.errors)
-        message = body.errors.join(" ");
+      } else if (res.status === 422 && reasons) message = reasons;
       else message = TEXT.error;
     });
   }

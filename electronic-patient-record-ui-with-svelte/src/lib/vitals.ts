@@ -6,6 +6,7 @@
 //  - an empty or unreadable number is not a number: it can never be sent as 0.
 import { siteWhenText } from "./access-log.js";
 import { call } from "./api.js";
+import { anyWord, object, type Shape } from "./shape.js";
 import { ltr, TEXT } from "./i18n.js";
 
 export type Flag = "critical-low" | "low" | "normal" | "high" | "critical-high";
@@ -41,6 +42,11 @@ export type Notice =
   | { notice: "pending" }
   | { notice: "amended"; version: number }
   | { notice: "refused"; ground: string; disagreement?: string | null };
+
+/** A notice as it must arrive. Its kind may be one this page does not know: `noticeText` still tells it. */
+export const NOTICE = object<Pick<Notice, "notice">>({
+  notice: anyWord<Notice["notice"]>(),
+}) as Shape<Notice>;
 
 /**
  * The notice in words. A notice this page does not know is still told, in general words: a dispute

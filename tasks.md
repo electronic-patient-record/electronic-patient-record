@@ -901,6 +901,11 @@ hazard-log row (AS-1) in the same commit. Keep each entry to description, accept
 
   **Acceptance:** no `as T` on response bodies (grep census test); a malformed response shows an error, not a blank
   field.
+  **First slice 2026-12-18:** one request core under `call`, `sendBytes` and `fetchBlob`; `src/lib/shape.ts`; the reads
+  behind the patient banner and the emergency sheet (allergies, refusals, implants, adjustments, death) and conditions
+  in relatives are checked, against the service's `openapi.json` too; the casts of the 422 reasons are one function. The
+  compare page was already on `call`. **Open:** the 46 calls in 32 files that `tests/unit/shape.test.ts` lists (the patient
+  itself, vital signs and the summary first), and the `handle` helper.
 - [x] **CQ-33 (S) — In-flight and accessibility states.** **All write buttons guarded and tested as of 2026-10-25** (search and compare are guarded, untested). **Partly landed 2026-10-25:** save, photo upload and withdraw on the patient page and merge/unmerge ignore a second click while one is in flight; loading text has `role="status"` and `aria-busy`; physical `left` in `app.css` is now logical; one e2e double-click test (save). **Second slice 2026-10-25:** the access page (relationship, consent), allergies, break-glass and the two admin pages use `Busy` (`src/lib/busy.svelte.ts`); one e2e test for relationship and consent. **Open:** ~~register and compare/search forms~~ (use `Busy` 2026-10-25; register test added, H-002 updated) (tests done 2026-10-25 for allergy, break-glass, review, merge, the admin feed page and photo upload), ~~and axe with `ar-001`~~ (done 2026-10-25: five pages, `dir="rtl"` asserted, axe clean). Disable save, upload and withdraw while busy; give the loading
   text `role="status"` and `aria-busy`; replace physical `left`/`right` CSS with logical properties for `dir="rtl"`.
   **Acceptance:** an e2e double-click test makes one request; axe passes with `ar-001`.

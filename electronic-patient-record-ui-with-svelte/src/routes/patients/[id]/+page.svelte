@@ -2,7 +2,7 @@
   import PrintNote from "#lib/PrintNote.svelte";
   import { untrack } from "svelte";
   import { page } from "$app/state";
-  import { call, commonProblem, sendBytes } from "#lib/api.js";
+  import { call, commonProblem, sendBytes, errorsIn } from "#lib/api.js";
   import { cleanPhoto } from "#lib/photo-metadata.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import AllergySection from "#lib/AllergySection.svelte";
@@ -358,7 +358,7 @@
       ),
     });
     if (photoReason.trim()) q.set("reason", photoReason.trim());
-    const res = await sendBytes<{ errors?: string[] }>(
+    const res = await sendBytes(
       withdraw ? "POST" : "PUT",
       `/api/patients/${forId}/photo${withdraw ? "/withdraw" : ""}?${q}`,
       body,
@@ -383,8 +383,8 @@
         if (latest) latest = { ...latest, ...photo };
       }
     } else if (res.status === 409) conflict = true;
-    else if (res.status === 422 && res.body?.errors)
-      photoMessage = res.body.errors.join(" ");
+    else if (res.status === 422 && errorsIn(res.body))
+      photoMessage = errorsIn(res.body);
     else photoMessage = TEXT.error;
   }
 

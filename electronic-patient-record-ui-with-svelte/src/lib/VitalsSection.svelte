@@ -4,7 +4,7 @@
   // The vital signs list and the form to record one (RC-6, first UI slice). Nothing here says a value
   // is normal unless the API computed it from a range the sender gave; a missing value says why; an
   // empty box is never sent as 0. Marking an entry entered in error and correcting a value are here: a correction is a new version with a required reason, and the old version is kept.
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import {
     VITALS,
     enteredInErrorRecord,
@@ -196,7 +196,7 @@
         message = TEXT.vitalMarkErrorReasonNeeded;
         return;
       }
-      const res = await call<{ errors?: string[] }>(
+      const res = await call(
         "PUT",
         `/api/patients/${patientId}/observations/${o.id}`,
         {
@@ -213,8 +213,8 @@
         errorWhy = "";
         await load();
       } else if (res.status === 409) message = TEXT.vitalConflict;
-      else if (res.status === 422 && res.body?.errors)
-        message = res.body.errors.join(" ");
+      else if (res.status === 422 && errorsIn(res.body))
+        message = errorsIn(res.body);
       else message = TEXT.error;
     });
   }
@@ -271,7 +271,7 @@
       return;
     }
     const res = correcting
-      ? await call<{ errors?: string[] }>(
+      ? await call(
           "PUT",
           `/api/patients/${patientId}/observations/${correcting.id}`,
           {
@@ -280,14 +280,10 @@
             reason: why.trim(),
           },
         )
-      : await call<{ errors?: string[] }>(
-          "POST",
-          `/api/patients/${patientId}/observations`,
-          {
-            observation: built.record,
-            reason: why.trim() || undefined,
-          },
-        );
+      : await call("POST", `/api/patients/${patientId}/observations`, {
+          observation: built.record,
+          reason: why.trim() || undefined,
+        });
     const common = commonProblem(res.status, res.body);
     if (common) message = TEXT[common];
     else if (res.status === 201 || (correcting && res.status === 200)) {
@@ -300,8 +296,8 @@
       await load();
     } else if (res.status === 409) {
       message = TEXT.vitalConflict;
-    } else if (res.status === 422 && res.body?.errors)
-      message = res.body.errors.join(" ");
+    } else if (res.status === 422 && errorsIn(res.body))
+      message = errorsIn(res.body);
     else message = TEXT.error;
   }
 </script>

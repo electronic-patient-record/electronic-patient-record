@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Busy } from "#lib/busy.svelte.js";
-  import { call, commonProblem } from "#lib/api.js";
+  import { call, commonProblem, errorsIn } from "#lib/api.js";
   import { siteWhenText } from "#lib/access-log.js";
   import { TEXT } from "#lib/i18n.js";
 
@@ -71,11 +71,11 @@
       note: note.trim(),
     });
     const problem = commonProblem(res.status, res.body);
-    const body = res.body as { errors?: string[] } | null;
+    const reasons = errorsIn(res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200) message = TEXT.glassReviewed;
     else if (res.status === 409) message = TEXT.glassAlready;
-    else if (res.status === 422 && body?.errors) message = TEXT.glassOwn;
+    else if (res.status === 422 && reasons) message = TEXT.glassOwn;
     else message = TEXT.error;
     if (res.status === 200 || res.status === 409) {
       open = null;

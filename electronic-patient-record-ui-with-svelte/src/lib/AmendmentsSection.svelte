@@ -3,7 +3,7 @@
   // Requests to correct a record (RC-4, H-035): a clinician reads what the patient asked and agrees,
   // refuses (with a ground and a reason), records the correction, or takes the one extension. Who is
   // acting is the token. The patient's words are shown as text. Nothing is sent without its reason.
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, errorsIn } from "./api.js";
   import { siteWhenText } from "./access-log.js";
   import { loadAllergies, type StoredAllergy } from "./allergies.js";
   import { loadObservations, type StoredObservation } from "./vitals.js";
@@ -105,7 +105,7 @@
         message = built.problem;
         return;
       }
-      const res = await call<{ errors?: string[] }>(
+      const res = await call(
         "PUT",
         `/api/patients/${patientId}/amendments/${a.id}`,
         built.body,
@@ -117,8 +117,8 @@
         open = null;
         await load();
       } else if (res.status === 409) message = TEXT.amendConflict;
-      else if (res.status === 422 && res.body?.errors)
-        message = res.body.errors.join(" ");
+      else if (res.status === 422 && errorsIn(res.body))
+        message = errorsIn(res.body);
       else message = TEXT.error;
     });
   }
