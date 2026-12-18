@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - Where a pathway comes from, run against a real service (OM-1)
+
+- **Checked:** with login off, on a throwaway database: the form that records a suspicion showed each of the seven pathways with its own source, and a suspicion raised under version 1 of the Wales cancer pathway showed version 1's, not the newest's. One page in Arabic was read. The accessibility checker found nothing. This replaces "not against a real service" in today's entry for the suspicion.
+- **Not done / not verified:** the team's tasks, which are refused with login off since nobody holds a team's role; a signed-in role; a screen reader.
+
 ## 2026-12-18 - A suspicion shows where its pathway comes from (OM-1; H-053)
 
 - **Added, clinical:** "Where this rule comes from", closed until asked for, on a referral's suspicion, for the pathway version it was raised under, and in the form that records one, for the pathway chosen: author, evidence and its day, whom it is for, known limits, whether it predicts, and who approved it. What nobody can give says "Not known", and a draft says so.
