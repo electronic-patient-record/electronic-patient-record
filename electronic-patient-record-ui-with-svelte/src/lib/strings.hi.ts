@@ -701,6 +701,12 @@ export const HI: Strings = {
   painRecord: "दर्ज करें",
   painChange: "बदलें",
   painSaved: "दर्द का स्कोर दर्ज हो गया।",
+  painAfter: "यह स्कोर किसी हस्तक्षेप के बाद लिया गया, जैसे दवा",
+  painDone: "हस्तक्षेप का समय",
+  painGap: "हस्तक्षेप से इस स्कोर तक का समय",
+  painBefore: "हस्तक्षेप से पहले का स्कोर",
+  painPickBefore: "हस्तक्षेप से पहले का स्कोर चुनें।",
+  painBeforeGone: "इस सूची में नहीं",
   painNoRange: "एक स्कोर, जिसकी कोई सामान्य सीमा नहीं है",
   painAbsent: {
     "not-asked": "पूछा नहीं गया",

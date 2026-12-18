@@ -733,6 +733,13 @@ export const DE: Strings = {
   painRecord: "Dokumentieren",
   painChange: "Ändern",
   painSaved: "Der Schmerzwert ist dokumentiert.",
+  painAfter:
+    "Dieser Wert wurde nach einer Maßnahme erhoben, z. B. einem Arzneimittel",
+  painDone: "Zeitpunkt der Maßnahme",
+  painGap: "Zeit von der Maßnahme bis zu diesem Wert",
+  painBefore: "Wert vor der Maßnahme",
+  painPickBefore: "Wählen Sie den Wert vor der Maßnahme.",
+  painBeforeGone: "nicht in dieser Liste",
   painNoRange: "Ein Punktwert ohne Normalbereich",
   painAbsent: {
     "not-asked": "nicht gefragt",

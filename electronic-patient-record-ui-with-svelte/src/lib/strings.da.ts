@@ -705,6 +705,12 @@ export const DA: Strings = {
   painRecord: "Registrér",
   painChange: "Ret",
   painSaved: "Smertescoren er registreret.",
+  painAfter: "Denne score er taget efter en indsats, f.eks. medicin",
+  painDone: "Tidspunkt for indsatsen",
+  painGap: "Tid fra indsatsen til denne score",
+  painBefore: "Score før indsatsen",
+  painPickBefore: "Vælg scoren før indsatsen.",
+  painBeforeGone: "ikke på denne liste",
   painNoRange: "En score uden normalområde",
   painAbsent: {
     "not-asked": "ikke spurgt",

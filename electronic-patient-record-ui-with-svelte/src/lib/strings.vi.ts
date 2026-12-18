@@ -706,6 +706,12 @@ export const VI: Strings = {
   painRecord: "Ghi",
   painChange: "Thay đổi",
   painSaved: "Đã ghi điểm đau.",
+  painAfter: "Điểm này được lấy sau một can thiệp, chẳng hạn như thuốc",
+  painDone: "Thời điểm can thiệp",
+  painGap: "Thời gian từ can thiệp đến điểm này",
+  painBefore: "Điểm trước can thiệp",
+  painPickBefore: "Hãy chọn điểm trước can thiệp.",
+  painBeforeGone: "không có trong danh sách này",
   painNoRange: "Một điểm số, không có khoảng bình thường",
   painAbsent: {
     "not-asked": "không hỏi",

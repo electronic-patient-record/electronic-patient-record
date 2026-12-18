@@ -707,6 +707,12 @@ export const SV: Strings = {
   painRecord: "Registrera",
   painChange: "Ändra",
   painSaved: "Smärtpoängen är registrerad.",
+  painAfter: "Den här poängen togs efter en åtgärd, till exempel ett läkemedel",
+  painDone: "Tidpunkt för åtgärden",
+  painGap: "Tid från åtgärden till den här poängen",
+  painBefore: "Poäng före åtgärden",
+  painPickBefore: "Välj poängen före åtgärden.",
+  painBeforeGone: "finns inte i listan",
   painNoRange: "En poäng, utan normalintervall",
   painAbsent: {
     "not-asked": "inte tillfrågad",

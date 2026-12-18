@@ -32,6 +32,12 @@ export interface Range {
 }
 
 /** What the API sends for one observation (the record is flat). */
+/** The score before an intervention, and when the intervention was (PN-8, H-100). */
+export interface Reassessment {
+  observation_id: string;
+  intervention_at: string;
+}
+
 export interface StoredObservation {
   id: string;
   patient_id: string;
@@ -45,6 +51,7 @@ export interface StoredObservation {
   absent_reason?: AbsentReason | ScoreAbsentReason | null;
   range?: Range | null;
   critical?: Range | null;
+  reassesses?: Reassessment | null;
   effective_at: string;
   status: ObservationStatus;
   flag: Flag | null;
@@ -100,7 +107,7 @@ export const VITALS = [
 export type VitalKey = (typeof VITALS)[number]["key"];
 
 /**
- * Pain scores that can be read here and not yet recorded (PN-3; the form is PN-4). The code is the instrument, so two
+ * Pain scores that are read here (PN-3); they are recorded in `PainEntry.svelte` (PN-4). The code is the instrument, so two
  * instruments are two lists and never one (H-095). A score is out of something, and has no normal range.
  */
 const SCORES = [{ loinc: "72514-3", of: 10 }] as const;
@@ -186,7 +193,7 @@ export function lateByMinutes(o: StoredObservation): number | null {
   return gap > LATE_AFTER_MINUTES ? gap : null;
 }
 
-function gapText(minutes: number): string {
+export function gapText(minutes: number): string {
   const whole = Math.floor(minutes);
   if (whole < 120) return TEXT.vitalGapMinutes.replace("{n}", String(whole));
   const hours = Math.floor(whole / 60);
@@ -297,6 +304,9 @@ const OBSERVED: {
   ),
   range: RANGE,
   critical: RANGE,
+  reassesses: maybe(
+    object<Reassessment>({ observation_id: text, intervention_at: text }),
+  ),
   effective_at: text,
   status: word<ObservationStatus>("final", "entered-in-error"),
   flag: word<Flag | null>(
@@ -667,5 +677,6 @@ export function enteredInErrorRecord(
   if (o.absent_reason) record.absent_reason = o.absent_reason;
   if (o.range) record.range = o.range;
   if (o.critical) record.critical = o.critical;
+  if (o.reassesses) record.reassesses = o.reassesses;
   return record;
 }

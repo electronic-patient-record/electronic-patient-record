@@ -709,6 +709,12 @@ export const UR: Strings = {
   painRecord: "درج کریں",
   painChange: "تبدیل کریں",
   painSaved: "درد کا اسکور درج ہو گیا۔",
+  painAfter: "یہ اسکور کسی علاج کے بعد لیا گیا، جیسے دوا",
+  painDone: "علاج کا وقت",
+  painGap: "علاج سے اس اسکور تک کا وقت",
+  painBefore: "علاج سے پہلے کا اسکور",
+  painPickBefore: "علاج سے پہلے کا اسکور چنیں۔",
+  painBeforeGone: "اس فہرست میں نہیں",
   painNoRange: "ایک اسکور، جس کی کوئی معمول کی حد نہیں",
   painAbsent: {
     "not-asked": "پوچھا نہیں گیا",

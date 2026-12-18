@@ -731,6 +731,12 @@ export const CY: Strings = {
   painRecord: "Ei gofnodi",
   painChange: "Ei newid",
   painSaved: "Mae'r sgôr poen wedi'i chofnodi.",
+  painAfter: "Cymerwyd y sgôr hon ar ôl ymyriad, fel meddyginiaeth",
+  painDone: "Amser yr ymyriad",
+  painGap: "Amser o'r ymyriad i'r sgôr hon",
+  painBefore: "Sgôr cyn yr ymyriad",
+  painPickBefore: "Dewiswch y sgôr cyn yr ymyriad.",
+  painBeforeGone: "ddim yn y rhestr hon",
   painNoRange: "Sgôr, heb ystod arferol",
   painAbsent: {
     "not-asked": "heb ei ofyn",

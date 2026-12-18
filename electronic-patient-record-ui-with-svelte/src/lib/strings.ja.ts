@@ -709,6 +709,12 @@ export const JA: Strings = {
   painRecord: "記録する",
   painChange: "変更する",
   painSaved: "痛みのスコアを記録しました。",
+  painAfter: "このスコアは薬などの処置の後に取ったものです",
+  painDone: "処置の時刻",
+  painGap: "処置からこのスコアまでの時間",
+  painBefore: "処置前のスコア",
+  painPickBefore: "処置前のスコアを選んでください。",
+  painBeforeGone: "この一覧にありません",
   painNoRange: "スコアです。正常範囲はありません",
   painAbsent: {
     "not-asked": "質問していない",

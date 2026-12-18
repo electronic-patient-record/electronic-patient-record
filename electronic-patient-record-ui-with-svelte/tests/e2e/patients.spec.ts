@@ -8724,6 +8724,112 @@ test("a pain score is read with its scale, is never called not assessed, and one
   await expect(vitals).not.toContainText("0/10");
 });
 
+test("a score taken after an intervention names the score before it, and the list shows both with the time between (PN-8, H-100)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, {
+      ...ANN,
+      site_time_zone: "Europe/London",
+      site_time_zone_set: true,
+    }),
+  );
+  const score = (id: string, time: string, value: number, over: object = {}) =>
+    OBS({
+      id,
+      code: "72514-3",
+      unit: "{score}",
+      value,
+      effective_at: `2026-12-17T${time}:00.000000Z`,
+      recorded_at: `2026-12-17T${time}:00.000000Z`,
+      ...over,
+    });
+  const observations = [
+    score("s2", "10:00", 6),
+    score("s1", "08:00", 4),
+    score("bad", "07:00", 9, { status: "entered-in-error" }),
+    OBS({ id: "hr", effective_at: "2026-12-17T10:00:00.000000Z" }),
+  ];
+  const sent: { observation: Record<string, unknown> }[] = [];
+  await page.route("**/api/proxy/api/patients/*/observations", (route) => {
+    if (route.request().method() === "GET")
+      return json(route, 200, { observations, amendment_notices: {} });
+    const body = route.request().postDataJSON() as (typeof sent)[number];
+    sent.push(body);
+    observations.unshift(
+      score("s3", "11:15", 3, { reassesses: body.observation.reassesses }),
+    );
+    return json(route, 201, {});
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const form = page.getByRole("region", { name: "Record a pain score" });
+  const vitals = page.getByRole("region", { name: "Vital signs" });
+  await form.getByLabel("3", { exact: true }).check();
+  await form.getByLabel("Now (the time you send this)").uncheck();
+  await form.getByLabel(/^When it happened/).fill("2026-12-17T11:15");
+  const before = form.getByLabel("Score before the intervention");
+  await expect(before).toHaveCount(0);
+  await form.getByLabel("This score was taken after an intervention").check();
+
+  // Only the scores that stand can be chosen, and none is chosen beforehand.
+  await expect(before).toHaveValue("");
+  await expect(before.locator("option")).toHaveCount(3);
+  await expect(before).not.toContainText("9/10");
+  await expect(before).not.toContainText("72");
+  await axe(page);
+  const check = form.getByRole("button", { name: "Check it" });
+  await check.click();
+  await expect(form.getByRole("status")).toContainText(
+    "Choose the score before the intervention.",
+  );
+  await before.selectOption("s2");
+  await check.click();
+  await expect(form.getByRole("status")).toContainText(
+    /^Time of the intervention: /,
+  );
+  expect(sent).toEqual([]);
+
+  await form.getByLabel(/^Time of the intervention/).fill("2026-12-17T10:30");
+  await check.click();
+  const readBack = form.getByText("You are about to record:");
+  await expect(readBack).toContainText(
+    "Time of the intervention: 2026-12-17 10:30",
+  );
+  await expect(readBack).toContainText(
+    "Time from the intervention to this score: 45 minutes",
+  );
+  await expect(readBack).toContainText("6/10");
+  await axe(page);
+  await form.getByRole("button", { name: "Record it" }).click();
+  await expect(form.getByRole("status")).toContainText(
+    "The pain score is recorded.",
+  );
+  expect(sent[0]!.observation).toMatchObject({
+    value: 3,
+    effective_at: "2026-12-17T11:15:00Z",
+    reassesses: {
+      observation_id: "s2",
+      intervention_at: "2026-12-17T10:30:00Z",
+    },
+  });
+  // The next score starts with no link.
+  await expect(
+    form.getByLabel("This score was taken after an intervention"),
+  ).not.toBeChecked();
+
+  // The list and the readings over time say what the new score follows.
+  const follows =
+    "Time from the intervention to this score: 45 minutes · Score before the intervention:";
+  await expect(vitals.getByRole("listitem").first()).toContainText(follows);
+  await vitals.getByRole("button", { name: "Show readings over time" }).click();
+  const rows = vitals
+    .getByRole("table", { name: "Pain, 0 to 10, as the patient said" })
+    .getByRole("row");
+  await expect(rows.nth(1)).toContainText(follows);
+  await expect(rows.nth(2)).not.toContainText("intervention");
+  await axe(page);
+});
+
 test("pain on two scales is two lists over time and never one, with a score that was not given shown as its reason (PN-7, H-095, H-096)", async ({
   page,
 }) => {
@@ -8884,6 +8990,8 @@ test("a pain score is recorded by keyboard, with nothing chosen beforehand and t
 
   // A time that was typed is read back on the site's clock, and sent as the instant.
   await asked.getByLabel("0: no pain").check();
+  // "Recorded" was said of the last score: it does not stay beside the next one.
+  await expect(section.getByRole("status")).toHaveCount(0);
   await section.getByLabel("Now (the time you send this)").uncheck();
   await section.getByLabel(/^When it happened/).fill("2026-07-01T09:30");
   await section

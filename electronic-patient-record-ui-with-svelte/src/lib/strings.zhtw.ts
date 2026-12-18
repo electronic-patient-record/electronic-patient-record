@@ -645,6 +645,12 @@ export const ZH_TW: Strings = {
   painRecord: "記錄",
   painChange: "變更",
   painSaved: "疼痛評分已記錄。",
+  painAfter: "此評分是在介入（例如用藥）之後取得的",
+  painDone: "介入時間",
+  painGap: "從介入到此評分的時間",
+  painBefore: "介入前的評分",
+  painPickBefore: "請選擇介入前的評分。",
+  painBeforeGone: "不在此清單中",
   painNoRange: "這是評分，沒有正常範圍",
   painAbsent: {
     "not-asked": "未詢問",

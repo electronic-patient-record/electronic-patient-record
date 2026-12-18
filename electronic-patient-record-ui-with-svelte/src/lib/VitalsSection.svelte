@@ -6,6 +6,7 @@
   // empty box is never sent as 0. Marking an entry entered in error and correcting a value are here: a correction is a new version with a required reason, and the old version is kept.
   import { call } from "./api.js";
   import { handle } from "./answers.js";
+  import { followsText } from "./pain.js";
   import PainEntry from "./PainEntry.svelte";
   import {
     VITALS,
@@ -336,6 +337,9 @@
               siteWhenText(v.effective_at, siteZone),
             )}
             · {writtenText(v, siteZone)}
+            {#if v.reassesses}
+              · {followsText(v.reassesses, rows, siteZone, v.effective_at)}
+            {/if}
             · {TEXT.vitalBy} <code>{v.author}</code>
             · {TEXT.vitalHistoryReason}
             {v.reason || TEXT.vitalHistoryNoReason}
@@ -371,6 +375,9 @@
               {siteWhenText(o.effective_at, siteZone)}
             </time>
             · {writtenText(o, siteZone)}
+            {#if o.reassesses}
+              · {followsText(o.reassesses, rows, siteZone, o.effective_at)}
+            {/if}
             · {TEXT.vitalBy} <code>{o.author}</code>
             {#if o.version > 1}· {TEXT.vitalVersion.replace(
                 "{n}",
@@ -460,6 +467,14 @@
                   </td>
                   <td role="cell" data-label={TEXT.vitalTrendValue}>
                     {valueText(o)}
+                    {#if o.reassesses}
+                      · {followsText(
+                        o.reassesses,
+                        rows,
+                        siteZone,
+                        o.effective_at,
+                      )}
+                    {/if}
                   </td>
                   <td role="cell" data-label={TEXT.vitalTrendWhere}>
                     {assessmentText(o)}
@@ -595,5 +610,5 @@
 
 <!-- A section of its own: its fields have the same names as those above, and a score is not a vital sign with a unit. -->
 {#if status === 200}
-  <PainEntry {patientId} {siteZone} {entryZone} onsaved={load} />
+  <PainEntry {patientId} {siteZone} {entryZone} {standing} onsaved={load} />
 {/if}

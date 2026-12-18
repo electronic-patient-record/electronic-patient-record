@@ -704,6 +704,12 @@ export const KO: Strings = {
   painRecord: "기록",
   painChange: "변경",
   painSaved: "통증 점수가 기록되었습니다.",
+  painAfter: "이 점수는 약물 등 처치 후에 측정한 것입니다",
+  painDone: "처치 시각",
+  painGap: "처치부터 이 점수까지의 시간",
+  painBefore: "처치 전 점수",
+  painPickBefore: "처치 전 점수를 선택하십시오.",
+  painBeforeGone: "이 목록에 없음",
   painNoRange: "점수이며 정상 범위가 없음",
   painAbsent: {
     "not-asked": "묻지 않음",

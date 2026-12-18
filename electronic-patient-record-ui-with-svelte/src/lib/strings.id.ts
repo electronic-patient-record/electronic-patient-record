@@ -718,6 +718,12 @@ export const ID: Strings = {
   painRecord: "Catat",
   painChange: "Ubah",
   painSaved: "Skor nyeri telah dicatat.",
+  painAfter: "Skor ini diambil setelah suatu tindakan, misalnya obat",
+  painDone: "Waktu tindakan",
+  painGap: "Waktu dari tindakan sampai skor ini",
+  painBefore: "Skor sebelum tindakan",
+  painPickBefore: "Pilih skor sebelum tindakan.",
+  painBeforeGone: "tidak ada dalam daftar ini",
   painNoRange: "Skor, tanpa rentang normal",
   painAbsent: {
     "not-asked": "tidak ditanyakan",

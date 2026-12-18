@@ -10,25 +10,35 @@
   import { TEXT } from "./i18n.js";
   import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import {
+    followsText,
     NO_SCORE,
+    PAIN_NUMERIC,
     painRecord,
     pickWords,
     SCORES,
+    scoreText,
     type PainPick,
   } from "./pain.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
-  import { typedInstant } from "./vitals.js";
+  import {
+    typedInstant,
+    type Reassessment,
+    type StoredObservation,
+  } from "./vitals.js";
 
   let {
     patientId,
     siteZone = "UTC",
     entryZone = undefined,
+    standing,
     onsaved,
   }: {
     patientId: string;
     siteZone?: string;
     /** The zone a typed time is read in; with none, "Now" has to be chosen (CQ-48). */
     entryZone?: string;
+    /** The patient's readings that stand, newest first: a score may follow one of the scores among them (PN-8). */
+    standing: StoredObservation[];
     onsaved: () => Promise<void>;
   } = $props();
 
@@ -39,15 +49,26 @@
   let instant = $state("");
   let now = $state<boolean>(false);
   let why = $state("");
+  // A score taken after an intervention (PN-8, H-100): which score was before it is asked and never guessed.
+  const earlier = $derived(standing.filter((o) => o.code === PAIN_NUMERIC));
+  let after = $state(false);
+  let before = $state("");
+  let done = $state("");
+  let doneInstant = $state("");
   let message = $state<string | null>(null);
   // What is read back: null while the form is open. `at` is null for "Now".
-  let checking = $state<{ pick: PainPick; at: string | null } | null>(null);
+  let checking = $state<{
+    pick: PainPick;
+    at: string | null;
+    follows: Reassessment | null;
+  } | null>(null);
   let readBack = $state<HTMLElement>();
   let idempotencyKey = newIdempotencyKey();
 
   function clear() {
     pick = null;
-    when = instant = why = "";
+    when = instant = why = before = done = doneInstant = "";
+    after = false;
     now = !!entryZone;
     checking = null;
     sentNow.drop("at");
@@ -72,9 +93,23 @@
       message = at.problem;
       return;
     }
+    let follows: Reassessment | null = null;
+    if (after) {
+      // A score that is no longer on the list (entered in error since) is asked for again.
+      if (!earlier.some((o) => o.id === before)) {
+        message = TEXT.painPickBefore;
+        return;
+      }
+      const was = typedInstant(done, entryZone, doneInstant);
+      if ("problem" in was) {
+        message = `${TEXT.painDone}: ${was.problem}`;
+        return;
+      }
+      follows = { observation_id: before, intervention_at: was.at };
+    }
     if (!now) sentNow.drop("at");
     message = null;
-    checking = { pick, at: at?.at ?? null };
+    checking = { pick, at: at?.at ?? null, follows };
     // To the words and not to the button: a second press of Enter must not send what was not read.
     await tick();
     readBack?.focus();
@@ -90,7 +125,11 @@
         "POST",
         `/api/patients/${forId}/observations`,
         {
-          observation: painRecord(sent.pick, sent.at ?? sentNow.at("at")),
+          observation: painRecord(
+            sent.pick,
+            sent.at ?? sentNow.at("at"),
+            sent.follows,
+          ),
           reason: why.trim() || undefined,
         },
         undefined,
@@ -124,6 +163,14 @@
         {TEXT.painConfirm}
         <strong>{TEXT.painNumeric}: {pickWords(checking.pick)}</strong>
         · {checking.at ? siteWhenText(checking.at, siteZone) : TEXT.timeNow}
+        {#if checking.follows}
+          · {followsText(
+            checking.follows,
+            standing,
+            siteZone,
+            checking.at ?? undefined,
+          )}
+        {/if}
       </p>
     </div>
     <button type="button" disabled={busy.on} onclick={record}>
@@ -137,7 +184,8 @@
       {TEXT.painChange}
     </button>
   {:else}
-    <form onsubmit={check} novalidate>
+    <!-- What was said of the last score must not stand beside the next one being entered (H-098). -->
+    <form onsubmit={check} onchange={() => (message = null)} novalidate>
       <p>{TEXT.painNote}</p>
       <fieldset>
         <legend>{TEXT.painAsk}</legend>
@@ -156,6 +204,29 @@
         bind:instant
         bind:now
       />
+      {#if earlier.length}
+        <label>
+          <input type="checkbox" bind:checked={after} />
+          {TEXT.painAfter}
+        </label>
+        {#if after}
+          <label for="pain-before">{TEXT.painBefore}</label>
+          <select id="pain-before" bind:value={before} required>
+            <option value=""></option>
+            {#each earlier as o (o.id)}
+              <option value={o.id}>{scoreText(o, siteZone)}</option>
+            {/each}
+          </select>
+          <SiteTimeInput
+            id="pain-done"
+            label={TEXT.painDone}
+            zone={entryZone}
+            bind:value={done}
+            bind:instant={doneInstant}
+            past
+          />
+        {/if}
+      {/if}
       <label for="pain-why">{TEXT.vitalWhy}</label>
       <input
         id="pain-why"

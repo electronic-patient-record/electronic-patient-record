@@ -659,6 +659,12 @@ export const ZH: Strings = {
   painRecord: "记录",
   painChange: "更改",
   painSaved: "疼痛评分已记录。",
+  painAfter: "此评分是在干预（例如用药）之后取得的",
+  painDone: "干预时间",
+  painGap: "从干预到此评分的时间",
+  painBefore: "干预前的评分",
+  painPickBefore: "请选择干预前的评分。",
+  painBeforeGone: "不在此列表中",
   painNoRange: "这是评分，没有正常范围",
   painAbsent: {
     "not-asked": "未询问",

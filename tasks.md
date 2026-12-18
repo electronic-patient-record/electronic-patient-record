@@ -1124,7 +1124,7 @@ first, and no face artwork enters the repo before PN-1 is done.
 - [x] **PN-7 (S/M) — Pain trend by instrument.** Vitals trend (RC-8) shows pain as separate series per instrument,
   with gaps shown as gaps.
   **Acceptance:** a test with mixed NRS and FACES readings never draws one joined line. **Done 2026-12-18:** readings over time are a table for each code, so the two scales were already apart (PN-3); a browser test now holds it. No chart is drawn.
-- [ ] **PN-8 (S) — Reassessment link.** **The service landed 2026-12-18** (`reassesses`, service spec; the acceptance test passes). **Open:** offering and showing it on the patient page; which intervention it was, since the record holds no medicine given (EM-2). A post-intervention score references the earlier score and the intervention
+- [x] **PN-8 (S) — Reassessment link.** **Done 2026-12-18:** the service takes and checks it (`reassesses`), and the patient page offers and shows it. Not recorded: which intervention it was, since the record holds no medicine given (EM-2), and no flowsheet (DO-5). A post-intervention score references the earlier score and the intervention
   time (flowsheet row, DO-5).
   **Acceptance:** a test shows the link and that the earlier observation is unchanged (append-only).
 - [ ] **PN-9 (S) — Triage and early-warning links.** TR-5/TR-6 read pain from this observation. TR-9 may prompt on a

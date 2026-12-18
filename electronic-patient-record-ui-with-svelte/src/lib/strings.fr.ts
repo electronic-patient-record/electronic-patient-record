@@ -723,6 +723,13 @@ export const FR: Strings = {
   painRecord: "Enregistrer",
   painChange: "Modifier",
   painSaved: "Le score de douleur est enregistré.",
+  painAfter:
+    "Ce score a été relevé après une intervention, par exemple un médicament",
+  painDone: "Heure de l'intervention",
+  painGap: "Temps entre l'intervention et ce score",
+  painBefore: "Score avant l'intervention",
+  painPickBefore: "Choisissez le score d'avant l'intervention.",
+  painBeforeGone: "absent de cette liste",
   painNoRange: "Un score, sans intervalle normal",
   painAbsent: {
     "not-asked": "non demandé",

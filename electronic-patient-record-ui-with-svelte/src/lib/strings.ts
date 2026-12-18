@@ -687,6 +687,12 @@ export const STRINGS = {
   painRecord: "Record it",
   painChange: "Change it",
   painSaved: "The pain score is recorded.",
+  painAfter: "This score was taken after an intervention, such as a medicine",
+  painDone: "Time of the intervention",
+  painGap: "Time from the intervention to this score",
+  painBefore: "Score before the intervention",
+  painPickBefore: "Choose the score before the intervention.",
+  painBeforeGone: "not in this list",
   painNoRange: "A score, with no normal range",
   painAbsent: {
     "not-asked": "not asked",

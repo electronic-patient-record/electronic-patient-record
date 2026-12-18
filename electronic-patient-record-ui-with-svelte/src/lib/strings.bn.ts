@@ -708,6 +708,12 @@ export const BN: Strings = {
   painRecord: "নথিভুক্ত করুন",
   painChange: "পরিবর্তন করুন",
   painSaved: "ব্যথার স্কোর নথিভুক্ত হয়েছে।",
+  painAfter: "এই স্কোরটি কোনো হস্তক্ষেপের পরে নেওয়া, যেমন ওষুধ",
+  painDone: "হস্তক্ষেপের সময়",
+  painGap: "হস্তক্ষেপ থেকে এই স্কোর পর্যন্ত সময়",
+  painBefore: "হস্তক্ষেপের আগের স্কোর",
+  painPickBefore: "হস্তক্ষেপের আগের স্কোরটি বেছে নিন।",
+  painBeforeGone: "এই তালিকায় নেই",
   painNoRange: "একটি স্কোর, যার কোনো স্বাভাবিক সীমা নেই",
   painAbsent: {
     "not-asked": "জিজ্ঞাসা করা হয়নি",

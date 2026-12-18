@@ -684,6 +684,12 @@ export const AR: Strings = {
   painRecord: "تسجيل",
   painChange: "تغيير",
   painSaved: "سُجّلت درجة الألم.",
+  painAfter: "أُخذت هذه الدرجة بعد تدخّل، مثل إعطاء دواء",
+  painDone: "وقت التدخّل",
+  painGap: "الوقت من التدخّل إلى هذه الدرجة",
+  painBefore: "الدرجة قبل التدخّل",
+  painPickBefore: "اختر الدرجة التي سبقت التدخّل.",
+  painBeforeGone: "ليست في هذه القائمة",
   painNoRange: "درجة ليس لها نطاق طبيعي",
   painAbsent: {
     "not-asked": "لم يُسأل",

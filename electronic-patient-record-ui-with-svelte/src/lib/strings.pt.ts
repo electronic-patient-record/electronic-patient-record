@@ -718,6 +718,13 @@ export const PT: Strings = {
   painRecord: "Registar",
   painChange: "Alterar",
   painSaved: "A pontuação de dor foi registada.",
+  painAfter:
+    "Esta pontuação foi obtida depois de uma intervenção, como um medicamento",
+  painDone: "Hora da intervenção",
+  painGap: "Tempo da intervenção até esta pontuação",
+  painBefore: "Pontuação antes da intervenção",
+  painPickBefore: "Escolha a pontuação anterior à intervenção.",
+  painBeforeGone: "não está nesta lista",
   painNoRange: "Uma pontuação, sem intervalo normal",
   painAbsent: {
     "not-asked": "não perguntado",

@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The patient page links a pain score to the score before an intervention (PN-8; H-100)
+
+- **Added, clinical:** when recording a pain score, a nurse can say it was taken after an intervention, choose the score before it and give the time of the intervention. Nothing is chosen beforehand, and all of it is read back before it is sent. The vital signs list, the readings over time and an entry's history then show both scores and the time from the intervention to the later one.
+- **Fixed, clinical (H-098):** "The pain score is recorded." stayed on the page while the next score was being entered, where it could be read as being about that one. It now goes at the first change.
+- **Not done / not verified:** which intervention it was is not recorded. Nothing asks for a reassessment that is due. The summary, the emergency sheet and the past-time page do not show the link. With no site time zone set, no link can be made. Tried against a real service with login off, in English and Arabic; not as a signed-in nurse, with a screen reader or by a nurse. No clinician has read the words, and no speaker the translations (machine-written, 21 languages).
+
 ## 2026-12-18 - The service links a pain score to the score before an intervention (PN-8, in part; H-100)
 
 - **Added, clinical:** a pain score may name the score it follows and when the intervention between them was (`reassesses`). The service refuses a link to a score that is not on the patient's record, is on another scale or was entered in error, and times that are not in order. The earlier score is not changed.

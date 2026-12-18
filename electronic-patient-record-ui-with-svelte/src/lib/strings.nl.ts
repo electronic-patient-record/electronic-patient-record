@@ -716,6 +716,12 @@ export const NL: Strings = {
   painRecord: "Vastleggen",
   painChange: "Wijzigen",
   painSaved: "De pijnscore is vastgelegd.",
+  painAfter: "Deze score is afgenomen na een ingreep, zoals een geneesmiddel",
+  painDone: "Tijdstip van de ingreep",
+  painGap: "Tijd van de ingreep tot deze score",
+  painBefore: "Score vóór de ingreep",
+  painPickBefore: "Kies de score vóór de ingreep.",
+  painBeforeGone: "niet in deze lijst",
   painNoRange: "Een score, zonder normaal bereik",
   painAbsent: {
     "not-asked": "niet gevraagd",

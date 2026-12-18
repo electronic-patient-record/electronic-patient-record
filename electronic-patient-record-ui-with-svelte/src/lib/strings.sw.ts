@@ -709,6 +709,13 @@ export const SW: Strings = {
   painRecord: "Rekodi",
   painChange: "Badilisha",
   painSaved: "Alama ya maumivu imerekodiwa.",
+  painAfter:
+    "Alama hii ilichukuliwa baada ya hatua ya matibabu, kama vile dawa",
+  painDone: "Wakati wa hatua hiyo",
+  painGap: "Muda kutoka hatua hiyo hadi alama hii",
+  painBefore: "Alama kabla ya hatua hiyo",
+  painPickBefore: "Chagua alama ya kabla ya hatua hiyo.",
+  painBeforeGone: "haimo kwenye orodha hii",
   painNoRange: "Alama, isiyo na kiwango cha kawaida",
   painAbsent: {
     "not-asked": "hakuulizwa",
