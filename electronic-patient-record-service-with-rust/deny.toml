@@ -7,7 +7,7 @@
 version = 2
 yanked = "warn"
 # Every ignore says why and when it lapses. Write the lapse date as `expires YYYY-MM-DD` in the
-# comment on the same line; `tests/advisory_expiry.rs` fails when a date has passed, is missing, or is
+# comment on the same line or directly above the entry; `tests/advisory_expiry.rs` fails when a date has passed, is missing, or is
 # more than about six months ahead, so an ignore cannot sit here forgotten. Re-check by running
 # `cargo deny check advisories` with the ignore removed: if it no longer fires (`advisory-not-detected`
 # warns about a dead one), delete the line. Real, actionable advisories not listed here fail the build.
@@ -17,12 +17,14 @@ yanked = "warn"
 ignore = [
     # 2026-11-17: chrono is unmaintained (no vulnerability, no fixed version). Since axa 0.19 nothing the service
     # builds uses it (DEP-1); it is left only in the tests, through axa-test's axum-test and its expect-json. Delete
-    # this when they drop it. expires 2027-02-17
+    # this when they drop it. Looked at 2026-12-18: axa-test 0.18 still takes axum-test 21, whose expect-json 1.11 (the
+    # newest) takes chrono 0.4. expires 2027-02-17
     { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained; only in dev-dependencies (axum-test's expect-json); DEP-1" },
     # 2026-12-03: curve25519-dalek 4.1.3, wrong results from the AVX-512 backend. In 4.0.0 to 4.1.3 that backend exists
     # only in a nightly build, and this repository pins a stable toolchain (rust-toolchain.toml), so no build of ours has
     # it. It comes through rusty_paseto's ed25519-dalek 2, which needs curve25519-dalek 4, and 4.x has no patched release.
-    # Delete this when rusty_paseto moves to ed25519-dalek 3; re-read it before any nightly build. expires 2027-03-01
+    # Delete this when rusty_paseto moves to ed25519-dalek 3; re-read it before any nightly build. Looked at 2026-12-18:
+    # rusty_paseto 0.10.1 is the newest and still takes ed25519-dalek 2. expires 2027-03-01
     { id = "RUSTSEC-2026-0620", reason = "AVX-512 backend is nightly-only in curve25519-dalek 4; the toolchain is pinned stable" },
 ]
 

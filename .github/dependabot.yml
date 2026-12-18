@@ -8,11 +8,13 @@ updates:
       cargo-api:
         patterns: ["*"]
     ignore:
-      # axa 0.1 depends on axum-test 21; do not bump it alone.
+      # axum-test follows axa: axa-test brings it in (0.16 to 0.18 all take 21), and a second copy gives type errors.
+      # The service does not name it. Looked at 2026-12-18.
       - dependency-name: axum-test
         update-types: ["version-update:semver-major"]
       # er7 must be the version hl7-2 (under `hl7`) builds with, so that one parser reads a message. On 0.x a minor bump
-      # may change behaviour. Move it in the commit that moves `hl7` to a release using the newer er7, never alone.
+      # may change behaviour. Move it in the commit that moves `hl7` to a release using the newer er7, never alone. Looked at 2026-12-18:
+      # hl7-2 0.7.1, the newest, still takes er7 0.5.
       - dependency-name: er7
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: cargo
@@ -29,7 +31,8 @@ updates:
     ignore:
       # SvelteKit 3.1 reads tsconfig through TypeScript's JavaScript API (`ts.readConfigFile`), which
       # TypeScript 7 (the native compiler) does not have: `svelte-kit sync` and so `pnpm run check`
-      # fail. Revisit when kit supports it.
+      # fail. Looked at 2026-12-18: kit 3.5.3 accepts TypeScript 7.1, but typescript-eslint 8.76, which lints the
+      # TypeScript here, takes nothing from 6.1 on. Remove this when both allow it.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
     groups:
@@ -59,7 +62,8 @@ updates:
     ignore:
       # The Android Gradle plugin must be the version the pinned Lily checkout builds with: the app includes
       # Lily as a composite build, and Gradle refuses two AGP versions in one build (PR 17 failed that way).
-      # Move it in the commit that moves LILY_COMMIT (scripts/fetch-lily.sh), never alone.
+      # Move it in the commit that moves LILY_COMMIT (scripts/fetch-lily.sh), never alone. Looked at 2026-12-18: the same
+      # 9.5.1 at the pinned commit and at Lily's newest.
       - dependency-name: com.android.application
       - dependency-name: com.android.library
       # Kotlin and Compose likewise: gradle/libs.versions.toml keeps Lily's own versions at the pinned commit.

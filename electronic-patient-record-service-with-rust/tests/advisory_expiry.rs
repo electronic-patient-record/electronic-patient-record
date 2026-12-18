@@ -1,5 +1,5 @@
 //! Advisory ignores lapse (OS-12). Every `RUSTSEC` ignore in a `deny.toml` must carry
-//! `expires YYYY-MM-DD` on its line; the test fails when a date is missing, has passed, or is more
+//! `expires YYYY-MM-DD` on its line or in the comment directly above it; the test fails when a date is missing, has passed, or is more
 //! than about six months ahead. An ignore is a decision to carry a known advisory; this makes the
 //! decision be taken again on a date instead of being forgotten. It reads comments, so it proves a
 //! date is written, not that the reason beside it is right.
@@ -42,17 +42,41 @@ fn expiry(line: &str) -> Option<i64> {
     ((1..=12).contains(&m) && (1..=31).contains(&d)).then(|| days_from_civil(y, m, d))
 }
 
-/// The ignore lines of an `[advisories]` table: lines that start with a quoted RUSTSEC id.
-fn ignores(text: &str) -> Vec<&str> {
-    text.lines()
-        .filter(|l| l.trim_start().starts_with("\"RUSTSEC-"))
-        .collect()
+/// Every entry of the `ignore = [ ... ]` list, whatever its form (a quoted id, or a table with an `id`), each with the
+/// comment lines directly above it. An entry is any line of the list that is not a comment, so a form this test has not
+/// met is checked, not passed over.
+fn ignores(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut inside = false;
+    let mut above = String::new();
+    for line in text.lines().map(str::trim) {
+        if !inside {
+            let Some(rest) = line.strip_prefix("ignore = [") else {
+                continue;
+            };
+            // A list written on one line has no room for a date: it is one entry, and fails unless it is empty.
+            match rest.split_once(']') {
+                Some((entries, _)) if !entries.trim().is_empty() => out.push(line.to_string()),
+                Some(_) => {}
+                None => inside = true,
+            }
+        } else if line.starts_with(']') {
+            inside = false;
+        } else if line.starts_with('#') {
+            above.push_str(line);
+            above.push(' ');
+        } else if !line.is_empty() {
+            // The entry first, so that a problem names it before its comment.
+            out.push(format!("{line} {}", std::mem::take(&mut above)));
+        }
+    }
+    out
 }
 
 fn problems(text: &str, today: i64) -> Vec<String> {
     ignores(text)
         .into_iter()
-        .filter_map(|line| match expiry(line) {
+        .filter_map(|line| match expiry(&line) {
             None => Some(format!("no `expires YYYY-MM-DD`: {}", line.trim())),
             Some(d) if d < today => Some(format!("expired: {}", line.trim())),
             Some(d) if d > today + MAX_DAYS_AHEAD => {
@@ -96,6 +120,31 @@ ignore = [
         p[3].starts_with("no `expires") && p[3].contains("0005"),
         "a bad date is a missing date"
     );
+}
+
+/// The form `deny.toml` uses since 2026-11: a table with an `id`, and the date in the comment above. Until 2026-12-18
+/// this test read only quoted ids, so it checked none of them.
+#[test]
+fn a_table_entry_is_checked_with_the_comment_above_it_and_no_other() {
+    let now = days_from_civil(2026, 10, 30);
+    let text = r#"
+# Write it as `expires 2027-01-01`.
+ignore = [
+    # a reason. expires 2027-01-30
+    { id = "RUSTSEC-2000-0001", reason = "fine" },
+    { id = "RUSTSEC-2000-0002", reason = "the date above is another's" },
+    # a reason. expires 2026-10-29
+    { id = "RUSTSEC-2000-0003", reason = "past" },
+    { crate = "a@1.0.0", reason = "a yanked crate, with no date" },
+]
+"#;
+    let p = problems(text, now);
+    assert_eq!(p.len(), 3, "{p:?}");
+    assert!(p[0].starts_with("no `expires") && p[0].contains("0002"));
+    assert!(p[1].starts_with("expired") && p[1].contains("0003"));
+    assert!(p[2].starts_with("no `expires") && p[2].contains("a@1.0.0"));
+    assert_eq!(problems("ignore = []", now).len(), 0);
+    assert_eq!(problems("ignore = [\"RUSTSEC-2000-0001\"]", now).len(), 1);
 }
 
 #[test]

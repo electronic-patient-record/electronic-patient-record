@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The dependency holds re-checked, and the advisory expiry test sees again (CQ-45, OS-12)
+
+- **Fixed:** `tests/advisory_expiry.rs`, which must fail when an ignored advisory has no expiry date or a past one, read only entries written as a quoted id. The entries of `deny.toml` are tables, with the date in the comment above, so it checked none of them and passed. It now checks every entry of the list, in any form, with the comment directly above it. With one real date set in the past, and with one removed, it passed before and fails now. No date had passed meanwhile.
+- **Checked:** RUSTSEC-2026-0620 (rusty_paseto 0.10.1, the newest, still takes ed25519-dalek 2), RUSTSEC-2026-0543 (axum-test's expect-json still takes chrono), `er7` (hl7-2 0.7.1 still takes 0.5), TypeScript 7 (SvelteKit 3.5.3 takes it, typescript-eslint 8.76 does not), and the Android plugin (the same version in Lily). Every hold stays, with its reason re-written in `deny.toml` or `.github/dependabot.yml`.
+- **Not done / not verified:** no dependency was changed. The maintainer has not confirmed the exception for RUSTSEC-2026-0620.
+
 ## 2026-12-18 - Where a pathway comes from, run against a real service (OM-1)
 
 - **Checked:** with login off, on a throwaway database: the form that records a suspicion showed each of the seven pathways with its own source, and a suspicion raised under version 1 of the Wales cancer pathway showed version 1's, not the newest's. One page in Arabic was read. The accessibility checker found nothing. This replaces "not against a real service" in today's entry for the suspicion.
