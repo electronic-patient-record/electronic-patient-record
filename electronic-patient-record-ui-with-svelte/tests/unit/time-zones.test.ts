@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from "vitest";
 import { clock } from "../../src/lib/data-age";
 import { siteWhenText, whenText } from "../../src/lib/access-log";

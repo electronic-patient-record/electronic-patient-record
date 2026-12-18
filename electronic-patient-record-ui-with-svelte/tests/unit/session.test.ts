@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { SessionStore, LOGIN_TTL_SECONDS } from "../../src/lib/session";
 import { MemoryBackend } from "../../src/lib/session-backends";

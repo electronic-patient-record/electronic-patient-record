@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { idleWarning, WARN_SECONDS } from "../../src/lib/idle";
 

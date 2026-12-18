@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { lateEntryFromForm, lateEntryText } from "../../src/lib/allergies";
 import { STRINGS } from "../../src/lib/strings";

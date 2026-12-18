@@ -39,6 +39,17 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Eliminate Cargo clippy cache ping-pong and speed up pure-CPU tests (LC-26)
+
+- **Changed:**
+  - Moved the 16 `RCA-ENF-1` arithmetic, conversion and allow-attribute lints into `#![cfg_attr(not(test), deny(...))]` in the service, domain and matcher `lib.rs` crate roots and `#![deny(...)]` in `src/bin/main.rs` and matcher `src/main.rs`, and simplified `scripts/gates/service-clippy-arithmetic.sh` and `matcher-clippy-arithmetic.sh` to `-- -D warnings` so they share Cargo's fingerprint cache with `*-clippy.sh` (`11.24 s + 13.70 s` / `3.24 s` user CPU -> `0.41 s + 0.41 s` / `0.23 s` user CPU warm on the service, 0 crates re-checked).
+  - Stopped `scripts/ci-local.sh` from unconditionally exporting `CC`/`CXX`/`HOST_CC`/`HOST_CXX` when `kache` is not active (avoiding `cc-rs` rebuilds of native dependencies) and `unset` `RUSTC_WRAPPER`.
+  - Refactored `policy::tests::invariants_hold_across_the_whole_matrix` to reuse `Request` and `BreakGlass` allocations, borrow `Obligation::Mask`, format diagnostics lazily and assert `allows == 150_864` (`13.37 s` / `4.85 s` user CPU -> `3.07 s` / `1.24 s` user CPU warm).
+  - Added `[profile.dev.package."*"] opt-level = 2` and `[profile.test] opt-level = 1` (`overflow-checks = true`) in `electronic-patient-record-matcher-with-rust/Cargo.toml` and upper-triangle iteration in `matching::compare_is_symmetric_over_a_grid` (`matcher-test.sh` warm `53.36 s` / `22.67 s` user CPU -> `4.30 s` / `3.55 s` user CPU).
+  - Added `// @vitest-environment node` to 51 more pure TypeScript unit test files (`ui-unit.sh --coverage` `43.19 s` / `40.54 s` user -> `37.56 s` / `26.55 s` user CPU, 78 passed / 1 skipped files, 882 passed / 2 skipped tests, 99.45% line / 96.27% branch coverage).
+  - Replaced the 122-`grep` loop in `scripts/generate-status.sh` with a single `awk` pass (`1.81 s` -> `0.87 s`).
+- **Not done / not verified:** `[profile.test] opt-level = 1` was not enabled on the service workspace; `hooks-server.test.ts` and `i18n-server.test.ts` remain on `jsdom`; GitHub Actions CI was not run. Not clinical: no rule, threshold or clinical wording changed.
+
 ## 2026-12-18 - Who may see an entry: security labels on the screen (EH-8, EH-15, in part)
 
 - **Added, clinical:** each problem and each condition in a relative has "Who may see this" on the patient page: the labels it carries, who added or lifted each, and the forms to do either (H-072, H-073). Before a label is added the form says that the person may no longer see the entry themselves, and cannot lift a label they added. Nothing is chosen for them.

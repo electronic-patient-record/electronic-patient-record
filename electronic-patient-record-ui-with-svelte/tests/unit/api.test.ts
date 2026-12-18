@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { call, fetchBlob, sendBytes } from "../../src/lib/api";
 

@@ -1735,13 +1735,11 @@ mod tests {
             Purpose::Audit,
             Purpose::Reporting,
         ];
-        let grants = [
-            None,
-            Some(BreakGlass {
-                reason: "emergency".into(),
-                expires_at: 5_000,
-            }),
-        ];
+        let mut grant_slot = Some(BreakGlass {
+            reason: "emergency".into(),
+            expires_at: 5_000,
+        });
+        let empty_labels = BTreeSet::new();
         let mut label_sets: Vec<BTreeSet<Label>> = vec![BTreeSet::new()];
         label_sets.extend(Label::ALL.map(|l| BTreeSet::from([l])));
         label_sets.push(BTreeSet::from(Label::ALL));
@@ -1749,119 +1747,158 @@ mod tests {
         let mut cells = 0_u64;
         let mut allows = 0_u64;
         for role in Role::ALL {
+            let subj = subject(&[role]);
+            let role_non_clinical = matches!(
+                role,
+                Role::Receptionist
+                    | Role::Auditor
+                    | Role::AggregateReporter
+                    | Role::Integrator
+                    | Role::ClinicalSafetyOfficer
+                    | Role::MedicalDevicesSafetyOfficer
+                    | Role::MedicationSafetyOfficer
+                    | Role::PatientSafetyOfficer
+                    | Role::MedicalIncidentOfficer
+            );
+            let role_treats = role.treats();
             for resource in Resource::ALL {
+                let clinical = resource.clinical();
                 for action in Action::ALL {
+                    let reads = action.reads();
                     for labels in &label_sets {
+                        let mut r = Request {
+                            subject: subj.clone(),
+                            resource,
+                            action,
+                            labels: labels.clone(),
+                            relationship: Relationship::None,
+                            purpose: Purpose::Treatment,
+                            consent: Consent::NotRecorded,
+                            break_glass: None,
+                            now: 1_000,
+                        };
                         for relationship in relationships {
+                            r.relationship = relationship;
+                            let treating = relationship.treating();
                             for consent in consents {
+                                r.consent = consent;
+                                let hidden = labels.iter().any(|l| {
+                                    !l.unmasked_for().contains(&role)
+                                        || (matches!(
+                                            *l,
+                                            Label::SubstanceUse | Label::SubstanceAbuse
+                                        ) && role != Role::Patient
+                                            && consent != Consent::Permit)
+                                });
                                 for purpose in purposes {
-                                    for grant in &grants {
-                                        let r = Request {
-                                            subject: subject(&[role]),
-                                            resource,
-                                            action,
-                                            labels: labels.clone(),
-                                            relationship,
-                                            purpose,
-                                            consent,
-                                            break_glass: grant.clone(),
-                                            now: 1_000,
-                                        };
+                                    r.purpose = purpose;
+                                    for has_grant in [false, true] {
+                                        if has_grant {
+                                            r.break_glass = grant_slot.take();
+                                        } else {
+                                            r.break_glass = None;
+                                        }
                                         cells += 1;
                                         let d = evaluate(&r);
+                                        if has_grant {
+                                            grant_slot = r.break_glass.take();
+                                        }
                                         let Decision::Allow(o) = d else { continue };
                                         allows += 1;
-                                        let at = format!(
-                                            "{role:?} {resource:?} {action:?} {labels:?} {relationship:?} {consent:?} {purpose:?}"
-                                        );
+                                        let at = || {
+                                            format!(
+                                                "{role:?} {resource:?} {action:?} {labels:?} {relationship:?} {consent:?} {purpose:?}"
+                                            )
+                                        };
 
                                         // The route gate is never looser than the record decision.
-                                        assert!(gate(&r.subject, resource, action), "{at}");
+                                        assert!(gate(&r.subject, resource, action), "{}", at());
                                         // Every allow is audited.
-                                        assert!(o.contains(&Obligation::Audit), "{at}");
+                                        assert!(o.contains(&Obligation::Audit), "{}", at());
                                         // A refused consent never discloses to anyone but the patient.
-                                        if action.reads() && consent == Consent::Deny {
-                                            assert_eq!(role, Role::Patient, "{at}");
+                                        if reads && consent == Consent::Deny {
+                                            assert_eq!(role, Role::Patient, "{}", at());
                                         }
                                         // The patient and proxy roles never act through another relationship.
                                         if role == Role::Patient {
                                             assert_eq!(
                                                 relationship,
                                                 Relationship::SelfPatient,
-                                                "{at}"
+                                                "{}",
+                                                at()
                                             );
                                         }
                                         if role == Role::Proxy {
-                                            assert_eq!(relationship, Relationship::Proxy, "{at}");
+                                            assert_eq!(
+                                                relationship,
+                                                Relationship::Proxy,
+                                                "{}",
+                                                at()
+                                            );
                                         }
                                         // Clinical content needs a treating relationship, the patient's own
                                         // relationship, or an unexpired break-glass grant for a read.
-                                        if resource.clinical()
+                                        if clinical
                                             && !matches!(role, Role::Patient | Role::Proxy)
-                                            && !relationship.treating()
+                                            && !treating
                                         {
-                                            assert!(action.reads() && role.treats(), "{at}");
+                                            assert!(reads && role_treats, "{}", at());
                                             assert!(
                                                 o.contains(&Obligation::NotifyPrivacyOfficer),
-                                                "{at}"
+                                                "{}",
+                                                at()
                                             );
-                                            assert!(grant.is_some(), "{at}");
+                                            assert!(has_grant, "{}", at());
                                         }
                                         // Break-glass is flagged on the audit row whenever it was needed: for
                                         // the relationship, or for a label that would be hidden.
-                                        let hidden = labels.iter().any(|l| {
-                                            !l.unmasked_for().contains(&role)
-                                                || (matches!(
-                                                    *l,
-                                                    Label::SubstanceUse | Label::SubstanceAbuse
-                                                ) && role != Role::Patient
-                                                    && consent != Consent::Permit)
-                                        });
-                                        let lifts = grant.is_some()
-                                            && resource.clinical()
-                                            && role.treats()
-                                            && action.reads()
+                                        let lifts = has_grant
+                                            && clinical
+                                            && role_treats
+                                            && reads
                                             && action != Action::Export;
                                         assert_eq!(
                                             o.iter()
                                                 .any(|x| matches!(x, Obligation::BreakTheGlass(_))),
-                                            lifts && (!relationship.treating() || hidden),
-                                            "{at}"
+                                            lifts && (!treating || hidden),
+                                            "{}",
+                                            at()
                                         );
                                         // Every label the role is not listed for is masked on a read, and
                                         // nothing is masked that the role may see (SUD aside).
-                                        let masked: BTreeSet<Label> = o
+                                        assert!(
+                                            o.iter()
+                                                .filter(|x| matches!(x, Obligation::Mask(_)))
+                                                .count()
+                                                <= 1,
+                                            "{}",
+                                            at()
+                                        );
+                                        let masked = o
                                             .iter()
-                                            .filter_map(|x| match x {
-                                                Obligation::Mask(l) => Some(l.clone()),
+                                            .find_map(|x| match x {
+                                                Obligation::Mask(l) => Some(l),
                                                 _ => None,
                                             })
-                                            .flatten()
-                                            .collect();
+                                            .unwrap_or(&empty_labels);
                                         for label in labels {
                                             let listed = label.unmasked_for().contains(&role);
-                                            if action.reads() && !listed {
-                                                assert_eq!(masked.contains(label), !lifts, "{at}");
+                                            if reads && !listed {
+                                                assert_eq!(
+                                                    masked.contains(label),
+                                                    !lifts,
+                                                    "{}",
+                                                    at()
+                                                );
                                             }
-                                            if !action.reads() {
-                                                assert!(masked.is_empty(), "{at}");
+                                            if !reads {
+                                                assert!(masked.is_empty(), "{}", at());
                                             }
                                         }
-                                        assert!(masked.is_subset(labels), "{at}");
+                                        assert!(masked.is_subset(labels), "{}", at());
                                         // Roles with no clinical permission never see clinical content.
-                                        if matches!(
-                                            role,
-                                            Role::Receptionist
-                                                | Role::Auditor
-                                                | Role::AggregateReporter
-                                                | Role::Integrator
-                                                | Role::ClinicalSafetyOfficer
-                                                | Role::MedicalDevicesSafetyOfficer
-                                                | Role::MedicationSafetyOfficer
-                                                | Role::PatientSafetyOfficer
-                                                | Role::MedicalIncidentOfficer
-                                        ) {
-                                            assert!(!resource.clinical(), "{at}");
+                                        if role_non_clinical {
+                                            assert!(!clinical, "{}", at());
                                         }
                                     }
                                 }
@@ -1873,7 +1910,7 @@ mod tests {
         }
         // 18 roles × 39 resources × 6 actions × 8 × 5 × 3 × 8 purposes × 2: guard against the loops silently shrinking.
         assert_eq!(cells, 18 * 39 * 6 * 8 * 5 * 3 * 8 * 2);
-        assert!(allows > 0);
+        assert_eq!(allows, 150_864);
     }
 
     #[test]

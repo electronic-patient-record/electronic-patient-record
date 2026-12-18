@@ -30,9 +30,6 @@ count_ts() {
 }
 # The task prefixes, in the order of the table in tasks.md. A new prefix goes here too.
 PREFIXES="SF ID AU RC SE DO OR IO CA AS CQ TR PN EM PA EC OS OF PC PR LC XP VC SM MT DX PM TO QA RA PI HM VW BV SG SW TT PX WL RS AX IW SC CN OE NF MA PP AN PH RD TH IH DEP TL MP CF EH AG QI RF DR DM PQ HO OM AR NA AC"
-task_count() { # <prefix> <x| >
-  grep -cE "^- \\[$2\\] \\*\\*$1-[0-9]" "$TASKS" || true
-}
 cargo_version() { sed -n 's/^version *= *"\([^"]*\)".*/\1/p' "$1" | sed -n 1p; }
 
 generate() {
@@ -72,13 +69,31 @@ generate() {
   echo
   echo "| Prefix | Ticked | Open |"
   echo "|---|---|---|"
-  tt=0; to=0
-  for p in $PREFIXES; do
-    t=$(task_count "$p" x); o=$(task_count "$p" ' ')
-    tt=$((tt + t)); to=$((to + o))
-    echo "| $p | $t | $o |"
-  done
-  echo "| **Total** | **$tt** | **$to** |"
+  awk -v prefixes="$PREFIXES" '
+    BEGIN {
+      n = split(prefixes, order, " ")
+      for (i = 1; i <= n; i++) { ticked[order[i]] = 0; open[order[i]] = 0 }
+    }
+    /^- \[[ x]\] \*\*[A-Z]+-[0-9]/ {
+      state = substr($0, 4, 1)
+      rest = $0
+      sub(/^- \[[ x]\] \*\*/, "", rest)
+      sub(/-.*/, "", rest)
+      if (state == "x") ticked[rest]++
+      else open[rest]++
+    }
+    END {
+      tt = 0; to = 0
+      for (i = 1; i <= n; i++) {
+        p = order[i]
+        t = ticked[p] + 0
+        o = open[p] + 0
+        tt += t; to += o
+        printf "| %s | %d | %d |\n", p, t, o
+      }
+      printf "| **Total** | **%d** | **%d** |\n", tt, to
+    }
+  ' "$TASKS"
   echo
   echo "$END"
 }

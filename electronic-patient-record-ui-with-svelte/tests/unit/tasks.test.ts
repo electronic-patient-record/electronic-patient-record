@@ -1,3 +1,4 @@
+// @vitest-environment node
 // The task page's rules (TL-3): where a task's source sits on the patient's page, when it is overdue, what a close's
 // reason must be, and today at the site.
 import { describe, expect, it } from "vitest";

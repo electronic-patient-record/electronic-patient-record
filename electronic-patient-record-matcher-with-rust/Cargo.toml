@@ -46,7 +46,13 @@ debug = "line-tables-only"
 split-debuginfo = "unpacked"
 
 [profile.dev.package."*"]
+opt-level = 2
 debug = false
+
+# Pure-CPU property and grid tests iterate tens of thousands of patient comparisons (LC-26).
+[profile.test]
+opt-level = 1
+overflow-checks = true
 
 # cargo-mutants builds every mutant once in a throwaway copy of the tree: no debug information and no
 # incremental state make each build quicker and smaller. `.cargo/mutants.toml` selects it.

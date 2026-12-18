@@ -44,13 +44,12 @@ esac
 
 if [ "${EPR_CI_KEEP_CACHE:-}" != "1" ]; then
   PATH="$(printf '%s' "$PATH" | tr ':' '\n' | grep -v 'kache/shims' | paste -sd: -)"
-  RUSTC_WRAPPER=
-  CC=/usr/bin/cc
-  CXX=/usr/bin/c++
-  HOST_CC=/usr/bin/cc
-  HOST_CXX=/usr/bin/c++
-  export PATH RUSTC_WRAPPER CC CXX HOST_CC HOST_CXX
-  unset CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER CC_KNOWN_WRAPPER_CUSTOM
+  export PATH
+  unset RUSTC_WRAPPER CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER CC_KNOWN_WRAPPER_CUSTOM
+  case "${CC:-}" in *kache*) unset CC ;; esac
+  case "${CXX:-}" in *kache*) unset CXX ;; esac
+  case "${HOST_CC:-}" in *kache*) unset HOST_CC ;; esac
+  case "${HOST_CXX:-}" in *kache*) unset HOST_CXX ;; esac
 fi
 
 only="${EPR_CI_ONLY:-}"

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { commonProblem, KEY_REUSED } from "../../src/lib/api";
 

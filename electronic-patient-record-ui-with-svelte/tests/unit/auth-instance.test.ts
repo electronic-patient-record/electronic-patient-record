@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { randomBytes } from "node:crypto";
 import type { Cookies } from "@sveltejs/kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
