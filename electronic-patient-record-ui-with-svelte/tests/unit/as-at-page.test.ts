@@ -140,6 +140,26 @@ const need = (id: string, adjustment: object, over = {}) => ({
 });
 const needs = (list: unknown[]) => ({ ...facts, adjustments: list });
 
+const reading = (id: string, over = {}) => ({
+  id,
+  patient_id: "p1",
+  version: 1,
+  author: "nurse",
+  recorded_at: "2026-11-01T10:00:00.000000Z",
+  site_zone: "UTC",
+  code: "8867-4",
+  value: 71,
+  unit: "/min",
+  range: { low: 60, high: 100 },
+  effective_at: "2026-11-01T09:50:00Z",
+  status: "final",
+  flag: "normal",
+  from_merged_record: false,
+  changed_since: false,
+  ...over,
+});
+const readings = (list: unknown[]) => ({ ...facts, observations: list });
+
 type Answer = { status: number; body: unknown };
 let answers: Record<string, Answer>;
 let asked: string[];
@@ -159,6 +179,7 @@ beforeEach(() => {
     "treatment-refusals": { status: 200, body: refusals([]) },
     implants: { status: 200, body: implants([]) },
     adjustments: { status: 200, body: needs([]) },
+    observations: { status: 200, body: readings([]) },
   };
   vi.stubGlobal(
     "fetch",
@@ -209,7 +230,7 @@ describe("the record at a past time (EH-15, H-068)", () => {
     const [first, second] = [...s.querySelectorAll("li")].map(words);
     expect(first).toBe(`Confirmed: asthma · active · ${STRINGS.asChanged}`);
     expect(second).toBe("Confirmed: gout · active");
-    expect(asked).toHaveLength(5);
+    expect(asked).toHaveLength(6);
     for (const url of asked)
       expect(decodeURIComponent(url)).toMatch(/as-at\?time=2026-12-01T10:00/);
     const left = screen.getByRole("region", { name: STRINGS.asLeftOut });
@@ -375,6 +396,47 @@ describe("the record at a past time (EH-15, H-068)", () => {
     await ask();
     expect((await screen.findByText(STRINGS.wsUnreadable)).role).toBe("alert");
     expect(words(await list(STRINGS.adjustmentTitle))).not.toContain(
+      STRINGS.asNone,
+    );
+  });
+
+  it("says which readings were written down by then, when each was taken and written, and which was a mistake", async () => {
+    answers.observations!.body = readings([
+      reading("a", { changed_since: true }),
+      reading("b", {
+        value: 117,
+        flag: "high",
+        effective_at: "2026-11-01T04:00:00Z",
+      }),
+      reading("c", { status: "entered-in-error" }),
+      reading("d", { value: null, absent_reason: "declined", flag: null }),
+    ]);
+    const { unmount } = render(AsAtPage);
+    await ask();
+    const s = await list(STRINGS.vitalsTitle);
+    await waitFor(() => expect(s.querySelectorAll("li")).toHaveLength(4));
+    const lines = [...s.querySelectorAll("li")].map(words);
+    expect(lines[0]).toContain("71");
+    expect(lines[0]).toContain("09:50");
+    expect(lines[0]).toContain("10:00");
+    expect(lines[0]).toContain(STRINGS.asChanged);
+    expect(lines[0]).not.toContain(STRINGS.anEnteredInError);
+    expect(lines[1]).toContain(STRINGS.vitalFlags.high);
+    // Written down six hours after it was taken: said, as on the record page.
+    expect(lines[1]).toContain(STRINGS.vitalWrittenLate.split(":")[0]);
+    expect(lines[1]).not.toContain(STRINGS.asChanged);
+    expect(lines[2]).toContain(STRINGS.anEnteredInError);
+    expect(lines[3]).toContain(STRINGS.vitalAbsent.declined);
+    unmount();
+
+    // One that does not say whether it has changed since is not shown, and is not "none".
+    answers.observations!.body = readings([
+      reading("a", { changed_since: undefined }),
+    ]);
+    render(AsAtPage);
+    await ask();
+    expect((await screen.findByText(STRINGS.wsUnreadable)).role).toBe("alert");
+    expect(words(await list(STRINGS.vitalsTitle))).not.toContain(
       STRINGS.asNone,
     );
   });

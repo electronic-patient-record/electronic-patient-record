@@ -29,7 +29,7 @@
 
 ## Observations (EH-15, 2026-12-18)
 
-`GET /api/patients/{id}/observations/as-at?time=` answers which readings were on the record when a decision was made. The rules above hold, and the access decision is the list's. **The time is when a reading was written down, not when it was taken:** one taken before the time and written down after it is not there, because the record did not say it yet. Each reading has both times. One corrected or marked in error since is there as it was. The flag is worked out now, by today's rule, from the value and the range of then. An empty list is what had been stored by then, never that nothing was measured. **Not on the screen yet.**
+`GET /api/patients/{id}/observations/as-at?time=` answers which readings were on the record when a decision was made. The rules above hold, and the access decision is the list's. **The time is when a reading was written down, not when it was taken:** one taken before the time and written down after it is not there, because the record did not say it yet. Each reading has both times. One corrected or marked in error since is there as it was. The flag is worked out now, by today's rule, from the value and the range of then. An empty list is what had been stored by then, never that nothing was measured. **On the screen**, as "Vital signs", each is in a line: what, the value or why there is none, where it sits, when it was taken, when it was written down (and how late), and whether it was entered in error. Every reading is listed, newest first, with no trend.
 
 ## The screen (EH-15, 2026-12-18)
 

@@ -30,6 +30,11 @@ import {
   type ListedRefusal,
   type RefusalData,
 } from "./treatment-refusals.js";
+import {
+  OBSERVATIONS,
+  type ObservationList,
+  type StoredObservation,
+} from "./vitals.js";
 
 /** On every entry: whose record it is on, and whether a later version exists, so that the record no longer says this. */
 export interface Since {
@@ -53,6 +58,11 @@ export type AllergiesAt = Past<AllergyData, "allergies", StoredAllergy>;
 export type ProblemsAt = Past<ProblemList, "entries", StoredProblem>;
 export type RelativesAt = Past<RelativeList, "entries", StoredRelative>;
 export type ImplantsAt = Past<ImplantList, "implants", StoredImplant>;
+export type ObservationsAt = Past<
+  ObservationList,
+  "observations",
+  StoredObservation
+>;
 export type RefusalsAt = Past<RefusalData, "refusals", ListedRefusal>;
 
 const FACTS = object<PastFacts>({ as_at: text, left_out: list(text) });
@@ -73,6 +83,7 @@ const ALLERGIES_AT = past<AllergiesAt>(ALLERGIES, "allergies");
 const PROBLEMS_AT = past<ProblemsAt>(PROBLEMS, "entries");
 const RELATIVES_AT = past<RelativesAt>(RELATIVES, "entries");
 const IMPLANTS_AT = past<ImplantsAt>(IMPLANTS, "implants");
+const OBSERVATIONS_AT = past<ObservationsAt>(OBSERVATIONS, "observations");
 const REFUSALS_AT = past<RefusalsAt>(REFUSALS, "refusals");
 
 const path = (patientId: string, kind: string, at: string) =>
@@ -84,6 +95,8 @@ export const loadAllergiesAt = (patientId: string, at: string) =>
   read(path(patientId, "allergies", at), ALLERGIES_AT);
 export const loadImplantsAt = (patientId: string, at: string) =>
   read(path(patientId, "implants", at), IMPLANTS_AT);
+export const loadObservationsAt = (patientId: string, at: string) =>
+  read(path(patientId, "observations", at), OBSERVATIONS_AT);
 export const loadRefusalsAt = (patientId: string, at: string) =>
   read(path(patientId, "treatment-refusals", at), REFUSALS_AT);
 export const loadProblemsAt = (patientId: string, at: string) =>

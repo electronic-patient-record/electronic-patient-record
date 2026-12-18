@@ -18,6 +18,7 @@
     loadAdjustmentsAt,
     loadAllergiesAt,
     loadImplantsAt,
+    loadObservationsAt,
     loadProblemsAt,
     loadRefusalsAt,
     loadRelativesAt,
@@ -38,7 +39,7 @@
     refusalText,
     type RefusalLoad,
   } from "#lib/treatment-refusals.js";
-  import { typedInstant } from "#lib/vitals.js";
+  import { typedInstant, vitalFullLine } from "#lib/vitals.js";
 
   type Answer<T extends (...a: never[]) => unknown> = Awaited<ReturnType<T>>;
 
@@ -63,6 +64,7 @@
   let pastImplants = $state<Answer<typeof loadImplantsAt> | null>(null);
   let pastNeeds = $state<Answer<typeof loadAdjustmentsAt> | null>(null);
   let pastProblems = $state<Answer<typeof loadProblemsAt> | null>(null);
+  let pastVitals = $state<Answer<typeof loadObservationsAt> | null>(null);
   let pastRelatives = $state<Answer<typeof loadRelativesAt> | null>(null);
   let relativesAsked = $state(false);
 
@@ -79,7 +81,7 @@
     ticket++;
     asked = null;
     pastAllergies = pastRefusals = pastImplants = null;
-    pastNeeds = pastProblems = pastRelatives = null;
+    pastNeeds = pastProblems = pastVitals = pastRelatives = null;
     relativesAsked = false;
   }
 
@@ -127,12 +129,13 @@
     message = null;
     const mine = ticket;
     asked = when.at;
-    const [a, f, i, n, p] = await Promise.all([
+    const [a, f, i, n, p, v] = await Promise.all([
       loadAllergiesAt(id, when.at),
       loadRefusalsAt(id, when.at),
       loadImplantsAt(id, when.at),
       loadAdjustmentsAt(id, when.at),
       loadProblemsAt(id, when.at),
+      loadObservationsAt(id, when.at),
     ]);
     if (mine !== ticket) return;
     pastAllergies = a;
@@ -140,6 +143,7 @@
     pastImplants = i;
     pastNeeds = n;
     pastProblems = p;
+    pastVitals = v;
   }
 
   async function showRelatives(at: string) {
@@ -154,9 +158,12 @@
   const i = $derived(pastImplants?.status === 200 ? pastImplants.body : null);
   const n = $derived(pastNeeds?.status === 200 ? pastNeeds.body : null);
   const p = $derived(pastProblems?.status === 200 ? pastProblems.body : null);
+  const v = $derived(pastVitals?.status === 200 ? pastVitals.body : null);
   const r = $derived(pastRelatives?.status === 200 ? pastRelatives.body : null);
   const leftOut = $derived([
-    ...new Set([a, f, i, n, p, r].flatMap((answer) => answer?.left_out ?? [])),
+    ...new Set(
+      [a, f, i, n, p, v, r].flatMap((answer) => answer?.left_out ?? []),
+    ),
   ]);
 </script>
 
@@ -263,6 +270,20 @@
       lines={(p?.entries ?? []).map((e) => ({
         id: e.id,
         text: `${problemText(e.record)} · ${p ? detailText(e.record, p) : ""}`,
+        changed: e.changed_since,
+        patient: e.patient_id,
+      }))}
+    />
+    <PastList
+      id="past-vitals-h"
+      name={TEXT.vitalsTitle}
+      at={v?.as_at ?? at}
+      {zone}
+      patientId={stored.id}
+      status={pastVitals?.status ?? null}
+      lines={(v?.observations ?? []).map((e) => ({
+        id: e.id,
+        text: vitalFullLine(e, zone),
         changed: e.changed_since,
         patient: e.patient_id,
       }))}

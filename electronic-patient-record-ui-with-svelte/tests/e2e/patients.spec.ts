@@ -10210,6 +10210,29 @@ test("the record at a past time says on every list that it is past, and does not
       summary: { state: "active", items: [{ substance: "penicillin" }] },
     }),
   );
+  await page.route("**/observations/as-at?**", (route) =>
+    json(route, 200, {
+      ...facts,
+      observations: [
+        {
+          id: "o1",
+          patient_id: ANN.id,
+          version: 1,
+          author: "nurse",
+          recorded_at: "2026-11-01T10:00:00.000000Z",
+          site_zone: "UTC",
+          code: "8867-4",
+          value: 71,
+          unit: "/min",
+          effective_at: "2026-11-01T09:50:00Z",
+          status: "final",
+          flag: null,
+          from_merged_record: false,
+          changed_since: true,
+        },
+      ],
+    }),
+  );
   await page.route("**/adjustments/as-at?**", (route) =>
     json(route, 200, {
       ...facts,
@@ -10335,6 +10358,11 @@ test("the record at a past time says on every list that it is past, and does not
       })
       .getByRole("listitem"),
   ).toContainText("Spoken language interpreter (Polish)");
+  await expect(
+    page
+      .getByRole("region", { name: /^Vital signs, as stored at 2026-12-01/ })
+      .getByRole("listitem"),
+  ).toContainText("71");
   await expect(warning).toBeVisible();
   await axe(page);
   // On paper: the warning, and nothing of the past.

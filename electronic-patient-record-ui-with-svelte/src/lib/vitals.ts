@@ -206,6 +206,15 @@ export function vitalLine(o: StoredObservation, siteZone?: string): string {
 }
 
 /** One vital's readings over time. */
+/** {@link vitalLine}, and whether it was entered in error: for a list that shows every one. */
+export const vitalFullLine = (
+  o: StoredObservation,
+  siteZone?: string,
+): string =>
+  o.status === "entered-in-error"
+    ? `${vitalLine(o, siteZone)} · ${TEXT.anEnteredInError}`
+    : vitalLine(o, siteZone);
+
 export interface Trend {
   code: string;
   name: string;
@@ -276,10 +285,11 @@ const OBSERVED: {
     null,
   ),
 };
-const OBSERVATIONS = object<{
+export interface ObservationList {
   observations: StoredObservation[];
   amendment_notices?: Record<string, Notice[]>;
-}>({
+}
+export const OBSERVATIONS = object<ObservationList>({
   observations: list(object<StoredObservation>(OBSERVED)),
   amendment_notices: maybe(byKey(list(NOTICE))),
 });
