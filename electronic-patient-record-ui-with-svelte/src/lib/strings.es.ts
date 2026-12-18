@@ -303,6 +303,10 @@ export const ES: Strings = {
   themeLabel: "Tema",
   languageLabel: "Idioma",
   languageChange: "Cambiar",
+  languageTyped:
+    "Al cambiar el idioma, esta página empieza de nuevo. Se perderá lo que haya escrito y no haya guardado.",
+  languageTypedGo: "Cambiar el idioma y perderlo",
+  languageTypedStay: "Seguir en esta página",
   themes: { system: "Seguir este dispositivo", light: "Claro", dark: "Oscuro" },
   navMyRecord: "Mi historia",
   myRecordTitle: "Mi historia",

@@ -316,6 +316,10 @@ export const CY: Strings = {
   themeLabel: "Thema",
   languageLabel: "Iaith",
   languageChange: "Newid",
+  languageTyped:
+    "Mae newid yr iaith yn ailgychwyn y dudalen hon. Bydd yr hyn a deipiwyd gennych ac nas cadwyd yn cael ei golli.",
+  languageTypedGo: "Newid yr iaith a'i golli",
+  languageTypedStay: "Aros ar y dudalen hon",
   themes: { system: "Dilyn y ddyfais hon", light: "Golau", dark: "Tywyll" },
   navMyRecord: "Fy nghofnod",
   myRecordTitle: "Fy nghofnod",

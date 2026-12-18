@@ -6045,6 +6045,60 @@ test("a national number is never broken over two lines, at any width", async ({
   await check();
 });
 
+// CQ-73: a new language starts the page again, so anything typed and not saved would go without a word.
+test("changing the language asks first when something is typed, and not when nothing is", async ({
+  page,
+}) => {
+  await stubAllergies(page);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const header = page.locator("header.site");
+  const family = page.getByLabel("Family name");
+  const ask = page.getByRole("alert").filter({ hasText: "did not save" });
+  await family.fill("Smythe");
+  await header.getByLabel("Language").selectOption("de-001");
+  await header.getByRole("button", { name: "Change" }).click();
+  await expect(ask).toBeVisible();
+  await expect(page).toHaveURL(/\/en-001\//);
+  await expect(family).toHaveValue("Smythe");
+  await axe(page);
+
+  // Staying keeps the typing, and the list says the language the page is in.
+  await ask.getByRole("button", { name: "Stay on this page" }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(family).toHaveValue("Smythe");
+  await expect(header.getByLabel("Language")).toHaveValue("en-001");
+
+  // Saying yes changes it, and the question does not follow to the new page.
+  await header.getByLabel("Language").selectOption("de-001");
+  await header.getByRole("button", { name: "Change" }).click();
+  await ask.getByRole("button", { name: "Change the language" }).click();
+  await expect(page).toHaveURL(/\/de-001\//);
+  await expect(page.getByLabel(DE.family)).toHaveValue("Smith");
+  await expect(page.getByText(DE.languageTyped)).toHaveCount(0);
+
+  // The link back to English is a change of language too, and asks in the page's own language.
+  const reason = page.getByLabel(DE.reason);
+  await reason.fill("x");
+  await page.getByRole("link", { name: "Read this page in English" }).click();
+  await expect(page.getByText(DE.languageTyped)).toBeVisible();
+  await page.getByRole("button", { name: DE.languageTypedStay }).click();
+  await expect(page.getByText(DE.languageTyped)).toHaveCount(0);
+  // So is the browser's back button, to the page in English.
+  await page.evaluate(() => history.back());
+  await expect(page.getByText(DE.languageTyped)).toBeVisible();
+  await expect(page).toHaveURL(/\/de-001\//);
+  await expect(reason).toHaveValue("x");
+  await page.getByRole("button", { name: DE.languageTypedStay }).click();
+  // Typing taken back leaves nothing to lose: no question.
+  await reason.fill("");
+  await page.getByRole("link", { name: "Read this page in English" }).click();
+  await expect(page).toHaveURL(/\/en-001\//);
+  await expect(ask).toHaveCount(0);
+});
+
 test("two clicks at once on record allergy send one request and switch the other allergy buttons off", async ({
   page,
 }) => {

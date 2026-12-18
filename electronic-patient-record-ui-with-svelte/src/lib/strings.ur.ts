@@ -298,6 +298,10 @@ export const UR: Strings = {
   themeLabel: "تھیم",
   languageLabel: "زبان",
   languageChange: "تبدیل کریں",
+  languageTyped:
+    "زبان تبدیل کرنے سے یہ صفحہ دوبارہ شروع ہوتا ہے۔ جو آپ نے لکھا اور محفوظ نہیں کیا وہ ضائع ہو جائے گا۔",
+  languageTypedGo: "زبان تبدیل کریں اور لکھا ہوا کھو دیں",
+  languageTypedStay: "اسی صفحے پر رہیں",
   themes: { system: "اس آلے کی پیروی کریں", light: "روشن", dark: "تاریک" },
   navMyRecord: "میرا ریکارڈ",
   myRecordTitle: "میرا ریکارڈ",

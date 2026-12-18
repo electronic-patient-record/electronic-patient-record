@@ -296,6 +296,10 @@ export const VI: Strings = {
   themeLabel: "Giao diện",
   languageLabel: "Ngôn ngữ",
   languageChange: "Đổi",
+  languageTyped:
+    "Đổi ngôn ngữ sẽ mở lại trang này từ đầu. Những gì bạn đã nhập mà chưa lưu sẽ bị mất.",
+  languageTypedGo: "Đổi ngôn ngữ và bỏ nội dung đã nhập",
+  languageTypedStay: "Ở lại trang này",
   themes: { system: "Theo thiết bị này", light: "Sáng", dark: "Tối" },
   navMyRecord: "Hồ sơ của tôi",
   myRecordTitle: "Hồ sơ của tôi",

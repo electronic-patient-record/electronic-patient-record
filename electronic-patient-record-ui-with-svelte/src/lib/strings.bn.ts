@@ -304,6 +304,10 @@ export const BN: Strings = {
   themeLabel: "থিম",
   languageLabel: "ভাষা",
   languageChange: "বদলান",
+  languageTyped:
+    "ভাষা বদলালে এই পাতাটি আবার শুরু হয়। আপনি যা লিখেছেন কিন্তু সংরক্ষণ করেননি তা হারিয়ে যাবে।",
+  languageTypedGo: "ভাষা বদলান এবং লেখা হারান",
+  languageTypedStay: "এই পাতায় থাকুন",
   themes: { system: "এই যন্ত্র অনুসরণ", light: "হালকা", dark: "গাঢ়" },
   navMyRecord: "আমার নথি",
   myRecordTitle: "আমার নথি",

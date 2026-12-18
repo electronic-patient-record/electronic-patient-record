@@ -294,6 +294,10 @@ export const AR: Strings = {
   themeLabel: "المظهر",
   languageLabel: "اللغة",
   languageChange: "تغيير",
+  languageTyped:
+    "تغيير اللغة يعيد فتح هذه الصفحة من البداية. سيُفقد ما كتبته ولم تحفظه.",
+  languageTypedGo: "غيّر اللغة وافقد ما كتبته",
+  languageTypedStay: "ابقَ في هذه الصفحة",
   themes: { system: "اتبع هذا الجهاز", light: "فاتح", dark: "داكن" },
   navMyRecord: "سجلي",
   myRecordTitle: "سجلي",

@@ -298,6 +298,10 @@ export const NL: Strings = {
   themeLabel: "Thema",
   languageLabel: "Taal",
   languageChange: "Wijzigen",
+  languageTyped:
+    "Als u de taal wijzigt, begint deze pagina opnieuw. Wat u hebt getypt en niet hebt opgeslagen, gaat verloren.",
+  languageTypedGo: "Taal wijzigen en het kwijtraken",
+  languageTypedStay: "Op deze pagina blijven",
   themes: { system: "Volg dit apparaat", light: "Licht", dark: "Donker" },
   navMyRecord: "Mijn dossier",
   myRecordTitle: "Mijn dossier",

@@ -304,6 +304,10 @@ export const RU: Strings = {
   themeLabel: "Тема",
   languageLabel: "Язык",
   languageChange: "Сменить",
+  languageTyped:
+    "При смене языка эта страница начнётся заново. Всё, что вы ввели и не сохранили, будет потеряно.",
+  languageTypedGo: "Сменить язык и потерять введённое",
+  languageTypedStay: "Остаться на этой странице",
   themes: { system: "Как на устройстве", light: "Светлая", dark: "Тёмная" },
   navMyRecord: "Моя карта",
   myRecordTitle: "Моя карта",

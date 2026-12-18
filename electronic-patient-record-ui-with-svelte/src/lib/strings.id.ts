@@ -306,6 +306,10 @@ export const ID: Strings = {
   themeLabel: "Tema",
   languageLabel: "Bahasa",
   languageChange: "Ganti",
+  languageTyped:
+    "Mengganti bahasa memulai ulang halaman ini. Yang Anda ketik dan belum disimpan akan hilang.",
+  languageTypedGo: "Ganti bahasa dan hilangkan",
+  languageTypedStay: "Tetap di halaman ini",
   themes: { system: "Ikuti perangkat ini", light: "Terang", dark: "Gelap" },
   navMyRecord: "Rekam saya",
   myRecordTitle: "Rekam saya",

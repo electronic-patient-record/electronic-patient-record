@@ -39,6 +39,15 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Changing the language asks before it drops what is typed (CQ-73)
+
+- **Fixed:** a change of language starts the page again, and used to drop anything typed and not saved without a word. The page now says so first, and offers to stay (the typing is kept) or to go on. It asks for the language list, the link to English and the browser's back button, and only when something is typed.
+- **Added:** three strings in all 22 word tables; machine-written outside English, and not reviewed.
+- **Tested:** a new browser test, which failed on the old code, with an accessibility check of the question; four unit tests of what counts as typed.
+- **Not done / not verified:**
+  - Following a link to another page still drops what is typed without asking, as it always has.
+  - A field that was saved and left as it is can still cause the question, because the page cannot tell that it was saved.
+
 ## 2026-12-18 - A national number stays on one line (CQ-75, H-016)
 
 - **Fixed, clinical:** in a narrow column "401 023 2137" could show as "401 023" with "2137" below. Each number now stays whole, in the banner, its strip, the search results, the emergency view and the patient's own page.

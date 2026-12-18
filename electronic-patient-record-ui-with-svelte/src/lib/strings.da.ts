@@ -294,6 +294,10 @@ export const DA: Strings = {
   themeLabel: "Tema",
   languageLabel: "Sprog",
   languageChange: "Skift",
+  languageTyped:
+    "Når du skifter sprog, starter siden forfra. Det, du har skrevet og ikke gemt, går tabt.",
+  languageTypedGo: "Skift sprog og mist det",
+  languageTypedStay: "Bliv på denne side",
   themes: { system: "Følg denne enhed", light: "Lyst", dark: "Mørkt" },
   navMyRecord: "Min journal",
   myRecordTitle: "Min journal",

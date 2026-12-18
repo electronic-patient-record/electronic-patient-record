@@ -299,6 +299,10 @@ export const IT: Strings = {
   themeLabel: "Tema",
   languageLabel: "Lingua",
   languageChange: "Cambia",
+  languageTyped:
+    "Cambiando lingua, questa pagina ricomincia da capo. Ciò che ha scritto e non ha salvato andrà perso.",
+  languageTypedGo: "Cambia lingua e perdi i dati",
+  languageTypedStay: "Resta su questa pagina",
   themes: {
     system: "Segui questo dispositivo",
     light: "Chiaro",

@@ -297,6 +297,10 @@ export const JA: Strings = {
   themeLabel: "テーマ",
   languageLabel: "言語",
   languageChange: "変更",
+  languageTyped:
+    "言語を変更すると、このページは最初からやり直しになります。入力して保存していない内容は失われます。",
+  languageTypedGo: "言語を変更し、入力を破棄する",
+  languageTypedStay: "このページにとどまる",
   themes: { system: "この端末に従う", light: "ライト", dark: "ダーク" },
   navMyRecord: "私の記録",
   myRecordTitle: "私の記録",

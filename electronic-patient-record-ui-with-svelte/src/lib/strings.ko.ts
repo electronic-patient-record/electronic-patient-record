@@ -297,6 +297,10 @@ export const KO: Strings = {
   themeLabel: "테마",
   languageLabel: "언어",
   languageChange: "변경",
+  languageTyped:
+    "언어를 변경하면 이 페이지가 처음부터 다시 시작됩니다. 입력하고 저장하지 않은 내용은 사라집니다.",
+  languageTypedGo: "언어를 변경하고 입력 내용 버리기",
+  languageTypedStay: "이 페이지에 머무르기",
   themes: { system: "이 기기를 따름", light: "밝게", dark: "어둡게" },
   navMyRecord: "내 기록",
   myRecordTitle: "내 기록",

@@ -278,6 +278,10 @@ export const STRINGS = {
   themeLabel: "Theme",
   languageLabel: "Language",
   languageChange: "Change",
+  languageTyped:
+    "Changing the language starts this page again. What you typed and did not save will be lost.",
+  languageTypedGo: "Change the language and lose it",
+  languageTypedStay: "Stay on this page",
   themes: { system: "Follow this device", light: "Light", dark: "Dark" },
   navMyRecord: "My record",
   myRecordTitle: "My record",

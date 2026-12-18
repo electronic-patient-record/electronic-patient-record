@@ -304,6 +304,10 @@ export const DE: Strings = {
   themeLabel: "Design",
   languageLabel: "Sprache",
   languageChange: "Wechseln",
+  languageTyped:
+    "Beim Wechsel der Sprache beginnt diese Seite von vorn. Was Sie eingegeben und nicht gespeichert haben, geht verloren.",
+  languageTypedGo: "Sprache wechseln und Eingaben verlieren",
+  languageTypedStay: "Auf dieser Seite bleiben",
   themes: { system: "Diesem Gerät folgen", light: "Hell", dark: "Dunkel" },
   navMyRecord: "Meine Akte",
   myRecordTitle: "Meine Akte",

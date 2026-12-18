@@ -300,6 +300,10 @@ export const SW: Strings = {
   themeLabel: "Mandhari",
   languageLabel: "Lugha",
   languageChange: "Badilisha",
+  languageTyped:
+    "Kubadilisha lugha huanzisha ukurasa huu upya. Ulichoandika bila kuhifadhi kitapotea.",
+  languageTypedGo: "Badilisha lugha na ukipoteze",
+  languageTypedStay: "Baki kwenye ukurasa huu",
   themes: { system: "Fuata kifaa hiki", light: "Mwanga", dark: "Giza" },
   navMyRecord: "Rekodi yangu",
   myRecordTitle: "Rekodi yangu",

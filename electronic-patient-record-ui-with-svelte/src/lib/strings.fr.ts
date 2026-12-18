@@ -305,6 +305,10 @@ export const FR: Strings = {
   themeLabel: "Thème",
   languageLabel: "Langue",
   languageChange: "Changer",
+  languageTyped:
+    "Changer de langue relance cette page depuis le début. Ce que vous avez saisi sans l'enregistrer sera perdu.",
+  languageTypedGo: "Changer de langue et le perdre",
+  languageTypedStay: "Rester sur cette page",
   themes: { system: "Suivre cet appareil", light: "Clair", dark: "Sombre" },
   navMyRecord: "Mon dossier",
   myRecordTitle: "Mon dossier",

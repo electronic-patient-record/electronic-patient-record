@@ -296,6 +296,10 @@ export const HI: Strings = {
   themeLabel: "थीम",
   languageLabel: "भाषा",
   languageChange: "बदलें",
+  languageTyped:
+    "भाषा बदलने पर यह पेज फिर से शुरू होता है। आपने जो लिखा है और सहेजा नहीं है, वह खो जाएगा।",
+  languageTypedGo: "भाषा बदलें और लिखा हुआ खो दें",
+  languageTypedStay: "इसी पेज पर रहें",
   themes: { system: "इस उपकरण के अनुसार", light: "हल्की", dark: "गहरी" },
   navMyRecord: "मेरा रिकॉर्ड",
   myRecordTitle: "मेरा रिकॉर्ड",

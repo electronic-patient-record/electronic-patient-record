@@ -302,6 +302,10 @@ export const PT: Strings = {
   themeLabel: "Tema",
   languageLabel: "Idioma",
   languageChange: "Mudar",
+  languageTyped:
+    "Mudar o idioma reinicia esta página. O que foi digitado e não foi guardado será perdido.",
+  languageTypedGo: "Mudar o idioma e perder o texto",
+  languageTypedStay: "Ficar nesta página",
   themes: { system: "Seguir este dispositivo", light: "Claro", dark: "Escuro" },
   navMyRecord: "O meu registro",
   myRecordTitle: "O meu registro",

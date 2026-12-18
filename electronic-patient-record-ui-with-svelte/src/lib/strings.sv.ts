@@ -296,6 +296,10 @@ export const SV: Strings = {
   themeLabel: "Tema",
   languageLabel: "Språk",
   languageChange: "Byt",
+  languageTyped:
+    "När du byter språk börjar sidan om. Det du har skrivit och inte sparat går förlorat.",
+  languageTypedGo: "Byt språk och förlora det",
+  languageTypedStay: "Stanna på den här sidan",
   themes: { system: "Följ den här enheten", light: "Ljust", dark: "Mörkt" },
   navMyRecord: "Min journal",
   myRecordTitle: "Min journal",

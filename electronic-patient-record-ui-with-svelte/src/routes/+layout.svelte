@@ -5,14 +5,16 @@
     DEFAULT_LOCALE,
     LOCALE_LABELS,
     LOCALES,
+    localeOfPath,
     localizePath,
     normalizeLocale,
     type Locale,
   } from "#lib/locales.js";
-  import { goto } from "$app/navigation";
+  import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
   import { browser } from "$app/env";
   import { REVIEW, setLocaleSource, TEXT } from "#lib/i18n.js";
   import { STRINGS } from "#lib/strings.js";
+  import { watchTyping, type Typing } from "#lib/typed.js";
   import { setDefaultPurpose } from "#lib/api.js";
   import {
     STAFF_PURPOSES,
@@ -95,6 +97,48 @@
     const next = normalizeLocale(typeof raw === "string" ? raw : null);
     if (!next || next === locale) return;
     void goto(localizePath(page.url.pathname + page.url.search, next));
+  }
+  // A new locale starts the page again (`{#key locale}` below), so what is typed would go without a word. Ask first, however
+  // the change was made: the list, the link to English, or the browser's back button (CQ-73). Leaving for another page in
+  // the same language is the reader's own choice and is not asked about.
+  let main = $state<HTMLElement | null>(null);
+  let languageList = $state<HTMLSelectElement | null>(null);
+  let typing: Typing | null = null;
+  let askLanguage = $state<{ path: string; locale: Locale } | null>(null);
+  let sure = false;
+  $effect(() => {
+    if (!main) return;
+    typing = watchTyping(main);
+    return () => typing?.stop();
+  });
+  beforeNavigate((navigation) => {
+    const to = navigation.to?.url;
+    if (sure || !to || navigation.willUnload) return;
+    const next = localeOfPath(to.pathname);
+    if (!next || next === locale || !typing?.typed()) return;
+    navigation.cancel();
+    askLanguage = { path: to.pathname + to.search + to.hash, locale: next };
+  });
+  afterNavigate(() => {
+    typing?.forget();
+    askLanguage = null;
+    sure = false;
+  });
+  async function changeAnyway() {
+    if (!askLanguage) return;
+    sure = true;
+    try {
+      await goto(localizePath(askLanguage.path, askLanguage.locale));
+    } finally {
+      sure = false;
+    }
+  }
+  function stay() {
+    askLanguage = null;
+    if (languageList) {
+      languageList.value = locale;
+      languageList.focus();
+    }
   }
   // The count of refused messages is fetched on the admin pages only.
   const adminPage = $derived(isAdminPage(page.url.pathname));
@@ -230,7 +274,7 @@
   <form class="language" onsubmit={changeLanguage}>
     <label>
       {TEXT.languageLabel}
-      <select name="language" value={locale}>
+      <select name="language" value={locale} bind:this={languageList}>
         {#each LOCALES as l (l)}<option value={l} lang={l}>
             {LOCALE_LABELS[l]}
           </option>{/each}
@@ -257,6 +301,15 @@
     {/if}
   {/if}
 </header>
+{#if askLanguage}
+  <div class="idle" role="alert">
+    <p>{TEXT.languageTyped}</p>
+    <button type="button" onclick={stay}>{TEXT.languageTypedStay}</button>
+    <button type="button" onclick={() => void changeAnyway()}>
+      {TEXT.languageTypedGo}
+    </button>
+  </div>
+{/if}
 <!-- Which system this is, first and on every page, in the reader's words and in English (H-101). Production shows
      nothing; a deployment that does not say is never taken for live. -->
 {#if page.data.environment && page.data.environment.kind !== "live"}
@@ -307,7 +360,7 @@
     {/if}
   </div>
 {/if}
-<main id="main">
+<main id="main" bind:this={main}>
   <!-- Once the idle timeout ends, hide page content so an unattended screen does not retain PHI. -->
   {#if minutesLeft !== 0}
     <!-- A new locale remounts the page, so words a page read once when it started are read again. -->
