@@ -664,3 +664,172 @@ async fn a_pain_score_names_its_scale_and_one_not_given_is_a_reason_never_zero()
     })
     .await;
 }
+
+/// PN-8, H-100: a score taken after an intervention names the score before it and when the intervention was, and the
+/// earlier score is not touched. A link that would mislead is refused.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_reassessment_names_the_score_before_it_which_is_left_unchanged() {
+    let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let settings: Vec<(&str, &str)> = vec![("DB_URL", &db_url)];
+    request_with::<App, _, _>(&settings, |server, _ctx| async move {
+        let mut paths = Vec::new();
+        for n in ["a", "b"] {
+            let family = format!("reassess{n}{}", nanos());
+            let made = server
+                .post("/api/patients")
+                .json(&json!({ "patient": serde_json::to_value(Patient {
+                    names: vec![HumanName { family: Some(family.clone()), given: vec![family] }],
+                    birth_date: Some(dob()),
+                    ..Default::default()
+                }).unwrap() }))
+                .await;
+            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+            let pid = made.json::<Value>()["id"].as_str().unwrap().to_string();
+            paths.push((format!("/api/patients/{pid}/observations"), pid));
+        }
+        let (path, pid) = paths[0].clone();
+        let now = jiff::Timestamp::now();
+        let ago = |minutes: i64| {
+            electronic_patient_record::clock::rfc3339_micros(
+                now - jiff::SignedDuration::from_mins(minutes),
+            )
+        };
+        let score = |value: i64, minutes: i64| {
+            json!({ "code": "72514-3", "value": value, "unit": "{score}", "effective_at": ago(minutes), "status": "final" })
+        };
+        let after = |mut o: Value, id: &str, at: String| {
+            o["reassesses"] = json!({ "observation_id": id, "intervention_at": at });
+            o
+        };
+        let post = async |path: &str, o: &Value| {
+            let r = server.post(path).json(&json!({ "observation": o })).await;
+            (r.status_code(), r.json::<Value>())
+        };
+        let stored = async |path: &str, o: &Value| {
+            let (status, body) = post(path, o).await;
+            assert_eq!(status, StatusCode::CREATED, "{body}");
+            body
+        };
+        let first = stored(&path, &score(6, 180)).await;
+        let first_id = first["id"].as_str().unwrap();
+        let theirs = stored(&paths[1].0, &score(6, 180)).await;
+        let heart = stored(
+            &path,
+            &json!({ "code": "8867-4", "value": 70, "unit": "/min", "effective_at": ago(180), "status": "final" }),
+        )
+        .await;
+
+        for (o, code) in [
+            (
+                after(score(3, 60), theirs["id"].as_str().unwrap(), ago(120)),
+                "reassessment_not_found",
+            ),
+            (
+                after(score(3, 60), "not-an-id", ago(120)),
+                "reassessment_not_found",
+            ),
+            (
+                after(score(3, 60), heart["id"].as_str().unwrap(), ago(120)),
+                "reassessment_other_scale",
+            ),
+            (
+                after(score(3, 60), first_id, ago(181)),
+                "intervention_at_before_earlier_score",
+            ),
+            (
+                after(score(3, 60), first_id, ago(59)),
+                "intervention_at_after_score",
+            ),
+            (
+                after(score(3, 180), first_id, ago(180)),
+                "reassessment_not_later",
+            ),
+        ] {
+            let (status, body) = post(&path, &o).await;
+            assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{o} {body}");
+            assert_eq!(body["error_codes"], json!([code]), "{o}");
+        }
+
+        let second = stored(&path, &after(score(3, 60), &first_id.to_uppercase(), ago(120))).await;
+        let link = json!({ "observation_id": first_id, "intervention_at": ago(120) });
+        assert_eq!(second["reassesses"], link);
+
+        // The earlier score is as it was: one version, the same in every field.
+        let listed = server.get(&path).await.json::<Value>();
+        let row = |id: &Value| {
+            listed["observations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|o| o["id"] == *id)
+                .unwrap()
+                .clone()
+        };
+        assert_eq!(row(&first["id"]), first);
+        assert!(first.get("reassesses").is_none());
+        assert_eq!(row(&second["id"])["reassesses"], link);
+        let versions = server
+            .get(&format!("{path}/{first_id}/versions"))
+            .await
+            .json::<Value>();
+        assert_eq!(versions["versions"].as_array().unwrap().len(), 1);
+
+        // A receiver gets the link as the order of the two, not as a value worked out from another.
+        let sent = server
+            .get(&format!("/fhir/R4/Observation?patient={pid}"))
+            .await
+            .json::<Value>();
+        let links: Vec<&Value> = sent["entry"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|e| e["resource"].get("extension"))
+            .collect();
+        assert_eq!(
+            links,
+            [&json!([{
+                "url": "http://hl7.org/fhir/StructureDefinition/observation-sequelTo",
+                "valueReference": { "reference": format!("Observation/{first_id}") },
+            }])]
+        );
+
+        // It cannot be made to follow itself.
+        let second_path = format!("{path}/{}", second["id"].as_str().unwrap());
+        let put = async |path: &str, version: i64, o: &Value| {
+            let r = server
+                .put(path)
+                .json(&json!({ "observation": o, "expected_version": version, "reason": "misheard" }))
+                .await;
+            (r.status_code(), r.json::<Value>())
+        };
+        let (status, body) = put(
+            &second_path,
+            1,
+            &after(score(3, 60), second["id"].as_str().unwrap(), ago(120)),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+        assert_eq!(body["error_codes"], json!(["reassessment_not_found"]));
+
+        // The earlier score turns out to be a mistake: the later one can still be corrected with its link as it was, and
+        // no new score can be linked to it.
+        let mut mistaken = score(6, 180);
+        mistaken["status"] = json!("entered-in-error");
+        let (status, body) = put(&format!("{path}/{first_id}"), 1, &mistaken).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let (status, body) = put(&second_path, 1, &after(score(4, 60), first_id, ago(120))).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["reassesses"], link);
+        let (status, body) = post(&path, &after(score(2, 30), first_id, ago(120))).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+        assert_eq!(body["error_codes"], json!(["reassessment_entered_in_error"]));
+
+        // Retracting the later one is never refused for its link.
+        let mut gone = after(score(4, 60), theirs["id"].as_str().unwrap(), ago(120));
+        gone["status"] = json!("entered-in-error");
+        let (status, body) = put(&second_path, 2, &gone).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    })
+    .await;
+}

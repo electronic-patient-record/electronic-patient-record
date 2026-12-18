@@ -381,10 +381,11 @@ pub(super) async fn create(
         }
         return invalid.into_response();
     }
-    // The measured time against this patient: never before birth, and a reason if it is old.
-    match store::timing_refusal(
+    // Against this patient: a time never before birth, a reason if it is old, and an earlier score that is theirs.
+    match store::patient_refusal(
         &ctx.pool(),
         &patient,
+        None,
         &request.observation,
         request.reason.as_deref(),
         now,
@@ -493,9 +494,10 @@ pub(super) async fn update(
         }
         return invalid.into_response();
     }
-    match store::timing_refusal(
+    match store::patient_refusal(
         &ctx.pool(),
         &patient,
+        Some(&observation_id),
         &request.observation,
         request.reason.as_deref(),
         now,

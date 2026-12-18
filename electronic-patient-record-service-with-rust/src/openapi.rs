@@ -718,6 +718,7 @@ fn observation_schemas() -> Value {
                 "unit": {"type": "string", "description": "UCUM; required with a value."},
                 "absent_reason": {"enum": ["not-done", "declined", "failed", "unknown", "not-asked", "unable-to-self-report", "asleep"], "description": "The last three are for a pain score only; not-done, failed and unknown are not for one."},
                 "range": {"type": "object", "properties": {"low": {"type": "number"}, "high": {"type": "number"}}, "description": "Either end may be absent (unbounded); inclusive."}, "critical": {"type": "object", "properties": {"low": {"type": "number"}, "high": {"type": "number"}}, "description": "Either end may be absent (unbounded); inclusive."},
+                "reassesses": {"type": "object", "required": ["observation_id", "intervention_at"], "properties": {"observation_id": {"type": "string"}, "intervention_at": {"type": "string"}}, "description": "For a pain score taken after an intervention: the score before it (same scale, this patient, not entered in error) and when the intervention was (RFC 3339, between the two scores; stored and returned in UTC). The earlier score is not changed."},
                 "effective_at": {"type": "string", "description": "RFC 3339; stored and returned in UTC."},
                 "status": {"enum": ["final", "entered-in-error"]}
             }
@@ -735,6 +736,7 @@ fn observation_schemas() -> Value {
                 "code": {"type": "string"}, "value": {"type": "number"}, "unit": {"type": "string"},
                 "absent_reason": {"enum": ["not-done", "declined", "failed", "unknown", "not-asked", "unable-to-self-report", "asleep"], "description": "The last three are for a pain score only; not-done, failed and unknown are not for one."},
                 "range": {"type": "object", "properties": {"low": {"type": "number"}, "high": {"type": "number"}}, "description": "Either end may be absent (unbounded); inclusive."}, "critical": {"type": "object", "properties": {"low": {"type": "number"}, "high": {"type": "number"}}, "description": "Either end may be absent (unbounded); inclusive."},
+                "reassesses": {"type": "object", "required": ["observation_id", "intervention_at"], "properties": {"observation_id": {"type": "string"}, "intervention_at": {"type": "string"}}, "description": "For a pain score taken after an intervention: the score before it (same scale, this patient, not entered in error) and when the intervention was (RFC 3339, between the two scores; stored and returned in UTC). The earlier score is not changed."},
                 "effective_at": {"type": "string"},
                 "status": {"enum": ["final", "entered-in-error"]}
             }
@@ -5119,7 +5121,7 @@ mod tests {
         };
         use crate::observations::{AbsentReason, Flag, Range};
         use crate::observations_store::{
-            ObservationRecord, ObservationVersion, Status, StoredObservation,
+            ObservationRecord, ObservationVersion, Reassessment, Status, StoredObservation,
         };
         let schema = patient_schemas();
         let record = ObservationRecord {
@@ -5134,6 +5136,10 @@ mod tests {
             critical: Some(Range {
                 low: Some(0.0),
                 high: Some(3.0),
+            }),
+            reassesses: Some(Reassessment {
+                observation_id: "o0".into(),
+                intervention_at: "2026-01-01T00:00:00Z".into(),
             }),
             effective_at: "2026-01-01T00:00:00Z".into(),
             status: Status::EnteredInError,

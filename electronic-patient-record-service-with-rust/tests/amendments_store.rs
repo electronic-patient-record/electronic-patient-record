@@ -43,6 +43,7 @@ async fn person(db: &PgPool) -> String {
 
 fn heart(value: f64) -> ObservationRecord {
     ObservationRecord {
+        reassesses: None,
         code: "8867-4".into(),
         value: Some(value),
         unit: Some("/min".into()),

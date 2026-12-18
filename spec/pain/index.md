@@ -1,6 +1,6 @@
 # Pain scores (PN-2)
 
-**Built in part (2026-12-18):** the service takes, refuses, stores and exports the numeric scale (PN-3), the pages show it, and the patient page records it (PN-4). FACES (PN-6), a link from a reassessment (PN-8) and the rest are not built. This is the model the pain tasks (PN-3 to PN-9) build to. **NOT FOR CLINICAL USE.** Background and the
+**Built in part (2026-12-18):** the service takes, refuses, stores and exports the numeric scale (PN-3), the pages show it, and the patient page records it (PN-4). FACES (PN-6), the rest are not built. The service takes a link from a reassessment to the score before it (PN-8); no page offers or shows it yet. This is the model the pain tasks (PN-3 to PN-9) build to. **NOT FOR CLINICAL USE.** Background and the
 licence reading are in [plan.md §16](../../plan.md). The hazards are H-095 to H-100 in
 [the hazard log](../../governance/clinical-safety/hazard-log.csv).
 
@@ -35,7 +35,7 @@ values, and this is the one part of the mapping that may change.
 | `subject`, `effectiveDateTime`, `performer` | the patient, when the score was taken, who took it |
 | `valueInteger` | the score, in the instrument's range; refused out of range (PN-3) |
 | `dataAbsentReason` | instead of a value, when there is no score (below) |
-| `derivedFrom`, `partOf` | a reassessment: the earlier score, and the intervention (PN-8) |
+| extension `observation-sequelTo` | a reassessment: the earlier score ("this observation follows the target observation", FHIR 4.0.1, read 2026-12-18). Not `derivedFrom`, as first planned: that says a value was worked out from another. When the intervention was has no element and is not sent; `partOf` waits for a record of medicines given (EM-2) (PN-8) |
 
 ## 3. No score: `dataAbsentReason`
 

@@ -1891,6 +1891,7 @@ mod tests {
             recorded_at: "2026-10-26T09:31:00Z".into(),
             site_zone: "Europe/London".into(),
             record: ObservationRecord {
+                reassesses: None,
                 code: "8867-4".into(),
                 value: Some(71.0),
                 unit: Some("/min".into()),

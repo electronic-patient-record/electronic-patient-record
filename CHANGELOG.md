@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The service links a pain score to the score before an intervention (PN-8, in part; H-100)
+
+- **Added, clinical:** a pain score may name the score it follows and when the intervention between them was (`reassesses`). The service refuses a link to a score that is not on the patient's record, is on another scale or was entered in error, and times that are not in order. The earlier score is not changed.
+- **Added:** FHIR readers get the link as the extension `observation-sequelTo`. The HL7 validator (base R4) accepts a pain score, one not given and a linked one.
+- **Not done / not verified:** no page offers or shows the link. What the intervention was is not recorded, since the record holds no medicine given. FHIR readers do not get the time of the intervention. A client that corrects a score without sending the link back drops it from the new version; the old version keeps it. A later correction of the earlier score's time is not checked against the link. No receiver has read it, and no clinician has reviewed the rules.
+
 ## 2026-12-18 - Two pain scales are never one list over time (PN-7; H-095, H-096)
 
 - **Added:** a browser test with numeric and faces scores taken in turn: each scale has its own table, and a score that was not given is a row with its reason. The page already did this, so nothing on it changed.

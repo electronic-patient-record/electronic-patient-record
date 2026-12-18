@@ -51,6 +51,7 @@ fn now() -> jiff::Timestamp {
 
 fn heart(value: f64, at: &str) -> ObservationRecord {
     ObservationRecord {
+        reassesses: None,
         code: "8867-4".into(),
         value: Some(value),
         unit: Some("/min".into()),

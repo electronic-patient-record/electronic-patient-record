@@ -4,7 +4,8 @@
 //! it never happened; a receiver that took it before can ask for those alone ([`retracted_to_fhir`]). A missing value is `dataAbsentReason`, never a quantity of zero. The flag is
 //! the one computed when read ([`crate::observations::flag`]) and goes out as `interpretation`;
 //! no flag, no `interpretation`. The critical range has no element in `Observation`, so it is not
-//! exported (its effect survives as the `LL`/`HH` interpretation).
+//! exported (its effect survives as the `LL`/`HH` interpretation). A reassessment goes out with the score it follows
+//! (PN-8), but not with the time of the intervention between them, which has no element either.
 //!
 //! Systolic and diastolic pressure stay two observations, as stored; they are not folded into a
 //! FHIR blood-pressure panel.
@@ -19,6 +20,8 @@ const LOINC: &str = "http://loinc.org";
 const UCUM: &str = "http://unitsofmeasure.org";
 const CATEGORY: &str = "http://terminology.hl7.org/CodeSystem/observation-category";
 const INTERPRETATION: &str = "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation";
+/// "This observation follows the target observation" (FHIR R4 4.0.1).
+const SEQUEL_TO: &str = "http://hl7.org/fhir/StructureDefinition/observation-sequelTo";
 const ABSENT: &str = "http://terminology.hl7.org/CodeSystem/data-absent-reason";
 
 /// The FHIR `data-absent-reason` code for why a value is missing, and words when the code alone does not say it
@@ -180,6 +183,14 @@ pub fn to_fhir(
     {
         crate::json::set(&mut out, "referenceRange", json!([range]));
     }
+    // Not `derivedFrom`, which says a value was worked out from another. When the intervention was has no element.
+    if let Some(link) = &r.reassesses {
+        crate::json::set(
+            &mut out,
+            "extension",
+            json!([{ "url": SEQUEL_TO, "valueReference": { "reference": format!("Observation/{}", link.observation_id) } }]),
+        );
+    }
     // A reader of the export is told the record is disputed, in the same words as a reader of the page.
     if !notices.is_empty() {
         crate::json::set(
@@ -208,6 +219,7 @@ mod tests {
             recorded_at: "2026-10-26T09:31:00.123456Z".into(),
             site_zone: "Europe/London".into(),
             record: ObservationRecord {
+                reassesses: None,
                 code: "8867-4".into(),
                 value: Some(130.0),
                 unit: Some("/min".into()),
@@ -245,6 +257,25 @@ mod tests {
         assert_eq!(j["interpretation"][0]["coding"][0]["code"], "H");
         assert_eq!(j["referenceRange"][0]["low"]["value"], 60.0);
         assert_eq!(j["referenceRange"][0]["high"]["value"], 100.0);
+    }
+
+    #[test]
+    fn a_reassessment_names_the_score_it_follows_and_any_other_names_none() {
+        let mut s = stored();
+        assert!(json_of(&s).get("extension").is_none());
+        s.record.reassesses = Some(crate::observations_store::Reassessment {
+            observation_id: "44444444-4444-4444-8444-444444444444".into(),
+            intervention_at: "2026-10-26T09:10:00Z".into(),
+        });
+        let j = json_of(&s);
+        assert_eq!(
+            j["extension"],
+            json!([{
+                "url": "http://hl7.org/fhir/StructureDefinition/observation-sequelTo",
+                "valueReference": { "reference": "Observation/44444444-4444-4444-8444-444444444444" },
+            }])
+        );
+        assert!(j.get("derivedFrom").is_none());
     }
 
     #[test]

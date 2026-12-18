@@ -558,6 +558,7 @@ late_reminder = "send-once"
 
 fn heart_rate(value: f64, status: ObservationStatus) -> ObservationRecord {
     ObservationRecord {
+        reassesses: None,
         code: "8867-4".into(),
         value: Some(value),
         unit: Some("/min".into()),
@@ -707,6 +708,7 @@ late_reminder = "send-once"
     let p = patient(&db).await;
     let now: jiff::Timestamp = "2026-11-18T09:00:00Z".parse().unwrap();
     let with = |v: f64, range: Option<Range>, critical: Option<Range>| ObservationRecord {
+        reassesses: None,
         range,
         critical,
         ..heart_rate(v, ObservationStatus::Final)

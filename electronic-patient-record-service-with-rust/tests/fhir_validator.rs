@@ -73,6 +73,7 @@ fn observation(value: Option<f64>) -> StoredObservation {
         recorded_at: "2026-10-26T09:31:00.123456Z".into(),
         site_zone: "Europe/London".into(),
         record: ObservationRecord {
+            reassesses: None,
             code: "8867-4".into(),
             value,
             unit: value.map(|_| "/min".into()),
@@ -294,6 +295,26 @@ fn resources() -> Vec<(&'static str, Value)> {
             .unwrap()
             .unwrap(),
     );
+    // A pain score, one not given, and one taken after an intervention (PN-3, PN-8).
+    let pain = |score: Option<f64>, follows: bool| {
+        let mut o = observation(None);
+        o.record.code = "72514-3".into();
+        o.record.value = score;
+        o.record.unit = score.map(|_| "{score}".into());
+        o.record.absent_reason = score.is_none().then_some(AbsentReason::UnableToSelfReport);
+        o.record.reassesses =
+            follows.then(
+                || electronic_patient_record::observations_store::Reassessment {
+                    observation_id: "66666666-6666-4666-8666-666666666666".into(),
+                    intervention_at: "2026-10-26T09:10:00Z".into(),
+                },
+            );
+        value(
+            &fhir_observation::to_fhir(&o, PATIENT, &[])
+                .unwrap()
+                .unwrap(),
+        )
+    };
     // A record under an amendment request carries the notice as a note.
     let disputed = [
         electronic_patient_record::amendment::Notice::Pending,
@@ -371,6 +392,9 @@ fn resources() -> Vec<(&'static str, Value)> {
         ),
         ("observation-vital", vital),
         ("observation-declined", declined),
+        ("observation-pain", pain(Some(6.0), false)),
+        ("observation-pain-not-given", pain(None, false)),
+        ("observation-pain-reassessed", pain(Some(3.0), true)),
         ("observation-disputed", vital_disputed),
         ("allergy-disputed", allergy_disputed),
         ("allergy-retracted", allergy_retracted),

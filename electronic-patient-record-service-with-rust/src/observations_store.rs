@@ -54,6 +54,16 @@ impl Status {
     }
 }
 
+/// What a score is a reassessment of (PN-8, H-100): the score before an intervention, and when the intervention was. The
+/// record holds no medicine given, so what was done is not here; the earlier score is not changed by this.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Reassessment {
+    /// The earlier score: the same scale, on this patient's record.
+    pub observation_id: String,
+    /// When the intervention was, an RFC 3339 instant, between the two scores. Stored in UTC.
+    pub intervention_at: String,
+}
+
 /// One observation as written. The measurement's fields sit beside `effective_at` and `status` rather
 /// than under `serde(flatten)`: with serde_json's `arbitrary_precision` (which loco turns on) a
 /// flattened struct cannot read a number back.
@@ -76,6 +86,9 @@ pub struct ObservationRecord {
     /// The critical range the sender gave.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub critical: Option<observations::Range>,
+    /// The score this one follows, for a score taken after an intervention.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reassesses: Option<Reassessment>,
     /// When it was measured, an RFC 3339 instant. Stored in UTC.
     pub effective_at: String,
     /// Whether it stands.
@@ -91,6 +104,11 @@ impl ObservationRecord {
         ObservationRecord {
             range: observations::bounded(self.range),
             critical: observations::bounded(self.critical),
+            reassesses: self.reassesses.as_ref().map(|r| Reassessment {
+                observation_id: r.observation_id.to_lowercase(),
+                intervention_at: crate::clock::parse_rfc3339(&r.intervention_at)
+                    .map_or_else(|| r.intervention_at.clone(), crate::clock::rfc3339_micros),
+            }),
             ..self.clone()
         }
     }
@@ -253,15 +271,121 @@ pub fn timing_problems(
     problems
 }
 
-/// The 422 for a time this patient's record cannot take, or `None`. A patient who does not exist is left
+/// What is wrong with the link to an earlier score, as far as the record alone says (PN-8, H-100).
+fn link_problems(record: &ObservationRecord) -> Vec<(&'static str, String)> {
+    let Some(link) = &record.reassesses else {
+        return Vec::new();
+    };
+    let mut problems = Vec::new();
+    if !observations::is_score(&record.code) {
+        problems.push((
+            "reassessment_not_a_score",
+            "only a score can be a reassessment of an earlier score".to_string(),
+        ));
+    }
+    match crate::clock::parse_rfc3339(&link.intervention_at) {
+        None => problems.push((
+            "intervention_at_invalid",
+            "intervention_at must be an RFC 3339 time, such as 2026-10-26T09:30:00Z".to_string(),
+        )),
+        Some(at) => {
+            if crate::clock::parse_rfc3339(&record.effective_at).is_some_and(|taken| at > taken) {
+                problems.push((
+                    "intervention_at_after_score",
+                    "the intervention was after this score, so this score does not reassess it"
+                        .to_string(),
+                ));
+            }
+        }
+    }
+    problems
+}
+
+/// What is wrong with the link to an earlier score on this patient's record (PN-8, H-100). An id that is not on it is
+/// "not found", wherever else it may be. `observation_id` is the observation being corrected, if any. A correction that
+/// keeps its link is taken although the earlier score was marked entered in error since: the link was true when it was
+/// made, and a page says what became of the earlier score. An entry being retracted is not checked.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+async fn earlier_problems(
+    conn: &mut sqlx::PgConnection,
+    patient_id: &str,
+    observation_id: Option<&str>,
+    record: &ObservationRecord,
+) -> Result<Vec<(&'static str, String)>, StoreError> {
+    let Some(link) = &record.reassesses else {
+        return Ok(Vec::new());
+    };
+    if record.status == Status::EnteredInError {
+        return Ok(Vec::new());
+    }
+    let itself = observation_id.is_some_and(|id| id.eq_ignore_ascii_case(&link.observation_id));
+    let earlier = match current(&mut *conn, patient_id, &link.observation_id).await {
+        Ok(o) if !itself => o,
+        Ok(_) | Err(StoreError::NotFound) => {
+            return Ok(vec![(
+                "reassessment_not_found",
+                "the earlier score is not on this patient's record".to_string(),
+            )]);
+        }
+        Err(e) => return Err(e),
+    };
+    let mut problems = Vec::new();
+    if earlier.record.code != record.code {
+        problems.push((
+            "reassessment_other_scale",
+            "the earlier score is on another scale, and two scales cannot be compared".to_string(),
+        ));
+    }
+    if earlier.record.status == Status::EnteredInError {
+        let kept = match observation_id {
+            None => false,
+            Some(id) => current(&mut *conn, patient_id, id)
+                .await?
+                .record
+                .reassesses
+                .is_some_and(|was| {
+                    was.observation_id
+                        .eq_ignore_ascii_case(&link.observation_id)
+                }),
+        };
+        if !kept {
+            problems.push((
+                "reassessment_entered_in_error",
+                "the earlier score was entered in error".to_string(),
+            ));
+        }
+    }
+    let first = crate::clock::parse_rfc3339(&earlier.record.effective_at)
+        .ok_or_else(|| db_err("unreadable stored time"))?;
+    if crate::clock::parse_rfc3339(&link.intervention_at).is_some_and(|at| at < first) {
+        problems.push((
+            "intervention_at_before_earlier_score",
+            "the intervention was before the earlier score, so that score is not from before it"
+                .to_string(),
+        ));
+    }
+    if crate::clock::parse_rfc3339(&record.effective_at).is_some_and(|taken| taken <= first) {
+        problems.push((
+            "reassessment_not_later",
+            "this score was not taken after the earlier one".to_string(),
+        ));
+    }
+    Ok(problems)
+}
+
+/// The 422 for a time or a link this patient's record cannot take, or `None`. A patient who does not exist is left
 /// to the write, which answers 404.
 ///
 /// # Errors
 ///
 /// [`StoreError::Db`] on a database failure.
-pub async fn timing_refusal(
+pub async fn patient_refusal(
     db: impl Into<Db<'_>>,
     patient_id: &str,
+    observation_id: Option<&str>,
     record: &ObservationRecord,
     reason: Option<&str>,
     now: jiff::Timestamp,
@@ -275,7 +399,13 @@ pub async fn timing_refusal(
     };
     let late_days = late_days_from(crate::runtime::setting("EPR_OBSERVATION_LATE_DAYS").as_deref())
         .map_err(StoreError::Db)?;
-    let coded = timing_problems(record, reason, birth_date.as_deref(), late_days, now);
+    let mut coded = timing_problems(record, reason, birth_date.as_deref(), late_days, now);
+    match earlier_problems(&mut *db, patient_id, observation_id, record).await {
+        Ok(more) => coded.extend(more),
+        // No such observation to correct: left to the write, as a missing patient is.
+        Err(StoreError::NotFound) => {}
+        Err(e) => return Err(e),
+    }
     if coded.is_empty() {
         return Ok(None);
     }
@@ -294,6 +424,7 @@ pub fn validate(record: &ObservationRecord, now: jiff::Timestamp) -> Vec<(&'stat
     if let Err(p) = parse_effective(&record.effective_at, now) {
         problems.push(p);
     }
+    problems.extend(link_problems(record));
     problems
 }
 
@@ -401,7 +532,11 @@ fn row_to_observation(row: &PgRow) -> Result<StoredObservation, StoreError> {
 
 /// The record's problems as one [`StoreError::BadQuery`] (the sentences joined with `; `), or `None` when it is acceptable.
 fn bad(record: &ObservationRecord, now: jiff::Timestamp) -> Option<StoreError> {
-    let problems = validate(record, now);
+    joined(validate(record, now))
+}
+
+/// The problems as one [`StoreError::BadQuery`], or `None` when there are none.
+fn joined(problems: Vec<(&'static str, String)>) -> Option<StoreError> {
     (!problems.is_empty()).then(|| {
         StoreError::BadQuery(
             problems
@@ -484,6 +619,9 @@ pub async fn create_with_rules(
     }
     let effective = utc_text(record, now)?;
     let patient = patients_store::current(&mut *db, patient_id).await?;
+    if let Some(e) = joined(earlier_problems(&mut *db, &patient.id, None, record).await?) {
+        return Err(e);
+    }
     let row = sqlx::query(AssertSqlSafe(format!(
                 "INSERT INTO observation_versions
                    (observation_id, version, patient_id, author, reason, status, effective_at, site_zone, body)
@@ -706,6 +844,11 @@ pub async fn update_with_rules(
             "an observation entered in error cannot be reopened: record a new one".into(),
         ));
     }
+    if let Some(e) =
+        joined(earlier_problems(&mut *db, patient_id, Some(observation_id), record).await?)
+    {
+        return Err(e);
+    }
     // A concurrent writer took this version: the primary key refuses the second (CQ-12).
     let new_version = crate::store::next_version(expected_version)?;
     let appended = crate::store::append_version(
@@ -793,6 +936,7 @@ mod tests {
             absent_reason: None,
             range: None,
             critical: None,
+            reassesses: None,
             effective_at: at.into(),
             status: Status::Final,
         }
@@ -810,6 +954,39 @@ mod tests {
             "exactly the skew ahead"
         );
         assert!(codes(&record("1900-01-01T00:00:00Z")).is_empty());
+    }
+
+    #[test]
+    fn a_link_to_an_earlier_score_is_for_a_score_and_its_intervention_is_not_after_it() {
+        let link = |at: &str| {
+            Some(Reassessment {
+                observation_id: "33333333-3333-4333-8333-33333333333A".into(),
+                intervention_at: at.into(),
+            })
+        };
+        let mut r = record("2026-10-26T09:30:00Z");
+        r.reassesses = link("2026-10-26T09:00:00Z");
+        assert_eq!(codes(&r), ["reassessment_not_a_score"]);
+        r.code = "72514-3".into();
+        r.value = Some(3.0);
+        r.unit = Some("{score}".into());
+        assert!(codes(&r).is_empty());
+        r.reassesses = link("2026-10-26T09:30:00Z");
+        assert!(codes(&r).is_empty(), "the same minute");
+        // 05:31 in New York is 09:31 UTC, a minute after the score.
+        r.reassesses = link("2026-10-26T05:31:00-04:00");
+        assert_eq!(codes(&r), ["intervention_at_after_score"]);
+        r.reassesses = link("half past nine");
+        assert_eq!(codes(&r), ["intervention_at_invalid"]);
+        // Kept in UTC, and the id as the database writes it.
+        r.reassesses = link("2026-10-26T05:15:00-04:00");
+        assert_eq!(
+            r.kept().reassesses,
+            Some(Reassessment {
+                observation_id: "33333333-3333-4333-8333-33333333333a".into(),
+                intervention_at: "2026-10-26T09:15:00.000000Z".into(),
+            })
+        );
     }
 
     #[test]
