@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - A pain score can be recorded on the patient page (PN-4; H-096, H-097, H-098)
+
+- **Added, clinical:** a "Record a pain score" section on the patient page: the number the patient gave, from 0 ("no pain") to 10 ("the worst pain imaginable"), or why there is none. Nothing is chosen beforehand. The choice and its time are read back before anything is sent, and a second press of Enter does not skip that. It works by keyboard alone.
+- **Not done / not verified:** the page says never to guess a number for a patient who cannot give one; it cannot stop it. A recorded score cannot be corrected on the page, only marked entered in error and recorded again. Not tried with a screen reader, on a phone, or by a nurse, and not against a real service. No clinician has read the words, the two ends of the scale among them, and no speaker the translations (machine-written, 21 languages).
+
 ## 2026-12-18 - The service takes a pain score (PN-3; H-095, H-096)
 
 - **Added, clinical:** an observation may be a pain score: the patient's own number from 0 to 10 (LOINC 72514-3, unit `{score}`). The code names the scale, so a pain number cannot be sent without one. It must be a whole number; 0 is a score. It takes no reference or critical range, so it is never flagged and never called normal. A score not given has a reason (declined, not asked, unable to self-report, asleep) and no value.

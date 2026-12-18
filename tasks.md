@@ -1110,9 +1110,9 @@ first, and no face artwork enters the repo before PN-1 is done.
   instrument (FACES only 0, 2, 4, 6, 8, 10), UCUM `{score}`, and no bare number.
   **Acceptance:** tests show a pain value without an instrument is refused 422, a FACES 5 is refused, and an absent
   score with a reason is stored as `null`, never 0. **First part 2026-12-18:** the pages can read a pain score, and the reasons for none (UI spec); done before the service, because a list with a reason the page does not know is refused whole. **Done 2026-12-18 for the numeric scale:** the service part (service spec, Observations). Every FACES value is refused, 5 among them, not only those off its scale: which values it takes waits for OQ-P1 and OQ-P2, with PN-6.
-- [ ] **PN-4 (M) — Pain entry in the UI (NRS first).** Accessible single-choice 0-10 entry with text labels, a
+- [x] **PN-4 (M) — Pain entry in the UI (NRS first).** Accessible single-choice 0-10 entry with text labels, a
   keyboard path, a confirm step, and "unable to self-report" and "declined" as explicit choices.
-  **Acceptance:** a Playwright test records a score by keyboard, an axe check passes, and no inline `style=""`.
+  **Acceptance:** a Playwright test records a score by keyboard, an axe check passes, and no inline `style=""`. **Done 2026-12-18 for the numeric scale** (UI spec). Not tried with a screen reader or by a nurse.
 - [x] **PN-5 (S) — Hazard rows for pain.** Add rows to `governance/clinical-safety/hazard-log.csv` for: face score **Done 2026-12-13:** H-095 to H-100 (face score read as NRS, unassessed as no pain, self-report scale for a patient who cannot self-report, mis-tapped face, altered artwork, reassessment not linked), each `open` with causes, planned controls naming PN-2 to PN-10, and ratings proposed by the author.
   read as NRS, unassessed recorded as no pain, self-report scale used on a non-responsive patient, mis-tapped face,
   altered artwork, and reassessment not linked to the intervention. Status stays `open`.

@@ -6,6 +6,7 @@
   // empty box is never sent as 0. Marking an entry entered in error and correcting a value are here: a correction is a new version with a required reason, and the old version is kept.
   import { call } from "./api.js";
   import { handle } from "./answers.js";
+  import PainEntry from "./PainEntry.svelte";
   import {
     VITALS,
     enteredInErrorRecord,
@@ -591,3 +592,8 @@
   {/if}
   {#if message}<p role="status">{message}</p>{/if}
 </section>
+
+<!-- A section of its own: its fields have the same names as those above, and a score is not a vital sign with a unit. -->
+{#if status === 200}
+  <PainEntry {patientId} {siteZone} {entryZone} onsaved={load} />
+{/if}

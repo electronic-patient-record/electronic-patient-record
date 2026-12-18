@@ -8724,6 +8724,136 @@ test("a pain score is read with its scale, is never called not assessed, and one
   await expect(vitals).not.toContainText("0/10");
 });
 
+test("a pain score is recorded by keyboard, with nothing chosen beforehand and the choice read back first (PN-4, H-096, H-098)", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, {
+      ...ANN,
+      site_time_zone: "Europe/London",
+      site_time_zone_set: true,
+    }),
+  );
+  const sent: { body: unknown; key: string | undefined }[] = [];
+  const answers = [0, 422, 201, 201];
+  await page.route("**/api/proxy/api/patients/*/observations", (route) => {
+    if (route.request().method() === "GET")
+      return json(route, 200, { observations: [], amendment_notices: {} });
+    sent.push({
+      body: route.request().postDataJSON(),
+      key: route.request().headers()["idempotency-key"],
+    });
+    const status = answers[sent.length - 1]!;
+    return status === 0
+      ? route.abort("failed")
+      : json(
+          route,
+          status,
+          status === 422 ? { errors: ["not at this time"] } : {},
+        );
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Record a pain score" });
+  const asked = section.getByRole("group", {
+    name: "What number did the patient give?",
+  });
+  const radios = asked.getByRole("radio");
+  await expect(radios).toHaveCount(15);
+  for (const radio of await radios.all()) await expect(radio).not.toBeChecked();
+  await axe(page);
+
+  // Nothing chosen: nothing is read back, and nothing is sent.
+  await section.getByRole("button", { name: "Check it" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(section.getByRole("status")).toContainText(
+    "Choose a number, or why there is none.",
+  );
+
+  await radios.first().focus();
+  await page.keyboard.press("Space");
+  await expect(asked.getByLabel("0: no pain")).toBeChecked();
+  for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowDown");
+  await expect(asked.getByLabel("6", { exact: true })).toBeChecked();
+  // Enter in the form checks it. A second Enter does not send what was not read.
+  await page.keyboard.press("Enter");
+  const readBack = section.getByText("You are about to record:");
+  await expect(readBack).toContainText("Pain, 0 to 10, as the patient said: 6");
+  await expect(readBack).toContainText("Now (the time you send this)");
+  // The focus is on the words, so that they are read out and the next Enter presses nothing.
+  await expect(
+    section.getByRole("group", { name: "You are about to record:" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  expect(sent).toEqual([]);
+  await axe(page);
+
+  // The answer is lost: the choice stays, and the second sending is the same request.
+  const record = section.getByRole("button", { name: "Record it" });
+  await page.keyboard.press("Tab");
+  await expect(record).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(section.getByRole("status")).toContainText(
+    "It is not known whether this was saved.",
+  );
+  await expect(readBack).toBeVisible();
+  await record.press("Enter");
+  // A refusal says why and keeps the choice, which can be changed.
+  await expect(section.getByRole("status")).toContainText("not at this time");
+  expect(sent[1]).toEqual(sent[0]);
+  expect(sent[0]!.key).toBeTruthy();
+  expect(sent[0]!.body).toMatchObject({
+    observation: {
+      code: "72514-3",
+      value: 6,
+      unit: "{score}",
+      status: "final",
+    },
+  });
+  await section.getByRole("button", { name: "Change it" }).press("Enter");
+  await expect(asked.getByLabel("6", { exact: true })).toBeChecked();
+
+  await asked.getByLabel("No score: the patient was unable to say").focus();
+  await page.keyboard.press("Space");
+  await section.getByRole("button", { name: "Check it" }).press("Enter");
+  await expect(readBack).toContainText(
+    "No score: the patient was unable to say",
+  );
+  await record.press("Enter");
+  await expect(section.getByRole("status")).toContainText(
+    "The pain score is recorded.",
+  );
+  const stored = (sent[2]!.body as { observation: object }).observation;
+  expect(stored).toMatchObject({ absent_reason: "unable-to-self-report" });
+  expect(stored).not.toHaveProperty("value");
+  // The form is empty again, so the last patient's answer is not the next one's.
+  for (const radio of await radios.all()) await expect(radio).not.toBeChecked();
+
+  // A time that was typed is read back on the site's clock, and sent as the instant.
+  await asked.getByLabel("0: no pain").check();
+  await section.getByLabel("Now (the time you send this)").uncheck();
+  await section.getByLabel(/^When it happened/).fill("2026-07-01T09:30");
+  await section
+    .getByLabel("Reason for this entry (needed for an old reading)")
+    .fill("from paper");
+  await section.getByRole("button", { name: "Check it" }).click();
+  await expect(readBack).toContainText("2026-07-01 09:30");
+  await record.click();
+  await expect(section.getByRole("status")).toContainText(
+    "The pain score is recorded.",
+  );
+  expect(sent[3]!.body).toEqual({
+    observation: {
+      code: "72514-3",
+      value: 0,
+      unit: "{score}",
+      effective_at: "2026-07-01T08:30:00Z",
+      status: "final",
+    },
+    reason: "from paper",
+  });
+  expect(sent[3]!.key).not.toBe(sent[2]!.key);
+});
+
 for (const sheet of ["emergency", "summary"])
   test(`the ${sheet} page says when it was read, says when that is old, and keeps what it shows when it cannot be read again (EC-12)`, async ({
     page,
