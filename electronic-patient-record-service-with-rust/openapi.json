@@ -1632,7 +1632,7 @@
         "properties": {
           "grants": {
             "items": {
-              "$ref": "#/components/schemas/BreakGlassGrant"
+              "$ref": "#/components/schemas/BreakGlassListItem"
             },
             "maxItems": 1000,
             "type": "array"
@@ -1654,6 +1654,66 @@
           "limit",
           "more",
           "site_time_zone"
+        ],
+        "type": "object"
+      },
+      "BreakGlassListItem": {
+        "properties": {
+          "drill": {
+            "description": "The patient is a drill or test record, not a real patient (EC-10).",
+            "type": "boolean"
+          },
+          "emergency": {
+            "description": "Null for a grant opened before the answers were asked: not asked, never no emergency.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BreakGlassEmergency"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expires_at": {
+            "description": "UTC.",
+            "type": "string"
+          },
+          "granted_at": {
+            "description": "UTC.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "overdue": {
+            "description": "Unreviewed for longer than the review window; never true once reviewed.",
+            "type": "boolean"
+          },
+          "patient_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "review": {
+            "$ref": "#/components/schemas/BreakGlassReview"
+          },
+          "subject": {
+            "description": "The token subject who opened it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "subject",
+          "reason",
+          "emergency",
+          "granted_at",
+          "expires_at",
+          "review",
+          "overdue",
+          "drill"
         ],
         "type": "object"
       },

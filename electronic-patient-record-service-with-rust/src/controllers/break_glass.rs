@@ -182,6 +182,12 @@ async fn list(
         Ok(g) => g,
         Err(e) => return failure(e),
     };
+    let items =
+        match crate::patients_store::mark_drills(&ctx.pool(), grants.rows, |i| &i.patient_id).await
+        {
+            Ok(i) => i,
+            Err(e) => return failure(e),
+        };
     if let Err(r) = audit_resource(
         &ctx.pool(),
         &agent,
@@ -192,13 +198,13 @@ async fn list(
             resource: "BreakGlass",
             patient_id: None,
         },
-        serde_json::json!({ "unreviewed": grants.len() }),
+        serde_json::json!({ "unreviewed": items.len() }),
     )
     .await
     {
         return r.into_response();
     }
-    Json(serde_json::json!({ "grants": grants.rows, "limit": store::LIST_LIMIT, "more": grants.more, "site_time_zone": crate::site::time_zone() })).into_response()
+    Json(serde_json::json!({ "grants": items, "limit": store::LIST_LIMIT, "more": grants.more, "site_time_zone": crate::site::time_zone() })).into_response()
 }
 
 /// `GET /api/break-glass/reviews/count`: how many grants are unreviewed and how many of those are overdue. Audited.

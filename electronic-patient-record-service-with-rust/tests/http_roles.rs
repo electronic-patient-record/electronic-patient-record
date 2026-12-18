@@ -236,6 +236,22 @@ async fn roles_consent_and_break_glass_through_the_router() {
             text.contains(&pid),
             "a flagged row names the patient: {text}"
         );
+        // The same on a drill record: the list says which is which (EC-10).
+        let made = server
+            .post("/api/patients")
+            .add_header(h.clone(), v.clone())
+            .json(&json!({ "drill": true, "override_reason": "test setup: a repeat run on one database",
+                "patient": { "names": [{ "family": "Drillgrant", "given": ["Ann"] }],
+                    "birth_date": crate::birth_dates::unshared() } }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let exercise = made.json::<Value>()["id"].as_str().unwrap().to_string();
+        let opened = server
+            .post(&grant.replace(&pid, &exercise))
+            .add_header(ch.clone(), cv.clone())
+            .json(&json!({ "reason": "an exercise", "emergency": { "threat": "life", "time_to_harm": "minutes", "can_be_asked": "no" } }))
+            .await;
+        assert_eq!(opened.status_code(), StatusCode::CREATED, "{}", opened.text());
         let reviews = server
             .get("/api/break-glass/reviews")
             .add_header(ah, av)
@@ -245,7 +261,16 @@ async fn roles_consent_and_break_glass_through_the_router() {
             )
             .await;
         assert_eq!(reviews.status_code(), StatusCode::OK, "{}", reviews.text());
-        assert!(reviews.text().contains(&pid));
+        let listed = reviews.json::<Value>();
+        for (patient, drill) in [(&pid, false), (&exercise, true)] {
+            let g = listed["grants"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|g| g["patient_id"] == json!(patient))
+                .unwrap_or_else(|| panic!("{patient} waits for review: {listed}"));
+            assert_eq!(g["drill"], json!(drill), "{g}");
+        }
         assert!(reviews.json::<Value>()["site_time_zone"].is_string());
         let (ah2, av2) = bearer(&auditor);
         let count = server

@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - The emergency access to review says which grants are on drills (EC-10; H-033)
+
+- **Added:** each grant in `GET /api/break-glass/reviews` has `drill`, true when the patient is a drill or test record, so that a reviewer does not judge an exercise as an access to a real person's record.
+- **Not done / not verified:** the screen does not show it yet. The counts of unreviewed and overdue grants include drills.
+
 ## 2026-12-18 - The worklists say which entries are drills (EC-10; H-033)
 
 - **Added, clinical:** on tasks, referral replies, my watch list, overdue checks, disclosures to look at again and reports of death, an entry of a drill or test record begins with "DRILL — NOT A REAL PATIENT".

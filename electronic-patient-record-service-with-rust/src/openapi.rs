@@ -2620,7 +2620,7 @@ fn audit_schemas() -> Value {
 /// The schemas for break-the-glass: the declaration, the review body and the review, the grant, the review list and the
 /// count.
 fn break_glass_schemas() -> Value {
-    json!({
+    let mut all = json!({
         "OpenBreakGlass": {
             "type": "object", "required": ["reason", "emergency"],
             "description": "Declare an emergency to read a record without a relationship. The reason and the answers are required; a blank reason, or an answer that does not fit, is refused (422). Asking again while a grant is open answers 200 with the same grant, answers included, and does not extend it.",
@@ -2633,7 +2633,7 @@ fn break_glass_schemas() -> Value {
                 "threat": {"enum": ["life", "limb", "neither", "not-known"], "description": "What is at risk if nobody reads the record now."},
                 "time_to_harm": {"enum": ["minutes", "hours", "days", "not-known"], "description": "How soon harm would come."},
                 "can_be_asked": {"enum": ["yes", "no", "not-known"], "description": "Whether the patient can be asked now."},
-                "asked_and_said": {"type": ["string", "null"], "maxLength": 500, "description": "What the patient said. Required when they can be asked, and refused otherwise."}
+                "asked_and_said": {"type": ["string", "null"], "maxLength": 500_i32, "description": "What the patient said. Required when they can be asked, and refused otherwise."}
             }
         },
         "ReviewBreakGlass": {
@@ -2673,7 +2673,7 @@ fn break_glass_schemas() -> Value {
             "type": "object", "required": ["grants", "limit", "more", "site_time_zone"],
             "description": "Unreviewed grants, oldest first, up to `limit`.",
             "properties": {
-                "grants": {"type": "array", "items": {"$ref": "#/components/schemas/BreakGlassGrant"}},
+                "grants": {"type": "array", "items": {"$ref": "#/components/schemas/BreakGlassListItem"}},
                 "limit": {"type": "integer"},
                 "more": {"type": "boolean", "description": "True when more grants are waiting than `limit` allowed: the list is cut short and the newest are not shown."},
                 "site_time_zone": {"type": "string", "description": "How the site reads times, for the review screen."}
@@ -2683,7 +2683,17 @@ fn break_glass_schemas() -> Value {
             "type": "object", "required": ["unreviewed", "overdue"],
             "properties": {"unreviewed": {"type": "integer"}, "overdue": {"type": "integer"}}
         }
-    })
+    });
+    // A list item is a grant and whether its patient is a drill.
+    let mut item = all.get("BreakGlassGrant").cloned().unwrap_or(Value::Null);
+    crate::json::push_at(&mut item, "required", json!("drill"));
+    crate::json::set_at(
+        &mut item,
+        &["properties", "drill"],
+        json!({"type": "boolean", "description": "The patient is a drill or test record, not a real patient (EC-10)."}),
+    );
+    crate::json::set(&mut all, "BreakGlassListItem", item);
+    all
 }
 
 /// The schemas for merge and unmerge: the request, a link and the list of links.
