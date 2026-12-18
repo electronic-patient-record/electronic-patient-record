@@ -170,10 +170,10 @@ pub(super) async fn create(
         Ok(p) => p,
         Err(r) => return *r,
     };
-    let problems = who_speaks::validate(&request.speaker);
-    if !problems.is_empty() {
-        return invalid(&problems);
-    }
+    let speaker = match who_speaks::prepare(&request.speaker, jiff::Timestamp::now()) {
+        Ok(s) => s,
+        Err(problems) => return invalid(&problems),
+    };
     let mut tx = match begin(&ctx.pool()).await {
         Ok(t) => t,
         Err(r) => return r.into_response(),
@@ -183,7 +183,7 @@ pub(super) async fn create(
         &patient,
         &agent.0,
         request.reason.as_deref(),
-        &request.speaker,
+        &speaker,
     )
     .await
     {
@@ -297,10 +297,10 @@ pub(super) async fn update(
         Ok(p) => p,
         Err(r) => return *r,
     };
-    let problems = who_speaks::validate(&request.speaker);
-    if !problems.is_empty() {
-        return invalid(&problems);
-    }
+    let speaker = match who_speaks::prepare(&request.speaker, jiff::Timestamp::now()) {
+        Ok(s) => s,
+        Err(problems) => return invalid(&problems),
+    };
     let mut tx = match begin(&ctx.pool()).await {
         Ok(t) => t,
         Err(r) => return r.into_response(),
@@ -309,7 +309,7 @@ pub(super) async fn update(
         expected_version: request.expected_version,
         author: &agent.0,
         reason: request.reason.as_deref(),
-        speaker: &request.speaker,
+        speaker: &speaker,
         state: request.state,
     };
     match store::update(&mut *tx, &patient, &speaker_id, &change).await {

@@ -101,7 +101,7 @@ The facts are recorded by a person, each with who and when, and **"not known" is
 | Refusal | said now; advance, in the place's form; advance, not in its form or not seen; by a representative; by a parent; carried (a card, a band); reported by another; **none recorded** | They differ in force |
 | Clear | clear, doubted (why), conflicting, does not cover this | |
 | Withdrawal | none, heard (how), written, by conduct | |
-| Who speaks | the person, attorney or agent, guardian or court, parent (one, both, in dispute), relative with no power, nobody reached | |
+| Who speaks | the person, attorney or agent, guardian or court, parent (one, both, in dispute), relative with no power, nobody reached | An entry written down later says when it was said and why it is late (`late_entry`, CA-9), beside when it was typed. It dates the account, and gives no power |
 | Legal setting | ordinary, psychiatric detention, custody, child in care, court order | |
 | Identity | certain, temporary, **a card found with a person of unknown identity** | A refusal may be another person's |
 | Pregnant | yes, no, not known, **not asked because the place's rule does not turn on it** | Held only where the pack says that it matters |

@@ -4124,6 +4124,97 @@ test("who speaks shows a power seen apart from one claimed, says where powers di
   });
 });
 
+test("who speaks, written down after a downtime, carries when it was said and why it is late", async ({
+  page,
+}) => {
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  let sent: unknown = undefined;
+  const stored = {
+    id: "s1",
+    version: 1,
+    state: "stands",
+    from_merged_record: false,
+    speaker: {
+      role: "relative",
+      name: "Aunt E",
+      views: [],
+      late_entry: {
+        occurred_at: "2026-12-13T22:15:00.000000Z",
+        source: "downtime",
+      },
+    },
+  };
+  let marked: unknown = undefined;
+  await page.route("**/api/proxy/api/patients/*/speakers**", (route) => {
+    const method = route.request().method();
+    if (method === "POST") {
+      sent = route.request().postDataJSON();
+      return json(route, 201, stored);
+    }
+    if (method === "PUT") {
+      marked = route.request().postDataJSON();
+      return json(route, 200, { ...stored, version: 2 });
+    }
+    return json(route, 200, {
+      speakers: sent ? [stored] : [],
+      summary: {
+        powers_seen: [],
+        claimed_not_seen: [],
+        without_power: sent ? ["s1"] : [],
+        nobody_recorded: false,
+        contradicts: false,
+        powers_disagree: [],
+      },
+    });
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Who speaks for them" });
+  await section.getByLabel("Who they are").selectOption("relative");
+  await section.getByLabel("Their name").fill("Aunt E");
+  await section
+    .getByLabel(
+      "Recorded after it happened (for example, from paper after a downtime)",
+    )
+    .check();
+  // Ticked with no time: nothing is sent.
+  await section.getByRole("button", { name: "Record who speaks" }).click();
+  await expect(section.getByRole("status")).toContainText("When it happened");
+  expect(sent).toBeUndefined();
+  await section.getByLabel("When it happened").fill("2026-12-13T22:15");
+  await axe(page);
+  await section.getByRole("button", { name: "Record who speaks" }).click();
+  await expect(section.getByTestId("late-entry")).toContainText(
+    "entered later: Written on paper during a downtime",
+  );
+  expect(sent).toEqual({
+    speaker: {
+      role: "relative",
+      name: "Aunt E",
+      views: [],
+      late_entry: { occurred_at: "2026-12-13T22:15:00Z", source: "downtime" },
+    },
+  });
+  // The next entry is not late unless someone says so.
+  await expect(
+    section.getByLabel(
+      "Recorded after it happened (for example, from paper after a downtime)",
+    ),
+  ).not.toBeChecked();
+  // Marking it entered in error keeps when it was said.
+  await section.getByRole("button", { name: "Entered in error" }).click();
+  await section.getByLabel(/^Why it was entered in error/).fill("wrong person");
+  await section.getByRole("button", { name: "Save the change" }).click();
+  await expect
+    .poll(
+      () =>
+        (marked as { speaker: { late_entry?: unknown } } | undefined)?.speaker
+          .late_entry,
+    )
+    .toEqual(stored.speaker.late_entry);
+});
+
 // XP-18: a device in another zone than the site.
 test.describe("typed time of a decision-ability judgement", () => {
   test.use({ timezoneId: "Pacific/Auckland" });

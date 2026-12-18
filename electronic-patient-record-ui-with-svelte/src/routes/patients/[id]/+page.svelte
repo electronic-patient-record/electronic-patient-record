@@ -561,7 +561,7 @@
       patientId={storedId}
       refresh={glassUntil}
     />
-    <SpeakersSection patientId={storedId} refresh={glassUntil} />
+    <SpeakersSection {entryZone} patientId={storedId} refresh={glassUntil} />
     {#if allergies?.status === 200 && allergies.data}
       <AllergySection
         {entryZone}

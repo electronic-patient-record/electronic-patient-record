@@ -6,9 +6,16 @@
   // is a new version; one entered in error stays and counts for nothing (a clinician's act: the API refuses anyone else).
   // Shown only when the API lets the reader list them.
   import { Busy } from "#lib/busy.svelte.js";
+  import {
+    lateEntryFromForm,
+    lateEntryText,
+    type LateEntry,
+    type LateSource,
+  } from "./allergies.js";
   import { call, commonProblem } from "./api.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
+  import SiteTimeInput from "./SiteTimeInput.svelte";
 
   type Role =
     "attorney" | "guardian" | "court" | "parent" | "relative" | "nobody";
@@ -25,6 +32,7 @@
     seen_by?: string;
     covers?: string;
     views: View[];
+    late_entry?: LateEntry | null;
   }
   interface Listed {
     id: string;
@@ -46,7 +54,13 @@
   let {
     patientId,
     refresh = null,
-  }: { patientId: string; refresh?: string | null } = $props();
+    entryZone = undefined,
+  }: {
+    patientId: string;
+    refresh?: string | null;
+    // The zone a typed time is read in; none when the operator set none (CQ-48).
+    entryZone?: string;
+  } = $props();
   let ticket = 0;
 
   const ROLES: Role[] = [
@@ -72,6 +86,11 @@
   let seenBy = $state("");
   let covers = $state("");
   let views = $state<{ about: string; says: Says | "" }[]>([]);
+  // Written down after it was said or seen (CA-9).
+  let late = $state(false);
+  let lateWhen = $state("");
+  let lateInstant = $state("");
+  let lateSource = $state<LateSource>("downtime");
   let idempotencyKey = newIdempotencyKey();
   const seen = $derived(
     paper === "original" || paper === "copy" || paper === "register",
@@ -148,6 +167,13 @@
       );
       return;
     }
+    const lateEntry = late
+      ? lateEntryFromForm(lateWhen, entryZone, lateInstant, lateSource)
+      : null;
+    if (lateEntry && "problem" in lateEntry) {
+      message = lateEntry.problem;
+      return;
+    }
     const speaker = {
       role,
       ...(role !== "nobody" ? { name: name.trim() } : {}),
@@ -158,6 +184,7 @@
         role === "nobody"
           ? []
           : views.map((v) => ({ about: v.about.trim(), says: v.says })),
+      ...(lateEntry ? { late_entry: lateEntry.entry } : {}),
     };
     const res = await call(
       "POST",
@@ -173,6 +200,9 @@
       role = paper = "";
       name = seenBy = covers = "";
       views = [];
+      late = false;
+      lateWhen = lateInstant = "";
+      lateSource = "downtime";
       idempotencyKey = newIdempotencyKey();
       message = TEXT.rfSaved;
       await load();
@@ -245,6 +275,11 @@
               {#if powerText(r.speaker)}· {powerText(r.speaker)}{/if}
               {#if r.speaker.covers}· {TEXT.wsCovers}: {r.speaker.covers}{/if}
               {#if r.from_merged_record}· {TEXT.refusalFromMerged}{/if}
+              {#if r.speaker.late_entry}
+                <p data-testid="late-entry">
+                  {lateEntryText(r.speaker.late_entry)}
+                </p>
+              {/if}
               {#if r.speaker.views.length > 0}
                 <ul>
                   {#each r.speaker.views as v (v.about)}
@@ -351,6 +386,26 @@
           >
             {TEXT.wsAddView}
           </button>
+        {/if}
+        <label>
+          <input type="checkbox" bind:checked={late} />
+          {TEXT.allergyLate}
+        </label>
+        {#if late}
+          <SiteTimeInput
+            id="ws-late-when"
+            label={TEXT.allergyLateWhen}
+            zone={entryZone}
+            past
+            bind:value={lateWhen}
+            bind:instant={lateInstant}
+          />
+          <label for="ws-late-source">{TEXT.allergyLateSource}</label>
+          <select id="ws-late-source" bind:value={lateSource}>
+            {#each Object.entries(TEXT.lateSources) as [k, v] (k)}
+              <option value={k}>{v}</option>
+            {/each}
+          </select>
         {/if}
         <button type="submit" disabled={busy.on}>{TEXT.wsSave}</button>
       </form>

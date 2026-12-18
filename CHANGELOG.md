@@ -39,6 +39,18 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Who speaks for a person, written down later, says when it was said (CA-9, H-103)
+
+- **Clinical:** after a downtime, an entry of who speaks for a person can carry when it was said and why it is late, beside when it was typed. The list on the patient page shows it. It gives nobody a power: that still needs the paper to have been seen. H-103 names the new kind; its status and rating are unchanged.
+- **Added (API):** `late_entry` `{occurred_at, source}` on an entry of who speaks, when recording and when changing one. It is optional, kept in UTC, and refused with 422 when it has no offset or is after the time of writing.
+- **Added (screen):** the same tick box and fields as for an allergy, read on the site's clock. Marking an entry as entered in error keeps its time.
+- **Tested:** over HTTP on PostgreSQL 19 (both writes, the list, a bad time refused with nothing written), and in a browser against a stand-in API, with the accessibility check. Both new tests failed on the code before this.
+- **Not done / not verified:**
+  - Two kinds are still open in CA-9: referrals and the watch list.
+  - The screen cannot change an entry, only mark it entered in error, so a wrong time is put right by recording the entry again.
+  - A program that leaves the field out when it changes an entry drops it from the new version; the earlier one keeps it.
+  - The page and the real API were not run together. No clinician has reviewed it, and the translated words are machine-written.
+
 ## 2026-12-18 - A relative history entry written down later says when it was told (CA-9, H-103)
 
 - **Clinical:** after a downtime, what a patient said about a relative can be entered with the time it was said, beside when it was typed. H-103 names the new kind; its status and rating are unchanged.
@@ -47,7 +59,7 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Tested:** over HTTP with login on, on PostgreSQL 19: kept in UTC on both writes, shown in the list, and a bad time refused on both with nothing written.
 - **Not done / not verified:**
   - No screen: relative history has none (EH-15).
-  - Three kinds are still open in CA-9: who a patient speaks with, referrals and the watch list.
+  - Three kinds are still open in CA-9: who speaks for a person, referrals and the watch list.
   - A program that leaves the field out when it changes an entry drops it from the new version; the earlier one keeps it.
   - No clinician has reviewed it.
 

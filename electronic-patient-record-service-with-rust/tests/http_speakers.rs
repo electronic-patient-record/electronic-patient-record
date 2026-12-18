@@ -100,6 +100,33 @@ async fn two_parents_who_disagree_are_two_entries_and_a_power_not_seen_is_not_a_
         assert_eq!(shown["summary"]["powers_disagree"], json!([]), "one entered in error counts for nothing");
         assert_eq!(shown["speakers"].as_array().unwrap().len(), 3, "it stays");
 
+        // CA-9: an entry written down later says when it was told, in UTC, on both writes.
+        let late = |at: &str| {
+            let mut p = parent("Parent C", "not-seen", "undecided");
+            p["late_entry"] = json!({ "occurred_at": at, "source": "downtime" });
+            p
+        };
+        let c = server.post(&list).json(&json!({ "speaker": late("2026-12-13T22:15:00+01:00") })).await;
+        assert_eq!(c.status_code(), StatusCode::CREATED, "{}", c.text());
+        let c = c.json::<Value>();
+        assert_eq!(c["speaker"]["late_entry"], json!({ "occurred_at": "2026-12-13T21:15:00.000000Z", "source": "downtime" }));
+        let c_url = format!("{list}/{}", c["id"].as_str().unwrap());
+        let moved = server.put(&c_url).json(&json!({ "speaker": late("2026-12-13T22:45:00+01:00"), "expected_version": 1 })).await;
+        assert_eq!(moved.status_code(), StatusCode::OK, "{}", moved.text());
+        let before = server.get(&list).await.json::<Value>();
+        let shown = before["speakers"].as_array().unwrap().iter().find(|s| s["id"] == c["id"]).unwrap();
+        assert_eq!(shown["speaker"]["late_entry"]["occurred_at"], "2026-12-13T21:45:00.000000Z");
+        // Not yet happened, or with no offset: refused on both, and nothing is written.
+        for bad in ["2999-01-01T00:00:00Z", "2026-12-13T21:15:00"] {
+            let made = server.post(&list).json(&json!({ "speaker": late(bad) })).await;
+            let changed = server.put(&c_url).json(&json!({ "speaker": late(bad), "expected_version": 2 })).await;
+            for r in [made, changed] {
+                assert_eq!(r.status_code(), StatusCode::UNPROCESSABLE_ENTITY, "{bad}: {}", r.text());
+                assert!(r.text().contains("late_entry.occurred_at"), "{}", r.text());
+            }
+        }
+        assert_eq!(server.get(&list).await.json::<Value>()["speakers"], before["speakers"], "a refused write leaves nothing");
+
         let rows: Vec<String> = sqlx::query("SELECT detail::text AS d FROM audit_events WHERE patient_ref = $1 AND detail IS NOT NULL")
             .bind(format!("Patient/{pid}"))
             .fetch_all(&ctx.pool())

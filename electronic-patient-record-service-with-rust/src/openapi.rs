@@ -1417,7 +1417,8 @@ fn speaker_schemas() -> Value {
                 "covers": {"type": ["string", "null"], "maxLength": 500, "description": "What the power covers, as seen paper says."},
                 "views": {"type": "array", "maxItems": 100, "items": {"type": "object", "required": ["about", "says"], "properties": {
                     "about": {"type": "string", "maxLength": 500}, "says": {"enum": ["agrees", "refuses", "undecided"]}}},
-                    "description": "One view per decision."}
+                    "description": "One view per decision."},
+                "late_entry": {"$ref": "#/components/schemas/LateEntry"}
             }
         },
         "StoredSpeaker": {
@@ -4850,16 +4851,19 @@ mod tests {
             Resource::Adjustment => "RecordAdjustment",
             Resource::QuestionnaireResponse => "AssessmentRecord",
             Resource::RelativeHistory => "RelativeHistoryRecord",
+            Resource::Speakers => "Speaker",
             other => panic!(
                 "{} takes a late entry: name its request schema here",
                 other.name()
             ),
         };
-        let (patients, assessments) = (patient_schemas(), assessment_schemas());
+        let (patients, assessments, speakers) =
+            (patient_schemas(), assessment_schemas(), speaker_schemas());
         let schema = |name: &str| {
             patients
                 .get(name)
                 .or_else(|| assessments.get(name))
+                .or_else(|| speakers.get(name))
                 .cloned()
                 .unwrap_or(Value::Null)
         };
@@ -4875,7 +4879,7 @@ mod tests {
                 seen += 1;
             }
         }
-        assert_eq!(seen, 5);
+        assert_eq!(seen, 6);
     }
 
     #[test]

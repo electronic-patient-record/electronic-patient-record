@@ -6198,6 +6198,9 @@
               "null"
             ]
           },
+          "late_entry": {
+            "$ref": "#/components/schemas/LateEntry"
+          },
           "name": {
             "description": "Required, except for nobody, who has none.",
             "maxLength": 500,

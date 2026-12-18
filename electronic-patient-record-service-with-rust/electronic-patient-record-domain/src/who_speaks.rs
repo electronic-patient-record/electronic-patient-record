@@ -123,6 +123,10 @@ pub struct Speaker {
     /// Their views, one per decision.
     #[serde(default)]
     pub views: Vec<View>,
+    /// When this was said or seen, for an entry written down later, as after a downtime on paper (CA-9). [`prepare`]
+    /// checks it and keeps its time in UTC; the time of writing stays beside it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub late_entry: Option<crate::late_entry::LateEntry>,
 }
 
 fn words(out: &mut Vec<String>, what: &str, value: &str) {
@@ -188,6 +192,27 @@ pub fn validate(s: &Speaker) -> Vec<String> {
         }
     }
     out
+}
+
+/// The entry as it is stored: the time of a late entry checked against `now`, the time of writing, and kept in UTC (CA-9).
+///
+/// # Errors
+///
+/// Everything [`validate`] finds, and the sentence that says what is wrong with the time.
+pub fn prepare(s: &Speaker, now: jiff::Timestamp) -> Result<Speaker, Vec<String>> {
+    let mut problems = validate(s);
+    let mut ready = s.clone();
+    if let Some(late) = &s.late_entry {
+        match crate::late_entry::normalize(late, now) {
+            Ok(normal) => ready.late_entry = Some(normal),
+            Err(problem) => problems.push(problem),
+        }
+    }
+    if problems.is_empty() {
+        Ok(ready)
+    } else {
+        Err(problems)
+    }
 }
 
 /// What the entries amount to. Nothing in it says who decides.
@@ -279,6 +304,7 @@ mod tests {
                 about: "whether to give blood".into(),
                 says,
             }],
+            late_entry: None,
         }
     }
 
@@ -326,6 +352,7 @@ mod tests {
                 about: "whether to give blood".into(),
                 says: Says::Refuses,
             }],
+            late_entry: None,
         };
         assert!(validate(&sister).is_empty());
         let with_paper = Speaker {
@@ -348,6 +375,30 @@ mod tests {
     }
 
     #[test]
+    fn a_late_entry_is_kept_in_utc_and_its_fault_is_told_with_the_others() {
+        let now = crate::clock::parse_rfc3339("2026-12-14T10:00:00Z").unwrap();
+        let mut s = parent("Parent A", Paper::NotSeen, Says::Agrees);
+        s.late_entry = Some(crate::late_entry::LateEntry {
+            occurred_at: "2026-12-13T22:15:00+01:00".into(),
+            source: crate::late_entry::LateSource::Downtime,
+        });
+        let ready = prepare(&s, now).unwrap();
+        assert_eq!(
+            ready.late_entry.unwrap().occurred_at,
+            "2026-12-13T21:15:00.000000Z"
+        );
+        s.late_entry.as_mut().unwrap().occurred_at = "2026-12-15T10:00:00Z".into();
+        s.name = None;
+        let problems = prepare(&s, now).unwrap_err();
+        assert_eq!(problems.len(), 2, "{problems:?}");
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.contains("late_entry.occurred_at"))
+        );
+    }
+
+    #[test]
     fn nobody_is_an_answer_and_beside_someone_it_is_a_contradiction() {
         let nobody = Speaker {
             role: Role::Nobody,
@@ -356,6 +407,7 @@ mod tests {
             seen_by: None,
             covers: None,
             views: vec![],
+            late_entry: None,
         };
         assert!(validate(&nobody).is_empty());
         assert!(summarise(std::slice::from_ref(&nobody)).nobody_recorded);
@@ -382,6 +434,7 @@ mod tests {
                 seen_by: None,
                 covers: None,
                 views: vec![],
+                late_entry: None,
             };
             assert_eq!(validate(&s).len(), 1, "{role:?}");
         }
@@ -410,6 +463,7 @@ mod tests {
             seen_by: None,
             covers: None,
             views: vec![],
+            late_entry: None,
         };
         assert!(
             validate(&unnamed)
@@ -426,6 +480,7 @@ mod tests {
                 about: "a".repeat(WORDS_LIMIT + 1),
                 says: Says::Agrees,
             }],
+            late_entry: None,
         };
         let ps = validate(&blank_and_long);
         assert!(ps.iter().any(|m| m.contains("must not be blank")));
@@ -440,6 +495,7 @@ mod tests {
                 about: "blood".into(),
                 says: Says::Refuses,
             }],
+            late_entry: None,
         };
         assert!(
             validate(&nobody_with_views)
