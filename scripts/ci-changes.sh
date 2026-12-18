@@ -71,6 +71,11 @@ while IFS= read -r path; do
       rust=true
       service=true
       ui=true ;;
+    # Read by the UI's tests (problem-list.test.ts keeps the form's words equal to the service's).
+    electronic-patient-record-service-with-rust/electronic-patient-record-domain/src/problem.rs)
+      rust=true
+      service=true
+      ui=true ;;
     # Read by the UI's tests (summary.test.ts holds what the summary says it does not show to the service's routes).
     electronic-patient-record-service-with-rust/src/routes.rs)
       rust=true

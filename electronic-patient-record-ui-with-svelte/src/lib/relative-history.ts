@@ -162,7 +162,9 @@ export function findingText(r: RelativeRecord): string {
 }
 
 /** What the reader is told about entries they may not see; null when the list is whole. */
-export function withheldText(list: RelativeList): string | null {
+export function withheldText(
+  list: Pick<RelativeList, "completeness" | "withheld">,
+): string | null {
   if (list.completeness === "whole") return null;
   return list.completeness === "partial"
     ? TEXT.rhWithheld.replace("{n}", String(list.withheld ?? "?"))

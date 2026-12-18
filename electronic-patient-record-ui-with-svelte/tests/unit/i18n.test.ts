@@ -312,6 +312,21 @@ describe("which refusal", () => {
 // CQ-74: a number or date after Arabic letters is laid out in reversed groups unless it is isolated. What a reader sees is
 // checked in a browser (`patients.spec.ts`); this checks what the helper gives.
 describe("ltr", () => {
+  it("every date written into a right-to-left table is isolated, so an example is not shown backwards", () => {
+    let dates = 0;
+    for (const [locale, table] of Object.entries(TABLES).filter(([l]) =>
+      /^(ar|ur)-/.test(l),
+    ))
+      for (const [key, value] of leaves(table)) {
+        const bare = String(value).replace(
+          /\u{2066}\d{4}-\d{2}(-\d{2})?\u{2069}/gu,
+          () => (dates++, ""),
+        );
+        expect(bare, `${locale} ${key}`).not.toMatch(/\d{4}-\d{2}/);
+      }
+    expect(dates).toBeGreaterThan(0);
+  });
+
   it("isolates a figure in a right-to-left locale, and leaves it alone in every other", () => {
     for (const locale of LOCALES) {
       setLocaleSource(() => locale);

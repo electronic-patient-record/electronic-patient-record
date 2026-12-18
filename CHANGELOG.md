@@ -39,6 +39,14 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - A screen for the problem list (EH-15, in part)
+
+- **Added, clinical:** the patient page shows the problem list, which until now could be read only through the API (H-066). Every line starts with how sure the author was. Current problems that nobody confirmed stand under their own heading, and those ruled out are kept apart. A recorded cause that was ruled out, or that is not on the list, is said.
+- **Added, clinical:** a problem can be recorded, changed with a reason, and marked entered in error. The certainty and the status have to be chosen.
+- **Changed:** the summary no longer says that no screen shows problems. It links to the patient page.
+- **Fixed:** in Arabic and Urdu, the example date in the access log's message about a date that is not real was shown backwards (31-05-2019 for 2019-05-31). A test now checks every date written into those two tables (CQ-74).
+- **Not done / not verified:** no clinician or Clinical Safety Officer has read the rules or the words, and outside English the words are machine-written. A problem in remission is shown as current, which is an assumption. Codes, severity, body site, versions and labels cannot be entered or opened on the screen. There is no FHIR `Condition`. The screen was tried by hand once against the real service with login off (recording, a refusal and its correction, a change, a conflict, entered in error); no test does that, and it was not tried with a signed-in role, a withheld entry or a merged record.
+
 ## 2026-12-18 - The patient page and its photo are tested as components (CQ-35)
 
 - **Changed:** uploading and removing a photo moved out of the patient page into `PhotoSection.svelte`. What a person sees and what is sent are the same.

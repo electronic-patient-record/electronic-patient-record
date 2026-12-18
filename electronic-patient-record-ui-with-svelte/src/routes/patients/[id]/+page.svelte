@@ -25,6 +25,7 @@
   import AdjustmentsSection from "#lib/AdjustmentsSection.svelte";
   import { patientProblemList } from "#lib/conflicts.js";
   import PhotoSection from "#lib/PhotoSection.svelte";
+  import ProblemListSection from "#lib/ProblemListSection.svelte";
   import MergeSection from "#lib/MergeSection.svelte";
   import AmendmentsSection from "#lib/AmendmentsSection.svelte";
   import VitalsSection from "#lib/VitalsSection.svelte";
@@ -541,6 +542,7 @@
       />
     {/if}
     <!-- Last on the page: each loads on its own, and a late one pushes nothing below it. -->
+    <ProblemListSection patientId={storedId} refresh={glassUntil} />
     <ImplantsSection patientId={storedId} refresh={glassUntil} />
     <RelativeHistorySection
       {entryZone}

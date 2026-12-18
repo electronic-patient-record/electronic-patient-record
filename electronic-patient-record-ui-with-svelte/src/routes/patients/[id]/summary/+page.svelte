@@ -194,15 +194,19 @@
         <p>{TEXT.summaryElsewhereNote}</p>
         <ul>
           {#each Object.entries(TEXT.summaryElsewhereItems) as [key, name] (key)}
-            <!-- Conditions in relatives have a screen (EH-15), so the note above is not true of them. -->
-            {#if key !== "relatives"}<li>{name}</li>{/if}
+            <!-- Two have a screen (EH-15), so the note above is not true of them. -->
+            {#if key !== "relatives" && key !== "problems"}
+              <li>{name}</li>
+            {/if}
           {/each}
         </ul>
-        <p>
-          <a href={localizePath(`/patients/${id}`, locale)}>
-            {TEXT.summaryElsewhereItems.relatives}
-          </a>: {TEXT.rhElsewhere}
-        </p>
+        {#each ["problems", "relatives"] as const as key (key)}
+          <p>
+            <a href={localizePath(`/patients/${id}`, locale)}>
+              {TEXT.summaryElsewhereItems[key]}
+            </a>: {TEXT.rhElsewhere}
+          </p>
+        {/each}
       </section>
     {:else if section === "not-kept"}
       <section aria-labelledby="sum-notkept-h">

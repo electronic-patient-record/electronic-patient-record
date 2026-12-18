@@ -1,0 +1,279 @@
+<script lang="ts">
+  // The problem list (EH-1, EH-15; UNREVIEWED wording and rules). How sure the author was comes first on every line, the
+  // current problems that nobody confirmed stand under their own heading, and an empty or partial list never reads as
+  // none (H-066). A problem is recorded, changed, or marked entered in error; each change is a new version with a reason.
+  import { untrack } from "svelte";
+  import { handle } from "./answers.js";
+  import { call, commonProblem } from "./api.js";
+  import { Busy } from "./busy.svelte.js";
+  import { newIdempotencyKey } from "./idempotency.js";
+  import { TEXT } from "./i18n.js";
+  import {
+    buildProblem,
+    CERTAINTIES,
+    detailText,
+    emptyProblem,
+    formOf,
+    groupName,
+    groupOf,
+    GROUPS,
+    loadProblems,
+    problemText,
+    statusesFor,
+    type ProblemList,
+    type StoredProblem,
+  } from "./problem-list.js";
+  import { withheldText } from "./relative-history.js";
+
+  let {
+    patientId,
+    refresh = null,
+  }: { patientId: string; refresh?: string | null } = $props();
+
+  const busy = new Busy();
+  let ticket = 0;
+  let loaded = $state<ProblemList | null>(null);
+  let loadProblem = $state<string | null>(null);
+  let message = $state<string | null>(null);
+  let form = $state(emptyProblem());
+  // The entry being changed, and the one being marked entered in error: one at a time.
+  let changing = $state<StoredProblem | null>(null);
+  let marking = $state<string | null>(null);
+  let why = $state("");
+  let idempotencyKey = newIdempotencyKey();
+
+  // A problem cannot be its own cause. The service follows the chain and refuses a loop.
+  const possibleCauses = $derived(
+    (loaded?.entries ?? []).filter(
+      (e) => e.record.status !== "entered-in-error" && e.id !== changing?.id,
+    ),
+  );
+
+  function settle() {
+    changing = marking = null;
+    why = "";
+    form = emptyProblem();
+    idempotencyKey = newIdempotencyKey();
+  }
+
+  async function load() {
+    const forId = patientId;
+    const mine = ++ticket;
+    const res = await loadProblems(forId);
+    if (forId !== patientId || mine !== ticket) return;
+    const refused = res.status === 403 || res.status === 401;
+    loaded = res.status === 200 ? res.body : null;
+    loadProblem = loaded
+      ? null
+      : refused
+        ? TEXT[commonProblem(res.status) ?? "error"]
+        : TEXT.wsUnreadable;
+  }
+
+  // Another patient: nothing of the last one is left on the page.
+  $effect(() => {
+    void patientId;
+    untrack(() => {
+      loaded = null;
+      loadProblem = message = null;
+      settle();
+    });
+  });
+  // Read for this patient, and again when emergency access is opened or ends.
+  $effect(() => {
+    void patientId;
+    void refresh;
+    untrack(() => void load());
+  });
+
+  async function answered(res: {
+    status: number;
+    body: unknown;
+  }): Promise<void> {
+    const after = async () => {
+      settle();
+      await load();
+    };
+    await handle(res, (m) => (message = m), {
+      ok: { say: TEXT.rfSaved, then: after },
+      conflict: { say: TEXT.rfChanged, then: after },
+    });
+  }
+
+  async function save() {
+    message = null;
+    const built = buildProblem(form, changing?.record);
+    if ("problem" in built) {
+      message = built.problem;
+      return;
+    }
+    if (changing && !why.trim()) {
+      message = TEXT.rfWhyNeeded;
+      return;
+    }
+    const base = `/api/patients/${patientId}/problems`;
+    await answered(
+      changing
+        ? await call("PUT", `${base}/${changing.id}`, {
+            record: built.record,
+            expected_version: changing.version,
+            reason: why.trim(),
+          })
+        : await call("POST", base, { record: built.record }, undefined, {
+            idempotencyKey,
+          }),
+    );
+  }
+
+  async function markError(s: StoredProblem) {
+    message = null;
+    if (!why.trim()) {
+      message = TEXT.rfWhyNeeded;
+      return;
+    }
+    await answered(
+      await call("PUT", `/api/patients/${patientId}/problems/${s.id}`, {
+        record: { ...s.record, status: "entered-in-error" },
+        expected_version: s.version,
+        reason: why.trim(),
+      }),
+    );
+  }
+</script>
+
+{#snippet fields(id: string, coded: boolean)}
+  <label for="{id}-title">{TEXT.plTitleField}</label>
+  <input
+    id="{id}-title"
+    maxlength="200"
+    autocomplete="off"
+    readonly={coded}
+    aria-describedby={coded ? `${id}-coded` : undefined}
+    bind:value={form.title}
+  />
+  {#if coded}<p id="{id}-coded">{TEXT.plCodedTitle}</p>{/if}
+  <label for="{id}-certainty">{TEXT.plCertainty}</label>
+  <select id="{id}-certainty" bind:value={form.certainty}>
+    <option value="" disabled>{TEXT.anChoose}</option>
+    {#each CERTAINTIES as c (c)}
+      <option value={c}>{TEXT.plCertaintyWords[c]}</option>
+    {/each}
+  </select>
+  <label for="{id}-status">{TEXT.plStatus}</label>
+  <select id="{id}-status" bind:value={form.status}>
+    <option value="" disabled>{TEXT.anChoose}</option>
+    {#each statusesFor(form.certainty) as o (o)}
+      <option value={o}>{TEXT.plStatusWords[o]}</option>
+    {/each}
+  </select>
+  <label for="{id}-onset">{TEXT.plOnset}</label>
+  <input id="{id}-onset" autocomplete="off" bind:value={form.onset} />
+  {#if form.status !== "" && form.status !== "active"}
+    <label for="{id}-abated">{TEXT.plAbated}</label>
+    <input id="{id}-abated" autocomplete="off" bind:value={form.abated} />
+  {/if}
+  <label for="{id}-cause">{TEXT.plCause}</label>
+  <select id="{id}-cause" bind:value={form.dueTo}>
+    <option value="">{TEXT.rhNotStated}</option>
+    {#each possibleCauses as e (e.id)}
+      <option value={e.id}>{problemText(e.record)}</option>
+    {/each}
+    {#if form.dueTo && !possibleCauses.some((e) => e.id === form.dueTo)}
+      <!-- Recorded, and not on the list this reader is given: kept unless the reader chooses another. -->
+      <option value={form.dueTo}>{TEXT.plCauseMissing}</option>
+    {/if}
+  </select>
+{/snippet}
+
+<section aria-labelledby="problems-h">
+  <h2 id="problems-h">{TEXT.summaryElsewhereItems.problems}</h2>
+  <p role="note">{TEXT.plIntro}</p>
+  {#if loadProblem}
+    <p role="status"><strong>{loadProblem}</strong></p>
+  {:else if loaded}
+    {@const all = loaded}
+    {@const hidden = withheldText(loaded)}
+    {#if hidden}<p><strong>{hidden}</strong></p>{/if}
+    {#if loaded.entries.length === 0}<p>{TEXT.anNone}</p>{/if}
+    {#each GROUPS as g (g)}
+      {@const entries = all.entries.filter((e) => groupOf(e.record) === g)}
+      {#if entries.length > 0}
+        <h3 id="problems-{g}">{groupName(g)}</h3>
+        <ul aria-labelledby="problems-{g}">
+          {#each entries as s (s.id)}
+            <li>
+              <strong>{problemText(s.record)}</strong> · {detailText(s, all)}
+              {#if s.patient_id !== patientId}· {TEXT.refusalFromMerged}{/if}
+              {#if g !== "error"}
+                <button
+                  type="button"
+                  onclick={() => {
+                    settle();
+                    message = null;
+                    changing = s;
+                    form = formOf(s.record);
+                  }}
+                >
+                  {TEXT.plChange}
+                </button>
+                <button
+                  type="button"
+                  onclick={() => {
+                    settle();
+                    message = null;
+                    marking = s.id;
+                  }}
+                >
+                  {TEXT.rfError}
+                </button>
+                {#if changing?.id === s.id || marking === s.id}
+                  <form
+                    onsubmit={(e) => {
+                      e.preventDefault();
+                      void busy.run(() =>
+                        marking === s.id ? markError(s) : save(),
+                      );
+                    }}
+                  >
+                    {#if changing}{@render fields(
+                        "pl-change",
+                        !!s.record.coding,
+                      )}{/if}
+                    <label for="pl-why">
+                      {changing ? TEXT.plWhy : TEXT.rfErrorWhy}
+                    </label>
+                    <input
+                      id="pl-why"
+                      maxlength="500"
+                      autocomplete="off"
+                      bind:value={why}
+                    />
+                    <button type="submit" disabled={busy.on}>
+                      {TEXT.rfSaveChange}
+                    </button>
+                    <button type="button" onclick={settle}>
+                      {TEXT.rfCancel}
+                    </button>
+                  </form>
+                {/if}
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    {/each}
+    {#if !changing && !marking}
+      <h3>{TEXT.plRecord}</h3>
+      <form
+        onsubmit={(e) => {
+          e.preventDefault();
+          void busy.run(save);
+        }}
+      >
+        {@render fields("pl", false)}
+        <button type="submit" disabled={busy.on}>{TEXT.plRecord}</button>
+      </form>
+    {/if}
+  {/if}
+  {#if message}<p role="status">{message}</p>{/if}
+</section>

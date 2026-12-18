@@ -1,6 +1,6 @@
 # Problem list (EH-1)
 
-**Built 2026-11-24, service only.** No screen, no FHIR, no clinician review. NOT FOR CLINICAL USE. The idea's source is [openEHR and `openehr-rust`](../lessons/openehr-rust/index.md); the rules below are the author's and no clinician or Clinical Safety Officer has read them. Hazard H-066. Part of RC-5.
+**Built 2026-11-24. A screen since 2026-12-18** (below). No FHIR, no clinician review. NOT FOR CLINICAL USE. The idea's source is [openEHR and `openehr-rust`](../lessons/openehr-rust/index.md); the rules below are the author's and no clinician or Clinical Safety Officer has read them. Hazard H-066. Part of RC-5.
 
 ## Rules
 
@@ -21,6 +21,18 @@
 
 `GET` and `POST /api/patients/{id}/problems`, `PUT …/{problem_id}` `{record, expected_version, reason}`, `GET …/{problem_id}/versions`, and `GET …/as-at?time=` ([as at a time](../as-at/index.md)). Policy resource `Condition`: a clinician reads, records, changes and retracts; a nurse or allied professional reads, records and changes; a pharmacist reads.
 
+## The screen (EH-15, 2026-12-18)
+
+A section on the patient page (`ProblemListSection.svelte`, `lib/problem-list.ts` in the UI). It is read when the page opens and again when emergency access opens or ends.
+
+1. **Every line starts with the certainty**, then the title: "Provisional (a working diagnosis): asthma". An entry recorded by mistake starts with "Entered in error" instead, so that it never opens with "Confirmed", and its certainty follows.
+2. **Five headings:** current and confirmed; current and not confirmed; no longer current; ruled out; entered in error. A heading with nothing under it is left out. A problem in remission is under a current heading and says "in remission" (assumed; for a clinician to confirm).
+3. **The recorded cause is said on the line.** One that was ruled out says so, and so does one that is not on the list this reader is given. A problem with no recorded cause says nothing.
+4. **An empty list says "None recorded here"** under a note that this does not mean there are no problems. A refused, failed or garbled answer is said and never reads as empty. Withheld entries are counted where the service counts them.
+5. **Recording asks for the title, the certainty and the status, and fills in none of them.** A problem that was ruled out is not offered a current status.
+6. **A change needs a reason** and names the version that was read. What the form does not show (a code, a severity, a body site) is sent back as it was. The title of a coded entry cannot be changed here, so that the words and the code stay together.
+7. The summary page links here and does not show the list.
+
 ## How it differs from its neighbours
 
 - A **suspicion** (RS-1) is what a referrer suspects on one referral, with a pathway and an outcome. It is not put on this list, and an outcome of "confirmed" does not add a problem: a clinician does (OQ-EH3).
@@ -29,6 +41,6 @@
 
 ## Not done
 
-- The screen, the patient summary section and the ten locales (EH-15); FHIR `Condition` (EH-15); a lookup of codes; ordering by importance; duplicates of one condition are not found; amendment requests (RC-4) cannot name a problem.
-- **After an unmerge a cause may be on the other record**: the list says so (rule 8), no screen shows it and nobody is told (OQ-GC2).
+- On the screen: entering a code, a severity or a body site; the versions of an entry; labels; the list as at a time; the groups by cause. The list on the patient summary (EH-15). FHIR `Condition` (EH-15); a lookup of codes; ordering by importance; duplicates of one condition are not found; amendment requests (RC-4) cannot name a problem.
+- **After an unmerge a cause may be on the other record**: the list says so (rule 8), the screen shows it on the line and nobody is told (OQ-GC2).
 - A title is free text and can hold anything, including another person's name.

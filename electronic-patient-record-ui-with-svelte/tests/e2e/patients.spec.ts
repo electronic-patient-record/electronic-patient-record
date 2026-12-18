@@ -7102,15 +7102,16 @@ test("the summary shows the allergies, the latest reading of each vital with its
   for (const name of ["Problems and diagnoses", "Results and their sign-off"])
     await expect(elsewhere).toContainText(name);
   await expect(elsewhere).toContainText("Some may be recorded");
-  // Conditions in relatives have a screen, so they are not in the list of those that have none (EH-15).
-  await expect(
-    elsewhere
-      .getByRole("listitem")
-      .filter({ hasText: "Conditions in relatives" }),
-  ).toHaveCount(0);
-  await expect(
-    elsewhere.getByRole("link", { name: "Conditions in relatives" }),
-  ).toHaveAttribute("href", `/en-001/patients/${ANN.id}`);
+  // These have a screen, so they are not in the list of those that have none (EH-15).
+  for (const name of ["Problems and diagnoses", "Conditions in relatives"]) {
+    await expect(
+      elsewhere.getByRole("listitem").filter({ hasText: name }),
+    ).toHaveCount(0);
+    await expect(elsewhere.getByRole("link", { name })).toHaveAttribute(
+      "href",
+      `/en-001/patients/${ANN.id}`,
+    );
+  }
   const notKept = page.getByRole("region", { name: "Not kept in this system" });
   await expect(notKept).toContainText("Active medications");
   await expect(notKept).not.toContainText("Results");
@@ -10121,4 +10122,216 @@ test("a search that failed never reads as nobody found, and a save with no answe
     page.getByText("It is not known whether this was saved."),
   ).toBeVisible();
   await expect(page.getByText("The request failed.")).toHaveCount(0);
+});
+
+test("the problem list says how sure before it names a problem, keeps the unconfirmed apart, and records and changes one (EH-15, H-066)", async ({
+  page,
+}) => {
+  await stubAllergies(page);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  const stored = (id: string, record: Record<string, unknown>) => ({
+    id,
+    patient_id: ANN.id,
+    version: 2,
+    author: "dr",
+    recorded_at: "2026-12-18T09:00:00.000000Z",
+    reason: null,
+    labels: [],
+    record,
+  });
+  const coded = {
+    title: "asthma",
+    coding: { system: "http://snomed.info/sct", code: "195967001" },
+    certainty: "confirmed",
+    status: "active",
+    severity: "moderate",
+    onset: "2019",
+  };
+  const entries = [
+    stored("p1", coded),
+    stored("p2", {
+      title: "lung cancer",
+      certainty: "differential",
+      status: "active",
+    }),
+    stored("p3", {
+      title: "angina",
+      certainty: "refuted",
+      status: "inactive",
+    }),
+    stored("p4", {
+      title: "chest pain",
+      certainty: "confirmed",
+      status: "resolved",
+      abated: "2020-05",
+      due_to: "p3",
+    }),
+    stored("p5", {
+      title: "gout",
+      certainty: "confirmed",
+      status: "entered-in-error",
+    }),
+  ];
+  const sent: { method: string; url: string; body: Json }[] = [];
+  await page.route("**/api/proxy/api/patients/*/problems**", (route) => {
+    const method = route.request().method();
+    if (method === "GET")
+      return json(route, 200, {
+        entries,
+        completeness: "partial",
+        withheld: 1,
+        summary: { state: "active", partial: true },
+      });
+    sent.push({
+      method,
+      url: route.request().url(),
+      body: route.request().postDataJSON(),
+    });
+    return json(route, method === "POST" ? 201 : 200, entries[0]);
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Problems and diagnoses" });
+  await expect(section).toContainText("1 more withheld from you");
+  const group = (name: string) =>
+    section.getByRole("list", { name, exact: true }).getByRole("listitem");
+  await expect(group("Current, confirmed")).toHaveText([
+    /^Confirmed: asthma · active · since 2019 · moderate/,
+  ]);
+  await expect(group("Current, not confirmed")).toHaveText([
+    /^Differential \(one of several possible\): lung cancer · active/,
+  ]);
+  await expect(group("Ruled out")).toHaveText([/^Ruled out: angina/]);
+  await expect(group("Entered in error")).toHaveText([
+    /^Entered in error: gout · How sure: Confirmed/,
+  ]);
+  await expect(group("No longer current")).toHaveText([
+    /caused by: angina \(the cause recorded for it was ruled out\)/,
+  ]);
+  await axe(page);
+
+  // Nothing is assumed: an unanswered question stops it, and one that was ruled out cannot be called active.
+  const save = section.getByRole("button", { name: "Record a problem" });
+  const status = section.getByRole("status");
+  await section.getByLabel("The problem, in words").fill("eczema");
+  await save.click();
+  await expect(status).toContainText("How sure, Whether it is current");
+  expect(sent).toHaveLength(0);
+  const sure = section.getByLabel("How sure");
+  const current = section.getByLabel("Whether it is current");
+  await sure.selectOption("refuted");
+  await expect(current.locator("option")).toHaveText([
+    "Choose",
+    "not current, not known to be resolved",
+    "resolved",
+  ]);
+  await sure.selectOption("provisional");
+  await current.selectOption("active");
+  await section.getByLabel(/^When it started/).fill("2026-11");
+  await section.getByLabel(/^Caused by/).selectOption("p1");
+  await save.click();
+  await expect(status).toHaveText("Recorded.");
+  expect(sent[0]).toMatchObject({
+    method: "POST",
+    body: {
+      record: {
+        title: "eczema",
+        certainty: "provisional",
+        status: "active",
+        onset: "2026-11",
+        due_to: "p1",
+      },
+    },
+  });
+
+  // A change needs a reason, names the version that was read, and keeps what the form does not show.
+  const asthma = group("Current, confirmed").first();
+  await asthma.getByRole("button", { name: "Change", exact: true }).click();
+  await expect(asthma.getByLabel("The problem, in words")).not.toBeEditable();
+  await asthma.getByLabel("Whether it is current").selectOption("resolved");
+  await asthma.getByLabel(/^When it ended/).fill("2026-12");
+  const change = asthma.getByRole("button", { name: "Save the change" });
+  await change.click();
+  await expect(status).toContainText("Say why");
+  expect(sent).toHaveLength(1);
+  await axe(page);
+  await asthma.getByLabel(/^Why it is changed/).fill("no symptoms for years");
+  await change.click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]!.method).toBe("PUT");
+  expect(sent[1]!.url).toMatch(/\/problems\/p1$/);
+  expect(sent[1]!.body).toEqual({
+    record: { ...coded, status: "resolved", abated: "2026-12" },
+    expected_version: 2,
+    reason: "no symptoms for years",
+  });
+
+  // Entered in error sends the record as it stood.
+  const cancer = group("Current, not confirmed").first();
+  await cancer.getByRole("button", { name: "Entered in error" }).click();
+  await cancer.getByLabel(/^Why it was entered in error/).fill("wrong person");
+  await cancer.getByRole("button", { name: "Save the change" }).click();
+  await expect.poll(() => sent.length).toBe(3);
+  expect(sent[2]!.body).toEqual({
+    record: { ...entries[1]!.record, status: "entered-in-error" },
+    expected_version: 2,
+    reason: "wrong person",
+  });
+});
+
+test("a problem list that is empty, refused or unreadable never says that there are no problems (EH-15, H-066)", async ({
+  page,
+}) => {
+  await stubAllergies(page);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  let reply: [number, unknown] = [
+    200,
+    { entries: [], completeness: "whole", summary: { state: "not-recorded" } },
+  ];
+  await page.route("**/api/proxy/api/patients/*/problems", (route) =>
+    json(route, ...reply),
+  );
+  const section = page.getByRole("region", { name: "Problems and diagnoses" });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await expect(section).toContainText("None recorded here.");
+  await expect(section).toContainText(
+    "An empty list does not mean that there are no problems.",
+  );
+  for (const [next, words] of [
+    [[403, {}], "Your role does not allow this."],
+    [[500, {}], "This does not mean there are none."],
+    // A certainty that the page does not know is not guessed at.
+    [
+      [
+        200,
+        {
+          entries: [
+            {
+              id: "p1",
+              patient_id: ANN.id,
+              version: 1,
+              record: {
+                title: "asthma",
+                certainty: "likely",
+                status: "active",
+              },
+            },
+          ],
+          completeness: "whole",
+          summary: { state: "active" },
+        },
+      ],
+      "This does not mean there are none.",
+    ],
+  ] as [[number, unknown], string][]) {
+    reply = next;
+    await page.reload();
+    await expect(section.getByRole("status")).toContainText(words);
+    await expect(section).not.toContainText("None recorded here.");
+    await expect(section).not.toContainText("asthma");
+    await expect(section.getByRole("combobox")).toHaveCount(0);
+  }
 });

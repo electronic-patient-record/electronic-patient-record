@@ -36,6 +36,7 @@ import {
   savePatient,
 } from "../../src/lib/patient";
 import { loadReferrals } from "../../src/lib/referrals";
+import { loadProblems } from "../../src/lib/problem-list";
 import { RELATIVES } from "../../src/lib/relative-history";
 import { list, maybe, object, text } from "../../src/lib/shape";
 import { loadSpeakers } from "../../src/lib/speakers";
@@ -276,6 +277,7 @@ const READS: Record<string, (id: string) => Promise<unknown>> = {
     const load = await loadAssertions(id);
     return load.status === 200 ? load.assertions : null;
   },
+  problems: async (id) => okBody(await loadProblems(id)),
   "relative-history": async (id) => {
     const res = await call(
       "GET",
