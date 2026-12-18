@@ -39,6 +39,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Results as they stood at a past time (EH-15, in part)
+
+- **Added, clinical:** `GET /api/patients/{id}/results/as-at?time=` gives the results that had been filed by a past time, as they stood then, with the sign-offs made by then, the merges of then and whether the record has changed since (H-068). One signed off later reads as unsigned. The access decision is today's, as for the list.
+- **Checked by hand:** the past-time page was run against a real service in English and Arabic, with an implant, a refusal, a need and a reading each changed after the time asked: it showed the earlier version of each, marked as changed since, and left out a reading taken before the time and written down after it. axe found no violation.
+- **Not done / not verified:** no screen shows past results, as the record page shows none. It says what was stored, not who had seen a result. No clinician has read the rules. Referrals have no such read. The run by hand had login off.
+
 ## 2026-12-18 - Past-time tests take the time from the database
 
 - **Fixed, tests only:** the tests of the past-time reads took "now" from the machine they ran on and compared it with times the database wrote. With the database in a virtual machine 3 ms behind, two of them failed. They now ask the database for the time (`tests/db_clock`), which also says so when the two clocks are more than five seconds apart. No behaviour of the service changed.

@@ -49,6 +49,9 @@ fn call(template: &str, patient: &str) -> Option<String> {
             format!("/api/patients/{patient}/adjustments/as-at?time=2026-01-01T00:00:00Z")
         }
         "/api/patients/{id}/results" => format!("/api/patients/{patient}/results"),
+        "/api/patients/{id}/results/as-at" => {
+            format!("/api/patients/{patient}/results/as-at?time=2026-01-01T00:00:00Z")
+        }
         "/api/patients/{id}/assessments" => format!("/api/patients/{patient}/assessments"),
         "/api/patients/{id}/watch-list" => format!("/api/patients/{patient}/watch-list"),
         "/fhir/R4/Flag" => format!("/fhir/R4/Flag?patient={patient}"),

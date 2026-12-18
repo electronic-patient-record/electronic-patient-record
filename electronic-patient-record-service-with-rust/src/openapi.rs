@@ -1291,6 +1291,31 @@ fn result_schemas() -> Value {
             "type": "object", "required": ["results"],
             "properties": {"results": {"type": "array", "items": {"$ref": "#/components/schemas/ResultView"}}}
         },
+        "ResultAsAt": {
+            "type": "object", "required": ["id", "patient_id", "version", "author", "recorded_at", "reason", "result", "sign_off", "last_sign_off", "changed_since", "from_merged_record"],
+            "properties": {
+                "id": {"type": "string"}, "patient_id": {"type": "string"},
+                "version": {"type": "integer"}, "author": {"type": "string"},
+                "recorded_at": {"type": "string", "description": "When that version was filed, UTC."},
+                "reason": {"type": ["string", "null"], "description": "Why it changed; null on a first version."},
+                "result": {"$ref": "#/components/schemas/ResultRecord"},
+                "sign_off": {"enum": ["unsigned", "signed", "changed-since-sign-off", "not-applicable"], "description": "By the sign-offs made by then. One signed later is unsigned here."},
+                "last_sign_off": {"oneOf": [{"$ref": "#/components/schemas/ResultSignOff"}, {"type": "null"}], "description": "The latest made by then, of any version."},
+                "changed_since": {"type": "boolean", "description": "A later version exists: this is no longer what the record says."},
+                "from_merged_record": {"type": "boolean", "description": "On a record that was merged into this one then."}
+            }
+        },
+        "ResultsAsAt": {
+            "type": "object", "required": ["basis", "left_out", "as_at", "read_at", "results"],
+            "description": "The results that had been filed by `as_at`, as they stood then. It is not the record as it stands now, and says nothing of who had seen them.",
+            "properties": {
+                "basis": {"const": crate::controllers::RECONSTRUCTION, "description": "Rebuilt from the versions that were stored. Not what anyone was shown: never use it to say what a clinician saw."},
+                "left_out": {"type": "array", "items": {"enum": crate::controllers::LEFT_OUT}, "description": "What could have changed what was seen, and is not here."},
+                "as_at": {"type": "string", "description": "UTC."},
+                "read_at": {"type": "string", "description": "UTC."},
+                "results": {"type": "array", "items": {"$ref": "#/components/schemas/ResultAsAt"}}
+            }
+        },
         "CreateResult": {
             "type": "object", "required": ["result"], "additionalProperties": false,
             "properties": {"result": {"$ref": "#/components/schemas/ResultRecord"}}
@@ -3582,6 +3607,12 @@ const READS: &[(&str, &str, &str, &[&str])] = &[
     ("GET", "/api/patients/{id}/results", "ResultList", &[]),
     (
         "GET",
+        "/api/patients/{id}/results/as-at",
+        "ResultsAsAt",
+        &["time"],
+    ),
+    (
+        "GET",
         "/api/patients/{id}/assessments",
         "AssessmentList",
         &[],
@@ -4782,6 +4813,7 @@ mod tests {
             "/api/patients/{id}/implants/as-at",
             "/api/patients/{id}/adjustments/as-at",
             "/api/patients/{id}/observations/as-at",
+            "/api/patients/{id}/results/as-at",
         ] {
             let get = &doc["paths"][path]["get"];
             let time = get["parameters"]
@@ -4877,6 +4909,41 @@ mod tests {
         .unwrap();
         assert_eq!(keys(&past), properties("AdjustmentsAsAt"));
         assert_eq!(keys(&past["adjustments"][0]), properties("AdjustmentAsAt"));
+    }
+
+    #[test]
+    fn the_results_as_at_schema_names_the_fields_the_handler_sends() {
+        use crate::controllers::results::{ListedAt, ResultsAsAt};
+        let then = crate::results_store::ResultAt {
+            stored: crate::results_store::StoredResult {
+                id: "r".into(),
+                patient_id: "p".into(),
+                version: 1,
+                author: "a".into(),
+                recorded_at: "t".into(),
+                reason: None,
+                result: serde_json::from_value(serde_json::json!({
+                    "test": "Serum potassium", "status": "final", "issued": "2026-11-09T09:00:00Z"
+                }))
+                .unwrap(),
+            },
+            sign_off: crate::results::SignOff::Unsigned,
+            last_sign_off: None,
+            changed_since: false,
+        };
+        let past = serde_json::to_value(ResultsAsAt {
+            basis: crate::controllers::RECONSTRUCTION,
+            left_out: crate::controllers::LEFT_OUT,
+            as_at: "t".into(),
+            read_at: "t".into(),
+            results: vec![ListedAt {
+                then,
+                from_merged_record: false,
+            }],
+        })
+        .unwrap();
+        assert_eq!(keys(&past), properties("ResultsAsAt"));
+        assert_eq!(keys(&past["results"][0]), properties("ResultAsAt"));
     }
 
     #[test]

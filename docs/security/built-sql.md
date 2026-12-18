@@ -1,7 +1,7 @@
 # Built SQL: what reaches a query's text (ASVS V1)
 
 The service talks to PostgreSQL through `sqlx`. Almost every query is a fixed string, and every value from a request is
-**bound** as a parameter (`$1`, `$2`, …), never written into the text. In 140 places, across 32 files, the query text
+**bound** as a parameter (`$1`, `$2`, …), never written into the text. In 142 places, across 32 files, the query text
 itself is built with `format!` and handed to `sqlx` wrapped in `AssertSqlSafe`, which says "a person has checked
 that this text is safe". This page records that check.
 

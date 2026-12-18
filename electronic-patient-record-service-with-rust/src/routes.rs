@@ -933,6 +933,12 @@ pub const TABLE: &[(&str, &str, Resource, Action)] = &[
         Action::Search,
     ),
     (
+        "GET",
+        "/api/patients/{id}/results/as-at",
+        Resource::DiagnosticReport,
+        Action::Search,
+    ),
+    (
         "POST",
         "/api/patients/{id}/results",
         Resource::DiagnosticReport,

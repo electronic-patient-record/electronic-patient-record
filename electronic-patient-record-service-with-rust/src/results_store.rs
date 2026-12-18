@@ -6,6 +6,7 @@
 use crate::ids;
 use crate::links;
 use crate::patients_store::{self, StoreError};
+use crate::pg_time::PgTimestamp;
 use crate::pool::Db;
 use crate::results::{self, Refusal, ResultRecord, SignOff, Status};
 use crate::task_rules::{Event, Rule};
@@ -461,6 +462,82 @@ pub async fn list(pool: &PgPool, patient_id: &str) -> Result<Vec<ResultView>, St
     }
     tx.commit().await.map_err(db_err)?;
     Ok(out)
+}
+
+/// A result as it stood at a past time.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ResultAt {
+    /// The version that was current then.
+    #[serde(flatten)]
+    pub stored: StoredResult,
+    /// Whether that version had been signed off **by then**. One signed later reads as unsigned here.
+    pub sign_off: SignOff,
+    /// The latest sign-off made by then, of any version.
+    pub last_sign_off: Option<StoredSignOff>,
+    /// Whether a later version has been filed since, so that this is no longer what the record says.
+    pub changed_since: bool,
+}
+
+/// The results of a patient record as they stood at `at` (EH-2): for each, the latest version filed by then, with the
+/// sign-offs made by then, and those of the records that were merged into this one then, newest filed first. The versions
+/// and the sign-offs are read from one snapshot, as in [`list`].
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn list_at(
+    pool: &PgPool,
+    patient_id: &str,
+    at: jiff::Timestamp,
+) -> Result<Vec<ResultAt>, StoreError> {
+    let mut tx = pool
+        .begin_with("BEGIN ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        .await
+        .map_err(db_err)?;
+    let db = &mut *tx;
+    let records = ids::uuids(&links::linked_ids_at(&mut *db, patient_id, at).await?);
+    let rows = sqlx::query(AssertSqlSafe(format!(
+        "SELECT {COLUMNS},
+                 EXISTS (SELECT 1 FROM result_versions n
+                         WHERE n.result_id = v.result_id AND n.version > v.version) AS changed_since
+                 FROM (SELECT DISTINCT ON (result_id) * FROM result_versions
+                       WHERE patient_id = ANY($1::uuid[]) AND recorded_at <= $2
+                       ORDER BY result_id, version DESC) v
+                 ORDER BY recorded_at DESC, result_id"
+    )))
+    .bind(records.clone())
+    .bind(PgTimestamp(at))
+    .fetch_all(&mut *db)
+    .await
+    .map_err(db_err)?;
+    let signed = sqlx::query(AssertSqlSafe(format!(
+        "SELECT {SIGN_COLUMNS} FROM result_signoffs
+         WHERE patient_id = ANY($1::uuid[]) AND recorded_at <= $2
+         ORDER BY result_version"
+    )))
+    .bind(records)
+    .bind(PgTimestamp(at))
+    .fetch_all(&mut *db)
+    .await
+    .map_err(db_err)?
+    .iter()
+    .map(row_to_sign_off)
+    .collect::<Result<Vec<_>, _>>()?;
+    tx.commit().await.map_err(db_err)?;
+    rows.iter()
+        .map(|row| {
+            let stored = row_to_stored(row)?;
+            let mine: Vec<&StoredSignOff> =
+                signed.iter().filter(|s| s.result_id == stored.id).collect();
+            let versions: Vec<i32> = mine.iter().map(|s| s.version).collect();
+            Ok(ResultAt {
+                sign_off: results::sign_off_state(stored.version, stored.result.status, &versions),
+                last_sign_off: mine.last().map(|s| (*s).clone()),
+                changed_since: row.try_get("changed_since").map_err(db_err)?,
+                stored,
+            })
+        })
+        .collect()
 }
 
 /// Sign off `version` of a result. Only the current version can be signed: an older one is a

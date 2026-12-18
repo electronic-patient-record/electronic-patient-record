@@ -2,6 +2,7 @@
 //!
 //! - `GET  /api/patients/{id}/results`: every result at its current version, newest filed first, each
 //!   with its sign-off state; a result changed since sign-off carries the version that was signed.
+//! - `GET  /api/patients/{id}/results/as-at?time=`: those on the record at a past time, with the sign-offs of then (EH-2).
 //! - `POST /api/patients/{id}/results`: file one.
 //! - `PUT  /api/patients/{id}/results/{result_id}`: a new version (final after preliminary, amended,
 //!   corrected, or entered in error), with a reason.
@@ -13,16 +14,19 @@
 //! purpose and the patient's consent all apply. A write and its audit row are one transaction; the row
 //! holds ids, versions, statuses and counts, never a test name, value, unit or range.
 
-use super::common::{Access, audit_resource, authorize, begin, commit, purpose_of, with_records};
+use super::common::{
+    Access, AsAtQuery, LEFT_OUT, RECONSTRUCTION, audit_resource, authorize, begin, commit,
+    purpose_of, with_records,
+};
 use crate::api_error::ApiError;
 use crate::audit::Action;
 use crate::auth::Agent;
-use crate::patients_store::StoreError;
+use crate::patients_store::{self, StoreError};
 use crate::policy::{self, Purpose, Resource, Subject};
 use crate::pool::Pool;
 use crate::results::{ResultRecord, Status};
 use crate::results_store as store;
-use axa::extract::{Json, Path};
+use axa::extract::{Json, Path, Query};
 use axa::prelude::*;
 use axum::{
     Extension,
@@ -173,6 +177,105 @@ pub(super) async fn list(
         return r.into_response();
     }
     Json(ResultList { results: all }).into_response()
+}
+
+/// One result as it stood at a past time, and whether it was on a record that was merged into this one then.
+#[derive(Debug, Serialize)]
+pub struct ListedAt {
+    /// The result as it stood.
+    #[serde(flatten)]
+    pub then: store::ResultAt,
+    /// True when it was filed on a record that was merged into this one then.
+    pub from_merged_record: bool,
+}
+
+/// A patient's results as they stood at a past time.
+#[derive(Debug, Serialize)]
+pub struct ResultsAsAt {
+    /// What this is: rebuilt from stored versions, never what was shown (AG-7).
+    pub basis: &'static str,
+    /// What it leaves out.
+    pub left_out: [&'static str; 5],
+    /// The time asked for (UTC).
+    pub as_at: String,
+    /// When this was read (UTC). It is not the record as it stands now.
+    pub read_at: String,
+    /// Every result that had been **filed** by then, at its version of then, newest filed first. None is what had been
+    /// stored, never that no test was done.
+    pub results: Vec<ListedAt>,
+}
+
+/// `GET /api/patients/{id}/results/as-at?time=`: which results were on the record at a past time, and whether they had been
+/// signed off by then (EH-2). The access decision is today's, and the same as for the list. Audited with the time and the
+/// count.
+pub(super) async fn as_at(
+    State(ctx): State<AppContext>,
+    Extension(agent): Extension<Agent>,
+    Extension(subject): Extension<Subject>,
+    headers: HeaderMap,
+    Path(patient): Path<String>,
+    Query(query): Query<AsAtQuery>,
+) -> Response {
+    let read = async {
+        let purpose = purpose_of(&headers)?;
+        authorize(
+            &ctx.pool(),
+            &agent,
+            &subject,
+            Resource::DiagnosticReport,
+            policy::Action::Read,
+            purpose,
+            Some(&patient),
+        )
+        .await?;
+        let now = jiff::Timestamp::now();
+        let at = query.instant(now)?;
+        let known = match patients_store::current(&ctx.pool(), &patient).await {
+            Ok(p) => p,
+            Err(e) => {
+                if let Some(r) = refused(&ctx, &agent, purpose, Action::Read, &e).await {
+                    return Err(r);
+                }
+                return Err(failure(e));
+            }
+        };
+        let found = store::list_at(&ctx.pool(), &known.id, at)
+            .await
+            .map_err(failure)?;
+        let as_at = crate::clock::rfc3339_micros(at);
+        audit_resource(
+            &ctx.pool(),
+            &agent,
+            Access {
+                action: Action::Read,
+                outcome: 0,
+                purpose,
+                resource: RESOURCE,
+                patient_id: Some(&known.id),
+            },
+            with_records(
+                serde_json::json!({ "results": found.len(), "as_at": as_at }),
+                &known.id,
+                found.iter().map(|r| r.stored.patient_id.as_str()),
+            ),
+        )
+        .await?;
+        Ok(Json(ResultsAsAt {
+            basis: RECONSTRUCTION,
+            left_out: LEFT_OUT,
+            as_at,
+            read_at: crate::clock::rfc3339_micros(now),
+            results: found
+                .into_iter()
+                .map(|then| ListedAt {
+                    from_merged_record: then.stored.patient_id != known.id,
+                    then,
+                })
+                .collect(),
+        })
+        .into_response())
+    };
+    read.await.unwrap_or_else(|e: ApiError| e.into_response())
 }
 
 /// `POST /api/patients/{id}/results`: file a result. 201 with the stored first version.

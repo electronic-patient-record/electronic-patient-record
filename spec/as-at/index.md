@@ -31,6 +31,10 @@
 
 `GET /api/patients/{id}/observations/as-at?time=` answers which readings were on the record when a decision was made. The rules above hold, and the access decision is the list's. **The time is when a reading was written down, not when it was taken:** one taken before the time and written down after it is not there, because the record did not say it yet. Each reading has both times. One corrected or marked in error since is there as it was. The flag is worked out now, by today's rule, from the value and the range of then. An empty list is what had been stored by then, never that nothing was measured. **On the screen**, as "Vital signs", each is in a line: what, the value or why there is none, where it sits, when it was taken, when it was written down (and how late), and whether it was entered in error. Every reading is listed, newest first, with no trend.
 
+## Results (EH-15, 2026-12-18)
+
+`GET /api/patients/{id}/results/as-at?time=` answers which results were on the record, and whether they had been signed off **by then**. The rules above hold, and the access decision is the list's. **The time is when a version was filed, not when it was issued.** The sign-off state and the latest sign-off are worked out from the sign-offs made by then, so one signed later reads as unsigned; `changed_since` is about the result and not about its sign-off. The version that was signed is named by its number and not sent. A sign-off says that someone signed, never that nobody else had seen the result. An empty list is what had been stored by then, never that no test was done. **Not on the screen:** the record page shows no results yet either (OR-4).
+
 ## The screen (EH-15, 2026-12-18)
 
 "The record at a past time", its own page (`/patients/[id]/as-at`), linked from the patient page. Wording unreviewed, and machine-written outside English.
@@ -47,7 +51,7 @@
 ## Limits
 
 - **It is what was stored, not what was on a screen.** What a reader saw depends on the screen, a cache and the second (EH-10).
-- The time of a problem or relative history version is the clock when the row was written, and it can be seen only after its transaction commits, a moment later, so an answer for that moment has a version nobody could read (`tests/entries_store.rs` holds this). The time of an allergy, adjustment or observation version is when its transaction **began** (`now()`), so a write in progress at the time asked may be included.
+- The time of a problem or relative history version is the clock when the row was written, and it can be seen only after its transaction commits, a moment later, so an answer for that moment has a version nobody could read (`tests/entries_store.rs` holds this). The time of an allergy, adjustment, observation or result version, and of a sign-off, is when its transaction **began** (`now()`), so a write in progress at the time asked may be included.
 - **Two clocks (HO-3).** A version's time is the database server's clock; "in the future" is judged by the service's
   clock. Where the two differ (separate hosts, or a container's virtual machine after sleep) a time just written can
   be refused as in the future for as long as the difference, or a time asked "now" can fall before a write just made.
@@ -55,4 +59,4 @@
   for "now" for this reason (`db_now` in `tests/entries_store.rs`).
 - Consent, relationships and the patient's identity are not given as at the time. A patient who exists now is enough; whether they were registered then is not asked.
 - Amendment notices are not part of the answer.
-- Results, referrals and the rest have no such read yet (EH-15).
+- Referrals and the rest have no such read yet (EH-15).
