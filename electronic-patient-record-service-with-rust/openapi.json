@@ -5430,6 +5430,9 @@
             "maxItems": 1000,
             "type": "array"
           },
+          "late_entry": {
+            "$ref": "#/components/schemas/LateEntry"
+          },
           "priority": {
             "enum": [
               "routine",
@@ -5468,7 +5471,7 @@
             "type": "string"
           },
           "recorded_at": {
-            "description": "UTC.",
+            "description": "When that version was written, UTC.",
             "type": "string"
           },
           "referral_id": {
@@ -5492,6 +5495,10 @@
             "description": "The version that waits; acknowledge this one.",
             "type": "integer"
           },
+          "waiting_since": {
+            "description": "When the wait counts from, UTC: recorded_at, or for a request typed later, when it was made (CA-9).",
+            "type": "string"
+          },
           "why": {
             "description": "reply: acknowledge it. no-response and no-outcome are timeouts (PC-3): they cannot be acknowledged and leave when the referral moves. open-suspicion: the referral has ended but its suspicion has no outcome (RS-3); it cannot be acknowledged and leaves when an outcome is recorded.",
             "enum": [
@@ -5508,7 +5515,8 @@
           "version",
           "state",
           "why",
-          "recorded_at"
+          "recorded_at",
+          "waiting_since"
         ],
         "type": "object"
       },

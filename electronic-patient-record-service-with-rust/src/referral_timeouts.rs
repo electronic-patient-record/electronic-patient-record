@@ -10,7 +10,7 @@
 //! ```
 //!
 //! - `no_response_days`: a referral still `requested` (nobody has accepted, declined or asked anything) this
-//!   many days after its current version was written.
+//!   many days after its current version was written, or, for a request typed later, after it was made (CA-9).
 //! - `no_outcome_days`: a referral `accepted`, `appointment-booked` or `interim-report` with no outcome this
 //!   many days after its current version was written.
 //!

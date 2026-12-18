@@ -28,6 +28,16 @@ describe("the referral reply list", () => {
       itemHeadline({ ...item, state: "accepted", why: "no-outcome" }),
     ).toBe("Accepted, no outcome yet · 2026-10-21 09:00 UTC");
   });
+  it("says how long a referral typed later has waited, from when it was made (CA-9)", () => {
+    const typedLater = {
+      ...item,
+      waiting_since: "2026-10-18T07:00:00.000000Z",
+    };
+    expect(
+      itemHeadline({ ...typedLater, state: "requested", why: "no-response" }),
+    ).toBe("No answer yet · 2026-10-18 07:00 UTC");
+    expect(itemHeadline(typedLater)).toBe("Declined · 2026-10-21 09:00 UTC");
+  });
   it("warns about priorities with no waiting period, and says nothing when all are set", () => {
     expect(untimedWarning(undefined)).toBeNull();
     expect(untimedWarning({ no_response: [], no_outcome: [] })).toBeNull();

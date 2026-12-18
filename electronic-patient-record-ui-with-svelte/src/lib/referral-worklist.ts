@@ -23,13 +23,17 @@ export type WorkItem = {
   /** reply: acknowledge it. The others are timeouts (PC-3) and cannot be acknowledged. */
   why: "reply" | "no-response" | "no-outcome";
   recorded_at: string;
+  /** When the wait counts from: when it was made, for a request typed later (CA-9). */
+  waiting_since?: string;
 };
 
-/** "Declined · 2026-10-21 09:00 UTC": what came back, and when. */
+/** "Declined · 2026-10-21 09:00 UTC": what came back and when, or what has not and since when. */
 export function itemHeadline(i: WorkItem, siteZone?: string): string {
   const what =
     i.why === "reply" ? TEXT.referralStates[i.state] : TEXT.wlWhy[i.why];
-  return `${what} · ${siteWhenText(i.recorded_at, siteZone)}`;
+  const when =
+    i.why === "reply" ? i.recorded_at : (i.waiting_since ?? i.recorded_at);
+  return `${what} · ${siteWhenText(when, siteZone)}`;
 }
 
 export type Untimed = { no_response: string[]; no_outcome: string[] };

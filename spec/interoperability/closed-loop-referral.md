@@ -35,7 +35,7 @@ The three provisional states are marked "To confirm" in the source, as is who ra
 4. **Status is explicit.** The source faults a national standard for inferring status from combinations of resource statuses; store one status and refuse a transition the table above does not list.
 5. **An outcome that names no referral is not filed silently.** The source's most common gap is a letter that does not say which referral it answers. It goes to a queue of unmatched outcomes for a person, like a refused feed message.
 6. **Do not copy a flag's detail into a referral.** A safeguarding flag points to a plan its owner holds ([`flags`](#patient-flags-an-idea-not-a-design)); the referral says that a flag exists and who to ask.
-7. **Time is not in the source.** It has no timeout, retry, acknowledgement or escalation rule. Ours, from CA-3: no response after N days, accepted with no outcome after M days, and an appointment date passed with no outcome, each show on the referrer's worklist (PC-3).
+7. **Time is not in the source.** It has no timeout, retry, acknowledgement or escalation rule. Ours, from CA-3: no response after N days, accepted with no outcome after M days, and an appointment date passed with no outcome, each show on the referrer's worklist (PC-3). A referral made on paper and typed later has waited since it was made (CA-9).
 
 ## FHIR mapping the source proposes
 

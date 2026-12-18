@@ -67,6 +67,7 @@ async fn referral(db: &PgPool) -> store::StoredReferral {
             priority: Priority::Routine,
             external_ids: vec![],
             replaces: None,
+            late_entry: None,
         },
         jiff::Timestamp::now(),
     )

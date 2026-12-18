@@ -7047,6 +7047,72 @@ test("a clinician sends a referral and takes a step; the service's list of next 
   await expect(page.getByRole("button", { name: /^Accept/ })).toHaveCount(0);
 });
 
+test("a referral typed after a downtime carries when it was made and why it is late", async ({
+  page,
+}) => {
+  const late_entry = {
+    occurred_at: "2026-12-13T22:15:00.000000Z",
+    source: "downtime",
+  };
+  const stored = {
+    id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    version: 1,
+    author: "dr",
+    recorded_at: "2026-12-14T08:00:00.000000Z",
+    patient_id: ANN.id,
+    state: "requested",
+    referral: {
+      recipient: "Cardiology",
+      reason: "Chest pain",
+      question: "Please assess",
+      priority: "urgent",
+      late_entry,
+    },
+    next: [],
+  };
+  let sent: unknown = undefined;
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  await page.route("**/api/proxy/api/patients/*/referrals", (route) => {
+    if (route.request().method() === "GET")
+      return json(route, 200, { referrals: sent ? [stored] : [] });
+    sent = route.request().postDataJSON();
+    return json(route, 201, stored);
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Referrals" });
+  const late = section.getByLabel(
+    "Recorded after it happened (for example, from paper after a downtime)",
+  );
+  const send = section.getByRole("button", { name: "Send referral" });
+  await section.getByLabel("Sent to (service or clinician)").fill("Cardiology");
+  await section.getByLabel("Reason", { exact: true }).fill("Chest pain");
+  await section.getByLabel("Question").fill("Please assess");
+  await section.getByLabel("Priority").selectOption("urgent");
+  await late.check();
+  // Ticked with no time: nothing is sent, and the page names the field.
+  await send.click();
+  await expect(section.getByRole("status")).toContainText("When it happened");
+  expect(sent).toBeUndefined();
+  await section.getByLabel("When it happened").fill("2026-12-13T22:15");
+  await axe(page);
+  await send.click();
+  await expect(section.getByTestId("late-entry")).toContainText(
+    "entered later: Written on paper during a downtime",
+  );
+  expect(sent).toEqual({
+    referral: {
+      recipient: "Cardiology",
+      reason: "Chest pain",
+      question: "Please assess",
+      priority: "urgent",
+      late_entry: { occurred_at: "2026-12-13T22:15:00Z", source: "downtime" },
+    },
+  });
+  await expect(late).not.toBeChecked();
+});
+
 test("a missed appointment needs a reason from the deployment's list, and says which; an old one says none was recorded", async ({
   page,
 }) => {

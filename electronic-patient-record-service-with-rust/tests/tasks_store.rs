@@ -875,6 +875,7 @@ fn referral(priority: Priority) -> Referral {
         priority,
         external_ids: vec![],
         replaces: None,
+        late_entry: None,
     }
 }
 

@@ -18,7 +18,7 @@ use electronic_patient_record::patients_store::{self, StoreError};
 use electronic_patient_record::referral::{Actor, Event, State};
 use electronic_patient_record::referral_timeouts::Timeouts;
 use electronic_patient_record::referral_worklist::{self as wl, Why};
-use electronic_patient_record::referrals_store::{self as store, Priority, Referral, Step};
+use electronic_patient_record::referrals_store::{self as store, Referral, Step};
 use electronic_patient_record_matcher::{HumanName, Patient};
 use sqlx::{AssertSqlSafe, PgPool};
 
@@ -38,6 +38,15 @@ async fn referral(db: &PgPool) -> store::StoredReferral {
 
 /// A referral sent by `author`.
 async fn referral_by(db: &PgPool, author: &str) -> store::StoredReferral {
+    referral_made(db, author, None).await
+}
+
+/// One typed now; `made` is when it was made on paper, if it was (CA-9).
+async fn referral_made(
+    db: &PgPool,
+    author: &str,
+    made: Option<jiff::Timestamp>,
+) -> store::StoredReferral {
     let family = format!(
         "wl{}",
         std::time::SystemTime::now()
@@ -60,22 +69,18 @@ async fn referral_by(db: &PgPool, author: &str) -> store::StoredReferral {
     )
     .await
     .unwrap();
-    store::request(
-        db,
-        author,
-        &patient.id,
-        &Referral {
-            recipient: "Cardiology outpatients".into(),
-            reason: "Exertional chest pain".into(),
-            question: "Is this angina?".into(),
-            priority: Priority::Routine,
-            external_ids: vec![],
-            replaces: None,
-        },
-        jiff::Timestamp::now(),
-    )
-    .await
-    .unwrap()
+    let mut body = serde_json::json!({
+        "recipient": "Cardiology outpatients", "reason": "Exertional chest pain",
+        "question": "Is this angina?", "priority": "routine"
+    });
+    if let Some(at) = made {
+        body["late_entry"] =
+            serde_json::json!({ "occurred_at": at.to_string(), "source": "downtime" });
+    }
+    let referral: Referral = serde_json::from_value(body).unwrap();
+    store::request(db, author, &patient.id, &referral, jiff::Timestamp::now())
+        .await
+        .unwrap()
 }
 
 async fn step(
@@ -281,6 +286,57 @@ async fn the_database_refuses_to_edit_delete_or_truncate_an_acknowledgement() {
             .unwrap_err();
         assert!(e.to_string().contains("append-only"), "{sql}: {e}");
     }
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_referral_made_on_paper_has_waited_since_then_and_not_since_it_was_typed() {
+    // CA-9, H-044: three days on paper, then typed. It is already past a two-day period.
+    let db = db().await;
+    let now = jiff::Timestamp::now();
+    let sender = format!("dr-paper-{}", now.as_nanosecond());
+    let made = now
+        .checked_sub(jiff::SignedDuration::from_hours(72))
+        .unwrap();
+    let r = referral_made(&db, &sender, Some(made)).await;
+    let typed_today = referral_by(&db, &sender).await;
+    let periods = Timeouts::parse(Some(
+        r#"{"no_response_days":{"routine":2},"no_outcome_days":{"routine":5}}"#,
+    ))
+    .unwrap();
+    let page = wl::list_at(&db, &sender, &periods, now).await.unwrap();
+    let listed: Vec<_> = page.iter().collect();
+    assert_eq!(listed.len(), 1, "not {}: {listed:?}", typed_today.id);
+    assert_eq!(
+        (&listed[0].referral_id, listed[0].why),
+        (&r.id, Why::NoResponse)
+    );
+    let shown = serde_json::to_value(listed[0]).unwrap();
+    let since: jiff::Timestamp = shown["waiting_since"].as_str().unwrap().parse().unwrap();
+    assert_eq!(since.as_second(), made.as_second(), "{shown}");
+    assert_eq!(
+        shown["recorded_at"], r.recorded_at,
+        "when it was typed stays as it was"
+    );
+    assert_eq!(wl::count_at(&db, &sender, &periods, now).await.unwrap(), 1);
+
+    // Accepted today: the wait for an outcome counts from the acceptance, and the time on paper is kept.
+    step(
+        &db,
+        &r.id,
+        1,
+        Actor::Recipient,
+        "cardio-1",
+        Event::Accept,
+        None,
+    )
+    .await;
+    assert_eq!(wl::count_at(&db, &sender, &periods, now).await.unwrap(), 0);
+    let kept = serde_json::to_value(store::current(&db, &r.id).await.unwrap()).unwrap();
+    assert!(
+        kept["referral"]["late_entry"]["occurred_at"].is_string(),
+        "{kept}"
+    );
 }
 
 #[tokio::test]

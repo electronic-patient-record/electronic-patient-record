@@ -86,7 +86,7 @@ pub enum WhenItHappened {
     LateEntry,
     /// It has its own clinical time, named here, which the writer gives.
     OwnField(&'static str),
-    /// It is written by staff about care and has neither yet: open in CA-9.
+    /// It is written by staff about care and has neither yet. None is, since 2026-12-18 (CA-9); it is for a new kind.
     NotYet,
     /// The policy names it, but no record of this kind is stored yet: there is nothing to date. It becomes
     /// [`WhenItHappened::NotYet`] or better when its store is built.
@@ -99,7 +99,7 @@ pub enum WhenItHappened {
 #[must_use]
 pub fn when_it_happened(r: crate::policy::Resource) -> WhenItHappened {
     use crate::policy::Resource as R;
-    use WhenItHappened::{LateEntry, NoStore, NotCare, NotYet, OwnField};
+    use WhenItHappened::{LateEntry, NoStore, NotCare, OwnField};
     match r {
         R::AllergyIntolerance
         | R::TreatmentRefusal
@@ -107,7 +107,8 @@ pub fn when_it_happened(r: crate::policy::Resource) -> WhenItHappened {
         | R::QuestionnaireResponse
         | R::RelativeHistory
         | R::Speakers
-        | R::WatchList => LateEntry,
+        | R::WatchList
+        | R::Referral => LateEntry,
         R::Condition => OwnField("onset, abated"),
         R::Observation => OwnField("effective_at"),
         R::CompatibilityTyping => OwnField("collected_at"),
@@ -119,7 +120,6 @@ pub fn when_it_happened(r: crate::policy::Resource) -> WhenItHappened {
         R::DiagnosticReport => OwnField("issued"),
         R::DecisionAbility | R::AskingNow => OwnField("at"),
         R::Encounter | R::MedicationRequest | R::Document => NoStore,
-        R::Referral => NotYet,
         R::PatientIdentity
         | R::DisclosureReviews
         | R::DeathReports
@@ -153,7 +153,7 @@ mod tests {
             .map(Resource::name)
             .collect();
         // Moving one out of this list is CA-9's progress: change the list, the task and the spec together.
-        assert_eq!(open, ["Referral"]);
+        assert!(open.is_empty(), "{open:?}");
         // Named by the policy with no store behind them (no table, no route uses them): checked 2026-12-14.
         let unbuilt: Vec<&str> = Resource::ALL
             .into_iter()

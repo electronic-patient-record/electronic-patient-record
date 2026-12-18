@@ -632,7 +632,8 @@ fn referral_schemas() -> Value {
                 "priority": {"enum": ["routine", "urgent", "asap", "stat"]},
                 "external_ids": {"type": "array", "items": {"type": "object", "required": ["system", "value"], "properties": {
                     "system": {"type": "string"}, "value": {"type": "string"}}}},
-                "replaces": {"type": "string", "description": "A redirected referral of this patient that this one replaces, once (RS-2); its suspicion is carried here."}
+                "replaces": {"type": "string", "description": "A redirected referral of this patient that this one replaces, once (RS-2); its suspicion is carried here."},
+                "late_entry": {"$ref": "#/components/schemas/LateEntry"}
             }
         },
         "StoredReferral": {
@@ -2273,14 +2274,15 @@ fn referral_queue_schemas() -> Value {
             }
         },
         "ReferralWorklistItem": {
-            "type": "object", "required": ["referral_id", "patient_id", "version", "state", "why", "recorded_at"],
+            "type": "object", "required": ["referral_id", "patient_id", "version", "state", "why", "recorded_at", "waiting_since"],
             "description": "One referral the caller sent that waits for them. A pointer: no recipient, reason, question or note; open the referral through the patient's route.",
             "properties": {
                 "referral_id": {"type": "string"}, "patient_id": {"type": "string"},
                 "version": {"type": "integer", "description": "The version that waits; acknowledge this one."},
                 "state": {"enum": ["requested", "accepted", "declined", "appointment-booked", "no-show", "interim-report", "completed", "information-requested", "deferred", "redirected"]},
                 "why": {"enum": ["reply", "no-response", "no-outcome", "open-suspicion"], "description": "reply: acknowledge it. no-response and no-outcome are timeouts (PC-3): they cannot be acknowledged and leave when the referral moves. open-suspicion: the referral has ended but its suspicion has no outcome (RS-3); it cannot be acknowledged and leaves when an outcome is recorded."},
-                "recorded_at": {"type": "string", "description": "UTC."}
+                "recorded_at": {"type": "string", "description": "When that version was written, UTC."},
+                "waiting_since": {"type": "string", "description": "When the wait counts from, UTC: recorded_at, or for a request typed later, when it was made (CA-9)."}
             }
         },
         "ReferralWorklistList": {
@@ -4205,6 +4207,7 @@ mod tests {
             state: State::Declined,
             why: Why::Reply,
             recorded_at: "t".into(),
+            waiting_since: "t".into(),
         };
         assert_eq!(
             keys(&serde_json::to_value(&item).unwrap()),
@@ -4244,6 +4247,10 @@ mod tests {
                 value: "v".into(),
             }],
             replaces: Some("x".into()),
+            late_entry: Some(crate::late_entry::LateEntry {
+                occurred_at: "2026-12-13T09:30:00.000000Z".into(),
+                source: crate::late_entry::LateSource::Downtime,
+            }),
         };
         let value = serde_json::to_value(&record).unwrap();
         assert_eq!(keys(&value), properties("ReferralRecord"));
@@ -4855,6 +4862,7 @@ mod tests {
             Resource::RelativeHistory => "RelativeHistoryRecord",
             Resource::Speakers => "Speaker",
             Resource::WatchList => "NewWatchEntry",
+            Resource::Referral => "ReferralRecord",
             other => panic!(
                 "{} takes a late entry: name its request schema here",
                 other.name()
@@ -4887,7 +4895,7 @@ mod tests {
                 seen += 1;
             }
         }
-        assert_eq!(seen, 7);
+        assert_eq!(seen, 8);
     }
 
     #[test]

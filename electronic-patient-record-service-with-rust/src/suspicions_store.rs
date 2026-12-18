@@ -99,7 +99,17 @@ fn time(s: &str) -> Result<jiff::Timestamp, StoreError> {
     crate::clock::parse_rfc3339(s).ok_or_else(|| db_err(format!("not an RFC 3339 time: {s}")))
 }
 
-/// The referral, when it belongs to this patient; a referral from another record is a miss.
+/// When a referral was made, from its first version: when that was written, or, for one typed later, the earlier time it
+/// gives (CA-9).
+fn made_at(first: &referrals_store::StoredReferral) -> Result<jiff::Timestamp, StoreError> {
+    let written = time(&first.recorded_at)?;
+    match &first.referral.late_entry {
+        Some(late) => Ok(time(&late.occurred_at)?.min(written)),
+        None => Ok(written),
+    }
+}
+
+/// When the referral was made ([`made_at`]), when it belongs to this patient; a referral from another record is a miss.
 async fn referral_sent(
     db: &mut sqlx::PgConnection,
     patient_id: &str,
@@ -110,7 +120,7 @@ async fn referral_sent(
     if first.patient_id != patient_id {
         return Err(StoreError::NotFound);
     }
-    time(&first.recorded_at)
+    made_at(first)
 }
 
 /// The most redirects followed back to the first referral.
@@ -141,7 +151,7 @@ async fn first_sent(
             return Ok(sent);
         };
         let versions = referrals_store::history(&mut *db, &from).await?;
-        sent = time(&versions.first().ok_or(StoreError::NotFound)?.recorded_at)?;
+        sent = made_at(versions.first().ok_or(StoreError::NotFound)?)?;
         id = from;
     }
     Err(StoreError::Db(

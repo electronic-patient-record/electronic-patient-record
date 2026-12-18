@@ -1,6 +1,7 @@
 // Referrals (CA-3), as a clinician sees them. The service owns the state table and sends, with each
 // referral, the events that may follow (`next`), who sends each and whether it needs a note; this file
 // copies none of that. Nothing here names a person: who is acting is the token.
+import type { LateEntry } from "./allergies.js";
 import { call } from "./api.js";
 
 export type ReferralState =
@@ -40,6 +41,8 @@ export interface StoredReferral {
     reason: string;
     question: string;
     priority: Priority;
+    /** When it was made, if it was typed later (CA-9). */
+    late_entry?: LateEntry | null;
   };
   /** What happened last. `missed` is why an appointment was missed; absent on one recorded before it was asked for. */
   last_event?: { missed?: { code: string; words: string } | null };

@@ -127,16 +127,32 @@ async fn who_may_take_which_step() {
         }
         let base = format!("/api/patients/{pid}/referrals");
 
+        // CA-9: one typed later says when it was made; a time not yet come, or with no offset, sends nothing.
+        for at in ["2999-01-01T00:00:00Z", "2026-12-13T21:15:00"] {
+            let r = server
+                .post(&base)
+                .add_header(sh.clone(), sv.clone())
+                .json(&json!({ "referral": {
+                    "recipient": "Cardiology outpatients", "reason": REASON,
+                    "question": QUESTION, "priority": "urgent",
+                    "late_entry": { "occurred_at": at, "source": "downtime" } } }))
+                .await;
+            assert_eq!(r.status_code(), StatusCode::UNPROCESSABLE_ENTITY, "{at}: {}", r.text());
+            assert!(r.text().contains("late_entry.occurred_at"), "{}", r.text());
+        }
         // The sender sends it.
         let sent = server
             .post(&base)
             .add_header(sh.clone(), sv.clone())
             .json(&json!({ "referral": {
                 "recipient": "Cardiology outpatients", "reason": REASON,
-                "question": QUESTION, "priority": "urgent" } }))
+                "question": QUESTION, "priority": "urgent",
+                "late_entry": { "occurred_at": "2026-12-13T22:15:00+01:00", "source": "downtime" } } }))
             .await;
         assert_eq!(sent.status_code(), StatusCode::CREATED, "{}", sent.text());
         let sent: Value = sent.json();
+        let late = json!({ "occurred_at": "2026-12-13T21:15:00.000000Z", "source": "downtime" });
+        assert_eq!(sent["referral"]["late_entry"], late, "kept in UTC");
         assert_eq!(sent["state"], "requested");
         assert_eq!(sent["version"], 1);
         // The screen's buttons come from the service: accept from the recipient, cancel from the referrer.
@@ -183,6 +199,7 @@ async fn who_may_take_which_step() {
             (Some("accepted"), Some(2))
         );
         assert_eq!(accepted["last_event"]["role"], "recipient");
+        assert_eq!(accepted["referral"]["late_entry"], late, "a step keeps it");
         // A stale version is a 409.
         let stale = step(rh.clone(), rv.clone(), "book", 1, None).await;
         assert_eq!(

@@ -282,6 +282,35 @@ async fn a_suspicion_keeps_its_point_of_suspicion_and_follows_its_pathway() {
         assert_eq!(r["plan"]["targets"][0]["days"], 14);
         assert_eq!(r["plan"]["targets"][0]["due_on"], "2026-11-23");
 
+        // CA-9: a pathway that counts from the referral counts from when it was made, not when it was typed.
+        let made = server
+            .post(&format!("/api/patients/{other}/referrals"))
+            .add_header(dh.clone(), dv.clone())
+            .json(&json!({ "referral": { "recipient": "Colorectal clinic", "reason": "bleeding",
+                           "question": "please assess", "priority": "urgent",
+                           "late_entry": { "occurred_at": "2026-11-30T10:00:00Z", "source": "downtime" } } }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let on_paper = made.json::<Value>()["id"].as_str().unwrap().to_string();
+        let mut england = cancer.clone();
+        england["pathway"] = json!("suspected-cancer-england");
+        england["band"] = json!("very-urgent");
+        let url3 = format!("/api/patients/{other}/referrals/{on_paper}/suspicion");
+        let r = server
+            .post(&url3)
+            .add_header(dh.clone(), dv.clone())
+            .json(&json!({ "suspicion": england }))
+            .await;
+        assert_eq!(r.status_code(), StatusCode::CREATED, "{}", r.text());
+        let read: Value = server.get(&url3).add_header(dh.clone(), dv.clone()).await.json();
+        for plan in [&r.json::<Value>()["plan"], &read["current"]["plan"]] {
+            let target = &plan["targets"][0];
+            let due = jiff::civil::date(2026, 11, 30)
+                .checked_add(jiff::Span::new().days(target["days"].as_i64().unwrap()))
+                .unwrap();
+            assert_eq!(target["due_on"], json!(due.to_string()), "{plan}");
+        }
+
         // RS-2. Triage and rebooking change the referral, never the suspicion.
         let rel = server
             .post(&format!("/api/patients/{pid}/relationships"))

@@ -120,7 +120,8 @@ versions of the same referral, so they never touch its suspicion. A redirect end
 replaces it names it in `replaces` (a redirected referral of the same patient, replaced once only, else 422), and in
 the same transaction its current suspicion becomes the replacement's version 1: the same body, the point of suspicion
 unchanged, `carried_from` naming the old referral. A pathway whose clock runs from `referral-sent` counts from the
-first referral in the chain, not the replacement.
+first referral in the chain, not the replacement, and for a referral typed later (`late_entry`, CA-9) from when it was
+made, not when it was typed.
 
 **It ends only by an outcome (RS-3).** `POST …/suspicion/outcome {outcome, expected_version}` records `confirmed`
 (with the diagnosis, and a code if given), `ruled-out` (with who ruled it out, and on what) or `withdrawn` (with the

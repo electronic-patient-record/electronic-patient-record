@@ -732,6 +732,7 @@ async fn a_message_naming_an_untold_suspicion_never_reaches_the_patient() {
             priority: Priority::Urgent,
             external_ids: vec![],
             replaces: None,
+            late_entry: None,
         },
         now,
     )

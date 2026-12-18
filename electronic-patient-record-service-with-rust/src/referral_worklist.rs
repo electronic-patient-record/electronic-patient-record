@@ -62,7 +62,14 @@ pub struct Item {
     pub why: Why,
     /// When that version was written (UTC).
     pub recorded_at: String,
+    /// When the wait counts from (UTC): `recorded_at`, or for a request typed later, when it was made (CA-9).
+    pub waiting_since: String,
 }
+
+/// When the current version `c` began to wait: when it was written, or, for a request typed later, when it was made
+/// (CA-9). A step after the request is written as it happens, so only version 1 can carry an earlier time.
+const WAITED: &str = "CASE WHEN c.version = 1 THEN LEAST(c.recorded_at, \
+     (c.body->'late_entry'->>'occurred_at')::timestamptz) ELSE c.recorded_at END";
 
 /// The `IN (...)` list of [`ATTENTION`] words. Constants of this crate, never user input.
 fn attention_sql() -> String {
@@ -104,7 +111,7 @@ fn ended_sql() -> String {
         .join(", ")
 }
 
-/// `OR` of one clause per configured priority: the referral's priority and a current version older than that
+/// `OR` of one clause per configured priority: the referral's priority and a wait ([`WAITED`]) longer than that
 /// many days. `false` when nothing is configured. The words and numbers come from [`Timeouts::parse`], which
 /// accepts only the four priority words and whole numbers of days.
 fn overdue_sql(periods: &std::collections::BTreeMap<String, u32>) -> String {
@@ -116,7 +123,7 @@ fn overdue_sql(periods: &std::collections::BTreeMap<String, u32>) -> String {
         .iter()
         .map(|(priority, days)| {
             format!(
-                "(c.body->>'priority' = '{priority}' AND c.recorded_at < $2::timestamptz - interval '{days} days')"
+                "(c.body->>'priority' = '{priority}' AND {WAITED} < $2::timestamptz - interval '{days} days')"
             )
         })
         .collect::<Vec<_>>()
@@ -133,7 +140,7 @@ fn waiting(timeouts: &Timeouts) -> String {
         .join(", ");
     format!(
         "FROM (
-           SELECT c.referral_id, c.patient_id, c.version, c.state, c.recorded_at,
+           SELECT c.referral_id, c.patient_id, c.version, c.state, c.recorded_at, {WAITED} AS waiting_since,
                   CASE
                     WHEN a.referral_id IS NULL AND c.state IN ({attention}) THEN 'reply'
                     WHEN c.state IN ({ended})
@@ -200,8 +207,9 @@ pub async fn list_at(
     let db = &mut *conn;
     let rows = sqlx::query(AssertSqlSafe(format!(
                 "SELECT c.referral_id::text AS id, c.patient_id::text AS patient_id, c.version, c.state, c.why,
-                        to_char(c.recorded_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at
-                 {} ORDER BY c.recorded_at, c.referral_id LIMIT {}",
+                        to_char(c.recorded_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at,
+                        to_char(c.waiting_since AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS since
+                 {} ORDER BY c.waiting_since, c.referral_id LIMIT {}",
                 waiting(timeouts),
                 LIST_LIMIT + 1
             )))
@@ -232,6 +240,7 @@ pub async fn list_at(
             state,
             why,
             recorded_at: row.try_get("at").map_err(db_err)?,
+            waiting_since: row.try_get("since").map_err(db_err)?,
         });
     }
     Ok(Page::cut(items, LIST_LIMIT))

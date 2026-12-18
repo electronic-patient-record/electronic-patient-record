@@ -61,6 +61,7 @@ fn referral() -> Referral {
         priority: Priority::Routine,
         external_ids: vec![],
         replaces: None,
+        late_entry: None,
     }
 }
 

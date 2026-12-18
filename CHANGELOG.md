@@ -39,6 +39,20 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - A referral typed later says when it was made, and its waits count from then (CA-9, H-103, H-044, H-053)
+
+- **Clinical, changes what a clinician sees:** a referral made on paper during a downtime can be sent with the time it was made. Its wait for an answer, and the due days of a pathway that counts from the referral, count from that time and not from the typing. Before, a suspected cancer referral typed 18 days late (England's draft pathway) showed its two-day target 18 days too late. The status and rating of the three hazards are unchanged.
+- **Assumed, awaiting the maintainer (OQ-PC3):** that both waits count from when the referral was made. A referral typed late can therefore be overdue as soon as it is sent.
+- **Added (API):** `late_entry` `{occurred_at, source}` on a referral: optional, kept in UTC and by every later step, refused with 422 when it has no offset or is after the time of writing. Until now the API dropped the field without saying so. Each worklist item has `waiting_since`, and the list is ordered by it.
+- **Added (screens):** the same tick box and fields as for an allergy, and the time in the referral list. "Replies to referrals you sent" shows since when an unanswered referral has waited.
+- **CA-9:** every kind of clinical record that is stored now takes a late entry or has a clinical time of its own. The census test holds that list.
+- **Tested:** on PostgreSQL 19, over HTTP with login on (a bad time refused, a step keeps the time, the England pathway's due days) and in the store (the wait, and that an answer restarts it), and in a browser against a stand-in API, with the accessibility check. The new tests failed on the code before this.
+- **Not done / not verified:**
+  - CA-9 stays open: the late entry is not in FHIR, and relative history and assessments have no screen.
+  - Steps after the request (an acceptance, an outcome) take no late time: they count from when they are typed.
+  - A referral cannot be corrected, so a wrong time means asking to cancel it and sending another.
+  - The page and the real API were not run together. No clinician has reviewed it, and the translated words are machine-written.
+
 ## 2026-12-18 - A watch list entry added later says when it was decided (CA-9, H-103)
 
 - **Clinical:** after a downtime, a clinician can add a patient to their watch list and say when they decided to. The patient counts as on the list from when the entry was added, never before: both times are shown. H-103 names the new kind; its status and rating are unchanged.

@@ -58,6 +58,10 @@ pub struct Referral {
     /// `redirected`, replaced at most once. Its suspicion, if any, is carried to this one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replaces: Option<String>,
+    /// When the referral was made, for one typed later, as after a downtime on paper (CA-9): checked, and kept in UTC. The
+    /// wait for an answer, and a pathway that counts from the referral, count from it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub late_entry: Option<crate::late_entry::LateEntry>,
 }
 
 /// An event the state table allows from a referral's current state.
@@ -246,6 +250,9 @@ pub async fn request_with_rules(
     let patient = ids::uuid(patient_id).ok_or(StoreError::NotFound)?;
     crate::patients_store::current(&mut *db, &patient).await?;
     let mut referral = referral.clone();
+    if let Some(late) = &referral.late_entry {
+        referral.late_entry = Some(crate::late_entry::normalize(late, now).map_err(refuse)?);
+    }
     if let Some(old) = referral.replaces.as_deref() {
         let old =
             ids::uuid(old).ok_or_else(|| refuse("the referral replaced is not a referral id"))?;
@@ -604,6 +611,7 @@ mod tests {
             priority: Priority::Routine,
             external_ids: vec![],
             replaces: None,
+            late_entry: None,
         }
     }
 
