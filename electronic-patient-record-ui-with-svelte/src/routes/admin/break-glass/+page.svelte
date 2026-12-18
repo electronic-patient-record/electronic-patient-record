@@ -24,6 +24,8 @@
   let more = $state(false);
   let siteZone = $state<string | undefined>(undefined);
   let message = $state<string | null>(null);
+  // What the open form says, beside its button: the list can be long, and the top of the page out of sight.
+  let formMessage = $state<string | null>(null);
   let open = $state<string | null>(null);
   // Nothing is chosen for the reviewer: a verdict or an answer nobody gave must not be sent.
   let outcome = $state<"" | "appropriate" | "inappropriate">("");
@@ -54,6 +56,7 @@
   /** Open the form on one grant, or close it: what was entered for another is never left in it. */
   function start(id: string | null) {
     open = id;
+    formMessage = null;
     outcome = "";
     answers = {};
     note = "";
@@ -73,11 +76,11 @@
     if (!open) return;
     const said = allAnswered(answers);
     if (!outcome || !said) {
-      message = TEXT.glassReviewNeeded;
+      formMessage = TEXT.glassReviewNeeded;
       return;
     }
     if (!note.trim()) {
-      message = TEXT.glassNoteNeeded;
+      formMessage = TEXT.glassNoteNeeded;
       return;
     }
     const res = await call("POST", `/api/break-glass/reviews/${open}`, {
@@ -89,7 +92,13 @@
       start(null);
       await load();
     };
-    await handle(res, (m) => (message = m), {
+    // Recorded, or by someone else: the form closes, so the page says it. Anything else leaves the form open.
+    const closes = res.status === 200 || res.status === 409;
+    const say = (m: string) => {
+      if (closes) message = m;
+      else formMessage = m;
+    };
+    await handle(res, say, {
       ok: { say: TEXT.glassReviewed, then: again },
       conflict: { say: TEXT.glassAlready, then: again },
       invalid: { say: TEXT.glassOwn },
@@ -181,6 +190,7 @@
               <button disabled={busy.on} type="submit">
                 {TEXT.glassRecord}
               </button>
+              <Said bind:message={formMessage} />
             </form>
           {/if}
         </li>

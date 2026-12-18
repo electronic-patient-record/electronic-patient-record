@@ -5020,9 +5020,12 @@ test("the auditor sees the emergency access nobody has reviewed and records a ve
   // Nothing is chosen for the reviewer, and a review with a question left out is not sent (EC-11).
   await expect(page.getByLabel("Verdict")).toHaveValue("");
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
-  const needed = page.getByText("Choose a verdict and answer each question");
+  // It is said in the form, beside the button: at the top of a long list nobody would see it.
+  const needed = page
+    .locator("form")
+    .getByText("Choose a verdict and answer each question");
   await page.getByRole("button", { name: "Record the review" }).click();
-  await expect(needed).toBeVisible();
+  await expect(needed).toBeInViewport();
   await page.getByLabel("Verdict").selectOption("inappropriate");
   await page
     .getByRole("group", { name: "Was the access necessary?" })
@@ -5042,8 +5045,8 @@ test("the auditor sees the emergency access nobody has reviewed and records a ve
   await axe(page);
   await page.getByRole("button", { name: "Record the review" }).click();
   await expect(
-    page.getByText("Write a note to record the review."),
-  ).toBeVisible();
+    page.locator("form").getByText("Write a note to record the review."),
+  ).toBeInViewport();
   expect(sent).toHaveLength(0);
   await page.getByLabel("Note (required)").fill("no emergency found");
   await page.getByRole("button", { name: "Record the review" }).click();
