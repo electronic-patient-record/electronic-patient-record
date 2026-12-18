@@ -39,6 +39,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - The pre-push checks run once for a push to four mirrors (LC-23)
+
+- **Changed:** `git push` runs the pre-push hook once for each address of `origin`, so the same gates ran four times. The hook now remembers a pass for an hour and skips a project only if the commit and every uncommitted or untracked file are the same as when it passed. A failure is never remembered.
+- **Not done / not verified:**
+  - Tested with a real push to two throwaway repositories, not yet to the four mirrors.
+  - A change to an ignored file (`node_modules`) or to a tool within the hour is not noticed. CI still runs everything.
+
 ## 2026-12-18 - A screen for conditions in relatives (EH-15, EH-3, CA-9, H-067)
 
 - **Added:** "Conditions in relatives" on the patient page: the list, a form to record one (with when it was told, for a late entry) and a way to mark one entered in error. It is closed until someone opens it and reads nothing before that, because an entry can tell of an adoption, a donor or a parentage. Every entry starts with the relative, so that it is not read as the patient's condition.

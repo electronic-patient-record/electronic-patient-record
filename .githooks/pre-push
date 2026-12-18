@@ -6,6 +6,10 @@
 # It checks the working tree, not the pushed commits: with uncommitted changes in a checked project it says so,
 # because then a pass is about files the push does not carry.
 #
+# One `git push` to a remote with several addresses (the mirrors) runs this once for each address. A pass is remembered
+# for an hour, for the same commit, the same uncommitted and untracked files and the same project, so the gates run once
+# (LC-23). Remove target/ci-local/pre-push-passed to run them again.
+#
 # EPR_PRE_PUSH_DRY_RUN=1 prints the projects it would check and exits (scripts/test_pre_push.sh uses it).
 set -eu
 root="$(git rev-parse --show-toplevel)"
@@ -66,8 +70,39 @@ for project in $projects; do
 done
 [ -z "$dirty" ] || echo "pre-push: uncommitted changes in:$dirty. The gates check the working tree, not the push." >&2
 
+# What the gates look at: the commit, every file that differs from it, and the settings that change what a run means.
+state() {
+  {
+    git rev-parse HEAD
+    git diff --binary HEAD
+    git ls-files --others --exclude-standard
+    git ls-files --others --exclude-standard -z | xargs -0 git hash-object --
+    printf '%s\n' "${EPR_CI_ALLOW_SKIP:-}" "${EPR_CI_KEEP_CACHE:-}"
+  } 2>&1 | git hash-object --stdin
+}
+passed="$root/target/ci-local/pre-push-passed" # the state, then each project that passed in it
+before="$(state)"
+known=""
+if [ -n "$(find "$passed" -mmin -60 2>/dev/null || true)" ] && [ "$(sed -n 1p "$passed")" = "$before" ]; then
+  known="$(sed -n 2p "$passed")"
+fi
+left=""
+for project in $projects; do
+  case " $known " in *" $project "*) ;; *) left="${left:+$left }$project" ;; esac
+done
+if [ -z "$left" ]; then
+  echo "pre-push: the gates passed for these same files within the hour ($projects). Not run again."
+  exit 0
+fi
+projects="$left"
+
 echo "pre-push: sh scripts/ci-local.sh --fast for: $projects"
 if ! EPR_CI_ONLY="$projects" sh scripts/ci-local.sh --fast; then
   echo "pre-push: a gate failed (logs in target/ci-local/). Fix it, or skip once with git push --no-verify." >&2
   exit 1
+fi
+# Files that changed while the gates ran were not all checked, so such a pass is not remembered.
+if [ "$(state)" = "$before" ]; then
+  mkdir -p "$(dirname "$passed")"
+  printf '%s\n%s\n' "$before" "${known:+$known }$projects" >"$passed"
 fi

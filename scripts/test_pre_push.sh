@@ -75,6 +75,71 @@ check "an unknown remote commit checks everything" "matcher service ui swift kot
 check "two refs at once" "matcher service docs" \
   "$(printf '%s\n' "refs/heads/a $matcher refs/heads/a $docs" "refs/heads/b $service refs/heads/b $ui" | projects)"
 
+# A pass is remembered for the same files (LC-23). A stand-in for ci-local.sh notes each run outside the repository, and
+# one real push goes to two addresses, as a push here goes to four.
+printf 'target/\n' >.gitignore
+mkdir -p scripts
+cat >scripts/ci-local.sh <<EOF
+echo "\$EPR_CI_ONLY" >>"$work/runs"
+[ ! -e "$work/edit" ] || echo edited >>README.md
+[ ! -e "$work/fail" ]
+EOF
+git add .gitignore scripts/ci-local.sh .githooks/pre-push
+git commit -q -m "a stand-in for the gates"
+git config core.hooksPath .githooks
+for mirror in one two; do
+  git init -q --bare "$work/$mirror.git"
+  git push -q --no-verify "$work/$mirror.git" "$service:refs/heads/main"
+done
+git remote add origin "$work/one.git"
+git remote set-url --add --push origin "$work/one.git"
+git remote set-url --add --push origin "$work/two.git"
+runs() { if [ -e "$work/runs" ]; then paste -sd, "$work/runs"; rm "$work/runs"; fi; }
+head="$(git rev-parse HEAD)"
+hook() { echo "refs/heads/main $head refs/heads/main $1" | sh .githooks/pre-push origin https://example.invalid/repo.git >/dev/null 2>&1; }
+pushed=0
+git push -q origin main >/dev/null 2>&1 || pushed=$?
+check "one push to two addresses succeeds" "0" "$pushed"
+check "and runs the gates once" "matcher service swift kotlin docs" "$(runs)"
+check "and reaches both" "$head $head" "$(git -C "$work/one.git" rev-parse main) $(git -C "$work/two.git" rev-parse main)"
+hook "$lily"
+check "fewer projects, all passed already, run nothing" "" "$(runs)"
+hook 1111111111111111111111111111111111111111
+check "only the project not yet passed runs" "ui" "$(runs)"
+hook 1111111111111111111111111111111111111111
+check "and is remembered with the others" "" "$(runs)"
+echo change >>README.md
+hook "$lily"
+check "an uncommitted change runs them again" "docs" "$(runs)"
+echo new >untracked.txt
+hook "$lily"
+check "an untracked file runs them again" "docs" "$(runs)"
+echo newer >untracked.txt
+hook "$lily"
+check "a change inside an untracked file runs them again" "docs" "$(runs)"
+(export EPR_CI_ALLOW_SKIP=1 && hook "$lily")
+check "a pass that allows skips is another pass" "docs" "$(runs)"
+hook "$lily"
+check "and does not stand for one that does not" "docs" "$(runs)"
+touch -t 202001010000 target/ci-local/pre-push-passed
+hook "$lily"
+check "an old pass is not used" "docs" "$(runs)"
+rm target/ci-local/pre-push-passed
+touch "$work/fail"
+failed=0
+hook "$lily" || failed=$?
+check "a failure stops the push" "1" "$failed"
+runs >/dev/null
+hook "$lily" || true
+check "and is not remembered as a pass" "docs" "$(runs)"
+rm "$work/fail"
+touch "$work/edit"
+hook "$lily"
+rm "$work/edit"
+runs >/dev/null
+hook "$lily"
+check "a pass during which a file changed is not remembered" "docs" "$(runs)"
+
 cd "$root"
 check "EPR_CI_ONLY narrows --list" "matcher-fmt matcher-clippy matcher-clippy-arithmetic matcher-test matcher-doc matcher-bench coverage-matcher" \
   "$(EPR_CI_ONLY=matcher sh scripts/ci-local.sh --list | paste -sd' ' -)"

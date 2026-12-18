@@ -282,6 +282,15 @@ that project, `rust-toolchain.toml` selects both Rust projects, and the document
 pushed. A deleted branch, or a push with no new commits, checks nothing. When the remote's commit is not in the clone
 (fetch first), every project is checked. `git push --no-verify` skips it once.
 
+**A pass is remembered, so that a push to the mirrors runs the gates once (LC-23, 2026-12-18).** `origin` has four push
+addresses and git runs the hook once for each, so one push ran the same gates four times. The hook now keeps which
+projects passed in `target/ci-local/pre-push-passed`, with a hash of what was checked: the commit, the uncommitted
+changes, the untracked files and what is in them, and `EPR_CI_ALLOW_SKIP` and `EPR_CI_KEEP_CACHE`. A project that passed in
+that same state less than an hour ago is not run again; anything else is. A failure is not remembered, nor is a pass
+during which a file changed. Ignored files (`node_modules`, `target`) and the tools' versions are not in the hash, which
+is why a pass lasts only an hour. Remove the file to run the gates again. `scripts/test_pre_push.sh` makes one real push
+to two throwaway repositories and counts the runs; with the earlier hook it counts two.
+
 `ci-local.sh` takes the selection as `EPR_CI_ONLY` (`matcher`, `service`, `ui`, `docs`, space-separated). A gate left
 out shows in the table as `off`, so a narrowed run never reads as a whole one, and an unknown project is refused (exit 64).
 
