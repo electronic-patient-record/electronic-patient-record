@@ -108,7 +108,28 @@ async function reflow(page: Page) {
         (e) =>
           `${e.outerHTML.slice(0, 80)} ${e.getBoundingClientRect().height}`,
       );
+    // A tick box or radio button is its own size, on the line where its words begin (CQ-43): never stretched like a field.
+    const apart = [
+      ...document.querySelectorAll<HTMLElement>(
+        "input[type=checkbox], input[type=radio]",
+      ),
+    ]
+      .filter((e) => {
+        const box = e.getBoundingClientRect();
+        if (box.width === 0 || e.closest(".sr-only")) return false;
+        if (box.width > 32) return true;
+        const words = [...(e.closest("label")?.childNodes ?? [])].find(
+          (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim(),
+        );
+        if (!words) return false;
+        const range = document.createRange();
+        range.selectNodeContents(words);
+        const line = [...range.getClientRects()].find((r) => r.width > 1);
+        return !!line && (line.top >= box.bottom || line.bottom <= box.top);
+      })
+      .map((e) => `${e.outerHTML.slice(0, 80)} ${e.offsetWidth}`);
     return {
+      apart: apart.slice(0, 5),
       // The number, since text that sticks out of its box sticks no box out; and the boxes that do, to say where.
       sideways: Math.max(0, doc.scrollWidth - doc.clientWidth - 1),
       boxes: doc.scrollWidth - doc.clientWidth > 1 ? wide.slice(0, 5) : [],
@@ -117,6 +138,7 @@ async function reflow(page: Page) {
   });
   if (size) await page.setViewportSize(size);
   expect(found, `${page.url()} at 320 px`).toEqual({
+    apart: [],
     sideways: 0,
     boxes: [],
     low: [],

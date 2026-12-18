@@ -143,6 +143,17 @@ input {
   background: var(--bg);
   border: 1px solid var(--control-border);
 }
+/* A tick box or radio button is its own size, on the line where its words begin (CQ-43). The rule above stretched each one
+   across the page and put its words on the next line. */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  margin: 0;
+  margin-inline-end: 0.5rem;
+  vertical-align: text-bottom;
+}
 button {
   font: inherit;
   padding: 0.5rem 1rem;

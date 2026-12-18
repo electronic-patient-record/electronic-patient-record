@@ -191,6 +191,14 @@ rule, since axe does not check every non-text edge. A browser test picks a non-p
 theme control, the banner, the warning and an allergy flag are still present and the control still passes. axe is
 not run against a non-passing theme: it would fail, and it is allowed to.
 
+**Looked at 2026-12-18 (CQ-43), after the Lily updates.** An AI coding assistant looked at screenshots from Chromium, light and
+dark: home, search, register, summary, the referral form on the record, replies to referrals, access and consent, and the path to
+production (the page with Lily's slider); also the referral form in Arabic, light. Choosing a theme in the header changed the page at
+once, both ways. Nothing was wrong from the updates. One older fault was found: the style for text fields stretched every tick box and
+radio button across the page and put its words on the next line, so in a list of choices a button stood between two lines of words.
+**A tick box or radio button is its own size, on the line where its words begin.** The browser tests check this at 320 px wherever they
+check a page for sideways scrolling.
+
 **Built 2026-11-15:** points 1, 2, 3, 5 and 7 for the two passing themes, and their tests. Point 5 holds because
 the control offers only passing themes.
 - `src/app.html` no longer forces `data-color-scheme="light"` (now `data-theme`), which it had done since the scaffold, so the dark

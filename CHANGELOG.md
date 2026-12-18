@@ -39,6 +39,16 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - Tick boxes and radio buttons stand beside their words (CQ-43, H-103, H-054)
+
+- **Looked at:** the main pages in light and dark after the Lily updates; the list is in the UI spec, "Themes". The updates broke nothing seen.
+- **Fixed, changes what a clinician sees:** every tick box and radio button was stretched across the page with its words on the next line, so in a list of choices (whether the patient has been told, the reason for emergency access) a button stood between two answers. Each is now its own size, beside its own words.
+- **Tested:** the 320 px browser check now fails on a stretched or separated tick box or radio button. It failed on the old style.
+- **Not done / not verified:**
+  - An AI coding assistant looked, at screenshots from Chromium against a stand-in API. No person has, and not in Safari or Firefox.
+  - Of the record page only the referral form was looked at closely. Pages not in the list were checked by the automated tests only.
+  - The hazards' ratings and status are unchanged; no Clinical Safety Officer has reviewed this.
+
 ## 2026-12-18 - A referral typed later says when it was made, and its waits count from then (CA-9, H-103, H-044, H-053)
 
 - **Clinical, changes what a clinician sees:** a referral made on paper during a downtime can be sent with the time it was made. Its wait for an answer, and the due days of a pathway that counts from the referral, count from that time and not from the typing. Before, a suspected cancer referral typed 18 days late (England's draft pathway) showed its two-day target 18 days too late. The status and rating of the three hazards are unchanged.
