@@ -1334,7 +1334,7 @@ otherwise. Nothing here is built.
   **Acceptance:** a test registers an unknown patient with only an estimate and gets a temporary record; a placeholder
   record never auto-links (matcher test); a merge on identification keeps every order and result and the audit
   trail; an unverified field is never shown as verified.
-- [ ] **EC-3 (M) — Corrected and cancelled critical results.** A corrected or cancelled result cancels its critical
+- [ ] **EC-3 (M) — Corrected and cancelled critical results.** **First slice 2026-12-18, service:** a result entered in error after its sign-off is listed with the version that was signed, and a task rule can name that it had been signed (`after_sign_off` on `result-entered-in-error` was accepted in a rule file and never sent, so such a rule never fired). **Not built:** everything else here; there is no record of who saw a result, nothing that tells them, and no acknowledgement time. A corrected or cancelled result cancels its critical
   alert, sends the correction to every recipient who saw the original, removes the flag from every display, and records
   the lab error. A critical result needs a named acknowledgement within a configured time, with escalation (fake
   clock). Check OR-4 and OR-5 first and amend them if they already cover part of this.

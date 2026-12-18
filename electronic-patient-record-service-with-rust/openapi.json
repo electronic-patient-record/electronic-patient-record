@@ -7176,7 +7176,7 @@
             ]
           },
           "signed_version": {
-            "description": "When changed since sign-off: the version that was signed, to show beside the current.",
+            "description": "When changed, or entered in error, since sign-off: the version that was signed, to show beside the current.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/StoredResult"

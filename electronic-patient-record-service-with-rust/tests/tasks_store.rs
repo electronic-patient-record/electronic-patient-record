@@ -1559,3 +1559,117 @@ async fn a_signature_racing_a_correction_never_cancels_the_new_versions_obligati
         );
     }
 }
+
+/// A rule for `team` on `event`, approved, when the result had been signed off before.
+fn after_sign_off_rule(team: &str, event: &str) -> Vec<task_rules::Rule> {
+    task_rules::parse(
+        &format!(
+            r#"
+[[rule]]
+id = "after-sign-off"
+version = 1
+title = "Look again"
+approved_by = "A Clinician"
+approved_on = "2026-12-18"
+event = "{event}"
+cancel_on = ["result-filed"]
+[[rule.when]]
+fact = "after_sign_off"
+any_of = ["true"]
+[rule.source]
+author = "test"
+evidence = "not-known"
+evidence_on = "not-known"
+population = "test"
+limits = "not-known"
+predictive = "no"
+[rule.task]
+team = "{team}"
+title = "Look at what was done because of it"
+due_working_days = 1
+late_reminder = "send-once"
+"#
+        ),
+        "test",
+    )
+    .unwrap()
+}
+
+/// EC-3: a rule file may name `after_sign_off` on a withdrawal, so a withdrawal has to carry it. Signed and then entered
+/// in error makes the task; never signed makes none.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_result_withdrawn_after_its_sign_off_is_a_fact_a_rule_can_name() {
+    let db = db().await;
+    let p = patient(&db).await;
+    for signed in [true, false] {
+        let team = format!("withdrawn-{}", stamp());
+        let rules = after_sign_off_rule(&team, "result-entered-in-error");
+        let abnormal = Some(Interpretation::Abnormal);
+        let filed = results_store::create_with_rules(
+            &db,
+            &p,
+            "lab-1",
+            &result(abnormal, ResultStatus::Final),
+            &rules,
+        )
+        .await
+        .unwrap();
+        if signed {
+            sign(&db, &p, &filed.id, 1).await.unwrap();
+        }
+        assert!(open_tasks(&db, &team).await.is_empty());
+        results_store::update_with_rules(
+            &db,
+            &p,
+            &filed.id,
+            1,
+            "lab-1",
+            Some("another person's sample"),
+            &result(abnormal, ResultStatus::EnteredInError),
+            &rules,
+        )
+        .await
+        .unwrap();
+        let open = open_tasks(&db, &team).await;
+        assert_eq!(open.len(), usize::from(signed), "signed: {signed}");
+        if signed {
+            assert_eq!(open[0].source.version, Some(2));
+        }
+    }
+}
+
+/// The same fact on a signature: the first carries `false`, and one after a correction carries `true`.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_second_signature_says_that_an_earlier_version_was_signed() {
+    let db = db().await;
+    let p = patient(&db).await;
+    let team = format!("again-{}", stamp());
+    let rules = after_sign_off_rule(&team, "result-signed-off");
+    let normal = Some(Interpretation::Normal);
+    let filed = results_store::create_with_rules(
+        &db,
+        &p,
+        "lab-1",
+        &result(normal, ResultStatus::Final),
+        &rules,
+    )
+    .await
+    .unwrap();
+    for (version, open) in [(1, 0), (2, 1)] {
+        if version == 2 {
+            correct(&db, &p, &filed.id, 1, normal, &rules)
+                .await
+                .unwrap();
+        }
+        results_store::sign_off_with_rules(&db, &p, &filed.id, version, "dr-1", &rules)
+            .await
+            .unwrap();
+        assert_eq!(
+            open_tasks(&db, &team).await.len(),
+            open,
+            "version {version}"
+        );
+    }
+}

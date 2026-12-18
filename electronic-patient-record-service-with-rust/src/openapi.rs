@@ -1407,7 +1407,7 @@ fn result_schemas() -> Value {
                 "sign_off": {"enum": ["unsigned", "signed", "changed-since-sign-off", "not-applicable"]},
                 "last_sign_off": {"oneOf": [{"$ref": "#/components/schemas/ResultSignOff"}, {"type": "null"}]},
                 "signed_version": {"oneOf": [{"$ref": "#/components/schemas/StoredResult"}, {"type": "null"}],
-                                    "description": "When changed since sign-off: the version that was signed, to show beside the current."}
+                                    "description": "When changed, or entered in error, since sign-off: the version that was signed, to show beside the current."}
             }
         },
         "ResultList": {

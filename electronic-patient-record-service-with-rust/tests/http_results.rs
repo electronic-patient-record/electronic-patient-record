@@ -225,7 +225,12 @@ async fn a_sign_off_names_the_version_and_a_change_reopens_it() {
                            "reason": "wrong patient" }))
             .await;
         assert_eq!(error.status_code(), StatusCode::OK, "{}", error.text());
-        assert_eq!(list((ch.clone(), cv.clone())).await["sign_off"], "not-applicable");
+        // Withdrawn after it was signed: what the signer saw is still given, so that it can be looked at (EC-3).
+        let withdrawn = list((ch.clone(), cv.clone())).await;
+        assert_eq!(withdrawn["sign_off"], "not-applicable");
+        assert_eq!(withdrawn["last_sign_off"]["version"], 2, "{withdrawn}");
+        assert_eq!(withdrawn["signed_version"]["version"], 2, "{withdrawn}");
+        assert_eq!(withdrawn["signed_version"]["result"]["status"], "corrected");
         assert_eq!(
             server
                 .post(&sign)

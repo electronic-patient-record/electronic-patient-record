@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - A result withdrawn after its sign-off says what was signed (EC-3; H-050)
+
+- **Fixed:** a result entered in error after someone signed it off was listed with no signed version, so nothing showed what the signer may have acted on. `signed_version` is now given for it too.
+- **Fixed:** a task rule may name `after_sign_off` on `result-entered-in-error` and `result-signed-off`. The rule file accepted it and the service never sent it, so an approved rule that used it would never have made a task, in silence. No built-in rule uses it, and no built-in rule is approved.
+- **Not done / not verified:** EC-3 itself. Nothing records who saw a result, tells them of a correction, or escalates a critical result nobody acknowledges. No rule asks for a task when a signed result is withdrawn: that needs a clinician to approve one (OQ-TL1). The record page does not yet stress such a result.
+
 ## 2026-12-18 - A result entered in error says so first (OR-4; H-050)
 
 - **Fixed:** a result entered in error showed its value in bold, with "entered in error" in the middle of the line. It is said first now, and the value is not stressed. Found on a screenshot of the live run.
