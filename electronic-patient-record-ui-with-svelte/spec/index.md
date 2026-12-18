@@ -40,7 +40,7 @@ cross-subproject contract.
   is a same-site path only. Plain `http://` is accepted only for loopback. A cookie over plain HTTP is an explicit opt-in, set only when the environment is explicitly local (CQ-40, below). Environment: `EPR_OIDC_ISSUER`, `EPR_OIDC_CLIENT_ID`
   (default `epr-web`), `EPR_PUBLIC_URL` (required with an issuer; its origin must be one the client allows).
   **Proxy resilience (CQ-31)**: the proxy gives the API 30 s (`UPSTREAM_TIMEOUT_MS`); a timeout is a 504 and any other
-  transport failure a 502, both JSON `{error}`. A token refresh deletes the session only when the provider answers
+  transport failure a 502, both JSON `{error}`. **The browser gives the proxy 45 s (CQ-77)**, so that the proxy answers first: `send` in `src/lib/api.ts` gives up a request, or an answer that stops half way, after `ANSWER_WITHIN_MS`, and a photo or a file after 3 minutes (`FILE_WITHIN_MS`). It then counts as no answer (status 0): a list says it could not be loaded, and a write says it is not known whether it was saved, keeps what was typed and can be pressed again. The "stay signed in" request has no limit. A token refresh deletes the session only when the provider answers
   `invalid_grant` (or the session holds no refresh token); a network error, timeout, 5xx or malformed answer keeps the
   session and cookie and the proxy answers 503 with `Retry-After: 5`. The proxy forwards `Accepts-version` when it is a short
   token (letters, digits, dots, hyphens) and never touches the path. `X-Forwarded-Proto` is believed only when

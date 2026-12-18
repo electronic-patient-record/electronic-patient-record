@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - A request that is never answered ends (CQ-77, H-018)
+
+- **Fixed, clinical:** the browser set no limit on a request. When a connection was lost without a word, a list stayed on "Loading", a button stayed disabled, and the look the patient page takes once a minute never said that it had failed. A request now ends after 45 seconds (3 minutes for a photo or a file) and is treated as one that got no answer: the list says it could not be loaded; a write says it is not known whether it was saved, and keeps what was typed.
+- **Not done / not verified:** tried in a browser with a service that never answers, not by taking a computer off a real network. 45 seconds and 3 minutes are the author's figures; no site has measured its own. A slow upload of a photo is now cut off at 3 minutes. The "stay signed in" request still has no limit.
+
 ## 2026-12-18 - Assessments on the patient page (CA-9, WL-3, H-052)
 
 - **Added, clinical:** an "Assessments" section: the assessments on the record, each with the questions and the version of the form it was made on; a form to record one, also one done earlier on paper; and a way to mark one entered in error. Every question is asked with nothing chosen beforehand, and a question with no answer needs its reason, so a blank is never read as "no". A form that no clinician has approved says so wherever it appears.

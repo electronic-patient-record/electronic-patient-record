@@ -20,16 +20,30 @@ export function setDefaultPurpose(purpose: string | undefined): void {
   defaultPurpose = purpose;
 }
 
-/** One request through the proxy. Null when no answer came. */
+/**
+ * How long a request may take before it counts as not answered. A connection that is lost without a word (a laptop that
+ * leaves the Wi-Fi) otherwise leaves "Loading" on the page and a button disabled for as long as it is open. Longer than
+ * the 30 s the proxy gives the API, so that the proxy's own answer arrives first.
+ */
+export const ANSWER_WITHIN_MS = 45_000;
+/** The same for a file, which may be slow to send or fetch on a poor connection. */
+export const FILE_WITHIN_MS = 180_000;
+
+/** One request through the proxy. Null when no answer came, or none in time. */
 async function send(
   path: string,
   init: { method?: string; headers?: Record<string, string>; body?: BodyInit },
   purpose: string | undefined,
+  within = ANSWER_WITHIN_MS,
 ): Promise<Response | null> {
   const p = purpose ?? defaultPurpose;
+  // Not cleared when the headers arrive: it covers the body too, and does nothing once that has been read.
+  const limit = new AbortController();
+  setTimeout(() => limit.abort(), within);
   try {
     return await fetch(`/api/proxy${path}`, {
       ...init,
+      signal: limit.signal,
       headers: { ...init.headers, ...(p ? { "x-purpose-of-use": p } : {}) },
     });
   } catch {
@@ -103,7 +117,7 @@ export async function fetchBlob(
   path: string,
   purpose?: string,
 ): Promise<ApiResult<Blob | null> & { next?: string }> {
-  const res = await send(path, {}, purpose);
+  const res = await send(path, {}, purpose, FILE_WITHIN_MS);
   if (!res) return { status: 0, body: null };
   const next = res.headers.get("x-next-before") ?? undefined;
   try {
@@ -129,6 +143,7 @@ export async function sendBytes(
     path,
     { method, headers: { "content-type": type }, body: bytes ?? undefined },
     purpose,
+    FILE_WITHIN_MS,
   );
   return res
     ? { status: res.status, body: await jsonOf(res) }

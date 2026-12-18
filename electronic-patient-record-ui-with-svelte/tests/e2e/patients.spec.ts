@@ -8668,6 +8668,42 @@ test("an assessment is shown with the form version it was made on, and a look th
   }
 });
 
+test("a list that is never answered stops loading and says it failed, and a write can be pressed again (CQ-77)", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  let answers = false;
+  await page.route("**/api/proxy/api/patients/*/assessments", (route) =>
+    answers
+      ? json(route, 200, { forms: SKIN_FORMS.slice(0, 1), assessments: [] })
+      : undefined,
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Assessments" });
+  await expect(section).toContainText("Loading");
+  await page.clock.runFor(46_000);
+  await expect(section).toContainText("Assessments could not be loaded.");
+  await expect(section).not.toContainText("Loading");
+
+  answers = true;
+  await page.reload();
+  await section.getByLabel("Form", { exact: true }).selectOption({ index: 1 });
+  for (const no of await section.getByLabel("No", { exact: true }).all())
+    await no.check();
+  answers = false;
+  const save = section.getByRole("button", { name: "Save the assessment" });
+  await save.click();
+  await expect(save).toBeDisabled();
+  await page.clock.runFor(46_000);
+  // It may have been stored: what was typed stays, and the button can be pressed again with the same key.
+  await expect(save).toBeEnabled();
+  await expect(section.getByRole("status")).not.toBeEmpty();
+  await expect(section.getByLabel("No", { exact: true }).first()).toBeChecked();
+});
+
 test("my watch list shows my own entries, with no reason, each linking to the record", async ({
   page,
 }) => {
