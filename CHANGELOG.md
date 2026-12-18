@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-18 - A task on a team's list says where its rule comes from (OM-1; H-059)
+
+- **Added:** each item of `GET /api/tasks` has `rule_source`: who wrote the rule version that made the task, on what evidence and of which day, for whom, its known limits, whether it predicts, and who approved it and when. It is null when the rules now running do not hold that version.
+- **Not done / not verified:** the screen does not show it yet. The suspicion pathways still carry no such attributes. The built-in rules' attributes are the author's own and no clinician has reviewed them. The source is read from the running rules, not kept with the task, so a site that edits a version in place changes what older tasks say.
+
 ## 2026-12-18 - The age of a page and the drill marks, run against a real service (EC-12, EC-10)
 
 - **Checked:** with login off, on a throwaway database holding real and drill patients: referral replies, my watch list, overdue checks, disclosures to look at again, reports of death and the emergency access to review each marked the drill and not the real one, warned when old, and kept the list when the service was stopped in mid-request, then read again. The past-time page marked an entry changed meanwhile and gave up by itself after 45 seconds with the service stopped. The titles of the five pages of a drill record, one page in Arabic, and the aggregates, which were answered. The accessibility checker found nothing. This replaces "not against a real service" in the entries of today for those screens.

@@ -335,6 +335,13 @@ fn latest_versions(rules: &[Rule]) -> Vec<&Rule> {
 static CATALOGUE: LazyLock<Result<Vec<Rule>, String>> =
     LazyLock::new(|| parse(SOURCE, "task_rules.toml"));
 
+/// The rule `id` at exactly `version` in `rules`, or `None` when they do not hold it. Never another version of it: what one
+/// version rests on says nothing about another (OM-1).
+#[must_use]
+pub fn version_of<'a>(rules: &'a [Rule], id: &str, version: i32) -> Option<&'a Rule> {
+    rules.iter().find(|r| r.id == id && r.version == version)
+}
+
 /// The built-in catalogue, checked once.
 ///
 /// # Errors
@@ -562,6 +569,16 @@ late_reminder = "send-once"
         assert!(parse(&empty, "t").unwrap_err().contains("author"));
         let unread = GOOD.replace("predictive = \"no\"", "predictive = \"maybe\"");
         assert!(parse(&unread, "t").is_err());
+    }
+
+    /// OM-1: a task's source is its own rule version's, never another version's.
+    #[test]
+    fn a_rule_is_found_at_its_own_version_only() {
+        let rules = catalogue().unwrap();
+        let r = &rules[0];
+        assert_eq!(version_of(rules, &r.id, r.version), Some(r));
+        assert_eq!(version_of(rules, &r.id, 9_999), None);
+        assert_eq!(version_of(rules, "no-such-rule", r.version), None);
     }
 
     /// OM-1: the dry run shows each planned task's source, so a reader can ask why.

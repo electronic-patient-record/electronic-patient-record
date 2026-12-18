@@ -142,6 +142,33 @@ late_reminder = "skip"
         .await
         .unwrap()
         .remove(0);
+        // OM-1: one more, made by a rule version the service runs (the first built in for this team, approved here only).
+        let mut running = electronic_patient_record::task_rules::catalogue()
+            .unwrap()
+            .iter()
+            .find(|r| r.task.team == "clinician")
+            .unwrap()
+            .clone();
+        running.approved_by = "A Clinician".into();
+        running.approved_on = "2026-11-18".into();
+        let facts: BTreeMap<String, String> = running
+            .conditions
+            .iter()
+            .map(|c| (c.fact.clone(), c.any_of[0].clone()))
+            .collect();
+        let known = tasks_store::create_from_event(
+            &mut conn,
+            std::slice::from_ref(&running),
+            running.event,
+            &facts,
+            &pid,
+            &Source { kind: "result".into(), id: format!("r-{}", stamp()), version: None },
+            jiff::civil::date(2026, 11, 18),
+            &BTreeSet::new(),
+        )
+        .await
+        .unwrap()
+        .remove(0);
         drop(conn);
 
         // The clinician lists the clinician team, and the list is audited with the count.
@@ -155,6 +182,14 @@ late_reminder = "skip"
         let mine = body["items"].as_array().unwrap().iter().find(|t| t["id"] == task.id.as_str()).unwrap();
         assert_eq!(mine["drill"], true, "the patient is a drill record, and the entry says so (EC-10)");
         assert!(mine["reminded_on"].is_null(), "{mine}");
+        // The running rules do not hold the test's rule, and the entry says null, not another rule's source.
+        assert!(mine.as_object().unwrap().contains_key("rule_source"), "{mine}");
+        assert!(mine["rule_source"].is_null(), "{mine}");
+        let known = body["items"].as_array().unwrap().iter().find(|t| t["id"] == known.id.as_str()).unwrap();
+        let mut source = serde_json::to_value(&running.source).unwrap();
+        source["approved_by"] = Value::Null; // a draft in the rules that run, whatever the test called it
+        source["approved_on"] = Value::Null;
+        assert_eq!(known["rule_source"], source, "{known}");
         assert_eq!(body["team"], "clinician");
         assert!(audit_rows(db).await > before, "the list is audited");
 

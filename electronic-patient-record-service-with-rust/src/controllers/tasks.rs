@@ -1,7 +1,8 @@
 //! Tasks that rules made (TL-3, hazard H-059): a team's list, closing a task, and the dry run of the rules.
 //!
 //! - `GET  /api/tasks?team=<role>`: the team's open tasks, due first, with `limit` and `more`; each with
-//!   `reminded_on`, the day the reminder sender last reminded it, or null.
+//!   `reminded_on`, the day the reminder sender last reminded it, or null, and `rule_source`, where the rule version
+//!   that made it comes from (OM-1), or null when the rules now running do not hold that version.
 //! - `POST /api/tasks/{task_id}/close`: `{expected_version, status, reason}`, `done` or `cancelled`, by a person.
 //! - `POST /api/tasks/dry-run`: `{event, facts, day?}`, what the service's rules would make for that event, drafts
 //!   included and marked; nothing is written.
@@ -208,13 +209,17 @@ async fn list(
             Ok(t) => t,
             Err(e) => return failure(e),
         };
+    let rules = match store::rules() {
+        Ok(r) => r,
+        Err(e) => return failure(e),
+    };
     let ids: Vec<String> = tasks.iter().map(|t| t.entry.id.clone()).collect();
     let reminded = match store::reminded_on(&ctx.pool(), &ids).await {
         Ok(r) => r,
         Err(e) => return failure(e),
     };
-    // Each task with whether its patient is a drill, and the day it was last reminded, or null: what the reminder sender
-    // has put on the list.
+    // Each task with whether its patient is a drill, the day it was last reminded, or null (what the reminder sender has
+    // put on the list), and where its rule comes from.
     let items: Vec<serde_json::Value> = tasks
         .iter()
         .map(|t| {
@@ -225,6 +230,11 @@ async fn list(
                 reminded
                     .get(&t.entry.id)
                     .map_or(serde_json::Value::Null, |d| d.to_string().into()),
+            );
+            crate::json::set(
+                &mut v,
+                "rule_source",
+                rule_source(&rules, &t.entry.rule, t.entry.rule_version),
             );
             v
         })
@@ -255,6 +265,24 @@ async fn list(
         "site_time_zone": crate::site::time_zone()
     }))
     .into_response()
+}
+
+/// Where the rule version that made a task comes from (OM-1): its source attributes and its approval (null for a draft),
+/// as the rules now running give them. Null when they do not hold that version, so that another version's source is never
+/// shown as this one's.
+fn rule_source(rules: &[task_rules::Rule], id: &str, version: i32) -> serde_json::Value {
+    let Some(rule) = task_rules::version_of(rules, id, version) else {
+        return serde_json::Value::Null;
+    };
+    let mut v = serde_json::to_value(&rule.source).unwrap_or_default();
+    for (key, said) in [
+        ("approved_by", &rule.approved_by),
+        ("approved_on", &rule.approved_on),
+    ] {
+        let said = Some(said.trim()).filter(|s| !s.is_empty());
+        crate::json::set(&mut v, key, said.into());
+    }
+    v
 }
 
 /// `POST /api/tasks/{task_id}/close`: a person closes a task of a team whose role they hold, at the version read,

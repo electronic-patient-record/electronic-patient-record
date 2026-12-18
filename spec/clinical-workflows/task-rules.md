@@ -22,7 +22,7 @@ Every rule built in is a draft until it is decided who approves one (OQ-TL1).
 and the evidence's day (`evidence_on`, `YYYY-MM-DD`), the **population** it is for, its known **limits**, and whether it
 is **predictive** (`yes`, `no`, `not-known`). The idea is ONC's (b)(11) source attributes, taken without the law
 ([OpenEMR](../openemr/index.md)). Every attribute is required and none may be empty: `not-known` is written, and shown as
-written. Who reviewed it, and when, is its approval. The dry run shows each planned task's source.
+written. Who reviewed it, and when, is its approval. The dry run shows each planned task's source, and each task on a team's list has `rule_source`: the same attributes and the approval (null for a draft) of the rule version that made it, as the rules now running give them. It is null when they do not hold that version: another version's source is never given as this one's. A site that changes a version's attributes without a new version number changes what older tasks say.
 
 **Checks when the file is read:** versions of a rule run 1, 2, 3 ... with none missing; approver and day both or
 neither; a condition only on a fact its event carries, with values; due in 0 to 60 working days; at most five distinct
@@ -108,4 +108,4 @@ any care team. The service starts only if every built-in rule's team is a role w
 
 An observation with no value, no range, or a range that
 makes no sense has no flag and raises nothing (never read as normal or abnormal); a result amended from abnormal back to normal cancels nothing (no event says so); results from an HL7 feed (none is built);
-an alert beyond the list (nobody is paged or messaged when a reminder is sent); who approves a rule (OQ-TL1); teams finer than a role (OQ-TL3); a task in a team's list does not carry its rule's source (only the dry run does), and no screen shows it (OM-1).
+an alert beyond the list (nobody is paged or messaged when a reminder is sent); who approves a rule (OQ-TL1); teams finer than a role (OQ-TL3); the screen does not show a task's rule source yet (OM-1).

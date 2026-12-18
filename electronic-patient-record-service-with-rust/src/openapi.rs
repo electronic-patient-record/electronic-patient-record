@@ -1107,28 +1107,51 @@ fn task_schemas() -> Value {
         json!({"type": ["string", "null"],
         "description": "YYYY-MM-DD, the latest reminder sent (EPR_TASK_REMINDER_MINUTES); null when never reminded."}),
     );
+    crate::json::push_at(&mut item, "required", json!("rule_source"));
+    let mut source = rule_source_schema();
+    crate::json::set(&mut source, "type", json!(["object", "null"]));
+    crate::json::set(
+        &mut source,
+        "description",
+        json!(
+            "Where the rule version that made the task comes from (OM-1), as the rules now running give it. `not-known` is a value, shown as written. Null when the running rules do not hold that version."
+        ),
+    );
+    for key in ["approved_by", "approved_on"] {
+        crate::json::push_at(&mut source, "required", json!(key));
+        crate::json::set_at(
+            &mut source,
+            &["properties", key],
+            json!({"type": ["string", "null"], "description": "Null for a draft."}),
+        );
+    }
+    crate::json::set_at(&mut item, &["properties", "rule_source"], source);
     crate::json::set(
         &mut item,
         "description",
         json!(
-            "A task on a team's list, with the day it was last reminded and whether its patient is a drill."
+            "A task on a team's list, with the day it was last reminded, whether its patient is a drill, and where its rule comes from."
         ),
     );
     crate::json::set(&mut all, "TaskListItem", item);
     all
 }
 
-/// The task schemas other than the list item, which [`task_schemas`] builds from `Task`.
-fn task_schema_list(event: &Value) -> Value {
-    // OM-1: where a rule comes from, built apart to keep the dry run's schema within the macro's recursion limit.
-    let rule_source = json!({"type": "object",
+/// Where a rule comes from (OM-1), built apart to keep the dry run's schema within the macro's recursion limit.
+fn rule_source_schema() -> Value {
+    json!({"type": "object",
         "description": "Where the rule comes from (OM-1). Every attribute is given; `not-known` is a value, shown as written.",
         "required": ["author", "evidence", "evidence_on", "population", "limits", "predictive"],
         "properties": {
             "author": {"type": "string"}, "evidence": {"type": "string"},
             "evidence_on": {"type": "string", "description": "A YYYY-MM-DD day, or `not-known`."},
             "population": {"type": "string"}, "limits": {"type": "string"},
-            "predictive": {"enum": ["yes", "no", "not-known"]}}});
+            "predictive": {"enum": ["yes", "no", "not-known"]}}})
+}
+
+/// The task schemas other than the list item, which [`task_schemas`] builds from `Task`.
+fn task_schema_list(event: &Value) -> Value {
+    let rule_source = rule_source_schema();
     json!({
         "Task": {
             "type": "object",

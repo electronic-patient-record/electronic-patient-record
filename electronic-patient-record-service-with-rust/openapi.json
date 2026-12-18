@@ -9386,7 +9386,7 @@
         "type": "object"
       },
       "TaskListItem": {
-        "description": "A task on a team's list, with the day it was last reminded and whether its patient is a drill.",
+        "description": "A task on a team's list, with the day it was last reminded, whether its patient is a drill, and where its rule comes from.",
         "properties": {
           "author": {
             "description": "rule:<id>@<version>, or the person who closed it.",
@@ -9445,6 +9445,62 @@
           },
           "rule": {
             "type": "string"
+          },
+          "rule_source": {
+            "description": "Where the rule version that made the task comes from (OM-1), as the rules now running give it. `not-known` is a value, shown as written. Null when the running rules do not hold that version.",
+            "properties": {
+              "approved_by": {
+                "description": "Null for a draft.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "approved_on": {
+                "description": "Null for a draft.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "author": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "evidence_on": {
+                "description": "A YYYY-MM-DD day, or `not-known`.",
+                "type": "string"
+              },
+              "limits": {
+                "type": "string"
+              },
+              "population": {
+                "type": "string"
+              },
+              "predictive": {
+                "enum": [
+                  "yes",
+                  "no",
+                  "not-known"
+                ]
+              }
+            },
+            "required": [
+              "author",
+              "evidence",
+              "evidence_on",
+              "population",
+              "limits",
+              "predictive",
+              "approved_by",
+              "approved_on"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "rule_version": {
             "type": "integer"
@@ -9510,7 +9566,8 @@
           "close_reason",
           "cancelled_by",
           "reminded_on",
-          "drill"
+          "drill",
+          "rule_source"
         ],
         "type": "object"
       },
