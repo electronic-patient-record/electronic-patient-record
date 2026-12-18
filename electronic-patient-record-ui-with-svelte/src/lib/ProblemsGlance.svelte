@@ -51,7 +51,10 @@
         <ul aria-labelledby="{headingId}-{g}">
           {#each entries as s (s.id)}
             <li>
-              <strong>{problemText(s.record)}</strong> · {detailText(s, list)}
+              <strong>{problemText(s.record)}</strong> · {detailText(
+                s.record,
+                list,
+              )}
               {#if s.patient_id !== patientId}· {TEXT.refusalFromMerged}{/if}
             </li>
           {/each}

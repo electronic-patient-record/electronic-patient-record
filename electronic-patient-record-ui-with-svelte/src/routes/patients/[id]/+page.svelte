@@ -542,10 +542,15 @@
       />
     {/if}
     <!-- Last on the page: each loads on its own, and a late one pushes nothing below it. -->
-    <ProblemListSection patientId={storedId} refresh={glassUntil} />
+    <ProblemListSection
+      patientId={storedId}
+      refresh={glassUntil}
+      siteZone={stored.site_time_zone ?? "UTC"}
+    />
     <ImplantsSection patientId={storedId} refresh={glassUntil} />
     <RelativeHistorySection
       {entryZone}
+      siteZone={stored.site_time_zone ?? "UTC"}
       patientId={storedId}
       refresh={glassUntil}
     />

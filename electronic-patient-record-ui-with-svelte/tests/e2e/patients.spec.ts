@@ -10232,6 +10232,22 @@ test("the problem list says how sure before it names a problem, keeps the unconf
   const sent: { method: string; url: string; body: Json }[] = [];
   await page.route("**/api/proxy/api/patients/*/problems**", (route) => {
     const method = route.request().method();
+    if (route.request().url().endsWith("/p1/versions"))
+      return json(route, 200, {
+        versions: [
+          {
+            ...entries[0],
+            version: 1,
+            author: "nurse",
+            record: {
+              title: "asthma",
+              certainty: "provisional",
+              status: "active",
+            },
+          },
+          { ...entries[0], reason: "spirometry" },
+        ],
+      });
     if (method === "GET")
       return json(route, 200, {
         entries,
@@ -10265,6 +10281,20 @@ test("the problem list says how sure before it names a problem, keeps the unconf
     /caused by: angina \(the cause recorded for it was ruled out\)/,
   ]);
   await axe(page);
+
+  // Who changed it, when and why, read only when asked for.
+  const history = group("Current, confirmed")
+    .first()
+    .getByRole("button", { name: "History", exact: true });
+  await history.press("Enter");
+  await expect(
+    section.getByRole("list", { name: "History" }).getByRole("listitem"),
+  ).toHaveText([
+    "version 1 · Provisional (a working diagnosis): asthma · active · this version written 2026-12-18 09:00 UTC · recorded by nurse · Reason: no reason given",
+    "version 2 · Confirmed: asthma · active · since 2019 · moderate · this version written 2026-12-18 09:00 UTC · recorded by dr · Reason: spirometry",
+  ]);
+  await axe(page);
+  await section.getByRole("button", { name: "Hide history" }).click();
 
   // Nothing is assumed: an unanswered question stops it, and one that was ruled out cannot be called active.
   const save = section.getByRole("button", { name: "Record a problem" });

@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 
 
+## 2026-12-18 - The history of a problem and of an entry about a relative (EH-15, in part)
+
+- **Added, clinical:** each entry on the problem list, and each condition in a relative, has a history: every version, with who wrote it, when and why (H-066, H-067). It is read only when it is opened, so the access log shows a read only when there was one. Every version starts as the list does: with how sure the author was, or with the relative.
+- **Not done / not verified:** no clinician has read it. The author is shown as the sign-in service names them, not by name. A cause named in an old version is shown with its title of today. Changes to labels are not in it. It was tried on made-up answers.
+
 ## 2026-12-18 - An entry about a relative can be changed on the screen (EH-15, in part)
 
 - **Added, clinical:** the patient page can change a condition in a relative (H-067). The form starts from what was recorded and a reason is required. A recorded code, and the time an entry written later was told, are kept as they were. Before this an entry could only be marked entered in error and recorded again.

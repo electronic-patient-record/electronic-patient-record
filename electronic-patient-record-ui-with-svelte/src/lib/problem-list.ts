@@ -57,6 +57,24 @@ export interface ProblemList {
   summary: { state: string; causes?: Causes };
 }
 
+/** What a record must be. */
+export const PROBLEM_RECORD = object<ProblemRecord>({
+  title: text,
+  coding: maybe(
+    object<{ system: string; code: string }>({
+      system: text,
+      code: text,
+    }),
+  ),
+  certainty: word(...CERTAINTIES),
+  status: word<ProblemRecord["status"]>(...STATUSES, "entered-in-error"),
+  severity: maybe(word(...SEVERITIES)),
+  body_site: maybe(text),
+  onset: maybe(text),
+  abated: maybe(text),
+  due_to: maybe(text),
+});
+
 /** What the list must be (CQ-32). A certainty or a status that is not known is not guessed at. */
 const PROBLEMS = object<ProblemList>({
   entries: list(
@@ -64,22 +82,7 @@ const PROBLEMS = object<ProblemList>({
       id: text,
       patient_id: text,
       version: count,
-      record: object<ProblemRecord>({
-        title: text,
-        coding: maybe(
-          object<{ system: string; code: string }>({
-            system: text,
-            code: text,
-          }),
-        ),
-        certainty: word(...CERTAINTIES),
-        status: word<ProblemRecord["status"]>(...STATUSES, "entered-in-error"),
-        severity: maybe(word(...SEVERITIES)),
-        body_site: maybe(text),
-        onset: maybe(text),
-        abated: maybe(text),
-        due_to: maybe(text),
-      }),
+      record: PROBLEM_RECORD,
     }),
   ),
   completeness: word<ProblemList["completeness"]>(
@@ -151,8 +154,8 @@ export const problemText = (r: ProblemRecord): string =>
 const sameId = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 /** What is said of the recorded cause; null when none is recorded, which is not the same as no cause. */
-export function causeText(s: StoredProblem, all: ProblemList): string | null {
-  const named = s.record.due_to;
+export function causeText(r: ProblemRecord, all: ProblemList): string | null {
+  const named = r.due_to;
   if (!named) return null;
   const cause = all.entries.find(
     (e) => sameId(e.id, named) && e.record.status !== "entered-in-error",
@@ -166,8 +169,7 @@ export function causeText(s: StoredProblem, all: ProblemList): string | null {
 }
 
 /** The rest of the line: whether it is current, since when, how severe, where, and its cause. */
-export function detailText(s: StoredProblem, all: ProblemList): string {
-  const r = s.record;
+export function detailText(r: ProblemRecord, all: ProblemList): string {
   return [
     r.status === "entered-in-error"
       ? `${TEXT.plCertainty}: ${TEXT.plCertaintyWords[r.certainty]}`
@@ -176,7 +178,7 @@ export function detailText(s: StoredProblem, all: ProblemList): string {
     r.abated ? TEXT.plUntil.replace("{day}", () => ltr(r.abated!)) : "",
     r.severity ? TEXT.plSeverityWords[r.severity] : "",
     r.body_site ?? "",
-    causeText(s, all) ?? "",
+    causeText(r, all) ?? "",
   ]
     .filter(Boolean)
     .join(" · ");

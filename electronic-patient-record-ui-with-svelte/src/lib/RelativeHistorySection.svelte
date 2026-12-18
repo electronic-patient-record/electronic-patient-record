@@ -12,6 +12,7 @@
   } from "./allergies.js";
   import { call, commonProblem } from "./api.js";
   import { handle } from "./answers.js";
+  import EntryHistory from "./EntryHistory.svelte";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
   import {
@@ -25,7 +26,9 @@
     hasLine,
     LINES,
     PRESENCES,
+    RELATIVE_RECORD,
     relativeFormOf,
+    relativeLine,
     RELATIVES,
     relativeText,
     SOURCES,
@@ -40,11 +43,13 @@
     patientId,
     refresh = null,
     entryZone = undefined,
+    siteZone = "UTC",
   }: {
     patientId: string;
     refresh?: string | null;
     // The zone a typed time is read in; none when the operator set none (CQ-48).
     entryZone?: string;
+    siteZone?: string;
   } = $props();
   let ticket = 0;
 
@@ -313,7 +318,18 @@
             {/if}
             {#if s.record.status === "entered-in-error"}
               · {TEXT.anEnteredInError}
-            {:else}
+            {/if}
+            {#key s.version}
+              <EntryHistory
+                {patientId}
+                kind="relative-history"
+                id={s.id}
+                shape={RELATIVE_RECORD}
+                line={relativeLine}
+                {siteZone}
+              />
+            {/key}
+            {#if s.record.status !== "entered-in-error"}
               <button
                 type="button"
                 onclick={() => {

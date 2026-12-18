@@ -70,7 +70,7 @@ describe("the problem list (EH-1, EH-15, H-066)", () => {
     for (const certainty of CERTAINTIES) {
       const s = stored("a", { certainty, status: "entered-in-error" });
       expect(problemText(s.record)).toBe("Entered in error: asthma");
-      expect(detailText(s, listOf(s))).toBe(
+      expect(detailText(s.record, listOf(s))).toBe(
         `How sure: ${TEXT.plCertaintyWords[certainty]}`,
       );
     }
@@ -99,7 +99,7 @@ describe("the problem list (EH-1, EH-15, H-066)", () => {
     const effect = stored("b", { title: "cough", due_to: "A" });
     const said = (cause?: Partial<ProblemRecord>) =>
       causeText(
-        effect,
+        effect.record,
         cause ? listOf(stored("a", cause), effect) : listOf(effect),
       );
     // Ids are compared without regard to case, as the service does.
@@ -109,14 +109,14 @@ describe("the problem list (EH-1, EH-15, H-066)", () => {
     );
     expect(said()).toBe(TEXT.plCauseMissing);
     expect(said({ status: "entered-in-error" })).toBe(TEXT.plCauseMissing);
-    expect(causeText(stored("a"), listOf())).toBeNull();
+    expect(causeText(record(), listOf())).toBeNull();
     // A title is text, whatever it holds.
     expect(said({ title: "$& {title}" })).toBe("caused by: $& {title}");
   });
 
   it("shows what was stated and nothing for what was not", () => {
     const bare = stored("a");
-    expect(detailText(bare, listOf(bare))).toBe("active");
+    expect(detailText(bare.record, listOf(bare))).toBe("active");
     const full = stored("a", {
       status: "resolved",
       onset: "2019",
@@ -124,7 +124,7 @@ describe("the problem list (EH-1, EH-15, H-066)", () => {
       severity: "severe",
       body_site: "left lung",
     });
-    expect(detailText(full, listOf(full))).toBe(
+    expect(detailText(full.record, listOf(full))).toBe(
       "resolved · since 2019 · until 2020-05 · severe · left lung",
     );
   });

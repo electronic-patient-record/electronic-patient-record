@@ -6,6 +6,7 @@
   import { handle } from "./answers.js";
   import { call } from "./api.js";
   import { Busy } from "./busy.svelte.js";
+  import EntryHistory from "./EntryHistory.svelte";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
   import {
@@ -19,6 +20,7 @@
     GROUPS,
     listProblem,
     loadProblems,
+    PROBLEM_RECORD,
     problemText,
     statusesFor,
     type ProblemList,
@@ -29,7 +31,12 @@
   let {
     patientId,
     refresh = null,
-  }: { patientId: string; refresh?: string | null } = $props();
+    siteZone = "UTC",
+  }: {
+    patientId: string;
+    refresh?: string | null;
+    siteZone?: string;
+  } = $props();
 
   const busy = new Busy();
   let ticket = 0;
@@ -198,8 +205,21 @@
         <ul aria-labelledby="problems-{g}">
           {#each entries as s (s.id)}
             <li>
-              <strong>{problemText(s.record)}</strong> · {detailText(s, all)}
+              <strong>{problemText(s.record)}</strong> · {detailText(
+                s.record,
+                all,
+              )}
               {#if s.patient_id !== patientId}· {TEXT.refusalFromMerged}{/if}
+              {#key s.version}
+                <EntryHistory
+                  {patientId}
+                  kind="problems"
+                  id={s.id}
+                  shape={PROBLEM_RECORD}
+                  line={(r) => `${problemText(r)} · ${detailText(r, all)}`}
+                  {siteZone}
+                />
+              {/key}
               {#if g !== "error"}
                 <button
                   type="button"
