@@ -1925,7 +1925,7 @@ only; nothing here was taken from its code. Open questions OQ-TL1 (who approves 
   never messages a patient, never changes the record. A dry run shows what a rule would create. Builds on CA-6 and PC-3.
   **Acceptance:** a rule that names anything but a task is refused when loaded; weekends and site holidays move due
   dates; every task says which rule and version made it; a hazard row; OQ-TL1 answered before any rule is live.
-- [ ] **TL-4 (S, clinical) — Cancel conditions and skip-if-passed.** Every scheduled reminder (TL-3's, the referral
+- [x] **TL-4 (S, clinical) — Cancel conditions and skip-if-passed.** **Done:** built with TL-3 (2026-11-17), and the whole outage tested 2026-12-19. A referral timeout is worked out on each read, so nothing is scheduled to cancel. Every scheduled reminder (TL-3's, the referral
   timeouts') can carry conditions that cancel it and a rule for a reminder whose time passed while the service was down;
   a cancelled one records why and by whom (a person or a rule: Tellescope's `cancelReason` and `cancelledBy`). **Acceptance:** after a simulated downtime, reminders
   whose reason has gone are cancelled with a reason, the rest fire once; nothing is deleted.

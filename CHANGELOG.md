@@ -162,6 +162,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added to `spec/virtual-ward/index.md`:** every section of a handover says one of five things and is never blank: the content, "none" with who said so, "not recorded", "could not be read", or "this record does not hold this". It quotes and does not rephrase, a person previews and sends it, and a named person receives it.
 - **Not done / not verified:** nothing is built. Medicines, the responsible clinician and awaited results are not stored, so a first version would mostly say that. No one who gives or receives a handover has read it, and the record standard's headings were not checked.
 
+## 2026-12-19 - A test of reminders across a whole outage (TL-4, H-059)
+
+- **Added:** a test with the reminder sender down over the day three reminders were due. The one whose result was signed off meanwhile is not sent and its task says why it was cancelled and by what; one is sent once; one is skipped with the reason; a second run changes nothing, and nothing is deleted. The behaviour was built earlier and only its parts were tested.
+- **Checked by breaking it:** reminding about closed tasks, never skipping a late one and always skipping it each fail.
+- **Corrected:** a link in the handover design (VW-5) that pointed to the wrong page.
+- **Not done / not verified:** the outage is in the dates, and no service was stopped. Every built-in task rule is still a draft, so a running service makes no task and sends no reminder (OQ-TL1).
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

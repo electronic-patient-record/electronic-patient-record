@@ -22,7 +22,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | Front-end version | 0.2.0 | `version` in the front-end `package.json` |
 | Migrations | 59 | files named `*.sql` in `migrations` |
 | Route registrations | 173 | `.add(` calls in `src/controllers/*.rs` |
-| Service tests | 1345, plus 362 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
+| Service tests | 1346, plus 363 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
 | Matcher tests | 157, plus 0 `#[ignore]`d | the same patterns in the matcher |
 | Front-end unit tests (vitest) | 647 | `it(` / `test(` lines in `tests/unit` |
 | Front-end end-to-end tests (Playwright) | 217 | `test(` lines in `tests/e2e` |
@@ -87,7 +87,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | TH | 0 | 1 |
 | IH | 12 | 0 |
 | DEP | 0 | 2 |
-| TL | 6 | 9 |
+| TL | 7 | 8 |
 | MP | 4 | 29 |
 | CF | 0 | 4 |
 | EH | 2 | 15 |
@@ -102,6 +102,6 @@ no network, database or compilation; counts are source lines, not test runs):
 | AR | 1 | 1 |
 | NA | 16 | 6 |
 | AC | 10 | 2 |
-| **Total** | **328** | **524** |
+| **Total** | **329** | **523** |
 
 <!-- generated:end -->

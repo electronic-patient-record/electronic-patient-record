@@ -94,7 +94,7 @@ words, and never nothing:**
 7. **What is left out because of access is not hidden from the sender.** If the sender cannot see something, the preview follows the
    [masking rules](../access-control/masking.md). The receiver is told no more than those rules allow. A refusal of disclosure is asked about before
    anything is sent outside.
-8. **Printed, it says when and from what** (the [print rules](../07-non-functional-requirements.md) apply), and that it is out of date as soon as it is printed.
+8. **Printed, it says when and from what** (as [a print of the record](../../electronic-patient-record-ui-with-svelte/spec/index.md) does), and that it is out of date as soon as it is printed.
 
 **Sections, in order:** who the patient is and how to reach them; who is responsible and how; what worries the sender; refusals and
 limits of treatment; allergies; needs and adjustments (an interpreter, say); why they are here, and problems; medicines, changes and

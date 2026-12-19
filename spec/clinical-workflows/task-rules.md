@@ -83,7 +83,9 @@ with the reason and who: a person, or `event:<word>`. `task_current` is the late
 - **Reminders (TL-4).** Each reminder is decided once (`task_reminder_decisions`: sent, or skipped with the reason);
   each run of the sender is recorded (`task_reminder_runs`). A reminder whose day fell after the last run and before
   today was missed while nothing ran: its rule says `send-once` (sent once, now) or `skip` (recorded with why). A
-  reminder puts the task on its team's list as reminded; nothing goes to a patient.
+  reminder puts the task on its team's list as reminded; nothing goes to a patient. A task cancelled while the sender was
+  down is not reminded when it comes back. A referral's timeouts are not reminders: they are worked out each time the
+  sender's list is read, so none is stored to go stale and none needs cancelling.
 - **The sender** (`task_reminders.rs`) runs every `EPR_TASK_REMINDER_MINUTES` (1 to 1440; a bad value stops the
   start). Unset, it is off and the start logs a warning: no reminder is decided, so none shows on a list. Each run takes
   the reminders whose day has come on the site's today, decides each (sent, or skipped with the reason), and records

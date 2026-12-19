@@ -1129,6 +1129,116 @@ async fn the_sender_decides_a_due_reminder_once_and_the_list_shows_the_day() {
     );
 }
 
+/// TL-4's acceptance, whole: the sender is down over the day three reminders were due. The reason for one goes while it is
+/// down, one rule sends a late reminder and one skips it.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn after_an_outage_a_reminder_whose_reason_has_gone_is_not_sent_and_the_rest_are_decided_once()
+ {
+    drop(db().await);
+    // One connection with its own record of runs, so that the days of this outage are not those of other tests.
+    let url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let db = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(1)
+        .connect(&url)
+        .await
+        .expect("connect");
+    sqlx::query(
+        "CREATE TEMP TABLE task_reminder_runs (LIKE public.task_reminder_runs INCLUDING ALL)",
+    )
+    .execute(&db)
+    .await
+    .unwrap();
+    let team = format!("team-{}", stamp());
+    let p = patient(&db).await;
+    let skips = rules(&team);
+    let mut sends = rules(&team);
+    for rule in &mut sends {
+        rule.task.late_reminder = task_rules::Late::SendOnce;
+    }
+    // The last run before the outage is Thursday the 19th. Made on Friday the 20th: reminded on Monday the 23rd.
+    store::record_run(&db, d("2026-11-19")).await.unwrap();
+    let mut made = Vec::new();
+    for (name, rules) in [("gone", &sends), ("sent", &sends), ("skipped", &skips)] {
+        let source = Source {
+            kind: "result".into(),
+            id: format!("{name}-{}", stamp()),
+            version: None,
+        };
+        let mut tx = db.begin().await.unwrap();
+        let task = store::create_from_event(
+            &mut tx,
+            rules,
+            Event::ResultFiled,
+            &abnormal(),
+            &p,
+            &source,
+            d("2026-11-20"),
+            &BTreeSet::new(),
+        )
+        .await
+        .unwrap()
+        .remove(0);
+        tx.commit().await.unwrap();
+        made.push((task.id, source));
+    }
+    let [(gone, gone_source), (sent, _), (skipped, _)] = made.as_slice() else {
+        panic!("three tasks");
+    };
+    // While the sender is down, the result is signed off.
+    let mut tx = db.begin().await.unwrap();
+    store::cancel_for_event(&mut tx, Event::ResultSignedOff, &p, gone_source)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+
+    let decisions = async |id: &str| -> Vec<(String, Option<String>)> {
+        sqlx::query_as(
+            "SELECT decision, reason FROM task_reminder_decisions WHERE task_id = $1::uuid",
+        )
+        .bind(id)
+        .fetch_all(&db)
+        .await
+        .unwrap()
+    };
+    // It is back on Wednesday the 25th, and runs twice.
+    for run in ["first", "second"] {
+        task_reminders::run_once(&db, d("2026-11-25"))
+            .await
+            .unwrap();
+        assert!(
+            decisions(gone).await.is_empty(),
+            "{run}: its reason had gone"
+        );
+        assert_eq!(decisions(sent).await, [("sent".to_string(), None)], "{run}");
+        let late = decisions(skipped).await;
+        assert_eq!(late.len(), 1, "{run}");
+        assert_eq!(late[0].0, "skipped", "{run}");
+        assert!(
+            late[0].1.as_ref().is_some_and(|r| r.contains("2026-11-23")),
+            "{run}: {late:?}"
+        );
+    }
+    // The cancelled one says why and by what, and is still there with the version before it.
+    let task = store::one(&db, gone).await.unwrap();
+    assert_eq!(task.status, Status::Cancelled);
+    assert_eq!(
+        task.cancelled_by.as_deref(),
+        Some("event:result-signed-off")
+    );
+    assert_eq!(
+        task.close_reason.as_deref(),
+        Some("cancelled: result-signed-off")
+    );
+    let versions: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM task_versions WHERE task_id = $1::uuid")
+            .bind(gone)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+    assert_eq!(versions, 2);
+}
+
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn a_result_amended_to_abnormal_makes_its_task_once_and_entered_in_error_cancels_it() {
