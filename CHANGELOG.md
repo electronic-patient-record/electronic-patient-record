@@ -22,6 +22,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Checked by breaking it:** a route left without the check and a version matched by its first characters (`5.01` for `5.0`) each fail a test.
 - **Not done / not verified:** the statuses are this project's choice, since HL7's page names none. The check comes after sign-in and the role check, so a refused role is told that first. A release named in `_format` is not read. The 415 is tested on the function and not through a write. No partner has tried it.
 
+## 2026-12-19 - A page that says who may read what, made from the code (VC-3)
+
+- **Added:** `electronic-patient-record-service-with-rust/who-may-read.md`: for each kind of information the roles that may read, list, export or change it; who sees an entry that carries each label; and the FHIR addresses with their roles. A test makes it from the code and fails when it is stale or edited by hand. Linked from `index.md` and from the pages for a Caldicott guardian and a chief information security officer.
+- **Found by reading it, and asked, not changed:** allied health professionals may read problems and vital signs and not allergies (OQ-WR1), and an integration may not read the FHIR capability statement (OQ-WR2).
+- **Checked by breaking it:** a permission removed, a label shown to one more role and a hand edit each fail the test.
+- **Not done / not verified:** the page lists what a role could be allowed; a request can still be refused for its purpose, relationship, consent or label. Labels were asked for problems only, and the rule is the same one for the other lists. No privacy officer or clinician has read it. No permission changed.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

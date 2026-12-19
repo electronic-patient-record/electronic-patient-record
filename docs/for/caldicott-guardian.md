@@ -9,7 +9,9 @@ confidentiality of patients' information.
 ## Who can see a record
 
 Access is refused unless the rules allow it. Clinical content needs a role, a declared purpose and a care relationship,
-and a patient's refusal of disclosure is checked. The rules: [access control](../../spec/access-control/index.md).
+and a patient's refusal of disclosure is checked. Every role and kind of
+information: [who may read what](../../electronic-patient-record-service-with-rust/who-may-read.md), made from the code. The
+rules behind it: [access control](../../spec/access-control/index.md).
 
 ## When the rules are overridden
 

@@ -12,6 +12,7 @@ Each was written by the project about itself.
 ## What is built
 
 - Access is refused by default, and every route has an entry in one table that a test compares with the routes.
+  [Who may read what](../../electronic-patient-record-service-with-rust/who-may-read.md) is made from it.
 - A write is refused when its audit row cannot be written. The audit log is append-only and chained by hash.
 - Tokens stay on the server side of the screens. Releases carry an SBOM and a provenance attestation.
 
