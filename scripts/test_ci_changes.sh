@@ -56,6 +56,8 @@ check "a project's changelog" "rust=false service=false ui=false swift=false kot
 check "a generator and a docs gate" "rust=false service=false ui=false swift=false kotlin=false" scripts/generate-llms.py scripts/generate-status.sh \
   scripts/gates/docs-links.sh
 check "a gate that is not a docs gate still runs everything" "rust=true service=true ui=true swift=true kotlin=true" scripts/gates/service-test.sh
+check "editor settings are read by no build" "rust=false service=false ui=false swift=false kotlin=false" .vscode/launch.json .run/Service.run.xml
+check "the editor config is read by Prettier" "rust=false service=false ui=true swift=false kotlin=false" .editorconfig
 check "the mobile contract is a document" "rust=false service=false ui=false swift=false kotlin=false" spec/mobile-apps/index.md
 
 # Why a change to the matcher alone may leave out the service's database, FHIR and image jobs (LC-22): the service takes

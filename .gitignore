@@ -1,3 +1,6 @@
+# Shared editor settings (QI-75): kept here even where a person's own git settings ignore them.
+!.vscode/
+
 # Build output and local state that must never be tracked, anywhere in the tree.
 target/
 node_modules/

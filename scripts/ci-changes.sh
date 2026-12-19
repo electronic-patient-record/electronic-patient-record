@@ -115,8 +115,11 @@ while IFS= read -r path; do
     # Read by the matcher's tests (tests/main/tutorial.rs holds the first tutorial's files to what the page says).
     docs/tutorials/01-match-two-records/*)
       rust=true ;;
+    # Read by Prettier, so by the UI's lint.
+    .editorconfig)
+      ui=true ;;
     # Documents that no build or test reads: the docs job checks them.
-    *.md | spec/* | agents/* | docs/* | locales/* | governance/* | llms.txt | llms.json | CITATION.cff | CODEOWNERS)
+    *.md | spec/* | agents/* | docs/* | locales/* | governance/* | llms.txt | llms.json | CITATION.cff | CODEOWNERS | .vscode/* | .run/*)
       ;;
     *)
       rust=true

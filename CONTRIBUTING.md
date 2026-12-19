@@ -36,6 +36,19 @@ money, and you can help by telling the project what it gets wrong.
 5. **Say what you did not run.** If you could not run something, say so rather
    than implying it passed.
 
+## Editor setup
+
+Shared settings are in the repository, so format-on-save and debugging work without setting them up.
+
+- **Visual Studio Code:** accept the recommended extensions. Under Run and Debug: the service, one service test by name, the UI, the
+  UI's unit tests in the open file, and the service and UI together. Run the task "Test database: start" first; starting the service
+  migrates that database. It has login enforced, so signing in needs Keycloak
+  ([run the record](docs/tutorials/02-run-the-record/index.md)).
+- **RustRover and IntelliJ:** the "Service" run configuration in `.run/`. Run `db migrate` once first (the tutorial says how).
+- **Any other editor:** `.editorconfig`. Prettier reads it too, so a change there can reformat the UI.
+
+Keep your own settings in your user settings, not in these files.
+
 ## House rules
 
 Code style by language, and which gate holds each rule: [STYLE.md](STYLE.md).

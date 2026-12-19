@@ -1,0 +1,46 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Gates: fast",
+      "type": "shell",
+      "command": "sh scripts/ci-local.sh --fast",
+      "problemMatcher": [
+        "$rustc",
+        "$tsc"
+      ]
+    },
+    {
+      "label": "Test database: start",
+      "type": "shell",
+      "command": "podman compose -f electronic-patient-record-service-with-rust/compose.test.yaml up -d --wait",
+      "options": {
+        "env": {
+          "TEST_DB_PORT": "5543",
+          "TEST_REDIS_PORT": "6390"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Documents: check links",
+      "type": "shell",
+      "command": "python3 scripts/check-links.py .",
+      "problemMatcher": []
+    },
+    {
+      "label": "Service: migrate",
+      "type": "shell",
+      "command": "cargo run --bin electronic-patient-record -- db migrate",
+      "options": {
+        "cwd": "${workspaceFolder}/electronic-patient-record-service-with-rust",
+        "env": {
+          "DB_URL": "postgres://loco:loco@127.0.0.1:5543/electronic_patient_record_test"
+        }
+      },
+      "problemMatcher": [
+        "$rustc"
+      ]
+    }
+  ]
+}

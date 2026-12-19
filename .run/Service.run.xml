@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Service" type="CargoCommandRunConfiguration" factoryName="Cargo Command">
+    <option name="command" value="run --bin electronic-patient-record -- start --binding 127.0.0.1" />
+    <option name="workingDirectory" value="file://$PROJECT_DIR$/electronic-patient-record-service-with-rust" />
+    <envs>
+      <env name="DB_URL" value="postgres://loco:loco@127.0.0.1:5543/electronic_patient_record_test" />
+    </envs>
+    <method v="2" />
+  </configuration>
+</component>

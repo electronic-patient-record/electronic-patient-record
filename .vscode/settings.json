@@ -1,0 +1,37 @@
+{
+  "rust-analyzer.linkedProjects": [
+    "electronic-patient-record-service-with-rust/Cargo.toml",
+    "electronic-patient-record-matcher-with-rust/Cargo.toml"
+  ],
+  "eslint.workingDirectories": [
+    "electronic-patient-record-ui-with-svelte"
+  ],
+  "prettier.requireConfig": true,
+  "[rust]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "rust-lang.rust-analyzer"
+  },
+  "[typescript]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[svelte]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[css]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "search.exclude": {
+    "**/target": true,
+    "**/node_modules": true,
+    "**/.svelte-kit": true,
+    "**/build": true,
+    "**/vendor": true
+  }
+}

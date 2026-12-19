@@ -1,0 +1,20 @@
+# Read by most editors, and by Prettier: a change here can reformat the UI (run `pnpm run lint` there).
+root = true
+
+[*]
+charset = utf-8
+
+[*.{ts,js,svelte,css,json,yaml,yml}]
+indent_style = space
+indent_size = 2
+end_of_line = lf
+insert_final_newline = true
+
+[*.{rs,py,toml,sql,swift}]
+indent_style = space
+indent_size = 4
+end_of_line = lf
+insert_final_newline = true
+
+[Makefile]
+indent_style = tab

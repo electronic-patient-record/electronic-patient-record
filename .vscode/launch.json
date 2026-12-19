@@ -1,0 +1,99 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Service",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": {
+        "args": [
+          "build",
+          "--bin=electronic-patient-record"
+        ],
+        "cwd": "${workspaceFolder}/electronic-patient-record-service-with-rust"
+      },
+      "args": [
+        "start",
+        "--binding",
+        "127.0.0.1"
+      ],
+      "cwd": "${workspaceFolder}/electronic-patient-record-service-with-rust",
+      "env": {
+        "DB_URL": "postgres://loco:loco@127.0.0.1:5543/electronic_patient_record_test"
+      },
+      "preLaunchTask": "Service: migrate"
+    },
+    {
+      "name": "Service: one test",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": {
+        "args": [
+          "test",
+          "--no-run",
+          "--test=main"
+        ],
+        "cwd": "${workspaceFolder}/electronic-patient-record-service-with-rust"
+      },
+      "args": [
+        "${input:test}",
+        "--include-ignored",
+        "--test-threads=1"
+      ],
+      "cwd": "${workspaceFolder}/electronic-patient-record-service-with-rust",
+      "env": {
+        "DB_URL": "postgres://loco:loco@127.0.0.1:5543/electronic_patient_record_test"
+      }
+    },
+    {
+      "name": "UI",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "cwd": "${workspaceFolder}/electronic-patient-record-ui-with-svelte",
+      "console": "integratedTerminal",
+      "env": {
+        "EPR_ENVIRONMENT": "local",
+        "EPR_ALLOW_INSECURE_COOKIE": "1",
+        "EPR_API_URL": "http://127.0.0.1:1241"
+      }
+    },
+    {
+      "name": "UI: unit tests in this file",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "exec",
+        "vitest",
+        "run",
+        "--no-file-parallelism",
+        "${file}"
+      ],
+      "cwd": "${workspaceFolder}/electronic-patient-record-ui-with-svelte",
+      "console": "integratedTerminal"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Service and UI",
+      "configurations": [
+        "Service",
+        "UI"
+      ],
+      "stopAll": true
+    }
+  ],
+  "inputs": [
+    {
+      "id": "test",
+      "type": "promptString",
+      "description": "Part of a test name",
+      "default": "audit_immutable::"
+    }
+  ]
+}

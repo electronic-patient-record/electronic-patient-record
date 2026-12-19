@@ -87,6 +87,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Checked by breaking it:** a refusal ignored, a statement that outlives a later allergy, an unknown sentence and a wrong rule in the file each fail.
 - **Not done / not verified:** no clinician or privacy officer has read the files. They test functions and not a running service. The recommendation is to keep the format only for rules an outsider must approve; the maintainer decides. No rule changed.
 
+## 2026-12-19 - Editor and debug settings (QI-75, QI-76)
+
+- **Added:** `.vscode/` (extensions, format on save, debugging for the service, one service test, the UI and a UI test file, and three tasks), `.editorconfig`, and a run configuration for JetBrains editors in `.run/`. `.gitignore` keeps `.vscode/` in even where a person's own git settings ignore it. CONTRIBUTING says how to use them.
+- **Checked:** the files parse and the paths in them exist; the service built and started with the same arguments on a scratch database and answered live and ready; a unit test file ran with the same command; the UI's formatting check passes with `.editorconfig` in place.
+- **Not done / not verified:** no debugger was opened in either editor, so breakpoints are untried, and the JetBrains file was only checked as XML. No settings for Xcode or Android Studio.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
