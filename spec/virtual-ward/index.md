@@ -105,6 +105,46 @@ and carers. The order is a first draft. Mapping to the Professional Record Stand
 consent. **What it could not:** medicines, the responsible clinician, awaited results, the escalation plan, the home and equipment. With
 that much missing, the first version would mostly say so, and that is the right thing for it to say.
 
+## What the destination picker needs (VW-6)
+
+**A design, proposed 2026-12-19; nothing is built.** Step 4 of the [workflow](#the-discharge-workflow) asks a clinician to choose a destination. The picker
+informs that choice and never makes it: it lists, and does not rank or recommend (NFR-12).
+
+| Field | Holds | When it is missing |
+|---|---|---|
+| **What it is** | Virtual ward, step-down bed, care home, community team; the pathways it takes | It is not listed |
+| **Area covered** | The postcodes or districts, in the site's own terms | "Area not given" |
+| **Hours** | When it takes patients, when someone answers, and what happens outside those hours | "Hours not given", and never "open" |
+| **Takes, and does not take** | Its criteria in its own words, with the date and who approved them | "Criteria not given: ask" |
+| **Room today** | A number, **who gave it and when** | "Not known". Never 0, and never yesterday's figure shown as today's |
+| **How long it takes to answer** | What it promises; later, what the [report](../../operations/reports/README.md) shows | "Not given" |
+| **The way back** | Who to call if the patient gets worse, day and night, and where they would go | **The destination cannot be chosen until this is filled in** |
+| **Who owns the entry** | A named role, and the date it was last checked | Shown as "not checked since …" |
+
+1. **Start with a figure typed by a person,** from the destination, with its time. After the number of hours the site sets it turns into
+   "not known". A feed can replace the typing later, under the same rule.
+2. **A destination that does not fit is still shown,** with the reason in its own words ("does not take people who live alone"). The
+   clinician may ask anyway. Hiding it would be deciding.
+3. **Full is not closed.** A full ward can be asked, and the request says that it was full at that time.
+4. **Exclusions are read by a person.** The software does not work out whether this patient meets them. Any exclusion by age,
+   disability, language or housing is shown to whoever owns the directory as one to justify.
+5. **The directory is a pack** like the [services directory](../survivor-grief/index.md#referral-to-services-outside-the-health-service): no name or telephone number in core code.
+6. **Choosing is not sending.** The choice fills in a referral, which a person sends and the destination accepts.
+
+**The virtual wards data set (DAPB4073), in part.** England's data set is collected daily, for each patient, in five collections: capacity,
+master patient index, referral, stay, and activity and assessment. That is from search summaries on 2026-12-19: **the specification was not opened**, and
+its pages disagree on whether it is a draft or published. Against what is stored here:
+
+| Collection | Could be supplied today |
+|---|---|
+| Capacity | No. The typed figure above would be the first source |
+| Master patient index | Mostly: identity is stored |
+| Referral | In part: sent, accepted and declined with their times. Not the kind of ward or the pathway |
+| Stay | No. There are no encounters (IW-1) |
+| Activity and assessment | Observations only |
+
+Mapping it field by field waits for someone to read the specification, and belongs in a country pack and not in the core.
+
 ## Compared with this project
 
 | Need | This project today | Gap |

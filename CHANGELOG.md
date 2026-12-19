@@ -186,6 +186,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added to `spec/access-control/index.md`:** one organisation offers, another accepts, each decision recorded with its basis and an end. Nothing decided means not shared. It is added to role, relationship, purpose and labels and replaces none, and a patient's refusal beats both sides.
 - **Not done / not verified:** nothing is built, and a deployment is one organisation today. The system the idea comes from was read through search summaries and user guides. No data protection officer, lawyer or patient has read it. Whether an emergency reaches another organisation's record is not decided (OQ-PI8).
 
+## 2026-12-19 - A design for choosing where a patient goes (VW-6)
+
+- **Added to `spec/virtual-ward/index.md`:** what a list of destinations holds, and what it says when a field is missing: room "not known" and never 0, a figure that goes stale, and no choice without a way back if the patient gets worse. It lists and does not rank.
+- **Not done / not verified:** nothing is built. **The virtual wards data set (DAPB4073) was seen only through search summaries**, which do not agree on its status; its fields are not mapped. No virtual ward or discharge team has read the design.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
