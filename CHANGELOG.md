@@ -197,6 +197,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Checked by breaking it:** a value put into the audit detail still fails it.
 - **Not done / not verified:** earlier red runs were not searched for this cause.
 
+## 2026-12-19 - Two processes halve the database tests, measured (LC-24)
+
+- **Measured:** the 356 database tests took 131 to 160 seconds in one process and 57 to 91 in two, each with its own new database. The figures and how they were taken are in `spec/local-ci.md`.
+- **Not done / not verified:** it is not switched on. It was measured on one busy laptop, three times each way, and not on CI's runner. Other test binaries were left out.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

@@ -80,6 +80,21 @@ So two runs at once do not see each other's rows, and a row left in a shared tes
 
 **Run the database gate by hand only on a new database.** `DB_URL=… sh scripts/gates/service-database.sh` against the long-lived test database of `compose.test.yaml` fails once that database holds enough earlier runs (seen 2026-12-11, about 190 runs, 2,317 patients): a registration is refused as a possible duplicate of an earlier run's patient, and a test that looks for its own emergency grant in the unreviewed list, which is oldest first and cut at its limit, does not find it (`http_roles`, `openapi_responses_roles`, `balp_claim`, `http_aggregates`). CI and `--full` are not affected: each starts from an empty database. By hand, make one named `*_test` on the same server (`podman exec electronic-patient-record-test-db psql -U loco -d postgres -c 'CREATE DATABASE epr_mine_test'`), point `DB_URL` at it, and drop it after; one module at a time can still use the long-lived one (LC-25).
 
+**Two processes on two databases: measured 2026-12-19, not switched on (LC-24).** The 356 database tests of the `main` test binary, already
+built, run one at a time in one process, or every other test in each of two processes, each with a new database of its own. Three
+turns of each, one after the other, on a 16-core laptop that other work was using (load average 12 to 65):
+
+| Turn | One process | Two processes |
+|---|---|---|
+| 1 | 153 s | 91 s |
+| 2 | 131 s | 69 s |
+| 3 | 160 s | 57 s |
+
+So the split takes about half the time, and the times include making each database's tables. All the tests passed each time, but for
+one that failed by chance and not because of the split (CQ-79). **Not measured:** CI's smaller runner, more than two processes, the other test binaries, and Postgres under
+both at once with little memory. Switching it on needs a second scratch database in `ci-local.sh` and in CI, and a check that the two lists together are
+every test, so that none is dropped.
+
 **Not done:** a run killed with `kill -9` leaves its scratch database (find them by the `epr_ci_` prefix; nothing sweeps them). The role needs `CREATEDB` on a given server. Two runs at once still share `target/` (cargo makes the second wait), `target/ci-local/` logs (the later run overwrites them), the Playwright port and the container image tags.
 
 ## One definition per gate (LC-3, built 2026-11-15)
