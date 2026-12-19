@@ -228,6 +228,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Checked by breaking it:** a request that is not timed, one that can be marked as seen away, a screen that does not know the state, and one that says only "No answer yet" each fail a test.
 - **Not done / not verified:** no clinician has read this. A priority with no period set never times out. Only the sender is told. The list was tested against a stub and the store against a database, not together in a browser.
 
+## 2026-12-19 - The shape of a discharge summary and a referral's outcome (PC-9)
+
+- **Added, a design note:** both take the sections of HL7 Europe's Hospital Discharge Report. An outcome with no hospital stay must not be sent as one, and a section with nothing in it says why.
+- **Not done / not verified:** nothing is built. Part of the guide was not read, and no clinician has read the note. The document type for an outcome with no stay is not chosen.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

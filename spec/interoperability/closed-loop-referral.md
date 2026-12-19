@@ -42,6 +42,32 @@ The three provisional states are marked "To confirm" in the source, as is who ra
 
 `ServiceRequest` for the request (the referral id is `identifier`; the form is `supportingInfo`); `Task` for the state (`basedOn` the request; `businessStatus` for states FHIR's `Task.status` lacks; `on-hold` for `deferred`); `Appointment` (`basedOn` the referral); `Composition` for an interim note and for the outcome (the outcome as a HL7 Europe Hospital Discharge Report document). The source gives **no table from our states to `Task.status`**; that is ours to write and to test.
 
+## The outcome as a Hospital Discharge Report (PC-9)
+
+**A design note, 2026-12-19. Nothing here is built.** CA-1's discharge summary and CA-3's outcome take the shape of HL7 Europe's *Hospital
+Discharge Report* 1.0.0, a trial-use FHIR R4 guide dated 2026-10-16 ([scope](https://hl7.eu/fhir/hdr/scope.html),
+[Composition](https://hl7.eu/fhir/hdr/StructureDefinition-composition-eu-hdr.html)), published as CC0. It is built for the discharge reports that the
+European Health Data Space regulation lists in Article 14.
+
+**What the guide asks of the document.** One `Composition` with a status, a date, a title, one patient, **one encounter** and at least one author, who is the
+person responsible for what it says and not necessarily the one who typed it.
+
+**What we take from it:**
+
+1. The names of its sections: alerts, allergies, why the patient came in, the hospital course, problems, procedures, results that matter, devices, medicines at discharge, and the plan.
+2. **An empty section is a fact to be stated.** Every section is optional in the profile, so a report with no allergies section is valid. Ours always has alerts, allergies, medicines and the plan, and each says
+   what is recorded, that none are known, or that it was not asked or could not be read. This is our rule, not the guide's.
+3. The outcome of a referral carries the referral's id. The guide's scope leaves out how a report is sent, and the pages read have no rule for this, so the loop above stays ours.
+
+**Where it does not fit:**
+
+- **An outpatient letter or an outcome with no stay.** The report needs an encounter, and its type is fixed to a hospital discharge. An outcome from a clinic, a community service or a therapist must not be sent as a hospital discharge.
+  It keeps the same sections under its own document type, which is **not chosen** (OQ-PC6).
+- **Emergency and mental-health discharge.** The 360 Referrals guide says that these do not fit yet. The discharge guide's scope, background and Composition pages say nothing of either.
+- **A patient who refused disclosure, or part of it.** A report is a copy that leaves: the [refusal](../patient-refusal-of-disclosure-of-records/index.md) is checked when it is made, and it says if something was left out only where saying so does not itself disclose.
+
+**Not read:** the guide's logical models, obligations and design pages, and the last part of the Composition page, so who attests or keeps the document is not settled here. No clinician has read this note.
+
 ## Outcomes and the unmatched queue (PC-2, hazard H-044)
 
 An outcome, decline or interim note names the referral it answers by the referral id. On arrival there are four cases, each audited:
