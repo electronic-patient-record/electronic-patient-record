@@ -37,7 +37,7 @@ Decided by the maintainer as OQ-BV2, not yet reviewed by a Clinical Safety Offic
 | Integration | No | No | Yes, as a feed | No | No |
 | Patient, proxy, auditor, Clinical Safety Officer | No | No | No | No | No |
 
-The decision names verifying and withdrawing. `certified` and `registered` are read as the same kind of step as verifying. No care relationship is needed, because reception must see the answer before ringing a family and the staff who confirm a death are often not on the care team. The reasons are kept from the wider group because they are free text and may hold clinical detail. A refused consent stops a read of the answer, as it stops any read by staff; this needs review, because a banner that cannot answer is less safe than one that can.
+The decision names verifying and withdrawing. `certified` and `registered` are read as the same kind of step as verifying. No care relationship is needed, because reception must see the answer before ringing a family and the staff who confirm a death are often not on the care team. The reasons are kept from the wider group because they are free text and may hold clinical detail. A refused consent stops a read of the answer, as it stops any read by staff (**true only since 2026-12-19**, VC-6, OQ-VC2); this needs review, because a banner that cannot answer is less safe than one that can.
 
 ## Who is told, and who is accountable
 

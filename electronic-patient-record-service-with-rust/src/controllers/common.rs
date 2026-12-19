@@ -250,6 +250,18 @@ impl Decider {
     }
 }
 
+/// Whether a patient's refusal of disclosure closes reads of this kind of record. It closes their identity, everything
+/// clinical, their needs and the answer about a death (`spec/reasonable-adjustments`, `spec/bereavement`). It does not
+/// close the records a refusal is managed with (consents, relationships, links, declined refusals, disclosures), or
+/// nobody could withdraw it; `tests/refusal_census.rs` lists those.
+fn refusal_closes(resource: Resource) -> bool {
+    resource.clinical()
+        || matches!(
+            resource,
+            Resource::PatientIdentity | Resource::Adjustment | Resource::DeathAssertion
+        )
+}
+
 /// [`authorize`], for a route that is a narrower part of a resource than the resource itself (the photo
 /// and the access log are identity data to the policy, and their own scope to a proxy).
 #[expect(
@@ -302,12 +314,8 @@ pub(super) async fn authorize_scoped(
         decided_by: Vec::new(),
         from_merged: Vec::new(),
     };
-    // The patient's consent is looked up for every read of one patient's identity or clinical data.
-    if let (true, true, Some(id)) = (
-        action.reads(),
-        resource == Resource::PatientIdentity || resource.clinical(),
-        patient_id,
-    ) {
+    // The patient's consent is looked up for every read that a refusal closes.
+    if let (true, true, Some(id)) = (action.reads(), refusal_closes(resource), patient_id) {
         let mut all = consent_verdicts(db, subject, purpose, resource, &[id.to_string()]).await?;
         if let Some(v) = all.remove(&id.to_lowercase()) {
             verdict = v;

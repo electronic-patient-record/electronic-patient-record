@@ -93,6 +93,14 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Checked:** the files parse and the paths in them exist; the service built and started with the same arguments on a scratch database and answered live and ready; a unit test file ran with the same command; the UI's formatting check passes with `.editorconfig` in place.
 - **Not done / not verified:** no debugger was opened in either editor, so breakpoints are untried, and the JetBrains file was only checked as XML. No settings for Xcode or Android Studio.
 
+## 2026-12-19 - A refusal of disclosure now closes needs and the answer about a death (VC-6, H-006)
+
+- **Fixed (clinical):** when a patient refused disclosure, staff could still read their needs (reasonable adjustments), and the answer and the reports about their death; FHIR `Flag`, R4 and R5, still gave their needs to a caller. The specification said a refusal stops both, and the service did not ask. It asks now and answers 403. The patient still reads their own.
+- **Added:** `tests/refusal_census.rs`. Every route that gives something out says what a refusal does to it, and a new one fails until it does. A signed-in test reads each route of a patient, records the refusal, and reads them again: closed, gone from each search, and not named on any list across patients that it can read.
+- **Still open after a refusal, on purpose:** the consents, relationships, record links and declined refusals, which a refusal is managed with, and the list of disclosures, which is asked as OQ-VC1. The lists across patients still point at the record by id.
+- **Checked by breaking it:** needs left open, clinical records left open, a search that forgets the refusal and an unlisted route each fail.
+- **Not done / not verified:** hiding a need has its own risk: a person who refused may come without the interpreter they need, and nobody is told (H-048, OQ-VC2). No Clinical Safety Officer or Caldicott guardian has decided it. Unmatched HL7 and referral messages ask about no consent. Nobody checked whether a need was read after a refusal before today; the audit log can show it. The auditor's lists are not read by the test.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

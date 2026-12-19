@@ -251,6 +251,8 @@ mod referral_unmatched;
 mod referral_worklist;
 #[path = "referrals_store.rs"]
 mod referrals_store;
+#[path = "refusal_census.rs"]
+mod refusal_census;
 #[path = "relationships_store.rs"]
 mod relationships_store;
 #[path = "relative_history_census.rs"]

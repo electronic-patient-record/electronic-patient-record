@@ -78,7 +78,9 @@ request than its role:
 - clinical content needs a care relationship with the patient, or emergency access with a reason, which the roles
   EMERGENCY may ask for;
 - a patient and a proxy reach only the record they have a relationship with, and a proxy only what it was given;
-- a patient's refusal of disclosure stops everyone but the patient, and emergency access does not lift it;
+- a patient's refusal of disclosure stops everyone but the patient from reading who they are, anything clinical, their
+  needs and the answer about a death, and emergency access does not lift it; their consents, relationships, record links,
+  declined refusals and disclosures stay open to the roles listed;
 - an entry can be hidden from a role by a label (below).
 
 A kind marked \"no\" under Served has rules and no address yet: nothing can be read or written there.
