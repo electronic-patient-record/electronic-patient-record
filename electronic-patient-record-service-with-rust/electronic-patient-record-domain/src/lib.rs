@@ -10,6 +10,31 @@
 
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
+// Production code denies the arithmetic, conversion and allow-attribute lints of spec/rust-checked-arithmetic
+// (RCA-ENF-1); unit tests (`cfg(test)`) may use plain operators (RCA-SCOPE-4). Keeping these in the crate root
+// rather than CLI `-D` flags lets `cargo clippy --all-targets` and `cargo clippy --lib --bins` share one Cargo
+// fingerprint cache instead of invalidating each other on every run (LC-26).
+#![cfg_attr(
+    not(test),
+    deny(
+        clippy::arithmetic_side_effects,
+        clippy::integer_division,
+        clippy::modulo_arithmetic,
+        clippy::default_numeric_fallback,
+        clippy::as_conversions,
+        clippy::cast_lossless,
+        clippy::cast_possible_truncation,
+        clippy::cast_possible_wrap,
+        clippy::cast_precision_loss,
+        clippy::cast_sign_loss,
+        clippy::checked_conversions,
+        clippy::lossy_float_literal,
+        clippy::float_cmp,
+        clippy::string_slice,
+        clippy::allow_attributes,
+        clippy::allow_attributes_without_reason,
+    )
+)]
 
 pub mod adjustments;
 pub mod aggregates;

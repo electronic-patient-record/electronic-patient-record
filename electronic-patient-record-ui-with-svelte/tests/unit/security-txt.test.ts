@@ -1,3 +1,4 @@
+// @vitest-environment node
 // The RFC 9116 contact file and the disclosure policy it points to (SECURITY.md) agree, and neither has lapsed.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

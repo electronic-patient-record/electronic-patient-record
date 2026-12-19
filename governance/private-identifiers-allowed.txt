@@ -25,5 +25,6 @@ SECURITY.md | joel@joelparkerhenderson.com | the security contact, published on 
 */Cargo.toml | joel@joelparkerhenderson.com | the crate's author field, published with the crate | 2026-12-02
 */security.txt | joel@joelparkerhenderson.com | the security contact, published on purpose (RFC 9116) | 2026-12-02
 .gitignore | private-identifiers.local | the file name `.private-identifiers.local`, not a host | 2026-12-02
+.githooks/pre-push | private-identifiers.local | the file name `.private-identifiers.local`, not a host | 2026-12-18
 scripts/test_check_private_identifiers.py | private-identifiers.local | the file name `.private-identifiers.local`, not a host | 2026-12-02
 CHANGELOG.md | private-identifiers.local | the file name `.private-identifiers.local`, not a host | 2026-12-02

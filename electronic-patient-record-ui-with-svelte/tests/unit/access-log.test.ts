@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe as suite, expect, it, vi } from "vitest";
 import {
   dayStart,

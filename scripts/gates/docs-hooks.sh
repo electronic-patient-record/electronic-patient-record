@@ -3,4 +3,5 @@
 set -eu
 cd "$(dirname "$0")/../.."
 sh scripts/test_pre_push.sh
+sh scripts/test_ci_local.sh
 sh scripts/test_fetch_lily.sh

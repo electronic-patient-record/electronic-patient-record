@@ -26,7 +26,7 @@ Service 0.2.0, domain 0.3.0, matcher 0.10.0 (crates.io). Rust 1.100.1 (pinned in
 
 ## Gates
 
-`sh scripts/ci-local.sh --fast` runs the gates below that need no database, and `--full` runs them all, with a table of results ([`spec/local-ci.md`](spec/local-ci.md)). By hand:
+`sh scripts/ci-local.sh --changed` runs `--smoke` (fmt, checked-arithmetic, lint, single-pass clippy/check, unit/smoke tests, fail-fast) on only the changed projects and defers integration, DB, browser and container suites to `--fast`, `--full` or free GitHub Actions CI ([`spec/local-ci.md`](spec/local-ci.md)). By hand:
 
 ```bash
 # matcher and service
@@ -64,7 +64,7 @@ python3 scripts/check-links.py . && sh scripts/generate-status.sh --check && pyt
   `$app/env/private`, not `$env/dynamic/private`. Computed styles use Svelte's `style:` directive; the CSP forbids
   inline `style=""`.
 - `axum-test` follows `axa`: a second copy gives errors that say `TestServer` does not match `TestServer`.
-- Run `sh scripts/install-hooks.sh` once per clone: it makes git run `.githooks/pre-commit` (UI lint, `cargo fmt --check`, generated docs, links; only what the staged files need) and `.githooks/pre-push` (`ci-local.sh --fast` for the projects the push touches, about two minutes warm, once for all the mirrors). Skip either once with `--no-verify`; CI runs everything either way.
+- Run `sh scripts/install-hooks.sh` once per clone: it makes git run `.githooks/pre-commit` (UI lint, `cargo fmt --check`, generated docs, links; only what the staged files need) and `.githooks/pre-push` (`ci-local.sh --smoke` by default via `EPR_PRE_PUSH_MODE`, deduplicated across mirror pushes). Skip either once with `--no-verify`; CI runs everything either way.
 - Use Podman (`podman build`, `podman compose`), not Docker, everywhere: instructions, scripts and CI. Container files are named `Containerfile` and `.containerignore`. The one exception is `.dockerignore`, a symlink to `.containerignore`: `podman compose` may hand off to `docker-compose`, which reads only `.dockerignore`, and without it sends `target/` (hundreds of GB) as build context. Edit `.containerignore`; never replace the symlink with a copy.
 - The Podman VM's clock drifts (after sleep, say). Keycloak then issues tokens that are already expired by the host's clock, and the API answers
   401 `keycloak: … InvalidSignature` (the verifier keeps only the last key's error, so expiry looks like a bad signature). Compare `date -u +%s`

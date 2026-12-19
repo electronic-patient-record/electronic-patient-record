@@ -212,8 +212,8 @@ fn compare_is_symmetric_over_a_grid() {
             }
         }
     }
-    for a in &people {
-        for b in &people {
+    for (i, a) in people.iter().enumerate() {
+        for b in &people[i..] {
             assert_eq!(e.compare(a, b), e.compare(b, a), "{a:?} vs {b:?}");
         }
     }

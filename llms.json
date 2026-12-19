@@ -132,6 +132,12 @@
           "description": "Gates, census tests, oracles."
         },
         {
+          "title": "Test optimizations",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/tests/optimizations/index.md",
+          "path": "spec/tests/optimizations/index.md",
+          "description": "Normative rules for smoke-first gates, Clippy fingerprint sharing, pure-CPU speed-ups, Vitest Node isolation, path classification, and 4-mirror pre-push deduplication (TO)."
+        },
+        {
           "title": "Compliance",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/12-compliance.md",
           "path": "spec/12-compliance.md",
@@ -392,6 +398,7 @@
     }
   ],
   "commands": {
+    "local smoke (changed only)": "sh scripts/ci-local.sh --changed",
     "matcher": "cd electronic-patient-record-matcher-with-rust && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test",
     "service": "cd electronic-patient-record-service-with-rust && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test",
     "service database tests": "TEST_DB_PORT=5543 TEST_REDIS_PORT=6390 podman compose -f compose.test.yaml up -d --wait, then DB_URL=postgres://loco:loco@localhost:5543/electronic_patient_record_test cargo test -- --ignored --test-threads=1",

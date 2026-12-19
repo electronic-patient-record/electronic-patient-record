@@ -4,7 +4,7 @@
 # The real run (a badly formatted Rust file stopped before the push) is in spec/local-ci.md, done by hand.
 set -eu
 # It runs inside the hook too (as the docs-hooks gate), where git and the hook have set these.
-unset EPR_CI_ONLY EPR_PRE_PUSH_DRY_RUN 2>/dev/null || true
+unset EPR_CI_ONLY EPR_PRE_PUSH_DRY_RUN EPR_PRE_PUSH_MODE EPR_PRE_PUSH_STAMP EPR_PRE_PUSH_NO_CACHE EPR_PRE_PUSH_RUNNER EPR_SMOKE_SCRIPT_TESTS 2>/dev/null || true
 # Every variable that names a repository, so that `git config` below cannot reach the real one. This test's name and
 # unsigned commits were found in the real settings on 2026-11-25; how they got there was not reproduced.
 unset $(git rev-parse --local-env-vars) 2>/dev/null || true
@@ -30,8 +30,9 @@ cd "$repo"
 git config user.email test@example.invalid
 git config user.name test
 git config commit.gpgsign false
-mkdir -p .githooks
+mkdir -p .githooks scripts
 cp "$root/.githooks/pre-push" .githooks/pre-push
+cp "$root/scripts/ci-changes.sh" scripts/ci-changes.sh
 
 commit() { # path, message
   mkdir -p "$(dirname "$1")"
@@ -51,6 +52,8 @@ toolchain="$(commit rust-toolchain.toml toolchain)"
 swift="$(commit electronic-patient-record-mobile-app-with-swift/Package.swift swift)"
 kotlin="$(commit electronic-patient-record-mobile-app-with-kotlin/app/build.gradle.kts kotlin)"
 lily="$(commit scripts/fetch-lily.sh lily)"
+svc_changelog="$(commit electronic-patient-record-service-with-rust/CHANGELOG.md svc-changelog)"
+sec_md="$(commit SECURITY.md sec-md)"
 zero=0000000000000000000000000000000000000000
 
 projects() { # stdin lines for the hook
@@ -58,6 +61,8 @@ projects() { # stdin lines for the hook
 }
 
 check "documents only" "docs" "$(echo "refs/heads/main $docs refs/heads/main $base" | projects)"
+check "service changelog alone is docs only" "docs" "$(echo "refs/heads/main $svc_changelog refs/heads/main $lily" | projects)"
+check "SECURITY.md selects service, ui and docs" "service ui docs" "$(echo "refs/heads/main $sec_md refs/heads/main $svc_changelog" | projects)"
 check "matcher" "matcher docs" "$(echo "refs/heads/main $matcher refs/heads/main $docs" | projects)"
 check "matcher and ui" "matcher ui docs" "$(echo "refs/heads/main $ui refs/heads/main $docs" | projects)"
 check "service" "service docs" "$(echo "refs/heads/main $service refs/heads/main $ui" | projects)"
@@ -75,70 +80,75 @@ check "an unknown remote commit checks everything" "matcher service ui swift kot
 check "two refs at once" "matcher service docs" \
   "$(printf '%s\n' "refs/heads/a $matcher refs/heads/a $docs" "refs/heads/b $service refs/heads/b $ui" | projects)"
 
-# A pass is remembered for the same files (LC-23). A stand-in for ci-local.sh notes each run outside the repository, and
-# one real push goes to two addresses, as a push here goes to four.
-printf 'target/\n' >.gitignore
-mkdir -p scripts
-cat >scripts/ci-local.sh <<EOF
-echo "\$EPR_CI_ONLY" >>"$work/runs"
-[ ! -e "$work/edit" ] || echo edited >>README.md
-[ ! -e "$work/fail" ]
+# Mirror deduplication and delta execution tests (LC-23).
+runs_log="$work/runs.log"
+fake_runner="$work/fake_runner.sh"
+cat >"$fake_runner" <<EOF
+#!/bin/sh
+printf '%s|%s\n' "\$1" "\${EPR_CI_ONLY:-}" >>"$runs_log"
+[ "\${FAKE_FAIL:-0}" = "0" ]
 EOF
-git add .gitignore scripts/ci-local.sh .githooks/pre-push
-git commit -q -m "a stand-in for the gates"
-git config core.hooksPath .githooks
-for mirror in one two; do
-  git init -q --bare "$work/$mirror.git"
-  git push -q --no-verify "$work/$mirror.git" "$service:refs/heads/main"
+chmod +x "$fake_runner"
+stamp_file="$work/pre-push.stamp"
+
+run_hook() { # remote_name remote_url base_sha local_sha [extra env]
+  printf 'refs/heads/main %s refs/heads/main %s\n' "$4" "$3" |
+    EPR_PRE_PUSH_RUNNER="sh $fake_runner" EPR_PRE_PUSH_STAMP="$stamp_file" \
+    sh .githooks/pre-push "$1" "$2" >/dev/null 2>&1
+}
+
+# 1. Four consecutive pushes of the same commit (4 pushurls on origin): runner executes once.
+: >"$runs_log"
+rm -f "$stamp_file"
+for url in https://github.invalid/r.git https://gitlab.invalid/r.git https://codefloe.invalid/r.git https://codeberg.invalid/r.git; do
+  run_hook origin "$url" "$docs" "$matcher"
 done
-git remote add origin "$work/one.git"
-git remote set-url --add --push origin "$work/one.git"
-git remote set-url --add --push origin "$work/two.git"
-runs() { if [ -e "$work/runs" ]; then paste -sd, "$work/runs"; rm "$work/runs"; fi; }
-head="$(git rev-parse HEAD)"
-hook() { echo "refs/heads/main $head refs/heads/main $1" | sh .githooks/pre-push origin https://example.invalid/repo.git >/dev/null 2>&1; }
-pushed=0
-git push -q origin main >/dev/null 2>&1 || pushed=$?
-check "one push to two addresses succeeds" "0" "$pushed"
-check "and runs the gates once" "matcher service swift kotlin docs" "$(runs)"
-check "and reaches both" "$head $head" "$(git -C "$work/one.git" rev-parse main) $(git -C "$work/two.git" rev-parse main)"
-hook "$lily"
-check "fewer projects, all passed already, run nothing" "" "$(runs)"
-hook 1111111111111111111111111111111111111111
-check "only the project not yet passed runs" "ui" "$(runs)"
-hook 1111111111111111111111111111111111111111
-check "and is remembered with the others" "" "$(runs)"
-echo change >>README.md
-hook "$lily"
-check "an uncommitted change runs them again" "docs" "$(runs)"
-echo new >untracked.txt
-hook "$lily"
-check "an untracked file runs them again" "docs" "$(runs)"
-echo newer >untracked.txt
-hook "$lily"
-check "a change inside an untracked file runs them again" "docs" "$(runs)"
-(export EPR_CI_ALLOW_SKIP=1 && hook "$lily")
-check "a pass that allows skips is another pass" "docs" "$(runs)"
-hook "$lily"
-check "and does not stand for one that does not" "docs" "$(runs)"
-touch -t 202001010000 target/ci-local/pre-push-passed
-hook "$lily"
-check "an old pass is not used" "docs" "$(runs)"
-rm target/ci-local/pre-push-passed
-touch "$work/fail"
-failed=0
-hook "$lily" || failed=$?
-check "a failure stops the push" "1" "$failed"
-runs >/dev/null
-hook "$lily" || true
-check "and is not remembered as a pass" "docs" "$(runs)"
-rm "$work/fail"
-touch "$work/edit"
-hook "$lily"
-rm "$work/edit"
-runs >/dev/null
-hook "$lily"
-check "a pass during which a file changed is not remembered" "docs" "$(runs)"
+check "4-mirror push runs gates only once" "1" "$(wc -l <"$runs_log" | tr -d ' ')"
+check "default mode is --smoke with matcher docs" "--smoke|matcher docs" "$(sed -n '1p' "$runs_log")"
+
+# 2. A mirror at an older base commit requiring ui too runs only the missing delta (`ui`).
+run_hook origin https://codeberg.invalid/r.git "$matcher" "$ui"
+check "older-mirror push runs only missing delta" "2" "$(wc -l <"$runs_log" | tr -d ' ')"
+check "delta run checks only ui" "--smoke|ui" "$(sed -n '2p' "$runs_log")"
+
+# 3. Failed gate leaves no stamp and re-runs on the next push.
+: >"$runs_log"
+rm -f "$stamp_file"
+rc=0
+printf 'refs/heads/main %s refs/heads/main %s\n' "$matcher" "$docs" |
+  FAKE_FAIL=1 EPR_PRE_PUSH_RUNNER="sh $fake_runner" EPR_PRE_PUSH_STAMP="$stamp_file" \
+  sh .githooks/pre-push origin https://github.invalid/r.git >/dev/null 2>&1 || rc=$?
+check "failed runner exits 1" "1" "$rc"
+check "failed run writes no stamp" "no" "$([ -e "$stamp_file" ] && echo yes || echo no)"
+: >"$runs_log"
+run_hook origin https://github.invalid/r.git "$docs" "$matcher"
+check "retry after failure runs again" "1" "$(wc -l <"$runs_log" | tr -d ' ')"
+
+# 4. Dirtying the working tree invalidates the stamp.
+echo "// change" >>README.md
+run_hook origin https://gitlab.invalid/r.git "$docs" "$matcher"
+check "dirty working tree invalidates stamp" "2" "$(wc -l <"$runs_log" | tr -d ' ')"
+git checkout -- README.md
+
+# 4b. Untracked file and EPR_CI_ALLOW_SKIP=1 invalidate the stamp.
+echo "new" >untracked.txt
+run_hook origin https://gitlab.invalid/r.git "$docs" "$matcher"
+check "untracked file invalidates stamp" "3" "$(wc -l <"$runs_log" | tr -d ' ')"
+echo "newer" >untracked.txt
+run_hook origin https://gitlab.invalid/r.git "$docs" "$matcher"
+check "untracked file edit invalidates stamp" "4" "$(wc -l <"$runs_log" | tr -d ' ')"
+rm -f untracked.txt
+(export EPR_CI_ALLOW_SKIP=1 && run_hook origin https://gitlab.invalid/r.git "$docs" "$matcher")
+check "EPR_CI_ALLOW_SKIP=1 invalidates stamp" "5" "$(wc -l <"$runs_log" | tr -d ' ')"
+
+# 5. Switching EPR_PRE_PUSH_MODE=fast invalidates a smoke stamp.
+EPR_PRE_PUSH_MODE=fast run_hook origin https://github.invalid/r.git "$docs" "$matcher"
+check "mode change invalidates stamp" "6" "$(wc -l <"$runs_log" | tr -d ' ')"
+check "fast mode passes --fast" "--fast|matcher docs" "$(sed -n '6p' "$runs_log")"
+
+# 6. EPR_PRE_PUSH_MODE=off skips without running.
+EPR_PRE_PUSH_MODE=off run_hook origin https://github.invalid/r.git "$docs" "$matcher"
+check "EPR_PRE_PUSH_MODE=off skips runner" "6" "$(wc -l <"$runs_log" | tr -d ' ')"
 
 cd "$root"
 check "EPR_CI_ONLY narrows --list" "matcher-fmt matcher-clippy matcher-clippy-arithmetic matcher-test matcher-doc matcher-bench coverage-matcher" \

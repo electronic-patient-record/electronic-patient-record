@@ -695,7 +695,7 @@ and saturation never are.
 
 ## Enforcement
 
-- **RCA-ENF-1. Lints.** The workspace MUST configure Clippy lints in `Cargo.toml` and run Clippy in CI with
+- **RCA-ENF-1. Lints.** The workspace MUST configure Clippy lints in `Cargo.toml` (or, for lints that tests are exempt from under `RCA-SCOPE-4`, via `#![cfg_attr(not(test), deny(...))]` in library crate roots and `#![deny(...)]` in binary entrypoints so `--all-targets` and `--lib --bins` share one Cargo fingerprint cache) and run Clippy in CI with
   `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
 
   ```toml

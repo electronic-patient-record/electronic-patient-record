@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect, vi } from "vitest";
 import type { Auth } from "../../src/lib/auth";
 import { AuthUnavailableError } from "../../src/lib/auth";

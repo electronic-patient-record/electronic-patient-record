@@ -1,14 +1,14 @@
 # Local CI/CD: more of the checking on our own machine (LC)
 
 **Status: a proposal from a research pass (plan.md §26, 2026-11-04). Nothing here is built; no tool was installed or run.** It says how the repository's checks could run
-locally first with GitHub as a second, independent witness, and what that does and does not prove. Tasks: `LC-1` to `LC-13` in [`../tasks.md`](../tasks.md).
+locally first with GitHub as a second, independent witness, and what that does and does not prove. Normative optimization rules (`TO-*`) live in [tests/optimizations/index.md](tests/optimizations/index.md); tasks `LC-1` to `LC-27` live in [`../tasks.md`](../tasks.md).
 
 ## Where the checking happens today
 
 | Tier | What runs | Where | Source |
 |---|---|---|---|
 | 0 | UI lint, `cargo fmt --check`, generated docs, links, only for staged files | the author's machine, on commit | `.githooks/pre-commit` |
-| 0b | `scripts/ci-local.sh --fast` for the projects the pushed commits touch | the author's machine, on push | `.githooks/pre-push` (LC-5) |
+| 0b | `scripts/ci-local.sh --smoke` (`--fast`/`--full`/`off` via `EPR_PRE_PUSH_MODE`) for the changed projects, deduplicated across mirror `pushurl`s | the author's machine, on push | `.githooks/pre-push` (LC-5, LC-23) |
 | 1 | The gates in AGENTS.md: fmt, clippy, tests, docs, UI lint, check, unit and browser tests | the author's machine, by hand before a push | AGENTS.md "Gates" |
 | 2 | Fifteen jobs behind one required check, `ci-ok`; a clean x86-64 Linux machine each time | GitHub Actions on `ubuntu-latest` | `.github/workflows/ci.yml` |
 | 3 | The release build on a version tag (see "Releases" below) | GitHub Actions | `.github/workflows/release.yml` |
@@ -60,11 +60,33 @@ Successful runs: wall time **median 13.4 min, p90 15.6, max 38.3**. Job minutes 
 
 **Not measured:** minutes are start to end, not GitHub's per-job rounding up; queue time before a job starts is not in these numbers (it is where a platform slowdown would show); one 38.3-minute wall time was not looked into.
 
-## One command (LC-2, built 2026-11-05)
+## One command (LC-2, built 2026-11-05; `--smoke` and `--changed` added 2026-12-18, LC-27)
 
-`sh scripts/ci-local.sh --fast` runs fmt, clippy, the docs, the database-free tests, the UI's lint, type checks and unit tests, and the document checks. `--full` adds the database tests, the UI browser tests, the FHIR validator and both container builds. `--list` names the gates.
+`sh scripts/ci-local.sh --smoke` runs cheap-first smoke checks and stops on the first failure (`--keep-going` overrides):
+formatting (`matcher-fmt`, `service-fmt`), checked-arithmetic grep (`service-checked-arithmetic`), UI lint (`ui-lint`),
+fast repository document checks, single-pass production clippy/type checks (`matcher-clippy-arithmetic`,
+`service-clippy-arithmetic`, `ui-check`), and fast unit/smoke tests (`matcher-test-smoke`, skipping the 7 exhaustive
+property/grid loops; `service-test-smoke`, `--workspace --lib` without linking `tests/main.rs` or building `rustdoc`;
+`ui-unit`; mobile unit tests when selected). It defers integration test binaries, exhaustive matcher grids, `rustdoc`,
+database/browser/container suites and Podman/Postgres script drills to `--fast`, `--full`, and free GitHub Actions CI.
 
-It prints a table of gate, result and seconds, keeps each gate's output in `target/ci-local/`, and runs every gate even after a failure, so one run shows everything that is wrong. It exits 0 when all passed, 1 when a gate failed, and 2 when a gate could not run. A gate that cannot run says `SKIP` and why, and that fails the run, so nothing is skipped silently. `EPR_CI_ALLOW_SKIP=1` lets it exit 0; the table still shows the skip.
+`sh scripts/ci-local.sh --changed [base]` inspects uncommitted working-tree files when dirty (otherwise `HEAD~1..HEAD`,
+or `<base>..HEAD` plus working tree when `<base>` or `upstream` is given), selects only the affected local projects
+via `scripts/ci-changes.sh --local-projects`, and defaults to `--smoke` when no mode flag (`--smoke`, `--fast`,
+`--full`, `--list`) is passed. When nothing changed, it exits 0 without compiling or testing anything.
+
+`sh scripts/ci-local.sh --fast` runs fmt, clippy, the docs, the database-free tests, the UI's lint, type checks and unit tests, and the document checks. `--full` adds the database tests, the UI browser tests, the FHIR validator and both container builds. `--list` names the gates (combinable with `--smoke`, `--fast`, `--changed`).
+
+Measured warm on macOS (`arm64`, 2026-12-18):
+
+| Slice (`sh scripts/ci-local.sh --smoke`) | Wall s | User CPU s | Sys CPU s |
+|---|---|---|---|
+| `EPR_CI_ONLY=docs` | 3.36 | 2.36 | 0.60 |
+| `EPR_CI_ONLY=matcher` | 3.35 | 1.23 | 1.05 |
+| `EPR_CI_ONLY=service` | 22.14 | 15.26 | 4.40 |
+| `EPR_CI_ONLY=ui` | 23.94 | 34.16 | 5.45 |
+
+It prints a table of gate, result and seconds, keeps each gate's output in `target/ci-local/`, and in `--fast` and `--full` runs every gate even after a failure (`--fail-fast` stops on first failure), so one run shows everything that is wrong. It exits 0 when all passed, 1 when a gate failed, and 2 when a gate could not run. A gate that cannot run says `SKIP` and why, and that fails the run, so nothing is skipped silently. `EPR_CI_ALLOW_SKIP=1` lets it exit 0; the table still shows the skip.
 
 It bypasses the `kache` compiler cache by default, because kache has served stale libraries and fails under load (`EPR_CI_KEEP_CACHE=1` keeps it). The database gates use a scratch database (LC-4, below).
 
@@ -235,10 +257,17 @@ questions: does Rust need checking, the service's binary (LC-22), the UI, the iO
 | CodeQL | per language: Rust or UI (a skipped language still starts a runner for a few seconds) |
 | Docs, secret scan, toolchain pin, hazard log, `ci-ok` | every push |
 
-Files in a project's directory need that project. The UI's `src/` needs Rust too, because the service's risk and grief
-censuses read it. Documents need neither, except the ones a project's tests read (`SECURITY.md`,
-`governance/personal-data-inventory.csv`, `governance/production-readiness.md`, `governance/translation-review.md`,
-`operations/keycloak/`). Any file the script does not know, such as a workflow or a script, needs all five.
+Files in a project's directory need that project. The UI's `src/` sets `ui` and `rust` (`service=false`), so the
+service's risk and grief censuses run in `api` without running Postgres or FHIR. `scripts/load/` sets `rust` and `service`
+(skipping mobile runners); `operations/monitoring/` sets `rust` (skipping DB, FHIR, container and mobile). Documents
+need none of the five, except the ones a project's tests read (`SECURITY.md`, `governance/personal-data-inventory.csv`,
+`governance/production-readiness.md`, `governance/translation-review.md`, `operations/keycloak/`). Any file the script
+does not know, such as a workflow or an unlisted script, sets all five.
+
+With `--local-projects`, `scripts/ci-changes.sh` also prints the local `ci-local.sh` project names (`matcher`, `service`,
+`ui`, `swift`, `kotlin`, `docs`) for a set of changed paths, deferring cross-project Rust census checks for UI/matcher-only
+changes to GitHub Actions CI so local UI edits do not compile Rust. (`--needs-script-docs` reports whether script
+harnesses, hooks, workflows, monitoring or tutorials changed.)
 
 **Locally (MP-4).** `ci-local.sh` knows the projects `swift` and `kotlin`: `mobile-swift-test` and `mobile-kotlin-test` run
 in `--fast`, the two builds in `--full`. A machine without Xcode, or without a JDK and the Android SDK, shows those gates
@@ -285,8 +314,7 @@ UI job, pnpm audit and CodeQL for JavaScript) and about 21 on a UI-only push. Th
 average, some 16% of LC-1's median**. The wall time of a code push does not change: the container build still sets
 it. The estimate takes one run's job times as typical and the last 200 commits as the future mix.
 
-**Not done:** the pre-push hook (LC-5) still maps files by directory and does not use `ci-changes.sh`, so a change to
-`SECURITY.md` alone runs only the document checks before a push. The census sees only literal paths; a path built at
+**Not done:** the census sees only literal paths; a path built at
 run time would escape it, and the nightly run is then the backstop.
 
 ## A preflight (LC-12, built 2026-11-15)
@@ -317,23 +345,23 @@ twice. With port 4183 really taken, `--full` stopped in 1 s with the message and
 **Not done:** the thresholds (30 s, 16,000 MB, 20 GB) are judgements from the failures seen, not measured limits. The
 VM checks were tried only on macOS with `applehv`. A remote `DB_URL` is not checked; the database gates find it.
 
-## A pre-push hook (LC-5, built 2026-11-14)
+## A pre-push hook (LC-5, built 2026-11-14; smoke default and ci-changes classifier, LC-23, 2026-12-18)
 
-`.githooks/pre-push` runs `sh scripts/ci-local.sh --fast` before each push, for the projects the pushed commits touch,
-and `scripts/install-hooks.sh` installs it with the pre-commit hook. For each ref git pushes it lists the files changed
-since the remote's commit, or since where a new branch left `origin/main`. A file under a project's directory selects
-that project, `rust-toolchain.toml` selects both Rust projects, and the document checks run whenever anything is
-pushed. A deleted branch, or a push with no new commits, checks nothing. When the remote's commit is not in the clone
-(fetch first), every project is checked. `git push --no-verify` skips it once.
+`.githooks/pre-push` classifies the files changed between the remote's commit (or `merge-base` with `origin/main` for a
+new branch) and the local commit via `scripts/ci-changes.sh --local-projects`, adds `docs` whenever commits are pushed,
+and runs `sh scripts/ci-local.sh --smoke` by default (`EPR_PRE_PUSH_MODE=smoke|fast|full|off`; `scripts/install-hooks.sh`
+installs it with the pre-commit hook). A deleted branch, or a push with no new commits, checks nothing. When the remote's
+commit is not in the clone (fetch first), every project is checked. `git push --no-verify` or `EPR_PRE_PUSH_MODE=off`
+skips it once.
 
-**A pass is remembered, so that a push to the mirrors runs the gates once (LC-23, 2026-12-18).** `origin` has four push
-addresses and git runs the hook once for each, so one push ran the same gates four times. The hook now keeps which
-projects passed in `target/ci-local/pre-push-passed`, with a hash of what was checked: the commit, the uncommitted
-changes, the untracked files and what is in them, and `EPR_CI_ALLOW_SKIP` and `EPR_CI_KEEP_CACHE`. A project that passed in
-that same state less than an hour ago is not run again; anything else is. A failure is not remembered, nor is a pass
-during which a file changed. Ignored files (`node_modules`, `target`) and the tools' versions are not in the hash, which
-is why a pass lasts only an hour. Remove the file to run the gates again. `scripts/test_pre_push.sh` makes one real push
-to two throwaway repositories and counts the runs; with the earlier hook it counts two.
+**Mirror deduplication (LC-23).** Pushing to `origin` across the four configured `pushurl` mirrors (GitHub, GitLab,
+CodeFloe, Codeberg) invokes `.githooks/pre-push` once per destination. The hook hashes `mode`, `EPR_SMOKE_SCRIPT_TESTS`,
+`EPR_CI_ALLOW_SKIP`, `EPR_CI_KEEP_CACHE`, `HEAD`, `git status --porcelain`, `git diff --binary HEAD`, untracked file
+hashes, and `.private-identifiers.local` (when present) into `target/ci-local/pre-push.stamp` alongside the verified
+projects (`EPR_PRE_PUSH_NO_CACHE=1` bypasses it). When a subsequent mirror push shares the exact same fingerprint:
+- if all needed projects are already stamped, the hook skips the duplicate run;
+- if an older mirror needs extra projects, only the missing delta projects run and the union is recorded;
+- a failed gate leaves no new stamp, and any working-tree, `HEAD`, or mode change invalidates it.
 
 `ci-local.sh` takes the selection as `EPR_CI_ONLY` (`matcher`, `service`, `ui`, `docs`, space-separated). A gate left
 out shows in the table as `off`, so a narrowed run never reads as a whole one, and an unknown project is refused (exit 64).
@@ -402,3 +430,16 @@ internal URL, account or tenant id, or personal token. A secret scanner (gitleak
 The baseline (LC-1), every spike (LC-8 to LC-10) and every speed-up are unmeasured. Service-container support in `act`, Forgejo and Woodpecker, hosted-runner prices, the licence terms of running CodeQL locally and the effect of arm64 against x86-64 on our tests were not checked.
 
 **Test programs folded, and what it saved (measured 2026-11-24).** The service's integration tests were 44 programs and are now 2 (`suite`, and `fhir_validator` because it needs Java). After a one-line edit to `src/lib.rs`, rebuilding every test program with the compile-cache wrapper off took 26.3 s wall and 86.8 s CPU, against 28.7 s and 121.3 s with 16 programs earlier the same day (measured at 3 programs; `mllp_feed` has joined the suite since). So the wall-clock saving from the last 13 programs was about 9%, and the CPU saving about 28%: the link is not the whole cost, and the library itself, rebuilt for every test, is most of it. The 273 s figure from 2026-11-23 was a different measurement (a cold rebuild) and is not comparable. Not measured: a cold rebuild of the folded layout, or the effect on `cargo test` startup of one larger program.
+
+## Fingerprint sharing and pure-CPU test speed-ups (LC-26, built 2026-12-18)
+
+Measured on macOS (`arm64`) before and after `LC-26`:
+
+- **Clippy fingerprint sharing (`RCA-ENF-1` in crate roots).** Passing the 16 arithmetic, conversion and allow-attribute `-D` flags only on the CLI in `service-clippy-arithmetic.sh` and `matcher-clippy-arithmetic.sh` invalidated Cargo's fingerprint cache against `service-clippy.sh` and `matcher-clippy.sh` on every consecutive run (`11.24 s` + `13.70 s` real, `3.24 s` user CPU on the service; `43.00 s` + `0.51 s` real on the matcher). Moving those 16 lints into `#![cfg_attr(not(test), deny(...))]` in the library crate roots (`src/lib.rs`, `electronic-patient-record-domain/src/lib.rs`, matcher `src/lib.rs`) and `#![deny(...)]` in the binary entrypoints (`src/bin/main.rs`, matcher `src/main.rs`) keeps tests exempt (`RCA-SCOPE-4`) while letting both clippy gates run with `-D warnings`: warm consecutive runs dropped to **`0.41 s` + `0.41 s` real (`0.23 s` user CPU, zero crates re-checked)** on the service and **`0.24 s` + `0.21 s` real (`0.08 s` user CPU, zero crates re-checked)** on the matcher.
+- **`CC`/`CXX` environment stability in `scripts/ci-local.sh`.** Instead of unconditionally exporting `CC=/usr/bin/cc` and `CXX=/usr/bin/c++` (which triggered `cc-rs` `rerun-if-env-changed=CC` rebuilds of native dependencies whenever alternating with shell `cargo` runs), `ci-local.sh` now unsets `CC`/`CXX`/`HOST_CC`/`HOST_CXX` only when they reference `kache`, and `unset`s `RUSTC_WRAPPER`.
+- **Policy matrix test allocations (`electronic-patient-record-domain`).** `policy::tests::invariants_hold_across_the_whole_matrix` exercises all 8,093,952 cells (150,864 allows, now pinned); hoisting `Request` construction outside the inner 4 loops, reusing one `BreakGlass` allocation, borrowing `Obligation::Mask` without cloning a `BTreeSet` per cell, and formatting diagnostic strings lazily cut the warm test from **`13.37 s` (`4.85 s` user CPU, test `11.11 s`)** to **`3.07 s` (`1.24 s` user CPU, test `1.48 s`)**.
+- **Matcher test optimization.** Adding `[profile.dev.package."*"] opt-level = 2` and `[profile.test] opt-level = 1` (`overflow-checks = true`) in `electronic-patient-record-matcher-with-rust/Cargo.toml` and checking upper-triangle pairs (`&people[i..]`) in `matching::compare_is_symmetric_over_a_grid` cut warm `matcher-test.sh` from **`53.36 s` (`22.67 s` user CPU)** to **`4.30 s` (`3.55 s` user CPU)** across all 157 tests.
+- **Pure non-DOM Vitest suites on Node.** Adding `// @vitest-environment node` to 51 more pure TypeScript unit test files (keeping `hooks-server.test.ts`, `i18n-server.test.ts` and DOM/Svelte suites on `jsdom`) cut `ui-unit.sh --coverage` from **`43.19 s` (`40.54 s` user CPU)** to **`37.56 s` (`26.55 s` user CPU)** with identical 78 passed / 1 skipped files, 882 passed / 2 skipped tests, and 99.45% line / 96.27% branch coverage.
+- **Status generator.** Replacing the 122-`grep` subprocess loop in `scripts/generate-status.sh` with a single `awk` pass cut `--check` from **`1.81 s` (`0.45 s` user)** to **`0.87 s` (`0.17 s` user)**.
+
+**Not done:** `opt-level = 1` was not turned on for `[profile.test]` in `electronic-patient-record-service-with-rust/Cargo.toml` (where 450+ dependencies and `fhir-r4`/`fhir-r5` would increase test compile time); `service-database.sh` sharding (`LC-24`) was not measured.

@@ -584,6 +584,42 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added:** `GET /fhir/R4/Condition/{id}` and `/fhir/R5/Condition/{id}`: the same resource the search gives, through the same role, care relationship, purpose, consent, withholding and audit row. After a merge the subject is the surviving record. A problem entered in error answers with its id, version and that it is withdrawn. One withheld from the reader is the same 404 as an id that is not there (H-066).
 - **Not done / not verified:** no FHIR receiver has read it. There is no history read and nothing can be written. A 404 does not say whether something is withheld. A read of one `Device` by id still names the record that was merged away: fixed in the entry on that.
 
+## 2026-12-19 - Specify test and local CI optimizations (TO)
+
+- **Changed:**
+  - Added [`spec/tests/optimizations/index.md`](spec/tests/optimizations/index.md) (`TO-SAFE-*`, `TO-TIER-*`, `TO-CHG-*`, `TO-RUST-*`, `TO-CPU-*`, `TO-UI-*`, `TO-DB-*`, `TO-MOB-*`, `TO-HOOK-*`, `TO-VER-*`, `TO-OPEN-*`) specifying the repository's smoke-first, change-scoped, cache-preserving, pure-CPU, Vitest `node`, and 4-mirror pre-push optimizations.
+  - Linked the specification from [`spec/index.md`](spec/index.md), [`spec/11-testing-strategy.md`](spec/11-testing-strategy.md), [`spec/local-ci.md`](spec/local-ci.md), and [`scripts/generate-llms.py`](scripts/generate-llms.py) (`llms.txt`, `llms.json`).
+- **Not done / not verified:** documentation-only specification change; runtime timings cited are the 2026-12-18 measurements from `6206d1634` (`LC-26`), `cf466adc7` (`LC-27`), and `553105fc1` (`LC-23`), not re-timed under a fresh full run (`ci-local.sh --full`). Not clinical: no rule, threshold or clinical wording changed.
+
+## 2026-12-18 - Default pre-push hook to --smoke and use ci-changes classifier (LC-23)
+
+- **Changed:**
+  - Updated `.githooks/pre-push` to classify pushed paths via `scripts/ci-changes.sh --local-projects`, default to `--smoke` (`EPR_PRE_PUSH_MODE=smoke|fast|full|off`), and store a SHA-256 fingerprint (mode, script-test flag, `EPR_CI_ALLOW_SKIP`, `EPR_CI_KEEP_CACHE`, `HEAD`, `git status --porcelain`, `git diff --binary HEAD`, untracked file hashes, and `.private-identifiers.local` when present) + verified project list in `target/ci-local/pre-push.stamp` (older mirrors needing extra projects run only the missing delta).
+  - Extended `scripts/test_pre_push.sh` with `CHANGELOG.md`, `SECURITY.md`, 4-mirror deduplication, older-mirror delta execution, failed-run retry, dirty-tree, untracked-file, `EPR_CI_ALLOW_SKIP` and mode-change invalidation tests.
+  - Updated `governance/private-identifiers-allowed.txt`, `spec/local-ci.md`, `tasks.md` and `AGENTS.md`.
+- **Not done / not verified:** not exercised against live remote repositories on a multi-remote `git push`. Not clinical: no rule, threshold or clinical wording changed.
+
+## 2026-12-18 - Add --smoke, --changed, and local path classifier (LC-27)
+
+- **Changed:**
+  - Added `--local-projects` and `--needs-script-docs` modes to `scripts/ci-changes.sh` (preserving EPR-specific cross-read rules including `relative_history.rs`, `problem.rs` and `openapi.json`, setting `service=false` on UI `src/` and `operations/monitoring/*`, and routing `scripts/load/*` to `rust` + `service`); updated `scripts/test_ci_changes.sh` with `--local-projects`, `--needs-script-docs`, and `#[ignore]` external-read checks.
+  - Added `--smoke` (cheap-first, fail-fast by default; `--keep-going` overrides) and `--changed [base]` (classifies working-tree or commit-range files via `scripts/ci-changes.sh --local-projects`, defaulting to `--smoke`) to `scripts/ci-local.sh`, deferring integration binaries, exhaustive matcher property grids, `rustdoc`, database, browser and container suites to `--fast`, `--full` and free GitHub Actions CI.
+  - Added `scripts/test_ci_local.sh` and wired it into `scripts/gates/docs-hooks.sh`.
+  - Updated `spec/local-ci.md`, `AGENTS.md`, `CONTRIBUTING.md`, `scripts/generate-llms.py`, `llms.txt` and `llms.json`.
+  - Measured warm `--smoke` runs: `docs` 3.36 s (2.36 s user), `matcher` 3.35 s (1.23 s user), `service` 22.14 s (15.26 s user), `ui` 23.94 s (34.16 s user).
+- **Not done / not verified:** `--smoke` skips `tests/main.rs` integration/census tests and `rustdoc` locally, relying on `--fast` or GitHub Actions CI; `--changed upstream` was not tested against a live remote tracking branch; GitHub Actions CI was not run. Not clinical: no rule, threshold or clinical wording changed.
+
+## 2026-12-18 - Eliminate Cargo clippy cache ping-pong and speed up pure-CPU tests (LC-26)
+
+- **Changed:**
+  - Moved the 16 `RCA-ENF-1` arithmetic, conversion and allow-attribute lints into `#![cfg_attr(not(test), deny(...))]` in the service, domain and matcher `lib.rs` crate roots and `#![deny(...)]` in `src/bin/main.rs` and matcher `src/main.rs`, and simplified `scripts/gates/service-clippy-arithmetic.sh` and `matcher-clippy-arithmetic.sh` to `-- -D warnings` so they share Cargo's fingerprint cache with `*-clippy.sh` (`11.24 s + 13.70 s` / `3.24 s` user CPU -> `0.41 s + 0.41 s` / `0.23 s` user CPU warm on the service, 0 crates re-checked).
+  - Stopped `scripts/ci-local.sh` from unconditionally exporting `CC`/`CXX`/`HOST_CC`/`HOST_CXX` when `kache` is not active (avoiding `cc-rs` rebuilds of native dependencies) and `unset` `RUSTC_WRAPPER`.
+  - Refactored `policy::tests::invariants_hold_across_the_whole_matrix` to reuse `Request` and `BreakGlass` allocations, borrow `Obligation::Mask`, format diagnostics lazily and assert `allows == 150_864` (`13.37 s` / `4.85 s` user CPU -> `3.07 s` / `1.24 s` user CPU warm).
+  - Added `[profile.dev.package."*"] opt-level = 2` and `[profile.test] opt-level = 1` (`overflow-checks = true`) in `electronic-patient-record-matcher-with-rust/Cargo.toml` and upper-triangle iteration in `matching::compare_is_symmetric_over_a_grid` (`matcher-test.sh` warm `53.36 s` / `22.67 s` user CPU -> `4.30 s` / `3.55 s` user CPU).
+  - Added `// @vitest-environment node` to 51 more pure TypeScript unit test files (`ui-unit.sh --coverage` `43.19 s` / `40.54 s` user -> `37.56 s` / `26.55 s` user CPU, 78 passed / 1 skipped files, 882 passed / 2 skipped tests, 99.45% line / 96.27% branch coverage).
+  - Replaced the 122-`grep` loop in `scripts/generate-status.sh` with a single `awk` pass (`1.81 s` -> `0.87 s`).
+- **Not done / not verified:** `[profile.test] opt-level = 1` was not enabled on the service workspace; `hooks-server.test.ts` and `i18n-server.test.ts` remain on `jsdom`; GitHub Actions CI was not run. Not clinical: no rule, threshold or clinical wording changed.
+
 ## 2026-12-18 - Who may see an entry: security labels on the screen (EH-8, EH-15, in part)
 
 - **Added, clinical:** each problem and each condition in a relative has "Who may see this" on the patient page: the labels it carries, who added or lifted each, and the forms to do either (H-072, H-073). Before a label is added the form says that the person may no longer see the entry themselves, and cannot lift a label they added. Nothing is chosen for them.
