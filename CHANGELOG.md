@@ -39,6 +39,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added:** acceptance criteria in `spec/mobile-viewability.md` for a lost signal and its return, an entry sent as it went, moving through a ward, failure at night, one hand and gloves; which tasks come first; and a target for reading again after the signal returns.
 - **Not done / not verified:** nothing was built or tried. The times are proposals with no measurement behind them. No nurse has read the list of tasks. A target for queued writes waits for OQ-5.
 
+## 2026-12-19 - A roll-out record template (PM-4)
+
+- **Added:** `governance/clinical-safety/roll-out-record-template.md`: the phases in order, a hold point before each with questions that need evidence, a go or no-go by one named person, the figures that stop a phase set before it starts, and what happened. An unanswered question is a no-go.
+- **Not done / not verified:** no site has used it and no Clinical Safety Officer has read it. The questions come from this repository's own research on other systems' go-lives and not from a published method.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

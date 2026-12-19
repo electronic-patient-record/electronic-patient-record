@@ -1663,7 +1663,7 @@ Ranked in plan.md §29. Nothing here is built. Specs: `spec/clinical-safety/meas
 - [ ] **PM-1 (S) — A measurement protocol.** Definitions pinned from Sinsky et al., normalised per 8 scheduled hours. **Acceptance:** a page in `spec/productivity-measurement/`; OQ-PM1 answered.
 - [ ] **PM-2 (M) — Team-level time measures.** From the audit stream, with a minimum cell size and a plain statement of what they cannot show. **Acceptance:** a report on synthetic data; no staff-level output.
 - [ ] **PM-3 (M) — Timed critical tasks.** Scripts on synthetic patients each release, shared with training. **Acceptance:** a series across two releases.
-- [ ] **PM-4 (S) — A roll-out record.** Order of phases, hold points, go or no-go answers, decision-maker. **Acceptance:** a template in the clinical safety file.
+- [x] **PM-4 (S) — A roll-out record.** **Done 2026-12-19** (written, not tried). Order of phases, hold points, go or no-go answers, decision-maker. **Acceptance:** a template in the clinical safety file.
 - [ ] **PM-5 (M) — Paired measures.** A dashboard that cannot show a speed measure without its paired safety measure. **Acceptance:** a test of that refusal.
 - [ ] **TO-1 (S, clinical) — Training mode cannot be mistaken.** `EPR_ENVIRONMENT` with no default, synthetic marks, a persistent banner, a separate realm, nothing sent outward. **Acceptance:** tests that the service refuses to start without the setting and that training mode reaches no outbound path; a hazard row.
 - [ ] **TO-2 (S) — Synthetic training data.** Seed and reset, documented generator, no real person's data. **Acceptance:** a reset command.
