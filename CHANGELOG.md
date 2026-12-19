@@ -49,6 +49,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added:** a note in `spec/15-roadmap.md`: a staged plan, known defects shared before anyone starts, moved records reconciled, a slow start planned for and measured, and going back kept possible. **NFR-14** asks for the busiest hour of the site, emergency department included, to be tried on its own deployment first.
 - **Not done / not verified:** no site is planned, and nothing in the note has been tried. There is no import to reconcile (DX-1), no list of known defects is generated, and the load figure is each site's to give. The reports behind it are those in this repository's pages on other systems, not read again.
 
+## 2026-12-19 - A catalogue of data rules (DX-4)
+
+- **Added:** `spec/data-quality/rules.csv`: 51 rules with the field, the Kahn category, when each is checked, what happens and its test. The service's tests fail when a named test is gone, or when a code the identity or vital sign checks answer with is not listed. A change to the file runs the service's tests in CI.
+- **Added a missing test:** the codes for a national number that fails its check digit, a placeholder number and an incomplete identifier were sent and no test named them.
+- **Not done / not verified:** the checks on consent, relationships, treatment refusals, decision ability, who speaks, deaths, adjustments, referrals and photographs are not listed yet, and the page says so. No rule has an owner, and no clinician has judged how much a failure matters. No rule changed.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

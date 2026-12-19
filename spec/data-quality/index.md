@@ -1,6 +1,6 @@
 # Data quality assurance and governance
 
-Public-source research read 2026-11-04 plus this repository's own files. A proposal: nothing here is built, and no clinician or data protection officer has reviewed it.
+Public-source research read 2026-11-04 plus this repository's own files. A proposal: only the [rule catalogue](#the-rule-catalogue-dx-4) is built, and no clinician or data protection officer has reviewed it.
 
 Question: what data quality assurance and governance? Quality is not a feature of one screen. It comes from how data is captured ([manual steps](../manual-steps/index.md)), how it arrives ([data exchange](../data-exchange/index.md)), and who answers for it afterwards. See also [audit](../audit/index.md), [patient identity](../patient-identity/index.md), [domain model](../05-domain-model.md) and the [retention schedule](../../governance/retention-schedule.md).
 
@@ -41,9 +41,9 @@ Data quality work normally edits data. Here it cannot. A correction is a new ver
 
 | Need | This project today | Gap |
 | --- | --- | --- |
-| Entry validation | Types and invariants in the Rust service; SNOMED identifier check; HL7 ADT parsing with accept/error/reject | No catalogue of rules; no per-field dictionary |
+| Entry validation | Types and invariants in the Rust service; SNOMED identifier check; HL7 ADT parsing with accept/error/reject; a [catalogue](rules.csv) of the main rules | The catalogue is not complete; no per-field dictionary |
 | Absent is not zero | Stated rule; `null` with reason | Not measured; no census of defaults |
-| Batch DQ checks | None | No jobs, no rule engine, no results store |
+| Batch DQ checks | Four read-only queries run by hand ([data checks](../../operations/data-checks/README.md)) | No jobs, no rule engine, no results store |
 | Duplicate and overlay monitoring | Matcher scores; duplicate check on create; merge and unmerge routes, audited | No scheduled duplicate sweep; no reversal-rate metric; no overlay detection |
 | DQ dashboard | Metrics counters (for example audit append failures) | No clinical-data quality view, no DQMI-style score |
 | Provenance | Planned on every version; audit shape is IHE BALP | Provenance not yet general; no import or transcription roles |
@@ -53,6 +53,21 @@ Data quality work normally edits data. Here it cannot. A correction is a new ver
 | Correction | Append-only versions; amendment requests with open/resolve (migration 15) | Entered-in-error semantics not specified or tested |
 | Issue triage | Hazard log and feed refusal queue | No general DQ issue register |
 | Retention | Draft schedule, periods not set | Not decided; erasure against append-only unresolved |
+
+## The rule catalogue (DX-4)
+
+[`rules.csv`](rules.csv) has one row for each rule: its id, the stable code the service answers with (empty when it answers in
+a sentence), the field, the Kahn category, whether it is checked at entry or in a batch, what happens, the owner, the test and
+the rule in words. The service's tests check that every test named exists, and that the codes of the identity and vital sign
+checks are exactly those listed (`tests/data_rules_census.rs`).
+
+- **Effect, not severity.** The column says what the service does: `refused`, `asks-for-reason` or `listed-for-a-person`. How
+  much a failure matters to a patient is for a clinician, and nobody has judged it.
+- **No rule has an owner yet** (OQ-DQ1), and the column says so.
+- **Batch rules are queries a person runs** ([data checks](../../operations/data-checks/README.md)). None is on a schedule.
+- **It is not every rule.** The checks on consent, care relationships, refusals of treatment, decision ability, who speaks,
+  death reports, adjustments, referrals and photographs are in the code with tests and are not listed, and a missing row for
+  a check that answers in a sentence is not found by the tests.
 
 ## Candidate hazards
 

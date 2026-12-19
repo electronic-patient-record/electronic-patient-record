@@ -756,9 +756,17 @@ mod tests {
         }];
         assert!(validate(&p).is_empty());
         p.identifiers[0].value = "9434765910".into();
+        let codes = |p: &Patient| {
+            validate_coded(p)
+                .iter()
+                .map(|(c, _)| *c)
+                .collect::<Vec<_>>()
+        };
         assert!(validate(&p).iter().any(|e| e.contains("modulus 11")));
+        assert_eq!(codes(&p), ["national_number_check_digit"]);
         // CQ-2: a placeholder passes modulus 11 but is refused, with its own reason.
         p.identifiers[0].value = "000 000 0000".into();
+        assert_eq!(codes(&p), ["national_number_placeholder"]);
         let problems = validate(&p);
         assert!(
             problems.iter().any(|e| e.contains("placeholder")),
@@ -774,7 +782,7 @@ mod tests {
         }];
         assert!(validate(&p).is_empty());
         p.identifiers[0].value = " ".into();
-        assert!(!validate(&p).is_empty());
+        assert_eq!(codes(&p), ["identifier_incomplete"]);
     }
 
     #[test]
