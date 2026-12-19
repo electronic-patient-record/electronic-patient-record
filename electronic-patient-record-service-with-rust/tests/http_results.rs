@@ -241,9 +241,10 @@ async fn a_sign_off_names_the_version_and_a_change_reopens_it() {
             StatusCode::UNPROCESSABLE_ENTITY
         );
 
-        // The audit trail names records and versions, never the test or a value.
+        // The audit trail names records and versions, never the test or a value. Without the time of the read, whose digits
+        // can hold a value's by chance ("35.928709" has "5.9" in it), and the request's id.
         let rows = sqlx::query(AssertSqlSafe(format!(
-            "SELECT detail::text AS d FROM audit_events WHERE resource_ref = 'DiagnosticReport' AND patient_ref = 'Patient/{pid}'"
+            "SELECT (detail - 'request_id' - 'as_at')::text AS d FROM audit_events WHERE resource_ref = 'DiagnosticReport' AND patient_ref = 'Patient/{pid}'"
         )))
         .fetch_all(&ctx.pool())
         .await

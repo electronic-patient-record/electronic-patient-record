@@ -191,6 +191,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added to `spec/virtual-ward/index.md`:** what a list of destinations holds, and what it says when a field is missing: room "not known" and never 0, a figure that goes stale, and no choice without a way back if the patient gets worse. It lists and does not rank.
 - **Not done / not verified:** nothing is built. **The virtual wards data set (DAPB4073) was seen only through search summaries**, which do not agree on its status; its fields are not mapped. No virtual ward or discharge team has read the design.
 
+## 2026-12-19 - A results test that failed by the clock (CQ-79)
+
+- **Fixed:** `a_sign_off_names_the_version_and_a_change_reopens_it` checks that the audit trail holds no result value, and searched each row whole. A row's own time can hold "5.9" or "4.1" (35.928709 does), so the test failed now and then with nothing wrong. The time and the request's id are now left out. The other tests that look for a number were read: they already did this, or look for numbers that a time cannot hold.
+- **Checked by breaking it:** a value put into the audit detail still fails it.
+- **Not done / not verified:** earlier red runs were not searched for this cause.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
