@@ -57,6 +57,52 @@ The **queue** is a list a person must clear, in the shape of the feed-refusal qu
 
 **Built so far (2026-11-03): the store only** (`referral_unmatched.rs`, migration 23): the four cases above, the append-only entry and clearance, a hand match that records both ids. No route, policy row, audit row, screen or worklist count exists, so no inbound message can reach it yet, and the team that owns the queue is still undecided. Not designed here: who owns the queue when the sender is another organisation (OQ-PC2's neighbour), how long an uncleared entry may wait (PC-3), and the table for the referral itself (CA-3). A referral id mistyped as another real one cannot be caught by software.
 
+## Every sent item, not only a referral (VC-1)
+
+**A design, proposed 2026-12-19. Nothing here is built.** A discharge summary, a clinic letter or a transfer of care that never
+arrives looks, to the person who sent it, like one that did. The same loop applies to anything clinical that leaves here.
+
+**Four facts, never one.** "Sent" is not "received", and "received" is not "read" or "acted on". The screen says only the last one
+that is known, with its time, and never a later one it has assumed.
+
+| Fact | Who says it | What it does not say |
+|---|---|---|
+| **Waiting to go** | This service: the item is stored and no send has worked | That anyone outside has it |
+| **Delivered** | The receiving system's acknowledgement | That a person has seen it |
+| **Accepted** | A named person or team there takes the action or the patient | That the action is done |
+| **Done, or declined** | The same team, with an outcome or a reason | |
+
+Which facts an item needs depends on what it asks for:
+
+| Item | Closed by | Until then |
+|---|---|---|
+| **For information** (a copy of a letter) | Delivered | The sender's list shows it if it fails or waits too long |
+| **Asks for an action** (a discharge summary asking a practice to repeat a blood test) | Each action accepted or declined, one by one (IW-4) | The action stays with the sending team |
+| **Transfer of care** | Accepted by the receiving team (IW-2) | The sending team stays responsible, and both screens say so |
+| **Referral** | A decline or an outcome, as above | As above |
+
+Rules:
+
+1. **A non-delivery is an item on a list that a named team reads**, and not a line in a log. It says what did not arrive, for whom,
+   where it was going, why if that is known, and since when. It obeys the [budget for generated work](../pathway-design.md#a-budget-for-generated-work-vc-7).
+2. **Silence is a non-delivery.** No acknowledgement within the time the site sets puts it on the list. No time is suggested here.
+   An item waiting because something holds it (a report of death, say) is listed as held, with the reason, and not as failed.
+3. **An item with nowhere to go is listed at once.** No address, no known practice or a recipient that takes no messages is a
+   non-delivery from the first moment (VC-2).
+4. **A person ends it, in one of three ways:** sent again; sent another way (by telephone or on paper, with who took it and when);
+   or not needed, with a reason. Each is a new row and nothing is deleted. Sending again keeps the item's id, so that a recipient
+   can tell a repeat from a second item.
+5. **A correction follows the original.** If a sent item is later corrected or entered in error, each place it went to is owed the
+   correction, and that is a sent item of its own.
+6. **A refusal is not a failure.** An item not sent because the patient refused disclosure is not put on the list as undelivered,
+   where someone might send it by hand. It is recorded as refused, for those who may see that.
+7. **The patient's copy is not proof.** That the patient was given a letter does not close the loop with the practice.
+
+**What exists.** Referrals have the loop, the timeouts and the unmatched queue. The outbox keeps events, attempts and refusals; it
+sends no discharge summary, letter or transfer, because none can be written here yet (EM-8). Nothing lists a failed delivery to a
+clinician. **Not decided:** which team reads the list when the author has left or the ward has closed, and how long is too long
+(OQ-PC2's neighbours). A hazard row is added with the first code.
+
 ## Patient flags: an idea, not a design
 
 The source proposes a `Flag` that **points to** a plan someone else owns (child protection, looked-after status, a risk, a reasonable adjustment) instead of copying it, says who to contact, is not a `Condition`, and notifies the owner when it is read. R4's `Flag` cannot reference a `CarePlan` without an extension, and which extension is "To confirm". Task PC-7 holds the questions; PA-6 already covers reasonable adjustments.

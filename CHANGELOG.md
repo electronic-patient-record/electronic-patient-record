@@ -101,6 +101,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Checked by breaking it:** needs left open, clinical records left open, a search that forgets the refusal and an unlisted route each fail.
 - **Not done / not verified:** hiding a need has its own risk: a person who refused may come without the interpreter they need, and nobody is told (H-048, OQ-VC2). No Clinical Safety Officer or Caldicott guardian has decided it. Unmatched HL7 and referral messages ask about no consent. Nobody checked whether a need was read after a refusal before today; the audit log can show it. The auditor's lists are not read by the test.
 
+## 2026-12-19 - A design for closing every sent item (VC-1)
+
+- **Added to `spec/interoperability/closed-loop-referral.md`:** the referral loop extended to discharge summaries, letters and transfers of care. Waiting, delivered, accepted and done are four facts, and a screen says only the last one known. A non-delivery, silence past the site's time and an item with nowhere to go each go on a list a named team reads, and a person ends it.
+- **Not done / not verified:** a design only. Nothing sends a discharge summary or letter, and no clinician can see a failed delivery. No clinician has read it. The two sources for the task (Dedalus, EMIS) are the pages already in `spec/`, not read again.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
