@@ -37,6 +37,32 @@ A referral loop closes only if the recipient answers. A charity with no EPR and 
 
 Applies beyond grief, for example to a care home or a voluntary service. Nothing is built: this waits for the template model (`XP-12`).
 
+## A budget for generated work (VC-7)
+
+Every item a machine puts on a list costs the person who reads it. A study of 934 physicians found that about 47% of their
+weekly in-basket messages were made by the system, and that more of them went with more burnout
+([Epic](epic/index.md), from a news report of the study). So a rule, a pathway step or a timer that makes work for a person
+must state six things before it is approved, and one that cannot is not switched on:
+
+| It names | Why |
+|---|---|
+| **The reader**: the team whose list it appears on | An item on nobody's list is not a safeguard |
+| **The owner of the rule**: a named person, not the reader, who answers for whether it is worth its cost | A rule with no owner is never withdrawn |
+| **What the reader is to do**, in one line | "For information" is not work and does not go on a work list |
+| **How it ends**: what closes it, and whether it closes itself when the thing is done elsewhere | Otherwise the list only grows |
+| **How many are expected** each day for each reader, estimated on past or synthetic data before it goes live | The dry run of the task rules can give the number |
+| **When it is reviewed**: a date, and the counts looked at then (made, done, cancelled, still open) | An item that most people cancel is noise |
+
+- **The budget is for the reader and not for the rule.** A new rule is weighed against everything that reader already
+  gets. Who sets the figure is for each site; none is suggested here.
+- **The same event makes one item for one reader**, however many rules it meets.
+- **Being over budget never removes an item.** It brings the review forward. Hiding or ranking work because there is too
+  much of it is not allowed here (NFR-12).
+- **An item about possible harm is not exempt** from naming its reader and owner. It matters there most.
+
+**Today:** a task names a team, which is a role (TL-3), so it has a reader. The service does not ask for an owner of the
+rule, an expected number or a review date, and nothing counts what one reader gets in a day.
+
 ## Order of work
 
 Template model and versioning (`XP-12`) after the pathway basics (CA-2) and OQ-CP3; the editor (`XP-13`) after that; pathway analytics (`XP-14`) can start earlier because it reads data that exists.

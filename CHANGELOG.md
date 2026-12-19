@@ -29,6 +29,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Checked by breaking it:** a permission removed, a label shown to one more role and a hand edit each fail the test.
 - **Not done / not verified:** the page lists what a role could be allowed; a request can still be refused for its purpose, relationship, consent or label. Labels were asked for problems only, and the rule is the same one for the other lists. No privacy officer or clinician has read it. No permission changed.
 
+## 2026-12-19 - A budget for generated work (VC-7)
+
+- **Added:** a rule in `spec/pathway-design.md`: whatever makes work for a person automatically names its reader, its owner, what to do, how it ends, how many are expected and when it is reviewed. Being over budget brings the review forward and never hides an item.
+- **Not done / not verified:** it is a rule on paper. The service holds the reader (a team) and none of the rest, and no test asks for them. The study behind it was read in a news report. No clinician has read the rule.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
