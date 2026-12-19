@@ -1673,7 +1673,7 @@ Ranked in plan.md §29. Nothing here is built. Specs: `spec/clinical-safety/meas
 - [ ] **TO-6 (M) — Just-in-time help.** Later, in production, with the same text as the documentation. **Acceptance:** one source for both.
 - [ ] **TO-7 (S) — A role-to-task matrix.** One per setting, from which lessons are listed. **Acceptance:** a matrix in `spec/training/`.
 - [ ] **TO-8 (S, clinical) — A downtime drill pack.** With the downtime extract and paper forms. **Acceptance:** one recorded drill.
-- [ ] **TO-9 (S) — Release notes for trainers.** What changed, per role, so material does not go stale. **Acceptance:** added to the release checklist.
+- [x] **TO-9 (S) — Release notes for trainers.** **Done 2026-12-19** (written, not built or tried). What changed, per role, so material does not go stale. **Acceptance:** added to the release checklist.
 
 ## Research 2026-11-04 — system quality attributes
 

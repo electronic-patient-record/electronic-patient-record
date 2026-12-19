@@ -65,6 +65,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added:** a design in `spec/data-exchange/index.md`: an import is a run with its files, mapping, operator and a second person's approval; its counts must add up or it has failed; every imported version names its run and row; and nothing is made from an empty field.
 - **Not done / not verified:** nothing is built, and no real extract was looked at. OQ-DE1, OQ-DE5 and OQ-DE6 stay open. The hazards are still candidates and not in the hazard log.
 
+## 2026-12-19 - A release checklist, with notes for trainers (TO-9)
+
+- **Added:** `operations/release/checklist.md`. There was no checklist to add to. It asks for a page for trainers with each release: what changed for each role, what looks the same and behaves differently, and which lesson is now wrong.
+- **Not done / not verified:** no release has used it, no trainer has read it, and nothing checks that the page was written. No page was written for the releases already made.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
