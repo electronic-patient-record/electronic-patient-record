@@ -145,6 +145,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added to `spec/access-control/index.md`:** what a proxy record holds today, and what it lacks: the relation apart from the authority, an advocate, a start and a condition, the document that was seen, limits in it, what is hidden from whom, and a child growing up. Seeing, speaking for and deciding are separate.
 - **Not done / not verified:** nothing is built. No lawyer, advocate, attorney or person with a proxy has read it. What each authority gives differs by country and was not researched again here.
 
+## 2026-12-19 - A report on the identity queues and merges (SM-3)
+
+- **Added:** `operations/reports/identity-measures.sql`, a read-only query a person at the site runs: what waits in the referral and feed queues and for how long, merges and unmerges in the last 12 months, and merges since undone. Where there is no figure it says why: an age when nothing waits, a rate with no patients, and four figures the record cannot give.
+- **Small numbers are shown here,** unlike in the referral report, because one wrong merge is what it looks for. It names nobody, and it is not for publishing.
+- **Checked by breaking it:** a handled message still counted as waiting, practice merges counted, a rate or an age of zero where there is none, a merge called undone for another one's reversal, and "no data" shown as zero each fail.
+- **Not done / not verified:** **duplicates are not counted** (M-03): that needs the matcher run over the stored records, which nothing does. Why a merge was undone is kept in words, so "found to be two people" has no count. Not run on a site's data, and no Clinical Safety Officer has read it. It sets no limit and changes no hazard.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
