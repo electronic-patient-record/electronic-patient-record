@@ -57,3 +57,45 @@ Targets, not measurements. Nothing here has been measured yet. Where the field s
 - **NFR-12 Support only.** No score, rank or priority computed here may reduce what a patient is offered, hide a patient from a list or delay their care; a score asks a person to look. A tripwire test fails when a migration names a column like `score`, `rank`, `deprioritise`, `suppress`, `withhold` or `overbook` without a written reason. It reads names, not behaviour, so it is not proof (PA-3).
 - **NFR-14 Peak load at go-live.** Before a site starts, the service meets NFR-2 at the busiest hour that site has recorded, its emergency department included, with the extra reading and searching of a first week added. The site gives its figures; the test is run on the deployment it will use. Not met: the only load figures are one laptop run ([BENCHMARKS.md](../BENCHMARKS.md)), and no emergency department function is built.
 - **NFR-11 Supply chain.** Pinned toolchain; Dependabot; licences allow-listed; SBOM on release.
+
+### 7.1 Degraded mode: when the service is slow or cannot be reached (VC-4)
+
+**Partly built, and no clinician has read it.** An outage is not one state. Each row says what a clinician is told, because the
+danger is a page that looks normal and is not (H-016, H-102).
+
+| State | What the clinician must see | Today |
+|---|---|---|
+| **Slow** | That it is still working, and after a few seconds that it is slow. Never an empty list while waiting | The proxy gives the service 30 seconds and then says that it failed. Nothing says "slow" before that |
+| **A read fails with the record open** | The record stays, with the time it was read and an alert that it may not be current | Built on the record page and "my record" (EC-12) |
+| **One part fails and the rest works** | That part says that it could not be read. Never "none" | Built for lists whose answer is not what was expected (CQ-32) |
+| **A write gets no answer** | "It is not known whether this was saved", and a retry that cannot save it twice | Built for creates that carry an idempotency key, and for the words (CQ-44) |
+| **The service answers and its database does not** | The service is down, and when to try again. A write was not kept | 503 with `Retry-After`; the health answer names what is down (PX-5) |
+| **Reads work and writes do not** | "You can read and not write", on every page, before anyone has typed a page of notes | **Not built.** There is no read-only mode |
+| **The service cannot be reached** | What to use instead, on a page that does not need it | **Not built.** No snapshot exists (CA-7, [design](downtime-snapshot/index.md)) |
+| **It is back** | That it is back, since when, and what was recorded on paper is still to be entered | **Not built** in the screens. The [procedure](../operations/downtime/README.md) covers it on paper |
+
+1. **The words name the state and what to do,** and not a code. The same state has the same words on every page.
+2. **Unsaved text is not lost** when a write fails. The page keeps it and says that it is only on this screen.
+3. **Nothing is shown from memory as if it were current.** A copy always carries its time.
+4. **A slow safety check does not pass silently.** If the duplicate check, an allergy or a refusal could not be read, the page says
+   that it was not checked, and the person decides.
+5. **Planned downtime is announced on the screen beforehand,** with the start and the expected end (not built).
+
+**Questions from public audits, answered for this project.** In September 2024 the United States Veterans Affairs inspector general
+reported on 826 major incidents of one record system over about three and a half years, some 1,909 hours in all
+([report 22-03591-231](https://www.oversight.gov/sites/default/files/documents/reports/2024-10/VAOIG-22-03591-231.pdf), known here from a search summary and press coverage; the
+report was not read).
+
+| Its finding, as a question | Here |
+|---|---|
+| Were the downtime procedures agreed before the system went live? (There, they were signed more than three years after.) | A [draft](../operations/downtime/README.md) exists and nobody has agreed it. [Going live](15-roadmap.md) needs it agreed first |
+| Is there a backup system that clinicians have been trained to use? | No |
+| Does everyone know the procedure? | No. There is no exercise and no training |
+| Are incidents ranked and notified the same way each time? | No. The [runbook](../operations/monitoring/runbook.md) lists alerts for an operator and has no words for telling clinicians |
+| Can the site see the supplier's incident data as it happens? | The metrics and health answers are the site's own. How a host would share its data is not written |
+| Do reports afterwards have enough detail to learn from? | No form for one exists |
+| Are changes kept from causing incidents? | Tests and a [release checklist](../operations/release/checklist.md), used on no real site |
+
+**OQ-5 stays open.** This section covers reading less and saying so. Entering data with no connection is a separate decision and is
+not assumed here.
+

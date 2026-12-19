@@ -175,6 +175,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Checked by breaking it:** no date, a past date and a second entry with no date of its own each fail.
 - **Not done / not verified:** the ignore itself stays, because the lockfile still has 4.0.7. Whether 4.0.8 is out was not looked up. The test proves that a date is written and not that the reason is right.
 
+## 2026-12-19 - What a clinician sees when the service is slow or down (VC-4)
+
+- **Added to `spec/07-non-functional-requirements.md` 7.1:** eight states from "slow" to "it is back", with what the clinician must see and what is there today, and an inspector general's findings on another system's outages put as questions to this one. Most of the answers here are "no".
+- **Not built, and now said in one place:** a message that the service is slow, a read-only mode, anything to use when it cannot be reached, an announcement of planned downtime, and training.
+- **Not done / not verified:** no code changed. What exists today was taken from the specs and not tried again in an outage. The audit report was not read, only a search summary and press coverage of it. No clinician or operations lead has read the section.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
