@@ -1722,7 +1722,7 @@ Ranked in plan.md §31. Nothing here is built. Specs: `spec/access-control/roles
 - [ ] **VW-2 (S, clinical) — Blocked until accepted.** A visible override with a reason, audited; `arrived` as a step, with "accepted but not arrived" on the referrer's worklist. **Acceptance:** tests, with a hazard row.
 - [ ] **VW-3 (S, clinical) — Who is responsible.** Owner team, named clinician, out-of-hours route, and since when, on the first view of a pathway. **Acceptance:** shown at 320 px.
 - [ ] **VW-4 (M, clinical) — A monitoring plan.** Measure, frequency, threshold, reason, who reads it and when; remote readings with source and device, and missing shown as missing. **Acceptance:** a design and a hazard row.
-- [ ] **VW-5 (S, clinical) — A structured handover built from the record.** Previewed, each missing item shown as "missing", never blank. **Acceptance:** a design, mapping to PRSB later.
+- [x] **VW-5 (S, clinical) — A structured handover built from the record.** **Done 2026-12-19** (written, not built). Previewed, each missing item shown as "missing", never blank. **Acceptance:** a design, mapping to PRSB later.
 - [ ] **VW-6 (S) — Destination data.** Cover, exclusions, return route and capacity for the picker, starting with a manual figure; read the virtual wards data set DAPB4073. **Acceptance:** a design.
 
 ## Research 2026-11-04 — bereavement, suicide watch, survivor grief, trauma treatment

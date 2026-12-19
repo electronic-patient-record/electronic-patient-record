@@ -157,6 +157,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added to `spec/care-homes/index.md`:** the built care relationship read against one question, whether a home can hold it. It cannot: it ties one patient to one sign-in. Nine things it lacks, what already fits, and why a relationship for each member of staff is not a good stopgap.
 - **Not done / not verified:** read from the code, with nothing built or run. No care home, resident or supplier has seen it.
 
+## 2026-12-19 - A design for a handover built from the record (VW-5)
+
+- **Added to `spec/virtual-ward/index.md`:** every section of a handover says one of five things and is never blank: the content, "none" with who said so, "not recorded", "could not be read", or "this record does not hold this". It quotes and does not rephrase, a person previews and sends it, and a named person receives it.
+- **Not done / not verified:** nothing is built. Medicines, the responsible clinician and awaited results are not stored, so a first version would mostly say that. No one who gives or receives a handover has read it, and the record standard's headings were not checked.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

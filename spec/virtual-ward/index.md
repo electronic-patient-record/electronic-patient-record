@@ -61,6 +61,50 @@ The one numbered workflow both files share (idea 1 below). Each step names what 
 | Equipment and remote-monitoring devices | Monitoring works | None |
 | Who is responsible; who to call; hours | Escalation | None (relationship model is access only) |
 
+## A handover built from the record (VW-5)
+
+**A design, proposed 2026-12-19. Nothing is built, and no one who gives or receives a handover has read it.** It serves a virtual ward, a
+[step-down bed](../step-down-facility/index.md) and a transfer between wards: the content differs by destination and the rules do not.
+
+The danger in a generated handover is the blank. A reader takes an empty "Allergies" for "none", when it may mean that nobody
+asked, that the record could not be read, or that the software has no such field. So **every section prints one of five things, in
+words, and never nothing:**
+
+| It says | When |
+|---|---|
+| **The content**, with when each item was recorded and by which kind of role | There is some |
+| **"None", with who said so and when** | Someone recorded that there are none (no known allergies, say) |
+| **"Not recorded"** | The record has a place for it and it is empty |
+| **"Could not be read"** | The read failed. The handover cannot be sent as complete, and says which part |
+| **"This record does not hold this"** | It is not built here (medicines, today), with a line to write it in by hand |
+
+1. **It quotes and does not rephrase.** Words come from the record with their dates. Nothing is summarised by a machine
+   ([5.3.2](../05-domain-model.md#532-text-a-machine-wrote-vc-10)).
+2. **A person previews and sends it.** The preview lists what is missing first, at the top, and not in grey at the end. The sender
+   adds what the record does not know: what worries them, and what to do if it happens. An empty worry box is sent as "none
+   given".
+3. **Missing items do not block sending,** because a patient cannot wait for a form. Four do ask for a word before it goes: who is
+   responsible on arrival, how to reach them out of hours, allergies, and any refusal of treatment.
+4. **Each result still awaited is listed with who will act on it.** "None awaited" is said only where orders are stored (OR-1), and
+   until then it says that this record does not hold them.
+5. **It is fixed when sent.** The copy that was sent is kept as it was. A later change in the record does not alter it. A
+   correction that matters goes as a new handover, which names the one it replaces.
+6. **It is received by a named person,** who acknowledges it or asks. Until then responsibility stays with the sender
+   ([every sent item](../interoperability/closed-loop-referral.md#every-sent-item-not-only-a-referral-vc-1)). Acknowledging is not agreeing.
+7. **What is left out because of access is not hidden from the sender.** If the sender cannot see something, the preview follows the
+   [masking rules](../access-control/masking.md). The receiver is told no more than those rules allow. A refusal of disclosure is asked about before
+   anything is sent outside.
+8. **Printed, it says when and from what** (the [print rules](../07-non-functional-requirements.md) apply), and that it is out of date as soon as it is printed.
+
+**Sections, in order:** who the patient is and how to reach them; who is responsible and how; what worries the sender; refusals and
+limits of treatment; allergies; needs and adjustments (an interpreter, say); why they are here, and problems; medicines, changes and
+supply; latest and usual observations; results awaited; what to watch and when to call; consent and who may be told; home, equipment
+and carers. The order is a first draft. Mapping to the Professional Record Standards Body's headings comes later, and was not checked.
+
+**What the record could fill today:** identity, refusals of treatment, allergies, needs, problems, observations, filed results, implants and
+consent. **What it could not:** medicines, the responsible clinician, awaited results, the escalation plan, the home and equipment. With
+that much missing, the first version would mostly say so, and that is the right thing for it to say.
+
 ## Compared with this project
 
 | Need | This project today | Gap |
