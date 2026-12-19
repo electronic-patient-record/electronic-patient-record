@@ -75,6 +75,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added:** [spec/05 §5.3.1](spec/05-domain-model.md): every clinical version says who typed it, when it happened, who said or saw it and what it was copied from; an answer not given is `null` with a reason and is never filled in. A new kind of clinical record has all four before its table is made.
 - **Not done / not verified:** no record changed. Who said it is not recorded for allergies, problems, vital signs or results, and what it was copied from is recorded nowhere. Only the time is held by a test. No clinician has read the rule, and no hazard was changed.
 
+## 2026-12-19 - Which tasks each role does, for training (TO-7)
+
+- **Added:** `spec/training/role-to-task.md`: 18 tasks against 9 roles, taken from the generated permissions page, and what to teach first in six settings.
+- **Not done / not verified:** no lesson exists, and no trainer or clinician has read it. It is one matrix and not one for each setting, because the software has no setting profiles. Nothing checks it against the permissions after today.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

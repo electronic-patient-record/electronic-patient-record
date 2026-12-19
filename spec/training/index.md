@@ -30,7 +30,7 @@ The question: what kinds of training should a site adopting this EPR expect, wha
 
 | Need | This project today | Gap |
 |---|---|---|
-| Role-based curriculum | None. Roles exist in [stakeholders](../03-stakeholders-and-users.md) and access control | No role-to-lesson map |
+| Role-based curriculum | A [role-to-task matrix](role-to-task.md); no lesson exists | No lessons |
 | Practice environment | Seeded and synthetic data are used in tests; the privacy spec plans a synthetic-data spike. No named training environment | No isolated training instance, no reset |
 | Training patients | Test fixtures only | No curated synthetic patients covering specialties |
 | Competency sign-off before access | Access control exists ([access control](../access-control/index.md)) | No training-completion attribute that gates a role |
