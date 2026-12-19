@@ -233,6 +233,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added, a design note:** both take the sections of HL7 Europe's Hospital Discharge Report. An outcome with no hospital stay must not be sent as one, and a section with nothing in it says why.
 - **Not done / not verified:** nothing is built. Part of the guide was not read, and no clinician has read the note. The document type for an outcome with no stay is not chosen.
 
+## 2026-12-19 - `act` under Podman, started (LC-9), and why the registry gap list waits (TT-7)
+
+- **Recorded:** why `act`'s newest job image stops at once here, and what is left to try. A trauma registry's terms that stop an AI tool from reading its dictionary.
+- **Not done / not verified:** no CI job has finished under `act`, the database job was not run, and no registry gap list exists. Both tasks stay open.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

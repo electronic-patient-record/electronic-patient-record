@@ -100,6 +100,22 @@ Neither CI nor `ci-local.sh` sets it: the gain on CI's runner is not known.
 
 **Not done:** a run killed with `kill -9` leaves its scratch database (find them by the `epr_ci_` prefix; nothing sweeps them). The role needs `CREATEDB` on a given server. Two runs at once still share `target/` (cargo makes the second wait), `target/ci-local/` logs (the later run overwrites them), the Playwright port and the container image tags.
 
+## `act` under Podman: started, not finished (LC-9, 2026-12-19)
+
+`act` 0.2.97 reaches Podman through `DOCKER_HOST=unix://$HOME/.local/share/containers/podman/machine/podman.sock` and reads every job in `ci.yml`. **No job
+has finished here yet.**
+
+- **The newest job image does not work on this VM.** `ghcr.io/catthehacker/ubuntu:act-latest` is now Ubuntu 26.04, whose `tail` is a rewrite (uutils 0.10.0).
+  `act` keeps a job's container alive with `tail -f /dev/null`, and that `tail` stops at once with "Permission denied". The next step then fails with
+  "container state improper". The same command run by hand in the image fails in the same way, so the cause is not `act`'s options.
+- **`act-24.04` was not tried to the end:** its download had not finished after nine minutes.
+- **Use a clone with a branch checked out.** With a detached commit `act` repeats "unable to get git ref".
+- **`matcher` needs the `changes` job first,** which asks GitHub for the last green commit. The `workflow_dispatch` event skips that question.
+- **`hazard-log` runs only for a labelled pull request,** so it needs an event file.
+- **The database job** publishes port 5432, which another project was using here. It was not run.
+
+**Left:** `docs`, `matcher` and `api-db` on `act-24.04`. Pass `--container-daemon-socket -` so that a job cannot reach the Podman socket. Nothing is adopted.
+
 ## One definition per gate (LC-3, built 2026-11-15)
 
 Each gate is one script, `scripts/gates/<name>.sh`, named as in `ci-local.sh`'s table. It changes to its own directory, so
