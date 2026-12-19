@@ -131,7 +131,7 @@ spoken to or someone has decided what to do instead. IW-4 is the store for it.
 
 ## Order of work
 
-Template model and versioning (`XP-12`) after the pathway basics (CA-2) and OQ-CP3; the editor (`XP-13`) after that; pathway analytics (`XP-14`) can start earlier because it reads data that exists.
+Template model and versioning (`XP-12`) after the pathway basics (CA-2) and OQ-CP3; the editor (`XP-13`) after that; pathway analytics (`XP-14`) started earlier because it reads data that exists: the time referrals spend in each step, those still open and those completed with no appointment ([report](../operations/reports/README.md), 2026-12-19).
 
 ## Not done, not verified
 

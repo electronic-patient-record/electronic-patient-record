@@ -92,7 +92,7 @@ Candidate first metrics, with their source today:
 | Alert override rate per rule (OR-7) | None | Not built: null, "no alert data" |
 | Bed occupancy | None | Not built: null, "no bed or stay data" |
 | Referral-to-treatment wait | None (no treatment start) | Not built |
-| Time in each pathway step (XP-14) | Referrals only; pathways not built | Partly |
+| Time in each pathway step (XP-14) | `referral_versions`; pathways not built | For referrals, a [report a person runs](../../operations/reports/README.md) (2026-12-19). It is not in the registry and has no owner |
 
 Definitions differ between countries and must be pinned, not assumed. Two examples: England's bed return counts an overnight bed as occupied if a patient is in it at midnight and counts only staffed, available beds (snippet) [KH03]; England's referral-to-treatment rules start a clock at referral to a consultant-led service and stop it at first definitive treatment, and a missed appointment does not stop it (snippet) [RTT]. Both are examples for a country pack, never the core's definition.
 

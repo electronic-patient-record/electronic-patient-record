@@ -257,6 +257,8 @@ mod refusal_census;
 mod relationships_store;
 #[path = "relative_history_census.rs"]
 mod relative_history_census;
+#[path = "report_referral_steps.rs"]
+mod report_referral_steps;
 #[path = "results_store.rs"]
 mod results_store;
 #[path = "risk_field_census.rs"]

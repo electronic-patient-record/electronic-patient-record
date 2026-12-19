@@ -127,6 +127,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Found, not fixed (VC-2, H-044):** a referral that nobody answers is listed only to the person who sent it. If they leave, nobody sees it. This was known as an assumption (OQ-PC5); it needs a decision on which role covers.
 - **Not done / not verified:** no such feature exists and none was added. The rule is the project's reasoning; no clinician has read it, and no product was tried against it.
 
+## 2026-12-19 - A report on where referrals wait (XP-14)
+
+- **Added:** `operations/reports/referral-steps.sql`, a read-only query a person at the site runs. For referrals sent in the last 12 months it gives the time spent in each step, how many are still in each and for how long, how they ended, and how many were completed with no appointment. It names no patient, author or service.
+- **Small numbers:** a line from fewer than 11 patients is withheld with the reason, also when one patient has many referrals; a line that would give it away by subtraction is withheld too; a true zero is 0. A test holds the limit and the rounding to the ones the aggregates use. Drill records are left out.
+- **Checked by breaking it:** counting referrals in place of patients, counting drills, ignoring the time a late entry was made, showing the line beside a withheld one, taking a second interim note as a new step, and dropping the 12-month limit each fail.
+- **Not done / not verified:** not run on a site's data. No privacy officer has read the limits (OQ-AR1), and adding up the other lines can still give a withheld number to within a few. There is no page or route, and it is not in the metric registry. A merged patient counts once for each record. No pathway is stored, so only referrals are covered.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
