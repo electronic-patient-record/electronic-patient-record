@@ -58,7 +58,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | VC | 4 | 8 |
 | SM | 3 | 2 |
 | MT | 0 | 4 |
-| DX | 3 | 7 |
+| DX | 4 | 6 |
 | PM | 1 | 4 |
 | TO | 1 | 8 |
 | QA | 9 | 8 |
@@ -102,6 +102,6 @@ no network, database or compilation; counts are source lines, not test runs):
 | AR | 1 | 1 |
 | NA | 16 | 6 |
 | AC | 10 | 2 |
-| **Total** | **311** | **541** |
+| **Total** | **312** | **540** |
 
 <!-- generated:end -->

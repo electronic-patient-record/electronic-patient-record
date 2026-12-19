@@ -54,6 +54,37 @@ Every change writes a new `resource_version` row (never an update in place) with
 and a Provenance naming the agent (human, device or AI). The current version is a materialised view. `_history` and
 "as seen at time T" fall out. Signed notes accept only addenda.
 
+#### 5.3.1 How a value got here (DX-8)
+
+A reader must be able to tell a thing seen from a thing told, and a thing told from a thing copied. So every clinical version
+answers four questions. Three are asked of the writer, and **none is ever filled in for them**: an answer that was not given is
+`null` with a reason, and a page shows that it is not known.
+
+| Question | Field | Rule |
+|---|---|---|
+| Who typed it, and when | `author`, `recorded_at` | Set by the service, never by the writer, never changed |
+| When it happened | The record's own clinical time, or `late_entry.occurred_at` (CA-9) | Never copied from `recorded_at`. Not after it, beyond a few minutes of clock difference |
+| Who said or saw it | `reported_by` | The kind of person: the patient, a relative, a clinician, a device, another organisation. A name only where the record already holds one. The author's own finding is said as such and never assumed |
+| What it was copied from | `transcribed_from` | The kind of source (paper, a letter, another system, speech) and a reference to it where one is held. "Not copied" is an answer. Silence is not |
+
+1. **A new kind of clinical record has all four before its table is made.** The second is already held to this:
+   `late_entry::when_it_happened` has a row for every kind and a new one does not compile without it. The other two join that
+   table when the first record takes them.
+2. **The words for the source are a short closed list**, with an answer for "another". Free text beside it is optional.
+3. **A correction keeps the first answer.** The new version says who corrected it. Who said the thing is changed only when that
+   was the mistake.
+4. **A copied value looks copied** wherever it is shown, printed or sent, and FHIR carries it as a `Provenance` with the person who
+   reported and the person who entered as separate agents.
+5. **An import fills these from the source or leaves them `null`** with "not given by the source"
+   ([the import run](data-exchange/index.md#the-import-run-dx-1)).
+6. **It never lowers a warning.** An allergy a relative reported is shown as strongly as one a clinician saw.
+
+**Where it stands.** The first two are built for every kind that is stored. The third is built in part and under other names: who
+spoke for a refusal of treatment (`said_by`), where an implant is known from (`source`), who reported a death (`reported_by`). It is
+not recorded for allergies, problems, vital signs or results. The fourth is not built anywhere. The records that exist are not
+changed by this rule until each is taken up as a task of its own. Encounters, medicines and documents are not stored yet, and must
+follow it from the start. Whether a copied entry needs a different signature is open (OQ-MS1).
+
 ### 5.4 Partition
 
 Thin matchable `Patient` identity vs the high-volume clinical resources; only identity takes part in matching.
