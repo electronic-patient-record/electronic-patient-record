@@ -6411,7 +6411,7 @@
             "type": "string"
           },
           "state": {
-            "description": "cancelled only with open-suspicion.",
+            "description": "cancelled only with open-suspicion. cancel-requested only with no-response: nobody has confirmed the cancellation, so it still stands (PC-4).",
             "enum": [
               "requested",
               "accepted",
@@ -6420,6 +6420,7 @@
               "no-show",
               "interim-report",
               "completed",
+              "cancel-requested",
               "cancelled",
               "information-requested",
               "deferred",

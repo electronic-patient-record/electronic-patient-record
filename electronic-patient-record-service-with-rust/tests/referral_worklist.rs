@@ -460,3 +460,69 @@ async fn a_referral_that_has_gone_quiet_is_listed_only_for_a_priority_with_a_per
         .contains(&(r.id.clone(), Why::Reply))
     );
 }
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_cancellation_nobody_confirmed_is_listed_for_its_sender_until_it_is_answered() {
+    // PC-4, hazard H-106: asking to cancel does not cancel, and the service may still see the patient.
+    let db = db().await;
+    let sender = format!(
+        "dr-cancel-{}",
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    );
+    let r = referral_by(&db, &sender).await;
+    let periods = Timeouts::parse(Some(
+        r#"{"no_response_days":{"routine":2},"no_outcome_days":{"routine":5}}"#,
+    ))
+    .unwrap();
+    let clock = FixedClock::new(jiff::Timestamp::now());
+    let listed = async || {
+        let page = wl::list_at(&db, &sender, &periods, clock.now())
+            .await
+            .unwrap();
+        let count = wl::count_at(&db, &sender, &periods, clock.now())
+            .await
+            .unwrap();
+        let items: Vec<_> = page
+            .iter()
+            .map(|i| (i.referral_id.clone(), i.version, i.state, i.why))
+            .collect();
+        assert_eq!(usize::try_from(count).unwrap(), items.len());
+        items
+    };
+    step(
+        &db,
+        &r.id,
+        1,
+        Actor::Referrer,
+        &sender,
+        Event::RequestCancel,
+        Some("no longer needed"),
+    )
+    .await;
+    assert_eq!(listed().await, [], "just asked");
+    clock.advance(electronic_patient_record::clock::days(3).unwrap());
+    assert_eq!(
+        listed().await,
+        [(r.id.clone(), 2, State::CancelRequested, Why::NoResponse)]
+    );
+    // It cannot be marked as seen away: only an answer ends the wait.
+    assert!(matches!(
+        wl::acknowledge(&db, &r.id, 2, &sender).await,
+        Err(StoreError::BadQuery(_))
+    ));
+    step(
+        &db,
+        &r.id,
+        2,
+        Actor::Recipient,
+        "cardio-1",
+        Event::ConfirmCancel,
+        None,
+    )
+    .await;
+    assert_eq!(listed().await, [], "confirmed");
+}

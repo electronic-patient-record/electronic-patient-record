@@ -10035,6 +10035,32 @@ test("a referral that has gone quiet is listed without a Mark as seen button, an
   ).toBeVisible();
 });
 
+// PC-4, hazard H-106: asking to cancel does not cancel, so the sender is told that nobody has confirmed it.
+test("a cancellation nobody has confirmed is listed in those words and cannot be marked as seen", async ({
+  page,
+}) => {
+  await page.route("**/api/proxy/api/referrals/worklist/count", (route) =>
+    json(route, 200, { open: 1 }),
+  );
+  await page.route("**/api/proxy/api/referrals/worklist", (route) =>
+    json(route, 200, {
+      items: [
+        WORK({ state: "cancel-requested", why: "no-response", version: 2 }),
+      ],
+      limit: 50,
+      more: false,
+      untimed: { no_response: [], no_outcome: [] },
+    }),
+  );
+  await page.goto("/en-001/referrals");
+  await expect(
+    page.getByText("Cancellation requested, not yet confirmed ·"),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mark as seen" })).toHaveCount(
+    0,
+  );
+});
+
 test("a referral that ended with its suspicion open says so, and cannot be marked as seen (RS-3)", async ({
   page,
 }) => {

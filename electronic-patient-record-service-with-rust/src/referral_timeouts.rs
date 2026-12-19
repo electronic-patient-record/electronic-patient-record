@@ -10,7 +10,8 @@
 //! ```
 //!
 //! - `no_response_days`: a referral still `requested` (nobody has accepted, declined or asked anything) this
-//!   many days after its current version was written, or, for a request typed later, after it was made (CA-9).
+//!   many days after its current version was written, or, for a request typed later, after it was made (CA-9); or one
+//!   still `cancel-requested` (nobody has confirmed or answered otherwise) this many days after that was asked (PC-4).
 //! - `no_outcome_days`: a referral `accepted`, `appointment-booked` or `interim-report` with no outcome this
 //!   many days after its current version was written.
 //!
@@ -28,7 +29,7 @@ pub const MAX_DAYS: u32 = 365;
 /// The configured periods, by priority.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Timeouts {
-    /// Days a `requested` referral may wait for any answer.
+    /// Days a `requested` referral, or a request to cancel one, may wait for any answer.
     pub no_response: BTreeMap<String, u32>,
     /// Days an accepted referral may wait for its outcome.
     pub no_outcome: BTreeMap<String, u32>,

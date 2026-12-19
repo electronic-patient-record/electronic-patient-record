@@ -9,7 +9,8 @@
 //!
 //! A referral is also listed when it has gone quiet for longer than the configured period ([`Why::NoResponse`],
 //! [`Why::NoOutcome`], PC-3, `referral_timeouts.rs`); such an item cannot be acknowledged and leaves the list when
-//! the referral moves (or when the sender asks to cancel it).
+//! the referral moves. A cancellation is a request (PC-4, hazard H-106): asking for one starts the wait for an answer
+//! again, and one that nobody has confirmed in time is listed, because the service may still see the patient.
 //!
 //! A referral that has ended (declined, completed, cancelled or redirected) while its suspicion is still open is
 //! listed too ([`Why::OpenSuspicion`], RS-3), unless the suspicion was carried to a replacement (RS-2). It cannot
@@ -35,7 +36,7 @@ pub const LIST_LIMIT: u64 = 50;
 
 /// The states that put a referral on its referrer's worklist: the recipient has said or done something the
 /// referrer did not ask for or cannot tell from the request. Not here: `requested`, `accepted`,
-/// `appointment-booked` and `cancel-requested` (the referral is moving as asked), and `cancelled` (the referrer
+/// `appointment-booked` and `cancel-requested` (the referral is moving as asked; each is timed instead), and `cancelled` (the referrer
 /// asked for it).
 pub const ATTENTION: [State; 7] = [
     State::Declined,
@@ -80,6 +81,9 @@ fn attention_sql() -> String {
         .join(", ")
 }
 
+/// The states in which the recipient owes an answer, timed against [`Timeouts::no_response`].
+pub const AWAITING_RESPONSE: [State; 2] = [State::Requested, State::CancelRequested];
+
 /// The states in which a referral with no outcome is timed against [`Timeouts::no_outcome`].
 pub const AWAITING_OUTCOME: [State; 3] = [
     State::Accepted,
@@ -93,7 +97,8 @@ pub const AWAITING_OUTCOME: [State; 3] = [
 pub enum Why {
     /// The recipient answered in a way that waits for the sender; acknowledge it.
     Reply,
-    /// Nobody has answered for longer than the configured period (PC-3). It leaves when the referral moves.
+    /// Nobody has answered the referral, or the request to cancel it, for longer than the configured period (PC-3,
+    /// PC-4). It leaves when the referral moves.
     NoResponse,
     /// It was accepted but no outcome has come for longer than the configured period (PC-3).
     NoOutcome,
@@ -133,11 +138,15 @@ fn overdue_sql(periods: &std::collections::BTreeMap<String, u32>) -> String {
 /// The query shared by the list and the count: this person's referrals with a reason to be on the list, as a
 /// sub-select with a `why` column.
 fn waiting(timeouts: &Timeouts) -> String {
-    let outcome_states = AWAITING_OUTCOME
-        .iter()
-        .map(|s| format!("'{}'", s.as_str()))
-        .collect::<Vec<_>>()
-        .join(", ");
+    let words = |states: &[State]| {
+        states
+            .iter()
+            .map(|s| format!("'{}'", s.as_str()))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let response_states = words(&AWAITING_RESPONSE);
+    let outcome_states = words(&AWAITING_OUTCOME);
     format!(
         "FROM (
            SELECT c.referral_id, c.patient_id, c.version, c.state, c.recorded_at, {WAITED} AS waiting_since,
@@ -150,7 +159,7 @@ fn waiting(timeouts: &Timeouts) -> String {
                                          WHERE o.referral_id = c.referral_id)
                          AND NOT EXISTS (SELECT 1 FROM referral_suspicion_versions r
                                          WHERE r.carried_from = c.referral_id) THEN 'open-suspicion'
-                    WHEN c.state = 'requested' AND ({response}) THEN 'no-response'
+                    WHEN c.state IN ({response_states}) AND ({response}) THEN 'no-response'
                     WHEN c.state IN ({outcome_states}) AND ({outcome}) THEN 'no-outcome'
                   END AS why
            FROM referral_current c
@@ -372,6 +381,15 @@ mod tests {
             assert!(
                 !words.contains(&waiting_on_recipient),
                 "{waiting_on_recipient}"
+            );
+        }
+        // Every state that has not ended waits for the sender or is timed, so none is on nobody's list (PC-4).
+        for state in State::ALL {
+            let timed = AWAITING_RESPONSE.contains(&state) || AWAITING_OUTCOME.contains(&state);
+            assert!(
+                state.is_end() || ATTENTION.contains(&state) || timed,
+                "{} is on no list",
+                state.as_str()
             );
         }
         // Every state is either on the worklist or deliberately off it.

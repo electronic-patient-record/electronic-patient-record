@@ -220,6 +220,14 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Fixed:** one audit test made a scratch database and never dropped it, so every full run left one on the server. The six test files that make scratch databases were run with their databases counted: one was left before the change and none after.
 - **Not done / not verified:** a test that fails half way still leaves its database, and the ones already left on a server are not swept.
 
+## 2026-12-19 - A cancellation nobody confirmed comes back to its sender (PC-4, H-106)
+
+- **Fixed:** a referral's sender who asked to cancel it was never told that nobody had confirmed. The request was on no list, and the service could still see the patient. It is now on the sender's worklist after the period set for an unanswered referral of that priority, as "Cancellation requested, not yet confirmed", until the recipient confirms or reports an outcome.
+- **API, a break for a client that refuses unknown words:** a worklist item's `state` may be `cancel-requested` (blessed with `EPR_BLESS=break`). **Deploy the UI before the service:** an older UI does not know the word and shows the whole list as failed.
+- **Clinical risk:** new hazard H-106, open, with ratings proposed by the author.
+- **Checked by breaking it:** a request that is not timed, one that can be marked as seen away, a screen that does not know the state, and one that says only "No answer yet" each fail a test.
+- **Not done / not verified:** no clinician has read this. A priority with no period set never times out. Only the sender is told. The list was tested against a stub and the store against a database, not together in a browser.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

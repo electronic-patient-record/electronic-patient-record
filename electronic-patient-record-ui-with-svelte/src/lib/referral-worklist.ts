@@ -7,6 +7,7 @@ import { TEXT } from "./i18n.js";
 
 export type WorklistState =
   | "requested"
+  | "cancel-requested"
   | "accepted"
   | "appointment-booked"
   | "declined"
@@ -37,8 +38,11 @@ export type WorkItem = {
 
 /** "Declined · 2026-10-21 09:00 UTC": what came back and when, or what has not and since when. */
 export function itemHeadline(i: WorkItem, siteZone?: string): string {
+  // A request to cancel that nobody has confirmed says so: "no answer yet" would read as the referral's own (PC-4).
   const what =
-    i.why === "reply" ? TEXT.referralStates[i.state] : TEXT.wlWhy[i.why];
+    i.why === "reply" || i.state === "cancel-requested"
+      ? TEXT.referralStates[i.state]
+      : TEXT.wlWhy[i.why];
   const when =
     i.why === "reply" ? i.recorded_at : (i.waiting_since ?? i.recorded_at);
   return `${what} · ${siteWhenText(when, siteZone)}`;
@@ -84,6 +88,7 @@ const WORKLIST = object<Worklist>({
       version: count,
       state: word<WorklistState>(
         "requested",
+        "cancel-requested",
         "accepted",
         "appointment-booked",
         "declined",
