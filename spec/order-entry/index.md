@@ -76,6 +76,30 @@ Each is a testable sentence.
 15. Every read and state change is audited; the audit row holds ids, versions, states and counts, never the test, value or drug.
 16. The retract-and-reorder count (an order revoked within a configured window and the same coded order placed by the same user on another patient within the window) is computable from stored data.
 
+## One shape for orders, referrals and medicines (PC-5)
+
+**Proposed 2026-12-19, for the maintainer to confirm.** Laboratory and imaging orders (OR-1, OR-4), referrals (CA-3) and medicines
+(EM-2) each have a request, some doing, and a report that comes back. They share the link and the words, and not the code.
+
+| Part | Lab and imaging | Referral | Medicines |
+|---|---|---|---|
+| The request | `ServiceRequest` | `ServiceRequest` | `MedicationRequest` (FHIR has its own; it is not forced into `ServiceRequest`) |
+| The doing | `Task` with `focus` on the request | `Task`, whose `businessStatus` holds our state word | No `Task` for each dose: a due dose is worked out from the order |
+| The report | `DiagnosticReport.basedOn` the request | `Composition`, through the `Task`'s output | `MedicationAdministration.request` |
+| Closed when | A person signs the result version (H-050) | A decline or an outcome is acknowledged | Each due dose is given, refused or omitted with a reason |
+
+1. **What comes back names what asked for it,** by the request's id. One that names none goes to a list a person clears, and is
+   never matched by patient and date.
+2. **The request's status is about the order and the task's about the work.** Neither is worked out from the other, and a page that
+   shows both says which is which.
+3. **The shared words** are FHIR's request status and priority (`routine`, `urgent`, `asap`, `stat`), which referrals already use.
+   Each workflow keeps its own state table, because the steps are truly different: a referral can be redirected and a dose cannot.
+4. **No shared code until two of them are being built.** The referral's table (`referral.rs`) is the only one that exists. A general
+   one made now would be a guess from one example, and a fault in it would reach all three.
+5. **Closing one closes only that one.** A completed order says nothing about the pathway or the referral that led to it.
+
+When the second of them is started, that task compares its table with the referral's first, and says what it shares.
+
 ## Hazards to add when built
 
 Described here, not added to the [hazard log](../../governance/clinical-safety/hazard-log.csv); each goes in with the first code (AS-1).

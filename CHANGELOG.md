@@ -116,6 +116,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added to `spec/pathway-design.md`:** a follow-up has an owner who has accepted it, a due time counted from when the person left, and a loop-back to a named person when they are not reached. An attempt never closes it, and contact closes it only with what happened and what comes next.
 - **Not done / not verified:** nothing is built (IW-4 is the store). No one with lived experience, and no one who makes these calls, has read it. No time or number of attempts is suggested.
 
+## 2026-12-19 - One shape for orders, referrals and medicines (PC-5)
+
+- **Added to `spec/order-entry/index.md`**, with a pointer in OR-1, OR-4, CA-3 and EM-2: the three share a link (what comes back names what asked for it) and the request's status and priority words, and no code until two of them are being built. Medicines keep FHIR's own `MedicationRequest` and make no task for each dose.
+- **Not done / not verified:** proposed, and the maintainer has not confirmed it. The FHIR mapping was written from the pages the specs already cite, not checked against UK Core or US Core, and no referral is served as FHIR yet.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
