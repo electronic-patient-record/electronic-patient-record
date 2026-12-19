@@ -1635,7 +1635,7 @@ Ranked in plan.md §28. Nothing here is built. Specs: `spec/<vendor>/index.md`, 
 - [x] **VC-9 (S) — Field conditions in the mobile spec.** **Done 2026-12-19** (written, not tried). Wi-Fi blackspots, out-of-hours support, nurse-on-phone tasks first and a sync target as acceptance criteria. **Acceptance:** added to `spec/mobile-viewability.md`.
 - [ ] **VC-10 (S, clinical) — Machine-written text.** A distinct provenance state with human sign-off, and each sentence linked to its source, before any ambient or summary feature. **Acceptance:** a rule in `spec/05`, with a hazard before any build.
 - [ ] **VC-11 (S) — The smallest deployment.** One-node profile with costs, and a public sandbox on synthetic patients. **Acceptance:** a note in `spec/02-scope.md`.
-- [ ] **VC-12 (S, clinical) — Discharge from a team is not the end.** A rule that closing one team's work does not close the pathway, and an "open to another team" signal in the banner (Access Rio). **Acceptance:** added to `spec/pathway-design.md`.
+- [x] **VC-12 (S, clinical) — Discharge from a team is not the end.** **Done 2026-12-19** (written, not built). A rule that closing one team's work does not close the pathway, and an "open to another team" signal in the banner (Access Rio). **Acceptance:** added to `spec/pathway-design.md`.
 
 ## Research 2026-11-04 — safety measures, maternity, manual steps, data, productivity, training
 

@@ -106,6 +106,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added to `spec/interoperability/closed-loop-referral.md`:** the referral loop extended to discharge summaries, letters and transfers of care. Waiting, delivered, accepted and done are four facts, and a screen says only the last one known. A non-delivery, silence past the site's time and an item with nowhere to go each go on a list a named team reads, and a person ends it.
 - **Not done / not verified:** a design only. Nothing sends a discharge summary or letter, and no clinician can see a failed delivery. No clinician has read it. The two sources for the task (Dedalus, EMIS) are the pages already in `spec/`, not read again.
 
+## 2026-12-19 - A rule: discharge from a team is not the end (VC-12)
+
+- **Added to `spec/pathway-design.md`:** closing one team's work closes nothing else, the last team cannot leave silently, and "discharged" always names the team. A design for an "Open to another team" banner item: what makes it, what it says, what it hides, and what it says when it could not check.
+- **Not done / not verified:** nothing is built, because no pathway or team caseload is stored. Naming a team can reveal something private; the design follows the label rules, which have had no clinical or privacy review. No clinician has read it.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

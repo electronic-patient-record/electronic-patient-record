@@ -63,6 +63,40 @@ must state six things before it is approved, and one that cannot is not switched
 **Today:** a task names a team, which is a role (TL-3), so it has a reader. The service does not ask for an owner of the
 rule, an expected number or a review date, and nothing counts what one reader gets in a day.
 
+## Discharge from a team is not the end (VC-12)
+
+**A rule and a design, 2026-12-19; nothing is built.** It applies [5.2.1](05-domain-model.md) rule 3 to the moment when it is most
+easily lost: one team finishes and closes its work.
+
+1. **Closing a team's work closes that team's work and nothing else.** The pathway, the other teams' steps and every unanswered
+   referral, result or follow-up stay open. No code path may close them as a side effect.
+2. **The team is shown what is still open before it closes:** its own open steps, and the steps it asked others for. Each of its
+   own is done, stopped with a reason, or handed to a named team that has accepted it. Until that team accepts, the first one
+   still owns it.
+3. **The last team to leave cannot leave silently.** If no other team is on the pathway, a person says which it is: the pathway
+   has ended, with an outcome, or it is handed over. Otherwise it is listed as a pathway with no owner.
+4. **"Discharged" always names the team.** "Discharged from the diabetes clinic, 3 May" and never "Discharged" alone, which a
+   reader can take for the whole person.
+
+**The signal: "Open to another team".** A banner item that says which other teams have open work with this person, so that nobody
+decides to discharge, or not to call, believing that they are the only one.
+
+| Question | Answer |
+|---|---|
+| What makes it | An open pathway, or an open step, owned by a team that is not the viewer's. A past visit or a care relationship alone does not |
+| What it says | The team, since when, and how to reach them. Not the reason, the diagnosis or the plan |
+| When the team's name itself says something private (a sexual health or substance use team) | It is hidden or shown by the same [label rules](access-control/masking.md) as the record it comes from. The signal is never a way round a label, and what a viewer may be told about something withheld is decided there |
+| When the patient refused disclosure | It is closed with the rest of the record (VC-6) |
+| When it cannot be worked out | "Could not check whether other teams are involved", and never nothing |
+| When none is known | "No other team is recorded here." It does not say that there is none: a team using another system is not seen |
+
+- **It is not matched by guess.** A team in another organisation shows only through a record a person has linked. A possible match
+  is a question for whoever links records, and never a banner item.
+- **It asks nothing of the reader**, so it is not a task and has no count.
+
+**Today:** no pathway or team caseload is stored, so neither the rule nor the signal has anything to work on. A referral is the
+nearest thing: it stays open whoever discharges the patient.
+
 ## Order of work
 
 Template model and versioning (`XP-12`) after the pathway basics (CA-2) and OQ-CP3; the editor (`XP-13`) after that; pathway analytics (`XP-14`) can start earlier because it reads data that exists.
