@@ -126,7 +126,7 @@ safety incident.
 | Medplum (TS, Apache-2.0) | Headless FHIR-native platform with AuditEvent, SMART and subscriptions, but **no complete EHR UI**. |
 | HAPI FHIR (Java, Apache-2.0) | The reference FHIR server, validator and terminology toolkit. Use it as a **test oracle**, not a dependency. |
 | EHRbase (Java, Apache-2.0) | openEHR data repository: the versioned-object and contribution model is a mature reference design. |
-| Ottehr | Reference EHR UI on a proprietary FHIR platform. **[uncertain]** licence and whether it can run standalone. |
+| Ottehr | EHR screens that need a hosted, proprietary FHIR service (Oystehr) to run. Source available, not open source: no competing product, and **its source may not be given to an AI system** (§12). Do not read its code here. |
 
 **The gap we fill.** Open source today offers either complete applications on
 legacy stacks or modern headless FHIR platforms with no clinical UI. No widely
@@ -154,12 +154,12 @@ with a small dependency tree, is the product.
 | Area | Decision | Why |
 |---|---|---|
 | FHIR version | **R4 (4.0.1)** internally and on the wire; design so R6 can be added as a second facade | R4 is the regulatory baseline almost everywhere. R5 adoption is thin. R6 is in ballot. |
-| Profiles | **UK Core** and **US Core 6.1.0** (USCDI v3, required from 1 January 2026), tracking US Core 8.x (USCDI v5); **IPS** for patient summaries | These are the two first markets. IPS is the cross-border summary format. **[uncertain]** current UK Core and IPS release numbers. |
+| Profiles | **UK Core** and **US Core 6.1.0** (USCDI v3, required from 1 January 2026), tracking US Core 8.x (USCDI v5); **IPS** for patient summaries | These are the two first markets. IPS is the cross-border summary format. Releases: UK Core 2.0.1, IPS 2.0.1 (§12). |
 | App platform | **SMART App Launch 2.2** (EHR launch, standalone launch, PKCE, granular scopes, backend services) | ONC (g)(10). It also makes ambient scribes and specialty tools pluggable. |
 | Decision support | **CDS Hooks 2.0** (`patient-view`, `order-select`, `order-sign`) plus an internal rule engine; CQL later | External CDS services are the norm. Do not build a drug knowledge base ourselves. |
 | Population export | **Bulk Data 3.0.0** `$export` (NDJSON); **SQL-on-FHIR v2** ViewDefinitions for analytics | Keeps analytics off the clinical database. |
 | Legacy feeds | **HL7 v2.5.1** inbound ADT / ORU / SIU through an adapter; outbound VXU later | Labs, ADT and devices still use v2. |
-| Documents | IPS document `$summary`; **C-CDA R2.1** export only when a US network requires it | HTI-5 (proposed, not final) would drop C-CDA criteria. Do not invest early. |
+| Documents | IPS document `$summary`; **C-CDA R2.1** export only when a US network requires it | HTI-5 (final, 2026-10-28) removes some C-CDA requirements and favours FHIR (§12). Do not invest early. |
 | Terminology | SNOMED CT, LOINC, UCUM, ICD-10 / ICD-11, RxNorm (US), dm+d (UK), CVX. External terminology server (Snowstorm or Ontoserver) behind a `TerminologyService` trait, with an embedded subset for tests | Licensing and size make embedding the full content wrong. SNOMED is free in member countries. CPT needs an AMA licence. |
 | Identity matching | Fellegi-Sunter style weighted matching in the matcher crate, with national identifiers (national health number via PDS) as deterministic keys; FHIR `Patient/$match`; IHE PDQm | Reuses the project-portfolio-management matcher pattern. |
 | Audit | FHIR **AuditEvent** using IHE **BALP** patterns; ATNA syslog export optional | ONC (d)(2) / (d)(3), UK health service rules, HIPAA. |
@@ -318,7 +318,7 @@ because compliance belongs to a deployment. Deliverables in `governance/`:
   restoration, segmentation, scanning cadence). The rule is **not final**;
   the projection is July 2027.
 - ONC §170.315(g)(10) readiness: run the Inferno test kit in CI. Note that
-  HTI-5 is proposed, not final, so do not design around its removals.
+  HTI-5 is final since 2026-10-28, in force from 2026-12-28 and in part from 2027-01-01; what it removed is in §12.
 - SAFER Guides 2025 self-assessment mapping.
 - 42 CFR Part 2 (US substance-use records) segmentation via security labels.
 
@@ -366,13 +366,25 @@ because compliance belongs to a deployment. Deliverables in `governance/`:
 - **OQ-7** Which terminology server: Snowstorm (open source, SNOMED only) or
   Ontoserver (commercial, broader)?
 
-## 12. Items needing primary-source checks
+## 12. Primary-source checks (AS-11)
 
-HTI-3 and HTI-4 contents and dates; the HTI-5 final outcome; the NCPDP SCRIPT
-2023011 deadline; HIPAA final rule timing; current UK Core and IPS release
-versions; FHIR R6 publication date; OpenEMR's USCDI v5 claim; Ottehr's licence
-and backend dependency; the Mirth Connect licence change; the exact TEFCA QHIN
-count.
+Read on 2026-12-18 and 19. "Primary" means the body that issues the thing. Not legal advice.
+
+| Item | Result | Source |
+|---|---|---|
+| HTI-3 | **Confirmed.** "Protecting Care Access": information blocking only. It revises two exceptions and adds one. Published and effective 2024-12-17 | [Federal Register 2024-29683](https://www.federalregister.gov/documents/2024/12/17/2024-29683/health-data-technology-and-interoperability-protecting-care-access) |
+| HTI-4 | **Confirmed.** Electronic prescribing, real-time prescription benefit and electronic prior authorisation, inside the 2026 hospital payment rule. Finalised 2025-07-31, published 2025-08-04, effective 2025-10-01 | [Federal Register 2025-14681](https://www.federalregister.gov/d/2025-14681) |
+| HTI-5 | **Corrected: it is final.** Published 2026-10-28, effective 2026-12-28, with parts on 2027-01-01. Of 60 certification criteria it removes 14 (34 were proposed), revises 7 and keeps 39. The "model card" part of decision support, § 170.315(b)(11)(iv) and (v), is gone. Implantable device list, (a)(14), stays. Reconciliation, (b)(2), stays without its C-CDA standards | [Federal Register 2026-21943](https://www.federalregister.gov/documents/2026/10/28/2026-21943/health-data-technology-and-interoperability-onc-deregulatory-actions-to-unleash-prosperity) |
+| NCPDP SCRIPT 2023011 | **Confirmed: 2028-01-01.** Version 2017071 expires that day and only 2023011 may be used. Later rules that mention it were not read for a change | [Federal Register 2024-12842](https://www.federalregister.gov/d/2024-12842) |
+| HIPAA Security Rule | **Still a proposal** (2025-01-06); a search of the Federal Register found no final rule. That the agenda now says July 2027 is **secondary only**: law firms and trade press, read as search summaries | [Federal Register 2024-30983](https://www.federalregister.gov/d/2024-30983) |
+| UK Core | **Confirmed: 2.0.1** (2024-07-16). "STU3" entries are development builds | [Version history](https://simplifier.net/guide/ukcoreversionhistory) |
+| IPS | **Confirmed: 2.0.1** (2026-06-19), trial use | [HL7 publication list](https://hl7.org/fhir/uv/ips/package-list.json) |
+| US Core | Newest release 9.0.0 (2026-05-31); 10.0.0 is in ballot (2026-11-27). The target stays 6.1.0 (§4) | [HL7 publication list](https://hl7.org/fhir/us/core/package-list.json) |
+| FHIR R6 | **Not published.** The newest is the second full ballot, 6.0.0-ballot5 (2026-07-17), and a snapshot from it. No date for the final was found | [HL7 publication list](https://hl7.org/fhir/package-list.json) |
+| OpenEMR and USCDI v5 | **Confirmed as work in its code, not as certification.** Its changelog lists USCDI v5 and US Core 8.0 items. Its own page on certification names USCDI v3 | [Changelog](https://github.com/openemr/openemr/blob/master/CHANGELOG.md), [certification page](https://www.open-emr.org/wiki/index.php/OpenEMR_Certification_ONC_HTI-1_Final_Rule) |
+| Ottehr | **Corrected.** The licence starts like MIT and then forbids a competing product, removing attribution, and giving the source to an AI system. Running it as it is needs an Oystehr account. Only its README and licence were read | [Licence](https://github.com/masslight/ottehr/blob/main/LICENSE), [README](https://github.com/masslight/ottehr) |
+| Mirth Connect | **Confirmed.** Proprietary from 4.6, announced 2025-03-19; 4.5.2 is the last open-source version | [NextGen](https://www.nextgen.com/blog/industry-news/a-new-era-for-mirth-connect-by-nextgen-healthcare) |
+| TEFCA networks | **11 designated**, counted from the names on the page; two more are candidates | [Designated QHINs](https://rce.sequoiaproject.org/designated-qhins/) |
 
 ## 13. Sources
 
@@ -518,9 +530,9 @@ Ranked by value to this project and by how firm the evidence is.
 | 20 | FHIR R6 | Still in ballot (ballot5, July 2026). Spec note only: keep storage version-neutral | IO-1, RC-1 |
 
 Already covered, nothing to add: topic-based Subscriptions (IO-6). openEHR:
-no new evidence to change the M6 "revisit" decision. HTI-5 (proposed) would
-remove 34 of 60 criteria, including CDS, MFA and audit reports; do not drop
-those features on its account.
+no new evidence to change the M6 "revisit" decision. HTI-5 as proposed would
+have removed 34 of 60 criteria, including CDS, MFA and audit reports; the final
+rule removed 14 (§12). Do not drop those features on its account.
 
 ### 14.4 Order of work
 

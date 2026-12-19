@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-19 - The facts the plan was unsure of, checked at their sources (AS-11)
+
+- **Corrected:** the US rule HTI-5 is final (published 2026-10-28, effective 2026-12-28 and in part 2027-01-01). The plan, the compliance and interoperability specifications said it was a proposal. It removes 14 certification criteria and not the 34 proposed, and the "model card" attributes the population health specification describes.
+- **Corrected:** Ottehr is not open source, and its licence forbids giving its source to an AI system. The plan now says not to read its code here. Only its README and licence were read for this check.
+- **Confirmed or filled in:** HTI-3, HTI-4, the NCPDP SCRIPT date, UK Core 2.0.1, IPS 2.0.1, FHIR R6 (not published), Mirth Connect, and 11 designated TEFCA networks. OpenEMR has USCDI v5 work in its code; its certification page names v3.
+- **Not done / not verified:** that the HIPAA Security Rule is now planned for July 2027 rests on search summaries of secondary sources, since their pages refused to be read. The rules were searched for the points listed and not read in full. No lawyer has read this. No code changed.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

@@ -10,7 +10,7 @@ The software **supports** compliance; it cannot **be** compliant. No certificati
   (Medicines and Healthcare products Regulatory Agency) Software as a Medical Device boundary.
 - **US**: HIPAA Security Rule (build to the January 2025 NPRM baseline: encryption, MFA, asset inventory, 72-hour
   restoration, segmentation, scanning cadence; not final); ONC §170.315 (g)(10), (d)(2)/(d)(3), (b)(10), (g)(3); HTI-1
-  (USCDI v3 from 1 January 2026); HTI-5 is proposed, not final, so do not design around its removals; information
+  (USCDI v3 from 1 January 2026); HTI-5 is final (published 2026-10-28, effective 2026-12-28, in part 2027-01-01; what it removes: [plan.md §12](../plan.md#12-primary-source-checks-as-11)); information
   blocking (45 CFR 171); 42 CFR Part 2 via the `SUD` label.
 - **Standards**: ISO/IEC 27001:2022, ISO 27799, ISO 14971 and IEC 62304 if any module is a device, SAFER Guides (2025).
 

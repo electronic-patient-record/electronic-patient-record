@@ -680,7 +680,7 @@ an exception is theirs to approve and is recorded here. Branch `audit/gpt-6.2-as
   OpenMRS, Medplum, HAPI FHIR and EHRbase, stating plainly where we are
   behind.
   **Acceptance:** each claim is sourced or marked unverified.
-- [ ] **AS-11 (S) — Primary-source checks.** Resolve the plan.md §12 list.
+- [x] **AS-11 (S) — Primary-source checks.** **Done 2026-12-19:** results and sources in [plan.md §12](plan.md#12-primary-source-checks-as-11). One point has only secondary sources and says so (the date now planned for the HIPAA Security Rule). Resolve the plan.md §12 list.
   **Acceptance:** each item is confirmed, corrected or dropped, with a source link.
 
 ---
