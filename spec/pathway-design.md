@@ -97,6 +97,38 @@ decides to discharge, or not to call, believing that they are the only one.
 **Today:** no pathway or team caseload is stored, so neither the rule nor the signal has anything to work on. A referral is the
 nearest thing: it stays open whoever discharges the patient.
 
+## Follow-up as a step (SW-5)
+
+**A design, 2026-12-19; nothing is built, and no one with lived experience or who does this work has read it.** A follow-up after a
+discharge is owed to a person by a team. The days after leaving a ward are a time of higher risk of suicide
+([sources](suicide-watch/index.md#after-discharge)), but the step is the same for a wound check or a new medicine.
+
+| Part | Rule |
+|---|---|
+| **Made** | Before the person leaves, by the team discharging them. A discharge with no follow-up step says so, with a reason |
+| **Owner** | A named team that has accepted it. Until then the discharging team owns it, also after the bed is empty |
+| **Due** | A time from a pack or typed by the clinician, counted from when the person left and not from when it was recorded. The core ships none. An emergency department's discharge can have one too |
+| **What was agreed** | How the person wants to be reached, what may be said to whoever answers, and who else they agree may be rung. Read by the person making contact |
+| **An attempt** | Who tried, when, how, and what happened. A letter sent, a message left and a call not answered are attempts. **An attempt never closes the step** |
+| **Contact made** | Closes it only with what happened, in words, and what comes next: nothing more, another step, or someone to act now. There is no tick alone |
+| **Not reached** | After the number of attempts or the time the site sets, it loops back to a named person, who decides and writes what to do. It never closes itself |
+| **Moved away** | It stays with the sender until the new team accepts, as for a [transfer of care](interoperability/closed-loop-referral.md#every-sent-item-not-only-a-referral-vc-1) |
+
+- **Met and helped are two things.** A count of follow-ups made in time is reported beside what came of them, and says how many had
+  no contact. The target is never shown to the clinician as the reason to ring.
+- **No score orders the list.** It is by when each is due, with no risk level (SW-1, NFR-12). The reason is not shown on a list
+  that others can see (SW-6).
+- **Not reached is not "did not attend"**, and it is not said to be the person's doing (H-071). It is also not evidence that the
+  person is safe.
+- **Before a call, the record is asked whether the person has died,** so that a family is not rung about an appointment.
+- **What stood in the way goes with it:** housing, money or being alone, where the person agrees, because the follow-up team
+  needs it most.
+- **It is not a crisis service.** The step says what the person was told to do if they need help sooner.
+
+It reuses the referral's parts: a stated status, a person's reason for each end, timeouts that reach a worklist, and new rows in
+place of edits. It differs in one way: a referral closes when the recipient answers, and this closes only when the person has been
+spoken to or someone has decided what to do instead. IW-4 is the store for it.
+
 ## Order of work
 
 Template model and versioning (`XP-12`) after the pathway basics (CA-2) and OQ-CP3; the editor (`XP-13`) after that; pathway analytics (`XP-14`) can start earlier because it reads data that exists.

@@ -111,6 +111,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added to `spec/pathway-design.md`:** closing one team's work closes nothing else, the last team cannot leave silently, and "discharged" always names the team. A design for an "Open to another team" banner item: what makes it, what it says, what it hides, and what it says when it could not check.
 - **Not done / not verified:** nothing is built, because no pathway or team caseload is stored. Naming a team can reveal something private; the design follows the label rules, which have had no clinical or privacy review. No clinician has read it.
 
+## 2026-12-19 - A design for follow-up as a step (SW-5)
+
+- **Added to `spec/pathway-design.md`:** a follow-up has an owner who has accepted it, a due time counted from when the person left, and a loop-back to a named person when they are not reached. An attempt never closes it, and contact closes it only with what happened and what comes next.
+- **Not done / not verified:** nothing is built (IW-4 is the store). No one with lived experience, and no one who makes these calls, has read it. No time or number of attempts is suggested.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
