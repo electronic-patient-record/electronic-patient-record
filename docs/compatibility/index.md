@@ -17,7 +17,7 @@ Version compatibility is the second pressure. Hospitals run browsers and operati
 ## What the project says today
 
 - **API versioning** is the `Accepts-version` request header on the unversioned `/api` path; no version segment is allowed in a route (`AGENTS.md`, `spec/09-api-surface.md`).
-- **FHIR releases.** R4 is stored; R5 is a read-only derived facade (`/fhir/R5`, IO-16, built 2026-10-29), where a loss or warning in conversion fails the response. `fhirVersion` is read; there is no status code for an unsupported version yet (IO-17 partly). R6 is watch-only (IO-15). The decision on where the version is chosen is open (PA-9, OQ-PA3).
+- **FHIR releases.** R4 is stored; R5 is a read-only derived facade (`/fhir/R5`, IO-16, built 2026-10-29), where a loss or warning in conversion fails the response. A request naming another release in `fhirVersion` is refused at both addresses, 406 or 415 (IO-17). R6 is watch-only (IO-15). The decision on where the version is chosen is open (PA-9, OQ-PA3).
 - **Pinned platform.** Rust 1.100.1 pinned in `rust-toolchain.toml` with 1.98 as the service's minimum (axa 0.17 needs it) and the matcher's; Node 26, pnpm, Podman, PostgreSQL 19 for tests (`AGENTS.md`). Podman rather than Docker everywhere.
 - **Co-existence in practice.** The guide records that ports 5432 and 6379 are often taken and gives override variables; `localhost` can resolve to IPv6 where another project listens, so tests use `127.0.0.1`; the UI test port is overridable (`PW_PORT`). These are developer-machine cases, not hospital cases.
 - **Dependency coupling.** `axum-test` follows `axa` and must not be bumped alone (`AGENTS.md`); `cargo-deny` and Dependabot are in CI (NFR-11).
@@ -61,7 +61,7 @@ Version compatibility is the second pressure. Hospitals run browsers and operati
 3. Add a CI job that builds on the minimum Rust version.
 4. Add a rolling-upgrade test: migrate with the new binary, run the old test suite against it.
 5. State a deprecation rule for `Accepts-version` values (for example, a minimum notice) and put it in `spec/09-api-surface.md`; needs maintainer decision.
-6. Return a defined error for an unsupported `fhirVersion` (IO-17) once the FHIR rule is checked.
+6. Done 2026-12-19: a defined error for an unsupported `fhirVersion` (IO-17).
 7. Add the Playwright browser projects and record them in the matrix.
 
 ## Open questions

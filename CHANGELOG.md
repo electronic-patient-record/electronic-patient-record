@@ -15,6 +15,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Settled:** subscriptions, the one row marked uncertain. An R4 subscription is a query and an R5 one names a topic, so one cannot be converted into the other field by field.
 - **Not done / not verified:** only the list of changes on each page was compared, not every constraint or value set. `/fhir/R4` still does not refuse a request that names another release in `fhirVersion`. No code changed.
 
+## 2026-12-19 - A request for another FHIR release is refused at /fhir/R4 too (IO-17, H-037)
+
+- **Fixed, and a break for a client that relied on it:** `/fhir/R4` ignored `fhirVersion`, so a client asking for R5 there was given R4, and a body declared as R5 was read as R4. Every `/fhir/R4` route now answers 406 when `Accept` names only other releases, and 415 when `Content-Type` does, with an `OperationOutcome`. A request that names no release is answered as before.
+- **Fixed:** `/fhir/R5` refused a client whose `Accept` listed both releases, though it would have taken R5. It is now answered. The parameter's name is read in any case.
+- **Checked by breaking it:** a route left without the check and a version matched by its first characters (`5.01` for `5.0`) each fail a test.
+- **Not done / not verified:** the statuses are this project's choice, since HL7's page names none. The check comes after sign-in and the role check, so a refused role is told that first. A release named in `_format` is not read. The 415 is tested on the function and not through a write. No partner has tried it.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

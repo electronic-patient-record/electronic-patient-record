@@ -34,9 +34,11 @@ use axa::prelude::*;
 use axa::problem::Problem;
 use axum::{
     Extension,
-    extract::{Path, Query, RawQuery},
+    extract::{Path, Query, RawQuery, Request},
     http::{HeaderMap, HeaderValue, StatusCode, header},
+    middleware::{Next, from_fn},
     response::{IntoResponse, Response},
+    routing::MethodRouter,
 };
 use std::collections::HashMap;
 
@@ -71,6 +73,55 @@ pub(super) fn outcome(status: StatusCode, code: &str, diagnostics: &str) -> Resp
         }),
         None,
     )
+}
+
+/// The FHIR releases a header names in the `fhirVersion` parameter of its media types.
+fn releases_named(headers: &HeaderMap, name: header::HeaderName) -> Vec<String> {
+    headers
+        .get_all(name)
+        .iter()
+        .filter_map(|v| v.to_str().ok())
+        .flat_map(|v| v.split(','))
+        .flat_map(|media| media.split(';').skip(1))
+        .filter_map(|p| p.split_once('='))
+        .filter(|(k, _)| k.trim().eq_ignore_ascii_case("fhirVersion"))
+        .map(|(_, v)| v.trim().trim_matches('"').to_string())
+        .collect()
+}
+
+/// A request that names another FHIR release and not this one (`own`, as `4.0`) is refused, never answered or read in
+/// this one: 406 when `Accept` names it, 415 when `Content-Type` does. A request that names none is answered.
+pub(super) fn other_release(headers: &HeaderMap, own: &str) -> Option<Response> {
+    let is_own = |v: &String| v == own || v.strip_prefix(own).is_some_and(|r| r.starts_with('.'));
+    [
+        (
+            header::CONTENT_TYPE,
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            "sent",
+        ),
+        (header::ACCEPT, StatusCode::NOT_ACCEPTABLE, "asked for"),
+    ]
+    .into_iter()
+    .find_map(|(name, status, how)| {
+        let named = releases_named(headers, name);
+        let first = named.first()?;
+        if named.iter().any(is_own) {
+            return None;
+        }
+        Some(outcome(
+            status,
+            "not-supported",
+            &format!("this address is FHIR {own}; fhirVersion {first} was {how}"),
+        ))
+    })
+}
+
+/// [`other_release`] in front of every `/fhir/R4` route. It is not in the handlers, because `/fhir/R5` calls them.
+async fn r4_only(request: Request, next: Next) -> Response {
+    match other_release(request.headers(), "4.0") {
+        Some(refused) => refused,
+        None => next.run(request).await,
+    }
 }
 
 /// A refused or failed JSON answer as an `OperationOutcome`. Candidates and other bodies are not
@@ -1756,22 +1807,23 @@ async fn metadata() -> Response {
 /// Routes under `/fhir/R4`.
 #[must_use]
 pub fn routes() -> Routes {
+    let r4 = |handler: MethodRouter<AppContext>| handler.layer(from_fn(r4_only));
     Routes::new()
         .prefix("fhir/R4")
-        .add("/metadata", get(metadata))
-        .add("/Patient", get(search_patients))
-        .add("/Patient", post(create_patient))
-        .add("/Patient/{id}", get(read_patient))
-        .add("/Patient/{id}", put(update_patient))
-        .add("/Patient/$match", post(match_patient))
-        .add("/AllergyIntolerance", get(search_allergies))
-        .add("/Condition", get(search_conditions))
-        .add("/Condition/{id}", get(read_condition))
-        .add("/Observation", get(search_observations))
-        .add("/Flag", get(search_flags))
-        .add("/Device", get(search_devices))
-        .add("/Device/{id}", get(read_device))
-        .add("/AuditEvent", get(search_audit_events))
+        .add("/metadata", r4(get(metadata)))
+        .add("/Patient", r4(get(search_patients)))
+        .add("/Patient", r4(post(create_patient)))
+        .add("/Patient/{id}", r4(get(read_patient)))
+        .add("/Patient/{id}", r4(put(update_patient)))
+        .add("/Patient/$match", r4(post(match_patient)))
+        .add("/AllergyIntolerance", r4(get(search_allergies)))
+        .add("/Condition", r4(get(search_conditions)))
+        .add("/Condition/{id}", r4(get(read_condition)))
+        .add("/Observation", r4(get(search_observations)))
+        .add("/Flag", r4(get(search_flags)))
+        .add("/Device", r4(get(search_devices)))
+        .add("/Device/{id}", r4(get(read_device)))
+        .add("/AuditEvent", r4(get(search_audit_events)))
 }
 
 #[cfg(test)]

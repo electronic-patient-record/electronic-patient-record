@@ -178,7 +178,7 @@ care relationship, purpose, consent and audit row are the R4 ones. The conversio
 named) if it reports any loss or warning; one retyping is mapped by hand (`AllergyIntolerance.reaction.manifestation`, a
 `CodeableConcept` in R4, a `CodeableReference` in R5, so the R4 value goes in `concept`) and any other is still a failure.
 A search set gets the `self` link R5 requires (bdl-18). Not built: `AuditEvent`, `Consent`, `Provenance`, any write,
-`fhirVersion` negotiation on R4, which has only the answer of its own release.
+and choosing a release by `fhirVersion` at one address: each address answers in its own release or refuses.
 
 **Rules**
 
@@ -190,7 +190,8 @@ A search set gets the `self` link R5 requires (bdl-18). Not built: `AuditEvent`,
 3. **The same access rules.** Every `/fhir/R5` route has a row in the policy table, the same audit row and the same amendment
    notice as its R4 twin; the route census and the audit-failure census cover it.
 4. **Say which release.** `/fhir/R5/metadata` states `fhirVersion` 5.0.0. A request that names the release another way (the
-   `fhirVersion` parameter on `Accept`) is answered or refused with the release it asked for, never the other one.
+   `fhirVersion` parameter on `Accept`) is answered or refused with the release it asked for, never the other one. The same
+   holds at `/fhir/R4`, and for a body whose `Content-Type` names another release.
 5. **R5 is validated.** The HL7 validator runs on what `/fhir/R5` writes, with `-version 5.0`, as it does for R4.
 6. **No R5 writes at first.** Reads only (Patient, AllergyIntolerance, Observation, `metadata`). A write from an R5 sender is
    a separate decision, because a lossy R5 to R4 conversion on the way in would change what the record says.
@@ -220,7 +221,9 @@ not every change.
 **`fhirVersion`.** The HTTP page defines it as a MIME parameter (`Accept: application/fhir+json; fhirVersion=5.0`) naming
 major and minor version, valid on `Accept`, `Content-Type` or both, and an `Accept` that disagrees with `Content-Type` is an
 error unless the call is a conversion operation. It states **no status code for an unsupported version** (406 and 415 are
-described for unsupported formats only). The service's 406 for another `fhirVersion` is therefore our choice, not a rule.
+described for unsupported formats only). The service's answers are therefore our choice, not a rule: 415 when
+`Content-Type` names only other releases, 406 when `Accept` does, at `/fhir/R4` (since 2026-12-19) and `/fhir/R5`. An `Accept` that
+lists this release among others is answered. The `_format` parameter is not read for a release.
 
 **Profiles.** UK Core and US Core are R4 guides; I found no R5 release of either: UK Core's published releases (STU2 line) and US Core 9.0.0 ("based on FHIR 4.0.1") are R4. So `/fhir/R5` is **base R5 only**, with no
 claim of UK Core or US Core conformance, and says so in its capability statement.

@@ -191,22 +191,9 @@ fn failed(why: &str) -> Response {
     outcome(StatusCode::INTERNAL_SERVER_ERROR, "exception", why)
 }
 
-/// A request that names another release in `Accept` is refused, never answered in this one.
+/// A request that names another release is refused, never answered in this one.
 fn wrong_release(headers: &HeaderMap) -> Option<Response> {
-    let accept = headers.get(header::ACCEPT)?.to_str().ok()?;
-    let named = accept
-        .split(',')
-        .flat_map(|part| part.split(';').skip(1))
-        .filter_map(|p| p.trim().strip_prefix("fhirVersion="))
-        .map(|v| v.trim_matches('"').to_string())
-        .find(|v| !(v == "5.0" || v.starts_with("5.0.")));
-    named.map(|v| {
-        outcome(
-            StatusCode::NOT_ACCEPTABLE,
-            "not-supported",
-            &format!("this is FHIR R5 (5.0.0); fhirVersion {v} was asked for"),
-        )
-    })
+    r4::other_release(headers, "5.0")
 }
 
 /// `GET /fhir/R5/Patient/{id}`: the R4 read, converted. A request asking for another FHIR release is refused first.
@@ -674,6 +661,47 @@ mod tests {
         assert!(wrong_release(&with("application/fhir+json; fhirVersion=5.0")).is_none());
         assert!(wrong_release(&with("application/fhir+json")).is_none());
         assert!(wrong_release(&HeaderMap::new()).is_none());
+        // Named in any of the ways a client may write it.
+        for refused in [
+            "application/fhir+json;FHIRVERSION=\"4.0\"",
+            "application/json, application/fhir+json; charset=utf-8; fhirVersion=4.3",
+            "application/fhir+json; fhirVersion=5.01",
+        ] {
+            assert!(wrong_release(&with(refused)).is_some(), "{refused}");
+        }
+        // A client that takes either release can have this one.
+        for answered in [
+            "application/fhir+json; fhirVersion=4.0, application/fhir+json; fhirVersion=5.0",
+            "application/fhir+json; fhirVersion=5.0.0",
+        ] {
+            assert!(wrong_release(&with(answered)).is_none(), "{answered}");
+        }
+    }
+
+    #[test]
+    fn a_body_of_another_release_is_refused_as_a_media_type_before_accept_is_read() {
+        let mut h = HeaderMap::new();
+        h.insert(
+            header::CONTENT_TYPE,
+            "application/fhir+json; fhirVersion=5.0".parse().unwrap(),
+        );
+        assert_eq!(
+            r4::other_release(&h, "4.0").unwrap().status(),
+            StatusCode::UNSUPPORTED_MEDIA_TYPE
+        );
+        assert!(r4::other_release(&h, "5.0").is_none());
+        h.insert(
+            header::ACCEPT,
+            "application/fhir+json; fhirVersion=4.0".parse().unwrap(),
+        );
+        assert!(
+            r4::other_release(&h, "4.0").is_some(),
+            "the two headers disagree"
+        );
+        assert!(
+            r4::other_release(&h, "5.0").is_some(),
+            "the two headers disagree"
+        );
     }
 
     /// IO-1: what is stated is what is mounted, read here from the routes and not through the generator.

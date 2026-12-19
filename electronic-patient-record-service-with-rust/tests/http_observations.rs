@@ -342,6 +342,41 @@ async fn who_may_record_read_and_retract_an_observation() {
             .add_header(HeaderName::from_static("accept"), HeaderValue::from_static("application/fhir+json; fhirVersion=4.0"))
             .await;
         assert_eq!(asked.status_code(), StatusCode::NOT_ACCEPTABLE);
+        // And the same the other way round, on every route of /fhir/R4, reads and writes (IO-17).
+        let r5 = HeaderValue::from_static("application/fhir+json; fhirVersion=5.0");
+        let mounted = electronic_patient_record::controllers::fhir::routes().mounted();
+        assert!(mounted.len() > 10, "{mounted:?}");
+        for (method, path) in mounted {
+            let path = path.replace("{id}", &pid);
+            let call = match method.as_str() {
+                "GET" => server.get(&path),
+                "POST" => server.post(&path).json(&json!({})),
+                "PUT" => server.put(&path).json(&json!({})),
+                other => panic!("no case for {other} {path}"),
+            };
+            let refused = call
+                .add_header(ch.clone(), cv.clone())
+                .add_header(HeaderName::from_static("accept"), r5.clone())
+                .await;
+            // The audit log is closed to a clinician, and that is said before anything about releases.
+            let expected = if path.ends_with("/AuditEvent") {
+                StatusCode::FORBIDDEN
+            } else {
+                StatusCode::NOT_ACCEPTABLE
+            };
+            assert_eq!(refused.status_code(), expected, "{method} {path}");
+            assert_eq!(refused.json::<Value>()["resourceType"], "OperationOutcome");
+        }
+        // This release, asked for by name, is still answered by each.
+        for (url, release) in [(r5_url.clone(), "5.0"), (r5_url.replace("R5", "R4"), "4.0")] {
+            let named = format!("application/fhir+json; fhirVersion={release}");
+            let given = server
+                .get(&url)
+                .add_header(ch.clone(), cv.clone())
+                .add_header(HeaderName::from_static("accept"), HeaderValue::from_str(&named).unwrap())
+                .await;
+            assert_eq!(given.status_code(), StatusCode::OK, "{url} {release}: {}", given.text());
+        }
         let meta = server.get("/fhir/R5/metadata").add_header(ch.clone(), cv.clone()).await;
         assert_eq!(meta.status_code(), StatusCode::OK);
         assert_eq!(meta.json::<Value>()["fhirVersion"], "5.0.0");

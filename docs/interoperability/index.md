@@ -66,7 +66,7 @@ Failures of exchange become safety events when a record cannot be found at the p
 4. Write an integration scenario per partner in six-part form (source, stimulus, response, measure) before building each interface (IO-9).
 5. Add a hazard row per exchange path (inbound ADT, FHIR read, export) with a downtime fallback (FR-8.7 downtime snapshot).
 6. Check the country list in the spec against each publisher before building packs (IO-18).
-7. Add `Accepts-version` and `fhirVersion` negotiation tests (IO-17, PA-9).
+7. Add `Accepts-version` negotiation tests (PA-9). Those for `fhirVersion` exist (IO-17).
 8. Publish a conformance statement page generated from the CapabilityStatement census.
 
 ## Open questions
