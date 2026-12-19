@@ -10,6 +10,7 @@
 |---|---|
 | `Patient` fields or matching rules | matcher spec; entity spec §5; UI types |
 | An endpoint or wire convention | entity spec §9; service spec; UI proxy rules if the path changes |
+| A rule that has a feature file | the file in [`spec/features/`](../spec/features/index.md), which wins over the code |
 | A table or migration | entity spec §10; service spec |
 | A requirement or its acceptance | entity spec §6/§7 and `tasks.md` |
 | What is built | `spec/14-implementation-status.md` (run `sh scripts/generate-status.sh`) |

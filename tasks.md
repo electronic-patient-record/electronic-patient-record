@@ -1387,7 +1387,7 @@ otherwise. Nothing here is built.
   CA-7, CA-8.
   **Acceptance:** an offline test shows the last-sync time and the warning, and a critical item syncs before a routine
   one.
-- [ ] **EC-13 (S) — Given/When/Then acceptance for clinical tasks.** **Not clinical.** A spike on writing acceptance
+- [x] **EC-13 (S) — Given/When/Then acceptance for clinical tasks.** **Done 2026-12-19:** two files in `spec/features/`, run by `tests/features.rs`; what it cost and gave is in [spec/features](spec/features/index.md). Whether to keep it is the maintainer's decision. **Not clinical.** A spike on writing acceptance
   for hazard-linked tasks as Gherkin files run by one runner, with the feature file winning over code. One feature set,
   not twelve ports.
   **Acceptance:** two tasks have feature files that run in CI, and the result says what the format cost and gave.

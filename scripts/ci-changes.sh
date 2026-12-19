@@ -33,8 +33,8 @@ while IFS= read -r path; do
     governance/personal-data-inventory.csv | governance/crypto-inventory.csv | packs/* | ci/* | rust-toolchain.toml | Cargo.lock)
       rust=true
       service=true ;;
-    # Read by the service's tests (standards::tests keeps the table of standard versions equal to src/standards.rs; data_rules_census).
-    spec/interoperability/index.md | spec/data-quality/rules.csv)
+    # Read by the service's tests (standards::tests keeps the table of standard versions equal to src/standards.rs; data_rules_census; features).
+    spec/interoperability/index.md | spec/data-quality/rules.csv | spec/features/*.feature)
       rust=true
       service=true ;;
     # Read by the service's alert census (tests/alert_rules.rs: every alert has a runbook section).

@@ -95,6 +95,8 @@ mod entries_store;
 mod entry_labels_store;
 #[path = "error_census.rs"]
 mod error_census;
+#[path = "features.rs"]
+mod features;
 #[path = "fhir_audit_paging.rs"]
 mod fhir_audit_paging;
 #[path = "fhir_census.rs"]
