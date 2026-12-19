@@ -1,7 +1,7 @@
 # Local CI/CD: more of the checking on our own machine (LC)
 
 **Status: a proposal from a research pass (plan.md §26, 2026-11-04). Nothing here is built; no tool was installed or run.** It says how the repository's checks could run
-locally first with GitHub as a second, independent witness, and what that does and does not prove. Tasks: `LC-1` to `LC-13` in [`../tasks.md`](../tasks.md).
+locally first with GitHub as a second, independent witness, and what that does and does not prove. Normative optimization rules (`TO-*`) live in [tests/optimizations/index.md](tests/optimizations/index.md); tasks `LC-1` to `LC-27` live in [`../tasks.md`](../tasks.md).
 
 ## Where the checking happens today
 

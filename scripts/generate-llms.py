@@ -61,6 +61,7 @@ SECTIONS = [
         ("API surface", "spec/09-api-surface.md", "Routes, versioning by header, error bodies."),
         ("Persistence", "spec/10-persistence.md", "Append-only tables and audit triggers."),
         ("Testing strategy", "spec/11-testing-strategy.md", "Gates, census tests, oracles."),
+        ("Test optimizations", "spec/tests/optimizations/index.md", "Normative rules for smoke-first gates, Clippy fingerprint sharing, pure-CPU speed-ups, Vitest Node isolation, path classification, and 4-mirror pre-push deduplication (TO)."),
         ("Compliance", "spec/12-compliance.md", "The regulatory position and what is not claimed."),
         ("Benchmark", "spec/benchmark.md", "Where the repository stands against open-source EPR, EHR and FHIR systems."),
         ("Closed-loop referral (draft)", "spec/interoperability/closed-loop-referral.md", "A draft referral state model and the unmatched-outcome design; a proposal, nothing stores a referral yet."),
