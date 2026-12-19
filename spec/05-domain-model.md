@@ -85,6 +85,34 @@ not recorded for allergies, problems, vital signs or results. The fourth is not 
 changed by this rule until each is taken up as a task of its own. Encounters, medicines and documents are not stored yet, and must
 follow it from the start. Whether a copied entry needs a different signature is open (OQ-MS1).
 
+#### 5.3.2 Text a machine wrote (VC-10)
+
+**A rule for before the first such feature. None exists here.** It covers any words a model writes about a patient: an ambient
+scribe's note, a summary, a drafted letter, a suggested code. Text filled in by a fixed template from stored fields is not covered.
+
+1. **It is a state of its own, `machine-draft`,** and not a draft a person is writing. It names the product, the model and its
+   version, when it ran, and what it was given. `author` is the machine and is never the clinician whose session it ran in.
+2. **A draft is not in the record.** No search, summary, printout, export, FHIR answer, rule or other model reads it. It is shown
+   only to the person asked to review it, marked in words and not by colour alone.
+3. **Each statement points to its source:** the part of the recording or transcript, or the stored entry and version. One with no
+   source says "no source found", and it must be changed, removed or confirmed by the person, one at a time.
+4. **A person signs, statement by statement where it matters.** Allergies, medicines and doses, refusals, the side of the body,
+   and anything said to be absent ("no chest pain") are each confirmed. One button for the whole note does not cover them.
+5. **Signing makes the person answerable and does not hide the machine.** The signed version keeps both: written by the machine,
+   reviewed and signed by a named person, with what they changed. FHIR carries two `Provenance` agents, and the reader sees it.
+6. **What was left out is the harder fault.** The reviewer sees the source beside the draft, and nothing says that a draft is
+   complete.
+7. **An unreviewed draft expires,** on a time that the site sets, to a list a person reads. It is never signed by waiting.
+8. **It does not feed itself.** Signed machine text that is given to a model later is marked as such, so that a mistake does not
+   come back as its own evidence.
+9. **The patient is told,** and may refuse the recording without losing the care. A recording and its transcript have their own
+   purpose and time to keep.
+10. **It can be switched off** for one clinic or everywhere, and the record stays readable.
+
+**Before any build:** a hazard row for invented, missing and misattributed statements and for signing without reading; an answer
+on whether the product is a medical device (OQ-6's neighbour); and a privacy assessment. Sending a patient's words to a model run
+by someone else is a disclosure, and is decided as one. DO-6 is the task that would build the boundary.
+
 ### 5.4 Partition
 
 Thin matchable `Patient` identity vs the high-volume clinical resources; only identity takes part in matching.

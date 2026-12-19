@@ -121,6 +121,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added to `spec/order-entry/index.md`**, with a pointer in OR-1, OR-4, CA-3 and EM-2: the three share a link (what comes back names what asked for it) and the request's status and priority words, and no code until two of them are being built. Medicines keep FHIR's own `MedicationRequest` and make no task for each dose.
 - **Not done / not verified:** proposed, and the maintainer has not confirmed it. The FHIR mapping was written from the pages the specs already cite, not checked against UK Core or US Core, and no referral is served as FHIR yet.
 
+## 2026-12-19 - A rule for text a machine wrote (VC-10)
+
+- **Added to `spec/05-domain-model.md` 5.3.2:** a machine's draft is a state of its own, is not in the record until a person signs, points each statement to its source, and keeps the machine's name after signing. Statements about allergies, medicines, refusals, side and absence are confirmed one by one. A hazard row, the device question and a privacy assessment come before any build.
+- **Found, not fixed (VC-2, H-044):** a referral that nobody answers is listed only to the person who sent it. If they leave, nobody sees it. This was known as an assumption (OQ-PC5); it needs a decision on which role covers.
+- **Not done / not verified:** no such feature exists and none was added. The rule is the project's reasoning; no clinician has read it, and no product was tried against it.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

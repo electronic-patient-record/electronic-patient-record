@@ -462,7 +462,7 @@ an exception is theirs to approve and is recorded here. Branch `audit/gpt-6.2-as
 - [ ] **DO-5 (M) — Flowsheets and NEWS2.** A vitals charting grid. NEWS2
   is computed with escalation guidance.
   **Acceptance:** NEWS2 matches the RCP reference cases. The hazard log has an entry for score miscalculation.
-- [ ] **DO-6 (M) — AI-drafted content boundary.** Content from a SMART app
+- [ ] **DO-6 (M) — AI-drafted content boundary.** **The rule is [5.3.2](spec/05-domain-model.md#532-text-a-machine-wrote-vc-10) (VC-10).** Content from a SMART app
   such as an ambient scribe arrives as a draft, with Provenance naming the
   device or AI agent, and must be reviewed before signing.
   **Acceptance:** an AI-drafted note cannot be signed without an explicit review action. The provenance survives signing.
@@ -1625,7 +1625,7 @@ Ranked in plan.md §27. Nothing here is built. Specs: `spec/mobile-viewability.m
 Ranked in plan.md §28. Nothing here is built. Specs: `spec/<vendor>/index.md`, twelve pages.
 
 - [x] **VC-1 (S, clinical) — Close every sent item.** **Done 2026-12-19** (written, not built). Extend the closed-loop referral model to discharge and transfer messages, so a non-delivery becomes a visible queue item (Dedalus, EMIS). **Acceptance:** a design in `spec/interoperability/closed-loop-referral.md`.
-- [ ] **VC-2 (S, clinical) — No silent destination.** A property test: an order or referral to a service with no owner appears in a queue a named role reads (Oracle Cerner). **Acceptance:** the test exists, with the first order or referral route that can reach one.
+- [ ] **VC-2 (S, clinical) — No silent destination.** **Looked at 2026-12-19, cannot be met yet:** a referral names its recipient in free text, so none has an owner the service knows; a quiet one is listed only to the person who sent it, and if they leave, to nobody. Giving that list to a role needs OQ-PC5 answered. A test written now would pass without showing that. A property test: an order or referral to a service with no owner appears in a queue a named role reads (Oracle Cerner). **Acceptance:** the test exists, with the first order or referral route that can reach one.
 - [x] **VC-3 (S) — A checkable capability statement.** **Done 2026-12-19:** [`who-may-read.md`](electronic-patient-record-service-with-rust/who-may-read.md), made from the policy table, the label rules and the FHIR routes by `tests/who_may_read_census.rs`. It is checked in the service's tests and not in the docs job, which has no Rust; an edit to the page runs those tests. Generate the FHIR conformance page and a table of who may read what from the code (Epic, Altera, Dedalus, System C). **Acceptance:** a generated page, checked for freshness in the docs job.
 - [ ] **VC-4 (S, clinical) — Degraded mode.** What a clinician sees when the service is slow or unreachable, with the questions the OIG raised about outages. **Acceptance:** a section in `spec/07`, tied to OQ-5.
 - [x] **VC-5 (S) — A go-live note.** **Done 2026-12-19** (written, not tried). A staged plan, a known-defects list shared before go-live, migration reconciliation, emergency-department peak load as a requirement, and a planned slow start. **Acceptance:** a note in `spec/15-roadmap.md` and an NFR entry.
@@ -1633,7 +1633,7 @@ Ranked in plan.md §28. Nothing here is built. Specs: `spec/<vendor>/index.md`, 
 - [x] **VC-7 (S) — A budget for generated work.** **Done 2026-12-19** (written, not tried). Each automatic worklist item names its reader and owner (the in-basket pattern). **Acceptance:** a rule in `spec/pathway-design.md`.
 - [ ] **VC-8 (M) — Sharing in two directions.** Offer and accept per organisation, each with a recorded basis, on top of consent and care relationships (TPP). **Acceptance:** a design note in `spec/access-control/`.
 - [x] **VC-9 (S) — Field conditions in the mobile spec.** **Done 2026-12-19** (written, not tried). Wi-Fi blackspots, out-of-hours support, nurse-on-phone tasks first and a sync target as acceptance criteria. **Acceptance:** added to `spec/mobile-viewability.md`.
-- [ ] **VC-10 (S, clinical) — Machine-written text.** A distinct provenance state with human sign-off, and each sentence linked to its source, before any ambient or summary feature. **Acceptance:** a rule in `spec/05`, with a hazard before any build.
+- [x] **VC-10 (S, clinical) — Machine-written text.** **Done 2026-12-19** (written, not built). A distinct provenance state with human sign-off, and each sentence linked to its source, before any ambient or summary feature. **Acceptance:** a rule in `spec/05`, with a hazard before any build.
 - [ ] **VC-11 (S) — The smallest deployment.** One-node profile with costs, and a public sandbox on synthetic patients. **Acceptance:** a note in `spec/02-scope.md`.
 - [x] **VC-12 (S, clinical) — Discharge from a team is not the end.** **Done 2026-12-19** (written, not built). A rule that closing one team's work does not close the pathway, and an "open to another team" signal in the banner (Access Rio). **Acceptance:** added to `spec/pathway-design.md`.
 
