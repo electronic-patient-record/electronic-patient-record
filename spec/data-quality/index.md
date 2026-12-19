@@ -69,6 +69,41 @@ checks are exactly those listed (`tests/data_rules_census.rs`).
   death reports, adjustments, referrals and photographs are in the code with tests and are not listed, and a missing row for
   a check that answers in a sentence is not found by the tests.
 
+## A register of data-quality issues (DX-7)
+
+A design; nothing is built. A rule catches what it was written for. People find the rest: two patients in one record, a letter
+in the wrong file, a feed that sends the wrong unit. Today there is a queue for feed refusals, amendment requests from
+patients and the hazard log, and nowhere for these.
+
+**One issue** is a chain of versions, as every other record here: a new version with an author, a time and a reason, never an
+edit and never a deletion.
+
+| Field | Holds |
+|---|---|
+| `id`, `version`, `recorded_at`, `author` | As for every versioned record |
+| `title` | One line with no patient detail, since it is shown in a list |
+| `found_by` | A person, a catalogue rule (its id), a batch check or a patient's request |
+| `about` | The kind of record and its ids, if it is about particular records; or the feed, or the rule. Never a copy of the content |
+| `patients_affected` | A number, or `null` with why it is not known. Never zero for "not counted" |
+| `severity` | Set by a named clinician or left `null`. Never worked out from a count |
+| `owner` | A named person; `null` shows as "no owner", first in the list |
+| `status` | `open`, `being-corrected`, `resolved`, `not-an-issue`, `entered-in-error` |
+| `hazard` | The hazard log's id, when it could harm someone; or who decided that it could not |
+| `resolution` | What was done, and how it was checked; needed to resolve |
+
+1. **It never holds a correction.** Records are corrected through their own routes, with their own versions and reasons. The
+   issue names them.
+2. **Open issues are never hidden**: not by age, severity or owner.
+3. **An issue about a patient's record is seen by those who may see that record.** Others see that an issue exists and not
+   which patient it is about.
+4. **An issue that could harm someone goes to the Clinical Safety Officer the same day,** through the hazard log. The register
+   is not a place to wait in.
+5. **Nothing opens itself at first.** If batch checks come to open issues, they follow the
+   [budget for generated work](../pathway-design.md#a-budget-for-generated-work-vc-7), and a check run twice opens one issue.
+
+**To decide before building:** who may open and close one, and whether the register belongs in this service or in the site's own
+incident system (OQ-DQ4). It needs its own kind in the access rules.
+
 ## Candidate hazards
 
 For the Clinical Safety Officer, none accepted; none is yet in the hazard log.
