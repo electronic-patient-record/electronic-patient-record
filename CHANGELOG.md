@@ -215,6 +215,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Checked by breaking it:** a link with no rate, no delay, no sharing or no opening round trip each fails its tests. The pod's limits were seen to hold for two containers together.
 - **Not done / not verified:** one core of a fast laptop is not a slow processor. The UI in a browser over the link, login, TLS, lost packets, the HL7 feed and a longer run were not measured. No CI job runs the target. Some slower 3G steps are not explained.
 
+## 2026-12-19 - A test that left a database behind (CQ-80)
+
+- **Fixed:** one audit test made a scratch database and never dropped it, so every full run left one on the server. The six test files that make scratch databases were run with their databases counted: one was left before the change and none after.
+- **Not done / not verified:** a test that fails half way still leaves its database, and the ones already left on a server are not swept.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

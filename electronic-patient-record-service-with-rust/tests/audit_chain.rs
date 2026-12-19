@@ -527,6 +527,7 @@ async fn the_patient_log_narrows_by_day_by_who_and_by_refusal() {
     );
     assert_eq!(log(purpose("patient-access")).await.unwrap(), vec![ids[0]]);
     assert!(log(purpose("research")).await.unwrap().is_empty());
+    s.finish().await;
 }
 
 #[tokio::test]
