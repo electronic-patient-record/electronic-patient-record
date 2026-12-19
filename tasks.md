@@ -1716,7 +1716,7 @@ Ranked in plan.md §31. Nothing here is built. Specs: `spec/access-control/roles
 - [ ] **HM-1 (S) — An organisation holds the relationship.** Test `CareRelationship` against a care home: staff inherit by rota and purpose. **Acceptance:** a list of what it lacks.
 - [ ] **HM-2 (M, clinical) — A discharge-to-care-home handover.** Medicines changed, stopped, new, with reasons; allergies, capacity and attorney, ReSPECT, a named owner. **Acceptance:** a design, after medications are built.
 - [ ] **HM-3 (S) — A minimum data set from MODS.** Map, do not invent; list what is missing. **Acceptance:** the mapping, reviewed with an assured supplier.
-- [ ] **HM-4 (S) — A typed, dated proxy.** Attorney, relative, advocate, each with authority, start, end and hidden-from flags (with PI-8). **Acceptance:** a design.
+- [x] **HM-4 (S) — A typed, dated proxy.** **Done 2026-12-19** (written, not built): [access control](spec/access-control/index.md#a-typed-dated-proxy-hm-4). Attorney, relative, advocate, each with authority, start, end and hidden-from flags (with PI-8). **Acceptance:** a design.
 - [ ] **HM-5 (M, clinical) — Observations in from a home.** Source, observer, time, unit and a "last recorded" age; any score is an optional reviewed pack. **Acceptance:** a design and a hazard row.
 - [ ] **VW-1 (M, clinical) — One discharge workflow.** A pathway template shared across destinations; the destination changes the criteria, not the shape (CA-1, CA-3, PA-14). **Acceptance:** a design.
 - [ ] **VW-2 (S, clinical) — Blocked until accepted.** A visible override with a reason, audited; `arrived` as a step, with "accepted but not arrived" on the referrer's worklist. **Acceptance:** tests, with a hazard row.

@@ -140,6 +140,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Found, not fixed (H-001, H-020):** asked directly, the merge rule lets an administrator join the records of two newborn twins who have no national number, named "Baby One" and "Baby Two" or both "Baby". The matcher does not join them by itself. A mother and her baby are refused, but only because their birth dates differ. Nothing in the record says who was born together, so there is nothing yet for the rule to check (MT-3).
 - **Not done / not verified:** nothing is built. No midwife, obstetrician, neonatal nurse or parent has read it. The probe was run once by hand and is not a test.
 
+## 2026-12-19 - A design for a typed, dated proxy (HM-4)
+
+- **Added to `spec/access-control/index.md`:** what a proxy record holds today, and what it lacks: the relation apart from the authority, an advocate, a start and a condition, the document that was seen, limits in it, what is hidden from whom, and a child growing up. Seeing, speaking for and deciding are separate.
+- **Not done / not verified:** nothing is built. No lawyer, advocate, attorney or person with a proxy has read it. What each authority gives differs by country and was not researched again here.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
