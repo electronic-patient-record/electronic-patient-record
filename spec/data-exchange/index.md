@@ -94,6 +94,53 @@ are unbuilt; which registers and GP systems accept a write-back, and in what for
 | National standards as packs | Pack mechanism designed, not built | No pack exists |
 | Retention of imported raw data | Retention schedule is draft; feed raw messages kept for ever | Raw import files have no class or period |
 
+## The import run (DX-1)
+
+A design; nothing is built. An import moves records from another system in a batch. It is never just "a file was loaded": it
+is a run with an identity, so that any imported entry can be traced to the file, the mapping and the person behind it.
+
+| Field | Holds |
+|---|---|
+| `run_id` | Made here, and never used again |
+| `source_system`, `source_extract_at` | Which system, and when the extract was taken from it, which is not when it was loaded |
+| `files` | For each file its name, size and SHA-256. The files are kept apart from the record, for a time the controller sets |
+| `mapping` | The name, version and SHA-256 of the mapping, and who approved it |
+| `software` | The version of this service |
+| `operator`, `approved_by` | The person who started it, and a different person who allowed it |
+| `kind` | `dry-run` or `write`. A `write` names the dry run it follows, with the same files and mapping by checksum |
+| `started_at`, `ended_at` | Times here. `ended_at` is `null` while it runs, and after a crash, with why |
+| `counts` | For each kind of record, as below |
+| `status` | `running`, `completed`, `stopped`, `failed` or `withdrawn`: a chain of versions, never an edit |
+
+**The counts must add up.** For each kind of record, rows read = written + already here + held for a person + refused. A run
+whose counts do not add up is `failed`, whatever it wrote. A count that could not be taken is `null` with a reason and never
+zero. Each row held or refused is kept with its row number and the reason, so no row is only a number.
+
+**Every imported version points to its run.** A version holds `import_run_id` and the row it came from, beside
+`recorded_at`, the time it was written here. When the care happened is the source's own time, or `null` with a reason. It is
+never the time of the import (DX-8). In FHIR this is a `Provenance` whose `entity` is the run. A page shows "from" with the
+source system and the date of the extract, so nobody takes an imported entry for one made here.
+
+Rules:
+
+1. **Only an empty place is filled.** An import adds records and new versions. It never replaces a version made here after the
+   extract was taken: that row is held for a person.
+2. **A row is written once.** The source system, the source's own id and its version make the key. A run started again after a
+   crash carries on and finds its own rows "already here".
+3. **"None" is never made from nothing.** An empty allergy field is "not recorded". "No known allergies" is written only when
+   the source says it in so many words (DE-H1).
+4. **Patients first, through the matcher.** Only a certain match with complete evidence joins an existing patient; anything
+   else is held, and so are that patient's other rows.
+5. **Labels come across, or the row is held.** A row the source marks as restricted, with no label that fits here, is not
+   written unlabelled.
+6. **Undoing is a withdrawal.** A withdrawn run gives each of its versions a new version entered in error, naming the run.
+   Versions that people have since added to are listed for a person and left alone.
+7. **The run, its counts and its audit rows are written as the writes are**, in one transaction for each batch.
+
+**Who may start one** needs a new kind in the access rules, and whether an import is a clinical write is open (OQ-DE1), as are
+who owns the mapping (OQ-DE5) and whether withdrawal satisfies a records manager (OQ-DE6). The dry run and its report are
+DX-2. No hazard was added: those for an import are the candidates below, for the Clinical Safety Officer.
+
 ## Candidate hazards
 
 For the Clinical Safety Officer, none accepted; none is yet in the hazard log.
