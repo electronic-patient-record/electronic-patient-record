@@ -202,6 +202,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Measured:** the 356 database tests took 131 to 160 seconds in one process and 57 to 91 in two, each with its own new database. The figures and how they were taken are in `spec/local-ci.md`.
 - **Not done / not verified:** it is not switched on. It was measured on one busy laptop, three times each way, and not on CI's runner. Other test binaries were left out.
 
+## 2026-12-19 - The database tests in two halves, when asked for (LC-24)
+
+- **Added:** `EPR_DB_SPLIT=1` makes `scripts/gates/service-database.sh` run every other test in each of two processes, each with its own database. It fails when the number of tests run is not the number listed.
+- **Checked by breaking it:** a dropped test, a half given a database that does not exist, and a run stopped half way. The last one found a fault, now fixed: the tests went on running after the gate was stopped. No scratch database was left by any of them.
+- **Not done / not verified:** it is off by default, in CI and in `ci-local.sh`, and was not run on a CI runner. Without the setting the gate runs the tests as before.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
