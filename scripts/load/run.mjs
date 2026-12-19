@@ -7,7 +7,7 @@
 // registers synthetic patients and writes to them.
 //
 // Options:
-//   --profile NAME        smoke | standard | stress | soak (default standard); the other options override it
+//   --profile NAME        smoke | standard | stress | soak | low-resource (default standard); the other options override it
 //   --scenarios a,b       which scenarios (--list shows them); default all but `mixed`, or `mixed` for stress/soak
 //   --concurrency 1,8,32  closed-loop workers per step
 //   --seconds N           counted seconds per step;  --warmup N  uncounted seconds before each step
@@ -39,6 +39,7 @@ export const PROFILES = {
   smoke: { what: "every scenario once, briefly: it works, and nothing fails", concurrency: [2], seconds: 3, warmup: 1, repeat: 1, seedPatients: 20, latencyBudgets: false },
   standard: { what: "every scenario at 1, 8 and 32 workers, three times", concurrency: [1, 8, 32], seconds: 10, warmup: 2, repeat: 3, seedPatients: 200, latencyBudgets: true },
   stress: { what: "the mix with workers doubling from 1 to 256, until a budget breaks", concurrency: [1, 2, 4, 8, 16, 32, 64, 128, 256], seconds: 10, warmup: 2, repeat: 1, seedPatients: 200, latencyBudgets: true, scenarios: ["mixed"], stopAtBreak: true },
+  "low-resource": { what: "every scenario at 1 and 4 workers: a small site on small hardware (low-resource.sh)", concurrency: [1, 4], seconds: 10, warmup: 2, repeat: 3, seedPatients: 200, latencyBudgets: false },
   soak: { what: "the mix at a fixed rate for a long time, in windows: does it drift", rate: 50, minutes: 10, window: 30, seedPatients: 200, latencyBudgets: false, scenarios: ["mixed"] },
 };
 

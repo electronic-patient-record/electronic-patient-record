@@ -208,6 +208,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Checked by breaking it:** a dropped test, a half given a database that does not exist, and a run stopped half way. The last one found a fault, now fixed: the tests went on running after the gate was stopped. No scratch database was left by any of them.
 - **Not done / not verified:** it is off by default, in CI and in `ci-local.sh`, and was not run on a CI runner. Without the setting the gate runs the tests as before.
 
+## 2026-12-19 - The service on one core, 2 GiB and a 3G link (QA-6)
+
+- **Added:** `scripts/load/low-resource.sh`, a named target that holds the service's image and PostgreSQL together to one CPU and 2 GiB and measures them near and over a slow link, and `scripts/load/slow-link.mjs`, the link.
+- **Measured once:** no request failed at 1 or 4 workers. Near, every p95 was under 100 ms. Over 3G a request takes a little over the 300 ms round trip, so search cannot meet its 200 ms there. The figures are in `BENCHMARKS.md`.
+- **Checked by breaking it:** a link with no rate, no delay, no sharing or no opening round trip each fails its tests. The pod's limits were seen to hold for two containers together.
+- **Not done / not verified:** one core of a fast laptop is not a slow processor. The UI in a browser over the link, login, TLS, lost packets, the HL7 feed and a longer run were not measured. No CI job runs the target. Some slower 3G steps are not explained.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

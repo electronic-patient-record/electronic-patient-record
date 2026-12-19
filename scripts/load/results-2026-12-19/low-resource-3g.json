@@ -1,0 +1,608 @@
+{
+ "statement": "One run on one machine. Not a capacity claim: it says what this build did here, once.",
+ "at": "2026-12-19T03:49:19.140Z",
+ "commit": "f00b2411a22262806b15231b38639f8a04fa08bc",
+ "dirty": true,
+ "base": "http://127.0.0.1:51909",
+ "note": "localhost/epr-service:qa6 in a pod of 1 CPU and 2g with PostgreSQL 19, container-dev (login off), pool 20, log warn; link 3g: 1600 kbit/s down, 768 up, 300 ms round trip",
+ "host": {
+  "os": "Darwin 27.2.0",
+  "arch": "arm64",
+  "cpus": 16,
+  "cpu": "Apple M4 Max",
+  "memory_gib": 128
+ },
+ "node": "v26.8.1",
+ "settings": {
+  "what": "every scenario at 1 and 4 workers: a small site on small hardware (low-resource.sh)",
+  "concurrency": [
+   1,
+   4
+  ],
+  "seconds": 10,
+  "warmup": 2,
+  "repeat": 3,
+  "seedPatients": 200,
+  "latencyBudgets": false,
+  "profile": "low-resource",
+  "scenarios": [
+   "register",
+   "read",
+   "search",
+   "chart-open",
+   "fhir-read",
+   "fhir-search",
+   "compare",
+   "record-observation",
+   "record-allergy"
+  ]
+ },
+ "seeded": 200,
+ "steps": [
+  {
+   "scenario": "register",
+   "concurrency": 1,
+   "requests": 93,
+   "per_second": 3.11,
+   "min_ms": 316.47,
+   "mean_ms": 321.09,
+   "p50_ms": 320.44,
+   "p90_ms": 324.57,
+   "p95_ms": 332.96,
+   "p99_ms": 335.9,
+   "max_ms": 335.9,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "201": 93
+   },
+   "p95_spread_ms": [
+    326.84,
+    334.95
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "register",
+   "concurrency": 4,
+   "requests": 369,
+   "per_second": 12.4,
+   "min_ms": 315.63,
+   "mean_ms": 322.08,
+   "p50_ms": 321.42,
+   "p90_ms": 328.03,
+   "p95_ms": 333.88,
+   "p99_ms": 338.07,
+   "max_ms": 347.81,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "201": 369
+   },
+   "p95_spread_ms": [
+    328.49,
+    339.1
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "read",
+   "concurrency": 1,
+   "requests": 91,
+   "per_second": 3.08,
+   "min_ms": 316.34,
+   "mean_ms": 324.94,
+   "p50_ms": 323.58,
+   "p90_ms": 332.42,
+   "p95_ms": 352.34,
+   "p99_ms": 374.85,
+   "max_ms": 374.85,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "200": 91
+   },
+   "p95_spread_ms": [
+    337.5,
+    358.36
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "read",
+   "concurrency": 4,
+   "requests": 367,
+   "per_second": 12.17,
+   "min_ms": 314.55,
+   "mean_ms": 324.09,
+   "p50_ms": 321.73,
+   "p90_ms": 332.56,
+   "p95_ms": 337.95,
+   "p99_ms": 379,
+   "max_ms": 380.58,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "200": 367
+   },
+   "p95_spread_ms": [
+    336.32,
+    362.98
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "search",
+   "concurrency": 1,
+   "requests": 90,
+   "per_second": 3.06,
+   "min_ms": 320.34,
+   "mean_ms": 326.57,
+   "p50_ms": 325.49,
+   "p90_ms": 330.58,
+   "p95_ms": 333.98,
+   "p99_ms": 334.72,
+   "max_ms": 334.72,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "200": 90
+   },
+   "p95_spread_ms": [
+    333.89,
+    336
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "search",
+   "concurrency": 4,
+   "requests": 355,
+   "per_second": 12.22,
+   "min_ms": 314.04,
+   "mean_ms": 325.95,
+   "p50_ms": 324.84,
+   "p90_ms": 332.46,
+   "p95_ms": 335.44,
+   "p99_ms": 342.59,
+   "max_ms": 346.08,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "200": 355
+   },
+   "p95_spread_ms": [
+    332.85,
+    537.01
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "chart-open",
+   "concurrency": 1,
+   "requests": 85,
+   "per_second": 2.79,
+   "min_ms": 341.24,
+   "mean_ms": 357.96,
+   "p50_ms": 346.6,
+   "p90_ms": 358.41,
+   "p95_ms": 364.22,
+   "p99_ms": 612.21,
+   "max_ms": 612.21,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "200": 85
+   },
+   "p95_spread_ms": [
+    363.93,
+    381.33
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "chart-open",
+   "concurrency": 4,
+   "requests": 342,
+   "per_second": 11.29,
+   "min_ms": 340.31,
+   "mean_ms": 350.72,
+   "p50_ms": 343.6,
+   "p90_ms": 355.46,
+   "p95_ms": 364.2,
+   "p99_ms": 469.08,
+   "max_ms": 641.71,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "200": 342
+   },
+   "p95_spread_ms": [
+    353.75,
+    370.83
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "fhir-read",
+   "concurrency": 1,
+   "requests": 92,
+   "per_second": 3.12,
+   "min_ms": 315.42,
+   "mean_ms": 320.09,
+   "p50_ms": 320.53,
+   "p90_ms": 324.69,
+   "p95_ms": 328.21,
+   "p99_ms": 332.69,
+   "max_ms": 332.69,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "200": 92
+   },
+   "p95_spread_ms": [
+    325.28,
+    399.14
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "fhir-read",
+   "concurrency": 4,
+   "requests": 353,
+   "per_second": 11.9,
+   "min_ms": 313.29,
+   "mean_ms": 335.56,
+   "p50_ms": 321.29,
+   "p90_ms": 354.66,
+   "p95_ms": 470.34,
+   "p99_ms": 510.26,
+   "max_ms": 510.51,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "200": 353
+   },
+   "p95_spread_ms": [
+    369.75,
+    528.81
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "fhir-search",
+   "concurrency": 1,
+   "requests": 87,
+   "per_second": 2.81,
+   "min_ms": 321.78,
+   "mean_ms": 355.88,
+   "p50_ms": 330.05,
+   "p90_ms": 460.43,
+   "p95_ms": 470.96,
+   "p99_ms": 508.13,
+   "max_ms": 508.13,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "200": 87
+   },
+   "p95_spread_ms": [
+    342.67,
+    623.97
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "fhir-search",
+   "concurrency": 4,
+   "requests": 350,
+   "per_second": 11.59,
+   "min_ms": 315.39,
+   "mean_ms": 337.75,
+   "p50_ms": 328.22,
+   "p90_ms": 339.93,
+   "p95_ms": 397.74,
+   "p99_ms": 514.56,
+   "max_ms": 517.96,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "200": 350
+   },
+   "p95_spread_ms": [
+    339.4,
+    508.34
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "compare",
+   "concurrency": 1,
+   "requests": 91,
+   "per_second": 3.06,
+   "min_ms": 314.81,
+   "mean_ms": 326.96,
+   "p50_ms": 321.75,
+   "p90_ms": 330.55,
+   "p95_ms": 346.82,
+   "p99_ms": 379.46,
+   "max_ms": 379.46,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "200": 91
+   },
+   "p95_spread_ms": [
+    334.05,
+    370.46
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "compare",
+   "concurrency": 4,
+   "requests": 299,
+   "per_second": 10.57,
+   "min_ms": 313.99,
+   "mean_ms": 376.97,
+   "p50_ms": 323.38,
+   "p90_ms": 562.62,
+   "p95_ms": 653.41,
+   "p99_ms": 719.35,
+   "max_ms": 726.26,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "200": 299
+   },
+   "p95_spread_ms": [
+    519.45,
+    1397.53
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "record-observation",
+   "concurrency": 1,
+   "requests": 84,
+   "per_second": 2.83,
+   "min_ms": 316.4,
+   "mean_ms": 353.26,
+   "p50_ms": 325.74,
+   "p90_ms": 499.14,
+   "p95_ms": 522.19,
+   "p99_ms": 635.11,
+   "max_ms": 635.11,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "201": 84
+   },
+   "p95_spread_ms": [
+    483.5,
+    567.62
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "record-observation",
+   "concurrency": 4,
+   "requests": 339,
+   "per_second": 10.93,
+   "min_ms": 314.32,
+   "mean_ms": 358.2,
+   "p50_ms": 323.19,
+   "p90_ms": 513.54,
+   "p95_ms": 593.53,
+   "p99_ms": 615.47,
+   "max_ms": 626.18,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "201": 339
+   },
+   "p95_spread_ms": [
+    455.93,
+    601.62
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "record-allergy",
+   "concurrency": 1,
+   "requests": 87,
+   "per_second": 2.83,
+   "min_ms": 314.91,
+   "mean_ms": 353.85,
+   "p50_ms": 323.1,
+   "p90_ms": 437.07,
+   "p95_ms": 496.91,
+   "p99_ms": 534.44,
+   "max_ms": 534.44,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "201": 87
+   },
+   "p95_spread_ms": [
+    390.95,
+    538.56
+   ],
+   "repeats": 3
+  },
+  {
+   "scenario": "record-allergy",
+   "concurrency": 4,
+   "requests": 325,
+   "per_second": 10.47,
+   "min_ms": 313.12,
+   "mean_ms": 380.49,
+   "p50_ms": 329.96,
+   "p90_ms": 500.11,
+   "p95_ms": 527.37,
+   "p99_ms": 658.6,
+   "max_ms": 672.87,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "201": 325
+   },
+   "p95_spread_ms": [
+    413.63,
+    637.16
+   ],
+   "repeats": 3
+  }
+ ],
+ "windows": null,
+ "budgets": {
+  "checks": [
+   {
+    "scenario": "register",
+    "concurrency": 1,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "register",
+    "concurrency": 4,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "read",
+    "concurrency": 1,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "read",
+    "concurrency": 4,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "search",
+    "concurrency": 1,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "search",
+    "concurrency": 4,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "chart-open",
+    "concurrency": 1,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "chart-open",
+    "concurrency": 4,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "fhir-read",
+    "concurrency": 1,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "fhir-read",
+    "concurrency": 4,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "fhir-search",
+    "concurrency": 1,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "fhir-search",
+    "concurrency": 4,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "compare",
+    "concurrency": 1,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "compare",
+    "concurrency": 4,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "record-observation",
+    "concurrency": 1,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "record-observation",
+    "concurrency": 4,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "record-allergy",
+    "concurrency": 1,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   },
+   {
+    "scenario": "record-allergy",
+    "concurrency": 4,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   }
+  ],
+  "passed": true
+ },
+ "passed": true
+}

@@ -6,6 +6,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 node --test scripts/load/test_load.mjs
+node --test scripts/load/test_slow_link.mjs
 node --test scripts/hl7/test_send.mjs
 node --test scripts/sandbox/test_load.mjs
 node --test scripts/sandbox/test_generate.mjs

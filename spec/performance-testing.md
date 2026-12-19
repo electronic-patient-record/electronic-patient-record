@@ -102,7 +102,15 @@ has something in it. A refused seed stops the run with exit 3: numbers about ref
 | `smoke` | Every scenario at 2 workers for 3 s, 20 patients | Failures only |
 | `standard` | Every scenario at 1, 8 and 32 workers, 10 s each after 2 s of warm-up, three times (the median, with the spread of p95), 200 patients | Failures and latency |
 | `stress` | `mixed` with workers doubling from 1 to 256, stopping at the first level that breaks a budget | Failures and latency |
+| `low-resource` | Every scenario at 1 and 4 workers, 10 s each after 2 s of warm-up, three times, 200 patients | Failures only |
 | `soak` | `mixed` open loop at 50 a second for 10 minutes in 30 s windows | Failures, and drift: the last window's p95 within 1.5 times the first's |
+
+**The low-resource target** (QA-6, the [equity rule](02-scope.md)). `sh scripts/load/low-resource.sh` puts the service's image and PostgreSQL 19 in one
+Podman pod held to one CPU and 2 GiB for the two together, and runs the `low-resource` profile twice, each time on a new database: `near`, with no added
+delay, and `3g`, through `scripts/load/slow-link.mjs`. That is a relay that holds all connections to one shared link of 1,600 kbit/s down, 768 up and 300 ms for
+a round trip, the figures WebPageTest has used for "3G". It needs no change to the machine's network, and does not model lost packets, jitter, TCP's
+slow start or TLS. The target fails when a request fails or the kernel kills a process for memory; it prints the most memory each container held.
+`EPR_LOW_IMAGE` uses an image already built. The figures are in [`BENCHMARKS.md`](../BENCHMARKS.md).
 
 **Budgets** (`scripts/load/budgets.json`). From NFR-2: `chart-open` p95 ≤ 1 s, `search` and `fhir-search` p95
 ≤ 200 ms, `fhir-read` p50 ≤ 10 ms; `mixed` p95 ≤ 1 s with at most 1 percent failures; every other scenario no
@@ -125,6 +133,7 @@ failed; 2 a usage error; 3 the service could not be reached or refused the seedi
 | Benchmarks compile (`clippy --all-targets`) | yes | yes | yes |
 | Benchmarks run once (`matcher-bench`, `service-bench`) | no | yes | yes |
 | Load smoke (`service-load-smoke`) | no | yes | yes |
+| Low-resource target (`scripts/load/low-resource.sh`) | no | no | no: run by a person |
 | Standard load run, kept as an artefact | no | no | yes, failures checked, latency recorded not checked |
 
 Latency is not a gate anywhere in CI: a GitHub-hosted runner shares its machine, and its numbers would fail and

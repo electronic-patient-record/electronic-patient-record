@@ -52,6 +52,45 @@ search p95 is within 200 ms at every level (81 ms at 32). **Two budgets broke at
 32.5 ms against 10 ms (it met it at 1 and 8 workers), and FHIR search p95 was 248 ms against 200 ms. NFR-2 names no
 load, so the harness holds every budget at every level; whether 32 clients at once is the case NFR-2 means is open.
 
+## Load: one core, 2 GiB and a 3G link
+
+**One run on 2026-12-19 (QA-6). Not a capacity claim.** `sh scripts/load/low-resource.sh`: the service's own image, built from
+`f00b2411a`, and PostgreSQL 19 together in one Podman pod held to one CPU and 2 GiB, on the Apple M4 Max above. First with the client close by,
+then over a link of 1,600 kbit/s down, 768 up and 300 ms for a round trip, shared by every worker. Each link had a new database of 200 patients. The steps are
+10 s, three times, and the median is shown. Raw results: `scripts/load/results-2026-12-19/`.
+
+| Scenario | Workers | Per second, near | p50 ms, near | p95 ms, near | Spread of p95 | p50 ms, 3G | p95 ms, 3G | Spread of p95 |
+|---|---|---|---|---|---|---|---|---|
+| Register a patient | 1 | 223 | 4 | 6 | 5 to 7 | 320 | 333 | 327 to 335 |
+| Register a patient | 4 | 294 | 13 | 20 | 16 to 20 | 321 | 334 | 328 to 339 |
+| Open a patient's identity record | 1 | 249 | 4 | 5 | 5 to 6 | 324 | 352 | 338 to 358 |
+| Open a patient's identity record | 4 | 528 | 4 | 46 | 42 to 47 | 322 | 338 | 336 to 363 |
+| Search by family prefix | 1 | 60 | 16 | 20 | 20 to 21 | 325 | 334 | 334 to 336 |
+| Search by family prefix | 4 | 69 | 83 | 93 | 93 to 94 | 325 | 335 | 333 to 537 |
+| Chart open (8 reads side by side) | 1 | 73 | 9 | 41 | 38 to 44 | 347 | 364 | 364 to 381 |
+| Chart open (8 reads side by side) | 4 | 77 | 56 | 81 | 80 to 82 | 344 | 364 | 354 to 371 |
+| FHIR Patient read | 1 | 222 | 4 | 6 | 6 to 6 | 321 | 328 | 325 to 399 |
+| FHIR Patient read | 4 | 385 | 5 | 53 | 53 to 54 | 321 | 470 | 370 to 529 |
+| FHIR Patient search | 1 | 57 | 17 | 24 | 20 to 25 | 330 | 471 | 343 to 624 |
+| FHIR Patient search | 4 | 67 | 84 | 93 | 92 to 94 | 328 | 398 | 339 to 508 |
+| Compare two records | 1 | 306 | 3 | 5 | 5 to 6 | 322 | 347 | 334 to 370 |
+| Compare two records | 4 | 1078 | 3 | 7 | 7 to 11 | 323 | 653 | 519 to 1398 |
+| Record a vital sign | 1 | 269 | 3 | 6 | 5 to 7 | 326 | 522 | 484 to 568 |
+| Record a vital sign | 4 | 336 | 10 | 30 | 26 to 39 | 323 | 594 | 456 to 602 |
+| Record an allergy | 1 | 140 | 6 | 14 | 13 to 15 | 323 | 497 | 391 to 539 |
+| Record an allergy | 4 | 633 | 4 | 23 | 14 to 40 | 330 | 527 | 414 to 637 |
+
+- **No request failed** (148,478 near, 3,899 over 3G) and nothing was killed for memory. The database held at most 791 MiB, page cache included,
+  and the service 33 MiB.
+- **Near, every p95 was under 100 ms,** inside NFR-2's times for chart open and search. FHIR read p50 was within its 10 ms.
+- **One core is used up early by searches and by opening a chart:** four workers got little more done than one (search 69 a second against 60).
+- **Over 3G the link is nearly all of the wait.** A request takes a little over the 300 ms round trip, so search cannot meet NFR-2's 200 ms there,
+  whatever the service does. Chart open's p95 was 364 ms, inside 1 s.
+- **Not explained:** some 3G steps had a p95 of 470 to 650 ms, among them `compare`, which was quick near. Each has only 84 to 369 requests, and the machine had other work (load average 8 to 15).
+
+**Not done and not verified:** a slow processor (this is one core of a fast laptop, and a small clinic's will be slower), a slow disk, the UI in a browser over
+the link, login, TLS, lost packets, the HL7 feed, the mix, a longer run, and more patients than the run made.
+
 ## Load: stress, soak and the pool
 
 - **Stress** (the mix, workers doubling, one 10 s run each): p95 stayed under the 1 s budget up to 32 workers

@@ -151,6 +151,8 @@ test("options: profiles, overrides and refusals", () => {
   assert.deepEqual(s.concurrency, [1, 4]);
   assert.equal(s.latencyBudgets, false);
   assert.equal(parse(["--profile", "standard", "--no-latency-budgets"]).latencyBudgets, false);
+  const low = parse(["--profile", "low-resource"]);
+  assert.deepEqual([low.concurrency, low.latencyBudgets], [[1, 4], false], "a slow link cannot meet a budget in milliseconds");
   assert.ok(!parse([]).scenarios.includes("mixed"), "mixed is not in the default list: it repeats the others");
   // The HL7 scenarios run only with a listener to send to.
   assert.ok(!parse([]).scenarios.some((s) => s.startsWith("hl7-")), "no HL7 scenario without --mllp");
