@@ -119,6 +119,51 @@ Candidates for the Clinical Safety Officer, in the hazard-log shape ([hazard log
 11. Offer a woman-held view first (read, add notes, amend), mobile and offline ([mobile viewability](../mobile-viewability.md)).
 12. Decide whether to build a maternity system at all, or integrate with a specialist one and own only the pathway, identity and access layers.
 
+## The birth event (MT-2)
+
+**A design, proposed 2026-12-19. Nothing here is built, and no midwife, obstetrician, neonatal nurse or parent has read it.**
+
+**What happens today.** There is no birth. A baby is registered like anyone else, with no tie to the mother. The merge rule was
+asked directly (2026-12-19, made-up people):
+
+| Pair | Merge today |
+|---|---|
+| Mother and baby, also with the same given name | Refused, because the birth dates are far apart and not because anything knows who they are |
+| Twins with their own national numbers | Refused |
+| **Twins with no number yet, "Baby One" and "Baby Two", or both "Baby"** | **Allowed, if an administrator confirms.** The matcher never joins them by itself |
+
+So for the hours or days before numbers arrive, one wrong confirmation joins two babies' records (H-001, H-020).
+
+1. **A birth is one recorded event** with the mother's record, the time of each birth, the number of babies and, for each, the
+   order. It creates one new `Patient` for each baby in the same step, so no baby is registered by retyping.
+2. **The tie is not identity.** "Child of, from this birth" is a relationship record between two patients. It is never a patient
+   link: no merge, search or consent follows it. The records it joins are:
+   - **never mergeable with each other**: the merge refuses a mother with her baby, and any two babies of one birth, whatever the
+     matcher scores and whoever asks, with its own reason code;
+   - **never offered as possible duplicates of each other**, because a warning that is always wrong teaches people to dismiss it.
+3. **It can be wrong, and is corrected, not removed.** A baby tied to the wrong mother is put right by a new version with a
+   reason, by a role that may merge, and both records show that it happened. Only then can a true duplicate be merged.
+4. **The baby has an identity before a number.** A temporary identifier says that it is temporary and why (TT-1), and shows
+   "not yet numbered". The birth order is part of the banner for a multiple birth: "Twin 2 of 2". A name that is only a
+   placeholder is marked as one, and the matcher treats it as absent evidence and never as agreement.
+5. **The number is added by a person or a national service, to one named baby.** Numbers for twins are never given out by order of
+   arrival. The wristband is checked against the record at that step.
+6. **Nothing is copied from mother to baby silently.** An address may be offered and confirmed. Allergies, problems and refusals
+   are the mother's. Her history that matters to the baby is a relative's history on the baby's record (H-067), entered by
+   someone who decided that the baby's record should say it.
+7. **Two consents and two sets of proxies.** The mother's consent, refusals and proxies do not reach the baby's record, or the
+   other way. Who may act for the baby is recorded on the baby's record with its [basis](../access-control/index.md). Having given
+   birth is not assumed to settle it: adoption, surrogacy and a court order are ordinary cases.
+8. **What the baby's record says about the mother is shown with care.** Someone who may read the baby's record may not be allowed
+   to read hers. The tie shows that there is a mother's record only to those who may open it.
+9. **A baby who dies, or is stillborn, has a record.** The event holds it. Nothing sends a congratulation or an appointment
+   (the [hold on contact](../bereavement/death-assertion.md) applies from the same step). What the record of a stillbirth contains,
+   and who sees it, is question 8 below and is not decided here.
+10. **Undoing a birth entered by mistake** marks it entered in error, with a reason. The babies' records stay, marked the same way.
+
+**Hazards to add with the first code:** two babies of one birth merged or swapped; a baby tied to the wrong mother; the mother's
+information seen through the baby's record; an appointment sent after a baby has died. MT-3 is the test for rule 2.
+
 ## Open questions
 
 1. Build, or integrate with BadgerNet or similar and own the layers around it?

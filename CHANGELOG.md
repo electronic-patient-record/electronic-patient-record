@@ -134,6 +134,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Checked by breaking it:** counting referrals in place of patients, counting drills, ignoring the time a late entry was made, showing the line beside a withheld one, taking a second interim note as a new step, and dropping the 12-month limit each fail.
 - **Not done / not verified:** not run on a site's data. No privacy officer has read the limits (OQ-AR1), and adding up the other lines can still give a withheld number to within a few. There is no page or route, and it is not in the metric registry. A merged patient counts once for each record. No pathway is stored, so only referrals are covered.
 
+## 2026-12-19 - A design for a birth, and what a merge does to twins today (MT-2)
+
+- **Added to `spec/maternity/index.md`:** a birth as one event that creates each baby's record, a tie between mother and baby that is never an identity link, separate consent and proxies, and what is never copied from mother to baby.
+- **Found, not fixed (H-001, H-020):** asked directly, the merge rule lets an administrator join the records of two newborn twins who have no national number, named "Baby One" and "Baby Two" or both "Baby". The matcher does not join them by itself. A mother and her baby are refused, but only because their birth dates differ. Nothing in the record says who was born together, so there is nothing yet for the rule to check (MT-3).
+- **Not done / not verified:** nothing is built. No midwife, obstetrician, neonatal nurse or parent has read it. The probe was run once by hand and is not a test.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
