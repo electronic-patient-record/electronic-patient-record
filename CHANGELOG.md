@@ -152,6 +152,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Checked by breaking it:** a handled message still counted as waiting, practice merges counted, a rate or an age of zero where there is none, a merge called undone for another one's reversal, and "no data" shown as zero each fail.
 - **Not done / not verified:** **duplicates are not counted** (M-03): that needs the matcher run over the stored records, which nothing does. Why a merge was undone is kept in words, so "found to be two people" has no count. Not run on a site's data, and no Clinical Safety Officer has read it. It sets no limit and changes no hazard.
 
+## 2026-12-19 - What a care relationship lacks for a care home (HM-1)
+
+- **Added to `spec/care-homes/index.md`:** the built care relationship read against one question, whether a home can hold it. It cannot: it ties one patient to one sign-in. Nine things it lacks, what already fits, and why a relationship for each member of staff is not a good stopgap.
+- **Not done / not verified:** read from the code, with nothing built or run. No care home, resident or supplier has seen it.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

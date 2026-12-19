@@ -64,7 +64,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | QA | 9 | 8 |
 | RA | 0 | 7 |
 | PI | 3 | 7 |
-| HM | 1 | 4 |
+| HM | 2 | 3 |
 | VW | 0 | 6 |
 | BV | 5 | 4 |
 | SG | 4 | 1 |
@@ -102,6 +102,6 @@ no network, database or compilation; counts are source lines, not test runs):
 | AR | 1 | 1 |
 | NA | 16 | 6 |
 | AC | 10 | 2 |
-| **Total** | **326** | **526** |
+| **Total** | **327** | **525** |
 
 <!-- generated:end -->

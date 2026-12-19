@@ -106,6 +106,31 @@ Proposals only.
 12. **Integrate before replace.** Read GP Connect and MODS-conformant suppliers' data rather than ask homes to adopt a second system; an assured supplier is the likely route.
 13. **Do not adopt a nurse-led scoring tool by default.** Ship NEWS2 or RESTORE2 only as an optional, clinician-reviewed pack.
 
+## What a care relationship lacks for a home (HM-1)
+
+Read from the code on 2026-12-19 (`electronic-patient-record-service-with-rust/src/relationships.rs`) against one question: can a care home hold the
+relationship to a resident, and its staff use it? **No.** A relationship is between one patient and one sign-in (`subject`), of
+kind care-team, active-encounter, self or proxy, with optional dates.
+
+| It lacks | What happens today | What it would need |
+|---|---|---|
+| **A holder that is not a person** | `subject` is a person's sign-in. Typing a home's name there opens nothing, and nothing refuses it | A holder that says which it is, a person or an organisation, with an organisation list to check it against (there is none) |
+| **Staff who inherit it** | Each of a home's staff needs a relationship with each resident. Forty residents and fifty staff are two thousand records | Membership from the sign-in token ("works at this home, on duty now"), checked at each read. The rota stays outside |
+| **Ending it when work ends** | Ended one by one, by hand. Someone who leaves keeps every relationship nobody ended | It ends with the membership, and nothing is left to tidy |
+| **A purpose of its own** | Any treatment read is the same to a care-team member | The home reads for the care of this resident now, and not for an assessment of whether to take them |
+| **A role inside the home** | No care assistant or manager role; a care assistant would have to be called a nurse | Roles from the home's pack (idea 2), with the narrow view as the default |
+| **A short visit** | Dates are whole days, so a visiting GP has at least a day | An end by the hour, and it may not be renewed by itself |
+| **Which home, when the resident moves** | Two homes could both be in force, and nothing notices | One home at a time, or a stated reason for two (a respite stay); the move ends the first |
+| **Why access was given** | No reason is kept for a care-team relationship | The basis: resident since, with whose agreement, or a best-interests decision |
+| **The resident's refusal** | A refusal closes the record to everyone but them (VC-6). It can be limited to named people, and not to an organisation | A refusal that can name the home |
+
+**What already fits:** versions that are never edited, a reason on no-longer-active ones, the audit row for each read naming the
+person and not the home (it must stay so), refusal before relationship, and no access from a stale date.
+
+**The order that follows:** an organisation list and membership on the token come first (RA-1, RA-3), then the holder. Giving each
+member of staff their own relationship as a stopgap is **not recommended**: it would work on the first day and leave access behind
+on every day after. A shared sign-in for the home is not a holder either, because the audit trail could then name nobody.
+
 ## Open questions
 
 1. Who is the legal owner of the record for a resident: the home, the GP, the ICB? (Data-protection roles for a home and the health service body differ by arrangement; a lawyer is needed.)
