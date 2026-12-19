@@ -62,3 +62,44 @@ can be ended early, nobody records their own, and it stops when a person confirm
 A new basis or field changes what a proxy may be given, so it comes with a hazard row, a clinical and legal review, and PI-8 for the
 hidden part.
 
+## Sharing in two directions (VC-8)
+
+**A design, proposed 2026-12-19. Nothing is built: a deployment is one organisation today, and sends no record to another.** The pattern is
+from [another system](../tpp-system-one/index.md), which keeps "sharing out" and "sharing in" apart. It was read through search summaries and user
+guides, and not in its own manual.
+
+**Two decisions, by two sides, each written down.** A record passes from organisation A to B only when both stand:
+
+| | **Offer** (A lets B read) | **Accept** (B reads from A) |
+|---|---|---|
+| Decided by | A, as the holder of the record | B, as the one who will rely on it |
+| About | This patient, or all A's patients for a named service | This patient, when B starts to care for them |
+| Holds | What kinds of record; for what purpose; to whom; from when to when; the basis; who recorded it | The basis; who recorded it; when B's care ends |
+| Ends | On its date, when A or the patient ends it | On its date, when B's care ends, or when the patient ends it |
+
+1. **Neither is a default.** No offer and no acceptance is "not shared", and the screen says "not decided" and not "refused". A
+   setting that was never made is never read as agreement.
+2. **The basis is one of a short list and has words beside it:** the patient agreed; care that the patient would expect, and was told
+   of; a legal duty; a decision for someone who cannot decide. Which of these a place allows belongs to its
+   [disclosure settings](../patient-refusal-of-disclosure-of-records/index.md#settings-of-the-tenant).
+3. **It is added to the other rules and replaces none.** An offer that stands does not give anyone at B access. B's reader still
+   needs a role, a care relationship and a purpose, and a label still hides. **The patient's refusal beats both sides,** at once, and
+   travels with what was already sent.
+4. **The order is the narrowest first:** refusal, offer, acceptance, relationship, role, label. The audit row says which one
+   refused. The reader is told only what [masking](masking.md) allows.
+5. **An offer to everyone is not an offer.** It names organisations, or a kind of service with a list behind it that someone keeps
+   up. One health board's published advice for the other system is to ask for no verification, because asking gets in the way. If
+   the careful setting is too slow to use, people will turn it off, so the everyday case must take one step.
+6. **Someone who cannot answer.** There, a patient who is unconscious cannot approve, and urgent care staff are then shut out. Here that
+   moment is the [emergency](../patient-refusal-of-consent/index.md) rule's and not this one's: a reason, a limit in time, a review, the patient
+   told. Whether it reaches another organisation's record is **not decided** (OQ-PI8).
+7. **The patient sees the list:** who may read, who does, since when and why, and can end each. What ending does not do (it does not
+   take back what was read) is said there.
+8. **Ended means ended now.** B keeps no live copy. What B wrote into its own record, quoting A, stays B's and names its source.
+9. **Both keep the audit.** A can show the patient every read by B, with the organisation and the role, and the name where B gives it.
+
+**What has to exist first:** organisations as records with a proven identity (RA-1), B's readers known by their own sign-in and not
+by one shared account, and the disclosure settings with a lawyer's review. Until then a referral is the only thing that leaves
+with the patient's knowledge, and it carries only what its sender wrote.
+
+
