@@ -2089,7 +2089,7 @@ through Vite (`vite`, and `tinyglobby` > `fdir`), matching the project's own glo
 - [ ] **DEP-2 (S) — Drop the picomatch audit ignore.** Ignored in the UI's `pnpm-workspace.yaml`
   (`auditConfig.ignoreGhsas`) with the reason and a review date of **2027-02-17**. **Acceptance:** `picomatch` 4.0.8 or
   later in the lockfile, or the review date reached and the decision made again; the ignore removed and the audit green.
-  **Not done:** nothing fails when the review date passes (unlike `tests/advisory_expiry.rs` for `deny.toml`).
+  **2026-12-19:** `tests/unit/audit-ignore-expiry.test.ts` fails when the review date is missing or has passed.
 
 ## Dependency 2026-11-17 — chrono is unmaintained
 

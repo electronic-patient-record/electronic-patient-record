@@ -169,6 +169,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Corrected:** a link in the handover design (VW-5) that pointed to the wrong page.
 - **Not done / not verified:** the outage is in the dates, and no service was stopped. Every built-in task rule is still a draft, so a running service makes no task and sends no reminder (OQ-TL1).
 
+## 2026-12-19 - An ignored npm advisory is reviewed on its date (DEP-2)
+
+- **Added:** a UI test that reads `ignoreGhsas` in `pnpm-workspace.yaml`. Each ignored advisory needs "Review by" and a real date in the comment above it, not passed and not more than 190 days away. The Rust ones already had this. **The one ignore there is (picomatch) will fail the UI job from 2027-02-18** unless it is gone or decided again.
+- **Checked by breaking it:** no date, a past date and a second entry with no date of its own each fail.
+- **Not done / not verified:** the ignore itself stays, because the lockfile still has 4.0.7. Whether 4.0.8 is out was not looked up. The test proves that a date is written and not that the reason is right.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
