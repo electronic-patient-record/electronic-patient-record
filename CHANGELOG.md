@@ -34,6 +34,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Added:** a rule in `spec/pathway-design.md`: whatever makes work for a person automatically names its reader, its owner, what to do, how it ends, how many are expected and when it is reviewed. Being over budget brings the review forward and never hides an item.
 - **Not done / not verified:** it is a rule on paper. The service holds the reader (a team) and none of the rest, and no test asks for them. The study behind it was read in a news report. No clinician has read the rule.
 
+## 2026-12-19 - Field conditions for the mobile work (VC-9)
+
+- **Added:** acceptance criteria in `spec/mobile-viewability.md` for a lost signal and its return, an entry sent as it went, moving through a ward, failure at night, one hand and gloves; which tasks come first; and a target for reading again after the signal returns.
+- **Not done / not verified:** nothing was built or tried. The times are proposals with no measurement behind them. No nurse has read the list of tasks. A target for queued writes waits for OQ-5.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.

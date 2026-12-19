@@ -77,6 +77,34 @@ A home visit, a rural clinic, a lift, a basement ward. This note says what the U
 
 **OQ-5 and OQ-MV1: not settled here, and why.** Both are the maintainer's: they turn on which sites deploy first (a community team or a care home needs offline work far more than a hospital ward on hospital Wi-Fi), which no one has named. The recommendation stands: phones and tablets from 320 CSS px; the read-only snapshot (CA-7) first; no queued writes in 1.0 (plan §6.5); the CA-8 spike, with the constraints above, before any decision to queue.
 
+## Field conditions (VC-9)
+
+A screen that works at a desk can fail in a lift, at 3 a.m. or in one hand. These are acceptance criteria for the mobile
+work (XP-1 to XP-4, MP and CA-7), each to be tried on a real phone, in the place, by someone who does the job. Figures
+marked * are proposals for a site to change, with no measurement behind them.
+
+| Condition | Accepted when |
+|---|---|
+| **A Wi-Fi blackspot**: the signal goes while a record is open | What is on the screen stays, with the time it was read. The page says the connection is lost within 10 seconds*. Nothing typed is lost. Nothing is shown as saved until the service has answered |
+| **The signal comes back** | The page says so and reads the record again before anything can be signed. If the record changed meanwhile, the person is told before their entry is sent |
+| **An entry sent as the signal went** | Trying again makes one entry and not two (the idempotency key), and the person is told which happened |
+| **Moving between access points** | Walking the length of a ward with a record open does not sign the person out or lose an entry |
+| **Out of hours**: something fails at night | The page names who to call, from the site's own setting, and works without the record. With nothing set it says that no number is set |
+| **A nurse with one hand free** | Finding a patient, reading allergies and the last vital signs, and entering one set of vital signs each take no pinch, no sideways scroll and no double tap, and the main button is within a thumb's reach |
+| **Gloves, sunlight, a dim ward** | The same tasks are done with gloves on, outdoors and in the dark theme |
+
+**Which tasks come first.** What a nurse does standing at a bed: find the patient, check who they are, read allergies and
+alerts, read and enter vital signs, see what is due. Pages read at a desk (the audit log, the hazard register, reports) come
+last.
+
+**Sync target.** Version 1.0 queues no writes (plan §6.5), so this is for reading only. After the signal returns, an open page
+shows the current record within 30 seconds*. A downtime snapshot on a device is never older than the site's setting
+(OQ-DS3), and always shows its age. A target for queued writes waits for the decision on offline entry (OQ-5, OQ-MV1).
+
+**Today:** the patient page, summary and emergency sheet show when they were read and warn when that is old, and a repeated
+create makes one entry. None of the rows above has been tried on a phone in a real place, and no setting holds a number to
+call.
+
 ## Not done, not verified
 
 One screen was changed (the strip) and no real phone was used (emulated), and the 24 px and 320 px values come from secondary summaries of WCAG 2.2, to be checked against the W3C pages. Tasks: `XP-1` to `XP-4`. The poor-signal note (XP-4) is a design only: no snapshot, queue or offline reading exists, and its 24-hour bound was read from spec/09 and the code, not tried with a lost connection.
