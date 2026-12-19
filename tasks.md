@@ -1282,7 +1282,7 @@ what a clinician or a carer sees.
   **Acceptance:** two packs (UK Core, US Core) load from the same format; the HL7 validator passes each with a control that
   fails; a deployment with neither pack advertises base FHIR only; a survey table lists each country, its guide, its
   version and a link, with unverified rows marked.
-- [ ] **IO-17 (S) — Check R5 against the specification.** **Landed 2026-10-29 in part:** the table now follows the HL7 R5 differences page for the six resources, `fhirVersion` is read (no status code for an unsupported version), and no UK Core or US Core R5 was found. **Not met:** Subscriptions is still `[uncertain]`; the page was read through a summariser, not line by line. Left open. Original: Read the R4 to R5 differences for Patient, AllergyIntolerance,
+- [x] **IO-17 (S) — Check R5 against the specification.** **Done 2026-12-19:** every row checked against the list of changes on the resource's own R5 page, rows added for Condition and Flag (both served), Subscriptions settled with links. **Landed 2026-10-29 in part:** the table now follows the HL7 R5 differences page for the six resources, `fhirVersion` is read (no status code for an unsupported version), and no UK Core or US Core R5 was found. Original: Read the R4 to R5 differences for Patient, AllergyIntolerance,
   Observation, AuditEvent, Consent and Provenance from the HL7 cross-version pages and fix the table in the spec; confirm
   whether UK Core or US Core has an R5 release; confirm the `fhirVersion` content-negotiation rule.
   **Acceptance:** every `[uncertain]` mark in that table is resolved with a link.

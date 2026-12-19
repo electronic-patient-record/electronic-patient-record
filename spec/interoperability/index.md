@@ -178,7 +178,7 @@ care relationship, purpose, consent and audit row are the R4 ones. The conversio
 named) if it reports any loss or warning; one retyping is mapped by hand (`AllergyIntolerance.reaction.manifestation`, a
 `CodeableConcept` in R4, a `CodeableReference` in R5, so the R4 value goes in `concept`) and any other is still a failure.
 A search set gets the `self` link R5 requires (bdl-18). Not built: `AuditEvent`, `Consent`, `Provenance`, any write,
-`fhirVersion` negotiation on R4, and the check of the differences table below (IO-17).
+`fhirVersion` negotiation on R4, which has only the answer of its own release.
 
 **Rules**
 
@@ -195,20 +195,25 @@ A search set gets the `self` link R5 requires (bdl-18). Not built: `AuditEvent`,
 6. **No R5 writes at first.** Reads only (Patient, AllergyIntolerance, Observation, `metadata`). A write from an R5 sender is
    a separate decision, because a lossy R5 to R4 conversion on the way in would change what the record says.
 
-**What differs, and where it bites.** Read 2026-10-29 from the HL7 R5 "Differences" page
-(<https://hl7.org/fhir/R5/diff.html>), which lists R4 to R5 changes per element (task IO-17). The per-resource "version maps"
-pages compare R3, not R4, and were not used.
+**What differs, and where it bites.** Checked 2026-12-19 against the "Changes from both R4 and R4B" list on each resource's own
+R5 page (task IO-17): [Patient](https://hl7.org/fhir/R5/patient.html), [AllergyIntolerance](https://hl7.org/fhir/R5/allergyintolerance.html),
+[Condition](https://hl7.org/fhir/R5/condition.html), [Observation](https://hl7.org/fhir/R5/observation.html), [Flag](https://hl7.org/fhir/R5/flag.html),
+[Device](https://hl7.org/fhir/R5/device.html), [AuditEvent](https://hl7.org/fhir/R5/auditevent.html), [Consent](https://hl7.org/fhir/R5/consent.html),
+[Provenance](https://hl7.org/fhir/R5/provenance.html) and [Subscription](https://hl7.org/fhir/R5/subscription.html). The rows give what matters here,
+not every change.
 
 | Resource | R4 to R5 differences, as the page states them | Risk |
 |---|---|---|
 | `Patient` | Only `communication.language`: binding changes from preferred (Common Languages) to required (All Languages) | Low: a language code outside All Languages would now be invalid |
 | `AllergyIntolerance` | `verificationStatus` gains `presumed`; `type` becomes a `CodeableConcept` with no required binding; `reaction.manifestation` becomes a `CodeableReference`; `recorder` and `asserter` are deleted and replaced by `participant` (with `function` and a mandatory `actor`) | Medium: the amendment notice and the "not recorded" states ride on these fields; the converter's handling of `participant` is tested only where the service writes a recorder |
+| `Condition` | `clinicalStatus` becomes mandatory and gains `unknown`; `recorder` and `asserter` are deleted and replaced by `participant`; `evidence` becomes a `CodeableReference` | Medium: R4 forbids `clinicalStatus` on a problem entered in error and R5 requires one, so the R5 view says `unknown` for it (`retype` in `controllers/fhir_r5.rs`, tested) |
+| `Flag` | `subject` and `author` may point at more kinds of resource; nothing removed | Low |
 | `Observation` | Added `instantiates[x]`, `triggeredBy`, `bodyStructure`, `referenceRange.normalValue`; `referenceRange.text` string to markdown; `value[x]` gains `Attachment` and `Reference(MolecularSequence)`; `derivedFrom` loses `Media` as a target | Low: value, unit and range are not renamed |
-| `AuditEvent` | `type`/`subtype` renamed `category`/`code` as `CodeableConcept`; `outcome` a backbone; `purposeOfEvent` renamed `authorization`; `period`, `outcomeDesc`, `agent.name`, `agent.altId`, `entity.type`, `entity.name` and more deleted; `patient`, `encounter`, `severity`, `occurred[x]` added | High: fields deleted outright; not served in R5 |
-| `Consent` | `status` loses `proposed` and `rejected`; `patient` renamed `subject`; `dateTime` renamed `date` (type narrowed to `date`); `provision.type` moved to `decision`; `scope`, `policyRule`, `source[x]` deleted | High: a lossy conversion could change who may see a record; not served in R5 |
+| `AuditEvent` | `type`/`subtype` renamed `category`/`code` as `CodeableConcept`; `outcome` a backbone; `purposeOfEvent` renamed `authorization`; `period`, `outcomeDesc`, `agent.name`, `agent.altId`, `entity.type`, `entity.name` and more deleted; `agent.who` mandatory; `source.site` a reference to a `Location`; `patient`, `encounter`, `severity`, `occurred[x]` added | High: fields deleted outright; not served in R5 |
+| `Consent` | `status` loses `proposed` and `rejected`; `patient` renamed `subject`; `dateTime` renamed `date` (type narrowed to `date`); `provision.type` moved to `decision`, which modifies the meaning of the rest; `performer` renamed `grantee`; `scope`, `organization`, `policyRule`, `source[x]` deleted | High: a lossy conversion could change who may see a record; not served in R5 |
 | `Device` | `patient` deleted (the link is the new `DeviceAssociation`); `deviceName` renamed `name` (`value`, `type`); `udiCarrier` needs `deviceIdentifier` and `issuer` | High: the converter reports a loss, so implants are written as R5 directly (OM-8, decided 2026-12-09), the UDI as printed going in `identifier` until a UDI is parsed; one is read by its id at `/fhir/R5/Device/{id}`, as at `/fhir/R4/Device/{id}` |
 | `Provenance` | `reason` renamed `authorization` as a `CodeableReference`; `recorded` becomes optional; `patient`, `encounter`, `basedOn` added; `entity.role` code `derivation` removed | Medium: not served in R5 |
-| Subscriptions | Topic-based subscription is native in R5 (R4 has a backport) | Not read from the specification; still `[uncertain]` |
+| `Subscription` | Reshaped: `criteria`, `channel` and `error` are deleted; `topic` (a `SubscriptionTopic`) and `channelType` are mandatory; `filterBy`, `endpoint`, `content`, `heartbeatPeriod` and more added. R5 says topic-based subscription [is in the core from R5](https://hl7.org/fhir/R5/subscriptions.html); the [backport guide](https://hl7.org/fhir/uv/subscriptions-backport/), 1.1.0, gives a subset to R4 and R4B | High for IO-6: an R4 subscription is a query and an R5 one names a topic, so one cannot be turned into the other field by field. Not served |
 
 **`fullUrl` (2026-12-09).** Base FHIR requires each search set entry's `fullUrl` to be absolute. The service cannot know the address its clients reach it at, so the operator sets `EPR_PUBLIC_BASE_URL` and every search set, R4 and R5, writes `fullUrl` on it; unset, it stays relative to the server, which base FHIR refuses, and start-up warns.
 

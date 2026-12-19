@@ -1114,7 +1114,8 @@ The request "add FHIR R5". The spec is in [`spec/interoperability/index.md`](spe
 - **The author's `fhir` crate already has an `r5` feature and `convert::between::<R4, R5>`**, which returns a loss report. That
   makes a derived facade cheap and, more to the point, makes silent loss visible. It fits the project's rule that absent or
   lost evidence must never look like "none".
-- I did not read the HL7 R5 pages. The field-level differences in the spec are from memory and marked uncertain.
+- The HL7 R5 pages were not read when this was written. The field-level differences in the spec have since been checked
+  against each resource's own page (IO-17, 2026-12-19).
 
 ### 21.2 Ideas, assessed
 

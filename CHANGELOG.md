@@ -9,6 +9,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Confirmed or filled in:** HTI-3, HTI-4, the NCPDP SCRIPT date, UK Core 2.0.1, IPS 2.0.1, FHIR R6 (not published), Mirth Connect, and 11 designated TEFCA networks. OpenEMR has USCDI v5 work in its code; its certification page names v3.
 - **Not done / not verified:** that the HIPAA Security Rule is now planned for July 2027 rests on search summaries of secondary sources, since their pages refused to be read. The rules were searched for the points listed and not read in full. No lawyer has read this. No code changed.
 
+## 2026-12-19 - The R5 differences, checked against HL7's own pages (IO-17)
+
+- **Added:** rows for `Condition` and `Flag` in the table of R4 to R5 differences. The service has served both in R5 without them. Nothing in the converter was wrong: it already gives a problem entered in error the status R5 requires.
+- **Settled:** subscriptions, the one row marked uncertain. An R4 subscription is a query and an R5 one names a topic, so one cannot be converted into the other field by field.
+- **Not done / not verified:** only the list of changes on each page was compared, not every constraint or value set. `/fhir/R4` still does not refuse a request that names another release in `fhirVersion`. No code changed.
+
 ## 2026-12-18 - A fuzz target for the matcher (CQ-30, SF-2)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/fuzz/`, a `cargo-fuzz` target that compares two records and checks what the matcher's specification promises: no panic, the same answer whichever record comes first, scores from 0 to 1, and no automatic link without a verified identifier both carry, or with a conflict, a temporary identity, or a name or birth date missing. Run for 10 minutes: 1,401,237 pairs, no failure.
