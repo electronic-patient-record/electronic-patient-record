@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-20 - Development Keycloak updated to 26.8.3 (security)
+
+- **Changed:** `compose.yaml` runs Keycloak 26.8.3, from 26.3.0. 26.8.3 fixes CVE-2026-127227, CVE-2026-114461, CVE-2026-133434, CVE-2026-112206 and CVE-2026-18967; CVE-2026-18963 was fixed in 26.7.2.
+- **Clinical risk:** none: development identity provider only. No hazard row changed.
+- **Not done / not verified:** upgrading an existing 26.3.0 database and the real-stack sign-in tests were not run. Verified: a fresh 26.8.3 imports the realm and serves its OpenID Connect discovery document.
+
 ## 2026-12-20 - UI devDependencies updated (Dependabot #36, HO-2, HO-9)
 
 - **Changed:** `electronic-patient-record-ui-with-svelte/package.json` and `pnpm-lock.yaml` updated to PR #36 versions (`@playwright/test` 1.66.1, `@sveltejs/adapter-node` 6.0.7, `@sveltejs/kit` 3.5.3, `@sveltejs/vite-plugin-svelte` 7.3.3, `@types/node` 26.6.12, `eslint` 10.17.0, `eslint-config-prettier` 10.2.0, `globals` 17.15.0, `jsdom` 31.3.0, `prettier` 3.10.3, `svelte` 5.61.1, `svelte-check` 4.8.1, `syncpack` 15.5.0, `typescript-eslint` 8.76.0, `vite` 8.4.4); `typescript` kept at `^6.0.3` and `pnpm-workspace.yaml` `ignoreGhsas` (`DEP-2`) kept intact. Resolves the earlier uncommitted UI edits (`HO-9`).
