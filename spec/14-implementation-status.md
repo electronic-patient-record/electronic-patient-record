@@ -23,8 +23,8 @@ no network, database or compilation; counts are source lines, not test runs):
 | Migrations | 59 | files named `*.sql` in `migrations` |
 | Route registrations | 173 | `.add(` calls in `src/controllers/*.rs` |
 | Service tests | 1347, plus 364 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
-| Matcher tests | 157, plus 0 `#[ignore]`d | the same patterns in the matcher |
-| Front-end unit tests (vitest) | 652 | `it(` / `test(` lines in `tests/unit` |
+| Matcher tests | 159, plus 0 `#[ignore]`d | the same patterns in the matcher |
+| Front-end unit tests (vitest) | 654 | `it(` / `test(` lines in `tests/unit` |
 | Front-end end-to-end tests (Playwright) | 218 | `test(` lines in `tests/e2e` |
 | Hazards | 106, of which 82 open and 0 accepted or closed; 80 name a test | `scripts/check-hazard-log.py --counts` |
 | Locales | 52 | entries of `LOCALES` in `src/lib/locales.ts` |

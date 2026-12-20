@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-20 - Cryptography inventory checks extended to matcher and UI lockfiles (PQ-1)
+
+- **Added:** `electronic-patient-record-matcher-with-rust/tests/main/crypto_inventory.rs` (wired in `tests/main.rs`) fails if the pure matcher locks any cryptographic crate; `electronic-patient-record-ui-with-svelte/tests/unit/crypto-inventory.test.ts` fails if the UI's `pnpm-lock.yaml` locks any third-party cryptographic package. Each test reads only its own lockfile so CI path classification (`LC-22`) stays independent.
+- **Updated:** `governance/crypto-inventory.csv` rows `CR-01` (matches `rustls` 0.23.49 hybrid selection regardless of client order) and `CR-02` (outbound sign-in key fetches are counted via `epr_outbound_tls_*`); `spec/post-quantum-cryptography/project.md` (`PQ-1`).
+- **Clinical risk:** none directly: inventory metadata and automated tests. No hazard row changed.
+- **Not done / not verified:** the Swift and Kotlin mobile scaffolds have no third-party crypto lockfiles scanned by `PQ-1`; the service database connection still cannot report negotiated group (`sqlx` / PostgreSQL 19 limitation); `PQ-9` awaits security-officer review. Codeberg push URL returned `Cannot find repository` (`HO-10`); commits push to GitHub, GitLab and CodeFloe.
+
 ## 2026-12-20 - Engineering audit assessed into tasks.md and removed from docs/audits/
 
 - **Changed:** `docs/audits/codex/index.md` (14 December 2026, reviewed through `d2550ac1b`) was assessed against `main` (`6d0f67c78`), its remaining guidance folded into `tasks.md` (`AC-4`, expanded `AC-12`, new `AC-13`) with priority order, and the audit file removed (kept in git history at `6d0f67c78`). Empty `docs/audits/` and `audits/` directories were removed where empty.

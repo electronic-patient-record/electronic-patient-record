@@ -17,7 +17,7 @@
 
 ## What was done
 
-- **Inventory** (PQ-1): [`governance/crypto-inventory.csv`](../../governance/crypto-inventory.csv). `tests/crypto_inventory.rs` fails when a locked crate that looks cryptographic is in no row. It goes by name, and it reads the service's lock file only.
+- **Inventory** (PQ-1): [`governance/crypto-inventory.csv`](../../governance/crypto-inventory.csv). `tests/crypto_inventory.rs` fails when a locked crate in the service's `Cargo.lock` that looks cryptographic is in no row. The matcher's `tests/main/crypto_inventory.rs` and the UI's `tests/unit/crypto-inventory.test.ts` fail if a cryptographic dependency enters their own lockfiles (each reads only its own lockfile to keep CI paths independent). They go by name.
 - **Provider** (PQ-3): `aws-lc-rs` in `src/crypto.rs`, installed before anything connects. `ring` stays compiled in, for `authentication-verifier`, `jsonwebtoken` (Keycloak token signatures, through `axum-keycloak-auth`) and `rusty_paseto`, so the guidance's check that fails when `ring` returns cannot cover the whole build; it covers `sqlx`.
 - **Seen** (PQ-5): `epr_mllp_tls_hybrid_total` and `epr_mllp_tls_classical_total`, and measure M-18. Since 2026-12-18 also `epr_outbound_tls_hybrid_total` and `epr_outbound_tls_classical_total`, for the connections that take the installed provider (the sign-in key fetches): the HTTP client does not report the group, so the provider counts each key exchange it completes. That is before the certificate is checked, so a connection refused after that is counted.
 - **The database connection is not counted, and cannot be from here.** `sqlx` 0.9.1 builds its own provider and returns no session details, and PostgreSQL 19's `pg_stat_ssl` gives the version, cipher and bits but not the group. Absent, not zero: no metric is served for it. `SHOW ssl_groups` on the server says what it accepts, not what a connection got. It needs a change in `sqlx` or PostgreSQL.
@@ -38,7 +38,7 @@ A larger first message can meet old equipment that drops it (H-084). On the HL7 
 
 | Step | What | State |
 |---|---|---|
-| PQ-1 | Inventory and a test over the lock file | Done; the UI's and the matcher's dependencies are not covered |
+| PQ-1 | Inventory and a test over the lock files | Done for service, matcher and UI lockfiles; mobile scaffolds have no third-party crypto lockfiles scanned |
 | PQ-2 | Measure what each connection negotiates | Part: the table above. No deployment was measured |
 | PQ-3 | `aws-lc-rs`, hybrid preferred | Done for the feed, the fetches and the database |
 | PQ-4 | Database and proxy settings | Advice above; no setting is shipped or tried |
