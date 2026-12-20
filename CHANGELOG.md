@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-20 - Engineering audit assessed into tasks.md and removed from docs/audits/
+
+- **Changed:** `docs/audits/codex/index.md` (14 December 2026, reviewed through `d2550ac1b`) was assessed against `main` (`6d0f67c78`), its remaining guidance folded into `tasks.md` (`AC-4`, expanded `AC-12`, new `AC-13`) with priority order, and the audit file removed (kept in git history at `6d0f67c78`). Empty `docs/audits/` and `audits/` directories were removed where empty.
+- **Clinical risk:** none: backlog documentation only. No hazard row changed.
+- **Not done / not verified:** `AC-4` awaits the Clinical Safety Officer's ruling; `AC-12` measurements are not run; `AC-13` is addressed in a later commit.
+
 ## 2026-12-19 - The facts the plan was unsure of, checked at their sources (AS-11)
 
 - **Corrected:** the US rule HTI-5 is final (published 2026-10-28, effective 2026-12-28 and in part 2027-01-01). The plan, the compliance and interoperability specifications said it was a proposal. It removes 14 certification criteria and not the 34 proposed, and the "model card" attributes the population health specification describes.
