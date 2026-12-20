@@ -2,15 +2,9 @@
 
 Axum 0.8 service on `axa`, on PostgreSQL 19. Read [`spec/index.md`](spec/index.md) first.
 
-- **Status**: early. Built: app wiring, secure-by-default PASETO and Keycloak guard (`src/auth.rs`), the policy engine and
-  its route gate (`electronic-patient-record-domain/src/policy.rs`, `src/authz.rs`, `src/routes.rs`), the hash-chained audit (`src/audit.rs`),
-  `POST /api/patients/compare`, and patient create, read, update and search over append-only versions
-  (`src/patients_store.rs`, `src/controllers/patients.rs`), and patient consent (`electronic-patient-record-domain/src/consent.rs` the rules,
-  `src/consents_store.rs` the append-only versions, `src/controllers/consents.rs`; a refusal hides a patient's identity
-  from the named roles). Not built: the rest of the resource store, FHIR endpoints, break-the-glass grants, masking, a
-  any export. Mappings to other formats live in `src/interop` (FHIR R4 `Patient`, HL7 v2 ADT with acknowledgements, SNOMED identifier check; library only, no endpoint). Care relationships (`src/relationships.rs`) are recorded by an administrator; nothing derives them from encounters.
+- **Status**: pre-release scaffold (milestone M0; **not for clinical use**, synthetic data only). For what is built and what is not, read [`../spec/14-implementation-status.md`](../spec/14-implementation-status.md) and [`spec/index.md`](spec/index.md) rather than a list here. Architectural boundaries: REST API under `/api` (versioned by `Accepts-version`), `/fhir/R4` facade and read-only `/fhir/R5` facade, inbound MLLP TLS HL7 v2 ADT feed, policy engine (`electronic-patient-record-domain/src/policy.rs`, `src/authz.rs`, `src/routes.rs`), hash-chained audit trail (`src/audit.rs`), append-only versioned stores, break-the-glass grants, entry labels, and queued encrypted exports. Care relationships (`src/relationships.rs`) are recorded by an administrator; nothing derives them from encounters.
 - **Two token kinds**: `v4.…` goes to the PASETO verifier, anything else to Keycloak (when `EPR_KEYCLOAK_URL` is set). Never route one to the other. The token's `role` attribute (Keycloak: `EPR_KEYCLOAK_ROLE_MAP_FILE=operations/keycloak/role-map.json`) is the only thing authorization reads. See `operations/keycloak/README.md`.
-- **Auth is on unless explicitly off.** The defaults in `src/app.rs` (off only in `development`, `test` and `container-dev`) is set only in development/test config.
+- **Auth is on unless explicitly off.** The defaults in `src/app.rs` (off only in `development`, `test` and `container-dev`) are set only in development/test config.
   The service refuses to start with login off in `production`, and with login on and no keys or key URL.
 - **Append-only.** No migration may add a delete path for clinical data. `audit_events` has triggers refusing
   UPDATE/DELETE/TRUNCATE; keep the DB-gated test green.

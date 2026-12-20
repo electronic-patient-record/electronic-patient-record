@@ -46,7 +46,7 @@ never claim compliance, certification or clinical validation. An older working-i
 - No migration may add a delete path; `audit_events` has UPDATE/DELETE/TRUNCATE-refusing triggers.
 - The binary needs the explicit `[[bin]]` entry in the service `Cargo.toml`. `axum-test` must match `axa`'s copy.
 - SvelteKit 3: declare env vars in `src/env.ts` with `defineEnvVars`, read from `$app/env/private`; use `style:` directives,
-  never inline `style=""` (CSP). TypeScript 7 breaks `svelte-kit sync` with SvelteKit 3.1.
+  never inline `style=""` (CSP). TypeScript 7 broke `svelte-kit sync` before SvelteKit 3.5.
 - Checked arithmetic is a rule (`spec/rust-checked-arithmetic`, `scripts/check-checked-arithmetic.py`).
 - Curl local services on `127.0.0.1`, not `localhost`.
 

@@ -28,7 +28,7 @@
           "title": "README",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/README.md",
           "path": "README.md",
-          "description": "What the project is, the three subprojects, how to run the API from a fresh clone."
+          "description": "What the project is, the five subprojects, how to run the API from a fresh clone."
         },
         {
           "title": "AGENTS",
@@ -153,7 +153,7 @@
           "title": "Closed-loop referral (draft)",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/interoperability/closed-loop-referral.md",
           "path": "spec/interoperability/closed-loop-referral.md",
-          "description": "A draft referral state model and the unmatched-outcome design; a proposal, nothing stores a referral yet."
+          "description": "The referral state model, unmatched-outcome queue and closed-loop extensions."
         },
         {
           "title": "Protected information",
@@ -252,6 +252,18 @@
           "description": "Decisions that need a maintainer, a clinician or the Clinical Safety Officer."
         },
         {
+          "title": "Frequently asked questions",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/docs/faq/index.md",
+          "path": "docs/faq/index.md",
+          "description": "Common questions for practices, patients, staff, integrators and contributors."
+        },
+        {
+          "title": "Who may read what",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/electronic-patient-record-service-with-rust/who-may-read.md",
+          "path": "electronic-patient-record-service-with-rust/who-may-read.md",
+          "description": "Generated permission table: roles, labels and FHIR endpoints."
+        },
+        {
           "title": "Plan",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/plan.md",
           "path": "plan.md",
@@ -278,7 +290,7 @@
           "title": "Service AGENTS",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/electronic-patient-record-service-with-rust/AGENTS.md",
           "path": "electronic-patient-record-service-with-rust/AGENTS.md",
-          "description": "Working in the loco.rs service."
+          "description": "Working in the Axum and axa service."
         },
         {
           "title": "Service spec",
@@ -354,7 +366,19 @@
           "title": "Skill",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/electronic-patient-record-skill/SKILL.md",
           "path": "electronic-patient-record-skill/SKILL.md",
-          "description": "A skill for agents working in this repository."
+          "description": "A skill for agents working in this repository (short form)."
+        },
+        {
+          "title": "User skill",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/skills/electronic-patient-record-skill/SKILL.md",
+          "path": "skills/electronic-patient-record-skill/SKILL.md",
+          "description": "Full skill for users running and calling the project (21 locales)."
+        },
+        {
+          "title": "Maintainer skill",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/skills/electronic-patient-record-maintainer-skill/SKILL.md",
+          "path": "skills/electronic-patient-record-maintainer-skill/SKILL.md",
+          "description": "Expert maintainer workflow skill (21 locales)."
         }
       ]
     }
@@ -370,7 +394,7 @@
       "title": "Code of conduct",
       "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/CODE_OF_CONDUCT.md",
       "path": "CODE_OF_CONDUCT.md",
-      "description": "Contributor Covenant 2.1 and how to report."
+      "description": "Contributor Covenant 3.0 and how to report."
     },
     {
       "title": "AI statement",

@@ -42,7 +42,7 @@ STACK = {
 # (section, [(title, path, description)])
 SECTIONS = [
     ("Start here", [
-        ("README", "README.md", "What the project is, the three subprojects, how to run the API from a fresh clone."),
+        ("README", "README.md", "What the project is, the five subprojects, how to run the API from a fresh clone."),
         ("AGENTS", "AGENTS.md", "How work is done here: spec first, one commit per item, the gates, and the things that are easy to get wrong."),
         ("Specification index", "spec/index.md", "Entry point to the specification."),
         ("Implementation status", "spec/14-implementation-status.md", "Generated: exactly what is built and how many tests pass."),
@@ -64,7 +64,7 @@ SECTIONS = [
         ("Test optimizations", "spec/tests/optimizations/index.md", "Normative rules for smoke-first gates, Clippy fingerprint sharing, pure-CPU speed-ups, Vitest Node isolation, path classification, and 4-mirror pre-push deduplication (TO)."),
         ("Compliance", "spec/12-compliance.md", "The regulatory position and what is not claimed."),
         ("Benchmark", "spec/benchmark.md", "Where the repository stands against open-source EPR, EHR and FHIR systems."),
-        ("Closed-loop referral (draft)", "spec/interoperability/closed-loop-referral.md", "A draft referral state model and the unmatched-outcome design; a proposal, nothing stores a referral yet."),
+        ("Closed-loop referral (draft)", "spec/interoperability/closed-loop-referral.md", "The referral state model, unmatched-outcome queue and closed-loop extensions."),
         ("Protected information", "spec/access-control/protected-information.md", "Especially sensitive information and every route it can leak by; a proposal, not built."),
         ("System quality attributes", "docs/index.md", "Twelve pages on quality attributes, from ISO/IEC 25010:2023."),
         ("Tutorials", "docs/tutorials/index.md", "Eight tutorials run as written: match two records; run the whole record locally with made-up patients; a duplicate, a merge and the audit trail; emergency access and its review; the patient's own view; a patient arrives by HL7 v2; exploring the API; the record as FHIR."),
@@ -81,12 +81,14 @@ SECTIONS = [
         ("The newcomer's path", "spec/newcomers.md", "What a newcomer is offered, and the tests and rules that keep it working."),
         ("Roadmap", "spec/15-roadmap.md", "Milestones M0 onward."),
         ("Open questions", "spec/16-open-questions.md", "Decisions that need a maintainer, a clinician or the Clinical Safety Officer."),
+        ("Frequently asked questions", "docs/faq/index.md", "Common questions for practices, patients, staff, integrators and contributors."),
+        ("Who may read what", "electronic-patient-record-service-with-rust/who-may-read.md", "Generated permission table: roles, labels and FHIR endpoints."),
         ("Plan", "plan.md", "The long plan behind the task queue."),
     ]),
     ("Subprojects", [
         ("Matcher AGENTS", "electronic-patient-record-matcher-with-rust/AGENTS.md", "Working in the matching library."),
         ("Matcher spec", "electronic-patient-record-matcher-with-rust/spec/index.md", "What the matcher does and refuses."),
-        ("Service AGENTS", "electronic-patient-record-service-with-rust/AGENTS.md", "Working in the loco.rs service."),
+        ("Service AGENTS", "electronic-patient-record-service-with-rust/AGENTS.md", "Working in the Axum and axa service."),
         ("Service spec", "electronic-patient-record-service-with-rust/spec/index.md", "What the service does, row by row."),
         ("UI AGENTS", "electronic-patient-record-ui-with-svelte/AGENTS.md", "Working in the SvelteKit UI."),
         ("UI spec", "electronic-patient-record-ui-with-svelte/spec/index.md", "What each page does."),
@@ -101,12 +103,14 @@ SECTIONS = [
         ("Security policy", "SECURITY.md", "Reporting a vulnerability."),
     ]),
     ("Agent skill", [
-        ("Skill", "electronic-patient-record-skill/SKILL.md", "A skill for agents working in this repository."),
+        ("Skill", "electronic-patient-record-skill/SKILL.md", "A skill for agents working in this repository (short form)."),
+        ("User skill", "skills/electronic-patient-record-skill/SKILL.md", "Full skill for users running and calling the project (21 locales)."),
+        ("Maintainer skill", "skills/electronic-patient-record-maintainer-skill/SKILL.md", "Expert maintainer workflow skill (21 locales)."),
     ]),
 ]
 OPTIONAL = [
     ("Contributing", "CONTRIBUTING.md", "How to contribute."),
-    ("Code of conduct", "CODE_OF_CONDUCT.md", "Contributor Covenant 2.1 and how to report."),
+    ("Code of conduct", "CODE_OF_CONDUCT.md", "Contributor Covenant 3.0 and how to report."),
     ("AI statement", "AI_STATEMENT.md", "How AI is used in this project."),
     ("RFC", "RFC.md", "Request for comments."),
     ("News", "NEWS.md", "Project news."),

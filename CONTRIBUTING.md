@@ -113,7 +113,7 @@ the link says where.
 
 ## Conduct
 
-This project follows the [Contributor Covenant 2.1](CODE_OF_CONDUCT.md).
+This project follows the [Contributor Covenant 3.0](CODE_OF_CONDUCT.md).
 
 ## Security
 

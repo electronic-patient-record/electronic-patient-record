@@ -3,7 +3,7 @@
 Open-source electronic patient record software: a safe, append-only, audited longitudinal patient record,
 with FHIR R4 as both data model and API, and explainable patient identity matching.
 
-> **Pre-release scaffold. Not for clinical use. Do not enter real patient data.** There is no clinical record yet;
+> **Pre-release scaffold. Not for clinical use. Do not enter real patient data.** Built identity and clinical features are for synthetic data only;
 > see [`spec/14-implementation-status.md`](spec/14-implementation-status.md) for exactly what is built,
 > [the path to production](governance/production-readiness.md) for what production means and what must be done first,
 > and [adoption](spec/adoption/index.md) for what a buyer asks and where each answer is.
@@ -44,7 +44,7 @@ whatever issues your tokens; without them it refuses to start.
 ```sh
 POSTGRES_PASSWORD=change-me EPR_PASETO_KEYS_URL=https://auth.example.com/.well-known/paseto-keys \
   podman compose up -d --build --wait
-curl -fsS http://localhost:1241/_health/live
+curl -fsS http://127.0.0.1:1241/_health/live
 ```
 
 Keycloak (development) and standalone PostgreSQL/Redis under Podman: [`operations/keycloak/README.md`](operations/keycloak/README.md).
@@ -105,7 +105,7 @@ flowchart LR
 
 - [`spec/`](spec/index.md): the living specification (start at `spec/index.md`).
 - [`plan.md`](plan.md): the research and decisions (standards, products, evidence, architecture, milestones).
-- [`tasks.md`](tasks.md): the backlog of record; nothing beyond M0 scaffolding is ticked.
+- [`tasks.md`](tasks.md): the backlog of record; records what is built, open and not verified.
 - [`agents/`](agents/index.md): guidance for AI agents. Each subproject has an `AGENTS.md`.
 - [`LICENSES/`](LICENSES): the licence texts, one `<id>/index.md` each.
 

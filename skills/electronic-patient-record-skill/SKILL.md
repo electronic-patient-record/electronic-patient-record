@@ -57,8 +57,7 @@ cd electronic-patient-record-matcher-with-rust && cargo run -- a.json b.json
   routes are described in `spec/09-api-surface.md`; the running service serves OpenAPI.
 - `POST /api/patients/compare` explains a patient match; patients are created, read, updated and searched as
   append-only versions; consent can hide a patient's identity from named roles.
-- Mappings to FHIR R4 `Patient`, HL7 v2 ADT and a SNOMED identifier check are library code under `src/interop`, with no
-  endpoint yet.
+- Mappings to FHIR R4 `Patient`, HL7 v2 ADT and a SNOMED identifier check live under `src/interop`, behind the FHIR and HL7 interfaces.
 
 ## Things the product does, so do not "fix" them
 
