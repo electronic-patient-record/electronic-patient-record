@@ -4,6 +4,44 @@
 
 Nothing yet. Changes are recorded, with what was not done or run, in the [repository changelog](../CHANGELOG.md).
 
+## [0.3.0] - 2026-12-20
+
+With `electronic-patient-record-domain` 0.4.0 and `electronic-patient-record-matcher` 0.10.0 (`0.10.1` awaits the two-day
+crates.io publish-age cooldown). Not for clinical use. Each item's detail, and what was not done or run, is in the
+[repository changelog](../CHANGELOG.md).
+
+- **Irreversible migrations:** this release adds forward-only migrations `20261218000058_assessment_entered_in_error.sql`
+  (marking an assessment entered in error, `WL-3`), `20261218000059_break_glass_review_answers.sql` (structured answers
+  on emergency access reviews, `EC-11`), and `20261220000060_axa_outbox_search_path.sql` (`axa-transactional-outbox`
+  0.5.2 `SECURITY DEFINER` `search_path = pg_catalog` hardening). A release containing migrations cannot be undone by
+  rolling back.
+- **Added / Changed:** builds `electronic-patient-record-matcher` 0.10.0 (`CQ-52`); late entries recording when a fact
+  was observed or told beside when it was typed (`CA-9`); `ETag`/`If-Match` conditional read accuracy (`PR-6`);
+  `FHIR Patient/$match` (`ID-6`); anonymous aggregates-only role (`AR-1`); past-time reads for problems, refusals,
+  implants, adjustments, observations, results and referrals (`EH-15`); pain score scales and intervention links
+  (`PN-3`, `PN-8`); drill markers on worklists, reviews and anonymous counts (`EC-10`); emergency access review
+  structured answers (`EC-11`); task and suspicion pathway `rule_source` (`OM-1`); NICE NG136 blood-pressure reading
+  average behind `EPR_CALCULATORS` (off by default, `OM-10`); recorded print identity version (`OM-5`); outbound TLS
+  post-quantum key-exchange metrics (`PQ-5`); `authentication-verifier` 0.10 (`HO-7`); generated `who-may-read.md`
+  (`VC-3`); data-quality rules catalogue checks (`DX-4`); `tests/refusal_census.rs` (`VC-6`); and dependency upgrades
+  (`axa` 0.27.0, `axa-test` 0.18.0, `axa-transactional-outbox` 0.5.2, `snomed` 0.62.0, `er7` 0.5.3, `fhir` 4.2.11,
+  `hl7` 0.6.0, `aws-lc-rs` 1.20, dev Keycloak 26.8.3).
+- **Fixed:** combining-mark / identity edge cases from the 14 Dec audit (`AC-1`–`AC-3`, `AC-5`–`AC-11`); HL7 reader
+  rejects unreadable messages before storing (`HO-2`); merges no longer hide old referrals or suspicion notices
+  (`CQ-76`); patient/proxy link identity check and widening reasons (`CQ-68`); withdrawn-after-sign-off result
+  `signed_version` (`EC-3`); `/fhir/R4` `fhirVersion` 406/415 refusal (`IO-17`); refusal of disclosure closing needs and
+  death endpoints (`VC-6`); and unconfirmed referral cancellation returning to sender worklist as `cancel-requested`
+  (**deploy the UI before the service**, `PC-4`).
+- **Clinical risk / hazards touched:** new open hazard rows `H-093`–`H-106` (including `H-093` aggregates role,
+  `H-094` `$match`, `H-101` non-live banner, `H-102` outages, `H-103` late entries, `H-104` downtime snapshot, `H-105`
+  conditional reads, `H-106` unconfirmed cancellation); updates touched `H-001`, `H-006`, `H-014`, `H-016`, `H-017`,
+  `H-021`, `H-037`, `H-050`, `H-053`, `H-054`, `H-059`, `H-079`, `H-084`, `H-085`, `H-089` and `H-091`. All ratings
+  remain unvalidated; no Clinical Safety Officer is named (`AS-13` enforces closure fields).
+- **Not done / not verified:** no trainers' page was written (`operations/release/checklist.md`); no clinical review or
+  CSO sign-off; synthetic data only; service builds matcher `0.10.0` during the two-day crates.io publish-age wait for
+  `0.10.1`; `PC-4` requires deploying the UI before the service; `fhir-validator` (Java) and full container image
+  release build run in CI on tag rather than here.
+
 ## [0.2.0] - 2026-12-10
 
 With `electronic-patient-record-domain` 0.3.0; still `electronic-patient-record-matcher` 0.9.0 (CQ-52). Not for clinical

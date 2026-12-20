@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-20 - Release 0.3.0 (domain 0.4.0, matcher 0.10.1, UI 0.3.0)
+
+- **Changed:** bumped `electronic-patient-record-matcher` to `0.10.1`, `electronic-patient-record-domain` to `0.4.0`, `electronic-patient-record` (service) to `0.3.0`, and `electronic-patient-record-ui-with-svelte` to `0.3.0`; refreshed `openapi.json` (`info.version` `0.3.0`), matcher `Cargo.lock`, per-crate `CHANGELOG.md` entries (including irreversible migrations `000058`, `000059`, `000060` and hazards `H-093`–`H-106`), `AGENTS.md`, `governance/clinical-safety/risk-management-plan.md`, and `spec/14-implementation-status.md`. The service keeps `electronic-patient-record-matcher = "0.10.0"` until `0.10.1` clears the two-day crates.io publish-age cooldown.
+- **Clinical risk:** none new in the version-bump commit itself; release `0.3.0` notes all hazards added or updated since `0.2.0`. No hazard row changed here; no Clinical Safety Officer is named.
+- **Not done / not verified:** no trainers' page written (`operations/release/checklist.md`); no clinical review; synthetic data only. Crates.io publication and `v0.3.0` tagging (requiring `ci-ok` on the commit) follow this commit.
+
 ## 2026-12-20 - Development Keycloak updated to 26.8.3 (security)
 
 - **Changed:** `compose.yaml` runs Keycloak 26.8.3, from 26.3.0. 26.8.3 fixes CVE-2026-127227, CVE-2026-114461, CVE-2026-133434, CVE-2026-112206 and CVE-2026-18967; CVE-2026-18963 was fixed in 26.7.2.

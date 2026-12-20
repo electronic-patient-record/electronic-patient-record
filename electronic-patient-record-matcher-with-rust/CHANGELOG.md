@@ -2,8 +2,13 @@
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.10.1] - 2026-12-20
+
 - **Fixed:** a combining mark that Unicode also counts as alphabetic (Devanagari vowel sign AA, `U+093E`, and others like it) passed as a letter when nothing came before it, so a given name that was only such a mark counted as a name and a shared national number could give `AutoLink`. `fold_name` now tests for a mark first: a mark with no letter before it is dropped, and the pair is `Review` with `field_unavailable` for the given name, in both orders. A mark after its letter is kept as before (the project's CQ-60).
-- **Not done / not verified:** 0.9.0 and 0.10.0 as published still have the slip; no release was made with this fix. Not reviewed by a clinician or a speaker of an Indic language.
+- **Added / Package:** `repository`, `homepage` and `documentation` crate metadata and full-URL README links (`HO-8`); `tests/main/crypto_inventory.rs` asserting no cryptographic crate enters `Cargo.lock` (`PQ-1`); a `fuzz/` target (`CQ-30`, not packaged on crates.io and run by hand); and `Cargo.lock` dependency patch updates (`serde`, `serde_core`, `serde_derive` 1.0.230).
+- **Not done / not verified:** not reviewed by a clinician or a speaker of an Indic language. `CQ-52` (whether differing national-number sets should be `NonMatch` or `Review`) remains open. Fuzzing is run by hand rather than in CI. The service crate remains on `0.10.0` during the two-day crates.io publish-age wait.
 
 ## [0.10.0] - 2026-12-07
 
