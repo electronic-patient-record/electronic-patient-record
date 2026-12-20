@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-20 - UI devDependencies updated (Dependabot #36, HO-2, HO-9)
+
+- **Changed:** `electronic-patient-record-ui-with-svelte/package.json` and `pnpm-lock.yaml` updated to PR #36 versions (`@playwright/test` 1.66.1, `@sveltejs/adapter-node` 6.0.7, `@sveltejs/kit` 3.5.3, `@sveltejs/vite-plugin-svelte` 7.3.3, `@types/node` 26.6.12, `eslint` 10.17.0, `eslint-config-prettier` 10.2.0, `globals` 17.15.0, `jsdom` 31.3.0, `prettier` 3.10.3, `svelte` 5.61.1, `svelte-check` 4.8.1, `syncpack` 15.5.0, `typescript-eslint` 8.76.0, `vite` 8.4.4); `typescript` kept at `^6.0.3` and `pnpm-workspace.yaml` `ignoreGhsas` (`DEP-2`) kept intact. Resolves the earlier uncommitted UI edits (`HO-9`).
+- **Clinical risk:** none: development and build tooling updates. No hazard row changed.
+- **Not done / not verified:** `typescript` 7.x and `syncpack` 15.6.0 were not taken; Keycloak real-stack sign-in e2e suite was not run. Verified: `pnpm run lint`, `pnpm run check`, `pnpm run check:tests`, `pnpm audit --audit-level=high` (0 vulnerabilities), `vitest run` (87 passed, 1 skipped; 934 passed, 2 skipped), and `PW_PORT=4183 CI=true pnpm exec playwright test` (484 passed).
+
 ## 2026-12-20 - Service upgraded to axa 0.27, snomed 0.62, er7 0.5.3, fhir 4.2.11 and aws-lc-rs 1.20 (Dependabot #38)
 
 - **Changed:** `electronic-patient-record-service-with-rust/Cargo.toml` and `Cargo.lock` updated within the two-day crates.io cooldown (`axa` 0.25.0 to 0.27.0, `axa-test` 0.16.0 to 0.18.0, `er7` 0.5.3, `fhir` 4.2.11, `snomed` 0.62.0, `aws-lc-rs` manifest aligned to 1.20 already in the lockfile; transitive updates including `axa-transactional-outbox` 0.5.2, `croner` 5.1.0, `hyper` 1.13.1, `http` 1.6.0, `rand` 0.10.5, `zerocopy` 0.8.66). Supersedes Dependabot PR #38.
