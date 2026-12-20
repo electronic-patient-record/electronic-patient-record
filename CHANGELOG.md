@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-20 - Matcher dependencies updated (serde 1.0.230, Dependabot #32 and #33)
+
+- **Changed:** `electronic-patient-record-matcher-with-rust/Cargo.lock` updated within the two-day crates.io cooldown (`serde`, `serde_core`, `serde_derive` 1.0.229 to 1.0.230; `anstyle` 1.0.15, `autocfg` 1.5.2, `cc` 1.15.0, `find-msvc-tools` 0.1.18, `memchr` 2.8.4; `serde_json` kept at 1.0.157). Also removed a needless lifetime in `tests/main/crypto_inventory.rs` caught by clippy. Closed Dependabot PRs #32 and #33 (Gradle 9.9.4 was already applied on `main`).
+- **Clinical risk:** none: dependency patch updates and a test-file clippy fix. No hazard row changed.
+- **Not done / not verified:** no matcher release cut yet; `fuzz/` lockfile was not updated. Verified on Rust 1.98, 1.99 and 1.100.1, `cargo fmt --check`, `cargo clippy --all-targets --all-features -- -D warnings`, checked-arithmetic gates, `cargo test` (13 unit + 146 integration), `cargo deny`, and `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --document-private-items`.
+
 ## 2026-12-20 - Cryptography inventory checks extended to matcher and UI lockfiles (PQ-1)
 
 - **Added:** `electronic-patient-record-matcher-with-rust/tests/main/crypto_inventory.rs` (wired in `tests/main.rs`) fails if the pure matcher locks any cryptographic crate; `electronic-patient-record-ui-with-svelte/tests/unit/crypto-inventory.test.ts` fails if the UI's `pnpm-lock.yaml` locks any third-party cryptographic package. Each test reads only its own lockfile so CI path classification (`LC-22`) stays independent.

@@ -45,7 +45,7 @@ fn locked(lock: &str) -> BTreeSet<&str> {
         .collect()
 }
 
-fn cryptographic<'a>(lock: &'a str) -> Vec<&'a str> {
+fn cryptographic(lock: &str) -> Vec<&str> {
     locked(lock)
         .into_iter()
         .filter(|name| looks_cryptographic(name))
