@@ -280,6 +280,7 @@ jobs:
       - run: sh scripts/gates/docs-locale-sitemaps.sh
       - run: sh scripts/gates/docs-preflight.sh
       - run: sh scripts/gates/docs-ci-changes.sh
+      - run: sh scripts/gates/docs-ci-ok.sh
       - run: sh scripts/gates/docs-release.sh
       - run: sh scripts/gates/docs-backup-drill.sh
       - run: sh scripts/gates/docs-gate-record.sh
@@ -403,22 +404,32 @@ jobs:
   # Every pull request and push to main: only a reviewer on the base branch's allow-list may accept or close
   # a hazard, change `reviewed_by`, or remove a row (CQ-21).
   hazard-signoff:
+    # scripts/hazard-base.sh looks this name up: change both together.
     name: Hazard log sign-off
     if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # A push is compared with the last commit whose sign-off passed, not with the push before it (AD-5).
       # Through the environment, not `${{ }}` in the script, so a branch name cannot inject shell.
       - env:
-          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+          PR_BASE: ${{ github.base_ref }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          base="$(sh scripts/hazard-base.sh)"
+          echo "Compared with $base"
+          echo "BASE=$base" >> "$GITHUB_ENV"
+      - env:
           AUTHOR: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login || github.actor }}
         run: python3 scripts/check-hazard-log.py --base "$BASE" --author "$AUTHOR"
       # A hint in the job's summary, not a decision (PR-2).
-      - if: ${{ !cancelled() }}
-        env:
-          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+      - if: ${{ !cancelled() && env.BASE != '' }}
         run: python3 scripts/check-hazard-log.py --touched "$BASE" >> "$GITHUB_STEP_SUMMARY"
 
   container:
@@ -618,6 +629,27 @@ jobs:
     needs: [changes, matcher, api, msrv, api-db, fhir-validator, deny, coverage, codeql, pnpm-audit, secrets, ui, mobile-swift, mobile-kotlin, docs, hazard-log, hazard-signoff, container, fresh-clone, performance, try-it]
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          echo '${{ toJSON(needs) }}'
-          test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "false"
+      - uses: actions/checkout@v7
+      # What may pass is listed, not what may not: a job that never got a runner is neither (AD-4).
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 scripts/ci-ok.py
+
+  # Nobody is told of a failed scheduled run otherwise (AD-3): one issue, open while the nights fail.
+  nightly-report:
+    name: Report a failed night
+    if: always() && github.event_name == 'schedule'
+    needs: ci-ok
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RESULT: ${{ needs.ci-ok.result }}
+        run: sh scripts/nightly-report.sh "$RESULT"

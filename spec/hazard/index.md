@@ -49,8 +49,10 @@ column is never empty, even for a closed hazard).
 
 ## Weaknesses found, and advice
 
-1. **Direct pushes are checked after the fact.** The sign-off job now also runs on pushes to `main`, against the previous
-   commit, so a closing push by someone not on the list turns CI red. It cannot stop the push itself: that needs branch
+1. **Direct pushes are checked after the fact.** The sign-off job now also runs on pushes to `main`, against the
+   last commit whose own sign-off passed (`scripts/hazard-base.sh`), so a closing push by someone not on the list turns CI red,
+   and **stays red on every later push** until the hazard is reopened or a listed reviewer signs it. Until 2026-12-22 it was
+   compared with the previous push, and the next push cleared it (AD-5). It cannot stop the push itself: that needs branch
    protection requiring pull requests (a repository setting only the owner can change).
 2. **A login is not a signature.** Anyone who controls the CSO's account, or a bot with its token, can close a hazard.
    Now (AS-14) the commits that sign off must also carry an SSH signature by a key in `reviewer-keys`, so the account alone

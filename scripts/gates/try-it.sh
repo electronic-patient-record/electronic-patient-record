@@ -20,7 +20,14 @@ trap finish EXIT
 trap 'finish; exit 130' INT TERM
 started=yes
 sh scripts/try-it.sh up
-sh scripts/try-it-browser.sh
+# The tutorials run even when the browser tests fail, so that one fault does not hide another (AD-3).
+browser=0
+sh scripts/try-it-browser.sh || browser=$?
 finish
 started=no
-python3 scripts/check-tutorials.py --run
+tutorials=0
+python3 scripts/check-tutorials.py --run || tutorials=$?
+if [ "$browser" != 0 ] || [ "$tutorials" != 0 ]; then
+  echo "gate try-it: browser tests exit $browser, tutorials exit $tutorials" >&2
+  exit 1
+fi

@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-22 - CI answers that can be trusted (AD-3 in part, AD-4, AD-5, AD-30)
+
+- **Changed:** `ci-ok` passes only on `success` or `skipped` (`scripts/ci-ok.py`), so a job that never got a runner fails it. The hazard sign-off compares a push with the last commit whose own sign-off passed (`scripts/hazard-base.sh`), so a closure nobody was allowed to make stays red until it is reopened or signed; a revision git does not have is a failure, not a check skipped. A failed scheduled run opens one issue, comments on it each failed night and closes it when a night passes (`scripts/nightly-report.sh`). The try-it gate runs the tutorials even when the browser tests fail. A release tags its image only after the FHIR conformance job. New gate `docs-ci-ok`.
+- **Clinical risk:** none to what a clinician sees. It strengthens the control that keeps hazard closure for the Clinical Safety Officer. No hazard row changed.
+- **Not done / not verified:** the nightly report has not run on GitHub (tested with a stand-in `gh`), and no release has been made with the new order. `main` still has no branch protection (AD-36, the owner's setting). The nightly's present failure is in the UI and is fixed separately. Verified: the lookup of the last sign-off was run against GitHub.
+
 ## 2026-12-22 - rusty_paseto 0.10.2 (RUSTSEC-2026-0714, AD-38)
 
 - **Changed:** `rusty_paseto` 0.10.1 to 0.10.2 in the service's `Cargo.lock`. Its claim parser could skip exact checks; the service never used that parser (`authentication-verifier` checks the signature, then issuer, audience and times itself). `iso8601`, `nom` and one `rand_core` left the lock file with it.

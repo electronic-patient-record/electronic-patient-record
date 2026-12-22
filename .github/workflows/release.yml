@@ -303,7 +303,7 @@ jobs:
   # The only job that gives the image a name, after every check (CQ-57).
   promote:
     name: Tag the image
-    needs: [verify, image, sbom]
+    needs: [verify, image, sbom, conformance]
     runs-on: ubuntu-latest
     # One promotion at a time for each `major.minor` (CQ-66): two patch releases of a series cannot tag at once,
     # and each works out its tags from the git tags as they stand when its turn comes.

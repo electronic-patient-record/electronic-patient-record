@@ -33,7 +33,9 @@ NOT_GATES = {
     ("hazard-signoff", "python3 scripts/check-hazard-log.py --base"): "GitHub only: reads the pull request's author",
     ("hazard-signoff", "python3 scripts/check-hazard-log.py --touched"): "not a gate: a hint in the job's summary, which "
                                                                         "fails nothing by what it lists (PR-2)",
-    ("ci-ok", "echo '${{ toJSON(needs) }}'"): "GitHub only: the aggregate of the jobs",
+    ("hazard-signoff", 'base="$(sh scripts/hazard-base.sh)"'): "setup: chooses the commit to compare with (AD-5)",
+    ("ci-ok", "python3 scripts/ci-ok.py"): "GitHub only: the aggregate of the jobs; its rule is tested by docs-ci-ok",
+    ("nightly-report", "sh scripts/nightly-report.sh"): "GitHub only: opens an issue for a failed night (AD-3)",
     ("fresh-clone", 'want="$(sed'): "GitHub only: compares the pin with CI's own toolchain",
     ("pnpm-audit", "pnpm audit"): "GitHub only: needs the advisory service; not a local gate",
     ("api-db", "PGPASSWORD=loco psql"): "setup: applies ci/postgres-init to the job's database; locally "

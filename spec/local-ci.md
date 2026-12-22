@@ -16,7 +16,7 @@ locally first with GitHub as a second, independent witness, and what that does a
 **Releases (CQ-57).** A tag `vX.Y.Z` stops unless the newest `ci-ok` check on that commit succeeded. The image is built into
 a registry on the runner, started with a throwaway PostgreSQL and asked whether it is live and refuses a request with no
 token (`scripts/smoke-image.sh`, amd64 only), published to GHCR **by digest, with no tag**, and attested. One job,
-`promote`, then tags it: the version, `sha-<commit>`, and `major.minor` only for the highest patch of that series
+`promote`, then tags it, after the FHIR conformance job too (AD-30): the version, `sha-<commit>`, and `major.minor` only for the highest patch of that series
 (`scripts/release-tags.sh`). **The tags are worked out when they are given, not when the run begins (CQ-66):** `promote`
 fetches every git tag again and takes its turn in a queue of its own for each `major.minor`
 (`release-publish.sh promote`), so an older patch whose run finishes after a newer one's leaves `major.minor` on the
@@ -281,8 +281,13 @@ then never check the cancelled run's files. For a pull request it is where the b
 such as a new advisory for a locked crate or a changed base image. The concurrency group names the event, so a push
 does not cancel the nightly run.
 
-`ci-ok` waits on `changes` as well as every job, and stays the single required check. A job the `changes` job left out
-is `skipped`, which passes; a failed `changes` job fails `ci-ok`.
+`ci-ok` waits on `changes` as well as every job, and stays the single required check. Its rule is `scripts/ci-ok.py`, a list
+of what may pass (AD-4, 2026-12-22): `success`, or `skipped` for a job the `changes` job left out. Any other result fails it,
+`abandoned` (a job that never got a runner) and words GitHub adds later included; `changes` itself must succeed.
+
+**A failed night is reported (AD-3).** The `nightly-report` job (`scripts/nightly-report.sh`) opens one issue, "The nightly CI
+run is failing", names the jobs, comments on it each failed night and closes it when a night passes. The try-it gate runs the
+tutorials even when the browser tests before them fail.
 
 **The matcher alone (LC-22, 2026-12-18).** The service is built from the matcher published on crates.io, so a change in the
 matcher's directory, or to the first tutorial, which only its tests read, cannot change the service's binary, its

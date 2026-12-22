@@ -136,7 +136,7 @@ check "an image SBOM with no package fails" 1 "$code"
 printf '{"bomFormat":"CycloneDX","components":[{"type":"library","name":"libc6","purl":"pkg:deb/debian/libc6@2.41"}]}' >"$work/img.json"
 code=0; python3 "$root/scripts/check-image-sbom.py" "$work/img.json" >/dev/null || code=$?
 check "an image SBOM with no operating system fails" 1 "$code"
-check "promote waits" yes "$(has promote 'needs: \[verify, image, sbom\]')"
+check "promote waits" yes "$(has promote 'needs: \[verify, image, sbom, conformance\]')"
 check "release waits" yes "$(has release 'needs: \[verify, image, sbom, promote, conformance\]')"
 # Conformance evidence (OM-14): the validator runs for the release, the report is attached, and the notes say so.
 check "conformance validates" yes "$(has conformance 'sh scripts/gates/fhir-validator.sh')"

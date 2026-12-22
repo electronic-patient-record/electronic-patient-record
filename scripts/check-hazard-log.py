@@ -28,7 +28,8 @@ With `--base` it also compares the log with that revision (CQ-21). A change that
 `accepted` or `closed`, adds one in either status, changes `reviewed_by`, or changes the closure columns of a
 hazard that is `closed` fails unless `--author`
 is listed in the reviewer allow-list AS IT IS IN THE BASE revision (so a change cannot add its own
-author). No row may be removed. The list is empty until a Clinical Safety Officer is named.
+author). No row may be removed. The list is empty until a Clinical Safety Officer is named. A revision git does not have
+is a failure, never a check skipped (AD-5); scripts/hazard-base.sh chooses the revision in CI.
 
 A sign-off also needs a signature (AS-14): when the change does any of those, every commit since the base revision that
 touches the log must carry an SSH signature by a key in `reviewer-keys` (git's allowed-signers format) as it is in the
@@ -270,6 +271,12 @@ def git_show(root, ref, path):
         return None
 
 
+def has_commit(root, ref):
+    """Whether git has the revision at all, so that "no log there" is not mistaken for "no such revision"."""
+    return subprocess.run(["git", "-C", root, "cat-file", "-e", f"{ref}^{{commit}}"],
+                          capture_output=True).returncode == 0
+
+
 def changed_paths(root, ref):
     """What changed since this branch left `ref`, both names of a rename, or None when git cannot say."""
     try:
@@ -347,6 +354,8 @@ def main(argv):
     found = problems(rows, header, root)
     if base_ref is not None:
         base_text = git_show(root, base_ref, LOG)
+        if not has_commit(root, base_ref):
+            found.append(f"git does not have {base_ref}, so sign-offs are unchecked")
         if base_text is not None:
             reviewers = parse_reviewers(git_show(root, base_ref, REVIEWERS) or "")
             base_rows = read_rows(base_text)[1]
