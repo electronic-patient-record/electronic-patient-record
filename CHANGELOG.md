@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-22 - rusty_paseto 0.10.2 (RUSTSEC-2026-0714, AD-38)
+
+- **Changed:** `rusty_paseto` 0.10.1 to 0.10.2 in the service's `Cargo.lock`. Its claim parser could skip exact checks; the service never used that parser (`authentication-verifier` checks the signature, then issuer, audience and times itself). `iso8601`, `nom` and one `rand_core` left the lock file with it.
+- **Clinical risk:** none: sign-in behaves as before. No hazard row changed.
+- **Not done / not verified:** not run against a real sign-in. Verified: `cargo deny check advisories` passes; the sign-in unit tests pass in the smoke gate.
+
 ## 2026-12-20 - Release 0.3.0 (domain 0.4.0, matcher 0.10.1, UI 0.3.0)
 
 - **Changed:** bumped `electronic-patient-record-matcher` to `0.10.1`, `electronic-patient-record-domain` to `0.4.0`, `electronic-patient-record` (service) to `0.3.0`, and `electronic-patient-record-ui-with-svelte` to `0.3.0`; refreshed `openapi.json` (`info.version` `0.3.0`), matcher `Cargo.lock`, per-crate `CHANGELOG.md` entries (including irreversible migrations `000058`, `000059`, `000060` and hazards `H-093`–`H-106`), `AGENTS.md`, `governance/clinical-safety/risk-management-plan.md`, and `spec/14-implementation-status.md`. The service keeps `electronic-patient-record-matcher = "0.10.0"` until `0.10.1` clears the two-day crates.io publish-age cooldown.
