@@ -109,3 +109,70 @@ tests:
           - exp_labels: {severity: warning}
             exp_annotations:
               summary: "The slowest 5 percent of requests take over 2 seconds"
+
+  # The service is up, stops at minute 5, and is taken out of the configuration at minute 15.
+  - interval: 1m
+    input_series:
+      - series: 'up{job="epr",instance="a"}'
+        values: '1x4 0x9 stale'
+      - series: 'epr_feed_health{instance="a",sender="mllp:ward"}'
+        values: '3x4 stale'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: EprDown
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: EprNotScraped
+        exp_alerts: []
+      # What was firing about the feed has cleared, though nothing was fixed. That is why EprDown is here.
+      - eval_time: 8m
+        alertname: EprFeedCritical
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: EprDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: epr, instance: a}
+            exp_annotations:
+              summary: "The service at a does not answer"
+              description: "Its figures could not be read for 2 minutes. No other alert about it can fire while this lasts, and one that was firing has cleared without being fixed."
+      - eval_time: 17m
+        alertname: EprNotScraped
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: EprNotScraped
+        exp_alerts:
+          - exp_labels: {severity: critical, job: epr}
+            exp_annotations:
+              summary: "Nothing named epr is being watched"
+              description: "Prometheus has no target with the job name epr, so no alert here can fire."
+
+  # One request in ten fails from the start; in the second series set, one in fifty.
+  - interval: 1m
+    input_series:
+      - series: 'epr_http_request_duration_seconds_count{method="GET",route="/x",status="200"}'
+        values: '0+54x30'
+      - series: 'epr_http_request_duration_seconds_count{method="GET",route="/x",status="503"}'
+        values: '0+6x30'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: EprServerErrors
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: EprServerErrors
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "More than 5 percent of requests fail"
+              description: "10% of requests were answered with a server error. What was typed may not have been saved."
+  - interval: 1m
+    input_series:
+      - series: 'epr_http_request_duration_seconds_count{method="GET",route="/x",status="200"}'
+        values: '0+49x30'
+      - series: 'epr_http_request_duration_seconds_count{method="GET",route="/x",status="503"}'
+        values: '0+1x30'
+      - series: 'epr_http_request_duration_seconds_count{method="GET",route="/x",status="404"}'
+        values: '0+20x30'
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: EprServerErrors
+        exp_alerts: []

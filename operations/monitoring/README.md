@@ -6,12 +6,15 @@ a starting point for the deployer; none was measured or reviewed. The service se
 
 | File | What it is |
 | --- | --- |
-| [`alerts.yml`](alerts.yml) | Eleven rules in four groups: the audit trail, the HL7 feed, the outbox, the service |
+| [`alerts.yml`](alerts.yml) | Fourteen rules in five groups: whether the service answers, the audit trail, the HL7 feed, the outbox, the service |
 | [`runbook.md`](runbook.md) | What to look at first, and what to tell staff, for each alert (a draft; a test fails if an alert has no section) |
-| [`alerts.test.yml`](alerts.test.yml) | promtool unit tests on synthetic series: each of the eleven rules fires when it should, and the ones with a wait or a threshold not before |
+| [`alerts.test.yml`](alerts.test.yml) | promtool unit tests on synthetic series: each of the fourteen rules fires when it should, and the ones with a wait or a threshold not before |
 
 ## What fires, and why it matters
 
+- **EprDown**, **EprNotScraped** (critical): the service does not answer, or nothing called `epr` is watched. The scrape job
+  must have the name `epr`. When the service stops, its figures go, and every other alert about it falls silent or clears.
+- **EprServerErrors** (critical): more than 5 percent of requests are answered with a server error.
 - **EprAuditAppendFailing** (critical): an audit row failed to be written, so an access may be unrecorded.
 - **EprUnauditedRefusals** (warning): refusals that could not be audited (authentication failures, the service down).
 - **EprFeedCritical**, **EprFeedWarning**, **EprFeedHealthUnknown**: the HL7 feed's own judgement of its health
@@ -34,7 +37,7 @@ podman run --rm -v "$PWD":/rules:ro -w /rules --entrypoint /bin/promtool docker.
 podman run --rm -v "$PWD":/rules:ro -w /rules --entrypoint /bin/promtool docker.io/prom/prometheus:v3.16.0 test rules alerts.test.yml
 ```
 
-Both printed `SUCCESS` on 2026-12-13, and raising the audit rule's threshold made the second fail. The gate
+Both printed `SUCCESS` on 2026-12-13, and with fourteen rules on 2026-12-23, and raising the audit rule's threshold made the second fail. The gate
 `docs-alert-rules` (`scripts/gates/docs-alert-rules.sh`) runs both, in CI's docs job and in `scripts/ci-local.sh` when
 Podman answers (it says SKIP otherwise). A Rust test,
 `tests/alert_rules.rs` in the service, runs with the service's tests and fails if a rule names a figure the service

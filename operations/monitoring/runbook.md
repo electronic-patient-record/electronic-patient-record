@@ -9,6 +9,34 @@ lead has reviewed them.
 For any alert that leaves clinicians without information they rely on, tell the ward or the service desk **what is out of
 date and since when**, in plain words, before fixing it. A missing record that looks complete is worse than an outage.
 
+## EprDown
+
+**Critical, held 2 minutes.** The service does not answer the monitor. Every other alert about it is silent meanwhile, and
+one that was firing, such as a critical feed, has cleared without being fixed.
+
+1. Try the service from the monitor's network: `/_health/live`, then `/_health/ready`. If it answers, the fault is between them, or
+   `EPR_METRICS` is not on (`GET /metrics` is then a 404).
+2. If it does not, read why the container stopped, and the log's last lines. Check the database and the disk.
+3. Tell the ward or the service desk that the record is not available and since when, and start the
+   [downtime procedure](../downtime/README.md).
+4. When it is back, look at the feed and the outbox: messages may have waited, or been refused.
+
+## EprNotScraped
+
+**Critical, held 5 minutes.** Prometheus has no target with the job name `epr`, so none of these alerts can fire.
+
+1. Look at the monitor's own target list. The job may have been renamed or removed, or its service discovery finds nothing.
+2. Until it is back, nobody is told of a fault: say who looks at the service by hand.
+
+## EprServerErrors
+
+**Critical, held 5 minutes.** More than 5 percent of requests were answered with a server error (a status of 500 or more).
+
+1. Find where: `sum by (route, status) (rate(epr_http_request_duration_seconds_count{status=~"5.."}[5m]))`.
+2. 503 on every route usually means the database. 500 on one route is usually a fault in it: read the log.
+3. Tell staff that what they typed may not have been saved, and to check it. A write that failed stored nothing.
+4. If it began with a release, go back ([bad release](../release/bad-release.md)).
+
 ## EprAuditAppendFailing
 
 **Critical.** An audit row was not written, so an access may be unrecorded.

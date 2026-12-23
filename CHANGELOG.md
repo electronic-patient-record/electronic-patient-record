@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - An alert when the service is down, is not watched, or answers with errors (AD-31)
+
+- **Changed:** Three critical alert rules in `operations/monitoring/alerts.yml`: `EprDown` (the monitor could not read the service for 2 minutes), `EprNotScraped` (no scrape job is called `epr`) and `EprServerErrors` (more than 5 percent of requests answered with a server error for 5 minutes). Before, nothing fired when the service stopped, and a critical feed alert that was firing cleared, because its figure went. The runbook has a section for each, and `promtool` tests show each one firing, not firing early, and the feed alert clearing.
+- **Clinical risk:** None to the software. An outage, and the loss of the alerts that go with it, is now said.
+- **Not done / not verified:** The thresholds are starting points and were not measured. No rule has been tried on a running service. The scrape job must be called `epr`. There is still no Alertmanager and nobody is paged. No alert watches the UI or Keycloak.
+
 ## 2026-12-23 - One blood sample entered twice is one collection (AD-26)
 
 - **Changed:** The summary of ABO and RhD reports counts two reports as separate collections only when their times differ and they are not the same sample of the same laboratory. One sample entered twice, with a slip in one time, read as two collections that agree. Capitals and spaces at the ends of the laboratory and sample are ignored, and reports are joined through a third one.

@@ -3,7 +3,38 @@
 # value. The service serves these figures at GET /metrics; what each one counts is in the service spec ("Metrics").
 # Tests: promtool test rules operations/monitoring/alerts.test.yml (see README.md). A Rust test
 # (tests/alert_rules.rs) fails if a rule names a figure the service does not serve.
+#
+# The scrape job must be called `epr`: the two rules on `up` look for that name, and EprNotScraped fires if there is none.
 groups:
+  # First, because when these fire every rule below is silent: a figure that is not there raises nothing, and an alert
+  # that was firing clears.
+  - name: epr-up
+    rules:
+      - alert: EprDown
+        expr: up{job="epr"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "The service at {{ $labels.instance }} does not answer"
+          description: "Its figures could not be read for 2 minutes. No other alert about it can fire while this lasts, and one that was firing has cleared without being fixed."
+      - alert: EprNotScraped
+        expr: absent(up{job="epr"})
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Nothing named epr is being watched"
+          description: "Prometheus has no target with the job name epr, so no alert here can fire."
+      - alert: EprServerErrors
+        expr: sum(rate(epr_http_request_duration_seconds_count{status=~"5.."}[5m])) / sum(rate(epr_http_request_duration_seconds_count[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "More than 5 percent of requests fail"
+          description: "{{ $value | humanizePercentage }} of requests were answered with a server error. What was typed may not have been saved."
+
   - name: epr-audit
     rules:
       - alert: EprAuditAppendFailing
