@@ -2620,6 +2620,7 @@ test("an administrator records and ends a care relationship, and records and wit
     patient_id: ANN.id,
     version,
     author: "admin",
+    from_merged_record: false,
     consent: {
       kind: "general",
       status,
@@ -2726,6 +2727,57 @@ test("an administrator records and ends a care relationship, and records and wit
   expect(sent[3].body.expected_version).toBe(1);
   expect(sent[3].body.consent.status).toBe("inactive");
   expect(sent[3].body.reason).toBeUndefined();
+});
+
+test("a refusal on a record merged with this one is shown, and withdrawn on that record (AD-17)", async ({
+  page,
+}) => {
+  const other = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+  const sent: string[] = [];
+  await page.route("**/api/proxy/api/patients/*/relationships", (route) =>
+    json(route, 200, { relationships: [] }),
+  );
+  await page.route("**/api/proxy/api/patients/*/consents", (route) =>
+    json(route, 200, {
+      consents: [
+        {
+          id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          patient_id: other,
+          version: 1,
+          author: "admin",
+          from_merged_record: true,
+          consent: {
+            kind: "general",
+            status: "active",
+            provisions: [
+              {
+                effect: "deny",
+                actors: [],
+                purposes: [],
+                resources: [],
+                labels: [],
+              },
+            ],
+          },
+        },
+      ],
+    }),
+  );
+  await page.route("**/api/proxy/api/patients/*/consents/*", (route) => {
+    sent.push(new URL(route.request().url()).pathname);
+    return json(route, 200, {});
+  });
+  await page.goto(`/en-001/patients/${ANN.id}/access`);
+  const one = page.locator("li", { hasText: "Deny" });
+  await expect(one).toContainText("on a merged record");
+  await axe(page);
+  await one.getByRole("button", { name: "Withdraw" }).click();
+  await page
+    .getByRole("form", { name: "Withdraw" })
+    .getByRole("button", { name: "Withdraw" })
+    .click();
+  await expect.poll(() => sent).toHaveLength(1);
+  expect(sent[0]).toContain(`/api/patients/${other}/consents/`);
 });
 
 test("the access page's banner says what the chart's banner says (AD-22)", async ({

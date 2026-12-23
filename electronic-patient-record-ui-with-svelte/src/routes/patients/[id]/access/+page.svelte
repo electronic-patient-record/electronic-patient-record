@@ -241,11 +241,16 @@
     status: "inactive" | "entered-in-error",
   ) {
     consentMessage = null;
-    const res = await call("PUT", `/api/patients/${id}/consents/${c.id}`, {
-      consent: { ...c.consent, status },
-      expected_version: c.version,
-      reason: changeWhy.trim() || undefined,
-    });
+    // One on a record joined to this one is changed there: that is the record it belongs to (AD-17).
+    const res = await call(
+      "PUT",
+      `/api/patients/${c.patient_id}/consents/${c.id}`,
+      {
+        consent: { ...c.consent, status },
+        expected_version: c.version,
+        reason: changeWhy.trim() || undefined,
+      },
+    );
     if (res.status === 200) {
       changing = null;
       changeWhy = "";
@@ -405,6 +410,7 @@
           <li>
             <strong>{TEXT.consentStatuses[c.consent.status]}</strong>
             · {describeConsent(c.consent)}
+            {#if c.from_merged_record}({TEXT.refusalFromMerged}){/if}
             {#if changing?.id === c.id}
               {@const to = changing.to}
               {@const name =

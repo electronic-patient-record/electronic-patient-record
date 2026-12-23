@@ -376,6 +376,20 @@ async fn roles_consent_and_break_glass_through_the_router() {
             "the merged-in refusal stands: {}",
             after.text()
         );
+        // The refusal that closes the survivor is on its list, with the record it belongs to, where it is withdrawn (AD-17).
+        for (opened, elsewhere) in [(&keep, true), (&away, false)] {
+            let listed = server
+                .get(&format!("/api/patients/{opened}/consents"))
+                .add_header(h.clone(), v.clone())
+                .await;
+            assert_eq!(listed.status_code(), StatusCode::OK, "{}", listed.text());
+            let listed = listed.json::<Value>();
+            let [one] = listed["consents"].as_array().expect("consents").as_slice() else {
+                panic!("one refusal, on either record: {listed}");
+            };
+            assert!(one["patient_id"].as_str().unwrap().eq_ignore_ascii_case(&away), "{one}");
+            assert_eq!(one["from_merged_record"], elsewhere, "{opened}");
+        }
         let (ah3, av3) = bearer(&auditor);
         let trail = server
             .get(&format!("/api/audit?patient={keep}"))

@@ -21,7 +21,7 @@ use axum::{
     http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 /// A new consent.
 #[derive(Debug, Deserialize)]
@@ -43,6 +43,16 @@ pub struct UpdateRequest {
     /// Why, for the version history.
     #[serde(default)]
     pub reason: Option<String>,
+}
+
+/// A consent in a patient's list.
+#[derive(Debug, Serialize)]
+pub struct Listed {
+    /// The consent. Its `patient_id` is the record it is on, and a change is sent to that record.
+    #[serde(flatten)]
+    pub stored: store::StoredConsent,
+    /// Whether it is on another record of the same person, joined to this one by a merge.
+    pub from_merged_record: bool,
 }
 
 /// A list of problems as a 422 answer.
@@ -128,7 +138,8 @@ pub(super) async fn create(
     }
 }
 
-/// `GET /api/patients/{id}/consents`: every consent record with its current version. Audited with the count.
+/// `GET /api/patients/{id}/consents`: every consent record with its current version, those on records joined to this one
+/// by a merge included. Audited with the count.
 pub(super) async fn list(
     State(ctx): State<AppContext>,
     Extension(agent): Extension<Agent>,
@@ -158,7 +169,15 @@ pub(super) async fn list(
         Ok(p) => p,
         Err(e) => return refused(&ctx, &agent, purpose, Action::Read, &e).await,
     };
-    match store::list(&ctx.pool(), &known.id).await {
+    // A refusal stands on every record of a person that merges join, so the list has those of each (AD-17): one that
+    // closes this record and is not listed here could not be found, or withdrawn.
+    let mut records =
+        match crate::links::component_of_many(&ctx.pool(), std::slice::from_ref(&known.id)).await {
+            Ok(mut joined) => joined.remove(&known.id).unwrap_or_else(Vec::new),
+            Err(e) => return store_failure(&e),
+        };
+    records.push(known.id.clone());
+    match store::list_of(&ctx.pool(), &records).await {
         Ok(consents) => {
             if let Err(r) = audit_resource(
                 &ctx.pool(),
@@ -170,13 +189,24 @@ pub(super) async fn list(
                     resource: "Consent",
                     patient_id: Some(&known.id),
                 },
-                serde_json::json!({ "consents": consents.len() }),
+                super::common::with_records(
+                    serde_json::json!({ "consents": consents.len() }),
+                    &known.id,
+                    consents.iter().map(|c| c.patient_id.as_str()),
+                ),
             )
             .await
             {
                 return r.into_response();
             }
-            Json(serde_json::json!({ "consents": consents })).into_response()
+            let listed: Vec<Listed> = consents
+                .into_iter()
+                .map(|stored| Listed {
+                    from_merged_record: !stored.patient_id.eq_ignore_ascii_case(&known.id),
+                    stored,
+                })
+                .collect();
+            Json(serde_json::json!({ "consents": listed })).into_response()
         }
         Err(e) => store_failure(&e),
     }

@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - The access page lists the refusals that came with a merged record (AD-17)
+
+- **Changed:** A refusal on a record that was merged into another is applied to the chart that remains, but the list of consents showed only the chart's own. Staff saw reads refused with nothing on the page to say why, and could not withdraw it there. `GET /api/patients/{id}/consents` now lists the consents of every record merged into this one, each with `from_merged_record`. The access page says so beside each, and changes it on the record that holds it.
+- **Clinical risk:** Clinical and privacy: staff see why a chart is closed and can act on a withdrawal. H-006. What is applied does not change: refusals follow a merge and permissions do not (OQ-AG14); a permission from a merged record is listed with the mark and gives nothing.
+- **Not done / not verified:** The words beside a merged record's entry were already in the page's tables and are machine-written in the languages other than English. The FHIR side has no list of consents.
+
 ## 2026-12-23 - The audit trail names the opened chart, each patient shown, and each try that found nothing (AD-15, AD-16, AD-18, part of AD-34)
 
 - **Changed:** **AD-15:** a change to a refusal of treatment, an asking, a judgement of ability to decide, a speaker or an implant that was written on a merged-in record was recorded against that record, so it was missing from the log of the chart that was opened. It is now recorded against the opened chart, and names the other beside it, as the other kinds do. **AD-16:** `GET /api/me/patients` wrote one row that named no patient, so a proxy's reading was in no patient's log; it writes one for each patient shown. **AD-18:** a try by an id that is on no record, a stale version or a bad request left no row on ten routes (emergency access and its review, the feed and referral queues, closing a task, FHIR `Condition` and `Device` by id); each is now an audited refusal. Matching a queued referral by hand, and acknowledging one, name the patient. **AD-34:** FHIR `Device/{id}` finds an id in capitals, as `Condition/{id}` does; and two task changes at one moment no longer wait for each other, because all tasks are changed before the first audit row.

@@ -1,7 +1,15 @@
 // Who may see a patient's record: care relationships (who is the patient, a proxy, on the care team)
 // and the patient's consent. The pages in `/patients/[id]/access` use these types and helpers; the
 // server decides everything, this only builds and shows requests.
-import { object, list as listOf, text, count, word, maybe } from "./shape.js";
+import {
+  object,
+  list as listOf,
+  text,
+  count,
+  flag,
+  word,
+  maybe,
+} from "./shape.js";
 import { read } from "./api.js";
 import { TEXT } from "./i18n.js";
 
@@ -86,6 +94,8 @@ export interface StoredConsent {
   patient_id: string;
   version: number;
   author: string;
+  /** Whether it is on another record of the same person, joined to this one by a merge. */
+  from_merged_record: boolean;
   consent: ConsentRecord;
 }
 
@@ -285,6 +295,7 @@ const CONSENTS = object<{ consents: StoredConsent[] }>({
       patient_id: text,
       version: count,
       author: text,
+      from_merged_record: flag,
       consent: object<ConsentRecord>({
         kind: word<ConsentRecord["kind"]>("general", "national-data-opt-out"),
         status: word<ConsentRecord["status"]>(

@@ -1499,7 +1499,16 @@ fn consent_schemas() -> Value {
         },
         "ConsentList": {
             "type": "object", "required": ["consents"],
-            "properties": {"consents": {"type": "array", "items": {"$ref": "#/components/schemas/StoredConsent"}}}
+            "properties": {"consents": {"type": "array", "items": {"$ref": "#/components/schemas/ListedConsent"}}}
+        },
+        "ListedConsent": {
+            "type": "object", "required": ["id", "patient_id", "version", "author", "consent", "from_merged_record"],
+            "properties": {
+                "id": {"type": "string"}, "patient_id": {"type": "string"},
+                "version": {"type": "integer"}, "author": {"type": "string"},
+                "consent": {"$ref": "#/components/schemas/ConsentRecord"},
+                "from_merged_record": {"type": "boolean", "description": "On another record of the same person, joined to this one by a merge. A change is sent to that record."}
+            }
         }
     })
 }
@@ -5685,16 +5694,24 @@ mod tests {
             enum_words(&provision["properties"]["effect"]),
             said(&[Effect::Permit, Effect::Deny])
         );
-        let stored = serde_json::to_value(StoredConsent {
+        let stored = StoredConsent {
             id: "i".into(),
             patient_id: "p".into(),
             version: 1,
             author: "a".into(),
             consent: record,
+        };
+        assert_eq!(
+            keys(&serde_json::to_value(&stored).unwrap()),
+            properties("StoredConsent")
+        );
+        let listed = serde_json::to_value(crate::controllers::consents::Listed {
+            stored,
+            from_merged_record: false,
         })
         .unwrap();
-        assert_eq!(keys(&stored), properties("StoredConsent"));
-        let list = serde_json::json!({"consents": [stored]});
+        assert_eq!(keys(&listed), properties("ListedConsent"));
+        let list = serde_json::json!({"consents": [listed]});
         assert_eq!(keys(&list), properties("ConsentList"));
         use crate::controllers::consents::{CreateRequest, UpdateRequest};
         let body = serde_json::json!({"status": "active"});

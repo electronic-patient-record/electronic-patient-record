@@ -117,14 +117,27 @@ pub async fn create(
 ///
 /// [`StoreError::Db`] on a database failure.
 pub async fn list(db: &PgPool, patient_id: &str) -> Result<Vec<StoredConsent>, StoreError> {
-    let Some(patient_id) = ids::uuid(patient_id) else {
+    list_of(db, &[patient_id.to_string()]).await
+}
+
+/// [`list`] for several records together: those of one person, joined by merges (AD-17).
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn list_of(
+    db: &PgPool,
+    patient_ids: &[String],
+) -> Result<Vec<StoredConsent>, StoreError> {
+    let records = ids::uuids(patient_ids);
+    if records.is_empty() {
         return Ok(Vec::new());
-    };
+    }
     let rows = sqlx::query(AssertSqlSafe(format!(
         "SELECT {COLUMNS} FROM consent_current
-                 WHERE patient_id = $1::uuid ORDER BY recorded_at, consent_id"
+                 WHERE patient_id = ANY($1::uuid[]) ORDER BY recorded_at, consent_id"
     )))
-    .bind(patient_id)
+    .bind(records)
     .fetch_all(db)
     .await
     .map_err(db_err)?;

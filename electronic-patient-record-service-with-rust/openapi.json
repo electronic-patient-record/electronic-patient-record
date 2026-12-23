@@ -2095,7 +2095,7 @@
         "properties": {
           "consents": {
             "items": {
-              "$ref": "#/components/schemas/StoredConsent"
+              "$ref": "#/components/schemas/ListedConsent"
             },
             "maxItems": 1000,
             "type": "array"
@@ -4380,6 +4380,38 @@
         "required": [
           "source",
           "reason"
+        ],
+        "type": "object"
+      },
+      "ListedConsent": {
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/ConsentRecord"
+          },
+          "from_merged_record": {
+            "description": "On another record of the same person, joined to this one by a merge. A change is sent to that record.",
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "version",
+          "author",
+          "consent",
+          "from_merged_record"
         ],
         "type": "object"
       },
