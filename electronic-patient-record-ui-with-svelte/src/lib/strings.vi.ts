@@ -752,6 +752,19 @@ export const VI: Strings = {
   vitalRangeInvalid: "Hãy nhập mỗi đầu của khoảng là một số, hoặc để trống.",
   vitalsNone:
     "Không có dấu hiệu sinh tồn nào được ghi nhận trong hệ thống này. Điều này không có nghĩa là chưa đo.",
+  auTitle: "Thêm vào hồ sơ mà quý vị không xem được",
+  auLink: "Bệnh nhân đang ở cùng quý vị và không tìm kiếm nào thấy họ",
+  auHint:
+    "Hãy hỏi bệnh nhân họ là ai, hoặc đọc từ giấy tờ của họ, rồi điền cả bốn ô. Quý vị chỉ được cho biết các thông tin đó có khớp với một hồ sơ của bệnh nhân mà quý vị đang chăm sóc hay không.",
+  auCheck: "Kiểm tra",
+  auMissing: "Hãy điền cả bốn ô. Ngày sinh phải đầy đủ.",
+  auNoMatch:
+    "Không khớp. Có thể một phần khác biệt, hoặc quý vị chưa được ghi nhận là người chăm sóc bệnh nhân này. Điều này không có nghĩa là bệnh nhân không có hồ sơ ở đây: đừng đăng ký lại bệnh nhân vì lý do này.",
+  auMatch:
+    "Thông tin quý vị nhập khớp với một hồ sơ. Không có nội dung nào của hồ sơ đó được hiển thị ở đây.",
+  auTyped: "Quý vị đã nhập",
+  auReadable: "Quý vị được phép xem hồ sơ này.",
+  auAnother: "Bệnh nhân khác",
   writtenUnseen:
     "Do người không xem được hồ sơ viết. Nội dung có thể lặp lại hoặc mâu thuẫn với những gì có ở đây.",
   consentTell:

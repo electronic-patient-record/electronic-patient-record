@@ -734,6 +734,19 @@ export const STRINGS = {
     "Give each end of the range as a number, or leave it empty.",
   vitalsNone:
     "No vital signs recorded in this system. This does not mean none were taken.",
+  auTitle: "Add to a record you cannot see",
+  auLink: "The patient is with you and no search finds them",
+  auHint:
+    "Ask the patient who they are, or read it from their document, and fill in all four. You are told only whether they agree with one record of a patient you care for.",
+  auCheck: "Check",
+  auMissing: "Fill in all four. The birth date has to be a whole date.",
+  auNoMatch:
+    "No match. A part may differ, or you may not be recorded as caring for this patient. This does not mean that the patient has no record here: do not register them again because of it.",
+  auMatch:
+    "What you typed agrees with one record. Nothing of that record is shown here.",
+  auTyped: "You typed",
+  auReadable: "You may see this record.",
+  auAnother: "Another patient",
   writtenUnseen:
     "Written by somebody who could not see the record. It may repeat or contradict what is here.",
   consentTell:

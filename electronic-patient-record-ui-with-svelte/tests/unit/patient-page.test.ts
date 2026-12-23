@@ -132,8 +132,28 @@ describe("the patient page (CQ-35)", () => {
     document.dispatchEvent(new Event("visibilitychange"));
     await waitFor(() => expect(banner()).toBeNull());
     expect(alerts()).toEqual([STRINGS.forbidden]);
+    expect(screen.queryByRole("link", { name: STRINGS.auTitle })).toBeNull();
     expect(heading(STRINGS.photoTitle)).toBeNull();
     expect(screen.queryByRole("button", { name: STRINGS.save })).toBeNull();
+  });
+
+  it("sends a reader who may still record to the page that asks who the patient is (DR-20)", async () => {
+    const link = () =>
+      screen
+        .queryByRole("link", { name: STRINGS.auTitle })
+        ?.getAttribute("href");
+    answer = { status: 403, body: { may_write: true } };
+    const first = render(PatientPage);
+    await waitFor(() => expect(link()).toBe("/en-001/patients/add"));
+    first.unmount();
+    // Refused while the record is open.
+    answer = { status: 200, body: PATIENT };
+    render(PatientPage);
+    await shown();
+    expect(link()).toBeUndefined();
+    answer = { status: 403, body: { may_write: true } };
+    document.dispatchEvent(new Event("visibilitychange"));
+    await waitFor(() => expect(link()).toBe("/en-001/patients/add"));
   });
 
   it("keeps the record on screen, and says that it may be old, when a later look fails (EC-12)", async () => {

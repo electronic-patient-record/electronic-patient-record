@@ -766,6 +766,20 @@ export const PT: Strings = {
     "Informe cada extremo da faixa como um número, ou deixe vazio.",
   vitalsNone:
     "Nenhum sinal vital registrado neste sistema. Isto não significa que nenhum tenha sido medido.",
+  auTitle: "Adicionar a um registo que não pode ver",
+  auLink: "O paciente está consigo e nenhuma pesquisa o encontra",
+  auHint:
+    "Pergunte ao paciente quem é, ou leia-o no documento dele, e preencha os quatro campos. Só lhe é dito se coincidem com um registo de um paciente de quem cuida.",
+  auCheck: "Verificar",
+  auMissing:
+    "Preencha os quatro campos. A data de nascimento tem de estar completa.",
+  auNoMatch:
+    "Sem correspondência. Um dado pode ser diferente, ou pode não constar que cuida deste paciente. Isto não significa que o paciente não tenha registo aqui: não o registe de novo por esse motivo.",
+  auMatch:
+    "O que escreveu coincide com um registo. Nada desse registo é mostrado aqui.",
+  auTyped: "Escreveu",
+  auReadable: "Pode ver este registo.",
+  auAnother: "Outro paciente",
   writtenUnseen:
     "Escrito por alguém que não podia ver o prontuário. Pode repetir ou contradizer o que está aqui.",
   consentTell:

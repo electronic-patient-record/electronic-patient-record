@@ -778,6 +778,20 @@ export const CY: Strings = {
     "Rhowch bob pen i'r ystod fel rhif, neu gadewch ef yn wag.",
   vitalsNone:
     "Dim arwyddion hanfodol wedi'u cofnodi yn y system hon. Nid yw hyn yn golygu na chymerwyd rhai.",
+  auTitle: "Ychwanegu at gofnod na allwch ei weld",
+  auLink: "Mae'r claf gyda chi ac nid oes chwiliad yn dod o hyd iddo",
+  auHint:
+    "Gofynnwch i'r claf pwy ydyw, neu darllenwch hynny o'i ddogfen, a llenwch y pedwar maes. Dim ond a ydynt yn cytuno ag un cofnod claf yr ydych yn gofalu amdano a ddywedir wrthych.",
+  auCheck: "Gwirio",
+  auMissing:
+    "Llenwch y pedwar maes. Rhaid i'r dyddiad geni fod yn ddyddiad cyfan.",
+  auNoMatch:
+    "Dim cyfatebiaeth. Gall un rhan fod yn wahanol, neu efallai nad ydych wedi'ch cofnodi fel un sy'n gofalu am y claf hwn. Nid yw hyn yn golygu nad oes gan y claf gofnod yma: peidiwch â'i gofrestru eto o achos hyn.",
+  auMatch:
+    "Mae'r hyn a deipioch yn cytuno ag un cofnod. Ni ddangosir dim o'r cofnod hwnnw yma.",
+  auTyped: "Fe deipioch chi",
+  auReadable: "Cewch weld y cofnod hwn.",
+  auAnother: "Claf arall",
   writtenUnseen:
     "Ysgrifennwyd gan rywun na allai weld y cofnod. Gall ailadrodd neu wrth-ddweud yr hyn sydd yma.",
   consentTell:

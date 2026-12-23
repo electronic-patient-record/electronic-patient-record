@@ -94,6 +94,7 @@
   <a href={localizePath("/patients/new", locale)}>{TEXT.registerLink}</a> ·
   <a href={localizePath("/patients/compare", locale)}>{TEXT.compareTitle}</a>
 </p>
+<p><a href={localizePath("/patients/add", locale)}>{TEXT.auLink}</a></p>
 
 {#if message}
   <p role="alert">{message}</p>

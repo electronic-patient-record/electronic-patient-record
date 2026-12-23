@@ -460,6 +460,12 @@ pub(super) async fn authorize_scoped(
         ApiError::forbidden().with("break_glass_offer", true)
     } else if refused_only
         && policy::evaluate(&policy::Request {
+            // Whose record it is stands before all that is in it, so there the question is whether they may record an entry,
+            // as `/api/patients/confirm` asks: a nurse may, and may change no identity (DR-20).
+            resource: match asked.resource {
+                policy::Resource::PatientIdentity => policy::Resource::Observation,
+                other => other,
+            },
             action: policy::Action::Create,
             ..asked
         })

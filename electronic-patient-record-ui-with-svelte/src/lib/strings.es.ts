@@ -769,6 +769,20 @@ export const ES: Strings = {
     "Indique cada extremo del rango como un número, o déjelo vacío.",
   vitalsNone:
     "No hay signos vitales registrados en este sistema. Esto no significa que no se hayan tomado.",
+  auTitle: "Añadir a una historia que usted no puede ver",
+  auLink: "El paciente está con usted y ninguna búsqueda lo encuentra",
+  auHint:
+    "Pregunte al paciente quién es, o léalo en su documento, y rellene los cuatro campos. Solo se le dice si coinciden con una historia de un paciente al que usted atiende.",
+  auCheck: "Comprobar",
+  auMissing:
+    "Rellene los cuatro campos. La fecha de nacimiento debe estar completa.",
+  auNoMatch:
+    "No hay coincidencia. Puede que un dato sea distinto o que usted no conste como quien atiende a este paciente. Esto no significa que el paciente no tenga historia aquí: no lo registre de nuevo por este motivo.",
+  auMatch:
+    "Lo que ha escrito coincide con una historia. Aquí no se muestra nada de ella.",
+  auTyped: "Usted ha escrito",
+  auReadable: "Usted puede ver esta historia.",
+  auAnother: "Otro paciente",
   writtenUnseen:
     "Escrito por alguien que no podía ver la historia. Puede repetir o contradecir lo que hay aquí.",
   consentTell:

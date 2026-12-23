@@ -752,6 +752,19 @@ export const DA: Strings = {
     "Angiv hver ende af intervallet som et tal, eller lad den stå tom.",
   vitalsNone:
     "Ingen vitale tegn er registreret i dette system. Det betyder ikke, at ingen blev målt.",
+  auTitle: "Tilføj til en journal, du ikke kan se",
+  auLink: "Patienten er hos dig, og ingen søgning finder vedkommende",
+  auHint:
+    "Spørg patienten, hvem vedkommende er, eller læs det i et dokument, og udfyld alle fire felter. Du får kun at vide, om de stemmer med én journal for en patient, du behandler.",
+  auCheck: "Kontrollér",
+  auMissing: "Udfyld alle fire felter. Fødselsdatoen skal være en hel dato.",
+  auNoMatch:
+    "Intet match. En oplysning kan være anderledes, eller du er måske ikke registreret som behandler for patienten. Det betyder ikke, at patienten ikke har en journal her: registrér ikke patienten igen af den grund.",
+  auMatch:
+    "Det, du har skrevet, stemmer med én journal. Intet fra journalen vises her.",
+  auTyped: "Du skrev",
+  auReadable: "Du må se denne journal.",
+  auAnother: "En anden patient",
   writtenUnseen:
     "Skrevet af en person, der ikke kunne se journalen. Det kan gentage eller modsige det, der står her.",
   consentTell:

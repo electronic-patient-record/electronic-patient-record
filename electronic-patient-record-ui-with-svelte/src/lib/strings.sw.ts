@@ -756,6 +756,19 @@ export const SW: Strings = {
   vitalRangeInvalid: "Toa kila mwisho wa kiwango kama nambari, au uuache wazi.",
   vitalsNone:
     "Hakuna dalili muhimu za mwili zilizorekodiwa katika mfumo huu. Hii haimaanishi kwamba hakuna zilizopimwa.",
+  auTitle: "Ongeza kwenye rekodi usiyoweza kuiona",
+  auLink: "Mgonjwa yuko nawe na utafutaji haumpati",
+  auHint:
+    "Muulize mgonjwa yeye ni nani, au soma kwenye hati yake, kisha ujaze sehemu zote nne. Utaambiwa tu kama zinalingana na rekodi moja ya mgonjwa unayemhudumia.",
+  auCheck: "Angalia",
+  auMissing: "Jaza sehemu zote nne. Tarehe ya kuzaliwa lazima iwe kamili.",
+  auNoMatch:
+    "Hakuna ulinganifu. Huenda sehemu moja ni tofauti, au hujarekodiwa kuwa unamhudumia mgonjwa huyu. Hii haimaanishi kwamba mgonjwa hana rekodi hapa: usimsajili tena kwa sababu hii.",
+  auMatch:
+    "Ulichoandika kinalingana na rekodi moja. Hakuna chochote cha rekodi hiyo kinachoonyeshwa hapa.",
+  auTyped: "Uliandika",
+  auReadable: "Unaruhusiwa kuiona rekodi hii.",
+  auAnother: "Mgonjwa mwingine",
   writtenUnseen:
     "Imeandikwa na mtu ambaye hakuweza kuona rekodi. Inaweza kurudia au kupingana na yaliyo hapa.",
   consentTell:

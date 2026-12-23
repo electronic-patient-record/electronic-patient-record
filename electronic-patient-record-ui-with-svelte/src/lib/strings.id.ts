@@ -765,6 +765,19 @@ export const ID: Strings = {
     "Tulis setiap ujung rentang sebagai angka, atau biarkan kosong.",
   vitalsNone:
     "Tidak ada tanda vital yang dicatat dalam sistem ini. Ini tidak berarti tidak ada yang diukur.",
+  auTitle: "Menambahkan ke rekam medis yang tidak dapat Anda lihat",
+  auLink: "Pasien ada bersama Anda dan tidak ditemukan oleh pencarian",
+  auHint:
+    "Tanyakan kepada pasien siapa dirinya, atau baca dari dokumennya, lalu isi keempat kolom. Anda hanya diberi tahu apakah isinya cocok dengan satu rekam medis pasien yang Anda rawat.",
+  auCheck: "Periksa",
+  auMissing: "Isi keempat kolom. Tanggal lahir harus lengkap.",
+  auNoMatch:
+    "Tidak cocok. Mungkin ada bagian yang berbeda, atau Anda tidak tercatat sebagai perawat pasien ini. Ini tidak berarti pasien tidak memiliki rekam medis di sini: jangan daftarkan pasien lagi karena hal ini.",
+  auMatch:
+    "Yang Anda ketik cocok dengan satu rekam medis. Isi rekam medis itu tidak ditampilkan di sini.",
+  auTyped: "Anda mengetik",
+  auReadable: "Anda boleh melihat rekam medis ini.",
+  auAnother: "Pasien lain",
   writtenUnseen:
     "Ditulis oleh orang yang tidak dapat melihat rekam medis. Isinya mungkin mengulang atau bertentangan dengan yang ada di sini.",
   consentTell:

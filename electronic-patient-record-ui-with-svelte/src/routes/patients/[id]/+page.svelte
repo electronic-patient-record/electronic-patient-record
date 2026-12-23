@@ -2,7 +2,7 @@
   import PrintNote from "#lib/PrintNote.svelte";
   import { untrack } from "svelte";
   import { page } from "$app/state";
-  import { commonProblem, part, reasonsIn } from "#lib/api.js";
+  import { commonProblem, mayWrite, part, reasonsIn } from "#lib/api.js";
   import { writeFailed, writeProblem } from "#lib/answers.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import AllergySection from "#lib/AllergySection.svelte";
@@ -179,6 +179,7 @@
     if (!current(forId) || ticket !== loadTicket) return;
     loading = false;
     const common = commonProblem(res.status, res.body);
+    unseen = mayWrite(res.status, res.body);
     if (common) {
       stored = null;
       message = TEXT[common];
@@ -210,6 +211,9 @@
   // often). Unsaved typing is never overwritten: if the form is dirty, the banner shows the newer
   // record and the page says so, and saving the old version would be refused anyway.
   let latest = $state<Stored | null>(null);
+  // The patient refuses that they are shown, and this reader may still record (DR-20): not here, where nobody has
+  // checked whose record it is.
+  let unseen = $state(false);
   // When the record on screen was last read, and whether the latest background look failed (EC-12).
   let lastRead = $state<Date | null>(null);
   let lookFailed = $state(false);
@@ -270,6 +274,7 @@
       problems = [];
       const common = commonProblem(res.status, res.body);
       message = common ? TEXT[common] : TEXT.error;
+      unseen = mayWrite(res.status, res.body);
       return;
     }
     if (res.status !== 200) {
@@ -459,6 +464,9 @@
 
 {#if message}
   <p role="alert">{message}</p>
+{/if}
+{#if unseen}
+  <p><a href={localizePath("/patients/add", locale)}>{TEXT.auTitle}</a></p>
 {/if}
 
 {#if stored}

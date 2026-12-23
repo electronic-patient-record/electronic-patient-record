@@ -100,7 +100,7 @@ it is right, so that a death cannot be learnt by guessing. `POST …/printed` sa
 as a read is. An entry is changed by the id its writer gives, and one that a security label hides from their role is still a
 404. Closing a task answers its id, version and status only. A keyed create sent again is a 403 with `already_written: true`.
 A read that only the refusal closes is a 403 with `may_write: true` for staff who treat the patient and may record that kind, so that
-a screen can keep its form; anyone else gets the plain 403.
+a screen can keep its form; anyone else gets the plain 403. Where the patient's identity is refused, it is for whoever may record an entry.
 **Telling the patient (DR-13).** A consent that refuses something may say `writing_explained`: `yes`, `no` or `not-said` (when absent, as
 for every record from before): whether the patient was told that it closes looking, and that staff who treat them can still write. It
 decides nothing. On a consent that refuses nothing it is a 422.

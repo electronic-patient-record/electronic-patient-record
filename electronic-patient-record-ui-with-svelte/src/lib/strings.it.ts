@@ -771,6 +771,20 @@ export const IT: Strings = {
     "Indica ogni estremo dell'intervallo come numero, oppure lascialo vuoto.",
   vitalsNone:
     "Nessun parametro vitale registrato in questo sistema. Questo non significa che non ne siano stati rilevati.",
+  auTitle: "Aggiungere a una cartella che non può vedere",
+  auLink: "Il paziente è con lei e nessuna ricerca lo trova",
+  auHint:
+    "Chieda al paziente chi è, o lo legga sul suo documento, e compili tutti e quattro i campi. Le viene detto solo se coincidono con una cartella di un paziente che lei ha in cura.",
+  auCheck: "Verifica",
+  auMissing:
+    "Compili tutti e quattro i campi. La data di nascita deve essere completa.",
+  auNoMatch:
+    "Nessuna corrispondenza. Un dato può essere diverso, oppure lei potrebbe non risultare tra chi ha in cura questo paziente. Questo non significa che il paziente non abbia una cartella qui: non lo registri di nuovo per questo motivo.",
+  auMatch:
+    "Ciò che ha scritto coincide con una cartella. Qui non viene mostrato nulla di quella cartella.",
+  auTyped: "Ha scritto",
+  auReadable: "Lei può vedere questa cartella.",
+  auAnother: "Un altro paziente",
   writtenUnseen:
     "Scritto da una persona che non poteva vedere la cartella. Può ripetere o contraddire ciò che è presente qui.",
   consentTell:

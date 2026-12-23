@@ -754,6 +754,20 @@ export const SV: Strings = {
     "Ange varje ände av intervallet som ett tal, eller lämna det tomt.",
   vitalsNone:
     "Inga vitala värden är registrerade i det här systemet. Det betyder inte att inga togs.",
+  auTitle: "Lägg till i en journal som du inte kan se",
+  auLink: "Patienten är hos dig och ingen sökning hittar personen",
+  auHint:
+    "Fråga patienten vem hen är, eller läs det i en handling, och fyll i alla fyra fälten. Du får bara veta om de stämmer med en journal för en patient som du vårdar.",
+  auCheck: "Kontrollera",
+  auMissing:
+    "Fyll i alla fyra fälten. Födelsedatumet måste vara ett helt datum.",
+  auNoMatch:
+    "Ingen träff. En uppgift kan skilja sig, eller så är du kanske inte registrerad som vårdare för patienten. Det betyder inte att patienten saknar journal här: registrera inte patienten igen av det skälet.",
+  auMatch:
+    "Det du har skrivit stämmer med en journal. Inget ur journalen visas här.",
+  auTyped: "Du skrev",
+  auReadable: "Du får se den här journalen.",
+  auAnother: "En annan patient",
   writtenUnseen:
     "Skrivet av någon som inte kunde se journalen. Det kan upprepa eller motsäga det som finns här.",
   consentTell:

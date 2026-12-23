@@ -127,6 +127,42 @@ export const searchPatients = (path: string) =>
     shape: object<{ results: Stored[] }>({ results: list(PATIENT) }),
   });
 
+/** Whether what a patient says of themselves is one record that the caller treats (DR-20). */
+export type Confirmed =
+  | {
+      result: "match";
+      id: string;
+      site_time_zone: string;
+      site_time_zone_set: boolean;
+    }
+  | { result: "no_match" };
+
+export const confirmPatient = (form: PatientForm) =>
+  call(
+    "POST",
+    "/api/patients/confirm",
+    {
+      family: form.family.trim(),
+      given: form.given.trim(),
+      birth_date: visible(form.birthDate).trim(),
+      identifier: `${NATIONAL_NUMBER_SYSTEM}|${nationalNumberDigits(visible(form.nationalNumber))}`,
+    },
+    undefined,
+    {
+      shape: either(
+        object<Extract<Confirmed, { result: "match" }>>({
+          result: word("match"),
+          id: text,
+          site_time_zone: text,
+          site_time_zone_set: flag,
+        }),
+        object<Extract<Confirmed, { result: "no_match" }>>({
+          result: word("no_match"),
+        }),
+      ),
+    },
+  );
+
 export interface MatchResult {
   score: number;
   decision: "auto_link" | "review" | "non_match";

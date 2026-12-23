@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - A page to add to a record you may not see (DR-20, H-107, H-108)
+
+- **Added:** `/patients/add`, for a patient who is with you and whom no search finds because they refuse that they are shown. You type their family name, given name, birth date and national number as they say them, and are told match or no match. On a match the page repeats what you typed, shows nothing of the record, and offers the forms to record an allergy, vital signs, a problem and nine other kinds of entry. The search page, and a patient page that is refused, link to it. "No match" has one wording for every reason, and says that the patient may still have a record here. Built first in the sibling Electronic Health Record project.
+- **Fixed:** when a patient's identity is refused, the API's 403 says `may_write: true` to whoever treats them and may record an entry. Before, it asked whether they may register a patient, so a nurse, a pharmacist or an allied health professional would have been matched and then told "forbidden" by this page. A receptionist is no longer told it.
+- **Clinical risk:** **Yes (H-107, H-108).** Staff can now write from the screen for a patient who refuses everything. They write blind, and each entry is marked so.
+- **Not done / not verified:** Only the national number can be typed. Assessments, corrections and a report of a death are not offered there, and the mobile apps have no such page. A person who gives another's details is matched to that other person. No clinician has read the words, and those in 21 languages are machine-written and not reviewed. No Clinical Safety Officer or privacy officer has reviewed the change.
+
 ## 2026-12-23 - Whoever treats a patient who refuses everything can be sure it is them (DR-20, H-107, H-108)
 
 - **Added:** no search finds a patient who refuses that their identity is shown, though staff may write in their record. `POST /api/patients/confirm` takes the family name, given name, birth date and a number as the patient says them. It answers "match", with the record's id, only when all four agree with one record and the caller treats that patient now. Everything else is one "no match" that never says why. Built and tested first in the sibling Electronic Health Record project, and brought here with its test.

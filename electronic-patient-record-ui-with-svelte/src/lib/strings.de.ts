@@ -781,6 +781,21 @@ export const DE: Strings = {
     "Geben Sie jedes Ende des Bereichs als Zahl an, oder lassen Sie es leer.",
   vitalsNone:
     "Keine Vitalwerte in diesem System erfasst. Das heißt nicht, dass keine gemessen wurden.",
+  auTitle: "In einer Akte dokumentieren, die Sie nicht sehen können",
+  auLink:
+    "Die Patientin oder der Patient ist bei Ihnen und keine Suche findet sie oder ihn",
+  auHint:
+    "Fragen Sie die Person, wer sie ist, oder lesen Sie es von ihrem Ausweis ab, und füllen Sie alle vier Felder aus. Sie erfahren nur, ob die Angaben mit einer Akte einer Person übereinstimmen, die Sie behandeln.",
+  auCheck: "Prüfen",
+  auMissing:
+    "Füllen Sie alle vier Felder aus. Das Geburtsdatum muss vollständig sein.",
+  auNoMatch:
+    "Keine Übereinstimmung. Eine Angabe kann abweichen, oder Sie sind nicht als behandelnd eingetragen. Das heißt nicht, dass die Person hier keine Akte hat: Erfassen Sie sie deswegen nicht noch einmal.",
+  auMatch:
+    "Ihre Angaben stimmen mit einer Akte überein. Aus dieser Akte wird hier nichts gezeigt.",
+  auTyped: "Sie haben eingegeben",
+  auReadable: "Sie dürfen diese Akte sehen.",
+  auAnother: "Andere Person",
   writtenUnseen:
     "Von jemandem geschrieben, der die Akte nicht sehen konnte. Es kann wiederholen, was hier steht, oder ihm widersprechen.",
   consentTell:

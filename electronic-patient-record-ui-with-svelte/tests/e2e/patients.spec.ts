@@ -12773,3 +12773,61 @@ test("a problem list that is empty, refused or unreadable never says that there 
     await expect(section.getByRole("combobox")).toHaveCount(0);
   }
 });
+
+// DR-20, H-107, H-108: no search finds a patient who refuses that they are shown, and staff may still write.
+test("an entry is added for a patient whom no search finds, and nothing of the record is shown", async ({
+  page,
+}) => {
+  const sent: { url: string; body: unknown }[] = [];
+  let result: unknown = { result: "no_match" };
+  await page.route("**/api/proxy/api/**", (route) => {
+    const request = route.request();
+    if (request.method() === "GET")
+      return json(route, 403, { error: "forbidden", may_write: true });
+    const url = new URL(request.url()).pathname;
+    sent.push({ url, body: request.postDataJSON() });
+    return url.endsWith("/confirm")
+      ? json(route, 200, result)
+      : json(route, 201, {
+          id: "a1",
+          version: 1,
+          withheld: "refusal-of-disclosure",
+        });
+  });
+  await page.goto("/en-001/patients");
+  await page
+    .getByRole("link", {
+      name: "The patient is with you and no search finds them",
+    })
+    .click();
+  await page.goto("/en-001/patients/add");
+  await axe(page);
+  await page.getByLabel("Family name").fill("Smith");
+  await page.getByLabel("Given name").fill("Ann");
+  await page.getByLabel("Birth date").fill("1980-03-14");
+  await page.getByLabel("National health number").fill("943 476 5919");
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByRole("alert")).toContainText("No match.");
+  await expect(page.locator("main form")).toHaveCount(1);
+
+  result = {
+    result: "match",
+    id: ANN.id,
+    site_time_zone: "UTC",
+    site_time_zone_set: true,
+  };
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByRole("status").first()).toContainText(
+    "Nothing of that record is shown here.",
+  );
+  await page.getByLabel("Substance").fill("penicillin");
+  await page.getByRole("button", { name: "Record allergy" }).click();
+  await expect
+    .poll(() => sent.at(-1)?.url)
+    .toBe(`/api/proxy/api/patients/${ANN.id}/allergies`);
+  expect(page.url()).not.toContain(ANN.id);
+  await axe(page);
+  await page.getByRole("button", { name: "Another patient" }).click();
+  await expect(page.getByLabel("Family name")).toHaveValue("");
+  await expect(page.locator("main form")).toHaveCount(1);
+});
