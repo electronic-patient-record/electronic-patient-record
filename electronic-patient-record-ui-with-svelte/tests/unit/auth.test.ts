@@ -2,6 +2,12 @@ import { describe, it, expect } from "vitest";
 import { Auth, AuthError, AuthUnavailableError } from "../../src/lib/auth";
 import { loadOidcConfig } from "../../src/lib/oidc";
 import { SessionStore } from "../../src/lib/session";
+import {
+  MemoryBackend,
+  RedisBackend,
+  type RedisLike,
+} from "../../src/lib/session-backends";
+import { randomBytes } from "node:crypto";
 
 const ISSUER = "http://127.0.0.1:8081/realms/epr";
 const cfg = loadOidcConfig({
@@ -268,7 +274,127 @@ describe("Auth tokens and sign-out", () => {
     ]);
     expect([x, y]).toEqual(["access-2", "access-2"]);
     expect(refreshes).toBe(1);
-    expect(session.refreshToken).toBe("refresh-2");
+    const stored = await m.store.get(session.id);
+    expect(stored?.refreshToken).toBe("refresh-2");
+  });
+
+  // Each request on a shared store holds a copy of its own (AD-2). The provider takes each refresh token once.
+  describe.each(["memory", "redis"] as const)("on %s", (kind) => {
+    async function shared() {
+      const box = { n: "" };
+      let good = "refresh-1";
+      let refreshes = 0;
+      let before: () => Promise<void> = async () => {};
+      const clock = { t: 1000 };
+      const data = new Map<string, string>();
+      const redis: RedisLike = {
+        get: async (k) => data.get(k) ?? null,
+        set: async (k, v) => data.set(k, v),
+        replace: async (k, old, v) =>
+          data.get(k) === old && (data.set(k, v), true),
+        getDel: async (k) => {
+          const v = data.get(k) ?? null;
+          data.delete(k);
+          return v;
+        },
+        del: async (k) => (data.delete(k) ? 1 : 0),
+      };
+      const backend =
+        kind === "redis"
+          ? new RedisBackend(redis, randomBytes(32))
+          : new MemoryBackend();
+      const stub = idp({
+        token: (form) => {
+          if (form.get("grant_type") !== "refresh_token")
+            return goodToken(box.n);
+          if (form.get("refresh_token") !== good)
+            return reply({ error: "invalid_grant" }, 400);
+          refreshes++;
+          good = `refresh-${refreshes + 1}`;
+          return reply({
+            access_token: `access-${refreshes + 1}`,
+            refresh_token: good,
+            expires_in: 300,
+          });
+        },
+      });
+      const slow = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const res = await stub.fetchFn(input, init);
+        if (String(input).endsWith("/token")) await before();
+        return res;
+      }) as typeof fetch;
+      const store = new SessionStore(900, 28800, () => clock.t, backend);
+      const replica = () => new Auth(cfg, store, slow, () => clock.t);
+      const auth = replica();
+      const made = await signedIn(
+        { auth, store, clock, calls: stub.calls },
+        box,
+      );
+      clock.t += 290;
+      const copy = async () => (await store.get(made.id))!;
+      return {
+        id: made.id,
+        auth,
+        replica,
+        store,
+        copy,
+        refreshes: () => refreshes,
+        whileAsking: (f: () => Promise<void>) => (before = f),
+      };
+    }
+
+    it("gives every request the new token, from one refresh", async () => {
+      const s = await shared();
+      const copies = [await s.copy(), await s.copy(), await s.copy()];
+      const tokens = await Promise.all(
+        copies.map((c) => s.auth.accessToken(c)),
+      );
+      expect(tokens).toEqual(["access-2", "access-2", "access-2"]);
+      expect(s.refreshes()).toBe(1);
+    });
+
+    it("a copy read before a refresh ended does not refresh again", async () => {
+      const s = await shared();
+      const [first, late] = [await s.copy(), { ...(await s.copy()) }];
+      expect(await s.auth.accessToken(first)).toBe("access-2");
+      expect(await s.auth.accessToken(late)).toBe("access-2");
+      expect(s.refreshes()).toBe(1);
+    });
+
+    it("a refresh token that another replica used first does not end the session", async () => {
+      const s = await shared();
+      const other = s.replica();
+      const [mine, theirs] = [await s.copy(), await s.copy()];
+      const both = await Promise.all([
+        s.auth.accessToken(mine),
+        other.accessToken(theirs),
+      ]);
+      expect(both).toContain("access-2");
+      expect(s.refreshes()).toBe(1);
+    });
+
+    it("a session that ended while the provider was asked stays ended", async () => {
+      const s = await shared();
+      const mine = await s.copy();
+      s.whileAsking(async () => {
+        await s.store.delete(s.id);
+      });
+      expect(await s.auth.accessToken(mine)).toBeNull();
+      expect(await s.store.get(s.id)).toBeNull();
+    });
+  });
+
+  it("a session store that cannot be reached is a failure to retry, not a sign-out", async () => {
+    const box = { n: "" };
+    const m = make({ token: () => goodToken(box.n) });
+    const session = await signedIn(m, box);
+    m.clock.t += 295;
+    m.store.get = async () => {
+      throw new Error("no Redis");
+    };
+    await expect(m.auth.accessToken(session)).rejects.toThrow(
+      AuthUnavailableError,
+    );
   });
 
   it("ends the session when the refresh is refused", async () => {

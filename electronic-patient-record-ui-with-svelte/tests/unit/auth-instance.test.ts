@@ -8,6 +8,7 @@ const client = vi.hoisted(() => ({
   connect: vi.fn(async () => undefined),
   get: vi.fn(async () => "v"),
   set: vi.fn(async () => "OK"),
+  eval: vi.fn(),
   getDel: vi.fn(async () => "v"),
   del: vi.fn(async () => 1),
 }));
@@ -22,7 +23,11 @@ import {
   sameOrigin,
   sessionFrom,
 } from "../../src/lib/auth-instance";
-import { MemoryBackend, RedisBackend } from "../../src/lib/session-backends";
+import {
+  MemoryBackend,
+  RedisBackend,
+  REPLACE_SCRIPT,
+} from "../../src/lib/session-backends";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -52,6 +57,13 @@ describe("the session backend from the environment", () => {
     ).redis;
     await redis.get("a");
     await redis.set("a", "b", { EX: 1 });
+    client.eval.mockResolvedValueOnce(1).mockResolvedValueOnce(0);
+    expect(await redis.replace("a", "b", "c", { EX: 1 })).toBe(true);
+    expect(await redis.replace("a", "b", "c", { EX: 1 })).toBe(false);
+    expect(client.eval).toHaveBeenLastCalledWith(REPLACE_SCRIPT, {
+      keys: ["a"],
+      arguments: ["b", "c", "1"],
+    });
     await redis.getDel("a");
     await redis.del("a");
     expect(client.connect).toHaveBeenCalledTimes(1);

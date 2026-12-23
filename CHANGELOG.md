@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - Requests that share a token refresh all get the new token (AD-2)
+
+- **Changed:** with a shared session store (`EPR_SESSION_REDIS_URL`), requests that waited for one refresh went on with the old token, were answered 401, and an open chart was cleared with what was typed. Each now gets the new token. A session changes in one step (a small Redis script), so activity and refreshed tokens that arrive together are both kept, and a session that has ended is not written again. A request whose copy is older than a refresh that has just ended uses the stored token; a refresh token that another replica used first no longer ends the session; and a store that cannot be reached is a 503 to retry, not a sign-out.
+- **Clinical risk:** lower: an open chart no longer loses what was typed to a refresh. H-025 updated; its rating is unchanged and unreviewed.
+- **Not done / not verified:** the Redis user now needs `EVAL`. Not run with a real Keycloak, nor behind two replicas. Verified: six of the new unit tests fail on the code before this change; the store was run against a real Redis on this machine (`session-redis-live.test.ts`, 3 passed), which CI does not do.
+
 ## 2026-12-23 - An open chart stops showing what emergency access opened when it ends (AD-21)
 
 - **Changed:** the patient page watches the end of emergency access opened on it. Within 15 s of the end, or as soon as the tab comes back, the notice, allergies and refusals go, every section reads again and shows what the service now allows, and the form to ask again is offered.

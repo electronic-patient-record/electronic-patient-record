@@ -92,16 +92,30 @@ export class SessionStore {
       await this.backend.deleteSession(id);
       return null;
     }
-    if (activity) {
-      session.lastSeen = this.now();
-      await this.backend.putSession(session, this.ttl(session));
-    }
-    return session;
+    if (!activity) return session;
+    // Only the time is changed, on the session as stored now: another request may have changed its tokens since. Many
+    // requests of one page arrive in the same second, and only the first has anything to write.
+    const now = this.now();
+    return this.backend.updateSession(
+      id,
+      (s) => (s.lastSeen >= now ? null : { ...s, lastSeen: now }),
+      (s) => this.ttl(s),
+    );
   }
 
-  /** Writes a session this process changed (a refreshed token), keeping its expiry. */
-  async save(session: Session): Promise<void> {
-    await this.backend.putSession(session, this.ttl(session));
+  /**
+   * Keeps refreshed tokens, and nothing else of the session: its times stay as stored now. Null when the session has
+   * ended meanwhile; then nothing is written.
+   */
+  async keepTokens(
+    id: string,
+    tokens: Pick<Session, "accessToken" | "refreshToken" | "accessExpiresAt">,
+  ): Promise<Session | null> {
+    return this.backend.updateSession(
+      id,
+      (s) => ({ ...s, ...tokens }),
+      (s) => this.ttl(s),
+    );
   }
 
   async delete(id: string | undefined): Promise<Session | null> {

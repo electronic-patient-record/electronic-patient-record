@@ -9,6 +9,7 @@ import { createClient } from "redis";
 import {
   MemoryBackend,
   RedisBackend,
+  REPLACE_SCRIPT,
   type SessionBackend,
 } from "./session-backends.js";
 import { parseKey } from "./session-crypto.js";
@@ -50,6 +51,13 @@ export function backendFrom(
     {
       get: async (k) => (await ready(), client.get(k)),
       set: async (k, v, o) => (await ready(), client.set(k, v, o)),
+      replace: async (k, old, v, { EX }) => (
+        await ready(),
+        (await client.eval(REPLACE_SCRIPT, {
+          keys: [k],
+          arguments: [old, v, String(EX)],
+        })) === 1
+      ),
       getDel: async (k) => (await ready(), client.getDel(k)),
       del: async (k) => (await ready(), client.del(k)),
     },

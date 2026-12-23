@@ -19,6 +19,12 @@ function fakeRedis(clock: { t: number }) {
       data.set(key, { value, expires: clock.t + EX });
       return "OK";
     },
+    async replace(key, old, value, { EX }) {
+      const e = data.get(key);
+      if (!e || e.expires <= clock.t || e.value !== old) return false;
+      data.set(key, { value, expires: clock.t + EX });
+      return true;
+    },
     async getDel(key) {
       // Atomic, like Redis GETDEL: no await between the read and the delete.
       const e = data.get(key);
@@ -39,6 +45,12 @@ const init = {
   accessExpiresAt: 9999999999,
   subject: "sub-1",
   name: "Dr Example",
+};
+
+const ROTATED = {
+  accessToken: "ROTATED",
+  refreshToken: "ROTATED-REFRESH",
+  accessExpiresAt: 9999999999,
 };
 
 function replicas(idle = 100, absolute = 1000) {
@@ -163,10 +175,41 @@ describe("a session store shared by two replicas", () => {
   it("a refreshed token written by one replica is read by the other", async () => {
     const { a, b } = replicas();
     const made = await a.create(init);
-    const mine = (await a.get(made.id))!;
-    mine.accessToken = "ROTATED";
-    await a.save(mine);
+    await a.keepTokens(made.id, { ...ROTATED });
     expect((await b.get(made.id))?.accessToken).toBe("ROTATED");
+  });
+
+  it("activity and refreshed tokens that arrive together are both kept (AD-2)", async () => {
+    const { clock, a, b } = replicas();
+    const made = await a.create(init);
+    clock.t += 60;
+    // Many requests of one page, on two replicas, while one of them refreshes.
+    await Promise.all([
+      ...Array.from({ length: 12 }, (_, i) => (i % 2 ? a : b).get(made.id)),
+      a.keepTokens(made.id, { ...ROTATED }),
+      ...Array.from({ length: 12 }, (_, i) => (i % 2 ? a : b).get(made.id)),
+    ]);
+    const now = (await a.get(made.id, { activity: false }))!;
+    expect(now.accessToken).toBe("ROTATED");
+    expect(now.refreshToken).toBe("ROTATED-REFRESH");
+    expect(now.lastSeen).toBe(clock.t);
+  });
+
+  it("gives up with an error, and writes nothing, when the record changes at every try", async () => {
+    const { clock, data } = replicas();
+    const redis = { ...fakeRedisOver(data, clock), replace: async () => false };
+    const store = new SessionStore(
+      100,
+      1000,
+      () => clock.t,
+      new RedisBackend(redis, randomBytes(32)),
+    );
+    const made = await store.create(init);
+    const before = [...data.values()].map((e) => e.value);
+    await expect(store.keepTokens(made.id, { ...ROTATED })).rejects.toThrow(
+      /nothing was written/,
+    );
+    expect([...data.values()].map((e) => e.value)).toEqual(before);
   });
 
   it("stores neither a token nor the cookie value in the clear", async () => {
@@ -234,6 +277,11 @@ function fakeRedisOver(
     async set(k, v, { EX }) {
       data.set(k, { value: v, expires: clock.t + EX });
       return "OK";
+    },
+    async replace(k, old, v, { EX }) {
+      if (data.get(k)?.value !== old) return false;
+      data.set(k, { value: v, expires: clock.t + EX });
+      return true;
     },
     async getDel(k) {
       const e = data.get(k);

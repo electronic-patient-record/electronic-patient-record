@@ -38,7 +38,7 @@ const TIMEOUT_MS = 10_000;
 
 export class Auth {
   private endpointsPromise: Promise<Endpoints> | null = null;
-  private refreshing = new Map<string, Promise<boolean>>();
+  private refreshing = new Map<string, Promise<string | null>>();
 
   constructor(
     readonly config: OidcConfig,
@@ -135,13 +135,25 @@ export class Auth {
     return { session, returnTo: attempt.returnTo };
   }
 
+  private fresh(session: Session): boolean {
+    return session.accessExpiresAt - this.now() > REFRESH_MARGIN_SECONDS;
+  }
+
+  /** The session as stored now; reading it for a refresh is not activity. */
+  private async stored(id: string): Promise<Session | null> {
+    try {
+      return await this.store.get(id, { activity: false });
+    } catch (e) {
+      throw new AuthUnavailableError("session store unavailable", { cause: e });
+    }
+  }
+
   /**
    * The access token to send to the API, refreshed if it is about to expire.
    * Null means the session is over (and has been removed).
    */
   async accessToken(session: Session): Promise<string | null> {
-    if (session.accessExpiresAt - this.now() > REFRESH_MARGIN_SECONDS)
-      return session.accessToken;
+    if (this.fresh(session)) return session.accessToken;
     let pending = this.refreshing.get(session.id);
     if (!pending) {
       // One refresh at a time per session: refresh tokens may rotate.
@@ -150,34 +162,47 @@ export class Auth {
       );
       this.refreshing.set(session.id, pending);
     }
-    return (await pending) ? session.accessToken : null;
+    // The token itself, not this caller's copy of the session: with a shared store each request has a copy of its own,
+    // and only the one that refreshed would hold the new token (AD-2).
+    return pending;
   }
 
   /**
-   * True when refreshed; false when the provider has refused the refresh token for good
+   * The new access token; null when the session has ended meanwhile, or the provider has refused the refresh token for good
    * (`invalid_grant`, or none held), in which case the session is deleted. Any other failure
    * (network, timeout, a 5xx, a malformed answer) throws `AuthUnavailableError` and keeps the
    * session, so a provider blip does not sign every clinician out.
    */
-  private async refresh(session: Session): Promise<boolean> {
+  private async refresh(caller: Session): Promise<string | null> {
+    // The caller's copy may be older than a refresh that has just ended, here or on another replica, and a refresh token
+    // may work only once: what is stored now decides.
+    const session = await this.stored(caller.id);
+    if (!session) return null;
+    if (this.fresh(session)) return session.accessToken;
     if (!session.refreshToken) {
       await this.store.delete(session.id);
-      return false;
+      return null;
     }
     try {
       const token = await this.tokenRequest(await this.endpoints(), {
         grant_type: "refresh_token",
         refresh_token: session.refreshToken,
       });
-      session.accessToken = token.access_token;
-      session.refreshToken = token.refresh_token ?? session.refreshToken;
-      session.accessExpiresAt = this.now() + token.expires_in;
-      await this.store.save(session); // a shared store must see the rotated refresh token
-      return true;
+      // A shared store must see the rotated refresh token.
+      const kept = await this.store.keepTokens(session.id, {
+        accessToken: token.access_token,
+        refreshToken: token.refresh_token ?? session.refreshToken,
+        accessExpiresAt: this.now() + token.expires_in,
+      });
+      return kept && kept.accessToken;
     } catch (e) {
       if (e instanceof AuthError && e.code === "invalid_grant") {
+        // Another replica used this refresh token first: its answer is the session's, not the end of it.
+        const now = await this.stored(session.id);
+        if (now && now.refreshToken !== session.refreshToken)
+          return now.accessToken;
         await this.store.delete(session.id);
-        return false;
+        return null;
       }
       throw new AuthUnavailableError("sign-in service unavailable", {
         cause: e,

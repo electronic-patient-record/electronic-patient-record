@@ -148,6 +148,15 @@ attempt is read with `GETDEL`, so it is single-use across replicas. If Redis is 
 the cookie, and the page shows the reader as signed out without deleting anything. Sessions are not counted in Redis, so the
 10,000 cap applies to memory only; set `maxmemory` on the Redis. Rotating the key signs everyone out.
 
+**A session changes in one step (AD-2, 2026-12-23).** A request that counts as activity changes only the time, and a refresh
+changes only the tokens, each on the session as stored at that moment; a session that has ended is not written again. In Redis
+this is a small script (`REPLACE_SCRIPT`: set the record only while it still holds what was read, else read again), so the
+Redis user needs `EVAL`. **One refresh serves every request that waits for it:** each gets the new token itself, and a request
+whose copy is older than a refresh that has just ended takes the stored token rather than refreshing again. When the provider
+refuses a refresh token that another replica has used meanwhile, the session stays. Tests: `tests/unit/auth.test.ts` (both
+backends), `tests/unit/session-shared.test.ts`, and `tests/unit/session-redis-live.test.ts` against a real Redis when
+`EPR_TEST_REDIS_URL` is set.
+
 ### Themes (TH-1)
 
 **Required 2026-11-15; not built beyond today's two token sets.** NFR-4 in [spec/07](../../spec/07-non-functional-requirements.md).
