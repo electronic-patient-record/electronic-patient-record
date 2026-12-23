@@ -342,11 +342,14 @@ fn taken(r: &TypingRecord) -> Taken {
     )
 }
 
+/// One collection while it is put together: the times given for it, and the samples (laboratory and number) it is known by.
+type Collection<'a> = (BTreeSet<jiff::Timestamp>, BTreeSet<&'a (String, String)>);
+
 /// How many separate collections `reports` come from. Two are one collection when they give the same instant, whatever
 /// their numbers (tubes filled at one identity check), or the same sample of the same laboratory, whatever their times:
 /// one tube is not taken twice, so one of the times is wrong (AD-26). One whose time cannot be read is not counted.
 fn collections<'a>(reports: impl Iterator<Item = &'a Taken>) -> usize {
-    let mut groups: Vec<(BTreeSet<jiff::Timestamp>, BTreeSet<&(String, String)>)> = Vec::new();
+    let mut groups: Vec<Collection<'a>> = Vec::new();
     for (sample, at) in reports {
         let Some(at) = *at else { continue };
         let (mut times, mut samples) = (BTreeSet::from([at]), BTreeSet::from([sample]));

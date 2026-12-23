@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - A type that the lint gate asks for (AD-26 follow-up)
+
+- **Changed:** The function that counts separate blood samples for a blood group uses a named type. No behaviour changes: the lint gate failed on the commit for AD-26.
+- **Clinical risk:** None.
+- **Not done / not verified:** Nothing left out.
+
 ## 2026-12-23 - One family name written two ways matches fully (AD-29, matcher)
 
 - **Changed:** Family names whose letters are the same and that differ only in what separates the parts (`O'Brien` and `OBrien`) match fully; they scored 0.79. Latin letters that Unicode does not take apart (`ı đ ð ł ħ ø æ œ þ`) are compared as they are written where the letter is missing, so `Yıldız` and `Yildiz`, and `Đặng` and `Dang`, match fully; they scored 0.80 and 0.83. All were under the 0.85 minimum, so one person's two records went to a review.
