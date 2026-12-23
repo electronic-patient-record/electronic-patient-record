@@ -1263,6 +1263,9 @@ export const STRINGS = {
   wsSave: "Record who speaks",
   plIntro:
     "What clinicians recorded, and how sure they were. An empty list does not mean that there are no problems. Unreviewed wording.",
+  notShownToYou:
+    "This list is not shown to you for this patient. That does not mean there is nothing in it.",
+  glassWouldShow: "Emergency access, offered on this page, can show it.",
   plCertainty: "How sure",
   plCertaintyWords: {
     unconfirmed: "Unconfirmed",

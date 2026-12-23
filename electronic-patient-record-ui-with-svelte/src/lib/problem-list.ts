@@ -1,7 +1,7 @@
 // The problem list (EH-1, EH-15): what clinicians recorded on the patient's running list. The rules are the service's
 // (`problem.rs`) and it decides. How sure the author was comes first on every line, so that a suspected diagnosis is never
 // read as a confirmed one, and an empty list is never "none" (H-066).
-import { commonProblem, read } from "./api.js";
+import { read } from "./api.js";
 import { ltr, TEXT } from "./i18n.js";
 import { count, list, maybe, object, text, word } from "./shape.js";
 
@@ -116,11 +116,16 @@ export const loadProblems = (patientId: string) =>
   read(`/api/patients/${patientId}/problems`, PROBLEMS);
 export type ProblemLoad = Awaited<ReturnType<typeof loadProblems>>;
 
-/** Why there is no list to show: the reader may not, or it could not be read, which is not "none". */
+/**
+ * Why there is no list to show, which is never "none": the reader is not signed in, may not see it for this patient (a
+ * role, no care relationship or the patient's refusal: the service does not say which), or it could not be read.
+ */
 export const listProblem = (status: number): string =>
-  status === 401 || status === 403
-    ? TEXT[commonProblem(status) ?? "error"]
-    : TEXT.wsUnreadable;
+  status === 401
+    ? TEXT.signInRequired
+    : status === 403
+      ? TEXT.notShownToYou
+      : TEXT.wsUnreadable;
 
 export const GROUPS = [
   "current",

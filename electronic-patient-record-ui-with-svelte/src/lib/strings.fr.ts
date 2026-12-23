@@ -1326,6 +1326,9 @@ export const FR: Strings = {
   wsSave: "Enregistrer qui parle",
   plIntro:
     "Ce que les cliniciens ont consigné, et leur degré de certitude. Une liste vide ne signifie pas qu’il n’y a pas de problèmes. Formulation non relue.",
+  notShownToYou:
+    "Cette liste ne vous est pas montrée pour ce patient. Cela ne veut pas dire qu’elle est vide.",
+  glassWouldShow: "L’accès d’urgence, proposé sur cette page, peut la montrer.",
   plCertainty: "Degré de certitude",
   plCertaintyWords: {
     unconfirmed: "Non confirmé",

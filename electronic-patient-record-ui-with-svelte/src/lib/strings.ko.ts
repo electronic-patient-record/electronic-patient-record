@@ -1277,6 +1277,9 @@ export const KO: Strings = {
   wsSave: "대신 말하는 사람 기록",
   plIntro:
     "임상의가 기록한 내용과 그 확실성입니다. 목록이 비어 있어도 문제가 없다는 뜻은 아닙니다. 검토되지 않은 문구입니다.",
+  notShownToYou:
+    "이 환자의 이 목록은 귀하에게 표시되지 않습니다. 비어 있다는 뜻은 아닙니다.",
+  glassWouldShow: "이 페이지에서 제공하는 응급 접근으로 볼 수 있습니다.",
   plCertainty: "확실성",
   plCertaintyWords: {
     unconfirmed: "확인되지 않음",

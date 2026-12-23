@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - A refused problem list says what is true, and the sign-in test looks for one message (AD-3)
+
+- **Changed:** a 403 for the problem list, for a list at a past time, or for the labels of an entry now says that the list is not shown to you for this patient and that this does not mean there is nothing in it. It said "Your role does not allow this", which was untrue for a clinician with no recorded care relationship. When emergency access could open the problem list, the section says so. The message is no longer a live region: it is there when the page opens. The nightly sign-in test, red since 19 December because it found two status messages, now looks for the saved one.
+- **Clinical risk:** lower: a clinician is told that problems may exist, and how to see them in an emergency. H-066 updated; it stays open, its rating unchanged and unreviewed.
+- **Not done / not verified:** other sections (vital signs, referrals, watch list, amendments) still say "not shown to your role", which is also not exact. The new words are machine-written in 21 languages and no speaker has reviewed them. The sign-in test itself was not run on this machine; CI runs it.
+
 ## 2026-12-23 - A failed "Stay signed in" no longer throws the page away (AD-20)
 
 - **Changed:** when the press gets no answer, or the session store does not answer (`/auth/keepalive` is now a 503 then, not a 401), the page and what was typed stay, it says that it did not work, and it can be pressed again. Only a 401 ends the page, and the page then stays ended; before, it came back empty within 15 s.

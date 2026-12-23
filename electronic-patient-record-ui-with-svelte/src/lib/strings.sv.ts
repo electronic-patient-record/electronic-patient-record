@@ -1296,6 +1296,9 @@ export const SV: Strings = {
   wsSave: "Registrera vem som talar",
   plIntro:
     "Vad kliniker har registrerat och hur säkra de var. En tom lista betyder inte att det inte finns några problem. Ej granskad text.",
+  notShownToYou:
+    "Den här listan visas inte för dig för den här patienten. Det betyder inte att den är tom.",
+  glassWouldShow: "Nödåtkomst, som erbjuds på den här sidan, kan visa den.",
   plCertainty: "Hur säkert",
   plCertaintyWords: {
     unconfirmed: "Obekräftat",

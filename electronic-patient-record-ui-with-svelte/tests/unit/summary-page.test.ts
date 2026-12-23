@@ -131,7 +131,7 @@ describe("the problem list on the summary (EH-15, H-066)", () => {
     expect((await section()).textContent).toContain("2 more withheld");
     first.unmount();
     for (const [status, body, words] of [
-      [403, {}, STRINGS.forbidden],
+      [403, {}, STRINGS.notShownToYou],
       [500, {}, STRINGS.wsUnreadable],
       [200, { entries: "x" }, STRINGS.wsUnreadable],
     ] as const) {

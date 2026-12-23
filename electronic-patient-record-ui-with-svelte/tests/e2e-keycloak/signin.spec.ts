@@ -180,7 +180,9 @@ test("registers a patient, catches the duplicate, overrides it, and edits with a
   await page.goto(first);
   await page.getByLabel("Birth date").fill("1980-03-15");
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByRole("status")).toHaveText("Saved. Version 2.");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saved." }),
+  ).toHaveText("Saved. Version 2.");
   await other.getByLabel("Birth date").fill("1980-03-16");
   await other.getByRole("button", { name: "Save changes" }).click();
   await expect(other.getByRole("alert")).toContainText(

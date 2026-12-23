@@ -1301,6 +1301,10 @@ export const SW: Strings = {
   wsSave: "Rekodi anayezungumza",
   plIntro:
     "Kile ambacho wahudumu wa afya walirekodi, na walivyokuwa na uhakika. Orodha tupu haimaanishi kwamba hakuna matatizo. Maneno hayajakaguliwa.",
+  notShownToYou:
+    "Orodha hii haionyeshwi kwako kwa mgonjwa huyu. Hiyo haimaanishi kwamba ni tupu.",
+  glassWouldShow:
+    "Ufikiaji wa dharura, unaotolewa kwenye ukurasa huu, unaweza kuionyesha.",
   plCertainty: "Uhakika kiasi gani",
   plCertaintyWords: {
     unconfirmed: "Haijathibitishwa",

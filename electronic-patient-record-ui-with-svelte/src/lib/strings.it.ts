@@ -1325,6 +1325,10 @@ export const IT: Strings = {
   wsSave: "Registra chi parla",
   plIntro:
     "Ciò che i clinici hanno registrato e con quale certezza. Un elenco vuoto non significa che non ci siano problemi. Testo non revisionato.",
+  notShownToYou:
+    "Questo elenco non le viene mostrato per questo paziente. Ciò non significa che sia vuoto.",
+  glassWouldShow:
+    "L’accesso di emergenza, offerto in questa pagina, può mostrarlo.",
   plCertainty: "Grado di certezza",
   plCertaintyWords: {
     unconfirmed: "Non confermato",

@@ -1285,6 +1285,9 @@ export const JA: Strings = {
   wsSave: "代わって話す人を記録",
   plIntro:
     "臨床担当者が記録した内容と、その確からしさです。一覧が空でも、問題がないという意味ではありません。文言は未確認です。",
+  notShownToYou:
+    "この患者のこの一覧はあなたには表示されません。空であるという意味ではありません。",
+  glassWouldShow: "このページにある緊急アクセスを使うと表示できます。",
   plCertainty: "確からしさ",
   plCertaintyWords: {
     unconfirmed: "未確認",

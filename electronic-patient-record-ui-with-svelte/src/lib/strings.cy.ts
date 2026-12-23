@@ -1324,6 +1324,9 @@ export const CY: Strings = {
   wsSave: "Cofnodi pwy sy'n siarad",
   plIntro:
     "Yr hyn a gofnododd clinigwyr, a pha mor sicr oeddent. Nid yw rhestr wag yn golygu nad oes problemau. Geiriad heb ei adolygu.",
+  notShownToYou:
+    "Nid yw'r rhestr hon yn cael ei dangos i chi ar gyfer y claf hwn. Nid yw hynny'n golygu ei bod yn wag.",
+  glassWouldShow: "Gall mynediad brys, a gynigir ar y dudalen hon, ei dangos.",
   plCertainty: "Pa mor sicr",
   plCertaintyWords: {
     unconfirmed: "Heb ei gadarnhau",

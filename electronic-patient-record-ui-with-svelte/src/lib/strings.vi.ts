@@ -1289,6 +1289,10 @@ export const VI: Strings = {
   wsSave: "Ghi nhận ai nói thay",
   plIntro:
     "Những gì nhân viên lâm sàng đã ghi và mức độ chắc chắn của họ. Danh sách trống không có nghĩa là không có vấn đề. Câu chữ chưa được duyệt.",
+  notShownToYou:
+    "Danh sách này của người bệnh này không được hiển thị cho quý vị. Điều đó không có nghĩa là danh sách trống.",
+  glassWouldShow:
+    "Truy cập khẩn cấp, có trên trang này, có thể hiển thị danh sách.",
   plCertainty: "Mức độ chắc chắn",
   plCertaintyWords: {
     unconfirmed: "Chưa xác nhận",

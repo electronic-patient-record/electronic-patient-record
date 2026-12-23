@@ -1312,6 +1312,9 @@ export const NL: Strings = {
   wsSave: "Leg vast wie spreekt",
   plIntro:
     "Wat zorgverleners hebben vastgelegd en hoe zeker zij waren. Een lege lijst betekent niet dat er geen problemen zijn. Niet-beoordeelde tekst.",
+  notShownToYou:
+    "Deze lijst wordt u voor deze patiënt niet getoond. Dat betekent niet dat hij leeg is.",
+  glassWouldShow: "Noodtoegang, aangeboden op deze pagina, kan hem tonen.",
   plCertainty: "Hoe zeker",
   plCertaintyWords: {
     unconfirmed: "Niet bevestigd",

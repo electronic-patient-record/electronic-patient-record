@@ -1342,6 +1342,10 @@ export const DE: Strings = {
   wsSave: "Erfassen, wer spricht",
   plIntro:
     "Was Klinikerinnen und Kliniker eingetragen haben und wie sicher sie waren. Eine leere Liste bedeutet nicht, dass es keine Probleme gibt. Ungeprüfter Wortlaut.",
+  notShownToYou:
+    "Diese Liste wird Ihnen für diese Patientin oder diesen Patienten nicht gezeigt. Das heißt nicht, dass sie leer ist.",
+  glassWouldShow:
+    "Der Notfallzugriff, der auf dieser Seite angeboten wird, kann sie zeigen.",
   plCertainty: "Wie sicher",
   plCertaintyWords: {
     unconfirmed: "Unbestätigt",

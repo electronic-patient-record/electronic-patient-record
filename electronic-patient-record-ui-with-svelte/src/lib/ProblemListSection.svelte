@@ -4,7 +4,7 @@
   // none (H-066). A problem is recorded, changed, or marked entered in error; each change is a new version with a reason.
   import { untrack } from "svelte";
   import { handle } from "./answers.js";
-  import { call } from "./api.js";
+  import { call, offersBreakGlass } from "./api.js";
   import { Busy } from "./busy.svelte.js";
   import EntryHistory from "./EntryHistory.svelte";
   import EntryLabels from "./EntryLabels.svelte";
@@ -45,6 +45,8 @@
   let ticket = 0;
   let loaded = $state<ProblemList | null>(null);
   let loadProblem = $state<string | null>(null);
+  // Emergency access could lift the refusal; the page offers it.
+  let glass = $state(false);
   let message = $state<string | null>(null);
   let form = $state(emptyProblem());
   // The entry being changed, and the one being marked entered in error: one at a time.
@@ -74,6 +76,7 @@
     if (forId !== patientId || mine !== ticket) return;
     loaded = res.status === 200 ? res.body : null;
     loadProblem = loaded ? null : listProblem(res.status);
+    glass = res.status === 403 && offersBreakGlass(res.body);
   }
 
   // Another patient: nothing of the last one is left on the page.
@@ -209,7 +212,11 @@
   <h2 id="problems-h">{TEXT.summaryElsewhereItems.problems}</h2>
   <p role="note">{TEXT.plIntro}</p>
   {#if loadProblem}
-    <p role="status"><strong>{loadProblem}</strong></p>
+    <!-- Not a live region: it is there when the page opens, and a status is for what an action did (AD-3). -->
+    <p>
+      <strong>{loadProblem}</strong>
+      {#if glass}{TEXT.glassWouldShow}{/if}
+    </p>
   {:else if loaded}
     {@const all = loaded}
     {@const hidden = withheldText(loaded)}

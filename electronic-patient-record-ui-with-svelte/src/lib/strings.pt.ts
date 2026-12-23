@@ -1308,6 +1308,10 @@ export const PT: Strings = {
   wsSave: "Registrar quem fala",
   plIntro:
     "O que os profissionais clínicos registraram e com que certeza. Uma lista vazia não significa que não haja problemas. Texto não revisado.",
+  notShownToYou:
+    "Esta lista não lhe é mostrada para este paciente. Isso não significa que esteja vazia.",
+  glassWouldShow:
+    "O acesso de emergência, disponível nesta página, pode mostrá-la.",
   plCertainty: "Grau de certeza",
   plCertaintyWords: {
     unconfirmed: "Não confirmado",

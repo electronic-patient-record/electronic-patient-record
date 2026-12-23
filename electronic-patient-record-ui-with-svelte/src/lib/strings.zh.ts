@@ -1211,6 +1211,8 @@ export const ZH: Strings = {
   wsSave: "记录谁在发言",
   plIntro:
     "临床人员记录的内容及其确定程度。列表为空并不表示没有问题。措辞未经审阅。",
+  notShownToYou: "不向您显示该患者的此列表。这并不表示列表为空。",
+  glassWouldShow: "本页提供的紧急访问可以显示它。",
   plCertainty: "确定程度",
   plCertaintyWords: {
     unconfirmed: "未确认",

@@ -1310,6 +1310,10 @@ export const ID: Strings = {
   wsSave: "Catat siapa yang berbicara",
   plIntro:
     "Apa yang dicatat oleh klinisi dan seberapa yakin mereka. Daftar kosong tidak berarti tidak ada masalah. Kata-kata belum ditinjau.",
+  notShownToYou:
+    "Daftar ini tidak ditampilkan kepada Anda untuk pasien ini. Itu tidak berarti daftar ini kosong.",
+  glassWouldShow:
+    "Akses darurat, yang ditawarkan di halaman ini, dapat menampilkannya.",
   plCertainty: "Seberapa yakin",
   plCertaintyWords: {
     unconfirmed: "Belum dikonfirmasi",

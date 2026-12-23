@@ -189,7 +189,7 @@ describe("who may see an entry (EH-8, EH-15)", () => {
 
   it("gives no form when what was done to the labels cannot be read", async () => {
     for (const [status, body, words] of [
-      [403, {}, STRINGS.forbidden],
+      [403, {}, STRINGS.notShownToYou],
       [200, { acts: [{ ...act(), act: "moved" }] }, STRINGS.wsUnreadable],
     ] as const) {
       history = { status, body };

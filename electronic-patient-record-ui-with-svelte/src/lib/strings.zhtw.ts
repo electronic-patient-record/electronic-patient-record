@@ -1197,6 +1197,8 @@ export const ZH_TW: Strings = {
   wsSave: "記錄誰在發言",
   plIntro:
     "臨床人員記錄的內容及其確定程度。清單為空並不表示沒有問題。措辭未經審閱。",
+  notShownToYou: "不向您顯示該病人的此清單。這並不表示清單是空的。",
+  glassWouldShow: "本頁提供的緊急存取可以顯示它。",
   plCertainty: "確定程度",
   plCertaintyWords: {
     unconfirmed: "未確認",

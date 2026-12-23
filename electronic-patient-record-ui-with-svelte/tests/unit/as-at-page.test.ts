@@ -305,7 +305,7 @@ describe("the record at a past time (EH-15, H-068)", () => {
   it("says why a list is not shown: the time, the reader, or a failure", async () => {
     for (const [status, text] of [
       [400, STRINGS.asBadTime],
-      [403, STRINGS.forbidden],
+      [403, STRINGS.notShownToYou],
       [500, STRINGS.wsUnreadable],
     ] as const) {
       answers.problems = { status, body: {} };

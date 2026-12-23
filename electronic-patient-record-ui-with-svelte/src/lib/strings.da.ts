@@ -1295,6 +1295,9 @@ export const DA: Strings = {
   wsSave: "Registrér, hvem der taler",
   plIntro:
     "Hvad klinikere har registreret, og hvor sikre de var. En tom liste betyder ikke, at der ingen problemer er. Ikke gennemgået tekst.",
+  notShownToYou:
+    "Denne liste vises ikke for dig for denne patient. Det betyder ikke, at den er tom.",
+  glassWouldShow: "Nødadgang, som tilbydes på denne side, kan vise den.",
   plCertainty: "Hvor sikkert",
   plCertaintyWords: {
     unconfirmed: "Ubekræftet",

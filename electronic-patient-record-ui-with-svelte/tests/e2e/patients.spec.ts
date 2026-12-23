@@ -12559,7 +12559,14 @@ test("a problem list that is empty, refused or unreadable never says that there 
     "An empty list does not mean that there are no problems.",
   );
   for (const [next, words] of [
-    [[403, {}], "Your role does not allow this."],
+    [
+      [403, {}],
+      "This list is not shown to you for this patient. That does not mean there is nothing in it.",
+    ],
+    [
+      [403, { break_glass_offer: true }],
+      "Emergency access, offered on this page, can show it.",
+    ],
     [[500, {}], "This does not mean there are none."],
     // A certainty that the page does not know is not guessed at.
     [
@@ -12587,7 +12594,10 @@ test("a problem list that is empty, refused or unreadable never says that there 
   ] as [[number, unknown], string][]) {
     reply = next;
     await page.reload();
-    await expect(section.getByRole("status")).toContainText(words);
+    await expect(section).toContainText(words);
+    // It was there when the page opened: a live region is for what an action did (AD-3).
+    await expect(section.getByRole("status")).toHaveCount(0);
+    await expect(section.getByRole("alert")).toHaveCount(0);
     await expect(section).not.toContainText("None recorded here.");
     await expect(section).not.toContainText("asthma");
     await expect(section.getByRole("combobox")).toHaveCount(0);
