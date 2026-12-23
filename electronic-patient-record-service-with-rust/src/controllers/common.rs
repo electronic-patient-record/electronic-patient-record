@@ -42,7 +42,7 @@ pub(crate) fn audit_failed(e: &AuditError) -> ApiError {
     ApiError::internal()
 }
 
-/// What the patients' consent says about this subject and this kind of record, per patient.
+/// What the patients' consent says about this subject reading this kind of record, per patient.
 /// A patient with no active consent has no entry. With login off (development only) there is no
 /// subject and nothing is looked up. A failed lookup fails the request: an unchecked disclosure is
 /// how a refusal gets ignored.
@@ -91,8 +91,8 @@ pub(super) async fn consent_verdicts(
 }
 
 /// The record-level decision for an access. With login off (development only) there is no subject
-/// and nothing to decide. For one patient's record the patient's consent is looked up and applied, whether the access
-/// reads or writes ([`refusal_closes`]). On a refusal the refusal is audited and the 403 is returned.
+/// and nothing to decide. For a read of one patient's identity the patient's consent is looked up
+/// and applied. On a refusal the refusal is audited and the 403 is returned.
 pub(super) async fn authorize(
     db: &PgPool,
     agent: &Agent,
@@ -250,7 +250,7 @@ impl Decider {
     }
 }
 
-/// Whether a patient's refusal of disclosure closes this kind of record, to reading and to writing. It closes their identity, everything
+/// Whether a patient's refusal of disclosure closes reads of this kind of record. It closes their identity, everything
 /// clinical, their needs and the answer about a death (`spec/reasonable-adjustments`, `spec/bereavement`). It does not
 /// close the records a refusal is managed with (consents, relationships, links, declined refusals, disclosures), or
 /// nobody could withdraw it; `tests/refusal_census.rs` lists those.
@@ -314,8 +314,8 @@ pub(super) async fn authorize_scoped(
         decided_by: Vec::new(),
         from_merged: Vec::new(),
     };
-    // The patient's consent is looked up for every read and every write that a refusal closes.
-    if let (true, Some(id)) = (refusal_closes(resource), patient_id) {
+    // The patient's consent is looked up for every read that a refusal closes. A write is not stopped by it.
+    if let (true, true, Some(id)) = (action.reads(), refusal_closes(resource), patient_id) {
         let mut all = consent_verdicts(db, subject, purpose, resource, &[id.to_string()]).await?;
         if let Some(v) = all.remove(&id.to_lowercase()) {
             verdict = v;
@@ -639,6 +639,48 @@ pub(super) fn speaks_as_patient(subject: &Subject, purpose: Purpose) -> bool {
                 .roles
                 .iter()
                 .all(|r| matches!(r, policy::Role::Patient | policy::Role::Proxy)))
+}
+
+/// Whether the patient's refusal of disclosure keeps this caller from **reading** this kind of record (AD-13). A write
+/// is not stopped by a refusal, but its answer must not give out what a read would not.
+///
+/// # Errors
+///
+/// An unknown purpose, or a failed lookup.
+pub(crate) async fn refusal_withholds(
+    db: &PgPool,
+    headers: &HeaderMap,
+    agent: &Agent,
+    subject: &Subject,
+    resource: Resource,
+    patient_id: &str,
+) -> Result<bool, ApiError> {
+    if !auth::authentication_enforced() || !refusal_closes(resource) {
+        return Ok(false);
+    }
+    let purpose = purpose_of(headers)?;
+    let verdict = consent_verdicts(db, subject, purpose, resource, &[patient_id.to_string()])
+        .await?
+        .remove(&patient_id.to_lowercase());
+    let Some(consent) = verdict.map(|v| v.consent).filter(|c| *c == Consent::Deny) else {
+        return Ok(false);
+    };
+    let relationship =
+        relationships::lookup(db, patient_id, &agent.0, time_now(), scope_of(resource))
+            .await
+            .map_err(|e| ApiError::from(&e))?;
+    let read = policy::evaluate(&policy::Request {
+        subject: subject.clone(),
+        resource,
+        action: policy::Action::Read,
+        labels: std::collections::BTreeSet::new(),
+        relationship,
+        purpose,
+        consent,
+        break_glass: None,
+        now: time_now(),
+    });
+    Ok(!read.allowed())
 }
 
 /// A store error as its response ([`ApiError`]'s `From<&StoreError>`).

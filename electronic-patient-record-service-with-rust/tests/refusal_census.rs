@@ -1,7 +1,7 @@
 //! A patient's refusal holds on every way out (VC-6, H-006): every route that gives something out says what a refusal does to
 //! it, and a new one fails here until it is listed. The database test then signs in, reads each route of a patient, has
-//! the patient refuse, and reads them all again. It does the same with every route that writes: nobody but the patient adds
-//! to a record that a refusal closes, or changes it (decided by the maintainer 2026-12-23).
+//! the patient refuse, and reads them all again. Every route that writes is driven too: a
+//! refusal does not stop a write, and no answer to one gives out what a read would not (decided by the maintainer 2026-12-23).
 //!
 //! What leaves without being asked for goes through the outbox, whose runner makes the same decision for the recipient:
 //! `tests/outbox_store.rs::a_patients_refusal_stops_the_delivery_and_is_audited_once`. An HL7 message is only received, and
@@ -503,24 +503,94 @@ async fn a_refusal_closes_every_route_of_the_patient_and_takes_them_out_of_every
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 
         make(&admin, &format!("{p}/consents"), json!({ "consent": { "kind": "general", "status": "active", "provisions": [{ "effect": "deny" }] } })).await;
+        // Words that only this record holds, stored before the refusal.
+        let secret = format!("SECRET{family}");
+        let need = make(&clinician, &format!("/api/patients/{w}/adjustments"), json!({ "code": "large-print", "note": secret, "reason": "they asked" })).await;
+        let letter = make(&clinician, &format!("/api/patients/{w}/referrals"), json!({ "referral": { "recipient": "Cardiology outpatients",
+            "reason": secret, "question": "please assess", "priority": "routine" } })).await;
         let refusal = json!({ "kind": "general", "status": "active", "provisions": [{ "effect": "deny" }] });
         let refused = make(&admin, &format!("/api/patients/{w}/consents"), json!({ "consent": refusal })).await;
 
-        // Nobody else adds to the record or changes it, and each attempt is in the audit log as the patient's refusal.
+        // Whoever could write before still can, and no answer, a miss and a conflict included, gives out what a read would not.
+        let gives_out = |text: &str| text.contains(&secret) || text.contains(&format!("Zw{family}"));
+        let mut accepted = 0_u32;
         for (who, method, template) in &writers {
             let (status, text) = write(who, method, template).await;
-            if status != StatusCode::FORBIDDEN || text.contains("break_glass_offer") {
+            // It says that somebody printed what they had on the screen, so it is a read.
+            if template.ends_with("/printed") {
+                assert_eq!(status, StatusCode::FORBIDDEN, "{text}");
+                continue;
+            }
+            let cut = text.is_empty() || text.contains(r#""withheld":"refusal-of-disclosure""#);
+            if status == StatusCode::FORBIDDEN || gives_out(&text) || (status.is_success() && !cut) {
                 wrong.push(format!("after: {status} {method} {template} {text}"));
             }
+            accepted += u32::from(status.is_success());
         }
-        let audited: i64 = sqlx::query_scalar(
-            "SELECT count(*)::bigint FROM audit_events WHERE patient_ref = $1 AND outcome = 4 AND detail::text LIKE '%ConsentDenied%'",
+        assert!(accepted > 8, "only {accepted} writes were accepted, so little was shown about their answers");
+        for (method, path, body) in [
+            ("PUT", format!("/api/patients/{w}/adjustments/{need}"), json!({ "expected_version": 1, "action": "review", "reason": "still needed" })),
+            ("POST", format!("/api/patients/{w}/referrals/{letter}/events"), json!({ "expected_version": 1, "event": "request-cancel", "note": "not needed" })),
+        ] {
+            let (status, text) = call(&clinician, method, &path, Some(body)).await;
+            if !status.is_success() || gives_out(&text) || !text.contains(r#""withheld":"refusal-of-disclosure""#) || !text.contains(r#""version":2"#) {
+                wrong.push(format!("after: {status} {path} answers {text}"));
+            }
+        }
+        // A FHIR answer is the whole patient or nothing: here nothing, and the version in the `ETag`.
+        let fhir = server
+            .put(&format!("/fhir/R4/Patient/{w}"))
+            .add_header(HeaderName::from_static("authorization"), admin.clone())
+            .add_header(HeaderName::from_static("if-match"), HeaderValue::from_static("W/\"1\""))
+            .json(&json!({ "resourceType": "Patient", "id": w, "name": [{ "family": format!("Zw{family}"), "given": ["Wyn", "Ann"] }], "birthDate": dob() }))
+            .await;
+        if fhir.status_code() != StatusCode::OK || !fhir.text().is_empty() || fhir.headers().get("etag").is_none_or(|v| v != "W/\"2\"") {
+            wrong.push(format!("after: {} the FHIR update answers {:?} {}", fhir.status_code(), fhir.headers(), fhir.text()));
+        }
+        // Nor can a death be learnt by guessing. On a patient of its own, since a confirmed death closes the patient's login:
+        // before the refusal the right day is let through (it changes nothing) and a wrong one is not; after it neither is.
+        let third = json!({ "names": [{ "family": format!("Zx{family}"), "given": ["Wyn"] }], "birth_date": dob() });
+        let z = make(&admin, "/api/patients", json!({ "patient": third, "override_reason": "refusal test" })).await;
+        make(&admin, &format!("/api/patients/{z}/relationships"), json!({ "relationship": { "subject": CLINICIAN, "kind": "care-team", "status": "active" }, "reason": "passport seen" })).await;
+        let report = make(&clinician, &format!("/api/patients/{z}/death/assertions"), json!({ "source": "hospital", "occurred": { "kind": "known", "at": "2026-11-01" }, "reason": "the ward telephoned" })).await;
+        let verified = server
+            .put(&format!("/api/patients/{z}/death/assertions/{report}"))
+            .add_header(HeaderName::from_static("authorization"), clinician.clone())
+            .add_header(HeaderName::from_static("x-purpose-of-use"), HeaderValue::from_static("operations"))
+            .json(&json!({ "expected_version": 1, "to": "verified", "reason": "seen" }))
+            .await;
+        assert_eq!(verified.status_code(), StatusCode::OK, "{}", verified.text());
+        let guess = async |day: &str, version: &str| {
+            let r = server
+                .put(&format!("/fhir/R4/Patient/{z}"))
+                .add_header(HeaderName::from_static("authorization"), admin.clone())
+                .add_header(HeaderName::from_static("if-match"), HeaderValue::from_str(version).unwrap())
+                .json(&json!({ "resourceType": "Patient", "id": z, "name": [{ "family": format!("Zx{family}"), "given": ["Wyn"] }], "birthDate": dob(), "deceasedDateTime": day }))
+                .await;
+            (r.status_code(), r.text())
+        };
+        assert_eq!(guess("2026-11-01", "W/\"1\"").await.0, StatusCode::OK);
+        assert_eq!(guess("2026-11-02", "W/\"2\"").await.0, StatusCode::UNPROCESSABLE_ENTITY);
+        make(&admin, &format!("/api/patients/{z}/consents"), json!({ "consent": refusal })).await;
+        let (right, wrong_day) = (guess("2026-11-01", "W/\"2\"").await, guess("2026-11-02", "W/\"2\"").await);
+        assert_eq!(right, wrong_day, "the right day and a wrong one are answered alike");
+        assert_eq!(right.0, StatusCode::UNPROCESSABLE_ENTITY, "{}", right.1);
+        // Reading it is closed all the same, to the person who has just written.
+        for path in ["adjustments", "referrals", "observations"] {
+            let (status, text) = call(&clinician, "GET", &format!("/api/patients/{w}/{path}"), None).await;
+            if status != StatusCode::FORBIDDEN {
+                wrong.push(format!("after: {status} {path} is read: {text}"));
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+        let audited: Vec<String> = sqlx::query_scalar(
+            "SELECT coalesce(resource_ref, '-') || ' ' || coalesce(detail::text, '-') FROM audit_events WHERE patient_ref = $1 AND outcome = 4 AND detail::text LIKE '%ConsentDenied%'",
         )
         .bind(format!("Patient/{w}"))
-        .fetch_one(&ctx.pool())
+        .fetch_all(&ctx.pool())
         .await
         .unwrap();
-        assert_eq!(audited, i64::try_from(writers.len()).unwrap(), "each refused write is audited");
+        assert_eq!(audited.len(), 4, "the three reads and the printing are refused, and no write is: {audited:#?}");
         // The patient still asks for a correction to their own record (nothing has that id, so it is a miss).
         let own = server
             .post(&format!("/api/patients/{w}/amendments"))
@@ -538,6 +608,7 @@ async fn a_refusal_closes_every_route_of_the_patient_and_takes_them_out_of_every
         assert_eq!(status, StatusCode::OK, "{text}");
         let (status, text) = write(&clinician, "POST", "/api/patients/{id}/observations").await;
         assert_eq!(status, StatusCode::CREATED, "{text}");
+        assert!(!text.contains("withheld"), "with no refusal the answer is whole: {text}");
 
         for path in &routes {
             let who = if path.ends_with("/relationships") { &admin } else { &clinician };

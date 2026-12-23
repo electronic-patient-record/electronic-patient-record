@@ -2591,4 +2591,5 @@ was found.
 **Added the same day: the law worldwide.** The maintainer asked whether what the patient authorises and what the provider authorises were being confused, and then for the law of it. They were. [Duties and rights](docs/duties-and-rights/index.md)
 reads 71 countries and territories. Writing, sending, looking and removing are four acts with four rules. The duty to write holds everywhere it could be read; a right to refuse one
 addition to a shared record exists in some places and is not the general rule; and a few places let a true entry be destroyed, which this
-record cannot do. New: DR-19, OQ-DR14, OQ-DR15. Today's strict rule is unchanged until OQ-DR14 is answered.
+record cannot do. New: DR-19, OQ-DR14, OQ-DR15. **OQ-DR14 answered the same day by the maintainer:** a refusal closes looking and not
+writing in this record, and the strict rule is gone. New: DR-20, H-108.

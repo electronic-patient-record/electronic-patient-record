@@ -3,7 +3,8 @@
 
 @H-006
 Feature: A patient who refuses disclosure
-  When a patient says no, nobody else reads the record or adds to it, and an emergency does not change that.
+  When a patient says no, nobody else reads the record, and an emergency does not change that.
+  Whoever gives them care still writes down what they do.
 
   Scenario: A clinician who cares for the patient
     Given the reader is a clinician
@@ -26,8 +27,8 @@ Feature: A patient who refuses disclosure
     And the reader cares for the patient
     And the patient refuses disclosure
     When the reader adds an allergy
-    Then the reader is refused because the patient said no
-    And opening the record in an emergency is not offered
+    Then the entry is accepted
+    And the access is written in the audit log
 
   Scenario: The patient
     Given the reader is the patient

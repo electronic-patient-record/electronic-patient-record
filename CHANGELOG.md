@@ -2,6 +2,14 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - A refusal of disclosure closes looking, and staff may write again (OQ-DR14)
+
+- **Changed:** This morning a patient's refusal was made to stop staff from writing as well as reading. After the legal research of the same day the maintainer decided otherwise: this is the provider's own record, so a refusal closes looking and does not stop a write. The patient's choice about additions would apply to a shared record, which this software does not have. The layer that keeps the record's content out of a write's answer is back.
+- **Fixed, before it could be reached:** that layer had never covered `/fhir`: a program that was refused and updated a patient got the whole patient back. It now gets no body, and the version in the `ETag`. The same update also said, by accepting or refusing `deceased`, whether the patient had died; it is now refused alike whether or not it is right.
+- **Before upgrading:** a program that sends an address or reports a death for a patient who refused it is no longer answered 403. A client that reads the body after a FHIR update must allow for none.
+- **Clinical risk:** **Yes (H-006, H-107, and a new hazard, H-108, open).** What matters can be written down again. It is written blind: the writer may repeat or contradict what is there, or replace an address that they cannot see. It stays closed to everyone the patient refused, so it does not warn them.
+- **Not done / not verified:** **No screen offers it yet** (DR-20): a section that is refused hides its form, and a patient who refuses everything is not found, so staff who use the screens still cannot add anything. Nothing marks an entry as written blind, and nothing counts them (DR-14). The patient is not told, when they refuse, that staff still write (DR-13). The message of a rule that turns a change down can hint at what is there. No lawyer, Clinical Safety Officer, privacy officer or clinician has reviewed the change.
+
 ## 2026-12-23 - Researched worldwide: the duties and rights of patients and providers over a record
 
 - **Added:** [`docs/duties-and-rights/`](docs/duties-and-rights/index.md), a main page and ten regional pages with sources, for 71 countries and territories. Asked for by the maintainer. It separates four acts: writing, sending to a shared record, looking, and removing. The duty to write has no exception for a patient who objects in any text read. A right to refuse an addition to a shared record exists in some places and is not the general rule. In the Netherlands, and more narrowly in Sweden, Norway, Iceland, Finland and Germany, a true entry can be destroyed. New open questions OQ-DR14 and OQ-DR15 and task DR-19; [`additions.md`](spec/patient-refusal-of-disclosure-of-records/additions.md) is corrected where it had missed the last point.

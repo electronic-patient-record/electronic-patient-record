@@ -237,17 +237,17 @@ This repository is one organisation's record. There is no global patient record 
 
 | Act | Today | Against what was read |
 |---|---|---|
-| Write | A patient's refusal stops staff from writing too, for the kind of record it closes ([hazard H-107](../../governance/clinical-safety/hazard-log.csv), open) | **No place was found whose law asks this of a provider's own record.** Several say the opposite. It would suit a shared record in Australia, Austria, Germany or Luxembourg |
+| Write | A patient's refusal closes looking and does not stop staff from writing (decided 2026-12-23, after this reading). Over the API only: no screen offers it yet | **Fits a provider's own record** in the places read. It would not fit a shared record where the patient may refuse an addition: Australia, Austria, Germany, Luxembourg |
 | Send | No shared record, and so no setting for refusing one | Needed before any deployment sends to one |
 | Look | A refusal closes a kind of record; emergency access does not open it | Many places open it in an emergency. Should be a setting |
 | Is hiding told | The care team is told how many entries are withheld; others are not | Fits Spain and Sweden better than Italy or the EU rule from 2029 |
 | Correct, disagree | A request to amend, a decision, and the patient's statement of disagreement; the original stays | Fits nearly every place read |
 | Remove | **Not possible.** The clinical record is append-only | **Cannot carry out a lawful destruction** in the Netherlands, or the narrower ones in Sweden, Norway, Iceland and Germany, and cannot freeze an entry as China asks |
 
-Two decisions follow, and neither has been made:
+Two decisions follow:
 
-1. **Which record is a deployment, and does a refusal stop writing in it?** The reading supports: in the provider's own record staff may write and the refusal closes only looking; in a shared record the patient's choice is applied as the place's law has it (OQ-DR10, OQ-DR14 in [open questions](../../spec/16-open-questions.md)).
-2. **How is a lawful destruction carried out by a record that never deletes?** For a lawyer and the Clinical Safety Officer (OQ-DR15).
+1. **Which record is it, and does a refusal stop writing in it? Decided 2026-12-23 by the maintainer:** this is the provider's own record, so staff may write and the refusal closes only looking. In a shared record the patient's choice would be applied as the place's law has it (OQ-DR14 in [open questions](../../spec/16-open-questions.md)). A lawyer has not confirmed it for any place (OQ-DR10).
+2. **Not made: how is a lawful destruction carried out by a record that never deletes?** For a lawyer and the Clinical Safety Officer (OQ-DR15).
 
 See also [refusal of disclosure](../../spec/patient-refusal-of-disclosure-of-records/index.md) and [adding to a record the patient has closed](../../spec/patient-refusal-of-disclosure-of-records/additions.md).
 

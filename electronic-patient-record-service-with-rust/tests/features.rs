@@ -194,6 +194,7 @@ impl World {
             "it says that none is active and some have ended" => {
                 matches!(self.summary, Some(Summary::NoneActive { .. }))
             }
+            "the entry is accepted" => matches!(&self.decision, Some(Decision::Allow(_))),
             "the record is shown" => {
                 matches!(&self.decision, Some(Decision::Allow(o)) if !o.iter().any(|o| matches!(o, Obligation::Mask(_))))
             }

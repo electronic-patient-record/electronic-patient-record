@@ -2,7 +2,7 @@
 
 Researched 2026-12-23 from public sources. **A proposal: nothing on this page is built, and no lawyer, clinician, Clinical Safety Officer, data protection officer or patient has reviewed it. It is not legal advice.** It asks how staff can write down what matters when the patient has said no, without breaking the refusal. Part of [refusal of disclosure](index.md). Marks: **P** the official text was read, **P-copy** a copy, **S** a summary or search extract, **NE** not established.
 
-**What stands today** (decided by the maintainer 2026-12-23): the patient rules. A refusal closes a kind of record to reading and to writing, for everyone it covers but the patient ([API](../09-api-surface.md)). The maintainer also said that some patients refuse without knowing what it costs, and asked for ways to balance the two. The cost is hazard H-107.
+**What stands today** (decided by the maintainer 2026-12-23, after this page and [duties and rights](../../docs/duties-and-rights/index.md)): way **E, write blind**, below. This is the provider's own record, so a refusal closes a kind of record to reading and does not stop staff from adding to it ([API](../09-api-surface.md)). For some hours that day it stopped writes too (way **A**), and this page was written then: where it says "today" of the strict rule, read "that morning". What it proposes stays of use in two places: telling the patient and asking them (B, D), here; and all of it for a shared record, where the patient's choice about additions would apply and which this software does not have. The costs are hazards H-107 and H-108.
 
 ## The short answer
 
@@ -39,11 +39,11 @@ Researched 2026-12-23 from public sources. **A proposal: nothing on this page is
 
 | Way | What happens | For the patient | For safety | What it costs |
 |---|---|---|---|---|
-| **A. Strict** (today) | The write is refused | Whole | Worst: it is lost, or kept on paper where nobody looks | Nothing |
+| **A. Strict** (that morning) | The write is refused | Whole | Worst: it is lost, or kept on paper where nobody looks | Nothing |
 | **B. Ask separately** | Two questions when a refusal is recorded: who may look, and may they still write | Whole, and informed | Better: many who say "no" mean "do not look" | One more question |
 | **C. Hand it on** | A colleague who is not refused writes it | Whole | Good, if there is one | Says that somebody is refused |
 | **D. Allow this one** | The patient, asked now, agrees to one entry | Whole | Good, if they can be asked | Pressure; a false "they agreed" |
-| **E. Write blind** | Anyone may add and cannot see the rest; the entry is as closed as the rest | Their "no looking" holds, their "no writing" does not | Kept for whoever may look later; duplicates and contradictions go unseen | It was the rule here until 2026-12-23 |
+| **E. Write blind** | Anyone may add and cannot see the rest; the entry is as closed as the rest | Their "no looking" holds, their "no writing" does not | Kept for whoever may look later; duplicates and contradictions go unseen | **It is the rule here** |
 | **F. Hold it** | Kept apart, not in the record, until the patient answers | Nearly whole: something was kept | Not lost; not known to others while it waits | A queue that somebody has to watch |
 | **G. A second person** | Someone other than the writer puts it in, for a listed reason | Overridden, told, can complain | Kept when the patient cannot be asked or the law requires it | Becomes routine if nobody counts |
 | **H. A mark with no content** | "Ask about allergies before giving a medicine" | Says that something is there | The only one that warns the next person at once | Not allowed where hiding must itself be hidden |
@@ -130,12 +130,12 @@ DR-13 to DR-18 in [tasks](../../tasks.md). The first, saying what a refusal stop
 
 ## Open questions
 
-1. What does a refusal that says nothing about writing mean: none, ask each time, or write blind? Recommendation: **ask each time**. Strict stands until this is answered. (OQ-DR9)
+1. What does a refusal that says nothing about writing mean: none, ask each time, or write blind? Recommendation: **ask each time**. In this record it means nothing now, since a refusal does not stop a write; it is open for a shared one. (OQ-DR9)
 2. Which places oblige the provider to record whatever the patient refuses, and is a deployment the provider's own record or a shared one? A lawyer's question. (OQ-DR10)
 3. May the person refused be told enough to hold something, where that lets them guess? Recommendation: yes for a refusal of a role or of everyone; no for a refusal of a named person. (OQ-DR11)
 4. Who is the second person? Recommendation: the Caldicott guardian or privacy officer, or in the night a senior clinician who is not in the team. (OQ-DR12)
 5. What happens to the words of an addition the patient keeps out? This record has no way to delete. Recommendation: sealed, readable by the patient alone, unless a lawyer says that they must go. (OQ-DR13)
-6. In the provider's own record, should a refusal close only looking, and the patient's choice about additions apply only to a shared record? The wider reading supports it. Not decided. (OQ-DR14)
+6. In the provider's own record, should a refusal close only looking, and the patient's choice about additions apply only to a shared record? The wider reading supports it. **Decided 2026-12-23 by the maintainer: yes.** (OQ-DR14)
 7. How does a record that never deletes carry out a destruction that the law gives the patient? (OQ-DR15)
 
 ## Not done, not verified

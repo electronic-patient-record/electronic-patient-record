@@ -734,11 +734,27 @@ async fn update_patient(
         return one(&ctx, &subject, Err(r), StatusCode::OK, true).await;
     }
     // Only what this subject could read back is let through. A failed look refuses it, which is safe.
-    let deceased = death_of(&ctx, &subject, &id)
-        .await
-        .ok()
-        .flatten()
-        .and_then(|a| deceased_element(&a));
+    // So does a refusal of disclosure that closes the answer about a death: a write is not stopped by it, and whether
+    // `deceased` is accepted would say what the writer may not read.
+    let withheld = super::common::refusal_withholds(
+        &ctx.pool(),
+        &headers,
+        &agent,
+        &subject,
+        electronic_patient_record_domain::policy::Resource::DeathAssertion,
+        &id,
+    )
+    .await
+    .unwrap_or(true);
+    let deceased = if withheld {
+        None
+    } else {
+        death_of(&ctx, &subject, &id)
+            .await
+            .ok()
+            .flatten()
+            .and_then(|a| deceased_element(&a))
+    };
     let patient = match patient_from(&body, Some(&id), deceased.as_ref()) {
         Ok(p) => p,
         Err(r) => return *r,

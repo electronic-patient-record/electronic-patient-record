@@ -88,12 +88,17 @@ A large export is queued, encrypted, expires and is logged (decided 2026-12-09).
 
 ### A write while disclosure is refused (AD-13)
 
-A patient's refusal of disclosure closes a kind of record to writing as well as reading (decided by the maintainer 2026-12-23).
-Whoever it covers gets 403 on every route that adds to that kind of record or changes it, under `/api` and `/fhir`, the same
-`forbidden` as for a read and with no `break_glass_offer`. The attempt is audited as `ConsentDenied`. The patient is never
-stopped. The records that a refusal is managed with stay writable: consents, declined refusals, relationships, merges,
-disclosures, and the declaration of an emergency. `tests/refusal_census.rs` drives every write route. What it costs is hazard H-107, and
-how it could be softened is in [adding to a record the patient has closed](patient-refusal-of-disclosure-of-records/additions.md).
+A patient's refusal of disclosure closes a kind of record to reading and does not stop a write (decided by the maintainer 2026-12-23, OQ-DR14):
+this is the record of the organisation that gives the care. Whoever could write still can, under `/api` and `/fhir`, and the
+refusal opens nothing: role, purpose and care relationship are asked as before. After a write that succeeded, the service decides
+whether the caller could **read** that kind of record. If the refusal closes it, the answer under `/api` has only `id`,
+`patient_id`, `version`, `state`, `status`, `author` and `recorded_at`, those it had, and `"withheld": "refusal-of-disclosure"`.
+Under `/fhir` it has no body, and the `ETag` says the version. The status is the same, so a client knows that the write was made.
+When the decision cannot be made, the answer is cut in the same way. A FHIR update that sends `deceased` is refused whether or not
+it is right, so that a death cannot be learnt by guessing. `POST …/printed` says what somebody had on the screen, so it is refused
+as a read is. `tests/refusal_census.rs` drives every write route. **Not covered:** a rule that turns a change down can hint at what is
+there, such as "2 problem(s) name this as their cause". What a blind write costs is hazard H-108, and what is still lost is H-107.
+A shared record, where the patient's choice about additions would apply, does not exist here.
 
 ### Error bodies
 
