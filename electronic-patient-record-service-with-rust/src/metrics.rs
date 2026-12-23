@@ -505,6 +505,34 @@ fn gauges() -> [(&'static str, &'static str, &'static Gauge); 2] {
     ]
 }
 
+/// Versions written by somebody who could not see the record, by kind of record (DR-14, H-108). Never by patient.
+static UNSEEN_WRITES: Mutex<BTreeMap<&'static str, u64>> = Mutex::new(BTreeMap::new());
+
+/// The name of that count.
+const UNSEEN_FIGURE: &str = "epr_unseen_writes_total";
+
+/// Count one more of `kind`, which is one of a closed list.
+pub fn unseen_write(kind: &'static str) {
+    let mut counts = UNSEEN_WRITES.lock().unwrap_or_else(|e| e.into_inner());
+    if let Err(overflow) = inc(counts.entry(kind).or_default(), UNSEEN_FIGURE) {
+        record(overflow);
+    }
+}
+
+/// The unseen writes, one line per kind that has any.
+fn render_unseen(counts: &BTreeMap<&'static str, u64>) -> String {
+    let mut out = format!(
+        "# HELP {UNSEEN_FIGURE} Versions written by somebody who could not see the record, by kind.\n# TYPE {UNSEEN_FIGURE} counter\n"
+    );
+    for (kind, n) in counts {
+        out.push_str(&format!(
+            "{UNSEEN_FIGURE}{{kind=\"{}\"}} {n}\n",
+            escape(kind)
+        ));
+    }
+    out
+}
+
 /// The counters in the Prometheus text exposition format.
 ///
 /// # Errors
@@ -518,6 +546,9 @@ pub fn render() -> Result<String, Overflow> {
     for (name, help, gauge) in gauges() {
         out.push_str(&render_gauge(name, help, gauge));
     }
+    out.push_str(&render_unseen(
+        &UNSEEN_WRITES.lock().unwrap_or_else(|e| e.into_inner()),
+    ));
     out.push_str(&render_feed());
     out.push_str(&render_feed_health());
     let series = REQUESTS.lock().unwrap_or_else(|e| e.into_inner());

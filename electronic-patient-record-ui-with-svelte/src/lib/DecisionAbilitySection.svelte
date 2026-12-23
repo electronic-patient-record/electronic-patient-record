@@ -22,6 +22,7 @@
     type Listed,
   } from "./decision-ability.js";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
   import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
@@ -278,6 +279,7 @@
               · {ageText(r.age_minutes)} · {r.judgement.by}
               · {TEXT.daBecause}: {r.judgement.because}
               {#if r.from_merged_record}· {TEXT.refusalFromMerged}{/if}
+              <WrittenUnseen of={r} />
               {#if r.state === "entered-in-error"}
                 · {TEXT.anEnteredInError}
               {:else}

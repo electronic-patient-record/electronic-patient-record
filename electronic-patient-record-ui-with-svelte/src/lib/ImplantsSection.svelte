@@ -16,6 +16,7 @@
     type StoredImplant,
   } from "./implants.js";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
   import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
@@ -199,6 +200,7 @@
                   ltr(s.implant.removed_on),
                 )}{/if}
               {#if s.from_merged_record}· {TEXT.refusalFromMerged}{/if}
+              <WrittenUnseen of={s} />
               {#if s.state === "entered-in-error"}
                 · {TEXT.anEnteredInError}
               {:else}

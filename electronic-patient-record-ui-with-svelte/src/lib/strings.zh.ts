@@ -700,6 +700,7 @@ export const ZH: Strings = {
   vitalValueInvalid: "请以数字填写数值。",
   vitalRangeInvalid: "范围的每一端请填写数字，或留空。",
   vitalsNone: "此系统中没有生命体征记录。这并不表示没有测量过。",
+  writtenUnseen: "由无法查看记录的人填写。内容可能与此处已有的重复或矛盾。",
   writeUnseen:
     "患者已拒绝向您显示此内容。您仍可以记录。可能已有您看不到的记录。",
   vitalsNotShown: "生命体征不向您的角色显示。这并不表示没有记录。",

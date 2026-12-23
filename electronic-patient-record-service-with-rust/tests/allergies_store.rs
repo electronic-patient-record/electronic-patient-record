@@ -165,7 +165,7 @@ async fn no_known_allergies_is_a_statement_that_cannot_contradict_the_record() {
 
     // Refused while an active allergy exists.
     assert!(matches!(
-        allergies::assert_none_known(&db, &p, 0, "dr", None, true).await,
+        allergies::assert_none_known(&db, &p, 0, "dr", None, true, true).await,
         Err(StoreError::BadQuery(_))
     ));
     allergies::update(
@@ -180,7 +180,7 @@ async fn no_known_allergies_is_a_statement_that_cannot_contradict_the_record() {
     .await
     .unwrap();
 
-    let s = allergies::assert_none_known(&db, &p, 0, "dr", Some("asked the patient"), true)
+    let s = allergies::assert_none_known(&db, &p, 0, "dr", Some("asked the patient"), true, true)
         .await
         .unwrap();
     assert_eq!(
@@ -193,7 +193,7 @@ async fn no_known_allergies_is_a_statement_that_cannot_contradict_the_record() {
     ));
     // A stale statement write is a conflict.
     assert_eq!(
-        allergies::assert_none_known(&db, &p, 0, "dr2", None, true).await,
+        allergies::assert_none_known(&db, &p, 0, "dr2", None, true, true).await,
         Err(StoreError::Conflict { current: 1 })
     );
 
@@ -229,16 +229,16 @@ async fn no_known_allergies_is_a_statement_that_cannot_contradict_the_record() {
     );
 
     // Withdrawing needs a statement to withdraw, and the second statement is version 2.
-    let again = allergies::assert_none_known(&db, &p, 1, "dr", None, true)
+    let again = allergies::assert_none_known(&db, &p, 1, "dr", None, true, true)
         .await
         .unwrap();
     assert_eq!(again.version, 2);
-    let gone = allergies::assert_none_known(&db, &p, 2, "dr", None, false)
+    let gone = allergies::assert_none_known(&db, &p, 2, "dr", None, false, true)
         .await
         .unwrap();
     assert!(!gone.no_known_allergies);
     assert!(matches!(
-        allergies::assert_none_known(&db, &p, 3, "dr", None, false).await,
+        allergies::assert_none_known(&db, &p, 3, "dr", None, false, true).await,
         Err(StoreError::BadQuery(_))
     ));
 }
@@ -359,7 +359,7 @@ async fn allergy_tables_cannot_be_changed_or_removed() {
     let a = allergies::create(&db, &p, "n", None, &rec("Dust", Status::Active, None))
         .await
         .unwrap();
-    allergies::assert_none_known(&db, &patient(&db).await, 0, "dr", None, true)
+    allergies::assert_none_known(&db, &patient(&db).await, 0, "dr", None, true, true)
         .await
         .unwrap();
     for sql in [

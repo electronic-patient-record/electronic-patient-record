@@ -666,6 +666,13 @@ declined_refusal_current,state,none,Recorded or entered in error,record,release
 declined_refusal_current,ground,preference,The ground on which a refusal of disclosure was declined,record,generalise
 declined_refusal_current,pack_version,none,The version of the tenant's disclosure pack that allowed it,record,release
 declined_refusal_current,body,preference,Who declined a refusal of disclosure and why; when and how the patient was told; how to complain,record,map
+unseen_writes,unseen_write_id,none,Row number,record,release
+unseen_writes,patient_id,identifier,Links a record to the patient,record,pseudonymise
+unseen_writes,kind,preference,The kind of record written while the patient's refusal closed it to the writer: so it says that they refused,record,generalise
+unseen_writes,entry_id,none,The entry that was written (the patient's own id where there is one of the kind),record,pseudonymise
+unseen_writes,version,none,The version that was written,record,release
+unseen_writes,author,staff-identifier,Who wrote the version,record,exclude
+unseen_writes,recorded_at,none,When the version was written,record,date-shift
 speaker_versions,speaker_id,none,Random record id,record,pseudonymise
 speaker_versions,version,none,Version counter,record,release
 speaker_versions,patient_id,identifier,Links a record to the patient,record,pseudonymise

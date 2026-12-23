@@ -396,6 +396,11 @@ impl App {
             ctx.pool(),
             crate::write_answers::mw,
         ));
+        // And a reader is told what was written by somebody who could not see the record (H-108).
+        let router = router.layer(axum::middleware::from_fn_with_state(
+            ctx.pool(),
+            crate::written_unseen::mw,
+        ));
         // Then: `If-Match` becomes the body's `expected_version`, and one versioned record answers with an `ETag`
         // (PR-6).
         let router = router.layer(axum::middleware::from_fn(crate::rest_versions::mw));

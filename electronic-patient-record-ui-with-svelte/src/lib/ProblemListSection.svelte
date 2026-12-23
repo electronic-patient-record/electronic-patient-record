@@ -30,6 +30,7 @@
   } from "./problem-list.js";
   import { withheldText } from "./relative-history.js";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
   import WriteUnseen from "./WriteUnseen.svelte";
 
   let {
@@ -239,6 +240,7 @@
                 all,
               )}
               {#if s.patient_id !== patientId}· {TEXT.refusalFromMerged}{/if}
+              <WrittenUnseen of={s} />
               {#key s.version}
                 <EntryHistory
                   {patientId}

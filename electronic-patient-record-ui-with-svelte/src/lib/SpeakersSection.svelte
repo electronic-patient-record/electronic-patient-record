@@ -26,6 +26,7 @@
     type Summary,
   } from "./speakers.js";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
   import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
@@ -254,6 +255,7 @@
               {#if powerText(r.speaker)}· {powerText(r.speaker)}{/if}
               {#if r.speaker.covers}· {TEXT.wsCovers}: {r.speaker.covers}{/if}
               {#if r.from_merged_record}· {TEXT.refusalFromMerged}{/if}
+              <WrittenUnseen of={r} />
               {#if r.speaker.late_entry}
                 <p data-testid="late-entry">
                   {lateEntryText(r.speaker.late_entry)}

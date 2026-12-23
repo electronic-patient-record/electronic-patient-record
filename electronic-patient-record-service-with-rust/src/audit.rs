@@ -640,6 +640,15 @@ async fn append_row(
     .map_err(err)?
     .ok_or_else(|| AuditError("insert returned no row".into(), false))?;
     let id: i64 = row.try_get("id").map_err(err)?;
+    // What was written by somebody who may not see it is marked for whoever may (H-108), with the write or not at all.
+    if event.outcome == 0
+        && matches!(event.action, Action::Create | Action::Update)
+        && crate::written_unseen::noted()
+    {
+        crate::written_unseen::record(&mut tx, event)
+            .await
+            .map_err(err)?;
+    }
     tx.commit().await.map_err(err)?;
     Ok(id)
 }

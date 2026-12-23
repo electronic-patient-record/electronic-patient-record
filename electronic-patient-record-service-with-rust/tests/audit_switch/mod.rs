@@ -94,7 +94,7 @@ pub const LOGIN_ON: [&str; 5] = [
 pub static DRIVEN: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
 /// Every table a write route changes.
-pub const STORES: [&str; 40] = [
+pub const STORES: [&str; 41] = [
     "patient_versions",
     "consent_versions",
     "relationship_versions",
@@ -132,6 +132,7 @@ pub const STORES: [&str; 40] = [
     "asking_now_versions",
     "declined_refusal_versions",
     "disclosure_versions",
+    "unseen_writes",
     "speaker_versions",
     "implant_versions",
     "export_jobs",

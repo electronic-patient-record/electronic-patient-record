@@ -484,6 +484,86 @@ const NOT_WALKED: &[(&str, &str)] = &[
     ),
 ];
 
+/// Writes that leave no mark of having been written unseen (H-108), with why.
+const NOT_MARKED: &[(&str, &str)] = &[
+    (
+        "POST /api/patients/{id}/problems/{problem_id}/labels",
+        "a label is a mark on an entry and writes no version of it",
+    ),
+    (
+        "POST /api/patients/{id}/relative-history/{entry_id}/labels",
+        "a label is a mark on an entry and writes no version of it",
+    ),
+    (
+        "POST /api/patients/{id}/compatibility-typing/{typing_id}/labels",
+        "a label is a mark on an entry and writes no version of it",
+    ),
+    (
+        "POST /api/patients/{id}/referrals/{referral_id}/suspicion",
+        "a suspicion has no entry of its own: the referral shows it with who raised it",
+    ),
+    (
+        "PUT /api/patients/{id}/referrals/{referral_id}/suspicion",
+        "a suspicion has no entry of its own: the referral shows it with who raised it",
+    ),
+    (
+        "POST /api/patients/{id}/referrals/{referral_id}/suspicion/outcome",
+        "a suspicion has no entry of its own: the referral shows it with who raised it",
+    ),
+    (
+        "POST /api/patients/{id}/referrals/{referral_id}/suspicion/outcome/entered-in-error",
+        "a suspicion has no entry of its own: the referral shows it with who raised it",
+    ),
+    (
+        "POST /api/patients/{id}/results/{result_id}/sign-off",
+        "a signature is on a version and writes none",
+    ),
+    (
+        "PUT /api/patients/{id}/photo",
+        "a photo repeats and contradicts nothing",
+    ),
+    (
+        "POST /api/patients/{id}/photo/withdraw",
+        "a photo repeats and contradicts nothing",
+    ),
+    (
+        "POST /api/patients/{id}/consents",
+        "a refusal does not close it: whoever writes it can read it",
+    ),
+    (
+        "POST /api/patients/{id}/declined-refusals",
+        "a refusal does not close it: whoever writes it can read it",
+    ),
+    (
+        "POST /api/patients/{id}/declined-refusals/{decline_id}/entered-in-error",
+        "a refusal does not close it: whoever writes it can read it",
+    ),
+    (
+        "PUT /api/patients/{id}/consents/{consent_id}",
+        "a refusal does not close it: whoever writes it can read it",
+    ),
+    (
+        "POST /api/patients/{id}/relationships",
+        "a refusal does not close it: whoever writes it can read it",
+    ),
+    (
+        "PUT /api/patients/{id}/relationships/{relationship_id}",
+        "a refusal does not close it: whoever writes it can read it",
+    ),
+    (
+        "POST /api/patients/{id}/disclosures",
+        "a refusal does not close it: whoever writes it can read it",
+    ),
+    (
+        "POST /api/patients/{id}/disclosures/{disclosure_id}/told",
+        "a refusal does not close it: whoever writes it can read it",
+    ),
+    (
+        "POST /api/patients/{id}/disclosures/{disclosure_id}/entered-in-error",
+        "a refusal does not close it: whoever writes it can read it",
+    ),
+];
+
 /// A route with each parameter after the patient's id as `{}`: two routes name a parameter differently from this list.
 fn shape(route: &str) -> String {
     let (start, rest) = route.split_once("{id}").unwrap_or((route, ""));
@@ -515,6 +595,22 @@ fn every_route_that_writes_about_a_patient_is_walked_with_a_refusal_in_force() {
         "a new write: add it to `writes`, so that a refusal of disclosure is proved not to stop it"
     );
     assert_eq!(walked.len(), served.len(), "a route is listed twice");
+}
+
+/// The ids of the entries that an answer says were written unseen, however deep.
+fn said_unseen(answer: &Value, ids: &mut BTreeSet<String>) {
+    match answer {
+        Value::Array(items) => items.iter().for_each(|v| said_unseen(v, ids)),
+        Value::Object(entry) => {
+            if entry.get("written_unseen") == Some(&json!(true))
+                && let Some(id) = entry.get("id").and_then(Value::as_str)
+            {
+                ids.insert(id.to_lowercase());
+            }
+            entry.values().for_each(|v| said_unseen(v, ids));
+        }
+        _ => {}
+    }
 }
 
 const CLINICIAN: &str = "0c4f1e2a-0000-4000-8000-0000000009c1";
@@ -600,6 +696,13 @@ async fn staff_write_every_kind_of_entry_for_a_patient_who_refuses_disclosure() 
         let (status, text) = call(&admin, "POST", &format!("{p}/consents"),
             Some(json!({ "consent": { "kind": "general", "status": "active", "provisions": [{ "effect": "deny" }] } })), None).await;
         assert_eq!(status, StatusCode::CREATED, "{text}");
+        let refusal = serde_json::from_str::<Value>(&text).unwrap()["id"].as_str().unwrap().to_string();
+        let marks = async || -> i64 {
+            sqlx::query_scalar("SELECT count(*) FROM unseen_writes WHERE patient_id = $1::uuid")
+                .bind(&id).fetch_one(&ctx.pool()).await.unwrap()
+        };
+        assert_eq!(marks().await, 0, "what was written before the refusal was written by somebody who could see");
+        let mut unmarked = Vec::new();
         let closed = async || {
             for path in [p.clone(), format!("{p}/allergies"), format!("{p}/observations"), format!("{p}/problems")] {
                 let (status, text) = call(&clinician, "GET", &path, None, None).await;
@@ -613,6 +716,7 @@ async fn staff_write_every_kind_of_entry_for_a_patient_who_refuses_disclosure() 
         let mut ids: BTreeMap<&str, String> = BTreeMap::from([("id", id.clone())]);
         let fill = |text: &str, ids: &BTreeMap<&str, String>| ids.iter().fold(text.to_string(), |t, (name, value)| t.replace(&format!("{{{name}}}"), value));
         for (who, method, route, gives, body) in writes() {
+            let before = marks().await;
             let path = fill(route, &ids);
             let who = if who == Admin { &admin } else { &clinician };
             let auth = (HeaderName::from_static("authorization"), who.clone());
@@ -646,6 +750,10 @@ async fn staff_write_every_kind_of_entry_for_a_patient_who_refuses_disclosure() 
             if !status.is_success() {
                 wrong.push(format!("{status} {method} {route}: {text}"));
             }
+            let route_name = format!("{method} {route}");
+            if (marks().await > before) == NOT_MARKED.iter().any(|(r, _)| *r == route_name) {
+                unmarked.push(route_name);
+            }
             if !gives.is_empty() {
                 let made = serde_json::from_str::<Value>(&text).ok().and_then(|v| v["id"].as_str().map(str::to_string));
                 ids.insert(gives, made.unwrap_or_else(|| uuid::Uuid::new_v4().to_string()));
@@ -662,6 +770,7 @@ async fn staff_write_every_kind_of_entry_for_a_patient_who_refuses_disclosure() 
             wrong.push(format!("closing a task gives out what the refusal closes: {text}"));
         }
         assert!(wrong.is_empty(), "a refusal of disclosure stopped a write:\n{}", wrong.join("\n"));
+        assert!(unmarked.is_empty(), "written unseen and not marked, or listed in NOT_MARKED and marked:\n{}", unmarked.join("\n"));
 
         // A lost answer: the same create again is told that it was written, and is given nothing of it.
         let reading = json!({ "observation": { "code": "8867-4", "value": 71.0, "unit": "/min",
@@ -675,7 +784,64 @@ async fn staff_write_every_kind_of_entry_for_a_patient_who_refuses_disclosure() 
         assert_eq!(again["already_written"], true, "{text}");
         assert!(!text.contains("8867-4"), "{text}");
 
+        // "No known allergies", said by somebody who may not read them, is kept and does not tell them what is there.
+        let (status, text) = call(&clinician, "POST", &format!("{p}/allergies"),
+            Some(json!({ "allergy": { "substance": "cefalexin", "status": "active" } })), None).await;
+        assert_eq!(status, StatusCode::CREATED, "{text}");
+        let stated: i32 = sqlx::query_scalar("SELECT coalesce(max(version), 0) FROM allergy_assertion_versions WHERE patient_id = $1::uuid")
+            .bind(&id).fetch_one(&ctx.pool()).await.unwrap();
+        let (status, text) = call(&clinician, "PUT", &format!("{p}/allergy-statement"),
+            Some(json!({ "none_known": true, "expected_version": stated })), None).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
         closed().await;
+
+        // The refusal is withdrawn. Whoever reads is told of each entry whose current version was written unseen.
+        let (status, text) = call(&admin, "PUT", &format!("{p}/consents/{refusal}"),
+            Some(json!({ "consent": { "kind": "general", "status": "inactive", "provisions": [{ "effect": "deny" }] },
+                "expected_version": 1, "reason": "changed their mind" })), None).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        let marked: BTreeSet<(String, String)> = sqlx::query_as(
+            "SELECT DISTINCT kind, entry_id::text FROM unseen_writes WHERE patient_id = $1::uuid")
+            .bind(&id).fetch_all(&ctx.pool()).await.unwrap().into_iter().collect();
+        let mut said = BTreeSet::new();
+        for (method, route, ..) in TABLE.iter().filter(|(m, r, ..)| *m == "GET" && r.starts_with("/api/patients/{id}")) {
+            if route.matches('{').count() > 1 {
+                continue;
+            }
+            for who in [&clinician, &admin] {
+                let (_, text) = call(who, method, &route.replace("{id}", &id), None, None).await;
+                said_unseen(&serde_json::from_str(&text).unwrap_or_default(), &mut said);
+            }
+        }
+        let unsaid: Vec<_> = marked.iter().filter(|(kind, entry)| !kind.ends_with("/statement") && !said.contains(entry)).collect();
+        assert!(unsaid.is_empty(), "written unseen, and no reader is told: {unsaid:?}");
+
+        // The allergy stands above the later statement, and both say how they were written.
+        let (_, text) = call(&clinician, "GET", &format!("{p}/allergies"), None, None).await;
+        let list: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(list["summary"]["state"], "active", "{text}");
+        assert_eq!(list["statement"]["written_unseen"], true, "{text}");
+        let cefalexin = list["allergies"].as_array().unwrap().iter().find(|a| a["allergy"]["substance"] == "cefalexin").unwrap();
+        assert_eq!(cefalexin["written_unseen"], true, "{text}");
+        let (_, text) = call(&clinician, "GET", &format!("/fhir/R4/AllergyIntolerance?patient={id}"), None, None).await;
+        assert!(text.contains("written-unseen"), "{text}");
+
+        // Counted by kind, and never by patient (DR-14).
+        let figures = electronic_patient_record::metrics::render().unwrap();
+        let counted = "epr_unseen_writes_total{kind=\"AllergyIntolerance\"} ";
+        assert!(figures.contains(counted) && !figures.contains(&id.to_string()), "{figures}");
+
+        // Somebody who can see the record changes it: that version has no mark. Nor has a new entry.
+        let before = marks().await;
+        let entry = cefalexin["id"].as_str().unwrap();
+        let (status, text) = call(&clinician, "PUT", &format!("{p}/allergies/{entry}"),
+            Some(json!({ "allergy": { "substance": "cefalexin", "status": "active", "reaction": "rash" }, "expected_version": 1 })), None).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        let (_, text) = call(&clinician, "GET", &format!("{p}/allergies"), None, None).await;
+        let list: Value = serde_json::from_str(&text).unwrap();
+        let cefalexin = list["allergies"].as_array().unwrap().iter().find(|a| a["allergy"]["substance"] == "cefalexin").unwrap();
+        assert_eq!(cefalexin.get("written_unseen"), None, "{text}");
+        assert_eq!(marks().await, before);
     })
     .await;
 }

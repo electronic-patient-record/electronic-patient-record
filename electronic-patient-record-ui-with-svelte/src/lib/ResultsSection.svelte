@@ -19,6 +19,7 @@
     type ResultView,
   } from "./results.js";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
 
   let {
     patientId,
@@ -75,6 +76,7 @@
 {#snippet one(r: ResultView)}
   {@const now = r.current.result}
   <li>
+    <WrittenUnseen of={r} />
     {#if r.sign_off === "changed-since-sign-off"}
       <strong>{TEXT.resChanged}</strong><br />
     {/if}

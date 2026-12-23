@@ -781,6 +781,8 @@ export const DE: Strings = {
     "Geben Sie jedes Ende des Bereichs als Zahl an, oder lassen Sie es leer.",
   vitalsNone:
     "Keine Vitalwerte in diesem System erfasst. Das heißt nicht, dass keine gemessen wurden.",
+  writtenUnseen:
+    "Von jemandem geschrieben, der die Akte nicht sehen konnte. Es kann wiederholen, was hier steht, oder ihm widersprechen.",
   writeUnseen:
     "Die Patientin oder der Patient hat abgelehnt, dass Ihnen dies gezeigt wird. Sie können trotzdem dokumentieren. Möglicherweise ist bereits etwas dokumentiert, das Sie nicht sehen können.",
   vitalsNotShown:

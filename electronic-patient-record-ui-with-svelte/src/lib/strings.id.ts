@@ -765,6 +765,8 @@ export const ID: Strings = {
     "Tulis setiap ujung rentang sebagai angka, atau biarkan kosong.",
   vitalsNone:
     "Tidak ada tanda vital yang dicatat dalam sistem ini. Ini tidak berarti tidak ada yang diukur.",
+  writtenUnseen:
+    "Ditulis oleh orang yang tidak dapat melihat rekam medis. Isinya mungkin mengulang atau bertentangan dengan yang ada di sini.",
   writeUnseen:
     "Pasien menolak hal ini ditampilkan kepada Anda. Anda tetap dapat mencatat. Mungkin sudah ada catatan yang tidak dapat Anda lihat.",
   vitalsNotShown:

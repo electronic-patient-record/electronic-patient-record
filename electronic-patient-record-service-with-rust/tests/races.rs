@@ -187,7 +187,9 @@ fn states_none(
     p: &str,
 ) -> tokio::task::JoinHandle<Result<allergies::Assertion, StoreError>> {
     let (db, p) = (db.clone(), p.to_string());
-    tokio::spawn(async move { allergies::assert_none_known(&db, &p, 0, "dr-2", None, true).await })
+    tokio::spawn(
+        async move { allergies::assert_none_known(&db, &p, 0, "dr-2", None, true, true).await },
+    )
 }
 
 fn refused_as_active(got: Result<allergies::Assertion, StoreError>) {
@@ -250,7 +252,7 @@ async fn an_allergy_recorded_while_none_known_is_being_stated_waits_and_then_out
     let db = db().await;
     let p = patient(&db).await;
     let mut first = db.begin().await.unwrap();
-    allergies::assert_none_known(&mut *first, &p, 0, "dr-2", None, true)
+    allergies::assert_none_known(&mut *first, &p, 0, "dr-2", None, true, true)
         .await
         .unwrap();
     let (other, at) = (db.clone(), p.clone());
@@ -296,7 +298,7 @@ async fn a_merge_waits_while_none_known_is_being_stated_and_its_allergy_then_out
         .await
         .unwrap();
     let mut first = db.begin().await.unwrap();
-    allergies::assert_none_known(&mut *first, &target, 0, "dr-2", None, true)
+    allergies::assert_none_known(&mut *first, &target, 0, "dr-2", None, true, true)
         .await
         .unwrap();
     let (other, t, s) = (db.clone(), target.clone(), source.clone());

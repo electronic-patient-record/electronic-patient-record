@@ -771,6 +771,8 @@ export const FR: Strings = {
     "Indiquez chaque borne de la plage sous la forme d'un nombre, ou laissez-la vide.",
   vitalsNone:
     "Aucun signe vital enregistré dans ce système. Cela ne signifie pas qu'aucun n'a été relevé.",
+  writtenUnseen:
+    "Écrit par une personne qui ne pouvait pas voir le dossier. Cela peut répéter ou contredire ce qui figure ici.",
   writeUnseen:
     "Le patient a refusé que ceci vous soit montré. Vous pouvez tout de même enregistrer. Il se peut qu’un élément que vous ne voyez pas soit déjà enregistré.",
   vitalsNotShown:

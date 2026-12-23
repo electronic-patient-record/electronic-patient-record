@@ -169,7 +169,10 @@ pub async fn authorize_mw(State(authz): State<Authz>, req: Request, next: Next) 
                 std::sync::Mutex::new(None),
                 audit::ACTOR.scope(
                     actor,
-                    audit::ORIGIN.scope(origin, authorize_inner(authz, req, next)),
+                    crate::written_unseen::UNSEEN.scope(
+                        std::sync::atomic::AtomicBool::new(false),
+                        audit::ORIGIN.scope(origin, authorize_inner(authz, req, next)),
+                    ),
                 ),
             ),
         )

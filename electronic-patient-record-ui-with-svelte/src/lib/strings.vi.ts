@@ -752,6 +752,8 @@ export const VI: Strings = {
   vitalRangeInvalid: "Hãy nhập mỗi đầu của khoảng là một số, hoặc để trống.",
   vitalsNone:
     "Không có dấu hiệu sinh tồn nào được ghi nhận trong hệ thống này. Điều này không có nghĩa là chưa đo.",
+  writtenUnseen:
+    "Do người không xem được hồ sơ viết. Nội dung có thể lặp lại hoặc mâu thuẫn với những gì có ở đây.",
   writeUnseen:
     "Bệnh nhân đã từ chối cho quý vị xem nội dung này. Quý vị vẫn có thể ghi nhận. Có thể đã có nội dung được ghi nhận mà quý vị không thấy được.",
   vitalsNotShown:

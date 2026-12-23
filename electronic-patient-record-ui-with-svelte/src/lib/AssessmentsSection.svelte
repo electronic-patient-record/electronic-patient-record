@@ -27,6 +27,7 @@
   import { newIdempotencyKey } from "./idempotency.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
 
   let {
     patientId,
@@ -210,6 +211,7 @@
               .replace("{author}", () => a.author)
               .replace("{when}", () => siteWhenText(a.recorded_at, siteZone))}
             {#if a.patient_id !== patientId}· {TEXT.refusalFromMerged}{/if}
+            <WrittenUnseen of={a} />
             {#if a.late_entry}
               <p data-testid="late-entry">{lateEntryText(a.late_entry)}</p>
             {/if}

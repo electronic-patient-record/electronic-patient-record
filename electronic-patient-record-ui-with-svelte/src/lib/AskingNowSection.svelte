@@ -20,6 +20,7 @@
     type Listed,
   } from "./asking-now.js";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
   import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
@@ -294,6 +295,7 @@
               {#if r.asked.accepted}· {TEXT.anAccepted}: {r.asked.accepted}{/if}
               {#if r.asked.leaving_against_advice}· {TEXT.anLeaving}{/if}
               {#if r.from_merged_record}· {TEXT.refusalFromMerged}{/if}
+              <WrittenUnseen of={r} />
               {#if r.state !== "entered-in-error" && r.pack_gaps && r.pack_gaps.length > 0}
                 <p>
                   {TEXT.anPackGaps}

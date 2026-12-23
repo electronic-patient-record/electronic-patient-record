@@ -686,6 +686,7 @@ export const ZH_TW: Strings = {
   vitalValueInvalid: "請以數字填寫數值。",
   vitalRangeInvalid: "範圍的每一端請填寫數字，或留空。",
   vitalsNone: "此係統中沒有生命體徵記錄。這並不表示沒有測量過。",
+  writtenUnseen: "由無法查看紀錄的人填寫。內容可能與此處已有的重複或矛盾。",
   writeUnseen:
     "患者已拒絕向您顯示此內容。您仍可以記錄。可能已有您看不到的記錄。",
   vitalsNotShown: "生命體徵不向您的角色顯示。這並不表示沒有記錄。",

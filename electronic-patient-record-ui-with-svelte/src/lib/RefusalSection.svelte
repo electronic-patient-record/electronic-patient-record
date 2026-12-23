@@ -20,6 +20,7 @@
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import { typedInstant } from "./vitals.js";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
   import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
@@ -288,6 +289,7 @@
               · {lateEntryText(r.refusal.late_entry)}
             </span>
           {/if}
+          <WrittenUnseen of={r} />
           <button type="button" onclick={() => startChange(r, "doubt")}>
             {TEXT.rfDoubt}
           </button>

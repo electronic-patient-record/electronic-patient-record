@@ -15,7 +15,7 @@
 
 use super::common::{
     Access, AsAtQuery, LEFT_OUT, RECONSTRUCTION, audit_resource, authorize, begin, commit,
-    purpose_of, with_records,
+    purpose_of, refusal_withholds, with_records,
 };
 use crate::allergies::{self as store, AllergyRecord, Status};
 use crate::api_error::ApiError;
@@ -502,6 +502,19 @@ pub(super) async fn statement(
     {
         return r.into_response();
     }
+    let unseen = match refusal_withholds(
+        &ctx.pool(),
+        &headers,
+        &agent,
+        &subject,
+        Resource::AllergyIntolerance,
+        &patient,
+    )
+    .await
+    {
+        Ok(unseen) => unseen,
+        Err(r) => return r.into_response(),
+    };
     let mut tx = match begin(&ctx.pool()).await {
         Ok(t) => t,
         Err(r) => return r.into_response(),
@@ -513,6 +526,7 @@ pub(super) async fn statement(
         &agent.0,
         request.reason.as_deref(),
         request.none_known,
+        !unseen,
     )
     .await
     {

@@ -179,6 +179,10 @@ export const errorsIn = (body: unknown): string | null =>
 export const mayWrite = (status: number, body: unknown): boolean =>
   status === 403 && field(body, "may_write") === true;
 
+/** Whether an entry says that its current version was written by somebody who could not see the record (H-108). */
+export const writtenUnseen = (entry: unknown): boolean =>
+  field(entry, "written_unseen") === true;
+
 /** Whether a 403 to a write sent again says that it was already written: done, and not shown again. */
 export const alreadyWritten = (status: number, body: unknown): boolean =>
   status === 403 && field(body, "already_written") === true;

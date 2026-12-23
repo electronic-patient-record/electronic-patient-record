@@ -26,6 +26,7 @@
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import SuspicionView from "./SuspicionView.svelte";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
   import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
@@ -210,6 +211,7 @@
               {siteZone}
               {entryZone}
             />
+            <WrittenUnseen of={r} />
             {#each r.next as n (n.event)}
               <button
                 disabled={busy.on}

@@ -189,6 +189,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -277,6 +281,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -489,6 +497,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -779,6 +791,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -2738,6 +2754,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -3826,6 +3846,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -4449,6 +4473,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -4691,6 +4719,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -4920,6 +4952,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -5398,6 +5434,10 @@
           "version": {
             "description": "1 when merged; 2 when unmerged.",
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -5591,6 +5631,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -6120,6 +6164,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -7124,6 +7172,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -7592,6 +7644,10 @@
           "version": {
             "description": "1 for the first version.",
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -7622,6 +7678,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -7664,6 +7724,10 @@
           "version": {
             "description": "1 when recorded; 2 when marked entered in error.",
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -7812,6 +7876,10 @@
           "version": {
             "description": "1 as recorded, 2 once marked entered in error.",
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -7841,6 +7909,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -7890,6 +7962,10 @@
           "version": {
             "description": "1 when recorded; 2 when marked entered in error.",
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -7935,6 +8011,10 @@
           "version": {
             "description": "1 when recorded; one more for each later step.",
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -7966,6 +8046,10 @@
           "version": {
             "description": "1 for the hazard as raised.",
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8005,6 +8089,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8048,6 +8136,10 @@
           "version": {
             "description": "1 when recorded; 2 when marked entered in error.",
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8162,6 +8254,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8213,6 +8309,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8265,6 +8365,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8369,6 +8473,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8400,6 +8508,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8446,6 +8558,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8498,6 +8614,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8539,6 +8659,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8580,6 +8704,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8697,6 +8825,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8743,6 +8875,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -8795,6 +8931,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -9605,6 +9745,10 @@
           "version": {
             "description": "1 as made; 2 once closed or cancelled.",
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -9997,6 +10141,10 @@
           "version": {
             "description": "1 as made; 2 once closed or cancelled.",
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [
@@ -10050,6 +10198,10 @@
           },
           "version": {
             "type": "integer"
+          },
+          "written_unseen": {
+            "const": true,
+            "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."
           }
         },
         "required": [

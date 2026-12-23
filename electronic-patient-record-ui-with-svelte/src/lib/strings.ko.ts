@@ -750,6 +750,8 @@ export const KO: Strings = {
   vitalRangeInvalid: "범위의 각 끝을 숫자로 입력하거나 비워 두십시오.",
   vitalsNone:
     "이 시스템에 기록된 활력 징후가 없습니다. 측정하지 않았다는 뜻은 아닙니다.",
+  writtenUnseen:
+    "기록을 볼 수 없는 사람이 작성했습니다. 여기 있는 내용과 중복되거나 모순될 수 있습니다.",
   writeUnseen:
     "환자가 이 내용을 귀하에게 표시하는 것을 거부했습니다. 그래도 기록할 수 있습니다. 귀하가 볼 수 없는 내용이 이미 기록되어 있을 수 있습니다.",
   vitalsNotShown:

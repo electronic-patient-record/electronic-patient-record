@@ -590,6 +590,9 @@ pub async fn statement(
 /// the statement version the caller last saw (0 for none). Refused while an active allergy is
 /// recorded: it would contradict the record.
 ///
+/// `sees` is whether the caller may read the allergies. One who may not is not told how many there are: the statement is
+/// kept, marked as written unseen (H-108), and [`summarise`] puts an active allergy above it.
+///
 /// # Errors
 ///
 /// [`StoreError::NotFound`], [`StoreError::Conflict`], [`StoreError::BadQuery`].
@@ -600,6 +603,7 @@ pub async fn assert_none_known(
     author: &str,
     reason: Option<&str>,
     none_known: bool,
+    sees: bool,
 ) -> Result<Assertion, StoreError> {
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let db = &mut *conn;
@@ -620,7 +624,7 @@ pub async fn assert_none_known(
             .iter()
             .filter(|a| a.allergy.status == Status::Active)
             .count();
-        if active > 0 {
+        if active > 0 && sees {
             return Err(StoreError::BadQuery(format!(
                 "{active} active allergy record(s) exist: end them first, or do not state that there are none"
             )));

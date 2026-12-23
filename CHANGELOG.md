@@ -2,6 +2,15 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - An entry written by somebody who could not see the record says so (H-108, DR-14)
+
+- **Added:** when staff write while the patient's refusal keeps them from reading that kind of record, the service marks that version. Whoever reads it later is told that its writer could not see the record and that it may repeat or contradict what is there: `written_unseen: true` in the API, a `meta.tag` in FHIR, and a line on the patient page and in its banner. The writer is not asked and cannot leave it out. The next version written by somebody who can see the record has no mark.
+- **Added:** `epr_unseen_writes_total` counts these versions by kind, never by patient, and measure M-19 is about them.
+- **Fixed:** somebody who may not read a patient's allergies and stated that none are known was told how many active allergies there are. They are now told nothing: the statement is kept and marked, and the summary still puts an active allergy above it.
+- **Before upgrading:** migration `20261223000062_unseen_writes.sql` adds a table and cannot be undone by rolling back.
+- **Clinical risk:** **Yes (H-108, H-006).** A reader is warned about an entry that may be a repeat, a contradiction, or an old address. A "none known" stated unseen can now stand beside an active allergy, as a marked statement that the summary overrules.
+- **Not done / not verified:** The mark is not in lists across patients, exports, events or HL7 messages, nor on older versions in an entry's history. Labels, photos, sign-offs, suspicions and messages from a feed have none, and nothing written before today has one. The writer is still not told that the same thing is already recorded, and nobody is asked to check a marked entry. The words are machine-translated and unreviewed. H-108 stays open: no Clinical Safety Officer has reviewed it.
+
 ## 2026-12-23 - The patient page keeps its forms when a refusal closes a list (DR-20, in part, H-107)
 
 - **Added:** when only the patient's refusal of disclosure closes a list, twelve sections of the patient page (allergies, vital signs, problems, relatives, referrals, the watch list, implants, needs, who speaks, asking now, decision ability, refusals of treatment) keep the form for a new entry. They say that something the reader cannot see may already be recorded, never "none". The API's 403 says `may_write: true` to staff who treat the patient. Brought with its tests from the sibling Electronic Health Record project.

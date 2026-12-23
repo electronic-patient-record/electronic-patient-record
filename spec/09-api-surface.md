@@ -100,8 +100,16 @@ as a read is. An entry is changed by the id its writer gives, and one that a sec
 404. Closing a task answers its id, version and status only. A keyed create sent again is a 403 with `already_written: true`.
 A read that only the refusal closes is a 403 with `may_write: true` for staff who treat the patient and may record that kind, so that
 a screen can keep its form; anyone else gets the plain 403.
-`tests/refusal_writes.rs` and `tests/refusal_census.rs` drive every write route. **Not covered:** a rule that turns a change down can hint at what is
-there, such as "1 active allergy record(s) exist" to somebody who states that there are none. What a blind write costs is hazard H-108, and what is still lost is H-107.
+**Written unseen (H-108).** A version written while the refusal kept its writer from reading that kind is marked by the service, in the
+transaction of its audit row, in the append-only table `unseen_writes`; the writer neither asks for the mark nor can stop it. A read of
+one patient's record then has `written_unseen: true` on that entry, and on the statement that there are no allergies; under `/fhir/R4` and
+`/fhir/R5` the resource has the `meta.tag` `written-unseen` (`urn:epr:record-kind`). The mark is on that version only: a later change by
+somebody who can read clears it. `epr_unseen_writes_total{kind}` counts them. Messages from a feed are not marked, nor are labels,
+photos, sign-offs and suspicions. **Not said yet:** in lists across patients, exports, events and HL7 messages.
+Whoever may not read the allergies and states that there are none is not told how many there are: the statement is kept, and the summary
+puts an active allergy above it.
+`tests/refusal_writes.rs` and `tests/refusal_census.rs` drive every write route. **Not covered:** a refused change can still hint at what is
+there, such as the version number of that statement. What a blind write costs is hazard H-108, and what is still lost is H-107.
 A shared record, where the patient's choice about additions would apply, does not exist here.
 
 ### Error bodies

@@ -20,11 +20,11 @@ no network, database or compilation; counts are source lines, not test runs):
 | Service version | 0.3.0 | `version` in the service `Cargo.toml` |
 | Matcher version | 0.10.1 | `version` in the matcher `Cargo.toml` |
 | Front-end version | 0.3.0 | `version` in the front-end `package.json` |
-| Migrations | 61 | files named `*.sql` in `migrations` |
+| Migrations | 62 | files named `*.sql` in `migrations` |
 | Route registrations | 173 | `.add(` calls in `src/controllers/*.rs` |
-| Service tests | 1377, plus 375 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
+| Service tests | 1380, plus 375 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
 | Matcher tests | 160, plus 0 `#[ignore]`d | the same patterns in the matcher |
-| Front-end unit tests (vitest) | 676 | `it(` / `test(` lines in `tests/unit` |
+| Front-end unit tests (vitest) | 679 | `it(` / `test(` lines in `tests/unit` |
 | Front-end end-to-end tests (Playwright) | 225 | `test(` lines in `tests/e2e` |
 | Hazards | 108, of which 84 open and 0 accepted or closed; 82 name a test | `scripts/check-hazard-log.py --counts` |
 | Locales | 52 | entries of `LOCALES` in `src/lib/locales.ts` |
@@ -94,7 +94,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | AG | 2 | 14 |
 | QI | 28 | 52 |
 | RF | 2 | 10 |
-| DR | 1 | 19 |
+| DR | 2 | 18 |
 | DM | 0 | 5 |
 | PQ | 2 | 1 |
 | HO | 10 | 2 |
@@ -102,6 +102,6 @@ no network, database or compilation; counts are source lines, not test runs):
 | AR | 1 | 1 |
 | NA | 16 | 6 |
 | AC | 11 | 2 |
-| **Total** | **343** | **522** |
+| **Total** | **344** | **521** |
 
 <!-- generated:end -->

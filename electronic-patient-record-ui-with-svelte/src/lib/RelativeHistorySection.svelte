@@ -39,6 +39,7 @@
   } from "./relative-history.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
   import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
@@ -320,6 +321,7 @@
           <li>
             <strong>{relativeText(s.record)}</strong> · {findingText(s.record)}
             {#if s.patient_id !== patientId}· {TEXT.refusalFromMerged}{/if}
+            <WrittenUnseen of={s} />
             {#if s.record.late_entry}
               <p data-testid="late-entry">
                 {lateEntryText(s.record.late_entry)}

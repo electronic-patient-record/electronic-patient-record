@@ -21,6 +21,7 @@
   import { TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
   import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
@@ -157,6 +158,7 @@
         <li>
           <strong>{adjustmentName(a)}</strong>
           <p>{adjustmentDetail(a, siteZone)}</p>
+          <WrittenUnseen of={a} />
           {#if a.adjustment.late_entry}
             <p data-testid="late-entry">
               {lateEntryText(a.adjustment.late_entry)}

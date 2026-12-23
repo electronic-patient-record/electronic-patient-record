@@ -19,6 +19,7 @@
   } from "./death.js";
   import { TEXT } from "./i18n.js";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
 
   const busy = new Busy();
   let {
@@ -135,6 +136,7 @@
         <li>
           <strong>{assertionLine(a, siteZone)}</strong>
           <p>{TEXT.deathReasonOf} {a.assertion.reason}</p>
+          <WrittenUnseen of={a} />
           {#if open?.id === a.id}
             <form onsubmit={(e) => step(e, a)}>
               <p>

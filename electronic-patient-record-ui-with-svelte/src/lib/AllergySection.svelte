@@ -19,6 +19,7 @@
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import { noticeText } from "./vitals.js";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
   import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
@@ -165,6 +166,7 @@
               · {lateEntryText(a.allergy.late_entry)}
             </span>
           {/if}
+          <WrittenUnseen of={a} />
           {#each data.amendment_notices?.[a.id] ?? [] as n, i (i)}
             <p role="note">{noticeText(n)}</p>
           {/each}
@@ -250,6 +252,9 @@
 
   <!-- Nobody says "none known" of a list they cannot see. -->
   {#if data}
+    {#if data.statement?.no_known_allergies}
+      <WrittenUnseen of={data.statement} />
+    {/if}
     <p>
       {#if data.statement?.no_known_allergies}
         <button

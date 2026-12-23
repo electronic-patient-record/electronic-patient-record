@@ -216,6 +216,7 @@ pub(super) async fn create(
                 },
                 serde_json::json!({
                     "assessment": stored.id,
+                    "version": stored.version,
                     "form": stored.form.id,
                     "form_version": stored.form.version,
                 }),

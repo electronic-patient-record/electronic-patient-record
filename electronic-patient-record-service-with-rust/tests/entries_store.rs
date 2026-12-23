@@ -466,7 +466,7 @@ async fn the_allergies_as_at_a_time_keep_their_statement_and_banner() {
     let db = db().await;
     let p = patient(&db).await;
     let start = db_now(&db).await;
-    let said = allergies::assert_none_known(&db, &p, 0, "nurse-1", None, true)
+    let said = allergies::assert_none_known(&db, &p, 0, "nurse-1", None, true, true)
         .await
         .unwrap();
     let said_at = clock::parse_rfc3339(&said.recorded_at).unwrap();

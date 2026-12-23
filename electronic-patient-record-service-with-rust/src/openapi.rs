@@ -4217,6 +4217,7 @@ pub fn document_for(served: &[(String, String)]) -> Value {
     });
     state_array_limits(&mut document);
     state_versions(&mut document);
+    state_unseen(&mut document);
     document
 }
 
@@ -4275,6 +4276,27 @@ fn state_versions(document: &mut Value) {
                     etag.clone()
                 },
             );
+        }
+    }
+}
+
+/// Say on every entry that has an id, a version and an author that a read may mark it as written unseen (H-108): one layer
+/// adds it to them all (`written_unseen.rs`).
+fn state_unseen(document: &mut Value) {
+    let said = json!({"const": true, "description": "In a read: this version was written by somebody whose reading the patient's refusal of disclosure closed, so it may repeat or contradict what is there. Absent otherwise."});
+    let Some(schemas) = document
+        .pointer_mut("/components/schemas")
+        .and_then(Value::as_object_mut)
+    else {
+        return;
+    };
+    for schema in schemas.values_mut() {
+        if let Some(properties) = schema.get_mut("properties").and_then(Value::as_object_mut)
+            && ["id", "version", "author"]
+                .iter()
+                .all(|p| properties.contains_key(*p))
+        {
+            properties.insert(crate::written_unseen::FIELD.into(), said.clone());
         }
     }
 }

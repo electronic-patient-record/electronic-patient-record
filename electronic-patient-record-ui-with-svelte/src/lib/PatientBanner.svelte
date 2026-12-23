@@ -15,6 +15,7 @@
     stripAllergies,
     type AllergyLoad,
   } from "./allergies.js";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
   import { fetchBlob } from "./api.js";
   import { bannerDeath, type DeathLoad } from "./death.js";
   import { bannerAdjustments, type AdjustmentLoad } from "./adjustments.js";
@@ -163,6 +164,7 @@
     · {TEXT.bannerAge}: {age}
     {#if p.sex}· {TEXT.sexes[p.sex]}{/if}
   </p>
+  <WrittenUnseen of={stored} />
   {#if needsLine.kind === "needs"}
     <p><strong>{needsLine.text}</strong></p>
     {#if needsLine.overdue}<p>{needsLine.overdue}</p>{/if}

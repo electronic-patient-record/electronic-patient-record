@@ -51,15 +51,23 @@ pub fn reduced(answer: &Value) -> Value {
     Value::Object(out)
 }
 
-/// The patient a write is about: the one in the path, or the one its answer names.
-fn patient_of(path: &str, answer: &Value) -> Option<String> {
+/// The patient whose record a path is in.
+pub(crate) fn patient_in(path: &str) -> Option<String> {
     ["/api/patients/", "/fhir/R4/Patient/", "/fhir/R5/Patient/"]
         .iter()
         .find_map(|before| path.strip_prefix(before))
         .and_then(|rest| rest.split('/').next())
-        .or_else(|| answer.get("patient_id").and_then(Value::as_str))
         .and_then(crate::ids::uuid)
-        .map(|id| id.to_string())
+}
+
+/// The patient a write is about: the one in the path, or the one its answer names.
+fn patient_of(path: &str, answer: &Value) -> Option<String> {
+    patient_in(path).or_else(|| {
+        answer
+            .get("patient_id")
+            .and_then(Value::as_str)
+            .and_then(crate::ids::uuid)
+    })
 }
 
 /// The layer. It runs inside authorization and inside the idempotency keys, so the answer kept for a replay is the one

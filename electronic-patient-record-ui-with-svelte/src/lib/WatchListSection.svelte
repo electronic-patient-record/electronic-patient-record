@@ -21,6 +21,7 @@
   import { ltr, TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import Said from "./Said.svelte";
+  import WrittenUnseen from "./WrittenUnseen.svelte";
   import WriteUnseen from "./WriteUnseen.svelte";
 
   let {
@@ -159,6 +160,7 @@
                 ltr(e.until),
               )}{/if}
             <p>{TEXT.watchReason}: {e.reason}</p>
+            <WrittenUnseen of={e} />
             {#if e.late_entry}
               <p data-testid="late-entry">{lateEntryText(e.late_entry)}</p>
             {/if}

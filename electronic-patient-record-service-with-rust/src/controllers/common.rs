@@ -343,6 +343,15 @@ pub(super) async fn authorize_scoped(
             verdict = v;
         }
     }
+    // Whoever writes what the patient's refusal closes to them writes unseen, and the entry says so (H-108). An
+    // integration is no person who might have looked.
+    if !action.reads()
+        && let Some(id) = patient_id
+        && subject.roles.iter().any(|r| *r != policy::Role::Integrator)
+        && refusal_closes_to(db, agent, subject, resource, purpose, id).await?
+    {
+        crate::written_unseen::note();
+    }
     // A record merged into another is read-only: changes go to the surviving record. (Consent and
     // relationship changes are allowed, so a refusal on the old record can still be withdrawn.)
     if !action.reads()
@@ -694,10 +703,29 @@ pub(crate) async fn refusal_withholds(
     resource: Resource,
     patient_id: &str,
 ) -> Result<bool, ApiError> {
+    refusal_closes_to(
+        db,
+        agent,
+        subject,
+        resource,
+        purpose_of(headers)?,
+        patient_id,
+    )
+    .await
+}
+
+/// [`refusal_withholds`], for a purpose already read.
+async fn refusal_closes_to(
+    db: &PgPool,
+    agent: &Agent,
+    subject: &Subject,
+    resource: Resource,
+    purpose: Purpose,
+    patient_id: &str,
+) -> Result<bool, ApiError> {
     if !auth::authentication_enforced() || !refusal_closes(resource) {
         return Ok(false);
     }
-    let purpose = purpose_of(headers)?;
     let verdict = consent_verdicts(db, subject, purpose, resource, &[patient_id.to_string()])
         .await?
         .remove(&patient_id.to_lowercase());
