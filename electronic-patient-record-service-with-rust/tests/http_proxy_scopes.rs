@@ -67,7 +67,7 @@ async fn a_proxy_reads_only_what_its_terms_list_and_only_until_they_end() {
     let long = token("proxy", "0c4f1e2a-0000-4000-8000-0000000000b1");
     let short = token("proxy", "0c4f1e2a-0000-4000-8000-0000000000b2");
 
-    request_with::<App, _, _>(&settings, |server, _ctx| async move {
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
         let (ah, av) = bearer(&admin);
         let (lh, lv) = bearer(&long);
         let (sh, sv) = bearer(&short);
@@ -170,6 +170,18 @@ async fn a_proxy_reads_only_what_its_terms_list_and_only_until_they_end() {
         let mine = get("/api/me/patients".to_string()).await;
         assert_eq!(mine.status_code(), 200);
         assert!(mine.text().contains(&pid), "listed with identity scope");
+        // The proxy's reading of the list is in this patient's own log, by name of the patient (AD-16).
+        let seen = electronic_patient_record::audit::patient_log(
+            &electronic_patient_record::pool::Pool::pool(&ctx),
+            &pid,
+            "nobody",
+            &electronic_patient_record::audit::PatientLogFilter::default(),
+            100,
+        )
+        .await
+        .unwrap();
+        assert_eq!(seen.iter().filter(|r| r.resource.as_deref() == Some("Patient") && r.agent == sub_long).count(), 2,
+            "the record itself, then the list: {seen:?}");
         for path in [
             format!("/api/patients/{pid}/allergies"),
             format!("/api/patients/{pid}/photo"),

@@ -12,7 +12,9 @@
 //! break-glass. What a grant allows is the policy engine's decision (see `break_glass.rs` at the crate root).
 //! There is no real-time notification: the review queue and its count are what exist.
 
-use super::common::{Access, audit_resource, authorize, begin, commit, purpose_of, store_failure};
+use super::common::{
+    Access, audit_refused, audit_resource, authorize, begin, commit, purpose_of, store_failure,
+};
 use crate::api_error::ApiError;
 use crate::audit::{self, Action};
 use crate::auth::Agent;
@@ -140,6 +142,19 @@ async fn open(
         }
         Err(e) => {
             let _ = tx.rollback().await;
+            if let Err(r) = audit_refused(
+                &ctx.pool(),
+                &agent,
+                purpose,
+                Action::Create,
+                "BreakGlass",
+                None,
+                &e,
+            )
+            .await
+            {
+                return r.into_response();
+            }
             failure(e)
         }
     }
@@ -302,6 +317,19 @@ async fn review(
         }
         Err(e) => {
             let _ = tx.rollback().await;
+            if let Err(r) = audit_refused(
+                &ctx.pool(),
+                &agent,
+                purpose,
+                Action::Update,
+                "BreakGlass",
+                None,
+                &e,
+            )
+            .await
+            {
+                return r.into_response();
+            }
             failure(e)
         }
     }

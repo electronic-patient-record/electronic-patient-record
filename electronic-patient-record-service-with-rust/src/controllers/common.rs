@@ -594,6 +594,42 @@ pub(super) async fn audit_resource(
         .map_err(|e| audit_failed(&e))
 }
 
+/// Audit a refusal that the caller caused: nothing by that id, a stale version or a bad request. Any other failure adds no
+/// row. `patient_id` is given only when it is known to be a patient's (AD-18).
+///
+/// # Errors
+///
+/// The answer to give instead when the row cannot be written.
+pub(super) async fn audit_refused(
+    db: &PgPool,
+    agent: &Agent,
+    purpose: Purpose,
+    action: Action,
+    resource: &str,
+    patient_id: Option<&str>,
+    e: &StoreError,
+) -> Result<(), ApiError> {
+    if !matches!(
+        e,
+        StoreError::NotFound | StoreError::Conflict { .. } | StoreError::BadQuery(_)
+    ) {
+        return Ok(());
+    }
+    audit_resource(
+        db,
+        agent,
+        Access {
+            action,
+            outcome: 4,
+            purpose,
+            resource,
+            patient_id,
+        },
+        serde_json::json!({ "refused": e.refusal_kind() }),
+    )
+    .await
+}
+
 /// Whether the caller speaks as a patient or a proxy in this request, and not as staff: by the purpose they gave, or
 /// because they have no other role. One who is staff as well says which by the purpose (AD-14).
 pub(super) fn speaks_as_patient(subject: &Subject, purpose: Purpose) -> bool {

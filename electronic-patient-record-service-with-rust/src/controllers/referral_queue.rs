@@ -12,7 +12,9 @@
 //! belongs to no patient until it is matched. Every view, receipt and clearance is audited; the audit row names
 //! ids, kinds and states, never the message, a note or a reason. A write and its audit row are one transaction.
 
-use super::common::{Access, audit_resource, authorize, begin, commit, purpose_of, store_failure};
+use super::common::{
+    Access, audit_refused, audit_resource, authorize, begin, commit, purpose_of, store_failure,
+};
 use crate::api_error::ApiError;
 use crate::audit::Action;
 use crate::auth::Agent;
@@ -285,7 +287,22 @@ async fn read(
     };
     let entry = match queue::get(&ctx.pool(), &id).await {
         Ok(e) => e,
-        Err(e) => return failure(e),
+        Err(e) => {
+            if let Err(r) = audit_refused(
+                &ctx.pool(),
+                &agent,
+                purpose,
+                Action::Read,
+                "ReferralQueue",
+                None,
+                &e,
+            )
+            .await
+            {
+                return r.into_response();
+            }
+            return failure(e);
+        }
     };
     // Audit before the message text leaves.
     if let Err(r) = audit_resource(
@@ -342,6 +359,14 @@ async fn clear(
     match queue::clear(&mut *tx, &id, &agent.0, how, &request.reason).await {
         Ok(entry) => {
             let cleared = entry.cleared.clone();
+            // A hand match is a change about one patient, so their log holds it.
+            let patient = match cleared.as_ref().and_then(|c| c.referral_id.as_deref()) {
+                None => None,
+                Some(referral) => match crate::referrals_store::current(&mut *tx, referral).await {
+                    Ok(found) => Some(found.patient_id),
+                    Err(e) => return failure(e),
+                },
+            };
             if let Err(r) = audit_resource(
                 &mut *tx,
                 &agent,
@@ -350,7 +375,7 @@ async fn clear(
                     outcome: 0,
                     purpose,
                     resource: "ReferralQueue",
-                    patient_id: None,
+                    patient_id: patient.as_deref(),
                 },
                 // The way and the two ids, never the free-text reason or the message.
                 serde_json::json!({
@@ -374,6 +399,19 @@ async fn clear(
         }
         Err(e) => {
             let _ = tx.rollback().await;
+            if let Err(r) = audit_refused(
+                &ctx.pool(),
+                &agent,
+                purpose,
+                Action::Update,
+                "ReferralQueue",
+                None,
+                &e,
+            )
+            .await
+            {
+                return r.into_response();
+            }
             failure(e)
         }
     }

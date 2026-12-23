@@ -97,9 +97,42 @@ async fn a_merged_chart_is_audited_as_the_chart_that_was_opened() {
                     recorded.insert((id.clone(), path), r.json::<Value>()["id"].as_str().unwrap().to_string());
                 }
             }
+            // Kinds whose change was once recorded against the merged-in record.
+            let refused = |state: &str| json!({ "kind": "spoken-now", "treatment": "blood products", "if_life_at_risk": "not-stated",
+                "form": { "written": "no", "signed": "no", "witnessed": "no", "seen": "not-seen" },
+                "said_by": "patient", "identity": "certain", "state": state });
+            let mistake = json!({ "expected_version": 1, "reason": "wrong patient" });
+            let mut later = Vec::new();
+            let mut seen = Vec::new();
+            for (path, made, method, end, change) in [
+                ("implants", json!({ "implant": { "device": "a clip", "site": "brain", "implanted_on": "2010-01-01", "mri": "unsafe",
+                    "source": "operation note" } }), "PUT", "", json!({ "implant": { "device": "a clip", "site": "brain",
+                    "implanted_on": "2010-01-01", "removed_on": "2026-11-01", "mri": "unsafe", "source": "operation note" }, "expected_version": 1 })),
+                ("treatment-refusals", json!({ "refusal": refused("stands") }), "PUT", "",
+                    json!({ "refusal": refused("entered-in-error"), "expected_version": 1 })),
+                ("speakers", json!({ "speaker": { "role": "parent", "name": "Parent A", "paper": "not-seen",
+                    "views": [{ "about": "whether to give blood", "says": "agrees" }] } }), "PUT", "",
+                    json!({ "speaker": { "role": "parent", "name": "Parent A", "paper": "not-seen",
+                    "views": [{ "about": "whether to give blood", "says": "refuses" }] }, "expected_version": 1 })),
+                ("asking-now", json!({ "asked": { "offered": "admission", "explained": { "risks": "yes", "benefits": "yes",
+                    "alternatives": "not-known", "helped_by": "nobody" }, "refused": "to stay", "accepted": "a blood test",
+                    "told_may_change_mind": "yes", "in_private": "yes", "leaving_against_advice": false, "written": "yes",
+                    "signed": "no", "witnessed": "no", "at": "2026-12-01T09:00:00Z", "by": "Dr A" } }), "POST", "/entered-in-error", mistake.clone()),
+                ("decision-ability", json!({ "judgement": { "about": "whether to accept", "at": "2026-12-01T09:00:00Z", "conscious": "yes",
+                    "communicates": "speaks", "decides": "can", "help_given": ["time"], "because": "explained it back", "by": "Dr A" } }),
+                    "POST", "/entered-in-error", mistake.clone()),
+            ] {
+                let r = server.post(&format!("/api/patients/{gone}/{path}")).json(&made).await;
+                assert_eq!(r.status_code(), StatusCode::CREATED, "{path}: {}", r.text());
+                let id = r.json::<Value>()["id"].as_str().unwrap().to_string();
+                if path == "treatment-refusals" {
+                    seen.push(id.clone());
+                }
+                later.push((method, format!("{path}/{id}{end}"), change));
+            }
             let merge = server
                 .post(&format!("/api/patients/{kept}/merge"))
-                .json(&json!({ "source": gone, "reason": "one person" }))
+                .json(&json!({ "source": gone, "reason": "one person", "refusals_seen": seen }))
                 .await;
             assert!(merge.status_code().is_success(), "{}", merge.text());
 
@@ -147,6 +180,20 @@ async fn a_merged_chart_is_audited_as_the_chart_that_was_opened() {
                 assert_eq!(about.as_deref(), Some(opened.as_str()), "{detail}");
                 assert_eq!(detail["records"], json!([gone]), "{detail}");
             }
+            // A change to what was written on the merged-in record is about the chart that was opened, for these kinds as
+            // well (AD-15).
+            for (method, path, body) in &later {
+                let before = newest(&db).await;
+                let r = server
+                    .method(axum::http::Method::from_bytes(method.as_bytes()).unwrap(), &format!("/api/patients/{kept}/{path}"))
+                    .json(body)
+                    .await;
+                assert_eq!(r.status_code(), StatusCode::OK, "{path}: {}", r.text());
+                let rows = since(&db, before).await;
+                assert_eq!(rows.len(), 1, "{path}: {rows:?}");
+                assert_eq!(rows[0].0.as_deref(), Some(opened.as_str()), "{path}: {}", rows[0].1);
+                assert_eq!(rows[0].1["records"], json!([gone]), "{path}: {}", rows[0].1);
+            }
             // The survivor's own log has the opening of the list, and shows nothing of the records behind it.
             let log = audit::patient_log(&db, &kept, "nobody", &audit::PatientLogFilter::default(), 100)
                 .await
@@ -184,6 +231,83 @@ async fn a_merged_chart_is_audited_as_the_chart_that_was_opened() {
         server.get(&format!("/api/patients/{id}/observations")).await;
         let rows = since(&db, before).await;
         assert_eq!(rows[0].0.as_deref(), Some(format!("Patient/{id}").as_str()));
+    })
+    .await;
+}
+
+/// A try by an id that is on no record is in the audit trail as a refusal, once, whichever route it was (AD-18). These
+/// answered 404 and left nothing, so somebody trying ids could not be seen.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_try_that_finds_nothing_is_audited_as_a_refusal() {
+    let url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let settings = [("DB_URL", url.as_str()), ("EPR_REQUIRE_AUTH", "false")];
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        let db = ctx.pool();
+        let none = "0c4f1e2a-0000-4000-8000-00000000ffff";
+        let emergency =
+            json!({ "threat": "life", "time_to_harm": "minutes", "can_be_asked": "no" });
+        for (method, path, body) in [
+            (
+                "POST",
+                format!("/api/patients/{none}/break-glass"),
+                json!({ "reason": "collapsed", "emergency": emergency }),
+            ),
+            (
+                "POST",
+                format!("/api/break-glass/reviews/{none}"),
+                json!({ "outcome": "appropriate", "note": "looked at" }),
+            ),
+            ("GET", format!("/api/feed/refusals/{none}"), Value::Null),
+            (
+                "POST",
+                format!("/api/feed/refusals/{none}/resolve"),
+                json!({ "outcome": "dismissed", "reason": "a test" }),
+            ),
+            ("GET", format!("/api/referral-queue/{none}"), Value::Null),
+            (
+                "POST",
+                format!("/api/referral-queue/{none}/clear"),
+                json!({ "how": "dismissed", "reason": "a test" }),
+            ),
+            (
+                "POST",
+                format!("/api/tasks/{none}/close"),
+                json!({ "expected_version": 1, "status": "done", "reason": "a test" }),
+            ),
+            ("GET", format!("/fhir/R4/Condition/{none}"), Value::Null),
+            ("GET", format!("/fhir/R4/Device/{none}"), Value::Null),
+            ("GET", format!("/fhir/R5/Device/{none}"), Value::Null),
+        ] {
+            let before = newest(&db).await;
+            let asked = server.method(
+                axum::http::Method::from_bytes(method.as_bytes()).unwrap(),
+                &path,
+            );
+            let r = if body.is_null() {
+                asked.await
+            } else {
+                asked.json(&body).await
+            };
+            assert_eq!(
+                r.status_code(),
+                StatusCode::NOT_FOUND,
+                "{path}: {}",
+                r.text()
+            );
+            let rows: Vec<(i16, Value)> =
+                sqlx::query_as("SELECT outcome, detail FROM audit_events WHERE id > $1")
+                    .bind(before)
+                    .fetch_all(&db)
+                    .await
+                    .unwrap();
+            assert_eq!(rows.len(), 1, "{path}: {rows:?}");
+            assert_eq!(
+                (rows[0].0, &rows[0].1["refused"]),
+                (4, &json!("not_found")),
+                "{path}"
+            );
+        }
     })
     .await;
 }

@@ -371,6 +371,8 @@ pub(super) async fn update(
     .await
     {
         Ok(stored) => {
+            // The chart that was opened, as the store spells it; the record the row is on is named beside it (AD-15).
+            let opened = patient.to_ascii_lowercase();
             if let Err(r) = audit_resource(
                 &mut *tx,
                 &agent,
@@ -379,9 +381,9 @@ pub(super) async fn update(
                     outcome: 0,
                     purpose,
                     resource: "TreatmentRefusal",
-                    patient_id: Some(&stored.patient_id),
+                    patient_id: Some(&opened),
                 },
-                detail(&stored),
+                super::common::with_records(detail(&stored), &opened, [stored.patient_id.as_str()]),
             )
             .await
             {

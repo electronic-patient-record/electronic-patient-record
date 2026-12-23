@@ -14,7 +14,8 @@
 //! is audited with ids and counts, never a reason's text. A close and its audit rows are one transaction.
 
 use super::common::{
-    Access, audit_resource, authorize, begin, commit, consent_verdicts, purpose_of, store_failure,
+    Access, audit_refused, audit_resource, authorize, begin, commit, consent_verdicts, purpose_of,
+    store_failure,
 };
 use crate::api_error::ApiError;
 use crate::audit::Action;
@@ -299,7 +300,22 @@ async fn close(
     };
     let task = match store::one(&ctx.pool(), &task_id).await {
         Ok(t) => t,
-        Err(e) => return failure(e),
+        Err(e) => {
+            if let Err(r) = audit_refused(
+                &ctx.pool(),
+                &agent,
+                purpose,
+                Action::Update,
+                RESOURCE,
+                None,
+                &e,
+            )
+            .await
+            {
+                return r.into_response();
+            }
+            return failure(e);
+        }
     };
     if held(&subject, &task.team).is_none() {
         return refuse(
@@ -379,6 +395,19 @@ async fn close(
         }
         Err(e) => {
             let _ = tx.rollback().await;
+            if let Err(r) = audit_refused(
+                &ctx.pool(),
+                &agent,
+                purpose,
+                Action::Update,
+                RESOURCE,
+                Some(&task.patient_id),
+                &e,
+            )
+            .await
+            {
+                return r.into_response();
+            }
             failure(e)
         }
     }

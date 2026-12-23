@@ -528,9 +528,20 @@ pub async fn cancel_for_event(
         )
         .await?
         {
-            audit_row(conn, Action::Update, &by, &task, "cancelled by an event").await?;
             cancelled.push(task);
         }
+    }
+    // Every task before the first audit row: a person's close takes a task and then the audit chain, so taking the
+    // chain between two tasks lets each wait for the other (AD-34).
+    for task in &cancelled {
+        audit_row(
+            conn,
+            Action::Update,
+            &format!("event:{}", event.word()),
+            task,
+            "cancelled by an event",
+        )
+        .await?;
     }
     Ok(cancelled)
 }

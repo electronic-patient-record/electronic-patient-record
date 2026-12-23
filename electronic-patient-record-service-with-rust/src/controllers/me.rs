@@ -62,6 +62,23 @@ async fn patients_of_caller(
                         Ok(p) => p.filter(|p| p.bytes.is_some()).map(|p| p.version),
                         Err(e) => return store_failure(&e),
                     };
+                // One row for each record, naming its patient, so that a proxy's reading is in that patient's own log.
+                if let Err(r) = audit_resource(
+                    &ctx.pool(),
+                    &agent,
+                    Access {
+                        action: Action::Read,
+                        outcome: 0,
+                        purpose,
+                        resource: "Patient",
+                        patient_id: Some(&stored.id),
+                    },
+                    serde_json::json!({ "own_record": true, "relationship": kind.as_str() }),
+                )
+                .await
+                {
+                    return r.into_response();
+                }
                 records.push(serde_json::json!({
                     "relationship": kind.as_str(),
                     "patient": stored,

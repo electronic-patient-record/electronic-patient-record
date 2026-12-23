@@ -10,7 +10,9 @@
 //! Every view and every resolution is audited; the audit row names the refusal, never its text.
 //! A listing carries no message text. A resolution and its audit row are one transaction.
 
-use super::common::{Access, audit_resource, authorize, begin, commit, purpose_of, store_failure};
+use super::common::{
+    Access, audit_refused, audit_resource, authorize, begin, commit, purpose_of, store_failure,
+};
 use crate::api_error::ApiError;
 use crate::audit::Action;
 use crate::auth::Agent;
@@ -326,7 +328,22 @@ async fn read(
     }
     let entry = match queue::get(&ctx.pool(), &id).await {
         Ok(e) => e,
-        Err(e) => return failure(e),
+        Err(e) => {
+            if let Err(r) = audit_refused(
+                &ctx.pool(),
+                &agent,
+                purpose,
+                Action::Read,
+                "FeedQueue",
+                None,
+                &e,
+            )
+            .await
+            {
+                return r.into_response();
+            }
+            return failure(e);
+        }
     };
     // Audit before the message text leaves.
     if let Err(r) = audit_resource(
@@ -408,6 +425,19 @@ async fn resolve(
         }
         Err(e) => {
             let _ = tx.rollback().await;
+            if let Err(r) = audit_refused(
+                &ctx.pool(),
+                &agent,
+                purpose,
+                Action::Update,
+                "FeedQueue",
+                None,
+                &e,
+            )
+            .await
+            {
+                return r.into_response();
+            }
             failure(e)
         }
     }

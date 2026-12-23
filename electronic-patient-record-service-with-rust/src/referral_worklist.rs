@@ -307,7 +307,7 @@ pub async fn count_at(
     row.try_get("n").map_err(db_err)
 }
 
-/// `by` says they have seen `version` of a referral they sent. Once only.
+/// `by` says they have seen `version` of a referral they sent. Once only. Returns the patient, for the audit row.
 ///
 /// # Errors
 ///
@@ -319,12 +319,12 @@ pub async fn acknowledge(
     referral_id: &str,
     version: i32,
     by: &str,
-) -> Result<(), StoreError> {
+) -> Result<String, StoreError> {
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let db = &mut *conn;
     let id = ids::uuid(referral_id).ok_or(StoreError::NotFound)?;
     let row = sqlx::query(
-        "SELECT c.version, c.state, first.author
+        "SELECT c.version, c.state, c.patient_id::text AS patient_id, first.author
              FROM referral_current c
              JOIN referral_versions first ON first.referral_id = c.referral_id AND first.version = 1
              WHERE c.referral_id = $1::uuid",
@@ -361,7 +361,7 @@ pub async fn acknowledge(
     if done.rows_affected() == 0 {
         return Err(StoreError::Conflict { current });
     }
-    Ok(())
+    row.try_get("patient_id").map_err(db_err)
 }
 
 #[cfg(test)]

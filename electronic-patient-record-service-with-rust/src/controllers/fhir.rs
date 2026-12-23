@@ -1264,6 +1264,29 @@ pub(super) async fn search_conditions(
     }
 }
 
+/// Audit a read by an id that is on no record (AD-18).
+///
+/// # Errors
+///
+/// An unknown purpose of use, or a row that could not be written.
+async fn audit_miss(
+    ctx: &AppContext,
+    agent: &Agent,
+    headers: &HeaderMap,
+    resource: &str,
+) -> Result<(), ApiError> {
+    super::common::audit_refused(
+        &ctx.pool(),
+        agent,
+        super::common::purpose_of(headers)?,
+        crate::audit::Action::Read,
+        resource,
+        None,
+        &crate::patients_store::StoreError::NotFound,
+    )
+    .await
+}
+
 /// `GET /fhir/R4/Condition/{id}` (EH-15): one problem. The surviving record it is on is looked up by its id, then the list
 /// service function decides, withholds and audits as for the search. One entered in error says only that it is withdrawn:
 /// a receiver that holds the reference is told so. An id on no record, and one withheld from this reader, are the same 404.
@@ -1278,7 +1301,12 @@ pub(super) async fn read_condition(
     let not_found = || outcome(StatusCode::NOT_FOUND, "not-found", "no such Condition");
     let patient = match crate::entries_store::record_of::<ProblemRecord>(&ctx.pool(), &id).await {
         Ok(Some(p)) => p,
-        Ok(None) => return not_found(),
+        Ok(None) => {
+            return match audit_miss(&ctx, &agent, &headers, Resource::Condition.name()).await {
+                Ok(()) => not_found(),
+                Err(e) => refusal(&e, false),
+            };
+        }
         Err(e) => return refusal(&ApiError::from(&e), false),
     };
     let list: Problems =
@@ -1438,7 +1466,12 @@ async fn implant_as(
     let not_found = || outcome(StatusCode::NOT_FOUND, "not-found", "no such Device");
     let patient = match crate::implants_store::patient_of(&ctx.pool(), id).await {
         Ok(Some(p)) => p,
-        Ok(None) => return not_found(),
+        Ok(None) => {
+            return match audit_miss(ctx, agent, headers, "Implant").await {
+                Ok(()) => not_found(),
+                Err(e) => refusal(&e, false),
+            };
+        }
         Err(e) => return refusal(&ApiError::from(&e), false),
     };
     let found = match super::implants::list_service(ctx, agent, subject, headers, &patient).await {
@@ -1450,7 +1483,11 @@ async fn implant_as(
             return refusal(&e, false);
         }
     };
-    let Some(one) = found.implants.iter().find(|i| i.id == id) else {
+    let Some(one) = found
+        .implants
+        .iter()
+        .find(|i| i.id.eq_ignore_ascii_case(id))
+    else {
         return not_found();
     };
     match build(&found.known_id, one) {
