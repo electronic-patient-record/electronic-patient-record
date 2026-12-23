@@ -59,7 +59,7 @@ that is recorded here as a gap, not solved.
 
 1. From a machine you trust: change the GitHub password, sign out every session, remove unknown SSH keys, personal
    access tokens and authorised applications, and check the second factor. Do the same on the mirrors (GitLab,
-   CodeFloe, Codeberg) and on crates.io, where an API token can publish the matcher.
+   CodeFloe) and on crates.io, where an API token can publish the matcher.
 2. Remove the signing key from the account, so that GitHub stops showing its signatures as verified, and make a new
    one. Take the old key out of your allowed-signers file with the date it stopped being trusted.
 3. List the commits since the last moment you are sure of that are not signed by a key you trust (*tried* on the last

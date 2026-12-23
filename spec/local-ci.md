@@ -360,8 +360,8 @@ installs it with the pre-commit hook). A deleted branch, or a push with no new c
 commit is not in the clone (fetch first), every project is checked. `git push --no-verify` or `EPR_PRE_PUSH_MODE=off`
 skips it once.
 
-**Mirror deduplication (LC-23).** Pushing to `origin` across the four configured `pushurl` mirrors (GitHub, GitLab,
-CodeFloe, Codeberg) invokes `.githooks/pre-push` once per destination. The hook hashes `mode`, `EPR_SMOKE_SCRIPT_TESTS`,
+**Mirror deduplication (LC-23).** Pushing to `origin` across the three configured `pushurl` mirrors (GitHub, GitLab,
+CodeFloe) invokes `.githooks/pre-push` once per destination. The hook hashes `mode`, `EPR_SMOKE_SCRIPT_TESTS`,
 `EPR_CI_ALLOW_SKIP`, `EPR_CI_KEEP_CACHE`, `HEAD`, `git status --porcelain`, `git diff --binary HEAD`, untracked file
 hashes, and `.private-identifiers.local` (when present) into `target/ci-local/pre-push.stamp` alongside the verified
 projects (`EPR_PRE_PUSH_NO_CACHE=1` bypasses it). When a subsequent mirror push shares the exact same fingerprint:

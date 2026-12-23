@@ -97,11 +97,11 @@ no network, database or compilation; counts are source lines, not test runs):
 | DR | 2 | 18 |
 | DM | 0 | 5 |
 | PQ | 2 | 1 |
-| HO | 10 | 2 |
+| HO | 11 | 1 |
 | OM | 1 | 15 |
 | AR | 1 | 1 |
 | NA | 16 | 6 |
 | AC | 11 | 2 |
-| **Total** | **344** | **521** |
+| **Total** | **345** | **520** |
 
 <!-- generated:end -->

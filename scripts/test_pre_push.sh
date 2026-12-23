@@ -97,17 +97,17 @@ run_hook() { # remote_name remote_url base_sha local_sha [extra env]
     sh .githooks/pre-push "$1" "$2" >/dev/null 2>&1
 }
 
-# 1. Four consecutive pushes of the same commit (4 pushurls on origin): runner executes once.
+# 1. Three consecutive pushes of the same commit (3 pushurls on origin): runner executes once.
 : >"$runs_log"
 rm -f "$stamp_file"
-for url in https://github.invalid/r.git https://gitlab.invalid/r.git https://codefloe.invalid/r.git https://codeberg.invalid/r.git; do
+for url in https://github.invalid/r.git https://gitlab.invalid/r.git https://codefloe.invalid/r.git; do
   run_hook origin "$url" "$docs" "$matcher"
 done
-check "4-mirror push runs gates only once" "1" "$(wc -l <"$runs_log" | tr -d ' ')"
+check "3-mirror push runs gates only once" "1" "$(wc -l <"$runs_log" | tr -d ' ')"
 check "default mode is --smoke with matcher docs" "--smoke|matcher docs" "$(sed -n '1p' "$runs_log")"
 
 # 2. A mirror at an older base commit requiring ui too runs only the missing delta (`ui`).
-run_hook origin https://codeberg.invalid/r.git "$matcher" "$ui"
+run_hook origin https://codefloe.invalid/r.git "$matcher" "$ui"
 check "older-mirror push runs only missing delta" "2" "$(wc -l <"$runs_log" | tr -d ' ')"
 check "delta run checks only ui" "--smoke|ui" "$(sed -n '2p' "$runs_log")"
 

@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - CodeFloe replaces Codeberg as a mirror (HO-10)
+
+- **Changed:** the source is mirrored on GitLab and CodeFloe, and no longer on Codeberg, which had refused pushes since 2026-12-08. The release and incident runbooks, the local CI specification and the pre-push hook's test name three push addresses, not four. HO-10 is closed as no longer wanted.
+- **Clinical risk:** None.
+- **Not done / not verified:** Push addresses are kept in each clone, not in the repository, so another clone that lists Codeberg must drop it by hand (`git remote -v` shows it). Nothing was changed or deleted on Codeberg itself. Earlier entries and handoff notes still name Codeberg, as the record of their day.
+
 ## 2026-12-23 - A page to add to a record you may not see (DR-20, H-107, H-108)
 
 - **Added:** `/patients/add`, for a patient who is with you and whom no search finds because they refuse that they are shown. You type their family name, given name, birth date and national number as they say them, and are told match or no match. On a match the page repeats what you typed, shows nothing of the record, and offers the forms to record an allergy, vital signs, a problem and nine other kinds of entry. The search page, and a patient page that is refused, link to it. "No match" has one wording for every reason, and says that the patient may still have a record here. Built first in the sibling Electronic Health Record project.

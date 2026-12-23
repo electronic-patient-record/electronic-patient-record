@@ -17,9 +17,8 @@ else: the release is published under the maintainer's name and key. There is no 
 
 ## Where the source is, if GitHub is not
 
-The same history is pushed to GitLab and CodeFloe after every commit, and to Codeberg (which was behind on
-2026-12-11, task HO-10). Any of them, or the maintainer's own clone, is the source. Check the commit before building
-from it:
+The same history is pushed to GitLab and CodeFloe after every commit. Either of them, or the maintainer's own clone,
+is the source. Check the commit before building from it:
 
 ```sh
 git fetch --tags <remote>
