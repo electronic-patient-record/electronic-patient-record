@@ -4,6 +4,35 @@
 
 Nothing yet. Changes are recorded, with what was not done or run, in the [repository changelog](../CHANGELOG.md).
 
+## [0.4.0] - 2026-12-23
+
+With `electronic-patient-record-domain` 0.5.0 and `electronic-patient-record-matcher` 0.10.1 (0.11.0 awaits the two-day
+crates.io wait). Not for clinical use. Each item's detail, and what was not done or run, is in the
+[repository changelog](../CHANGELOG.md). 0.3.0 was never published on crates.io: this release holds its changes too.
+
+- **Irreversible migrations:** `20261223000061_current_views_seek_more.sql` (seven more current views read through an
+  index) and `20261223000062_unseen_writes.sql` (who wrote without seeing the record). A release that holds migrations
+  cannot be undone by rolling back.
+- **Breaking, for a program that sends dates:** a consent or care relationship in force with a `start` or `end` needs
+  `time_zone`, or it is a 422 (AD-9). The body of a FHIR update can be empty for a caller whom the patient refused.
+- **Changed (clinical):** a refusal of disclosure closes looking and does not stop staff from writing (OQ-DR14). An entry
+  whose writer could not see the record is marked `written_unseen`, and `epr_unseen_writes_total` counts them.
+  `POST /api/patients/confirm` answers match or no match for a patient no search finds. A refusal keeps whether the
+  patient was told that staff can still write (`writing_explained`). Emergency access ends at once when a review finds it
+  inappropriate.
+- **Fixed (clinical):** a given name that is only a combining mark no longer makes an automatic link (CQ-60); a write's
+  answer and a FHIR update no longer give out what a refusal closes (AD-13, AD-14); a second final result is refused
+  (AD-25); one blood sample entered twice is one collection (AD-26); "not in the future" is judged by the day at the site
+  (AD-8); the HL7 feed keeps what it cannot store and trusts neither a far-off time nor a merged number (AD-6, AD-7,
+  AD-10, AD-11); the audit trail names the opened chart and each patient shown (AD-15, AD-16, AD-18).
+- **Security:** `rusty_paseto` 0.10.2 (RUSTSEC-2026-0714). Two alerts on `jsonwebtoken` 9 stay open, with no way to take
+  the fix yet.
+- **Clinical risk / hazards touched:** new and open: `H-107` and `H-108`. Changed: `H-001`, `H-002`, `H-005`, `H-006`,
+  `H-008`, `H-009`, `H-010`, `H-012`, `H-013`, `H-016`, `H-021`, `H-024`, `H-025`, `H-046`, `H-050`, `H-058`, `H-066`,
+  `H-069` and `H-090`. No rating is validated and no Clinical Safety Officer is named.
+- **Not done / not verified:** no trainers' page was written; no clinical, legal or privacy review; synthetic data only;
+  no git tag, GitHub release or container image for this version.
+
 ## [0.3.0] - 2026-12-20
 
 With `electronic-patient-record-domain` 0.4.0 and `electronic-patient-record-matcher` 0.10.0 (`0.10.1` awaits the two-day

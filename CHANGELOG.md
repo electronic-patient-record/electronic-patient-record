@@ -2,12 +2,19 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - Release 0.4.0 (service and UI), domain 0.5.0, matcher 0.11.0
+
+- **Changed:** `electronic-patient-record` 0.3.0 to 0.4.0, `electronic-patient-record-domain` 0.4.0 to 0.5.0, `electronic-patient-record-matcher` 0.10.1 to 0.11.0 and the UI 0.3.0 to 0.4.0, for the crates to be published on crates.io, as the maintainer asked. The service's [changelog](electronic-patient-record-service-with-rust/CHANGELOG.md) lists what it holds. The service was last published as 0.2.0; 0.3.0 never was.
+- **Before upgrading:** the release holds migrations and cannot be undone by rolling back. A program that sends dates on a consent or a care relationship must send `time_zone`.
+- **Clinical risk:** none from the version numbers. The service's changelog names the hazards that changed; H-107 and H-108 are new and open.
+- **Not done / not verified:** No git tag, GitHub release or container image. No trainers' page. No clinical review. The service builds matcher 0.10.1, not 0.11.0, which has to be two days old first.
+
 ## 2026-12-23 - Rust crates updated
 
 - **Changed (lock files):** in the service `axa` 0.27.1, `axa-test` 0.18.1, `tokio` 1.55.0, `snomed` 0.62.1, `fhir-r4` 4.2.7, `fhir-r5` 4.2.8, `er7` 0.5.4, `hl7-2` 0.7.3, `smallvec` 1.16.7, `block-buffer` 0.12.3 and `libc` 0.2.192; in the matcher `libc`; and everything in the fuzz targets' lock. All are at least two days old.
 - **Held back:** `axa` 0.28, `snomed` 0.65 and `fhir` 4.3 were published today. `generic-array` and `crypto-common` stay where they were, because taking the newer `generic-array` would move `crypto-common` back.
 - **Clinical risk:** none known: patch versions only.
-- **Not done / not verified:** the two Dependabot alerts on `jsonwebtoken` 9 (through `axum-keycloak-auth`) stay open; no release of that crate takes the fixed version. The fuzz targets were not built or run. Ran: every service and matcher gate and the whole database suite on a new Postgres 19 (369 passed).
+- **Not done / not verified:** the two Dependabot alerts on `jsonwebtoken` 9 stay open: `authentication-verifier` 0.10.0 and `axum-keycloak-auth` 0.8.4 (its newest) both ask for version 9, and the fix is in 10.3. The fuzz targets were not built or run. Ran: every service and matcher gate and the whole database suite on a new Postgres 19 (369 passed).
 
 ## 2026-12-23 - UI packages updated
 
