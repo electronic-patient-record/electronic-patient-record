@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - Published: service 0.4.0, domain 0.5.0, matcher 0.11.0
+
+- **Published (maintainer asked):** the three crates on crates.io, from `2bf15f597`, after `ci-ok` passed on it. Cargo's two-day minimum was lifted for the publish command, which needed the domain crate published a moment before. The public site was published too, with the figures of today.
+- **Added:** a handoff section in `tasks.md`.
+- **Clinical risk:** none: a record of what was published.
+- **Not done / not verified:** no git tag, GitHub release or container image, and no deployment. Only the matcher was installed from crates.io again, and it was not run.
+
 ## 2026-12-23 - Release 0.4.0 (service and UI), domain 0.5.0, matcher 0.11.0
 
 - **Changed:** `electronic-patient-record` 0.3.0 to 0.4.0, `electronic-patient-record-domain` 0.4.0 to 0.5.0, `electronic-patient-record-matcher` 0.10.1 to 0.11.0 and the UI 0.3.0 to 0.4.0, for the crates to be published on crates.io, as the maintainer asked. The service's [changelog](electronic-patient-record-service-with-rust/CHANGELOG.md) lists what it holds. The service was last published as 0.2.0; 0.3.0 never was.

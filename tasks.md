@@ -52,6 +52,20 @@ Conventions:
 
 ---
 
+## Handoff 2026-12-23
+
+**Where things stand.** Published on crates.io, from `2bf15f597` (CI green, the iOS job included): service 0.4.0, domain
+0.5.0, matcher 0.11.0. The public site was updated the same day. No git tag, GitHub release or container image for 0.4.0.
+
+**Next, from 2026-12-26:** the service takes matcher 0.11.0 once it is two days old (AD-29, H-001: more pairs link, so it is
+clinical and needs its own test); then `axa` 0.28, `snomed` 0.65, `fhir` 4.3 and SvelteKit 3.7, all published 22 or 23
+December. The UI's `{@const}` tags are deprecated by Svelte and still work.
+
+**Waiting for the maintainer:** a tag and GitHub release for 0.4.0; branch `audit/gpt-6.2-astra-high-20261125`, one
+document of 25 November that was never merged: keep or delete; the open questions OQ-DR9, OQ-DR11, OQ-DR15 and the rest of OQ-TZ1.
+
+---
+
 ## Handoff 2026-12-20
 
 **Update pass (`update-prompt.md`) findings.**
