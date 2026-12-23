@@ -162,6 +162,15 @@ async fn staff_record_and_the_patient_reads_only_what_they_were_told() {
         token("nurse", 2),
         token("patient", 3),
     );
+    // One person who is staff and the patient, and one who is staff and a proxy (AD-14).
+    let both = |n: u8| {
+        idp.token(|c| {
+            c["realm_access"] =
+                json!({ "roles": ["clinician", if n == 3 { "patient" } else { "proxy" }] });
+            c["sub"] = json!(sub(n));
+        })
+    };
+    let (own_staff, proxy_staff) = (both(3), both(4));
     // A proxy whose terms list the access log, one whose terms do not, and a clinician with no care relationship.
     let (proxy, narrow, stranger) = (token("proxy", 4), token("proxy", 5), token("clinician", 6));
     request_with::<App, _, _>(&settings, |server, _ctx| async move {
@@ -225,6 +234,16 @@ async fn staff_record_and_the_patient_reads_only_what_they_were_told() {
         assert_eq!(mine["disclosures"].as_array().unwrap().len(), 1, "{mine}");
         assert_eq!(mine["disclosures"][0]["disclosure"]["to"], "the coroner");
         assert!(!text.contains("WOMBAT") && !text.contains(&withheld_id), "{text}");
+        // Being staff as well shows them no more of their own record, or of one they are a proxy for, whatever they say
+        // the purpose is. A refusal is no more either.
+        for who in [&own_staff, &proxy_staff] {
+            for purpose in ["patient-access", "treatment", "operations"] {
+                let (status, text) = call(who, purpose, list.clone(), None).await;
+                assert!(status == StatusCode::OK || status == StatusCode::FORBIDDEN, "{purpose}: {status} {text}");
+                assert!(!text.contains("WOMBAT") && !text.contains(&withheld_id), "{purpose}: {text}");
+            }
+            assert_eq!(call(who, "patient-access", list.clone(), None).await.0, StatusCode::OK);
+        }
         // A proxy whose terms list the access log reads what the patient reads (decided 2026-12-09); one whose terms
         // do not is refused.
         let (status, text) = call(&proxy, "patient-access", list.clone(), None).await;

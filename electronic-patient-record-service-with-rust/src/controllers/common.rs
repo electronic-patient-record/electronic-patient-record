@@ -594,6 +594,59 @@ pub(super) async fn audit_resource(
         .map_err(|e| audit_failed(&e))
 }
 
+/// Whether the caller speaks as a patient or a proxy in this request, and not as staff: by the purpose they gave, or
+/// because they have no other role. One who is staff as well says which by the purpose (AD-14).
+pub(super) fn speaks_as_patient(subject: &Subject, purpose: Purpose) -> bool {
+    purpose == Purpose::PatientAccess
+        || (!subject.roles.is_empty()
+            && subject
+                .roles
+                .iter()
+                .all(|r| matches!(r, policy::Role::Patient | policy::Role::Proxy)))
+}
+
+/// Whether the patient's refusal of disclosure keeps this caller from **reading** this kind of record (AD-13). A write
+/// is not stopped by a refusal, but its answer must not give out what a read would not.
+///
+/// # Errors
+///
+/// An unknown purpose, or a failed lookup.
+pub(crate) async fn refusal_withholds(
+    db: &PgPool,
+    headers: &HeaderMap,
+    agent: &Agent,
+    subject: &Subject,
+    resource: Resource,
+    patient_id: &str,
+) -> Result<bool, ApiError> {
+    if !auth::authentication_enforced() || !refusal_closes(resource) {
+        return Ok(false);
+    }
+    let purpose = purpose_of(headers)?;
+    let verdict = consent_verdicts(db, subject, purpose, resource, &[patient_id.to_string()])
+        .await?
+        .remove(&patient_id.to_lowercase());
+    let Some(consent) = verdict.map(|v| v.consent).filter(|c| *c == Consent::Deny) else {
+        return Ok(false);
+    };
+    let relationship =
+        relationships::lookup(db, patient_id, &agent.0, time_now(), scope_of(resource))
+            .await
+            .map_err(|e| ApiError::from(&e))?;
+    let read = policy::evaluate(&policy::Request {
+        subject: subject.clone(),
+        resource,
+        action: policy::Action::Read,
+        labels: std::collections::BTreeSet::new(),
+        relationship,
+        purpose,
+        consent,
+        break_glass: None,
+        now: time_now(),
+    });
+    Ok(!read.allowed())
+}
+
 /// A store error as its response ([`ApiError`]'s `From<&StoreError>`).
 pub(super) fn store_failure(e: &StoreError) -> Response {
     ApiError::from(e).into_response()

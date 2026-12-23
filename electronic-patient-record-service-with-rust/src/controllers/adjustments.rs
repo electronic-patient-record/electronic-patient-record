@@ -313,12 +313,7 @@ pub(super) async fn create(
     }
     // CA-9: a late entry is staff writing down what was said earlier. A patient or a proxy writes as themselves,
     // now, and never sends one; the screen leaves the option out, and this refuses it.
-    let on_their_own_behalf = !subject.roles.is_empty()
-        && subject
-            .roles
-            .iter()
-            .all(|r| matches!(r, policy::Role::Patient | policy::Role::Proxy));
-    if on_their_own_behalf && request.late_entry.is_some() {
+    if super::common::speaks_as_patient(&subject, purpose) && request.late_entry.is_some() {
         return ApiError::invalid(vec![
             "late_entry is for staff writing down what was said earlier".to_string(),
         ])

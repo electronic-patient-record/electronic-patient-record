@@ -494,6 +494,38 @@ pub async fn lookup(
     Ok(relationship)
 }
 
+/// Whether this subject is the patient of any of these records, or a proxy for them, now: by the relationship alone, whatever a
+/// proxy's terms cover. It is asked to show less, so terms that cover little do not turn it off (AD-14).
+///
+/// # Errors
+///
+/// A database error.
+pub async fn is_patient_or_proxy(
+    db: &PgPool,
+    subject: &str,
+    records: &[String],
+    now: i64,
+) -> Result<bool, StoreError> {
+    let rows = sqlx::query(
+        "SELECT body FROM relationship_current
+             WHERE patient_id = ANY($1::uuid[]) AND subject = $2 AND status = 'active' AND kind IN ('self', 'proxy')",
+    )
+    .bind(ids::uuids(records))
+    .bind(subject)
+    .fetch_all(db)
+    .await
+    .map_err(db_err)?;
+    for r in &rows {
+        let body: serde_json::Value = r.try_get("body").map_err(db_err)?;
+        let rec: RelationshipRecord = serde_json::from_value(body).map_err(db_err)?;
+        // Dates that cannot be read count as now: the shorter list is the safe one.
+        if in_period(rec.period.as_ref(), now) != Some(false) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 /// The patients `subject` is, or is a proxy for, now: `(patient id, kind)` for each active
 /// `self` or `proxy` relationship in force, ordered by patient id. Care-team relationships are
 /// not listed: this is "my record", not "my caseload".

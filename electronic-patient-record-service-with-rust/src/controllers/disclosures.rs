@@ -69,13 +69,27 @@ fn detail(stored: &store::StoredDisclosure) -> serde_json::Value {
         "basis": stored.disclosure.basis.as_str(), "told": stored.disclosure.told.as_str() })
 }
 
-/// Whether the caller acts only for themselves: a patient sees only the disclosures they were told about.
-fn as_patient(subject: &Subject) -> bool {
-    !subject.roles.is_empty()
-        && subject
-            .roles
-            .iter()
-            .all(|r| matches!(r, policy::Role::Patient | policy::Role::Proxy))
+/// Whether the caller is shown the list as the patient is: only the disclosures they were told about. So is one who is
+/// staff as well, whatever purpose they give, when the record is their own or that of someone they are a proxy for
+/// (AD-14, H-090).
+async fn as_patient(
+    db: &sqlx::PgPool,
+    agent: &Agent,
+    subject: &Subject,
+    purpose: Purpose,
+    patient: &str,
+) -> Result<bool, ApiError> {
+    if super::common::speaks_as_patient(subject, purpose) {
+        return Ok(true);
+    }
+    // A record merged into this one is part of the same list.
+    let mut records = crate::links::sources_of(db, patient)
+        .await
+        .map_err(|e| ApiError::from(&e))?;
+    records.push(patient.to_string());
+    crate::relationships::is_patient_or_proxy(db, &agent.0, &records, super::common::time_now())
+        .await
+        .map_err(|e| ApiError::from(&e))
 }
 
 /// Whether this caller is on the patient's treating team, who alone decide not to tell the patient (`told` is `no` or
@@ -237,7 +251,12 @@ pub(super) async fn list(
     };
     match store::list_with_merged(&ctx.pool(), &known.id).await {
         Ok(mut found) => {
-            if as_patient(&subject) {
+            let told_only =
+                match as_patient(&ctx.pool(), &agent, &subject, purpose, &known.id).await {
+                    Ok(yes) => yes,
+                    Err(r) => return r.into_response(),
+                };
+            if told_only {
                 found.retain(|s| {
                     s.disclosure.patient_sees()
                         && s.state == crate::decision_ability::State::Recorded

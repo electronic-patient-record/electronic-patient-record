@@ -86,6 +86,14 @@ continue to be checked by their domain rule. This is a structural guard, not a p
 
 A large export is queued, encrypted, expires and is logged (decided 2026-12-09). `POST /api/audit/exports` takes the audit export's criteria and `format`, and answers 202 with a job (`id`, `state`, `requested_at`, `expires_at`) and its address in `Content-Location`. `GET /api/audit/exports/{id}` says where it stands; once `ready` it gives `rows`, `truncated`, `next_before`, `bytes` and `sha256`. `GET /api/audit/exports/{id}/file` serves the file while it is ready: 409 before, 410 after it fails or expires. A job is seen only by whoever asked for it (404 for anyone else), and with no export key set the request answers 404, not offered. The synchronous `GET /api/audit/export` stays, capped at 10,000 rows. Bulk Data `$export` (IO-4) is to use the same jobs.
 
+### The answer to a write while disclosure is refused (AD-13)
+
+A patient's refusal of disclosure closes reads and does not stop a write. After a write that succeeded, the service decides
+whether the caller could **read** that kind of record. If the refusal closes it, the answer has only `id`, `patient_id`,
+`version`, `state`, `status`, `author` and `recorded_at`, those it had, and `"withheld": "refusal-of-disclosure"`. The status
+is the same, so a client knows that the write was made. When the decision cannot be made, the answer is cut in the same
+way. Routes under `/fhir/` are not covered.
+
 ### Error bodies
 
 Every refusal and failure is built by `api_error::ApiError`, never by hand (`tests/error_census.rs`):

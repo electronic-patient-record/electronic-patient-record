@@ -300,7 +300,25 @@ async fn a_refusal_closes_every_route_of_the_patient_and_takes_them_out_of_every
         }
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 
+        // What a write would answer with, stored before the refusal: words that only this patient's record holds.
+        let secret = format!("SECRET{family}");
+        let need = make(&clinician, &format!("{p}/adjustments"), json!({ "code": "large-print", "note": secret, "reason": "they asked" })).await;
+        let letter = make(&clinician, &format!("{p}/referrals"), json!({ "referral": { "recipient": "Cardiology outpatients",
+            "reason": secret, "question": "please assess", "priority": "routine" } })).await;
+
         make(&admin, &format!("{p}/consents"), json!({ "consent": { "kind": "general", "status": "active", "provisions": [{ "effect": "deny" }] } })).await;
+
+        // A write is not stopped by the refusal, and its answer says which version was made and nothing the record holds
+        // (AD-13).
+        for (method, path, body) in [
+            ("PUT", format!("{p}/adjustments/{need}"), json!({ "expected_version": 1, "action": "review", "reason": "still needed" })),
+            ("POST", format!("{p}/referrals/{letter}/events"), json!({ "expected_version": 1, "event": "request-cancel", "note": "not needed" })),
+        ] {
+            let (status, text) = call(&clinician, method, &path, Some(body)).await;
+            if !status.is_success() || text.contains(&secret) || !text.contains(r#""withheld":"refusal-of-disclosure""#) || !text.contains(r#""version":2"#) {
+                wrong.push(format!("after: {status} {path} answers {text}"));
+            }
+        }
 
         for path in &routes {
             let who = if path.ends_with("/relationships") { &admin } else { &clinician };
