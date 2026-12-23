@@ -175,6 +175,14 @@ export function reasonsIn(body: unknown): string[] | null {
 export const errorsIn = (body: unknown): string | null =>
   reasonsIn(body)?.join(" ") ?? null;
 
+/** Whether a 403 says that only the patient's refusal of disclosure closes this, and that the reader may still record (OQ-DR14). */
+export const mayWrite = (status: number, body: unknown): boolean =>
+  status === 403 && field(body, "may_write") === true;
+
+/** Whether a 403 to a write sent again says that it was already written: done, and not shown again. */
+export const alreadyWritten = (status: number, body: unknown): boolean =>
+  status === 403 && field(body, "already_written") === true;
+
 /** Whether a 403 says that break-the-glass could lift it. */
 export const offersBreakGlass = (body: unknown): boolean =>
   field(body, "break_glass_offer") === true;

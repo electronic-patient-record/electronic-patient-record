@@ -9,7 +9,7 @@ import {
   type LateEntry,
   type LateSource,
 } from "./allergies.js";
-import { call, read } from "./api.js";
+import { call, mayWrite, read } from "./api.js";
 import {
   count,
   flag,
@@ -115,6 +115,8 @@ export const ADJUSTMENTS = object<AdjustmentList>({
 export interface AdjustmentLoad {
   status: number;
   adjustments: StoredAdjustment[] | null;
+  /** On a 403: only the patient's refusal closes the list, and the reader may still record. */
+  may_write?: boolean;
 }
 
 /** Every adjustment. Any status but 200 is a look that failed, never "none recorded". */
@@ -132,6 +134,7 @@ export async function loadAdjustments(
   return {
     status: res.status,
     adjustments: res.status === 200 ? res.body.adjustments : null,
+    ...(mayWrite(res.status, res.body) ? { may_write: true } : {}),
   };
 }
 

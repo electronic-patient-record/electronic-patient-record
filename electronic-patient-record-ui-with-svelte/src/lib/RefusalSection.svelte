@@ -20,6 +20,7 @@
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import { typedInstant } from "./vitals.js";
   import Said from "./Said.svelte";
+  import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
   let {
@@ -30,7 +31,8 @@
   }: {
     patientId: string;
     // The refusals on record, as the banner read them.
-    data: RefusalData;
+    // Null when the patient's refusal of disclosure closes them to someone who may still record.
+    data: RefusalData | null;
     // Called after a refusal is recorded, so the page reloads the banner.
     onchange: () => void | Promise<void>;
     entryZone?: string;
@@ -83,7 +85,7 @@
 
   // A change to one on record (a doubt, a withdrawal heard, entered in error): always a new version, with why.
   const open = $derived(
-    data.refusals.filter(
+    (data?.refusals ?? []).filter(
       (r) => r.refusal.state === "stands" || r.refusal.state === "doubted",
     ),
   );
@@ -272,6 +274,7 @@
 <section aria-labelledby="refusals-h">
   <h2 id="refusals-h">{TEXT.rfTitle}</h2>
   <p role="note">{TEXT.rfIntro}</p>
+  {#if !data}<WriteUnseen />{/if}
   {#if open.length > 0}
     <h3>{TEXT.rfOnRecord}</h3>
     <ul>

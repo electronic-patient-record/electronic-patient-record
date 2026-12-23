@@ -734,6 +734,8 @@ export const STRINGS = {
     "Give each end of the range as a number, or leave it empty.",
   vitalsNone:
     "No vital signs recorded in this system. This does not mean none were taken.",
+  writeUnseen:
+    "The patient has refused that this is shown to you. You can still record. Something you cannot see may already be recorded.",
   vitalsNotShown:
     "Vital signs are not shown to your role. This does not mean none are recorded.",
   vitalsCouldNot:

@@ -21,6 +21,7 @@
   import { TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import Said from "./Said.svelte";
+  import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
   let {
@@ -142,6 +143,8 @@
   <p>{own ? TEXT.adjustmentHelpOwn : TEXT.adjustmentHelp}</p>
   {#if load === null}
     <p>{TEXT.loading}</p>
+  {:else if load.may_write && !readOnly}
+    <WriteUnseen />
   {:else if load.status === 403}
     <p>{TEXT.bannerNeedsNotShown}</p>
   {:else if load.status !== 200}
@@ -220,7 +223,7 @@
     </details>
   {/if}
 
-  {#if load?.status === 200 && !readOnly}
+  {#if (load?.status === 200 || load?.may_write) && !readOnly}
     {#if recording}
       <form onsubmit={record}>
         <label for="adjustment-code">{TEXT.adjustmentNeed}</label>

@@ -4,7 +4,7 @@
 // not KNOW says so in words ("not recorded", "not shown to your role", "could not be loaded"), and
 // each of them adds that this does not mean there are none.
 import { readerZone, siteWhenText } from "./access-log.js";
-import { call, offersBreakGlass } from "./api.js";
+import { call, mayWrite, offersBreakGlass } from "./api.js";
 import {
   anyWord,
   byKey,
@@ -192,6 +192,8 @@ export interface AllergyLoad {
   data: AllergyData | null;
   /** On a 403: the API says break-the-glass could lift the refusal. */
   offer?: boolean;
+  /** On a 403: only the patient's refusal closes the list, and the reader may still record. */
+  may_write?: boolean;
 }
 
 export async function loadAllergies(
@@ -211,6 +213,7 @@ export async function loadAllergies(
     status: res.status,
     data: res.status === 200 ? res.body : null,
     ...(offer ? { offer: true } : {}),
+    ...(mayWrite(res.status, res.body) ? { may_write: true } : {}),
   };
 }
 

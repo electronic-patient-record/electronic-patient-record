@@ -604,6 +604,7 @@ async fn staff_write_every_kind_of_entry_for_a_patient_who_refuses_disclosure() 
             for path in [p.clone(), format!("{p}/allergies"), format!("{p}/observations"), format!("{p}/problems")] {
                 let (status, text) = call(&clinician, "GET", &path, None, None).await;
                 assert_eq!(status, StatusCode::FORBIDDEN, "{path} can be read: {text}");
+                assert!(text.contains("\"may_write\":true"), "{path} does not say that they may still record: {text}");
             }
         };
         closed().await;

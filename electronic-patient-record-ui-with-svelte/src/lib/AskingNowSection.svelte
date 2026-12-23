@@ -7,7 +7,7 @@
   // lets the reader list these records.
   import { Busy } from "#lib/busy.svelte.js";
   import { siteWhenText } from "./access-log.js";
-  import { call } from "./api.js";
+  import { call, mayWrite } from "./api.js";
   import { handle } from "./answers.js";
   import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import { ltr, TEXT } from "./i18n.js";
@@ -20,6 +20,7 @@
     type Listed,
   } from "./asking-now.js";
   import Said from "./Said.svelte";
+  import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
   let {
@@ -39,6 +40,8 @@
   let loaded = $state<AskedList | null>(null);
   let loadProblem = $state<string | null>(null);
   let message = $state<string | null>(null);
+  // The patient's refusal closes the list, and this reader may still record (OQ-DR14).
+  let unseen = $state(false);
 
   let offered = $state("");
   let risks = $state<Known | "">("");
@@ -71,6 +74,7 @@
     const mine = ++ticket;
     const res = await loadAsked(forId);
     if (forId !== patientId || mine !== ticket) return;
+    unseen = mayWrite(res.status, res.body);
     if (res.status === 200 && res.body) {
       loaded = res.body;
       loadProblem = null;
@@ -255,7 +259,7 @@
   </select>
 {/snippet}
 
-{#if loaded || loadProblem}
+{#if loaded || loadProblem || unseen}
   <section aria-labelledby="asking-now-h">
     <h2 id="asking-now-h">{TEXT.anTitle}</h2>
     <p role="note">{TEXT.anIntro}</p>
@@ -331,6 +335,10 @@
           {/each}
         </ul>
       {/if}
+    {:else if unseen}
+      <WriteUnseen />
+    {/if}
+    {#if loaded || unseen}
       <h3>{TEXT.anRecord}</h3>
       <form onsubmit={record}>
         <label for="an-offered">{TEXT.anOffered}</label>

@@ -529,7 +529,7 @@
         )}
       </p>
     {/if}
-    {#if refusals?.status === 200 && refusals.data}
+    {#if refusals && (refusals.data || refusals.may_write)}
       <RefusalSection
         {entryZone}
         patientId={storedId}
@@ -549,7 +549,7 @@
       refresh={glassUntil}
     />
     <SpeakersSection {entryZone} patientId={storedId} refresh={glassUntil} />
-    {#if allergies?.status === 200 && allergies.data}
+    {#if allergies && (allergies.data || allergies.may_write)}
       <AllergySection
         {entryZone}
         patientId={storedId}

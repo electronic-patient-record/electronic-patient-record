@@ -763,6 +763,8 @@ export const NL: Strings = {
     "Geef elk uiteinde van het bereik als getal, of laat het leeg.",
   vitalsNone:
     "Geen vitale waarden vastgelegd in dit systeem. Dit betekent niet dat er geen zijn gemeten.",
+  writeUnseen:
+    "De patiënt heeft geweigerd dat dit aan u wordt getoond. U kunt nog steeds vastleggen. Er kan al iets zijn vastgelegd dat u niet kunt zien.",
   vitalsNotShown:
     "Vitale waarden worden niet aan uw rol getoond. Dit betekent niet dat er geen zijn vastgelegd.",
   vitalsCouldNot:

@@ -766,6 +766,8 @@ export const PT: Strings = {
     "Informe cada extremo da faixa como um número, ou deixe vazio.",
   vitalsNone:
     "Nenhum sinal vital registrado neste sistema. Isto não significa que nenhum tenha sido medido.",
+  writeUnseen:
+    "O paciente recusou que isto lhe seja mostrado. Ainda assim, pode registar. Pode já estar registado algo que não consegue ver.",
   vitalsNotShown:
     "Os sinais vitais não são mostrados ao seu papel. Isto não significa que nenhum esteja registrado.",
   vitalsCouldNot:

@@ -26,6 +26,7 @@
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import SuspicionView from "./SuspicionView.svelte";
   import Said from "./Said.svelte";
+  import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
   let {
@@ -42,6 +43,8 @@
 
   let status = $state<number | null>(null);
   let rows = $state<StoredReferral[]>([]);
+  // The patient's refusal closes the list, and this reader may still record (OQ-DR14).
+  let unseen = $state(false);
   let message = $state<string | null>(null);
   let recipient = $state("");
   let reason = $state("");
@@ -68,6 +71,7 @@
     const res = await loadReferrals(forId);
     if (mine !== ticket || forId !== patientId) return;
     status = res.status;
+    unseen = res.may_write === true;
     rows = res.referrals ?? [];
   }
   $effect(() => {
@@ -167,6 +171,8 @@
   <h2 id="referrals-h">{TEXT.referralsTitle}</h2>
   {#if status === null}
     <p>{TEXT.loading}</p>
+  {:else if unseen}
+    <WriteUnseen />
   {:else if status === 403}
     <p>{TEXT.referralsNotShown}</p>
   {:else if status !== 200}
@@ -253,7 +259,8 @@
         {/each}
       </ul>
     {/if}
-
+  {/if}
+  {#if status === 200 || unseen}
     <form onsubmit={send}>
       <label for="ref-recipient">{TEXT.referralRecipient}</label>
       <input

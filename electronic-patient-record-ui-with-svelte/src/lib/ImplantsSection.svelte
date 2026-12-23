@@ -16,6 +16,7 @@
     type StoredImplant,
   } from "./implants.js";
   import Said from "./Said.svelte";
+  import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
   let {
@@ -29,6 +30,8 @@
   let loaded = $state<ImplantList | null>(null);
   let loadProblem = $state<string | null>(null);
   let message = $state<string | null>(null);
+  // The patient's refusal closes the list, and this reader may still record (OQ-DR14).
+  let unseen = $state(false);
 
   let device = $state("");
   let udi = $state("");
@@ -50,6 +53,7 @@
     const mine = ++ticket;
     const res = await loadImplants(forId);
     if (forId !== patientId || mine !== ticket) return;
+    unseen = res.may_write === true;
     if (res.data) {
       loaded = res.data;
       loadProblem = null;
@@ -173,7 +177,7 @@
   }
 </script>
 
-{#if loaded || loadProblem}
+{#if loaded || loadProblem || unseen}
   <section aria-labelledby="implants-h">
     <h2 id="implants-h">{TEXT.summaryImplants}</h2>
     <p role="note">{TEXT.implantsIntro}</p>
@@ -246,6 +250,10 @@
           {/each}
         </ul>
       {/if}
+    {:else if unseen}
+      <WriteUnseen />
+    {/if}
+    {#if loaded || unseen}
       <h3>{TEXT.implantRecord}</h3>
       <form onsubmit={record}>
         <label for="im-device">{TEXT.implantDevice}</label>

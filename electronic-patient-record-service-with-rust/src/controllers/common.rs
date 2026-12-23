@@ -385,7 +385,7 @@ pub(super) async fn authorize_scoped(
         }
         _ => None,
     };
-    let decision = policy::evaluate(&policy::Request {
+    let asked = policy::Request {
         subject: subject.clone(),
         resource,
         action,
@@ -398,7 +398,15 @@ pub(super) async fn authorize_scoped(
             expires_at: g.expires_unix,
         }),
         now: time_now(),
-    });
+    };
+    let decision = policy::evaluate(&asked);
+    let refused_only = matches!(
+        decision,
+        policy::Decision::Deny {
+            reason: policy::DenyReason::ConsentDenied,
+            ..
+        }
+    ) && crate::masking::told(&subject.roles, relationship);
     if let (Some(g), policy::Decision::Allow(obligations)) = (&grant, &decision)
         && obligations
             .iter()
@@ -441,6 +449,15 @@ pub(super) async fn authorize_scoped(
     // A refusal that break-the-glass could lift says so, so the screen can offer it.
     let refusal = if offer {
         ApiError::forbidden().with("break_glass_offer", true)
+    } else if refused_only
+        && policy::evaluate(&policy::Request {
+            action: policy::Action::Create,
+            ..asked
+        })
+        .allowed()
+    {
+        // Staff who treat the patient are told that they may still record here, so that the screen can offer it (OQ-DR14).
+        ApiError::forbidden().with("may_write", true)
     } else {
         ApiError::forbidden()
     };

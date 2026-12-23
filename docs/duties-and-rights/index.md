@@ -237,7 +237,7 @@ This repository is one organisation's record. There is no global patient record 
 
 | Act | Today | Against what was read |
 |---|---|---|
-| Write | A patient's refusal closes looking and does not stop staff from writing (decided 2026-12-23, after this reading). Over the API only: no screen offers it yet | **Fits a provider's own record** in the places read. It would not fit a shared record where the patient may refuse an addition: Australia, Austria, Germany, Luxembourg |
+| Write | A patient's refusal closes looking and does not stop staff from writing (decided 2026-12-23, after this reading). The clinician's patient page keeps its forms when a kind of record is refused, and shows none when the patient's identity is | **Fits a provider's own record** in the places read. It would not fit a shared record where the patient may refuse an addition: Australia, Austria, Germany, Luxembourg |
 | Send | No shared record, and so no setting for refusing one | Needed before any deployment sends to one |
 | Look | A refusal closes a kind of record; emergency access does not open it | Many places open it in an emergency. Should be a setting |
 | Is hiding told | The care team is told how many entries are withheld; others are not | Fits Spain and Sweden better than Italy or the EU rule from 2029 |

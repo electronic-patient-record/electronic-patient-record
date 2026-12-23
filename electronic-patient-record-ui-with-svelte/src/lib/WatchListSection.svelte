@@ -21,6 +21,7 @@
   import { ltr, TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import Said from "./Said.svelte";
+  import WriteUnseen from "./WriteUnseen.svelte";
 
   let {
     patientId,
@@ -136,6 +137,8 @@
   <p role="note">{TEXT.watchNote}</p>
   {#if res === null}
     <p>{TEXT.loading}</p>
+  {:else if res.may_write}
+    <WriteUnseen />
   {:else if res.status === 403}
     <p>{TEXT.watchNotShown}</p>
   {:else if res.status !== 200 || !res.entries}
@@ -194,6 +197,8 @@
         {/each}
       </ul>
     {/if}
+  {/if}
+  {#if res && (res.status === 200 || res.may_write)}
     <form onsubmit={add} novalidate>
       <h3>{TEXT.watchAddTitle}</h3>
       <label for="watch-reason">{TEXT.watchAddReason}</label>

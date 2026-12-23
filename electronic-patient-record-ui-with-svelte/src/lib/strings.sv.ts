@@ -754,6 +754,8 @@ export const SV: Strings = {
     "Ange varje ände av intervallet som ett tal, eller lämna det tomt.",
   vitalsNone:
     "Inga vitala värden är registrerade i det här systemet. Det betyder inte att inga togs.",
+  writeUnseen:
+    "Patienten har motsatt sig att detta visas för dig. Du kan ändå dokumentera. Något som du inte kan se kan redan vara dokumenterat.",
   vitalsNotShown:
     "Vitala värden visas inte för din roll. Det betyder inte att inga är registrerade.",
   vitalsCouldNot:

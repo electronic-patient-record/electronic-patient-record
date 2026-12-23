@@ -1,6 +1,6 @@
 // Implants (OM-8): loaded from the service's list, shown on the summary. The service decides what stands and what is in
 // place; this file only words it. The MRI status is the service's, as recorded: nothing here infers one.
-import { call } from "./api.js";
+import { call, mayWrite } from "./api.js";
 import {
   anyWord,
   count,
@@ -84,7 +84,12 @@ export const IMPLANTS = object<ImplantList>({
   }),
 });
 
-export type ImplantLoad = { status: number; data: ImplantList | null };
+export interface ImplantLoad {
+  status: number;
+  data: ImplantList | null;
+  /** On a 403: only the patient's refusal closes the list, and the reader may still record. */
+  may_write?: boolean;
+}
 
 export async function loadImplants(patientId: string): Promise<ImplantLoad> {
   const res = await call(
@@ -94,7 +99,11 @@ export async function loadImplants(patientId: string): Promise<ImplantLoad> {
     undefined,
     { shape: IMPLANTS },
   );
-  return { status: res.status, data: res.status === 200 ? res.body : null };
+  return {
+    status: res.status,
+    data: res.status === 200 ? res.body : null,
+    ...(mayWrite(res.status, res.body) ? { may_write: true } : {}),
+  };
 }
 
 /** The implants the service says are in place, in its order. */

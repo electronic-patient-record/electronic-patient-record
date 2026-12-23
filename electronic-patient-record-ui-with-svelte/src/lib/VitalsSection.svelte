@@ -36,6 +36,7 @@
   import { siteWhenText } from "./access-log.js";
   import { TEXT } from "./i18n.js";
   import Said from "./Said.svelte";
+  import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
   let {
@@ -53,6 +54,8 @@
 
   let status = $state<number | null>(null);
   let rows = $state<StoredObservation[]>([]);
+  // The patient's refusal closes the list, and this reader may still record (OQ-DR14).
+  let unseen = $state(false);
   let notices = $state<Record<string, Notice[]>>({});
   let message = $state<string | null>(null);
 
@@ -128,6 +131,7 @@
     const res = await loadObservations(forId);
     if (mine !== ticket || forId !== patientId) return;
     status = res.status;
+    unseen = res.may_write === true;
     rows = res.observations ?? [];
     notices = res.notices;
     // A change makes an open history stale: close it rather than show an old list.
@@ -355,6 +359,8 @@
   <h2 id="vitals-h">{TEXT.vitalsTitle}</h2>
   {#if status === null}
     <p>{TEXT.loading}</p>
+  {:else if unseen}
+    <WriteUnseen />
   {:else if status === 403}
     <p>{TEXT.vitalsNotShown}</p>
   {:else if status !== 200}
@@ -515,7 +521,8 @@
         </ul>
       </details>
     {/if}
-
+  {/if}
+  {#if status === 200 || unseen}
     <h3>
       {correcting ? TEXT.vitalCorrectTitle : TEXT.vitalsRecordTitle}
     </h3>

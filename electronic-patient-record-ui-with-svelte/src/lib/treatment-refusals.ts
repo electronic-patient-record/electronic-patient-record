@@ -3,7 +3,7 @@
 // an empty one: treat it as not known. A role that may not read refusals (403) is shown no line at all.
 // The wording is the author's and is UNREVIEWED: no clinician has timed or read it (RF-7, RF-1).
 import { LATE_ENTRY, type LateEntry } from "./allergies.js";
-import { call, offersBreakGlass } from "./api.js";
+import { call, mayWrite, offersBreakGlass } from "./api.js";
 import {
   anyWord,
   count,
@@ -149,6 +149,8 @@ export interface RefusalLoad {
   data: RefusalData | null;
   /** On a 403: the API says break-the-glass could lift the refusal. */
   offer?: boolean;
+  /** On a 403: only the patient's refusal closes the list, and the reader may still record. */
+  may_write?: boolean;
 }
 
 export async function loadRefusals(
@@ -168,6 +170,7 @@ export async function loadRefusals(
     status: res.status,
     data: res.status === 200 ? res.body : null,
     offer,
+    ...(mayWrite(res.status, res.body) ? { may_write: true } : {}),
   };
 }
 

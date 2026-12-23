@@ -11,7 +11,7 @@
     lateEntryText,
     type LateSource,
   } from "./allergies.js";
-  import { call } from "./api.js";
+  import { call, mayWrite } from "./api.js";
   import { handle } from "./answers.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
@@ -26,6 +26,7 @@
     type Summary,
   } from "./speakers.js";
   import Said from "./Said.svelte";
+  import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
   let {
@@ -56,6 +57,8 @@
   let loaded = $state<{ speakers: Listed[]; summary: Summary } | null>(null);
   let loadProblem = $state<string | null>(null);
   let message = $state<string | null>(null);
+  // The patient's refusal closes the list, and this reader may still record (OQ-DR14).
+  let unseen = $state(false);
 
   let role = $state<Role | "">("");
   let name = $state("");
@@ -81,6 +84,7 @@
     const mine = ++ticket;
     const res = await loadSpeakers(forId);
     if (forId !== patientId || mine !== ticket) return;
+    unseen = mayWrite(res.status, res.body);
     if (res.status === 200 && res.body) {
       loaded = res.body;
       loadProblem = null;
@@ -223,7 +227,7 @@
   }
 </script>
 
-{#if loaded || loadProblem}
+{#if loaded || loadProblem || unseen}
   <section aria-labelledby="speakers-h">
     <h2 id="speakers-h">{TEXT.wsTitle}</h2>
     <p role="note">{TEXT.wsIntro}</p>
@@ -296,6 +300,10 @@
           {/each}
         </ul>
       {/if}
+    {:else if unseen}
+      <WriteUnseen />
+    {/if}
+    {#if loaded || unseen}
       <h3>{TEXT.wsRecord}</h3>
       <form onsubmit={record}>
         <label for="ws-role">{TEXT.wsRole}</label>

@@ -19,6 +19,7 @@
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import { noticeText } from "./vitals.js";
   import Said from "./Said.svelte";
+  import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
   let {
@@ -28,7 +29,8 @@
     entryZone = undefined,
   }: {
     patientId: string;
-    data: AllergyData;
+    // Null when the patient's refusal closes the list to someone who may still record.
+    data: AllergyData | null;
     // Called after any change, so the page reloads the list and the banner.
     onchange: () => void | Promise<void>;
     // The zone a typed time is read in; none when the operator set none (CQ-48).
@@ -137,7 +139,7 @@
     await done(
       await call("PUT", `/api/patients/${patientId}/allergy-statement`, {
         none_known: noneKnown,
-        expected_version: data.statement?.version ?? 0,
+        expected_version: data?.statement?.version ?? 0,
         reason: why.trim() || undefined,
       }),
     );
@@ -146,7 +148,9 @@
 
 <section aria-labelledby="allergies-h">
   <h2 id="allergies-h">{TEXT.allergiesTitle}</h2>
-  {#if data.allergies.length === 0}
+  {#if !data}
+    <WriteUnseen />
+  {:else if data.allergies.length === 0}
     <p>{TEXT.allergyNone}</p>
   {:else}
     <ul>
@@ -244,24 +248,27 @@
     <button disabled={busy.on} type="submit">{TEXT.allergyAdd}</button>
   </form>
 
-  <p>
-    {#if data.statement?.no_known_allergies}
-      <button
-        disabled={busy.on}
-        type="button"
-        onclick={() => void statement(false)}
-      >
-        {TEXT.allergyWithdrawNone}
-      </button>
-    {:else}
-      <button
-        disabled={busy.on}
-        type="button"
-        onclick={() => void statement(true)}
-      >
-        {TEXT.allergyNoneKnown}
-      </button>
-    {/if}
-  </p>
+  <!-- Nobody says "none known" of a list they cannot see. -->
+  {#if data}
+    <p>
+      {#if data.statement?.no_known_allergies}
+        <button
+          disabled={busy.on}
+          type="button"
+          onclick={() => void statement(false)}
+        >
+          {TEXT.allergyWithdrawNone}
+        </button>
+      {:else}
+        <button
+          disabled={busy.on}
+          type="button"
+          onclick={() => void statement(true)}
+        >
+          {TEXT.allergyNoneKnown}
+        </button>
+      {/if}
+    </p>
+  {/if}
   <Said bind:message />
 </section>

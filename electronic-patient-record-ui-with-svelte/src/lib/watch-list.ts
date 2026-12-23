@@ -2,7 +2,7 @@
 // (`active`, `ended`, `lapsed` once its end day has passed) and who may end an entry (its owner only);
 // this file holds no copy of either. An entry always has a reason.
 import { LATE_ENTRY, type LateEntry } from "./allergies.js";
-import { call, read } from "./api.js";
+import { call, mayWrite, read } from "./api.js";
 import {
   count,
   list,
@@ -53,6 +53,8 @@ const ENTRIES = object<{ entries: WatchEntry[] }>({
 export interface WatchLoad {
   status: number;
   entries: WatchEntry[] | null;
+  /** On a 403: only the patient's refusal closes the list, and the reader may still record. */
+  may_write?: boolean;
 }
 
 export async function loadWatchList(patientId: string): Promise<WatchLoad> {
@@ -66,6 +68,7 @@ export async function loadWatchList(patientId: string): Promise<WatchLoad> {
   return {
     status: res.status,
     entries: res.status === 200 ? res.body.entries : null,
+    ...(mayWrite(res.status, res.body) ? { may_write: true } : {}),
   };
 }
 

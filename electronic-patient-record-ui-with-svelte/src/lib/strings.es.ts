@@ -769,6 +769,8 @@ export const ES: Strings = {
     "Indique cada extremo del rango como un número, o déjelo vacío.",
   vitalsNone:
     "No hay signos vitales registrados en este sistema. Esto no significa que no se hayan tomado.",
+  writeUnseen:
+    "El paciente ha rechazado que se le muestre esto a usted. Aun así, puede registrar. Es posible que ya haya algo registrado que usted no puede ver.",
   vitalsNotShown:
     "Los signos vitales no se muestran a su rol. Esto no significa que no haya ninguno registrado.",
   vitalsCouldNot:

@@ -5,7 +5,7 @@
 //  - no range means "not assessed", never "normal": a flag is only ever words the API computed;
 //  - an empty or unreadable number is not a number: it can never be sent as 0.
 import { siteWhenText } from "./access-log.js";
-import { call } from "./api.js";
+import { call, mayWrite } from "./api.js";
 import {
   anyWord,
   byKey,
@@ -355,6 +355,8 @@ export interface VitalsLoad {
   observations: StoredObservation[] | null;
   /** By observation id; an observation with no request has no key. */
   notices: Record<string, Notice[]>;
+  /** On a 403: only the patient's refusal closes the list, and the reader may still record. */
+  may_write?: boolean;
 }
 
 export async function loadObservations(
@@ -372,6 +374,7 @@ export async function loadObservations(
     status: res.status,
     observations: res.status === 200 ? res.body.observations : null,
     notices: res.status === 200 ? (res.body.amendment_notices ?? {}) : {},
+    ...(mayWrite(res.status, res.body) ? { may_write: true } : {}),
   };
 }
 

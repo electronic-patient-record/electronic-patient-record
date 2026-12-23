@@ -756,6 +756,8 @@ export const SW: Strings = {
   vitalRangeInvalid: "Toa kila mwisho wa kiwango kama nambari, au uuache wazi.",
   vitalsNone:
     "Hakuna dalili muhimu za mwili zilizorekodiwa katika mfumo huu. Hii haimaanishi kwamba hakuna zilizopimwa.",
+  writeUnseen:
+    "Mgonjwa amekataa hili lionyeshwe kwako. Bado unaweza kurekodi. Huenda tayari kuna jambo lililorekodiwa ambalo huwezi kuliona.",
   vitalsNotShown:
     "Dalili muhimu za mwili hazionyeshwi kwa jukumu lako. Hii haimaanishi kwamba hakuna zilizorekodiwa.",
   vitalsCouldNot:

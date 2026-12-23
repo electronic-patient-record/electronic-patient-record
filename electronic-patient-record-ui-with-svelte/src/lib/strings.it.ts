@@ -771,6 +771,8 @@ export const IT: Strings = {
     "Indica ogni estremo dell'intervallo come numero, oppure lascialo vuoto.",
   vitalsNone:
     "Nessun parametro vitale registrato in questo sistema. Questo non significa che non ne siano stati rilevati.",
+  writeUnseen:
+    "Il paziente ha rifiutato che questo le sia mostrato. Può comunque registrare. Potrebbe essere già registrato qualcosa che lei non può vedere.",
   vitalsNotShown:
     "I parametri vitali non sono mostrati al tuo ruolo. Questo non significa che non ne siano registrati.",
   vitalsCouldNot:

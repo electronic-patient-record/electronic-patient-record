@@ -6,7 +6,7 @@
   // else). What a judgement does not record is shown beside it, and is not a verdict either. Where the latest views of two
   // people differ about one decision, the page says so and takes no side. Shown only when the API lets the reader list them.
   import { Busy } from "#lib/busy.svelte.js";
-  import { call } from "./api.js";
+  import { call, mayWrite } from "./api.js";
   import { handle } from "./answers.js";
   import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
@@ -22,6 +22,7 @@
     type Listed,
   } from "./decision-ability.js";
   import Said from "./Said.svelte";
+  import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
   let {
@@ -60,6 +61,8 @@
   let elapsedMinutes = $state<number>(0);
   let loadProblem = $state<string | null>(null);
   let message = $state<string | null>(null);
+  // The patient's refusal closes the list, and this reader may still record (OQ-DR14).
+  let unseen = $state(false);
 
   let about = $state("");
   let at = $state("");
@@ -84,6 +87,7 @@
     const mine = ++ticket;
     const res = await loadJudgements(forId);
     if (forId !== patientId || mine !== ticket) return;
+    unseen = mayWrite(res.status, res.body);
     if (res.status === 200 && res.body) {
       loaded = res.body;
       loadedAt = Date.now();
@@ -248,7 +252,7 @@
   </select>
 {/snippet}
 
-{#if loaded || loadProblem}
+{#if loaded || loadProblem || unseen}
   <section aria-labelledby="decision-ability-h">
     <h2 id="decision-ability-h">{TEXT.daTitle}</h2>
     <p role="note">{TEXT.daIntro}</p>
@@ -309,6 +313,10 @@
           {/each}
         </ul>
       {/if}
+    {:else if unseen}
+      <WriteUnseen />
+    {/if}
+    {#if loaded || unseen}
       <h3>{TEXT.daRecord}</h3>
       <form onsubmit={record}>
         <label for="da-about">{TEXT.daAbout}</label>

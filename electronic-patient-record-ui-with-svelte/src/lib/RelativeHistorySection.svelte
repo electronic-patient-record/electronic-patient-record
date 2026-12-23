@@ -10,7 +10,7 @@
     lateEntryText,
     type LateSource,
   } from "./allergies.js";
-  import { call, commonProblem } from "./api.js";
+  import { call, commonProblem, mayWrite } from "./api.js";
   import { handle } from "./answers.js";
   import EntryHistory from "./EntryHistory.svelte";
   import EntryLabels from "./EntryLabels.svelte";
@@ -39,6 +39,7 @@
   } from "./relative-history.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
   import Said from "./Said.svelte";
+  import WriteUnseen from "./WriteUnseen.svelte";
 
   const busy = new Busy();
   let {
@@ -59,6 +60,8 @@
   let loaded = $state<RelativeList | null>(null);
   let loadProblem = $state<string | null>(null);
   let message = $state<string | null>(null);
+  // The patient's refusal closes the list, and this reader may still record (OQ-DR14).
+  let unseen = $state(false);
 
   let form = $state(emptyRelative());
   // The entry being changed, and the one being marked entered in error: one at a time.
@@ -95,9 +98,12 @@
       { shape: RELATIVES },
     );
     if (forId !== patientId || mine !== ticket || !open) return;
+    unseen = mayWrite(res.status, res.body);
     if (res.status === 200 && res.body) {
       loaded = res.body;
       loadProblem = null;
+    } else if (unseen) {
+      loaded = loadProblem = null;
     } else {
       loaded = null;
       loadProblem =
@@ -110,6 +116,7 @@
   function close() {
     ticket++;
     open = false;
+    unseen = false;
     loaded = null;
     loadProblem = message = null;
     settle();
@@ -394,6 +401,10 @@
         {/each}
       </ul>
     {/if}
+  {:else if unseen}
+    <WriteUnseen />
+  {/if}
+  {#if loaded || unseen}
     {#if !changing && !marking}
       <h3>{TEXT.rhRecord}</h3>
       <form

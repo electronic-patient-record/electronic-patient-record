@@ -1,7 +1,7 @@
 // What a page does with the answer to a write (CQ-32). The same chain of statuses was written out in every section, so one
 // that forgot a step (a limit, a key used before) said the wrong thing. A page gives only what is its own: what to say
 // and do when the write was done, and when someone else had changed the record first.
-import { commonProblem, errorsIn } from "./api.js";
+import { alreadyWritten, commonProblem, errorsIn } from "./api.js";
 import { TEXT } from "./i18n.js";
 
 export interface Outcome {
@@ -55,9 +55,10 @@ export async function handle(
     invalid,
   }: { ok: Outcome; conflict?: Outcome; invalid?: Outcome },
 ): Promise<boolean> {
-  const common = writeProblem(res.status, res.body);
+  const again = alreadyWritten(res.status, res.body);
+  const common = again ? null : writeProblem(res.status, res.body);
   const reasons = errorsIn(res.body);
-  const written = res.status === 200 || res.status === 201;
+  const written = again || res.status === 200 || res.status === 201;
   const outcome = written
     ? ok
     : res.status === 409

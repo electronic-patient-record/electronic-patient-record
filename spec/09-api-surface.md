@@ -98,15 +98,17 @@ When the decision cannot be made, the answer is cut in the same way. A FHIR upda
 it is right, so that a death cannot be learnt by guessing. `POST …/printed` says what somebody had on the screen, so it is refused
 as a read is. An entry is changed by the id its writer gives, and one that a security label hides from their role is still a
 404. Closing a task answers its id, version and status only. A keyed create sent again is a 403 with `already_written: true`.
+A read that only the refusal closes is a 403 with `may_write: true` for staff who treat the patient and may record that kind, so that
+a screen can keep its form; anyone else gets the plain 403.
 `tests/refusal_writes.rs` and `tests/refusal_census.rs` drive every write route. **Not covered:** a rule that turns a change down can hint at what is
-there, such as "2 problem(s) name this as their cause". What a blind write costs is hazard H-108, and what is still lost is H-107.
+there, such as "1 active allergy record(s) exist" to somebody who states that there are none. What a blind write costs is hazard H-108, and what is still lost is H-107.
 A shared record, where the patient's choice about additions would apply, does not exist here.
 
 ### Error bodies
 
 Every refusal and failure is built by `api_error::ApiError`, never by hand (`tests/error_census.rs`):
 
-- On `/api`: an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem, served as `application/problem+json` and built with `axa::problem::Problem`: `{"type": "about:blank", "title": reason, "status": code, "detail": message}`. `title` is the status's standard reason; the service's own wording is in `detail`. A field a client acts on sits beside them as an extension (`current_version`, `replaced_by`, `break_glass_offer`, `candidates`, `candidates_cut`, `retry_after_seconds`). An extension may not be named `type`, `title`, `status`, `detail` or `instance`: `Problem` drops it. `instance` is not sent.
+- On `/api`: an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem, served as `application/problem+json` and built with `axa::problem::Problem`: `{"type": "about:blank", "title": reason, "status": code, "detail": message}`. `title` is the status's standard reason; the service's own wording is in `detail`. A field a client acts on sits beside them as an extension (`current_version`, `replaced_by`, `break_glass_offer`, `may_write`, `already_written`, `candidates`, `candidates_cut`, `retry_after_seconds`). An extension may not be named `type`, `title`, `status`, `detail` or `instance`: `Problem` drops it. `instance` is not sent.
 - A refused record is a 422 problem with `detail` `the record was refused` and the extension `errors`: `[reason, …]`. A refused patient (create or update) also carries `error_codes`, one stable code per reason in the same order (`family_name_required`, `birth_date_invalid`, `national_number_placeholder`, `national_number_check_digit`, `identifier_incomplete`, and on update `temporary_identity_reason_required`), so a client can say it in the reader's language; `errors` stays the English text.
 - `GET /api/audit/verify` is not an error answer: its 424 is a report whose `error` member is `key-not-held`, and it stays `application/json`.
 - On `/fhir/`: an `OperationOutcome` with one issue, served as `application/fhir+json`. The issue codes are `login`,

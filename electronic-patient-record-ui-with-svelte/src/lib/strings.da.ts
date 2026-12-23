@@ -752,6 +752,8 @@ export const DA: Strings = {
     "Angiv hver ende af intervallet som et tal, eller lad den stå tom.",
   vitalsNone:
     "Ingen vitale tegn er registreret i dette system. Det betyder ikke, at ingen blev målt.",
+  writeUnseen:
+    "Patienten har afvist, at dette vises for dig. Du kan stadig registrere. Der kan allerede være registreret noget, som du ikke kan se.",
   vitalsNotShown:
     "Vitale tegn vises ikke for din rolle. Det betyder ikke, at ingen er registreret.",
   vitalsCouldNot:

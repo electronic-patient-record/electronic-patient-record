@@ -2,6 +2,14 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - The patient page keeps its forms when a refusal closes a list (DR-20, in part, H-107)
+
+- **Added:** when only the patient's refusal of disclosure closes a list, twelve sections of the patient page (allergies, vital signs, problems, relatives, referrals, the watch list, implants, needs, who speaks, asking now, decision ability, refusals of treatment) keep the form for a new entry. They say that something the reader cannot see may already be recorded, never "none". The API's 403 says `may_write: true` to staff who treat the patient. Brought with its tests from the sibling Electronic Health Record project.
+- **Added:** a write sent again that was already written is said to be done, not refused.
+- **Corrected:** this morning's documents named the wrong example of a message that hints at what is there. The true one: whoever states "no known allergies" is told how many active allergies exist, even when they may not read them. Not fixed in this change.
+- **Clinical risk:** **Yes (H-107, H-108).** More is written down by people who cannot see what is there.
+- **Not done / not verified:** When the patient's identity is refused, the page still shows no form and a search does not find them (DR-20). Assessments and results offer no form. The words say that the patient refused, which a person standing beside the screen can read (OQ-DR11 is open). They are machine-translated and unreviewed. No Clinical Safety Officer has reviewed the change.
+
 ## 2026-12-23 - Under a refusal staff can also correct a problem, a relative's history or a typing, and close a task (H-107)
 
 - **Fixed:** the change below said that whoever could write still can. That was not true for entries named by their id: with a refusal in force a problem, a relative's history or a compatibility typing could not be corrected, marked in error or labelled (404), and a task could not be closed (403). These had never worked under a refusal. The test had tried only ids that do not exist, so it did not see it. All now work, and reading stays refused. Found and fixed first in the sibling Electronic Health Record project, and brought here with its test.

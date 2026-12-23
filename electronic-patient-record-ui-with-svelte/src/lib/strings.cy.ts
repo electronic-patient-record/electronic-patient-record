@@ -778,6 +778,8 @@ export const CY: Strings = {
     "Rhowch bob pen i'r ystod fel rhif, neu gadewch ef yn wag.",
   vitalsNone:
     "Dim arwyddion hanfodol wedi'u cofnodi yn y system hon. Nid yw hyn yn golygu na chymerwyd rhai.",
+  writeUnseen:
+    "Mae'r claf wedi gwrthod i hyn gael ei ddangos i chi. Gallwch gofnodi o hyd. Efallai fod rhywbeth na allwch ei weld eisoes wedi'i gofnodi.",
   vitalsNotShown:
     "Nid yw arwyddion hanfodol yn cael eu dangos i'ch rôl. Nid yw hyn yn golygu nad oes rhai wedi'u cofnodi.",
   vitalsCouldNot:
