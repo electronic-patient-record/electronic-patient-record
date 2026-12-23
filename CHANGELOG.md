@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - A failed look no longer takes allergies off an open chart (AD-1)
+
+- **Changed:** on the patient page and on "my record", a background look that gets no answer for the allergies, refusals of treatment, death or needs keeps what was read before, keeps the form being typed into, and says that the record may not be current, with the time of the oldest part.
+- **Clinical risk:** lower: before, one failed look replaced a known allergy with "could not be loaded" and closed an open allergy or refusal form with its text. H-016 updated; its rating is unchanged and unreviewed.
+- **Not done / not verified:** a read that follows a save still shows its own failure. The test drives the allergies; refusals, death and needs use the same function and have no test of their own. Verified: both new browser tests fail on the code before this change and pass on it.
+
 ## 2026-12-22 - CI answers that can be trusted (AD-3 in part, AD-4, AD-5, AD-30)
 
 - **Changed:** `ci-ok` passes only on `success` or `skipped` (`scripts/ci-ok.py`), so a job that never got a runner fails it. The hazard sign-off compares a push with the last commit whose own sign-off passed (`scripts/hazard-base.sh`), so a closure nobody was allowed to make stays red until it is reopened or signed; a revision git does not have is a failure, not a check skipped. A failed scheduled run opens one issue, comments on it each failed night and closes it when a night passes (`scripts/nightly-report.sh`). The try-it gate runs the tutorials even when the browser tests fail. A release tags its image only after the FHIR conformance job. New gate `docs-ci-ok`.

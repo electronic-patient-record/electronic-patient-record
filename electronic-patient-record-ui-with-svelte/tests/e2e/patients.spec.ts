@@ -5894,6 +5894,77 @@ test("a look in flight while the photo changes does not bring the old photo stat
   await expect(remove).toBeVisible();
 });
 
+test("a look that gets no answer for the allergies or the refusals keeps them, the form being typed into, and says it may be old (AD-1)", async ({
+  page,
+}) => {
+  const PENICILLIN = {
+    allergies: [],
+    statement: null,
+    summary: {
+      state: "active",
+      items: [{ substance: "Penicillin", criticality: "high" }],
+    },
+  };
+  let up = true;
+  let reads = 0;
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  await page.route("**/api/proxy/api/patients/*/allergies", (route) => {
+    reads++;
+    return up ? json(route, 200, PENICILLIN) : json(route, 503, {});
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const banner = page.getByRole("region", { name: "Patient banner" });
+  const old = page.getByRole("alert").filter({ hasText: "may not be current" });
+  await expect(banner).toContainText("Penicillin");
+  const typed = page.getByLabel("Substance", { exact: false }).first();
+  await typed.fill("latex");
+
+  up = false;
+  await lookAgain(page);
+  await expect.poll(() => reads).toBe(2);
+  await expect(old).toBeVisible();
+  await expect(banner).toContainText("Penicillin");
+  await expect(typed).toHaveValue("latex");
+  await axe(page);
+
+  up = true;
+  await lookAgain(page);
+  await expect(old).toHaveCount(0);
+  await expect(typed).toHaveValue("latex");
+});
+
+test("my record keeps an allergy that a look could not read, and says it may be old (AD-1)", async ({
+  page,
+}) => {
+  let up = true;
+  await page.route("**/api/proxy/api/patients/*/allergies", (route) =>
+    up
+      ? json(route, 200, {
+          allergies: [],
+          statement: null,
+          summary: {
+            state: "active",
+            items: [{ substance: "Penicillin", criticality: "high" }],
+          },
+        })
+      : json(route, 503, {}),
+  );
+  await page.route("**/api/proxy/api/me/patients", (route) =>
+    json(route, 200, { records: [{ relationship: "self", patient: ANN }] }),
+  );
+  const banner = page.getByRole("region", { name: "Patient banner" });
+  await page.goto("/en-001/my-record");
+  await expect(banner).toContainText("Penicillin");
+  up = false;
+  await lookAgain(page);
+  await expect(
+    page.getByRole("alert").filter({ hasText: "may not be current" }),
+  ).toBeVisible();
+  await expect(banner).toContainText("Penicillin");
+});
+
 test("my record shows when it was read and warns when a later look fails", async ({
   page,
 }) => {

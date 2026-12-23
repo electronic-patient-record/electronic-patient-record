@@ -45,7 +45,7 @@
     savePatient,
     type Stored,
   } from "#lib/patient.js";
-  import { dataAge } from "#lib/data-age.js";
+  import { dataAge, noAnswer, wouldLose } from "#lib/data-age.js";
   import { anything } from "#lib/shape.js";
   import { drillTitle } from "#lib/drill.js";
   import { TEXT } from "#lib/i18n.js";
@@ -94,32 +94,60 @@
   let allergyTicket = 0;
   const current = (forId: string | undefined) => forId === id;
 
+  // When each part of the banner was last read, and whether a look since then got no answer for it (AD-1).
+  type Part = "allergies" | "refusals" | "death" | "adjustments";
+  let parts = $state<Partial<Record<Part, { at: Date; missed: boolean }>>>({});
+
+  /**
+   * Whether to keep what is on screen in place of this answer: a background look that got none says nothing about the
+   * record. Taking it would remove a known allergy from the banner, and close a form that is being typed into.
+   */
+  function keeps(
+    part: Part,
+    shown: { status: number } | null,
+    res: { status: number },
+    background: boolean,
+  ): boolean {
+    const was = parts[part];
+    if (background && was && wouldLose([shown], [res])) {
+      was.missed = true;
+      return true;
+    }
+    if (noAnswer(res.status)) delete parts[part];
+    else parts[part] = { at: new Date(), missed: false };
+    return false;
+  }
+
   async function reloadAllergies(background = false) {
     const forId = id;
     const ticket = ++allergyTicket;
     const res = await loadAllergies(forId ?? "", undefined, { background });
-    if (current(forId) && ticket === allergyTicket) allergies = res;
+    if (!current(forId) || ticket !== allergyTicket) return;
+    if (!keeps("allergies", allergies, res, background)) allergies = res;
   }
 
   async function reloadDeath(background = false) {
     const forId = id;
     const ticket = ++deathTicket;
     const res = await loadDeath(forId ?? "", { background });
-    if (current(forId) && ticket === deathTicket) death = res;
+    if (!current(forId) || ticket !== deathTicket) return;
+    if (!keeps("death", death, res, background)) death = res;
   }
 
   async function reloadAdjustments(background = false) {
     const forId = id;
     const ticket = ++adjustmentsTicket;
     const res = await loadAdjustments(forId ?? "", { background });
-    if (current(forId) && ticket === adjustmentsTicket) adjustments = res;
+    if (!current(forId) || ticket !== adjustmentsTicket) return;
+    if (!keeps("adjustments", adjustments, res, background)) adjustments = res;
   }
 
   async function reloadRefusals(background = false) {
     const forId = id;
     const ticket = ++refusalsTicket;
     const res = await loadRefusals(forId ?? "", undefined, { background });
-    if (current(forId) && ticket === refusalsTicket) refusals = res;
+    if (!current(forId) || ticket !== refusalsTicket) return;
+    if (!keeps("refusals", refusals, res, background)) refusals = res;
   }
 
   async function load() {
@@ -134,6 +162,7 @@
       death = null;
       adjustments = null;
       refusals = null;
+      parts = {};
       draft = null;
       reason = "";
       glassUntil = null;
@@ -185,7 +214,16 @@
   let lastRead = $state<Date | null>(null);
   let lookFailed = $state(false);
   let now = $state(new Date());
-  const age = $derived(dataAge(lastRead, now, lookFailed, locale));
+  // A part that was kept is older than the rest: the age is the oldest's.
+  const missed = $derived(
+    Object.values(parts).flatMap((p) => (p.missed ? [p.at] : [])),
+  );
+  const oldest = $derived(
+    lastRead && missed.reduce((a, b) => (b < a ? b : a), lastRead),
+  );
+  const age = $derived(
+    dataAge(oldest, now, lookFailed || missed.length > 0, locale),
+  );
   // Asked when a look answers, not derived: the draft tells its editor of each change, not the page.
   const dirty = () =>
     stored !== null && (!!draft?.changed.length || reason.trim() !== "");
@@ -221,6 +259,7 @@
       refusals = null;
       death = null;
       adjustments = null;
+      parts = {};
       glassUntil = null;
       lookFailed = false;
       // What was typed, and every notice about it, goes too: some offer an action on the record (CQ-54).

@@ -32,7 +32,7 @@
   import { ltr, TEXT } from "#lib/i18n.js";
   import { page } from "$app/state";
   import { DEFAULT_LOCALE } from "#lib/locales.js";
-  import { dataAge } from "#lib/data-age.js";
+  import { dataAge, wouldLose } from "#lib/data-age.js";
 
   let records = $state<OwnRecord[] | null>(null);
   let message = $state<string | null>(null);
@@ -46,13 +46,31 @@
   let decided = 0;
   let cleared = 0;
 
-  async function loadNeeds(id: string, background = false) {
+  /**
+   * Whether a look's answer about one part is left out, because there is none and an earlier one is on screen (AD-1).
+   * The page then says that it may not be current, as old as the look before.
+   */
+  function keeps(
+    shown: { status: number } | undefined,
+    res: { status: number },
+    before: Date | null | undefined,
+  ): boolean {
+    if (before === undefined || !wouldLose([shown ?? null], [res]))
+      return false;
+    lookFailed = true;
+    lastRead = before;
+    return true;
+  }
+
+  /** `before`: when the page was last read, for a background look; left out for a read that somebody asked for. */
+  async function loadNeeds(id: string, before?: Date | null) {
     const epoch = cleared;
     const needs = await loadAdjustments(id, {
       purpose: "patient-access",
-      background,
+      background: before !== undefined,
     });
-    if (epoch === cleared) needsById[id] = needs;
+    if (epoch === cleared && !keeps(needsById[id], needs, before))
+      needsById[id] = needs;
   }
 
   // EC-12: the page shows when the record was last read and says so when a later look failed. It
@@ -96,17 +114,20 @@
     if (problem) message = TEXT[problem];
     else if (res.status === 200) {
       message = null;
+      const before = refresh ? lastRead : undefined;
       lastRead = now = new Date();
       lookFailed = false;
       records = res.body.records;
-      for (const e of res.body.records) void loadNeeds(e.patient.id, refresh);
+      for (const e of res.body.records) void loadNeeds(e.patient.id, before);
       // One allergy call per record, under the patient-access purpose.
       const epoch = cleared;
       for (const r of res.body.records) {
         void loadAllergies(r.patient.id, "patient-access", {
           background: refresh,
         }).then((l) => {
-          if (epoch === cleared) allergyById[r.patient.id] = l;
+          if (epoch !== cleared) return;
+          if (!keeps(allergyById[r.patient.id], l, before))
+            allergyById[r.patient.id] = l;
         });
       }
     } else message = TEXT.error;
