@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - A final result is followed only by an amended, corrected or withdrawn one (AD-25)
+
+- **Changed:** A change to a result that was final, amended or corrected is refused when it is marked `final`: 422 with the code `final_again` and the words "a final result can only be amended, corrected or entered in error". It was accepted, though the documentation and those words already said otherwise.
+- **Clinical risk:** Clinical: a changed value can no longer look like the first final one. H-050. A sender that repeats a result as final under its id gets a 422.
+- **Not done / not verified:** Results already stored this way are not looked for or changed. There is no results feed yet.
+
 ## 2026-12-23 - "Not in the future" is judged by the day at the site, with one allowance for a fast clock (AD-8, AD-27, AD-28)
 
 - **Changed:** A date of death, and the day a refusal of treatment was made or confirmed, are compared with today at the site (`EPR_SITE_TIME_ZONE`) and no longer with today in UTC. At 00:30 in London in July, a death dated today was refused, and the HL7 feed stored it with no date and said that the date could not be read; the feed now says when a date was in the future. A day must be written exactly `YYYY-MM-DD`: `2026-9-1` was accepted, kept as typed and compared as text. Every time given for something that has happened may be five minutes ahead of the service's clock, by one shared rule; six kinds of record allowed nothing, so "Now" from a fast computer was refused. The date of death given to the matcher is right for a time written with a space or a small `t`. `tests/today_census.rs` fails on a new comparison made any other way.
