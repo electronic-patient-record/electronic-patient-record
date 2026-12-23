@@ -363,6 +363,7 @@ pub(super) async fn create(
         request.occurred,
         &request.reason,
         jiff::Timestamp::now(),
+        crate::site::today(),
     )
     .map_err(store::refused);
     let mut tx = match begin(&ctx.pool()).await {

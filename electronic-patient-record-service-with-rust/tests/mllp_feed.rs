@@ -371,10 +371,13 @@ async fn conflicts_duplicates_unsupported_and_invalid_messages_are_refused_and_c
     assert_eq!(code(&ack), "AA", "{ack}");
     let reports = death_store::list(&db, &patient_id).await.unwrap();
     assert_eq!(reports.len(), 2);
-    assert!(matches!(
+    // It says which it was: a date in the future was read, and is not one "that could not be read" (AD-8).
+    assert_eq!(
         reports[0].assertion.occurred,
-        Occurred::NotKnown { .. }
-    ));
+        Occurred::NotKnown {
+            reason: "the message gave a date in the future".into()
+        }
+    );
 
     // Once a person withdraws a report, the same report waits for a person rather than coming back.
     let by = Actor::Person("clinician-1".into());

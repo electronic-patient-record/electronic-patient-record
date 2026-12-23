@@ -554,13 +554,25 @@ async fn death_report(
     }
     let feed = Actor::Feed(who.agent.clone());
     let now = jiff::Timestamp::now();
+    let today = crate::site::today();
     let report = |occurred: Occurred| {
-        death::report(Source::OtherSystem, feed.clone(), occurred, reason, now)
+        death::report(
+            Source::OtherSystem,
+            feed.clone(),
+            occurred,
+            reason,
+            now,
+            today,
+        )
     };
     let assertion = report(occurred.clone())
-        .or_else(|_| {
+        .or_else(|why| {
             report(Occurred::NotKnown {
-                reason: hl7_adt::UNREADABLE_DEATH_DATE.into(),
+                reason: match why {
+                    death::Refusal::DateInFuture => hl7_adt::FUTURE_DEATH_DATE,
+                    _ => hl7_adt::UNREADABLE_DEATH_DATE,
+                }
+                .into(),
             })
         })
         .map_err(|_| Refusal::Temporary("temporary failure, please retry".into()))?;

@@ -193,16 +193,30 @@ pub fn parse_rfc3339(text: &str) -> Option<Timestamp> {
     text.parse::<Timestamp>().ok()
 }
 
+/// How far after this service's clock a time given by somebody may be: a workstation's clock runs a little fast.
+pub const FUTURE_SKEW_MINUTES: i64 = 5;
+
+/// Whether `at` is in the future: after `now` by more than [`FUTURE_SKEW_MINUTES`]. The one rule for every time that a
+/// person or a system gives for something that has happened (AD-28).
+#[must_use]
+pub fn in_future(at: Timestamp, now: Timestamp) -> bool {
+    now.checked_add(SignedDuration::from_mins(FUTURE_SKEW_MINUTES))
+        .is_ok_and(|limit| at > limit)
+}
+
 /// The UTC calendar day of `t` (chrono's `date_naive()` of a UTC time).
 #[must_use]
 pub fn utc_date(t: Timestamp) -> jiff::civil::Date {
     t.to_zoned_datetime(jiff::tz::TimeZone::UTC).date()
 }
 
-/// A `YYYY-MM-DD` day, or `None` (chrono's `NaiveDate::parse_from_str(text, "%Y-%m-%d")`).
+/// A `YYYY-MM-DD` day, or `None`. Exactly that: a day is stored as it was given and compared as text, so `2026-9-1`,
+/// which `strptime` alone would take, would sort after every day of the year (AD-27).
 #[must_use]
 pub fn parse_day(text: &str) -> Option<jiff::civil::Date> {
-    jiff::civil::Date::strptime("%Y-%m-%d", text).ok()
+    jiff::civil::Date::strptime("%Y-%m-%d", text)
+        .ok()
+        .filter(|day| day.to_string() == text)
 }
 
 /// The day `year`-`month`-`day`, or `None` when there is no such day (chrono's `NaiveDate::from_ymd_opt`).
@@ -258,6 +272,20 @@ mod tests {
     }
 
     #[test]
+    fn a_time_is_in_the_future_after_five_minutes_of_grace() {
+        let now: Timestamp = "2026-11-04T09:00:00Z".parse().unwrap();
+        let after = |s: i64| now + SignedDuration::from_secs(s);
+        assert!(!in_future(after(-1), now));
+        assert!(!in_future(now, now));
+        assert!(!in_future(after(300), now));
+        assert!(in_future(after(301), now));
+        assert!(
+            !in_future(Timestamp::MAX, Timestamp::MAX),
+            "no limit can be reckoned"
+        );
+    }
+
+    #[test]
     fn the_formats_are_the_ones_written_before_dep_1() {
         let t: Timestamp = "2026-11-17T10:05:09.123456789Z".parse().unwrap();
         assert_eq!(rfc3339_micros(t), "2026-11-17T10:05:09.123456Z");
@@ -290,6 +318,15 @@ mod tests {
             parse_day("2028-02-29").map(|d| d.to_string()).as_deref(),
             Some("2028-02-29")
         );
+        for loose in [
+            "2026-9-1",
+            "2026-09-1",
+            " 2026-09-01",
+            "2026-09-01 ",
+            "+2026-09-01",
+        ] {
+            assert_eq!(parse_day(loose), None, "{loose:?}");
+        }
         assert_eq!(ymd(2026, 2, 30), None);
         assert_eq!(ymd(2026, 11, 17), parse_day("2026-11-17"));
         assert_eq!(

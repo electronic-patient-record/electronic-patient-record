@@ -13,8 +13,7 @@ use crate::clock;
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
-/// How far ahead of the time of writing an `occurred_at` may be, for clock skew between devices.
-pub const FUTURE_SKEW_MINUTES: i64 = 5;
+pub use crate::clock::FUTURE_SKEW_MINUTES;
 
 /// Why an entry is recorded after the care happened.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -93,10 +92,7 @@ pub fn normalize(entry: &LateEntry, now: Timestamp) -> Result<LateEntry, String>
     if clock::utc_date(at).year() < 1900 {
         return Err("late_entry.occurred_at is before 1900".into());
     }
-    if now
-        .checked_add(jiff::SignedDuration::from_mins(FUTURE_SKEW_MINUTES))
-        .is_ok_and(|limit| at > limit)
-    {
+    if clock::in_future(at, now) {
         return Err(format!(
             "late_entry.occurred_at is after the time of writing (by more than {FUTURE_SKEW_MINUTES} minutes): \
              a late entry records something that already happened"

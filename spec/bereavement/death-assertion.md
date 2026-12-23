@@ -72,7 +72,7 @@ An HL7 ADT message with PID-29, or PID-30 of `Y`, stores a report from that feed
 | Case | What happens |
 |---|---|
 | A patient matches and this is new | A report is stored, with the rest of the message, in one transaction |
-| The date cannot be read, or is in the future | A report with no date, saying why, because a report still holds contact |
+| The date cannot be read, or is after today at the site | A report with no date, saying which of the two it was, because a report still holds contact |
 | This feed already said this, and it stands | Nothing new: a source sends PID-29 on every later message |
 | A person withdrew this same report as an error | `AE`, and it waits in the feed queue. It does not come back by itself, and it is not dropped either |
 | The same feed gives a different date | A new report |

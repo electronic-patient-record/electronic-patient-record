@@ -155,30 +155,18 @@ fn named(actor: &Actor) -> bool {
     }
 }
 
-/// The date's earliest moment is not after `now`: a partial date is compared at its start, so a
-/// death earlier this year or this month is accepted.
-fn check_date(at: &str, now: jiff::Timestamp) -> Result<(), Refusal> {
-    let start = if crate::dates::valid_birth_date(at) {
-        let mut parts = at.splitn(3, '-');
-        let year: i32 = parts
-            .next()
-            .and_then(|y| y.parse().ok())
-            .ok_or(Refusal::DateInvalid)?;
-        let month: u32 = parts
-            .next()
-            .map_or(Some(1), |m| m.parse().ok())
-            .ok_or(Refusal::DateInvalid)?;
-        let day: u32 = parts
-            .next()
-            .map_or(Some(1), |d| d.parse().ok())
-            .ok_or(Refusal::DateInvalid)?;
-        crate::clock::ymd(year, month, day)
-            .and_then(crate::clock::day_start_utc)
-            .ok_or(Refusal::DateInvalid)?
+/// The date is not after today where the site is, and a time is not after `now` (AD-8). A year or a month that today is in
+/// is accepted: the death may have been earlier in it.
+fn check_date(at: &str, now: jiff::Timestamp, today: jiff::civil::Date) -> Result<(), Refusal> {
+    let future = if crate::dates::valid_birth_date(at) {
+        crate::dates::partial_order(at, &today.to_string()) == Some(std::cmp::Ordering::Greater)
     } else {
-        crate::clock::parse_rfc3339(at).ok_or(Refusal::DateInvalid)?
+        crate::clock::in_future(
+            crate::clock::parse_rfc3339(at).ok_or(Refusal::DateInvalid)?,
+            now,
+        )
     };
-    if start > now {
+    if future {
         Err(Refusal::DateInFuture)
     } else {
         Ok(())
@@ -186,7 +174,7 @@ fn check_date(at: &str, now: jiff::Timestamp) -> Result<(), Refusal> {
 }
 
 /// A new assertion. It starts as [`Status::Reported`], whoever made it, and from that moment holds
-/// outbound contact.
+/// outbound contact. `today` is the day at the site, which is not always the day in UTC.
 ///
 /// # Errors
 ///
@@ -197,6 +185,7 @@ pub fn report(
     occurred: Occurred,
     reason: &str,
     now: jiff::Timestamp,
+    today: jiff::civil::Date,
 ) -> Result<Assertion, Refusal> {
     if !named(&reported_by) {
         return Err(Refusal::AuthorRequired);
@@ -205,7 +194,7 @@ pub fn report(
         return Err(Refusal::ReasonRequired);
     }
     match &occurred {
-        Occurred::Known { at } => check_date(at, now)?,
+        Occurred::Known { at } => check_date(at, now, today)?,
         Occurred::NotKnown { reason } if reason.trim().is_empty() => {
             return Err(Refusal::ReasonRequired);
         }
@@ -301,7 +290,7 @@ pub fn match_date(answer: &Answer) -> Option<String> {
             occurred: Some(at),
             dates_differ: false,
             ..
-        } => Some(at.split('T').next().unwrap_or(at).to_string()),
+        } => Some(at.get(..10).unwrap_or(at).to_string()),
         _ => None,
     }
 }
@@ -342,6 +331,10 @@ mod tests {
         "2026-11-05T12:00:00Z".parse::<jiff::Timestamp>().unwrap()
     }
 
+    fn today() -> jiff::civil::Date {
+        crate::clock::parse_day("2026-11-05").unwrap()
+    }
+
     fn nurse() -> Actor {
         Actor::Person("nurse-1".into())
     }
@@ -370,6 +363,11 @@ mod tests {
         assert_eq!(match_date(&one).as_deref(), Some("2026-10-12"));
         let instant = answer(&[at(Verified, known("2026-10-27T04:10:00Z"))]);
         assert_eq!(match_date(&instant).as_deref(), Some("2026-10-27"));
+        // Every way `parse_rfc3339` takes a time (AD-34).
+        for written in ["2026-10-27t04:10:00Z", "2026-10-27 04:10:00+01:00"] {
+            let one = answer(&[at(Verified, known(written))]);
+            assert_eq!(match_date(&one).as_deref(), Some("2026-10-27"), "{written}");
+        }
         let partial = answer(&[at(Reported, known("2026-10"))]);
         assert_eq!(match_date(&partial).as_deref(), Some("2026-10"));
         let differ = answer(&[
@@ -423,6 +421,7 @@ mod tests {
             known("2026-11-01"),
             "ADT",
             now(),
+            today(),
         )
         .unwrap();
         assert_eq!(made.status, Reported);
@@ -509,15 +508,50 @@ mod tests {
 
     #[test]
     fn a_date_may_be_partial_or_an_instant_but_not_later_than_now() {
-        let try_at = |d: &str| report(Source::Hospital, nurse(), known(d), "r", now()).map(|_| ());
+        let try_at =
+            |d: &str| report(Source::Hospital, nurse(), known(d), "r", now(), today()).map(|_| ());
         for good in ["2026", "2026-11", "2026-11-05", "2026-11-05T11:00:00Z"] {
             assert_eq!(try_at(good), Ok(()), "{good}");
         }
         assert_eq!(try_at("2026-11-06"), Err(Refusal::DateInFuture));
         assert_eq!(try_at("2026-12"), Err(Refusal::DateInFuture));
         assert_eq!(try_at("2027"), Err(Refusal::DateInFuture));
-        assert_eq!(try_at("2026-11-05T13:00:00Z"), Err(Refusal::DateInFuture));
+        // A workstation's clock may run up to five minutes fast (AD-28).
+        assert_eq!(try_at("2026-11-05T12:05:00Z"), Ok(()));
+        assert_eq!(try_at("2026-11-05T12:05:01Z"), Err(Refusal::DateInFuture));
         assert_eq!(try_at("last week"), Err(Refusal::DateInvalid));
+    }
+
+    #[test]
+    fn a_day_is_judged_by_the_day_at_the_site_not_in_utc() {
+        // 00:30 on 2 July in London is 23:30 on 1 July in UTC; 20:00 on 30 June in New York is 1 July in UTC (AD-8).
+        let day = |d: &str| crate::clock::parse_day(d).unwrap();
+        let try_at = |d: &str, now: &str, today: &str| {
+            report(
+                Source::Hospital,
+                nurse(),
+                known(d),
+                "r",
+                now.parse().unwrap(),
+                day(today),
+            )
+            .map(|_| ())
+        };
+        let (late, early) = ("2026-07-01T23:30:00Z", "2026-07-01T00:00:00Z");
+        assert_eq!(try_at("2026-07-02", late, "2026-07-02"), Ok(()));
+        assert_eq!(
+            try_at("2026-07-03", late, "2026-07-02"),
+            Err(Refusal::DateInFuture)
+        );
+        assert_eq!(try_at("2026-06-30", early, "2026-06-30"), Ok(()));
+        assert_eq!(
+            try_at("2026-07-01", early, "2026-06-30"),
+            Err(Refusal::DateInFuture)
+        );
+        assert_eq!(
+            try_at("2026-07", early, "2026-06-30"),
+            Err(Refusal::DateInFuture)
+        );
     }
 
     #[test]
@@ -525,16 +559,23 @@ mod tests {
         let date = known("2026");
         let blank = Actor::Person(" ".into());
         assert_eq!(
-            report(Source::Hospital, blank.clone(), date.clone(), "r", now()),
+            report(
+                Source::Hospital,
+                blank.clone(),
+                date.clone(),
+                "r",
+                now(),
+                today()
+            ),
             Err(Refusal::AuthorRequired)
         );
         assert_eq!(
-            report(Source::Hospital, nurse(), date.clone(), " ", now()),
+            report(Source::Hospital, nurse(), date.clone(), " ", now(), today()),
             Err(Refusal::ReasonRequired)
         );
         let empty = Occurred::NotKnown { reason: " ".into() };
         assert_eq!(
-            report(Source::Hospital, nurse(), empty, "r", now()),
+            report(Source::Hospital, nurse(), empty, "r", now(), today()),
             Err(Refusal::ReasonRequired)
         );
         let a = at(Reported, date);
@@ -559,6 +600,7 @@ mod tests {
             },
             "reported by family",
             now(),
+            today(),
         )
         .unwrap();
         assert!(!answer(std::slice::from_ref(&unknown_date)).confirmed());

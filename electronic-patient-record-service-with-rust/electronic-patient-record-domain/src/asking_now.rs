@@ -116,7 +116,9 @@ pub fn validate(a: &Asked, now: jiff::Timestamp) -> Vec<String> {
     }
     match crate::clock::parse_rfc3339(&a.at) {
         None => out.push("at must be an RFC 3339 time".into()),
-        Some(at) if at > now => out.push("at must not be in the future".into()),
+        Some(at) if crate::clock::in_future(at, now) => {
+            out.push("at must not be in the future".into())
+        }
         Some(_) => {}
     }
     out

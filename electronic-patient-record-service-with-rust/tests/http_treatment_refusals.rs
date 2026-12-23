@@ -547,3 +547,40 @@ async fn only_those_who_treat_read_one_and_only_a_clinician_marks_one_entered_in
     })
     .await;
 }
+
+/// Today is the site's day (`EPR_SITE_TIME_ZONE`), not the UTC day (AD-8). Kiritimati (UTC+14) and Pago Pago (UTC-11) are
+/// 25 hours apart, so at any hour Kiritimati's day is after Pago Pago's: a refusal made, or a death, on Kiritimati's
+/// today is accepted at Kiritimati and is in the future at Pago Pago.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_refusal_or_a_death_dated_today_is_judged_on_the_site_s_day() {
+    let today = jiff::tz::TimeZone::get("Pacific/Kiritimati")
+        .unwrap()
+        .to_datetime(jiff::Timestamp::now())
+        .date()
+        .to_string();
+    for (zone, expected) in [
+        ("Pacific/Kiritimati", StatusCode::CREATED),
+        ("Pacific/Pago_Pago", StatusCode::UNPROCESSABLE_ENTITY),
+    ] {
+        let mut at_zone = settings();
+        at_zone.push(("EPR_SITE_TIME_ZONE", zone));
+        let today = today.clone();
+        request_with::<App, _, _>(&at_zone, |server, _ctx| async move {
+            let id = new_patient(&server, &format!("tz{}", letters())).await;
+            let mut made = refusal("blood products", "stands");
+            made["made_on"] = json!(today);
+            let r = server
+                .post(&format!("/api/patients/{id}/treatment-refusals"))
+                .json(&json!({ "refusal": made }))
+                .await;
+            assert_eq!(r.status_code(), expected, "refusal, {zone}: {}", r.text());
+            let r = server
+                .post(&format!("/api/patients/{id}/death/assertions"))
+                .json(&json!({ "source": "hospital", "occurred": { "kind": "known", "at": today }, "reason": "r" }))
+                .await;
+            assert_eq!(r.status_code(), expected, "death, {zone}: {}", r.text());
+        })
+        .await;
+    }
+}

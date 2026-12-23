@@ -316,6 +316,7 @@ async fn a_report_of_death_holds_an_event_until_it_is_withdrawn() {
         },
         "HL7 ADT A08 C1",
         jiff::Timestamp::now(),
+        electronic_patient_record::site::today(),
     )
     .unwrap();
     let stored = death_store::report(&db, &id, &made).await.unwrap();

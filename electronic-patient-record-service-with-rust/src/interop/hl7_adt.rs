@@ -180,6 +180,9 @@ pub const DEATH_NOT_APPLIED: &str = "this message reports a death, which was not
 /// Why a report from a feed has no date, when the date it gave could not be used.
 pub const UNREADABLE_DEATH_DATE: &str = "the message gave a date that could not be read";
 
+/// The same, when the date could be read and is after today at the site (AD-8).
+pub const FUTURE_DEATH_DATE: &str = "the message gave a date in the future";
+
 /// Whether PID-29 (date of death) or PID-30 (death indicator) reports a death. Any date counts, even
 /// beside an indicator of `N`, as any report does (OQ-BV1). `""` is HL7's explicit null, not a report.
 fn reports_a_death(date: &str, indicator: &str) -> bool {

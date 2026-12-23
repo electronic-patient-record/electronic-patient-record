@@ -13,6 +13,7 @@
 |---|---|---|
 | Setting (`site.rs`) | One `EPR_SITE_TIME_ZONE` for the whole service; unset or blank is UTC for counting and showing, and no time can be typed (CQ-48) | There is nowhere to say that a clinic, team, clinician or patient is elsewhere |
 | Banner age, task due days, referral suspicion due days | The calendar day in that one zone; one list of holidays | An age or a due day may be a day out; another place's holidays are not skipped |
+| "Not in the future", for a date of death and the day a refusal of treatment was made or confirmed | The day in that one zone, since 2026-12-23 (AD-8); before, the day in UTC, so a correct entry just after midnight in summer time was refused. A time is judged against now, with five minutes for a clock that is fast (AD-28) | A place in a later zone may have its day refused |
 | Feed health windows (day, evening, weekend) | That one zone | A feed from elsewhere is judged by the wrong working day |
 | Some times shown (break-glass, "no known allergies", refused HL7 messages) | That one zone, with UTC beside it | The zone named may be neither the reader's nor the place of care |
 | The patient's access log | The reader's own zone | |

@@ -263,7 +263,9 @@ pub fn validate(r: &TypingRecord, now: jiff::Timestamp) -> Vec<String> {
     line(&mut out, "sample", &r.sample);
     match crate::clock::parse_rfc3339(&r.collected_at) {
         None => out.push("collected_at must be an RFC 3339 time with an offset or Z".into()),
-        Some(at) if at > now => out.push("collected_at is in the future".into()),
+        Some(at) if crate::clock::in_future(at, now) => {
+            out.push("collected_at is in the future".into())
+        }
         Some(_) => {}
     }
     match &r.finding {
@@ -513,9 +515,13 @@ mod tests {
             "collected_at must be",
         );
         one(
-            |r| r.collected_at = "2026-11-25T12:00:01Z".into(),
+            |r| r.collected_at = "2026-11-25T12:05:01Z".into(),
             "in the future",
         );
+        // A workstation's clock may run up to five minutes fast (AD-28).
+        let mut fast = abo(Abo::A, "S1", T1);
+        fast.collected_at = "2026-11-25T12:05:00Z".into();
+        assert!(validate(&fast, now()).is_empty());
     }
 
     #[test]

@@ -92,7 +92,7 @@ fn invalid(problems: &[String]) -> Response {
 /// The record as it is stored (a late entry's time in UTC), or what is wrong with it, now.
 fn prepared(record: &RefusalRecord) -> Result<RefusalRecord, Vec<String>> {
     let now = jiff::Timestamp::now();
-    let problems = treatment_refusal::validate(record, now, crate::clock::utc_date(now));
+    let problems = treatment_refusal::validate(record, now, crate::site::today());
     if problems.is_empty() {
         Ok(treatment_refusal::late_entry_in_utc(record, now))
     } else {

@@ -271,7 +271,7 @@ impl Hazard {
                     if !is_sha256(&e.sha256) {
                         return Err(Refusal::BadHash);
                     }
-                    if e.taken_at > now {
+                    if crate::clock::in_future(e.taken_at, now) {
                         return Err(Refusal::FromTheFuture);
                     }
                     kept.push(Evidence {

@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - "Not in the future" is judged by the day at the site, with one allowance for a fast clock (AD-8, AD-27, AD-28)
+
+- **Changed:** A date of death, and the day a refusal of treatment was made or confirmed, are compared with today at the site (`EPR_SITE_TIME_ZONE`) and no longer with today in UTC. At 00:30 in London in July, a death dated today was refused, and the HL7 feed stored it with no date and said that the date could not be read; the feed now says when a date was in the future. A day must be written exactly `YYYY-MM-DD`: `2026-9-1` was accepted, kept as typed and compared as text. Every time given for something that has happened may be five minutes ahead of the service's clock, by one shared rule; six kinds of record allowed nothing, so "Now" from a fast computer was refused. The date of death given to the matcher is right for a time written with a space or a small `t`. `tests/today_census.rs` fails on a new comparison made any other way.
+- **Clinical risk:** Clinical: a correct entry is no longer refused, or stored without its date. H-046. A time up to five minutes ahead is now kept for a refusal of treatment, asking now, decision ability, a declined refusal, a blood or tissue typing, a disclosure and the evidence for retiring a hazard.
+- **Not done / not verified:** Consents and care relationships still start and end by the day in UTC (AD-9, OQ-TZ1). The zone is the site's, not the patient's or the reader's. The census reads the source for the spellings used before, so a new spelling can pass it. The database tests were run for these areas, not the whole suite.
+
 ## 2026-12-23 - The access page shows the whole banner and asks its own reasons; the first reads carry the purpose (AD-22, AD-23, AD-24)
 
 - **Changed:** the page for care relationships and consent now loads and shows allergies, refusals of treatment, a death and needs in its banner. Ending a relationship, withdrawing a consent or marking one entered in error asks for its own optional reason and takes a second press; before, whatever was typed in the form for a new entry was stored as the reason. After a reload, a page's first reads carry the purpose chosen for the tab; before, they were audited as "operations".

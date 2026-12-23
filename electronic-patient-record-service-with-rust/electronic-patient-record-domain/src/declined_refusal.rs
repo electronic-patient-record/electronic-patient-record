@@ -98,7 +98,9 @@ pub fn validate(d: &Declined, pack: Option<&Pack>, now: jiff::Timestamp) -> Vec<
     words(&mut out, "complain_to", &d.complain_to);
     match crate::clock::parse_rfc3339(&d.told_at) {
         None => out.push("told_at must be an RFC 3339 time".into()),
-        Some(at) if at > now => out.push("told_at must not be in the future".into()),
+        Some(at) if crate::clock::in_future(at, now) => {
+            out.push("told_at must not be in the future".into())
+        }
         Some(_) => {}
     }
     out

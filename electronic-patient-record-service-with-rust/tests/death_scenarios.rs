@@ -31,7 +31,15 @@ fn not_known(reason: &str) -> Occurred {
 }
 
 fn reported(source: Source, by: Actor, occurred: Occurred, reason: &str) -> Assertion {
-    report(source, by, occurred, reason, now()).unwrap()
+    report(
+        source,
+        by,
+        occurred,
+        reason,
+        now(),
+        electronic_patient_record::clock::utc_date(now()),
+    )
+    .unwrap()
 }
 
 fn step(a: &Assertion, to: Status, by: &str, reason: &str) -> Assertion {

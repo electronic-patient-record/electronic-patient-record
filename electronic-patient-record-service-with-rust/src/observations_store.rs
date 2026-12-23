@@ -20,9 +20,7 @@ use sqlx::{AssertSqlSafe, Row};
 
 crate::store_errors!("observations");
 
-/// How far ahead of the server's clock a measured time may be: a clock that is a little fast is
-/// normal, a time an hour ahead is a mistake.
-pub const FUTURE_SKEW_MINUTES: i64 = 5;
+pub use crate::clock::FUTURE_SKEW_MINUTES;
 
 /// Whether a version stands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -167,10 +165,7 @@ fn parse_effective(
             "effective_at is before 1900".to_string(),
         ));
     }
-    if now
-        .checked_add(jiff::SignedDuration::from_mins(FUTURE_SKEW_MINUTES))
-        .is_ok_and(|limit| at > limit)
-    {
+    if crate::clock::in_future(at, now) {
         return Err((
             "effective_at_future",
             format!("effective_at is more than {FUTURE_SKEW_MINUTES} minutes in the future"),

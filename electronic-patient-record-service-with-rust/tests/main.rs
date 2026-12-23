@@ -283,5 +283,7 @@ mod support_only;
 mod tasks_store;
 #[path = "test_targets.rs"]
 mod test_targets;
+#[path = "today_census.rs"]
+mod today_census;
 #[path = "who_may_read_census.rs"]
 mod who_may_read_census;

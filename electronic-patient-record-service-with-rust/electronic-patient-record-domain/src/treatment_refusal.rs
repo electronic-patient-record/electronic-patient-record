@@ -383,7 +383,9 @@ pub fn validate(r: &RefusalRecord, now: jiff::Timestamp, today: jiff::civil::Dat
         words(&mut out, "withdrawal.noticed_by", &w.noticed_by);
         match crate::clock::parse_rfc3339(&w.at) {
             None => out.push("withdrawal.at must be an RFC 3339 time".into()),
-            Some(at) if at > now => out.push("withdrawal.at must not be in the future".into()),
+            Some(at) if crate::clock::in_future(at, now) => {
+                out.push("withdrawal.at must not be in the future".into())
+            }
             Some(_) => {}
         }
     }
@@ -727,7 +729,7 @@ mod tests {
             &with(&|r| r.withdrawal = Some(heard(How::Spoken))),
             "doubted or withdrawn",
         );
-        for (at, what) in [("soon", "RFC 3339"), ("2026-11-25T12:00:01Z", "future")] {
+        for (at, what) in [("soon", "RFC 3339"), ("2026-11-25T12:05:01Z", "future")] {
             says(
                 &with(&|r| {
                     r.state = State::Withdrawn;

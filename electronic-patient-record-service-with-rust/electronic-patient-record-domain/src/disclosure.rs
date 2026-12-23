@@ -128,7 +128,9 @@ fn words(out: &mut Vec<String>, what: &str, value: &str) {
 fn instant(out: &mut Vec<String>, what: &str, value: &str, now: jiff::Timestamp) {
     match crate::clock::parse_rfc3339(value) {
         None => out.push(format!("{what} must be an RFC 3339 time")),
-        Some(at) if at > now => out.push(format!("{what} must not be in the future")),
+        Some(at) if crate::clock::in_future(at, now) => {
+            out.push(format!("{what} must not be in the future"))
+        }
         Some(_) => {}
     }
 }

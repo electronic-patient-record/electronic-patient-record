@@ -201,9 +201,9 @@ pub(super) async fn list(
                 .iter()
                 .filter(|s| s.state == RecordState::Recorded && s.asked.leaving_against_advice)
                 .count();
-            let in_force = pack.as_ref().map(|p| {
-                crate::refusal_pack::InForce::of(p, crate::clock::utc_date(jiff::Timestamp::now()))
-            });
+            let in_force = pack
+                .as_ref()
+                .map(|p| crate::refusal_pack::InForce::of(p, crate::site::today()));
             Json(serde_json::json!({ "records": records, "left_against_advice": left, "pack": in_force }))
                 .into_response()
         }
