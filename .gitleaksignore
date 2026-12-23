@@ -22,3 +22,7 @@ faa5d2f97efcedc9398b322e47ea7acbae55dd64:electronic-patient-record-service-with-
 # 2026-12-05: in 78d5321 (operations/backup/README.md) the dump file name `keycloak18.dump`, after the word
 # `keycloak`, was read as a key. It is a file name in a command, not a credential. The file is now `signin18.dump`.
 78d532139a70b030f01b2d9f7763c3aaf1e6e79d:operations/backup/README.md:generic-api-key:32
+
+# 2026-12-23: a public download link of Rwanda's Ministry of Justice (its Official Gazette), cited as a source in the duties
+# and rights pages. The `token` in it is the site's own checksum of the link, given to every visitor. It opens nothing else.
+0f4a941cf888e5f24b57faa3b993eed38e884778:docs/duties-and-rights/middle-east-and-africa.md:generic-api-key:270
