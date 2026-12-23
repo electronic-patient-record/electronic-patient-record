@@ -907,8 +907,11 @@ test("an administrator grants, ends and restricts access through the page, and t
     page.locator("li", { hasText: "Deny: clinician" }),
   ).toBeVisible();
   expect(await read()).toBe(403);
-  await page
-    .locator("li", { hasText: "Deny: clinician" })
+  const denied = page.locator("li", { hasText: "Deny: clinician" });
+  await denied.getByRole("button", { name: "Withdraw" }).click();
+  // The second press, in the form that asks why (AD-24).
+  await denied
+    .getByRole("form", { name: "Withdraw" })
     .getByRole("button", { name: "Withdraw" })
     .click();
   await expect(page.locator("li", { hasText: "Withdrawn" })).toBeVisible();
@@ -916,6 +919,10 @@ test("an administrator grants, ends and restricts access through the page, and t
 
   // Ending the relationship takes the access away again.
   await page.getByRole("button", { name: "End relationship" }).click();
+  await page
+    .getByRole("form", { name: "End relationship" })
+    .getByRole("button", { name: "End relationship" })
+    .click();
   await expect(page.locator("li", { hasText: clinicianSub })).toContainText(
     "Ended",
   );

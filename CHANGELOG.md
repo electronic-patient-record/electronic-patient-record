@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - The access page shows the whole banner and asks its own reasons; the first reads carry the purpose (AD-22, AD-23, AD-24)
+
+- **Changed:** the page for care relationships and consent now loads and shows allergies, refusals of treatment, a death and needs in its banner. Ending a relationship, withdrawing a consent or marking one entered in error asks for its own optional reason and takes a second press; before, whatever was typed in the form for a new entry was stored as the reason. After a reload, a page's first reads carry the purpose chosen for the tab; before, they were audited as "operations".
+- **Clinical risk:** lower: the banner no longer hides a recorded death on that page, and the audit trail names the right purpose and reason. H-016 updated; its rating is unchanged and unreviewed.
+- **Not done / not verified:** the access page makes four more audited reads when it opens. Reasons already stored against the wrong entry are not found or changed. The sign-in test was changed to match and was not run on this machine; CI runs it.
+
 ## 2026-12-23 - A refused problem list says what is true, and the sign-in test looks for one message (AD-3)
 
 - **Changed:** a 403 for the problem list, for a list at a past time, or for the labels of an entry now says that the list is not shown to you for this patient and that this does not mean there is nothing in it. It said "Your role does not allow this", which was untrue for a clinician with no recorded care relationship. When emergency access could open the problem list, the section says so. The message is no longer a live region: it is there when the page opens. The nightly sign-in test, red since 19 December because it found two status messages, now looks for the saved one.

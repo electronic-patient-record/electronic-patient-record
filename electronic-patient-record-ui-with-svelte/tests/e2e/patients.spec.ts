@@ -1545,6 +1545,17 @@ test("a clinician can declare treatment; it is sent, remembered for the tab, and
   await search();
   expect(seen).toEqual(["operations", "treatment", "treatment"]);
 
+  // A page that reads as it opens declares it too, from its first request (AD-23).
+  const opened: (string | null)[] = [];
+  await page.route(`**/api/proxy/api/patients/${ANN.id}**`, (route) => {
+    opened.push(route.request().headers()["x-purpose-of-use"] ?? null);
+    return json(route, 200, ANN);
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await expect(page.getByRole("heading", { name: "SMITH, Ann" })).toBeVisible();
+  expect(opened.length).toBeGreaterThan(0);
+  expect(new Set(opened)).toEqual(new Set(["treatment"]));
+
   // "My record" declares patient access whatever the staff choice, and shows no picker.
   await page.goto("/en-001/my-record");
   await expect(page.getByRole("status")).toBeVisible();
@@ -2673,8 +2684,25 @@ test("an administrator records and ends a care relationship, and records and wit
     status: "active",
     period: null,
   });
+  // Ending it asks for its own reason. What is typed for the next entry is not sent with it (AD-24).
+  await page
+    .getByLabel(/^Reason \(for the patient or a proxy/)
+    .fill("next one");
   await page.getByRole("button", { name: "End relationship" }).click();
+  expect(sent).toHaveLength(1);
+  const end = page.getByRole("form", { name: "End relationship" });
+  await expect(end.getByLabel("Reason (optional)")).toBeFocused();
+  await axe(page);
+  await end.getByRole("button", { name: "Cancel" }).click();
+  await expect(end).toHaveCount(0);
+  await page.getByRole("button", { name: "End relationship" }).click();
+  await end.getByLabel("Reason (optional)").fill("moved ward");
+  await end.getByRole("button", { name: "End relationship" }).click();
   await expect(page.locator("li", { hasText: "Ended" })).toBeVisible();
+  expect(sent[1].body.reason).toBe("moved ward");
+  await expect(
+    page.getByLabel(/^Reason \(for the patient or a proxy/),
+  ).toHaveValue("next one");
   expect(sent[1].body.expected_version).toBe(1);
   expect(sent[1].body.relationship.status).toBe("ended");
 
@@ -2687,10 +2715,50 @@ test("an administrator records and ends a care relationship, and records and wit
   ).toBeVisible();
   expect(sent[2].body.consent.provisions[0].actors).toEqual(["receptionist"]);
   await axe(page);
+  await page.getByLabel("Reason (optional)").fill("for another consent");
   await page.getByRole("button", { name: "Withdraw" }).click();
+  expect(sent).toHaveLength(3);
+  await page
+    .getByRole("form", { name: "Withdraw" })
+    .getByRole("button", { name: "Withdraw" })
+    .click();
   await expect(page.getByText("Withdrawn", { exact: true })).toBeVisible();
   expect(sent[3].body.expected_version).toBe(1);
   expect(sent[3].body.consent.status).toBe("inactive");
+  expect(sent[3].body.reason).toBeUndefined();
+});
+
+test("the access page's banner says what the chart's banner says (AD-22)", async ({
+  page,
+}) => {
+  await stubAllergies(page, {
+    allergies: [],
+    statement: null,
+    summary: {
+      state: "active",
+      items: [{ substance: "Penicillin", criticality: "high" }],
+    },
+  });
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  await page.route("**/api/proxy/api/patients/*/treatment-refusals", (route) =>
+    json(route, 403, {}),
+  );
+  const banner = page.getByRole("region", { name: "Patient banner" });
+  const said: string[] = [];
+  for (const at of ["", "/access"]) {
+    await page.goto(`/en-001/patients/${ANN.id}${at}`);
+    await expect(banner).toContainText("Penicillin");
+    await expect(banner).not.toContainText("Checking");
+    // A check for a death that got no answer is said here too: before, this page did not ask.
+    await expect(banner).toContainText(
+      "Could not check whether this person has been reported as having died.",
+    );
+    await expect(banner).toContainText("Needs could not be loaded.");
+    said.push(await banner.innerText());
+  }
+  expect(said[1]).toBe(said[0]);
 });
 
 test("a role that may not manage access is told so instead of seeing forms", async ({

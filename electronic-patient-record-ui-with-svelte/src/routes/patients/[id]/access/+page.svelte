@@ -6,6 +6,10 @@
   import { handle } from "#lib/answers.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import PatientBanner from "#lib/PatientBanner.svelte";
+  import { loadAllergies, type AllergyLoad } from "#lib/allergies.js";
+  import { loadDeath, type DeathLoad } from "#lib/death.js";
+  import { loadAdjustments, type AdjustmentLoad } from "#lib/adjustments.js";
+  import { loadRefusals, type RefusalLoad } from "#lib/treatment-refusals.js";
   import { readPatient, type Stored } from "#lib/patient.js";
   import {
     describeConsent,
@@ -40,6 +44,11 @@
   const id = $derived(page.params.id ?? "");
 
   let stored = $state<Stored | null>(null);
+  // What the banner says beside the name, read once for this page (AD-22).
+  let allergies = $state<AllergyLoad | null>(null);
+  let death = $state<DeathLoad | null>(null);
+  let adjustments = $state<AdjustmentLoad | null>(null);
+  let refusals = $state<RefusalLoad | null>(null);
   let rels = $state<StoredRelationship[] | null>(null);
   let relMessage = $state<string | null>(null);
   // One key per create; a new one after each success (OF-1).
@@ -61,6 +70,14 @@
   let lastDay = $state("");
   let cform = $state(emptyConsentForm());
   let consentWhy = $state("");
+  // The entry about to be ended or changed, and the reason for that and for nothing else (AD-24).
+  let ending = $state<string | null>(null);
+  let endWhy = $state("");
+  let changing = $state<{
+    id: string;
+    to: "inactive" | "entered-in-error";
+  } | null>(null);
+  let changeWhy = $state("");
 
   async function loadPatient() {
     const forId = id;
@@ -68,6 +85,12 @@
     const res = await readPatient(forId);
     if (forId !== id || mine !== patientTicket) return;
     stored = res.status === 200 ? res.body : null;
+    if (!stored) return;
+    const here = () => forId === id && mine === patientTicket;
+    void loadAllergies(forId).then((l) => here() && (allergies = l));
+    void loadDeath(forId).then((l) => here() && (death = l));
+    void loadAdjustments(forId).then((l) => here() && (adjustments = l));
+    void loadRefusals(forId).then((l) => here() && (refusals = l));
   }
 
   async function loadRels() {
@@ -102,6 +125,12 @@
     void id;
     untrack(() => {
       stored = null;
+      allergies = null;
+      death = null;
+      adjustments = null;
+      refusals = null;
+      ending = changing = null;
+      endWhy = changeWhy = "";
       rels = null;
       consents = null;
       relMessage = null;
@@ -166,15 +195,16 @@
 
   async function endRelationshipNow(r: StoredRelationship) {
     relMessage = null;
-    await settle(
-      await call("PUT", `/api/patients/${id}/relationships/${r.id}`, {
-        relationship: { ...r.relationship, status: "ended" },
-        expected_version: r.version,
-        reason: relWhy.trim() || undefined,
-      }),
-      (m) => (relMessage = m),
-      loadRels,
-    );
+    const res = await call("PUT", `/api/patients/${id}/relationships/${r.id}`, {
+      relationship: { ...r.relationship, status: "ended" },
+      expected_version: r.version,
+      reason: endWhy.trim() || undefined,
+    });
+    if (res.status === 200) {
+      ending = null;
+      endWhy = "";
+    }
+    await settle(res, (m) => (relMessage = m), loadRels);
   }
 
   async function addConsent(event: SubmitEvent) {
@@ -211,15 +241,16 @@
     status: "inactive" | "entered-in-error",
   ) {
     consentMessage = null;
-    await settle(
-      await call("PUT", `/api/patients/${id}/consents/${c.id}`, {
-        consent: { ...c.consent, status },
-        expected_version: c.version,
-        reason: consentWhy.trim() || undefined,
-      }),
-      (m) => (consentMessage = m),
-      loadConsents,
-    );
+    const res = await call("PUT", `/api/patients/${id}/consents/${c.id}`, {
+      consent: { ...c.consent, status },
+      expected_version: c.version,
+      reason: changeWhy.trim() || undefined,
+    });
+    if (res.status === 200) {
+      changing = null;
+      changeWhy = "";
+    }
+    await settle(res, (m) => (consentMessage = m), loadConsents);
   }
 
   const choices = $derived([
@@ -248,7 +279,7 @@
   <a href={localizePath(`/patients/${id}`, locale)}>{TEXT.accessBack}</a>
 </p>
 {#if stored}
-  <PatientBanner {stored} />
+  <PatientBanner {stored} {allergies} {death} {adjustments} {refusals} />
 {/if}
 <p>{TEXT.accessIntro}</p>
 
@@ -274,11 +305,34 @@
             {#if r.relationship.kind === "proxy"}
               · {describeProxy(r.relationship.proxy)}
             {/if}
-            {#if r.relationship.status === "active"}
+            {#if ending === r.id}
+              <form
+                aria-label={TEXT.relEnd_}
+                onsubmit={(e) => {
+                  e.preventDefault();
+                  void endRelationship(r);
+                }}
+              >
+                <label for="r-end-why">{TEXT.consentWhy}</label>
+                <input
+                  id="r-end-why"
+                  bind:value={endWhy}
+                  autocomplete="off"
+                  {@attach (e) => e.focus()}
+                />
+                <button disabled={rel.on} type="submit">{TEXT.relEnd_}</button>
+                <button type="button" onclick={() => (ending = null)}>
+                  {TEXT.amendCancel}
+                </button>
+              </form>
+            {:else if r.relationship.status === "active"}
               <button
                 disabled={rel.on}
                 type="button"
-                onclick={() => void endRelationship(r)}
+                onclick={() => {
+                  ending = r.id;
+                  endWhy = "";
+                }}
               >
                 {TEXT.relEnd_}
               </button>
@@ -351,23 +405,54 @@
           <li>
             <strong>{TEXT.consentStatuses[c.consent.status]}</strong>
             · {describeConsent(c.consent)}
-            {#if c.consent.status === "active"}
-              <button
-                disabled={con.on}
-                type="button"
-                onclick={() => void changeConsent(c, "inactive")}
+            {#if changing?.id === c.id}
+              {@const to = changing.to}
+              {@const name =
+                to === "inactive" ? TEXT.consentWithdraw : TEXT.consentMistake}
+              <form
+                aria-label={name}
+                onsubmit={(e) => {
+                  e.preventDefault();
+                  void changeConsent(c, to);
+                }}
               >
-                {TEXT.consentWithdraw}
-              </button>
-            {/if}
-            {#if c.consent.status !== "entered-in-error"}
-              <button
-                disabled={con.on}
-                type="button"
-                onclick={() => void changeConsent(c, "entered-in-error")}
-              >
-                {TEXT.consentMistake}
-              </button>
+                <label for="c-change-why">{TEXT.consentWhy}</label>
+                <input
+                  id="c-change-why"
+                  bind:value={changeWhy}
+                  autocomplete="off"
+                  {@attach (e) => e.focus()}
+                />
+                <button disabled={con.on} type="submit">{name}</button>
+                <button type="button" onclick={() => (changing = null)}>
+                  {TEXT.amendCancel}
+                </button>
+              </form>
+            {:else}
+              {#if c.consent.status === "active"}
+                <button
+                  disabled={con.on}
+                  type="button"
+                  onclick={() => {
+                    changing = { id: c.id, to: "inactive" };
+                    changeWhy = "";
+                  }}
+                >
+                  {TEXT.consentWithdraw}
+                </button>
+              {/if}
+              {#if c.consent.status !== "entered-in-error"}
+                <button
+                  disabled={con.on}
+                  type="button"
+                  onclick={() => {
+                    changing = { id: c.id, to: "entered-in-error" };
+                    changeWhy = "";
+                  }}
+                >
+                  {TEXT.consentMistake}
+                </button>
+              {/if}
             {/if}
           </li>
         {/each}

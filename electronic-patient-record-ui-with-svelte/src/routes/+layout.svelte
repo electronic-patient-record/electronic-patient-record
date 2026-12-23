@@ -65,6 +65,9 @@
   // page and the first client render agree.
   // eslint-disable-next-line svelte/prefer-writable-derived -- read from storage only after hydration, on purpose
   let purpose = $state<StaffPurpose>("operations");
+  // The calls use it from the start: a page's own effects run before this layout's, so its first reads would go out,
+  // and be audited, under the default (AD-23).
+  if (browser) setDefaultPurpose(readStoredPurpose(window.sessionStorage));
   $effect(() => {
     purpose = readStoredPurpose(window.sessionStorage);
   });
