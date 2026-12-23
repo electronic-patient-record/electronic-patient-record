@@ -273,6 +273,8 @@ export const FR: Strings = {
   idleEnded:
     "Vous avez peut-être été déconnecté car rien n'a été fait pendant un moment. Tout ce qui n'est pas enregistré peut être perdu.",
   staySignedIn: "Rester connecté",
+  stayFailed:
+    "Cela n’a pas fonctionné : le serveur n’a pas répondu. Ce que vous avez saisi est toujours là. Réessayez.",
   signIn: "Se connecter",
   searchTitle: "Rechercher un patient",
   searchHint:

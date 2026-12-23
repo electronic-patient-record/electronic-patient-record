@@ -36,11 +36,13 @@ cross-subproject contract.
   live session. Idle limit 900 s and absolute limit 28800 s (`EPR_SESSION_IDLE_SECONDS`, `EPR_SESSION_ABSOLUTE_SECONDS`). A
   background look (the patient page's minute poll) sends `x-epr-background: 1`; the hook and the proxy do not count it as activity,
   and the header is not forwarded. Two minutes before the idle limit the layout shows an alert with the minutes left and "Stay
-  signed in" (`POST /auth/keepalive`, same-origin, 204 or 401, no API call); hazard H-025. `returnTo`
+  signed in" (`POST /auth/keepalive`, same-origin, 204, 401 or 503, no API call); hazard H-025. **Only a 401 ends the
+  page (AD-20, 2026-12-23)**, and it then stays ended: no answer within 10 s, or any other answer (a 503 when the session store
+  did not answer), keeps the page with what was typed, says that it did not work, and leaves the button to press again. `returnTo`
   is a same-site path only. Plain `http://` is accepted only for loopback. A cookie over plain HTTP is an explicit opt-in, set only when the environment is explicitly local (CQ-40, below). Environment: `EPR_OIDC_ISSUER`, `EPR_OIDC_CLIENT_ID`
   (default `epr-web`), `EPR_PUBLIC_URL` (required with an issuer; its origin must be one the client allows).
   **Proxy resilience (CQ-31)**: the proxy gives the API 30 s (`UPSTREAM_TIMEOUT_MS`); a timeout is a 504 and any other
-  transport failure a 502, both JSON `{error}`. **The browser gives the proxy 45 s (CQ-77)**, so that the proxy answers first: `send` in `src/lib/api.ts` gives up a request, or an answer that stops half way, after `ANSWER_WITHIN_MS`, and a photo or a file after 3 minutes (`FILE_WITHIN_MS`). It then counts as no answer (status 0): a list says it could not be loaded, and a write says it is not known whether it was saved, keeps what was typed and can be pressed again. The "stay signed in" request has no limit. A token refresh deletes the session only when the provider answers
+  transport failure a 502, both JSON `{error}`. **The browser gives the proxy 45 s (CQ-77)**, so that the proxy answers first: `send` in `src/lib/api.ts` gives up a request, or an answer that stops half way, after `ANSWER_WITHIN_MS`, and a photo or a file after 3 minutes (`FILE_WITHIN_MS`). It then counts as no answer (status 0): a list says it could not be loaded, and a write says it is not known whether it was saved, keeps what was typed and can be pressed again. The "stay signed in" request has 10 s. A token refresh deletes the session only when the provider answers
   `invalid_grant` (or the session holds no refresh token); a network error, timeout, 5xx or malformed answer keeps the
   session and cookie and the proxy answers 503 with `Retry-After: 5`. The proxy forwards `Accepts-version` when it is a short
   token (letters, digits, dots, hyphens) and never touches the path. `X-Forwarded-Proto` is believed only when

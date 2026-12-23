@@ -270,6 +270,8 @@ export const KO: Strings = {
   idleEnded:
     "한동안 아무 작업도 하지 않아 로그아웃되었을 수 있습니다. 저장하지 않은 내용은 사라졌을 수 있습니다.",
   staySignedIn: "로그인 상태 유지",
+  stayFailed:
+    "실패했습니다. 서버가 응답하지 않았습니다. 입력한 내용은 그대로 있습니다. 다시 시도하십시오.",
   signIn: "로그인",
   searchTitle: "환자 찾기",
   searchHint:

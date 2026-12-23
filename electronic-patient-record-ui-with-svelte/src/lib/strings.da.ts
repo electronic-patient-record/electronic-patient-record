@@ -267,6 +267,8 @@ export const DA: Strings = {
   idleEnded:
     "Du kan være blevet logget ud, fordi der ikke er sket noget i et stykke tid. Alt, der ikke er gemt, kan være gået tabt.",
   staySignedIn: "Forbliv logget ind",
+  stayFailed:
+    "Det lykkedes ikke: Serveren svarede ikke. Det, du har skrevet, er her stadig. Prøv igen.",
   signIn: "Log ind",
   searchTitle: "Find en patient",
   searchHint:

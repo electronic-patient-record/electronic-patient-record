@@ -58,6 +58,7 @@ export const handle: Handle = async (input) => {
     const session = sessionCookieAllowed(secure, insecureCookieAllowed())
       ? await sessionFrom(getAuth(), event.cookies, secure, {
           activity: !isBackground(event.request.headers.get(BACKGROUND_HEADER)),
+          onUnavailable: () => (event.locals.sessionsUnavailable = true),
         })
       : null;
     event.locals.user = session

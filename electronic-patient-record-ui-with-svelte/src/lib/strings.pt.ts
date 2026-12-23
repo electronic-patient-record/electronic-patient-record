@@ -270,6 +270,8 @@ export const PT: Strings = {
   idleEnded:
     "Você pode ter sido desconectado porque nada foi feito por algum tempo. O que não estava salvo pode ter sido perdido.",
   staySignedIn: "Continuar conectado",
+  stayFailed:
+    "Não funcionou: o servidor não respondeu. O que escreveu continua aqui. Tente novamente.",
   signIn: "Entrar",
   searchTitle: "Encontrar um paciente",
   searchHint:

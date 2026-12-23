@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - A failed "Stay signed in" no longer throws the page away (AD-20)
+
+- **Changed:** when the press gets no answer, or the session store does not answer (`/auth/keepalive` is now a 503 then, not a 401), the page and what was typed stay, it says that it did not work, and it can be pressed again. Only a 401 ends the page, and the page then stays ended; before, it came back empty within 15 s.
+- **Clinical risk:** lower: a moment without a network, at the moment the reader tried to stay signed in, lost everything typed. H-025 updated; its rating is unchanged and unreviewed.
+- **Not done / not verified:** the new sentence is machine-written in 21 languages and no speaker has reviewed it. Not run with a real sign-in: the browser tests change the page's own data to say that there is one. The first browser tests of the warning itself, which H-025 said were missing.
+
 ## 2026-12-23 - Requests that share a token refresh all get the new token (AD-2)
 
 - **Changed:** with a shared session store (`EPR_SESSION_REDIS_URL`), requests that waited for one refresh went on with the old token, were answered 401, and an open chart was cleared with what was typed. Each now gets the new token. A session changes in one step (a small Redis script), so activity and refreshed tokens that arrive together are both kept, and a session that has ended is not written again. A request whose copy is older than a refresh that has just ended uses the stored token; a refresh token that another replica used first no longer ends the session; and a store that cannot be reached is a 503 to retry, not a sign-out.

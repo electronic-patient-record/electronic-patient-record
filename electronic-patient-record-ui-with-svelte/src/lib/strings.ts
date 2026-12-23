@@ -251,6 +251,8 @@ export const STRINGS = {
   idleEnded:
     "You may have been signed out because nothing was done for a while. Anything not saved may be lost.",
   staySignedIn: "Stay signed in",
+  stayFailed:
+    "That did not work: the server did not answer. What you typed is still here. Try again.",
   signIn: "Sign in",
   searchTitle: "Find a patient",
   searchHint:

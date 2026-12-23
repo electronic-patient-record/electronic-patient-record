@@ -242,6 +242,7 @@ export const ZH_TW: Strings = {
   idleEnded:
     "因為一段時間沒有操作，您可能已被退出登入。未儲存的內容可能會丟失。",
   staySignedIn: "保持登入",
+  stayFailed: "未成功：伺服器沒有回應。您輸入的內容仍在此處。請重試。",
   signIn: "登入",
   searchTitle: "查詢患者",
   searchHint:

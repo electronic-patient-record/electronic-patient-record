@@ -274,6 +274,8 @@ export const ID: Strings = {
   idleEnded:
     "Anda mungkin telah dikeluarkan karena tidak ada aktivitas beberapa saat. Apa pun yang belum disimpan mungkin hilang.",
   staySignedIn: "Tetap masuk",
+  stayFailed:
+    "Tidak berhasil: server tidak menjawab. Yang Anda ketik masih ada di sini. Coba lagi.",
   signIn: "Masuk",
   searchTitle: "Cari pasien",
   searchHint:

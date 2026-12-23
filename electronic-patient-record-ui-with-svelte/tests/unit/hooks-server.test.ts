@@ -107,16 +107,32 @@ describe("hooks.server (CQ-35)", () => {
     await input("/en-001/patients", {
       headers: { [BACKGROUND_HEADER]: "1" },
     }).run();
-    expect(auth.sessionFrom.mock.calls[0][3]).toEqual({ activity: false });
+    expect(auth.sessionFrom.mock.calls[0][3]).toMatchObject({
+      activity: false,
+    });
   });
 
   it("counts anything else as activity", async () => {
     await input("/en-001/patients").run();
-    expect(auth.sessionFrom.mock.calls[0][3]).toEqual({ activity: true });
+    expect(auth.sessionFrom.mock.calls[0][3]).toMatchObject({ activity: true });
     await input("/en-001/patients", {
       headers: { [BACKGROUND_HEADER]: "0" },
     }).run();
-    expect(auth.sessionFrom.mock.calls[1][3]).toEqual({ activity: true });
+    expect(auth.sessionFrom.mock.calls[1][3]).toMatchObject({ activity: true });
+  });
+
+  it("says when the session store did not answer, which is not a sign-out (AD-20)", async () => {
+    const well = input("/en-001/patients");
+    await well.run();
+    expect(well.event.locals.sessionsUnavailable).toBeUndefined();
+    auth.sessionFrom.mockImplementation(async (_a, _c, _s, o) => {
+      o.onUnavailable();
+      return null;
+    });
+    const down = input("/en-001/patients");
+    await down.run();
+    expect(down.event.locals.user).toBeNull();
+    expect(down.event.locals.sessionsUnavailable).toBe(true);
   });
 
   it("gives the page only the subject and name of a session, never its tokens", async () => {

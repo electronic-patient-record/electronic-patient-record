@@ -134,7 +134,11 @@ describe("looking up the session", () => {
       },
     } as unknown as Auth;
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await sessionFrom(failing, cookies({}), false)).toBeNull();
+    const onUnavailable = vi.fn();
+    expect(
+      await sessionFrom(failing, cookies({}), false, { onUnavailable }),
+    ).toBeNull();
+    expect(onUnavailable).toHaveBeenCalledOnce();
     expect(log).toHaveBeenCalledWith("session lookup failed:", "redis down");
 
     const throwingString = {

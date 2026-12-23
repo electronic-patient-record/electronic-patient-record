@@ -270,6 +270,8 @@ export const JA: Strings = {
   idleEnded:
     "しばらく何も操作されなかったため、サインアウトされた可能性があります。保存されていない内容は失われている可能性があります。",
   staySignedIn: "サインインしたままにする",
+  stayFailed:
+    "できませんでした。サーバーから応答がありません。入力した内容は残っています。もう一度お試しください。",
   signIn: "サインイン",
   searchTitle: "患者を検索",
   searchHint:

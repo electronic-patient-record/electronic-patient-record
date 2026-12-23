@@ -6021,6 +6021,70 @@ test("a look that gets no answer for the allergies or the refusals keeps them, t
   await expect(typed).toHaveValue("latex");
 });
 
+test.describe("the warning before an idle sign-out", () => {
+  // The preview server has no sign-in, so the page's own data is changed to say that there is one with a short limit.
+  test.use({ bypassCSP: true });
+  async function warned(page: Page) {
+    await stubAllergies(page);
+    await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+      json(route, 200, ANN),
+    );
+    await page.route(`**/en-001/patients/${ANN.id}`, async (route) => {
+      const res = await route.fetch();
+      const body = await res.text();
+      expect(body).toContain("idleSeconds:null");
+      await route.fulfill({
+        response: res,
+        body: body.replace("idleSeconds:null", "idleSeconds:100"),
+      });
+    });
+    await page.goto(`/en-001/patients/${ANN.id}`);
+    await page.getByLabel(/^Substance/).fill("latex");
+    await expect(page.getByText(/^You will be signed out/)).toBeVisible();
+    return page.getByRole("button", { name: "Stay signed in" });
+  }
+
+  test("a failed press keeps the page and what was typed, says so, and can be tried again (AD-20)", async ({
+    page,
+  }) => {
+    let answer: (route: Route) => Promise<void> = (route) => route.abort();
+    await page.route("**/auth/keepalive", (route) => answer(route));
+    const stay = await warned(page);
+    const failed = page.getByText(/^That did not work/);
+    const typed = page.getByLabel(/^Substance/);
+    await stay.click();
+    await expect(failed).toBeVisible();
+    await expect(typed).toHaveValue("latex");
+    await axe(page);
+    // The session store is down: also not an answer about the session.
+    answer = (route) => route.fulfill({ status: 503 });
+    await stay.click();
+    await expect(failed).toBeVisible();
+    await expect(typed).toHaveValue("latex");
+    answer = (route) => route.fulfill({ status: 204 });
+    await stay.click();
+    await expect(stay).toHaveCount(0);
+    await expect(typed).toHaveValue("latex");
+  });
+
+  test("a session that is over takes the record off the screen, and it stays off (AD-20)", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.route("**/auth/keepalive", (route) =>
+      route.fulfill({ status: 401 }),
+    );
+    const stay = await warned(page);
+    await stay.click();
+    const name = page.getByRole("heading", { name: "SMITH, Ann" });
+    await expect(page.getByText(/^You may have been signed out/)).toBeVisible();
+    await expect(name).toHaveCount(0);
+    await page.clock.runFor(20_000);
+    await expect(name).toHaveCount(0);
+    await expect(stay).toHaveCount(0);
+  });
+});
+
 test("my record keeps an allergy that a look could not read, and says it may be old (AD-1)", async ({
   page,
 }) => {

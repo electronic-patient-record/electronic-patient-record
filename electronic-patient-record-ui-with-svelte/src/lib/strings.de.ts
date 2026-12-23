@@ -272,6 +272,8 @@ export const DE: Strings = {
   idleEnded:
     "Sie wurden möglicherweise abgemeldet, weil eine Weile nichts getan wurde. Nicht Gespeichertes kann verloren sein.",
   staySignedIn: "Angemeldet bleiben",
+  stayFailed:
+    "Das hat nicht geklappt: Der Server hat nicht geantwortet. Ihre Eingaben sind noch da. Versuchen Sie es erneut.",
   signIn: "Anmelden",
   searchTitle: "Patientin oder Patienten finden",
   searchHint:

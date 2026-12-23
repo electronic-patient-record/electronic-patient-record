@@ -269,6 +269,8 @@ export const VI: Strings = {
   idleEnded:
     "Quý vị có thể đã bị đăng xuất vì một lúc không có thao tác nào. Mọi thứ chưa lưu có thể đã mất.",
   staySignedIn: "Giữ đăng nhập",
+  stayFailed:
+    "Không thực hiện được: máy chủ không trả lời. Nội dung quý vị đã nhập vẫn còn ở đây. Hãy thử lại.",
   signIn: "Đăng nhập",
   searchTitle: "Tìm một bệnh nhân",
   searchHint:

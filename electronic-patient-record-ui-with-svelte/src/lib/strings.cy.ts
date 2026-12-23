@@ -284,6 +284,8 @@ export const CY: Strings = {
   idleEnded:
     "Efallai eich bod wedi cael eich allgofnodi oherwydd na wnaed dim am gyfnod. Efallai bod unrhyw beth heb ei gadw wedi'i golli.",
   staySignedIn: "Aros wedi mewngofnodi",
+  stayFailed:
+    "Ni weithiodd hynny: ni atebodd y gweinydd. Mae'r hyn a deipiwyd gennych yma o hyd. Rhowch gynnig arall arni.",
   signIn: "Mewngofnodi",
   searchTitle: "Dod o hyd i glaf",
   searchHint:

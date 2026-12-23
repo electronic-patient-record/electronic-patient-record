@@ -168,26 +168,32 @@
     page.data.signIn?.idleSeconds ?? null,
   );
   let minutesLeft = $state<number | null>(null);
+  // The server said that the session is over: the clock here does not bring the page back.
+  let ended = $state(false);
+  let stayFailed = $state(false);
   $effect(() => {
     const limit = idleSeconds;
+    const over = ended;
     const tick = () =>
-      (minutesLeft = idleWarning(Date.now(), lastActivityAt(), limit));
+      (minutesLeft = over
+        ? 0
+        : idleWarning(Date.now(), lastActivityAt(), limit));
     tick();
     const timer = setInterval(tick, 15_000);
     return () => clearInterval(timer);
   });
   async function staySignedIn() {
-    try {
-      const res = await fetch("/auth/keepalive", { method: "POST" });
-      if (res.ok) {
-        noteActivity();
-        minutesLeft = null;
-      } else {
-        minutesLeft = 0;
-      }
-    } catch {
-      minutesLeft = 0;
-    }
+    stayFailed = false;
+    const res = await fetch("/auth/keepalive", {
+      method: "POST",
+      signal: AbortSignal.timeout(10_000),
+    }).catch(() => null);
+    if (res?.ok) {
+      noteActivity();
+      minutesLeft = null;
+    } else if (res?.status === 401) ended = true;
+    // No answer, or one that says nothing about the session: the page stays, with what was typed in it (AD-20).
+    else stayFailed = true;
   }
 
   // "My record" always declares patient access, and the aggregates page reporting (AR-1), so the staff choice does
@@ -352,6 +358,7 @@
   <div class="idle" role="alert">
     {#if minutesLeft > 0}
       <p>{TEXT.idleWarning.replace("{n}", String(minutesLeft))}</p>
+      {#if stayFailed}<p>{TEXT.stayFailed}</p>{/if}
       <button type="button" onclick={() => void staySignedIn()}>
         {TEXT.staySignedIn}
       </button>
