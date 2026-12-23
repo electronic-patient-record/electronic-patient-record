@@ -659,6 +659,13 @@ fn name_sim(x: &str, y: &str) -> f64 {
 
 fn folded_name_sim(fx: &str, fy: &str) -> f64 {
     if fx.contains(' ') || fy.contains(' ') {
+        // `O'Brien` and `OBrien`, `Smith-Jones` and `SmithJones`: one name, written with and without what separates its
+        // parts (AD-29). Only when every letter is the same: names that are merely alike are compared part by part.
+        let letters = |s: &str| s.split_whitespace().collect::<String>();
+        let joined = letters(fx);
+        if !joined.is_empty() && joined == letters(fy) {
+            return 1.0;
+        }
         compound_sim(fx, fy)
     } else {
         strsim::jaro_winkler(fx, fy)

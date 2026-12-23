@@ -51,8 +51,9 @@ pub fn is_usable_name(raw: &str) -> bool {
 
 /// Transliterate a folded name to plain Latin letters for comparison only: `ä ö ü` become `ae oe ue`,
 /// `ß` becomes `ss`, and a Latin letter with precomposed or standalone combining marks (`é`, `ñ`,
-/// Turkish `İ`, Yoruba `Ọ̀`) becomes its base letter. Characters of other scripts, and their
-/// combining marks, are left alone.
+/// Turkish `İ`, Yoruba `Ọ̀`) becomes its base letter. A Latin letter that Unicode does not decompose becomes what
+/// it is written as where the letter is missing: `ı` `i`, `đ` and `ð` `d`, `ł` `l`, `ħ` `h`, `ø` `o`, `æ` `ae`, `œ` `oe`,
+/// `þ` `th`. Characters of other scripts, and their combining marks, are left alone.
 pub fn transliterate(folded: &str) -> String {
     let mut out = String::with_capacity(folded.len());
     let mut last_was_latin = false;
@@ -75,6 +76,19 @@ pub fn transliterate(folded: &str) -> String {
             }
             'ß' => {
                 out.push_str("ss");
+                last_was_latin = true;
+            }
+            'ı' | 'đ' | 'ð' | 'ł' | 'ħ' | 'ø' | 'æ' | 'œ' | 'þ' => {
+                out.push_str(match c {
+                    'ı' => "i",
+                    'đ' | 'ð' => "d",
+                    'ł' => "l",
+                    'ħ' => "h",
+                    'ø' => "o",
+                    'æ' => "ae",
+                    'œ' => "oe",
+                    _ => "th",
+                });
                 last_was_latin = true;
             }
             _ => {
@@ -381,6 +395,20 @@ mod tests {
     fn umlauts_become_two_letters_and_other_scripts_keep_their_marks() {
         assert_eq!(transliterate("jäger"), "jaeger");
         assert_eq!(transliterate("böhm"), "boehm");
+        // Letters with no mark that Unicode can take off (AD-29).
+        for (written, plain) in [
+            ("yıldız", "yildiz"),
+            ("đặng", "dang"),
+            ("łukasz", "lukasz"),
+            ("møller", "moller"),
+            ("sigurðsson", "sigurdsson"),
+            ("þór", "thor"),
+            ("æbelø", "aebelo"),
+            ("cœur", "coeur"),
+            ("ħal", "hal"),
+        ] {
+            assert_eq!(transliterate(written), plain);
+        }
         // Greek alpha with tonos decomposes to a Greek alpha, not a Latin letter: it is left alone.
         assert_eq!(transliterate("ά"), "ά");
     }

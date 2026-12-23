@@ -45,6 +45,30 @@ fn a_family_name_written_with_or_without_umlaut_matches_fully() {
     assert!(field(&b, &a, "family_name") >= 0.99);
 }
 
+/// AD-29: one name written two ways scored under the 0.85 that an automatic link needs.
+#[test]
+fn a_family_name_without_its_separator_or_its_undotted_letter_matches_fully() {
+    for (one, other) in [
+        ("O'Brien", "OBrien"),
+        ("O’Brien", "O Brien"),
+        ("Smith-Jones", "SmithJones"),
+        ("Yıldız", "Yildiz"),
+        ("Đặng", "Dang"),
+        ("Łukasiewicz", "Lukasiewicz"),
+        ("Møller", "Moller"),
+        ("Ó Súilleabháin", "OSuilleabhain"),
+    ] {
+        let (a, b) = (person(one, "Sam"), person(other, "Sam"));
+        assert!(field(&a, &b, "family_name") >= 0.99, "{one} {other}");
+        assert!(field(&b, &a, "family_name") >= 0.99, "{other} {one}");
+    }
+    // Alike is not the same: a letter apart gains nothing, and a prefix is still not the name.
+    for (one, other) in [("O'Brien", "OBryan"), ("Smith-Jones", "Smithson")] {
+        let (a, b) = (person(one, "Sam"), person(other, "Sam"));
+        assert!(field(&a, &b, "family_name") < 0.95, "{one} {other}");
+    }
+}
+
 #[test]
 fn a_given_name_written_with_or_without_an_accent_matches_fully() {
     let (a, b) = (person("Garcia", "José"), person("Garcia", "Jose"));

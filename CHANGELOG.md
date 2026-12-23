@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - One family name written two ways matches fully (AD-29, matcher)
+
+- **Changed:** Family names whose letters are the same and that differ only in what separates the parts (`O'Brien` and `OBrien`) match fully; they scored 0.79. Latin letters that Unicode does not take apart (`ı đ ð ł ħ ø æ œ þ`) are compared as they are written where the letter is missing, so `Yıldız` and `Yildiz`, and `Đặng` and `Dang`, match fully; they scored 0.80 and 0.83. All were under the 0.85 minimum, so one person's two records went to a review.
+- **Clinical risk:** Clinical: fewer pairs of one person's records are held back by the spelling. Two people whose names differ only in this way now score the same as two with the same name; an automatic link still needs a verified identifier on both. H-001, H-002.
+- **Not done / not verified:** Not in the service yet: it uses the published matcher, and this is unreleased. Given names joined or split (`Anne-Marie`, `Annemarie`) are as before. How many pairs change decision was not measured, and no speaker of these languages has reviewed the letters.
+
 ## 2026-12-23 - An alert when the service is down, is not watched, or answers with errors (AD-31)
 
 - **Changed:** Three critical alert rules in `operations/monitoring/alerts.yml`: `EprDown` (the monitor could not read the service for 2 minutes), `EprNotScraped` (no scrape job is called `epr`) and `EprServerErrors` (more than 5 percent of requests answered with a server error for 5 minutes). Before, nothing fired when the service stopped, and a critical feed alert that was firing cleared, because its figure went. The runbook has a section for each, and `promtool` tests show each one firing, not firing early, and the feed alert clearing.
