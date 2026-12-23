@@ -1,6 +1,7 @@
 //! A patient's refusal holds on every way out (VC-6, H-006): every route that gives something out says what a refusal does to
 //! it, and a new one fails here until it is listed. The database test then signs in, reads each route of a patient, has
-//! the patient refuse, and reads them all again.
+//! the patient refuse, and reads them all again. It does the same with every route that writes: nobody but the patient adds
+//! to a record that a refusal closes, or changes it (decided by the maintainer 2026-12-23).
 //!
 //! What leaves without being asked for goes through the outbox, whose runner makes the same decision for the recipient:
 //! `tests/outbox_store.rs::a_patients_refusal_stops_the_delivery_and_is_audited_once`. An HL7 message is only received, and
@@ -138,6 +139,151 @@ const STAYS_OPEN: &[(&str, &str)] = &[
         "what was sent outside and why; not decided (OQ-VC1)",
     ),
 ];
+
+/// Writes to one patient's record that a refusal does not stop, with why. The text after the patient's id.
+const STAYS_WRITABLE: &[(&str, &str)] = &[
+    (
+        "/consents",
+        "the refusal itself, or nobody could withdraw it",
+    ),
+    ("/declined-refusals", "why the site did not accept one"),
+    ("/relationships", "who is on the care team"),
+    ("/merge", "which records are one person's"),
+    ("/unmerge", "a wrong merge must be undone"),
+    ("/disclosures", "what was sent outside and why"),
+    (
+        "/break-glass",
+        "the declaration, which lifts no refusal; it shows nothing",
+    ),
+];
+
+/// A body each write to a closed record can read. No route here is let off: a new one fails until it has a body.
+fn write_body(method: &str, template: &str) -> Value {
+    let mistake = json!({ "expected_version": 99, "reason": "wrong patient" });
+    let end = template
+        .strip_prefix("/api/patients/{id}")
+        .unwrap_or(template);
+    let first = |body: Value| {
+        let mut body = body;
+        if end.ends_with('}') {
+            body["expected_version"] = json!(99);
+            body["reason"] = json!("r");
+        }
+        body
+    };
+    let entry = |record: Value| {
+        if end.ends_with("/labels") {
+            json!({ "act": "add", "label": "R", "basis": "clinical" })
+        } else {
+            first(json!({ "record": record }))
+        }
+    };
+    let suspicion = json!({ "condition": "Suspected lower gastrointestinal cancer", "point_of_suspicion": "2026-11-09T09:30:00Z",
+        "source": "clinician", "by": "Dr A", "grounds": { "kind": "criterion", "detail": "NG12 criterion met" },
+        "patient_told": "told", "pathway": "suspected-cancer-wales", "pathway_version": 1 });
+    match end {
+        "" => {
+            json!({ "patient": { "names": [{ "family": "Other", "given": ["Vee"] }], "birth_date": "1970-01-02" }, "expected_version": 99 })
+        }
+        "/fhir/R4/Patient/{id}" => {
+            json!({ "resourceType": "Patient", "name": [{ "family": "Other", "given": ["Vee"] }], "birthDate": "1970-01-02" })
+        }
+        "/allergy-statement" => json!({ "none_known": true, "expected_version": 99 }),
+        e if e.starts_with("/allergies") => {
+            first(json!({ "allergy": { "substance": "penicillin", "status": "active" } }))
+        }
+        "/adjustments" => json!({ "code": "large-print", "reason": "they asked" }),
+        "/adjustments/{adjustment_id}" => {
+            json!({ "expected_version": 99, "action": "end", "reason": "r" })
+        }
+        "/amendments" => {
+            json!({ "kind": "Observation", "target_id": NOWHERE, "version": 1, "text": "62, not 72" })
+        }
+        "/amendments/{amendment_id}" => {
+            json!({ "expected_version": 99, "step": "accept", "reason": "r" })
+        }
+        e if e.ends_with("/suspicion/outcome/entered-in-error") => {
+            json!({ "seq": 1, "reason": "wrong referral" })
+        }
+        e if e.ends_with("/suspicion/outcome") => {
+            json!({ "outcome": { "kind": "ruled-out", "by": "Dr B", "detail": "normal" }, "expected_version": 99 })
+        }
+        e if e.ends_with("/suspicion") && method == "POST" => json!({ "suspicion": suspicion }),
+        e if e.ends_with("/suspicion") => {
+            json!({ "suspicion": suspicion, "expected_version": 99, "reason": "r" })
+        }
+        e if e.ends_with("/entered-in-error") => mistake,
+        "/asking-now" => {
+            json!({ "asked": { "offered": "admission", "explained": { "risks": "yes", "benefits": "yes", "alternatives": "not-known" },
+            "refused": "to stay", "told_may_change_mind": "yes", "in_private": "yes", "written": "no", "signed": "no",
+            "witnessed": "no", "at": "2026-01-01T10:00:00Z", "by": "Dr A" } })
+        }
+        "/assessments" => {
+            json!({ "assessment": { "form": "skin-check", "form_version": 1, "answers": [
+            { "question": "intact", "value": true }, { "question": "redness", "value": false }] } })
+        }
+        e if e.starts_with("/compatibility-typing") => entry(
+            json!({ "finding": { "kind": "abo", "group": "o" }, "laboratory": "Lab", "sample": "S1",
+            "collected_at": "2026-11-20T09:00:00Z", "status": "reported" }),
+        ),
+        e if e.starts_with("/problems") => {
+            entry(json!({ "title": "Asthma", "certainty": "confirmed", "status": "active" }))
+        }
+        e if e.starts_with("/relative-history") => entry(
+            json!({ "genetic": "full-sibling", "environment": "childhood", "condition": "Asthma",
+            "presence": "present", "source": "patient", "status": "recorded" }),
+        ),
+        "/death/assertions" => {
+            json!({ "source": "hospital", "occurred": { "kind": "known", "at": "2026-11-01" }, "reason": "the ward telephoned" })
+        }
+        "/death/assertions/{assertion_id}" => {
+            json!({ "expected_version": 99, "to": "withdrawn-in-error", "reason": "r" })
+        }
+        "/decision-ability" => {
+            json!({ "judgement": { "about": "whether to accept blood", "at": "2026-01-01T10:00:00Z", "conscious": "yes",
+            "communicates": "speaks", "decides": "can", "because": "explained it back", "by": "Dr A" } })
+        }
+        e if e.starts_with("/implants") => first(
+            json!({ "implant": { "device": "hip prosthesis", "site": "left hip",
+            "implanted_on": "2020-05-01", "mri": "safe", "source": "operation note" } }),
+        ),
+        e if e.starts_with("/observations") => first(
+            json!({ "observation": { "code": "8480-6", "value": 131.0, "unit": "mm[Hg]",
+            "effective_at": "2026-10-26T09:30:00Z", "status": "final" }, "reason": "entered late" }),
+        ),
+        "/printed" => json!({ "page": "record" }),
+        "/referrals" => {
+            json!({ "referral": { "recipient": "Cardiology outpatients", "reason": "chest pain", "question": "please assess",
+            "priority": "routine" } })
+        }
+        "/referrals/{referral_id}/events" => {
+            json!({ "event": "request-cancel", "expected_version": 99, "note": "r" })
+        }
+        "/results/{result_id}/sign-off" => json!({ "version": 99 }),
+        e if e.starts_with("/results") => first(
+            json!({ "result": { "test": "Serum sodium", "value": "131", "unit": "mmol/L",
+            "status": "final", "issued": "2026-11-09T09:00:00Z" } }),
+        ),
+        e if e.starts_with("/speakers") => {
+            first(json!({ "speaker": { "role": "relative", "name": "their sister", "views": [] } }))
+        }
+        e if e.starts_with("/treatment-refusals") => first(
+            json!({ "refusal": { "kind": "spoken-now", "treatment": "blood products",
+            "if_life_at_risk": "not-stated", "form": { "written": "no", "signed": "no", "witnessed": "no", "seen": "not-seen" },
+            "said_by": "patient", "identity": "certain", "state": "stands" } }),
+        ),
+        "/watch-list" => json!({ "entry": { "reason": "recheck sodium" } }),
+        "/watch-list/{entry_id}" => {
+            json!({ "expected_version": 99, "end_reason": "sodium normal" })
+        }
+        // The photo's body is an image, sent by the test.
+        "/photo" | "/photo/withdraw" => Value::Null,
+        _ => panic!("{template}: a new write to a patient's record needs a body here"),
+    }
+}
+
+/// An id that nothing has.
+const NOWHERE: &str = "0c4f1e2a-0000-4000-8000-00000000dead";
 
 /// Whether a route is about one named patient: by the path, or in FHIR by `?patient=` or the resource's own id.
 fn of_one_patient(path: &str) -> bool {
@@ -300,25 +446,98 @@ async fn a_refusal_closes_every_route_of_the_patient_and_takes_them_out_of_every
         }
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 
-        // What a write would answer with, stored before the refusal: words that only this patient's record holds.
-        let secret = format!("SECRET{family}");
-        let need = make(&clinician, &format!("{p}/adjustments"), json!({ "code": "large-print", "note": secret, "reason": "they asked" })).await;
-        let letter = make(&clinician, &format!("{p}/referrals"), json!({ "referral": { "recipient": "Cardiology outpatients",
-            "reason": secret, "question": "please assess", "priority": "routine" } })).await;
-
-        make(&admin, &format!("{p}/consents"), json!({ "consent": { "kind": "general", "status": "active", "provisions": [{ "effect": "deny" }] } })).await;
-
-        // A write is not stopped by the refusal, and its answer says which version was made and nothing the record holds
-        // (AD-13).
-        for (method, path, body) in [
-            ("PUT", format!("{p}/adjustments/{need}"), json!({ "expected_version": 1, "action": "review", "reason": "still needed" })),
-            ("POST", format!("{p}/referrals/{letter}/events"), json!({ "expected_version": 1, "event": "request-cancel", "note": "not needed" })),
-        ] {
-            let (status, text) = call(&clinician, method, &path, Some(body)).await;
-            if !status.is_success() || text.contains(&secret) || !text.contains(r#""withheld":"refusal-of-disclosure""#) || !text.contains(r#""version":2"#) {
-                wrong.push(format!("after: {status} {path} answers {text}"));
+        // Every write to a patient's record, on a second patient, since some of them succeed. Before the refusal somebody
+        // on the care team may do each one; what they name need not exist, so it is a miss or a stale version at worst.
+        let second = json!({ "names": [{ "family": format!("Zw{family}"), "given": ["Wyn"] }], "birth_date": dob() });
+        let w = make(&admin, "/api/patients", json!({ "patient": second, "override_reason": "refusal test" })).await;
+        for (sub, kind) in [(CLINICIAN, "care-team"), (PATIENT, "self")] {
+            make(&admin, &format!("/api/patients/{w}/relationships"), json!({ "relationship": { "subject": sub, "kind": kind, "status": "active" }, "reason": "passport seen" })).await;
+        }
+        let writes: Vec<(&str, &str)> = TABLE
+            .iter()
+            // Only the patient asks for a correction to their record; that is tried below.
+            .filter(|(m, t, ..)| *m != "GET" && of_one_patient(t) && (*m, *t) != ("POST", "/api/patients/{id}/amendments"))
+            .filter(|(_, t, ..)| !STAYS_WRITABLE.iter().any(|(open, _)| t.strip_prefix("/api/patients/{id}").is_some_and(|end| end.starts_with(open))))
+            .map(|(m, t, ..)| (*m, *t))
+            .collect();
+        assert!(writes.len() > 35, "the walk saw only {} writes", writes.len());
+        let write = async |who: &HeaderValue, method: &str, template: &str| {
+            let mut path = template.replace("{id}", &w);
+            while let (Some(a), Some(b)) = (path.find('{'), path.find('}')) {
+                path.replace_range(a..=b, NOWHERE);
+            }
+            if template.contains("/photo") {
+                path.push_str("?expected_version=99");
+            }
+            let mut r = server
+                .method(Method::from_bytes(method.as_bytes()).unwrap(), &path)
+                .add_header(HeaderName::from_static("authorization"), who.clone());
+            if template.starts_with("/fhir/") {
+                r = r.add_header(HeaderName::from_static("if-match"), HeaderValue::from_static("W/\"99\""));
+            }
+            r = if template.contains("/photo") {
+                r.add_header(HeaderName::from_static("content-type"), HeaderValue::from_static("image/png"))
+                    .bytes(vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3].into())
+            } else {
+                r.json(&write_body(method, template))
+            };
+            let answer = r.await;
+            (answer.status_code(), answer.text())
+        };
+        let mut writers = Vec::new();
+        for (method, template) in &writes {
+            let mut said = Vec::new();
+            for who in [&clinician, &admin] {
+                let (status, text) = write(who, method, template).await;
+                let reached = status.is_success() || status == StatusCode::NOT_FOUND || status == StatusCode::CONFLICT || status == StatusCode::PRECONDITION_FAILED;
+                said.push(format!("{status} {text}"));
+                if reached {
+                    writers.push((who, *method, *template));
+                    break;
+                }
+            }
+            if said.len() == 2 && writers.last().is_none_or(|(_, m, t)| (m, t) != (method, template)) {
+                wrong.push(format!("before: nobody could {method} {template}: {said:?}"));
             }
         }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+
+        make(&admin, &format!("{p}/consents"), json!({ "consent": { "kind": "general", "status": "active", "provisions": [{ "effect": "deny" }] } })).await;
+        let refusal = json!({ "kind": "general", "status": "active", "provisions": [{ "effect": "deny" }] });
+        let refused = make(&admin, &format!("/api/patients/{w}/consents"), json!({ "consent": refusal })).await;
+
+        // Nobody else adds to the record or changes it, and each attempt is in the audit log as the patient's refusal.
+        for (who, method, template) in &writers {
+            let (status, text) = write(who, method, template).await;
+            if status != StatusCode::FORBIDDEN || text.contains("break_glass_offer") {
+                wrong.push(format!("after: {status} {method} {template} {text}"));
+            }
+        }
+        let audited: i64 = sqlx::query_scalar(
+            "SELECT count(*)::bigint FROM audit_events WHERE patient_ref = $1 AND outcome = 4 AND detail::text LIKE '%ConsentDenied%'",
+        )
+        .bind(format!("Patient/{w}"))
+        .fetch_one(&ctx.pool())
+        .await
+        .unwrap();
+        assert_eq!(audited, i64::try_from(writers.len()).unwrap(), "each refused write is audited");
+        // The patient still asks for a correction to their own record (nothing has that id, so it is a miss).
+        let own = server
+            .post(&format!("/api/patients/{w}/amendments"))
+            .add_header(HeaderName::from_static("authorization"), patient.clone())
+            .add_header(HeaderName::from_static("x-purpose-of-use"), HeaderValue::from_static("patient-access"))
+            .json(&write_body("POST", "/api/patients/{id}/amendments"))
+            .await;
+        if own.status_code() == StatusCode::FORBIDDEN {
+            wrong.push(format!("after: the patient's own request: {}", own.text()));
+        }
+        // Withdrawn, the refusal stops nothing.
+        let mut withdrawn = refusal.clone();
+        withdrawn["status"] = json!("inactive");
+        let (status, text) = call(&admin, "PUT", &format!("/api/patients/{w}/consents/{refused}"), Some(json!({ "consent": withdrawn, "expected_version": 1, "reason": "they changed their mind" }))).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        let (status, text) = write(&clinician, "POST", "/api/patients/{id}/observations").await;
+        assert_eq!(status, StatusCode::CREATED, "{text}");
 
         for path in &routes {
             let who = if path.ends_with("/relationships") { &admin } else { &clinician };

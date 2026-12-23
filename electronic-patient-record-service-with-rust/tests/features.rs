@@ -140,15 +140,20 @@ impl World {
             "the summary is read" => {
                 self.summary = Some(summarise(&self.allergies, self.statement.as_ref()))
             }
-            "the reader asks for the patient's problems" => {
+            "the reader asks for the patient's problems" | "the reader adds an allergy" => {
+                let (resource, action) = if step == "the reader adds an allergy" {
+                    (Resource::AllergyIntolerance, Action::Create)
+                } else {
+                    (Resource::Condition, Action::Read)
+                };
                 let role = self.role.ok_or("who is the reader?")?;
                 self.decision = Some(evaluate(&Request {
                     subject: Subject {
                         roles: BTreeSet::from([role]),
                         ..Subject::default()
                     },
-                    resource: Resource::Condition,
-                    action: Action::Read,
+                    resource,
+                    action,
                     labels: BTreeSet::new(),
                     relationship: self.relationship.unwrap_or(Relationship::None),
                     purpose: if role == Role::Patient {

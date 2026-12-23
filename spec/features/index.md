@@ -6,7 +6,7 @@ Two rules written as Given, When, Then, and run against the code by one small ru
 | File | Hazard | Scenarios |
 |---|---|---|
 | [`allergy-summary.feature`](allergy-summary.feature) | H-016 | 6 |
-| [`refused-disclosure.feature`](refused-disclosure.feature) | H-006 | 5 |
+| [`refused-disclosure.feature`](refused-disclosure.feature) | H-006 | 6 |
 
 **The file is the rule.** If the file and the code differ, the test fails. Then either the code is wrong, or the file is changed on
 purpose and reviewed. A sentence the runner does not know fails too, so nothing can be written there that is not checked.

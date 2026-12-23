@@ -1087,8 +1087,8 @@ fn deny(reason: DenyReason, btg_offer: bool) -> Decision {
 }
 
 /// The record decision for one role. In order: the role may do the action to the resource at all; the purpose fits the
-/// role; a patient or proxy acts only through their own relationship; a refused consent stops every disclosure to
-/// anyone but the patient, and break-the-glass does not lift it; clinical content needs a care relationship, or an
+/// role; a patient or proxy acts only through their own relationship; a refused consent stops every read and every write
+/// by anyone but the patient, and break-the-glass does not lift it; clinical content needs a care relationship, or an
 /// unexpired break-the-glass grant with a reason for a treating role reading it; then security labels the role may not
 /// see become a `Mask` obligation (substance-use records also need the patient's consent), unless there is such a grant,
 /// which shows them. Every allow carries `Audit`, and one that a grant was needed for says so.
@@ -1112,9 +1112,9 @@ fn evaluate_role(role: Role, r: &Request) -> Decision {
         return deny(DenyReason::NoRelationship, false);
     }
 
-    // A refused consent stops every disclosure to someone other than the patient. Break-the-glass
-    // does not lift it.
-    if r.action.reads() && r.consent == Consent::Deny && role != Role::Patient {
+    // A refused consent closes the record to everyone but the patient: nobody else reads it, adds to it or changes it
+    // (decided by the maintainer 2026-12-23). Break-the-glass does not lift it.
+    if r.consent == Consent::Deny && role != Role::Patient {
         return deny(DenyReason::ConsentDenied, false);
     }
 
@@ -1566,6 +1566,30 @@ mod tests {
     }
 
     #[test]
+    fn a_refusal_stops_a_write_by_anyone_but_the_patient() {
+        for action in [Action::Create, Action::Update, Action::MarkEnteredInError] {
+            let mut r = request(Role::Clinician, Resource::AllergyIntolerance, action);
+            r.relationship = Relationship::CareTeam;
+            assert!(evaluate(&r).allowed(), "{action:?}: no refusal");
+            r.consent = Consent::Deny;
+            assert_eq!(
+                evaluate(&r),
+                Decision::Deny {
+                    reason: DenyReason::ConsentDenied,
+                    btg_offer: false
+                },
+                "{action:?}"
+            );
+        }
+        // Their own record stays theirs to add to.
+        let mut own = request(Role::Patient, Resource::Amendment, Action::Create);
+        own.relationship = Relationship::SelfPatient;
+        own.purpose = Purpose::PatientAccess;
+        own.consent = Consent::Deny;
+        assert!(evaluate(&own).allowed());
+    }
+
+    #[test]
     fn break_glass_shows_a_labelled_record_and_does_not_override_a_consent_refusal() {
         let grant = Some(BreakGlass {
             reason: "emergency".into(),
@@ -1747,6 +1771,7 @@ mod tests {
 
         let mut cells = 0_u64;
         let mut allows = 0_u64;
+        let mut open_writes = 0_u64;
         for role in Role::ALL {
             let subj = subject(&[role]);
             let role_non_clinical = matches!(
@@ -1806,6 +1831,12 @@ mod tests {
                                         }
                                         let Decision::Allow(o) = d else { continue };
                                         allows += 1;
+                                        if !reads
+                                            && consent == Consent::NotRecorded
+                                            && role != Role::Patient
+                                        {
+                                            open_writes += 1;
+                                        }
                                         let at = || {
                                             format!(
                                                 "{role:?} {resource:?} {action:?} {labels:?} {relationship:?} {consent:?} {purpose:?}"
@@ -1816,8 +1847,8 @@ mod tests {
                                         assert!(gate(&r.subject, resource, action), "{}", at());
                                         // Every allow is audited.
                                         assert!(o.contains(&Obligation::Audit), "{}", at());
-                                        // A refused consent never discloses to anyone but the patient.
-                                        if reads && consent == Consent::Deny {
+                                        // Under a refused consent only the patient reads or writes.
+                                        if consent == Consent::Deny {
                                             assert_eq!(role, Role::Patient, "{}", at());
                                         }
                                         // The patient and proxy roles never act through another relationship.
@@ -1911,7 +1942,10 @@ mod tests {
         }
         // 18 roles × 39 resources × 6 actions × 8 × 5 × 3 × 8 purposes × 2: guard against the loops silently shrinking.
         assert_eq!(cells, 18 * 39 * 6 * 8 * 5 * 3 * 8 * 2);
-        assert_eq!(allows, 151_152);
+        assert_eq!(allows, 128_016);
+        // Until 2026-12-23 a refusal stopped no write and 151,152 were allowed. What it stops is every write that anyone but
+        // the patient may do when nothing was refused, and nothing else.
+        assert_eq!(open_writes, 151_152 - 128_016);
     }
 
     #[test]

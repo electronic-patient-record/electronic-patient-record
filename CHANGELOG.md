@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - A refusal of disclosure stops writes too: nobody but the patient adds to the record (AD-13)
+
+- **Changed:** A patient's refusal of disclosure closed reading and not writing: a nurse who was refused could still add an allergy, without seeing what was there. It now closes both, for every kind of record that it closed to reading, on `/api` and `/fhir`. The attempt is a 403 and is in the audit log as the patient's refusal. Decided by the maintainer: the patient rules. The patient's own requests are not stopped, and what a refusal is managed with stays writable: consents, declined refusals, relationships, merges, disclosures and the declaration of an emergency. The layer that took the content out of a write's answer (this morning's AD-13) had nothing left to do and is removed. A test sends every write route under a patient before the refusal, after it and once it is withdrawn.
+- **Before upgrading:** **a program that updates an address or reports a death over the API now gets 403** for a patient who refused its role, and has to keep what was refused.
+- **Clinical risk:** **Yes (H-006, and a new hazard, H-107, open).** It keeps the refusal whole. It also means that something that matters, an allergy or a reaction, may not be recorded at all. While a patient refuses everything to everyone, staff cannot record a death, correct a wrong entry or change an address either.
+- **Not done / not verified:** The person refused is told only "forbidden", and nobody is told that something could not be written. The patient is not told, when they refuse, that this is what it does. A refusal by label does not stop a write, since an entry gets its label afterwards. An HL7 feed is not stopped. A refusal recorded while a write is under way may miss that write. Several places oblige whoever gives care to keep a record whatever the patient refuses. No screen was changed. No Clinical Safety Officer, privacy officer, lawyer or clinician has reviewed the change.
+
 ## 2026-12-23 - `main` asks for `ci-ok`, Dependabot alerts are on, and the code scanning alerts are triaged (AD-36)
 
 - **Changed:** GitHub settings, with the maintainer's approval. `main` now requires the `ci-ok` check, and refuses a force push and its own deletion. Dependabot alerts are switched on. Each of the 45 open code scanning alerts was read in the code and dismissed with its reason: 40 are in test or load-test code, and 5 are false alarms (4 parse a request body as JSON that is then checked, and 1 is a buffer filled with random bytes before it is the nonce). The hazard log now says that an open chart does not notice when a review ends emergency access.
