@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - `main` asks for `ci-ok`, Dependabot alerts are on, and the code scanning alerts are triaged (AD-36)
+
+- **Changed:** GitHub settings, with the maintainer's approval. `main` now requires the `ci-ok` check, and refuses a force push and its own deletion. Dependabot alerts are switched on. Each of the 45 open code scanning alerts was read in the code and dismissed with its reason: 40 are in test or load-test code, and 5 are false alarms (4 parse a request body as JSON that is then checked, and 1 is a buffer filled with random bytes before it is the nonce). The hazard log now says that an open chart does not notice when a review ends emergency access.
+- **Clinical risk:** None. No code changes.
+- **Not done / not verified:** The rule does not hold for an administrator, so a direct push to `main` still lands before CI has run; that is how work lands here. It holds for everybody else, and for pull requests an administrator does not override. Reviews are not required. Dependabot's own fix pull requests and GitHub's secret scanning stay off; CI runs gitleaks. The dismissals are one reader's, and each can be opened again.
+
 ## 2026-12-23 - A consent and a care relationship start and end by the day where the practitioner says (AD-9)
 
 - **Changed:** The first and last day of a consent, of one of its provisions and of a care relationship were days in UTC: in Auckland a refusal of disclosure that started today was not in force until 13:00. They are now days in a time zone that the person recording them chooses, kept with them as `period.time_zone` (an IANA name such as `Pacific/Auckland`) and shown after them. Decided by the maintainer: the practitioner states it. Nothing is chosen for them, the site's zone is only first in the list, and a day with no zone is not sent. A proxy's last day ends at midnight in that zone too. Two relationships with days in different zones are compared as moments.
