@@ -160,7 +160,11 @@
           {#if open === g.id}
             <form onsubmit={record}>
               <label for="g-outcome">{TEXT.glassOutcome}</label>
-              <select id="g-outcome" bind:value={outcome}>
+              <select
+                id="g-outcome"
+                aria-describedby="g-outcome-hint"
+                bind:value={outcome}
+              >
                 <option value="">{TEXT.raiseChoose}</option>
                 <option value="appropriate">
                   {TEXT.glassOutcomes.appropriate}
@@ -169,6 +173,7 @@
                   {TEXT.glassOutcomes.inappropriate}
                 </option>
               </select>
+              <p id="g-outcome-hint">{TEXT.glassOutcomeHint}</p>
               {#each REVIEW_QUESTIONS as q (q)}
                 <fieldset>
                   <legend>{questions[q]}</legend>

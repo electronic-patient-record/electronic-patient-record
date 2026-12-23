@@ -903,6 +903,8 @@ export const KO: Strings = {
     appropriate: "적절함",
     inappropriate: "적절하지 않음",
   },
+  glassOutcomeHint:
+    "“적절하지 않음”을 선택하면 이 긴급 접근이 즉시 종료됩니다. 임상의는 새로운 사유로 다시 열 수 있으며, 그것도 검토됩니다.",
   glassNote: "메모(필수)",
   glassReview: "검토",
   glassRecord: "검토 기록",

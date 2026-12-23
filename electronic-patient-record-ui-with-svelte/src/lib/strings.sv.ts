@@ -910,6 +910,8 @@ export const SV: Strings = {
     appropriate: "Lämplig",
     inappropriate: "Inte lämplig",
   },
+  glassOutcomeHint:
+    "”Inte lämplig” avslutar den här nödåtkomsten direkt. Klinikern kan öppna den igen med en ny anledning, och även det granskas.",
   glassNote: "Anteckning (krävs)",
   glassReview: "Granska",
   glassRecord: "Registrera granskningen",

@@ -283,6 +283,34 @@ async fn roles_consent_and_break_glass_through_the_router() {
             .await;
         assert!(count.json::<Value>()["unreviewed"].as_i64() >= Some(1));
 
+        // Found inappropriate, the access is over at the next request, and may be declared again (2026-12-23).
+        let grant_id = listed["grants"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|g| g["patient_id"] == json!(pid))
+            .unwrap()["id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let (ah3, av3) = bearer(&auditor);
+        let verdict = server
+            .post(&format!("/api/break-glass/reviews/{grant_id}"))
+            .add_header(ah3, av3)
+            .add_header(
+                HeaderName::from_static("x-purpose-of-use"),
+                HeaderValue::from_static("audit"),
+            )
+            .json(&json!({ "outcome": "inappropriate", "note": "no emergency found" }))
+            .await;
+        assert_eq!(verdict.status_code(), StatusCode::OK, "{}", verdict.text());
+        let after = server
+            .get(&allergies)
+            .add_header(ch.clone(), cv.clone())
+            .await;
+        assert_eq!(after.status_code(), StatusCode::FORBIDDEN, "{}", after.text());
+        assert_eq!(after.json::<Value>()["break_glass_offer"], true);
+
         // WL-2: a patient's choice follows the person. A refusal recorded on one record stands for the
         // record it is merged into, and the refusal's audit row says which record it came from.
         let (h, v) = bearer(&admin);

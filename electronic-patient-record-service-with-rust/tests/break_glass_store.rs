@@ -325,14 +325,61 @@ async fn a_grant_waits_for_review_by_someone_else_and_is_reviewed_once() {
         glass::review(&db, &g.id, "another", Outcome::Appropriate, "again", None).await,
         Err(StoreError::Conflict { .. })
     ));
-    // A reviewed grant still lets its holder in until it ends: review is after the fact.
-    assert!(glass::active(&db, &p, &who).await.unwrap().is_some());
     assert_eq!(
         glass::review(&db, "not-a-uuid", &auditor, Outcome::Appropriate, "x", None)
             .await
             .map(|_| ()),
         Err(StoreError::NotFound)
     );
+}
+
+/// Decided by the maintainer 2026-12-23: a verdict of "inappropriate" ends the access at once, and "appropriate" does not.
+/// The holder may declare a new emergency, which is a new grant with a review of its own.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_grant_found_inappropriate_ends_at_once_and_one_found_appropriate_does_not() {
+    let db = db().await;
+    let auditor = unique("auditor");
+    for (outcome, stays) in [
+        (Outcome::Appropriate, true),
+        (Outcome::Inappropriate, false),
+    ] {
+        let (p, who, colleague) = (patient(&db).await, unique("dr"), unique("colleague"));
+        let (g, _) = glass::open(&db, &p, &who, "collapsed", &emergency())
+            .await
+            .unwrap();
+        let (theirs, _) = glass::open(&db, &p, &colleague, "collapsed", &emergency())
+            .await
+            .unwrap();
+        glass::review(&db, &g.id, &auditor, outcome, "looked at", None)
+            .await
+            .unwrap();
+        let held = glass::active(&db, &p, &who).await.unwrap();
+        assert_eq!(held.is_some(), stays, "{outcome:?}");
+        // Only that grant: a colleague's on the same patient is not ended by it.
+        assert_eq!(
+            glass::active(&db, &p, &colleague)
+                .await
+                .unwrap()
+                .unwrap()
+                .id,
+            theirs.id
+        );
+        let (next, created) = glass::open(&db, &p, &who, "collapsed again", &emergency())
+            .await
+            .unwrap();
+        assert_eq!(created, !stays, "{outcome:?}");
+        assert_eq!(next.id == g.id, stays);
+        assert_eq!(
+            next.review.is_some(),
+            stays,
+            "a new grant waits for its own"
+        );
+        assert_eq!(
+            glass::active(&db, &p, &who).await.unwrap().unwrap().id,
+            next.id
+        );
+    }
 }
 
 #[tokio::test]

@@ -887,6 +887,8 @@ export const STRINGS = {
     appropriate: "Appropriate",
     inappropriate: "Not appropriate",
   },
+  glassOutcomeHint:
+    "“Not appropriate” ends this emergency access at once. The clinician can open it again with a new reason, and that is reviewed too.",
   glassNote: "Note (required)",
   glassReview: "Review",
   glassRecord: "Record the review",

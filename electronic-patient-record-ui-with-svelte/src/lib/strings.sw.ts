@@ -913,6 +913,8 @@ export const SW: Strings = {
     appropriate: "Ilifaa",
     inappropriate: "Haikufaa",
   },
+  glassOutcomeHint:
+    "“Haikufaa” inakomesha ufikiaji huu wa dharura mara moja. Tabibu anaweza kuufungua tena kwa sababu mpya, na huo pia hukaguliwa.",
   glassNote: "Maelezo (inahitajika)",
   glassReview: "Kagua",
   glassRecord: "Rekodi ukaguzi",

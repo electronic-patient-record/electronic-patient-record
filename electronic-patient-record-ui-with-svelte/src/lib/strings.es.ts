@@ -927,6 +927,8 @@ export const ES: Strings = {
     appropriate: "Apropiado",
     inappropriate: "No apropiado",
   },
+  glassOutcomeHint:
+    "«No apropiado» pone fin a este acceso de emergencia de inmediato. El profesional clínico puede abrirlo de nuevo con un nuevo motivo, y eso también se revisa.",
   glassNote: "Nota (obligatoria)",
   glassReview: "Revisar",
   glassRecord: "Registrar la revisión",

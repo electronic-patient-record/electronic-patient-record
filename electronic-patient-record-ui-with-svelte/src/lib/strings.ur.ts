@@ -909,6 +909,8 @@ export const UR: Strings = {
     appropriate: "مناسب",
     inappropriate: "مناسب نہیں",
   },
+  glassOutcomeHint:
+    "“مناسب نہیں” چننے سے یہ ہنگامی رسائی فوراً ختم ہو جاتی ہے۔ معالج نئی وجہ کے ساتھ اسے دوبارہ کھول سکتا ہے، اور اس کا بھی جائزہ لیا جاتا ہے۔",
   glassNote: "نوٹ (ضروری)",
   glassReview: "جائزہ",
   glassRecord: "جائزہ درج کریں",

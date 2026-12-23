@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - Emergency access ends at once when a review finds it inappropriate
+
+- **Changed:** Emergency access that a reviewer found inappropriate went on working until its 4 hours were over, and asking again gave the same access back. It now ends with the review: the next request is refused, with the offer to declare an emergency. Declaring one again needs a new reason and waits for a review of its own. Access found appropriate runs its 4 hours as before. The review form says what the verdict does before it is chosen. Decided by the maintainer.
+- **Clinical risk:** **Yes (H-008, H-024).** It stops a misuse sooner. A reviewer who is wrong while care is being given closes the record until the clinician declares the emergency again.
+- **Not done / not verified:** Nothing tells the clinician that a review ended the access, or why. A page that is already open keeps what it had shown. Nothing stops somebody from opening access again and again, and nothing counts it. The new words are machine-written in 21 languages and no speaker has reviewed them. No Clinical Safety Officer or privacy officer has reviewed the change.
+
 ## 2026-12-23 - The label census counts the decision that cuts a write's answer (AD-13 follow-up)
 
 - **Changed:** `tests/label_census.rs` counts the places that ask for a decision with no labels. The one added for AD-13 makes three, and the reason is written there. No behaviour changes.

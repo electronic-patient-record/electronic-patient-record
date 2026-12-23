@@ -6,7 +6,9 @@
 //! content, only for a treating role, and not while it has expired. It does **not** lift a patient's refusal of disclosure
 //! (OQ-PI8). Every row the audit trail writes while a request is served under a grant carries the
 //! break-glass flag and the grant's id, and every grant waits in a review queue until someone other than
-//! the person who opened it records whether it was appropriate.
+//! the person who opened it records whether it was appropriate. **A review that says it was not ends the grant at once**
+//! (decided by the maintainer 2026-12-23): the holder is refused from the next request, and may open a new grant, with a new
+//! reason and a review of its own, since the emergency may be real and the reviewer wrong.
 //!
 //! There is no real-time notification to a privacy officer: nothing here can send one. The unreviewed
 //! queue and its count are what exists.
@@ -83,7 +85,7 @@ pub struct Grant {
     pub emergency: Option<Emergency>,
     /// When (UTC).
     pub granted_at: String,
-    /// When it ends (UTC).
+    /// When it ends (UTC), unless a review that found it inappropriate ended it sooner.
     pub expires_at: String,
     /// Unix seconds at which it ends.
     #[serde(skip)]
@@ -243,7 +245,8 @@ fn emergency_of(row: &PgRow) -> Result<Option<Emergency>, StoreError> {
     }))
 }
 
-/// The grant `subject` holds on `patient_id` right now, if any (the latest to expire).
+/// The grant `subject` holds on `patient_id` right now, if any (the latest to expire). One that a review found
+/// inappropriate is over, whatever its time.
 ///
 /// # Errors
 ///
@@ -274,6 +277,7 @@ pub async fn active_at(
     };
     let row = sqlx::query(AssertSqlSafe(format!(
         "{} WHERE g.patient_id = $1::uuid AND g.subject = $2 AND g.expires_at > {}
+                   AND r.outcome IS DISTINCT FROM 'inappropriate'
                  ORDER BY g.expires_at DESC LIMIT 1",
         select(at)?,
         time(at)
@@ -483,7 +487,7 @@ pub async fn count_overdue_at(
 }
 
 /// Review a grant. A note is required; the answers may be left out, which is kept as "not asked". A grant is reviewed
-/// once, and not by the person who opened it.
+/// once, and not by the person who opened it. [`Outcome::Inappropriate`] ends it ([`active`]).
 ///
 /// # Errors
 ///

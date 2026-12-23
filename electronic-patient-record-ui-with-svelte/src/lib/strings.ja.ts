@@ -909,6 +909,8 @@ export const JA: Strings = {
     appropriate: "適切",
     inappropriate: "不適切",
   },
+  glassOutcomeHint:
+    "「不適切」を選ぶと、この緊急アクセスは直ちに終了します。臨床医は新しい理由を示して再び開くことができ、それも確認の対象になります。",
   glassNote: "メモ（必須）",
   glassReview: "確認",
   glassRecord: "確認を記録する",

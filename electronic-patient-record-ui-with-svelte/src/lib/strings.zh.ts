@@ -846,6 +846,8 @@ export const ZH: Strings = {
     appropriate: "恰当",
     inappropriate: "不恰当",
   },
+  glassOutcomeHint:
+    "选择“不恰当”会立即终止此次紧急访问。临床医生可以用新的理由再次打开，该次访问也会被审查。",
   glassNote: "备注（必填）",
   glassReview: "审查",
   glassRecord: "记录审查",

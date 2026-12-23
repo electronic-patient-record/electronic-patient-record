@@ -908,6 +908,8 @@ export const DA: Strings = {
     appropriate: "Passende",
     inappropriate: "Ikke passende",
   },
+  glassOutcomeHint:
+    "“Ikke passende” afslutter denne nødadgang med det samme. Klinikeren kan åbne den igen med en ny begrundelse, og det bliver også gennemgået.",
   glassNote: "Notat (påkrævet)",
   glassReview: "Gennemgå",
   glassRecord: "Registrér gennemgangen",

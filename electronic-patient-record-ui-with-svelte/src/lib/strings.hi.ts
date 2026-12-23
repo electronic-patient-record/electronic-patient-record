@@ -896,6 +896,8 @@ export const HI: Strings = {
     appropriate: "उचित",
     inappropriate: "अनुचित",
   },
+  glassOutcomeHint:
+    "“अनुचित” चुनने पर यह आपातकालीन पहुँच तुरंत समाप्त हो जाती है। चिकित्सक नए कारण के साथ इसे फिर से खोल सकता है, और उसकी भी समीक्षा होती है।",
   glassNote: "टिप्पणी (आवश्यक)",
   glassReview: "समीक्षा",
   glassRecord: "समीक्षा दर्ज करें",

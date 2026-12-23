@@ -904,6 +904,8 @@ export const VI: Strings = {
     appropriate: "Phù hợp",
     inappropriate: "Không phù hợp",
   },
+  glassOutcomeHint:
+    "“Không phù hợp” chấm dứt ngay truy cập khẩn cấp này. Bác sĩ lâm sàng có thể mở lại với lý do mới, và lần đó cũng được xem xét.",
   glassNote: "Ghi chú (bắt buộc)",
   glassReview: "Xem xét",
   glassRecord: "Ghi nhận việc xem xét",

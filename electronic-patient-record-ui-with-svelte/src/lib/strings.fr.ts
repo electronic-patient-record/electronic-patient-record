@@ -929,6 +929,8 @@ export const FR: Strings = {
     appropriate: "Justifié",
     inappropriate: "Non justifié",
   },
+  glassOutcomeHint:
+    "« Non justifié » met fin immédiatement à cet accès d'urgence. Le clinicien peut le rouvrir avec un nouveau motif, et cela est aussi examiné.",
   glassNote: "Note (obligatoire)",
   glassReview: "Examiner",
   glassRecord: "Enregistrer l'examen",

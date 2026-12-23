@@ -5446,6 +5446,10 @@ test("the auditor sees the emergency access nobody has reviewed and records a ve
   // Nothing is chosen for the reviewer, and a review with a question left out is not sent (EC-11).
   await expect(page.getByLabel("Verdict")).toHaveValue("");
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  // The reviewer is told what the verdict does before choosing it: one of the two ends the access.
+  await expect(page.getByLabel("Verdict")).toHaveAccessibleDescription(
+    /“Not appropriate” ends this emergency access at once/,
+  );
   // It is said in the form, beside the button: at the top of a long list nobody would see it.
   const needed = page
     .locator("form")

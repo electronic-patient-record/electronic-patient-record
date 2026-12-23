@@ -936,6 +936,8 @@ export const CY: Strings = {
     appropriate: "Priodol",
     inappropriate: "Ddim yn briodol",
   },
+  glassOutcomeHint:
+    "Mae “Ddim yn briodol” yn dod â'r mynediad brys hwn i ben ar unwaith. Gall y clinigwr ei agor eto gyda rheswm newydd, ac adolygir hynny hefyd.",
   glassNote: "Nodyn (angenrheidiol)",
   glassReview: "Adolygu",
   glassRecord: "Cofnodi'r adolygiad",

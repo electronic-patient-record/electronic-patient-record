@@ -942,6 +942,8 @@ export const DE: Strings = {
     appropriate: "Angemessen",
     inappropriate: "Nicht angemessen",
   },
+  glassOutcomeHint:
+    "„Nicht angemessen“ beendet diesen Notfallzugriff sofort. Die Klinikerin oder der Kliniker kann ihn mit einem neuen Grund wieder öffnen; auch das wird geprüft.",
   glassNote: "Notiz (erforderlich)",
   glassReview: "Prüfen",
   glassRecord: "Die Prüfung erfassen",

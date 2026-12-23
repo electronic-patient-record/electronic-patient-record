@@ -2762,7 +2762,7 @@ fn break_glass_schemas() -> Value {
                 "reason": {"type": "string"},
                 "emergency": {"oneOf": [{"$ref": "#/components/schemas/BreakGlassEmergency"}, {"type": "null"}], "description": "Null for a grant opened before the answers were asked: not asked, never no emergency."},
                 "granted_at": {"type": "string", "description": "UTC."},
-                "expires_at": {"type": "string", "description": "UTC."},
+                "expires_at": {"type": "string", "description": "UTC. A review that found the grant inappropriate ended it sooner."},
                 "review": {"$ref": "#/components/schemas/BreakGlassReview"},
                 "overdue": {"type": "boolean", "description": "Unreviewed for longer than the review window; never true once reviewed."}
             }

@@ -121,4 +121,5 @@ that last was not tried here.
 - What a grant lifts: here it stood in for the missing relationship. What it does to an entry with a security label
   was not tried, and what the three answers should change is an open question (OQ-PI8).
 - Telling the patient or a privacy officer: no message was looked for, and this tutorial saw none.
-- What follows a verdict of "inappropriate": the software records the verdict; the rest is for people.
+- A verdict of "inappropriate". Since 2026-12-23 it ends the access at once, and the clinician may declare the emergency
+  again, which is reviewed again. It was not run here; what else follows is for people.

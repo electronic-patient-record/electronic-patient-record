@@ -880,6 +880,8 @@ export const AR: Strings = {
     appropriate: "مناسب",
     inappropriate: "غير مناسب",
   },
+  glassOutcomeHint:
+    "اختيار «غير مناسب» يُنهي هذا الوصول في الطوارئ فوراً. يمكن للممارس السريري فتحه مرة أخرى بسبب جديد، وتُراجع تلك المرة أيضاً.",
   glassNote: "ملاحظة (مطلوبة)",
   glassReview: "راجع",
   glassRecord: "سجّل المراجعة",

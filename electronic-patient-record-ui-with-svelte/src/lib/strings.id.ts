@@ -923,6 +923,8 @@ export const ID: Strings = {
     appropriate: "Tepat",
     inappropriate: "Tidak tepat",
   },
+  glassOutcomeHint:
+    "“Tidak tepat” langsung mengakhiri akses darurat ini. Klinisi dapat membukanya lagi dengan alasan baru, dan itu juga ditinjau.",
   glassNote: "Catatan (wajib)",
   glassReview: "Tinjau",
   glassRecord: "Catat tinjauan",

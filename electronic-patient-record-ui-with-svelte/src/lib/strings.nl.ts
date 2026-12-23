@@ -920,6 +920,8 @@ export const NL: Strings = {
     appropriate: "Gepast",
     inappropriate: "Niet gepast",
   },
+  glassOutcomeHint:
+    "“Niet gepast” beëindigt deze noodtoegang meteen. De behandelaar kan de toegang opnieuw openen met een nieuwe reden, en ook dat wordt beoordeeld.",
   glassNote: "Notitie (verplicht)",
   glassReview: "Beoordelen",
   glassRecord: "Leg de beoordeling vast",
