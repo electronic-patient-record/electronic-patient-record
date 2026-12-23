@@ -40,6 +40,7 @@ NOT_GATES = {
     ("pnpm-audit", "pnpm audit"): "GitHub only: needs the advisory service; not a local gate",
     ("api-db", "PGPASSWORD=loco psql"): "setup: applies ci/postgres-init to the job's database; locally "
                                          "scripts/scratch-db.sh applies it to each scratch database",
+    ("coverage", "PGPASSWORD=loco psql"): "setup: as in api-db, for the database the coverage run uses",
     ("container", "set -u"): "CI only: brings up compose.yaml on a clean runner and checks the API refuses to start "
                             "with no keys; locally its ports and container names are often taken",
     ("performance", "EPR_LOAD_SKIP_BUILD=1"): "measurement, not a gate: the nightly standard load run, kept as an "

@@ -496,10 +496,25 @@ jobs:
           test "$want" = "$RUST_TOOLCHAIN"
 
   coverage:
-    name: Coverage floor (matcher, service unit tests)
+    name: Coverage floor (matcher, service)
     needs: changes
     if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: loco
+          POSTGRES_PASSWORD: loco
+          POSTGRES_DB: electronic_patient_record_test
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U loco -d electronic_patient_record_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      DB_URL: postgres://loco:loco@localhost:5432/electronic_patient_record_test
     steps:
       - uses: actions/checkout@v7
       # cargo-llvm-cov needs the llvm-tools component to merge and read the profiles.
@@ -519,8 +534,11 @@ jobs:
       # The floors and their reasons are in the scripts.
       - name: Matcher lines
         run: sh scripts/gates/coverage-matcher.sh
-      - name: Service lines (database-free tests only)
-        run: sh scripts/gates/coverage-service.sh
+      - name: Apply ci/postgres-init
+        run: PGPASSWORD=loco psql -v ON_ERROR_STOP=1 -h localhost -U loco -d electronic_patient_record_test -f ci/postgres-init/00-extensions.sql
+      # Most of the service is reached only through the database, so every test is measured, not the unit tests alone (AD-35).
+      - name: Service lines (every test, with the database)
+        run: sh scripts/gates/coverage-service.sh --database
       - uses: actions/upload-artifact@v7
         with:
           name: coverage-lcov

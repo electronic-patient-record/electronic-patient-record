@@ -54,9 +54,10 @@ export default defineConfig({
       provider: "v8",
       include: ["src/lib/**/*.ts"],
       reporter: ["text-summary", "lcov"],
-      // Floors sit just under the figures measured on 2026-10-30 (lines 92.17, branches 86.57).
-      // A floor may rise; lowering one needs a written reason.
-      thresholds: { lines: 90, branches: 84 },
+      // Floors sit just under the figures measured on 2026-12-22 (lines 99.23, branches 95.36; 92.17 and 86.57 on
+      // 2026-10-30). A floor may rise; lowering one needs a written reason. Only these files are measured: the pages and
+      // components are reached by the browser tests, which measure nothing (AD-35).
+      thresholds: { lines: 98, branches: 94 },
     },
   },
 });

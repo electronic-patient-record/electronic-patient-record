@@ -158,7 +158,8 @@ workflow, and each fails. CodeQL and cargo deny are GitHub actions with no `run:
 names them.
 
 `ci-local.sh --full` gained the two coverage floors (`coverage-matcher`, `coverage-service`), which only CI ran before.
-They SKIP without `cargo-llvm-cov` (`cargo-tarpaulin` from 2026-11-17 to 2026-11-29).
+Since 2026-12-23 CI measures the service with every test and a database (`coverage-service.sh --database`, AD-35); the local run
+measures the unit tests. They SKIP without `cargo-llvm-cov` (`cargo-tarpaulin` from 2026-11-17 to 2026-11-29).
 
 ## Speed spike (LC-8, run 2026-11-15)
 

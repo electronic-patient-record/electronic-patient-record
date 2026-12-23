@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - Coverage floors sit under what is measured, and the service's counts every test (AD-35)
+
+- **Changed:** The service's floor was 50 percent of lines, from its unit tests alone, though most of it is reached only through the database. CI now measures every test with a database: 96.99 percent on 2026-12-22, floor 96. The unit-test floor rises from 50 to 57, the matcher's from 95 to 97, and the UI's from 90 and 84 to 98 of lines and 94 of branches.
+- **Clinical risk:** None. This checks tests and changes nothing that runs.
+- **Not done / not verified:** 99 percent is not reached by the service or the matcher. The UI figure is for `src/lib/**/*.ts` only: pages and components are run by the browser tests, which measure nothing. The coverage job takes longer, as it now runs the database tests too.
+
 ## 2026-12-23 - The clinician UI's container stops cleanly, and three notes are corrected (AD-34)
 
 - **Changed:** The UI's server took no notice of a stop signal, and in a container a process with no handler for it is not stopped by it: each stop waited until it was killed, and cut off what was being answered. It now takes no new connections, finishes what it is answering, and leaves after 8 seconds at most. Three notes said what was not so: how the container learns the original protocol, which test covers the style rule, and that the example compose file sets the two settings for a cookie over plain HTTP (it sets neither).
