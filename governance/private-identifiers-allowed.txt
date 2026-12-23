@@ -11,6 +11,7 @@
 * | x@y.z | a made-up address in a matcher test | 2026-12-02
 * | a@b.org | a made-up address in a matcher test | 2026-12-02
 spec/16-open-questions.md | data.standards@wales.nhs.uk | a public contact address of a standards body, cited as the source of a question | 2026-12-02
+docs/duties-and-rights/east-and-southeast-asia.md | /Users/News | a path in a cited web address, not a home directory | 2026-12-23
 plan.md | manchestertriage@alsg.org | a public contact address of the Manchester Triage Group, cited as a source | 2026-12-02
 CHANGELOG.md | git@github.com | the user of an SSH remote URL, not a person | 2026-12-02
 *.gitignore | env.local | the file name `.env.local`, not a host | 2026-12-02

@@ -67,6 +67,7 @@ SECTIONS = [
         ("Closed-loop referral (draft)", "spec/interoperability/closed-loop-referral.md", "The referral state model, unmatched-outcome queue and closed-loop extensions."),
         ("Protected information", "spec/access-control/protected-information.md", "Especially sensitive information and every route it can leak by; a proposal, not built."),
         ("System quality attributes", "docs/index.md", "Twelve pages on quality attributes, from ISO/IEC 25010:2023."),
+        ("Duties and rights", "docs/duties-and-rights/index.md", "Who may write, share, see and remove a health record, patient or provider, in 71 countries and territories, with sources by region; not legal advice, unreviewed."),
         ("Tutorials", "docs/tutorials/index.md", "Eight tutorials run as written: match two records; run the whole record locally with made-up patients; a duplicate, a merge and the audit trail; emergency access and its review; the patient's own view; a patient arrives by HL7 v2; exploring the API; the record as FHIR."),
         ("Style", "STYLE.md", "How code and documents are written, by language, and which gate holds each rule or that only review does."),
         ("Testing workshop", "docs/testing-workshop/index.md", "Five hands-on labs: a matcher test about missing data, the domain crate's tests, a census test caught failing, a database test, and the UI's unit and browser tests."),

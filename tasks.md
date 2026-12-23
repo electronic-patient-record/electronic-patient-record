@@ -2501,6 +2501,7 @@ Ranked in plan.md §42. Specs: [treatment](spec/patient-refusal-of-consent/index
 - [ ] **DR-16 (L, clinical) — Hold an addition.** Its own append-only store and states; whoever may read the record is told that one is waiting. **Needs first:** OQ-DR9, OQ-DR11, OQ-DR13. **Acceptance:** a census that no list, count, search, summary, export or FHIR answer holds one; its limit makes a task and never a decision.
 - [ ] **DR-17 (M, clinical) — The second person.** Never the writer; a closed list of grounds; the patient is told. **Needs first:** DR-16, OQ-DR12. **Acceptance:** a released entry is as closed to reading as the rest.
 - [ ] **DR-18 (S, decision) — The rule by place.** `additions` in the disclosure rules file, with "the provider's own record" and "a shared record" told apart. **Needs first:** OQ-DR10, a lawyer by name. **Acceptance:** a pack that says strict for a place that obliges the record does not load.
+- [ ] **DR-19 (S, decision) — Destruction and freezing in an append-only record.** Write down, for one place that gives the patient a destruction right, what must go, what may stay (a note that something was destroyed), what happens to backups, the audit log and copies already sent, and who decides. No code. **Needs first:** OQ-DR15, a lawyer and the Clinical Safety Officer by name. **Acceptance:** `spec/10-persistence.md` says what the record does when a lawful destruction is ordered, or that it must not be deployed there.
 
 ## Customer request 2026-11-24 — information for matching donors (DM)
 

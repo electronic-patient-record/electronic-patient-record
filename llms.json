@@ -168,6 +168,12 @@
           "description": "Twelve pages on quality attributes, from ISO/IEC 25010:2023."
         },
         {
+          "title": "Duties and rights",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/docs/duties-and-rights/index.md",
+          "path": "docs/duties-and-rights/index.md",
+          "description": "Who may write, share, see and remove a health record, patient or provider, in 71 countries and territories, with sources by region; not legal advice, unreviewed."
+        },
+        {
           "title": "Tutorials",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/docs/tutorials/index.md",
           "path": "docs/tutorials/index.md",

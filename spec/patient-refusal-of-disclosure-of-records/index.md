@@ -2,7 +2,7 @@
 
 Researched 2026-11-25 from public sources and from this repository. **A proposal: nothing on this page is built, and no lawyer, clinician, Clinical Safety Officer, data protection officer or patient has reviewed it. It is not legal advice.** What is built already is said where it is. The other refusal, of treatment, is [its own page](../patient-refusal-of-consent/index.md): the two are kept apart in the data, the words and the screens.
 
-Related: [masking and labels](../access-control/masking.md), [life-or-limb emergencies](../access-control/index.md#life-or-limb-emergencies), [protected information](../access-control/protected-information.md), [patient portal](../patient-portal/index.md), [custodial health](../custodial-health/index.md), [privacy analytics](../privacy-analytics.md), [audit](../audit/index.md). Marks: **P** the official text was read, **P-copy** a copy or an older version, **S** a summary or search extract, **NE** not established.
+Related: [duties and rights, worldwide](../../docs/duties-and-rights/index.md), [masking and labels](../access-control/masking.md), [life-or-limb emergencies](../access-control/index.md#life-or-limb-emergencies), [protected information](../access-control/protected-information.md), [patient portal](../patient-portal/index.md), [custodial health](../custodial-health/index.md), [privacy analytics](../privacy-analytics.md), [audit](../audit/index.md). Marks: **P** the official text was read, **P-copy** a copy or an older version, **S** a summary or search extract, **NE** not established.
 
 ## The short answer
 

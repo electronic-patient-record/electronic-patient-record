@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - Researched worldwide: the duties and rights of patients and providers over a record
+
+- **Added:** [`docs/duties-and-rights/`](docs/duties-and-rights/index.md), a main page and ten regional pages with sources, for 71 countries and territories. Asked for by the maintainer. It separates four acts: writing, sending to a shared record, looking, and removing. The duty to write has no exception for a patient who objects in any text read. A right to refuse an addition to a shared record exists in some places and is not the general rule. In the Netherlands, and more narrowly in Sweden, Norway, Iceland, Finland and Germany, a true entry can be destroyed. New open questions OQ-DR14 and OQ-DR15 and task DR-19; [`additions.md`](spec/patient-refusal-of-disclosure-of-records/additions.md) is corrected where it had missed the last point.
+- **Clinical risk:** None yet: no code changes, and a refusal still stops writes. The page says that no law was found that asks for this in a provider's own record, and that this append-only record cannot carry out a lawful destruction.
+- **Not done / not verified:** **Not legal advice.** No lawyer, clinician, privacy officer or patient has read it. It was read in one day by automated readers; some places are thin, about twenty have no verdict, and official sites that refuse automated reading were left alone. The translations are machine-made. A sample of the main quotations was checked again at the source, and one of those sites could not be reached.
+
 ## 2026-12-23 - Researched: how to record what matters when the patient has refused (H-107)
 
 - **Added:** [`additions.md`](spec/patient-refusal-of-disclosure-of-records/additions.md), `plan.md` §45, tasks DR-13 to DR-18 and open questions OQ-DR9 to OQ-DR13. Asked for by the maintainer: some patients refuse without knowing that it stops staff from writing down what may save them. It compares eight ways, and recommends asking about writing as a question of its own, then asking again about one entry, then holding it apart until the patient answers, and last a second person with a listed reason. It also found that several places oblige a provider to keep the record whatever the patient refuses, so today's strict rule may have to differ by place.

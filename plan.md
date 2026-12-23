@@ -2587,3 +2587,8 @@ strict rule is safe for a shared record and probably wrong for a provider's own 
 **Order.** DR-13 and DR-14 now, if the maintainer agrees; the rest after OQ-DR9 and a lawyer. **Not done.** Nobody was asked. Several official sites
 refused automated reading and were left alone, so their rows are search extracts. No system that holds an entry for the patient's answer
 was found.
+
+**Added the same day: the law worldwide.** The maintainer asked whether what the patient authorises and what the provider authorises were being confused, and then for the law of it. They were. [Duties and rights](docs/duties-and-rights/index.md)
+reads 71 countries and territories. Writing, sending, looking and removing are four acts with four rules. The duty to write holds everywhere it could be read; a right to refuse one
+addition to a shared record exists in some places and is not the general rule; and a few places let a true entry be destroyed, which this
+record cannot do. New: DR-19, OQ-DR14, OQ-DR15. Today's strict rule is unchanged until OQ-DR14 is answered.

@@ -6,7 +6,7 @@ Researched 2026-12-23 from public sources. **A proposal: nothing on this page is
 
 ## The short answer
 
-1. **"You may not look" and "you may not write it down" are two refusals.** Every place read here gives the patient some form of the first. None was found that gives the second over a provider's own record, and several say that the duty to record stands.
+1. **"You may not look" and "you may not write it down" are two refusals.** Every place read here gives the patient some form of the first. None was found that gives the second over a provider's own record, and several say that the duty to record stands. A wider reading the same day, of 71 countries and territories, found the same, **with one thing this page had missed: in a few places a patient can have a true entry destroyed after it is written** ([duties and rights](../../docs/duties-and-rights/index.md#where-a-true-entry-can-be-removed-or-left-out)).
 2. **So the strict rule alone probably does not fit those places,** and it should become a setting of the place, as the others did (OQ-DR1). A lawyer answers that, not this page.
 3. **Most of the harm is prevented by asking better, not by overriding.** Explain at the time what a refusal stops, ask about writing separately, and ask again when something important comes up.
 4. **What cannot be asked can be held:** kept apart, out of the record, until the patient answers.
@@ -135,12 +135,14 @@ DR-13 to DR-18 in [tasks](../../tasks.md). The first, saying what a refusal stop
 3. May the person refused be told enough to hold something, where that lets them guess? Recommendation: yes for a refusal of a role or of everyone; no for a refusal of a named person. (OQ-DR11)
 4. Who is the second person? Recommendation: the Caldicott guardian or privacy officer, or in the night a senior clinician who is not in the team. (OQ-DR12)
 5. What happens to the words of an addition the patient keeps out? This record has no way to delete. Recommendation: sealed, readable by the patient alone, unless a lawyer says that they must go. (OQ-DR13)
+6. In the provider's own record, should a refusal close only looking, and the patient's choice about additions apply only to a shared record? The wider reading supports it. Not decided. (OQ-DR14)
+7. How does a record that never deletes carry out a destruction that the law gives the patient? (OQ-DR15)
 
 ## Not done, not verified
 
 - One day's reading, by one author with automated readers. The regulator's, the statute's and the ethics journals' sites in Ontario, England and the United States refused automated reading and were left alone, so those rows are from search extracts. The regulation on the European Health Data Space was not opened this time: only the Commission's questions and answers.
 - German statutes were read on a private copy. Later amendments to the Swedish act were not checked.
-- Not looked at: Wales, Scotland and Northern Ireland, Asia, Latin America, the Gulf, and rules for mental health, prisons and children.
+- Not looked at for this page: Wales, Scotland and Northern Ireland, Asia, Latin America and the Gulf, which [duties and rights](../../docs/duties-and-rights/index.md) reads; and rules for mental health, prisons and children, which nobody has read yet.
 - No vendor's documents were read on holding an entry until a patient agrees, and no system that does it was found. It may be new, or it may have been tried and dropped.
 - Nobody was asked: no patient, nurse, doctor or privacy officer. No wording was tried.
 
