@@ -1,0 +1,164 @@
+//! DB-gated, through the real router with sign-in on (DR-20, H-107, H-108): whether the person in front of a member of
+//! staff is a patient they treat, without showing whose record it is. Every answer but one is the same `no_match`.
+//!
+//! ```text
+//! DB_URL=postgres://loco:loco@localhost:5543/electronic_patient_record_test \
+//!   cargo test --test main http_confirm:: -- --ignored --test-threads=1
+//! ```
+
+use crate::birth_dates::unshared as dob;
+use authentication_verifier::test_idp::{AUDIENCE, REALM, TestIdp};
+use axa_test::prelude::request_with;
+use axum::http::{HeaderName, HeaderValue, StatusCode};
+use electronic_patient_record::app::App;
+use electronic_patient_record::pool::Pool;
+use serde_json::{Value, json};
+
+const TREATS: &str = "0c4f1e2a-0000-4000-8000-0000000007c1";
+const STRANGER: &str = "0c4f1e2a-0000-4000-8000-0000000007c2";
+const HOSPITAL: &str = "urn:example:hospital-number";
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one patient, and every answer about them"
+)]
+async fn only_whoever_treats_the_patient_is_told_that_all_the_parts_agree() {
+    let idp = TestIdp::start().await;
+    let map: Value = ["clinical-admin", "clinician", "auditor"]
+        .iter()
+        .map(|r| ((*r).to_string(), json!({ "role": [r] })))
+        .collect();
+    let (db_url, role_map) = (
+        std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests"),
+        map.to_string(),
+    );
+    let settings: Vec<(&str, &str)> = vec![
+        ("DB_URL", &db_url),
+        ("EPR_REQUIRE_AUTH", "true"),
+        ("EPR_KEYCLOAK_URL", &idp.base_url),
+        ("EPR_KEYCLOAK_REALM", REALM),
+        ("EPR_KEYCLOAK_AUDIENCES", AUDIENCE),
+        ("EPR_KEYCLOAK_ROLE_MAP", &role_map),
+    ];
+    let token = |role: &str, sub: &str| {
+        let t = idp.token(|c| {
+            c["realm_access"] = json!({ "roles": [role] });
+            c["sub"] = json!(sub);
+        });
+        HeaderValue::from_str(&format!("Bearer {t}")).unwrap()
+    };
+    let admin = token("clinical-admin", "0c4f1e2a-0000-4000-8000-0000000007c0");
+    let treats = token("clinician", TREATS);
+    let stranger = token("clinician", STRANGER);
+
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        let post_for = async |who: &HeaderValue, purpose: &'static str, path: &str, body: &Value| {
+            let answer = server
+                .post(path)
+                .add_header(HeaderName::from_static("authorization"), who.clone())
+                .add_header(
+                    HeaderName::from_static("x-purpose-of-use"),
+                    HeaderValue::from_static(purpose),
+                )
+                .json(body)
+                .await;
+            (answer.status_code(), answer.text())
+        };
+        let confirm = async |who: &HeaderValue, body: &Value| {
+            let (status, text) =
+                post_for(who, "treatment", "/api/patients/confirm", body).await;
+            assert_eq!(status, StatusCode::OK, "{text}");
+            serde_json::from_str::<Value>(&text).unwrap()
+        };
+        let no_match = json!({ "result": "no_match" });
+
+        let (family, born) = (format!("Confirm{}", uuid::Uuid::new_v4().simple()), dob());
+        let number = uuid::Uuid::new_v4().simple().to_string();
+        let register = async |number: &str| {
+            let (status, text) = post_for(&admin, "operations", "/api/patients", &json!({
+                "patient": { "names": [{ "family": family, "given": ["Zoë", "Ann"] }], "birth_date": born,
+                    "identifiers": [{ "system": HOSPITAL, "value": number }] },
+                "override_reason": "test setup" })).await;
+            assert_eq!(status, StatusCode::CREATED, "{text}");
+            serde_json::from_str::<Value>(&text).unwrap()["id"].as_str().unwrap().to_string()
+        };
+        let id = register(&number).await;
+        let (status, text) = post_for(&admin, "operations", &format!("/api/patients/{id}/relationships"),
+            &json!({ "relationship": { "subject": TREATS, "kind": "care-team", "status": "active" } })).await;
+        assert_eq!(status, StatusCode::CREATED, "{text}");
+        // The patient refuses that anything is shown, their identity too.
+        let (status, text) = post_for(&admin, "operations", &format!("/api/patients/{id}/consents"),
+            &json!({ "consent": { "kind": "general", "status": "active", "provisions": [{ "effect": "deny" }] } })).await;
+        assert_eq!(status, StatusCode::CREATED, "{text}");
+
+        let matched = json!({ "result": "match", "id": id, "site_time_zone": "UTC", "site_time_zone_set": false });
+        let right = json!({ "family": family.to_uppercase(), "given": "Zoe", "birth_date": born,
+            "identifier": format!("{HOSPITAL}|{number}") });
+        assert_eq!(confirm(&treats, &right).await, matched);
+
+        // One part that differs, a number nobody holds, and somebody who does not treat the patient: one answer.
+        for (part, other) in [
+            ("family", json!("Another")),
+            ("given", json!("Ann")),
+            ("birth_date", json!("1901-01-01")),
+            ("identifier", json!(format!("{HOSPITAL}|{}", uuid::Uuid::new_v4().simple()))),
+        ] {
+            let mut said = right.clone();
+            said[part] = other;
+            assert_eq!(confirm(&treats, &said).await, no_match, "{part}");
+        }
+        assert_eq!(confirm(&stranger, &right).await, no_match);
+
+        // Said before anything is looked up, so it says nothing of a patient: a purpose, a role, a part left out.
+        let (status, text) = post_for(&treats, "operations", "/api/patients/confirm", &right).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{text}");
+        let (status, text) = post_for(&admin, "operations", "/api/patients/confirm", &right).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{text}");
+        for part in ["family", "given", "birth_date", "identifier"] {
+            let mut said = right.clone();
+            said[part] = json!(" ");
+            let (status, text) = post_for(&treats, "treatment", "/api/patients/confirm", &said).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{part}: {text}");
+        }
+
+        // The match is on the patient's record. The rest name no patient, and nothing that was sent is kept.
+        let rows: Vec<(Option<String>, Value)> = sqlx::query_as(
+            "SELECT patient_ref, detail FROM audit_events WHERE agent = ANY($1) AND detail->>'operation' = 'Patient/$confirm' ORDER BY id",
+        )
+        .bind(vec![TREATS, STRANGER])
+        .fetch_all(&ctx.pool())
+        .await
+        .unwrap();
+        let on_the_record: Vec<_> = rows.iter().filter(|(p, _)| p.is_some()).collect();
+        assert_eq!(on_the_record.len(), 1, "{rows:?}");
+        assert_eq!(on_the_record[0].0.as_deref(), Some(format!("Patient/{id}").as_str()));
+        let why: Vec<&str> = rows.iter().filter_map(|(_, d)| d["why"].as_str()).collect();
+        assert_eq!(why, ["differs", "differs", "differs", "nobody", "not_treating"]);
+        let kept = format!("{rows:?}").to_lowercase();
+        for said in [family.to_lowercase(), number.clone(), born.clone()] {
+            assert!(!kept.contains(&said), "{said} is in the audit trail");
+        }
+
+        // Two records that agree are no match: which one is meant is not a guess to make.
+        let second = register(&number).await;
+        assert_eq!(confirm(&treats, &right).await, no_match);
+
+        // Merged, they are one, and the number that only the old record holds leads to the one that survives.
+        let merge = async |source: &str| {
+            let (status, text) = post_for(&admin, "operations", &format!("/api/patients/{id}/merge"),
+                &json!({ "source": source, "reason": "same person" })).await;
+            assert!(status.is_success(), "{text}");
+        };
+        merge(&second).await;
+        assert_eq!(confirm(&treats, &right).await, matched);
+        let old_number = uuid::Uuid::new_v4().simple().to_string();
+        merge(&register(&old_number).await).await;
+        let mut by_old = right.clone();
+        by_old["identifier"] = json!(format!("{HOSPITAL}|{old_number}"));
+        assert_eq!(confirm(&treats, &by_old).await, matched);
+        assert_eq!(confirm(&stranger, &by_old).await, no_match);
+    })
+    .await;
+}

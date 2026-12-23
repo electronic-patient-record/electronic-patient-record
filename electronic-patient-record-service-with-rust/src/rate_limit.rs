@@ -32,22 +32,25 @@ pub const DEFAULT_GENERAL: NonZeroU32 = NonZeroU32::new(1200).unwrap();
 pub const DEFAULT_COMPARE: NonZeroU32 = NonZeroU32::new(120).unwrap();
 /// The path of the compare call.
 const COMPARE_PATH: &str = "/api/patients/compare";
+/// The check of who a patient says they are (DR-20), counted with compare.
+const CONFIRM_PATH: &str = "/api/patients/confirm";
 /// The largest limit a setting may give.
 const MAX_SETTING: u32 = 1_000_000;
 
 /// What a request is counted against.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Class {
-    /// Every route but compare.
+    /// Every other route.
     General,
-    /// `POST /api/patients/compare`.
+    /// `POST /api/patients/compare`, and `POST /api/patients/confirm`, which a person could guess with.
     Compare,
 }
 
 impl Class {
     /// The class of `req`.
     fn of(req: &Request) -> Class {
-        if req.method() == Method::POST && req.uri().path() == COMPARE_PATH {
+        if req.method() == Method::POST && [COMPARE_PATH, CONFIRM_PATH].contains(&req.uri().path())
+        {
             Class::Compare
         } else {
             Class::General

@@ -31,6 +31,13 @@ pub const TABLE: &[(&str, &str, Resource, Action)] = &[
         Resource::PatientIdentity,
         Action::Search,
     ),
+    // For whoever may record a clinical entry, which is what the answer is for (DR-20).
+    (
+        "POST",
+        "/api/patients/confirm",
+        Resource::Observation,
+        Action::Create,
+    ),
     (
         "POST",
         "/api/patients",

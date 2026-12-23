@@ -785,6 +785,7 @@ pub fn routes() -> Routes {
     Routes::new()
         .prefix("api/patients")
         .add("/compare", post(compare))
+        .add("/confirm", post(super::confirm::confirm))
         .add("/", post(create))
         .add("/", get(search))
         .add("/{id}", get(read))

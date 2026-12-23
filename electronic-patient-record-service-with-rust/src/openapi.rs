@@ -5876,12 +5876,14 @@ mod tests {
             if !path.starts_with("/api/") {
                 continue;
             }
-            if crate::idempotency::SHOWN_ONCE.contains(&path.as_str()) {
+            if crate::idempotency::ASKED_EACH_TIME.contains(&path.as_str())
+                || crate::idempotency::SHOWN_ONCE.contains(&path.as_str())
+            {
                 assert!(
                     op.get("parameters")
                         .and_then(Value::as_array)
                         .is_none_or(|p| p.iter().all(|p| p["name"] != "Idempotency-Key")),
-                    "{path} shows a secret once, so it takes no Idempotency-Key"
+                    "{path} shows a secret once, or an answer that holds only for now, so it takes no Idempotency-Key"
                 );
                 continue;
             }

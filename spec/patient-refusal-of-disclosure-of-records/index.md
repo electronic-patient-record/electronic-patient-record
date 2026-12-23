@@ -83,6 +83,26 @@ A whole record; a kind; one entry; one visit; a period; a named person; a profes
 | Evidence of refusal kept | 7 years then deleted (Israel, not in force). Elsewhere NE |
 | Place of data | Texas and the UAE forbid keeping it abroad, as read |
 
+## Adding what you may not read
+
+A refusal closes looking and not writing in a provider's own record (OQ-DR14, H-107), so staff add to a record that they may
+not see (H-108). Where the patient refuses their identity too, no search finds them. The writer has to be sure of the
+patient without being shown who it is, so the patient says it (DR-20). Built first in the sibling Electronic Health Record project:
+
+1. The writer types the family name, the given name, the birth date and one number, as the patient or their document gives
+   them. All four are needed.
+2. The service answers **match** or **no match**. A match needs all four to agree with exactly one record, and the writer to
+   have a care relationship with that patient now, without which no clinical entry could be written anyway.
+3. **No match says nothing more**: not which part differed, that a record exists, that two do, or that the writer is not on
+   the patient's team. It is not "this patient has no record".
+4. Case and accents do not count (`Zoë` and `Zoe` agree). Nothing else is forgiven: no likely match, no score.
+5. A match is in the patient's own access log. A no match is in the audit trail with no patient and nothing that was typed.
+6. The answer is the same whether or not the patient refuses, so it does not say that they do.
+
+**Not covered:** a patient who cannot speak and carries no document; one whose record holds no number; somebody who gives
+another person's details. Emergency access and the register's own duplicate check stand beside it. The time the answer takes
+is not made equal: a caller who could measure it finely might tell a number that is on no record from one that is.
+
 ## What is built here today
 
 | | Now | Gap |

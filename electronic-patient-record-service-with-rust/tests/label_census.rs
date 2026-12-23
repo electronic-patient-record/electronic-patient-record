@@ -22,6 +22,7 @@ use Label::{NoPatientData, NotApplied, Withheld};
 /// Every route that gives something out, as spelled in `routes::TABLE`.
 const OUTPUT: &[(&str, &str, Label)] = &[
     ("POST", "/api/patients/compare", NotApplied),
+    ("POST", "/api/patients/confirm", NotApplied),
     ("GET", "/api/patients", NotApplied),
     ("GET", "/api/patients/{id}", NotApplied),
     ("GET", "/api/patients/{id}/photo", NotApplied),
@@ -235,7 +236,11 @@ const OUTPUT: &[(&str, &str, Label)] = &[
 /// POST routes that answer with something read from the record. Every other POST or PUT answers with what
 /// was written, which is listed by its read.
 // The dry run (IH-11) reads the record: "updated" or "unchanged" says a patient with those identifiers exists.
-const POSTS_THAT_READ: &[&str] = &["/api/patients/compare", "/api/feed/dry-run"];
+const POSTS_THAT_READ: &[&str] = &[
+    "/api/patients/compare",
+    "/api/patients/confirm",
+    "/api/feed/dry-run",
+];
 
 fn source(path: &str) -> String {
     std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()

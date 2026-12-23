@@ -18,7 +18,8 @@ Targets, not measurements. Nothing here has been measured yet. Where the field s
   **Request limits (OS-2, first slice).** Every authenticated request counts against its token subject in a
   fixed one-minute window held in the process: `EPR_RATE_LIMIT_PER_MINUTE` (default 1200, about 20 a second) for
   everything, and `EPR_RATE_LIMIT_COMPARE_PER_MINUTE` (default 120) for `POST /api/patients/compare`, the call
-  that scores a candidate against the register. A value outside 1 to 1,000,000 stops the service starting. Past a
+  that scores a candidate against the register, and `POST /api/patients/confirm`, which a person could guess with
+  (DR-20). A value outside 1 to 1,000,000 stops the service starting. Past a
   limit the answer is 429 with `Retry-After` (seconds to the end of the window), as a problem under `/api` and an
   `OperationOutcome` under `/fhir`. Every counted answer carries `RateLimit-Limit`, `RateLimit-Remaining` and
   `RateLimit-Reset`. The counting is `axa-ratelimit` (since 2026-11-07), one limiter per class keyed by the token

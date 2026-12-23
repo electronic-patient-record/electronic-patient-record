@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - Whoever treats a patient who refuses everything can be sure it is them (DR-20, H-107, H-108)
+
+- **Added:** no search finds a patient who refuses that their identity is shown, though staff may write in their record. `POST /api/patients/confirm` takes the family name, given name, birth date and a number as the patient says them. It answers "match", with the record's id, only when all four agree with one record and the caller treats that patient now. Everything else is one "no match" that never says why. Built and tested first in the sibling Electronic Health Record project, and brought here with its test.
+- **Clinical risk:** **Yes (H-107, H-108).** The writer can be sure of the record without being shown it. The check proves that what was said agrees with a record, not that the person saying it is that patient.
+- **Not done / not verified:** No screen uses it yet. A patient who cannot speak, or whose record holds no number, cannot be confirmed. The time an answer takes is not made equal. No Clinical Safety Officer or privacy officer has reviewed it.
+
 ## 2026-12-23 - Whoever refuses disclosure is told that staff can still write (DR-13, in part)
 
 - **Added:** the form that records a refusal says what to tell the patient: it stops people from looking, staff who treat them can still write, and what they write is closed to the same people. It then asks whether the patient was told, and has to be answered. A refusal in force where they were not told, or where it was not said, is shown so, with a button to record that they now were. The API keeps the answer as `writing_explained` on the consent.

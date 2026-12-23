@@ -20,7 +20,7 @@
 //! shorter lease; a unit test pins that.
 //!
 //! Not covered: `/fhir/` creates, other methods, `POST /api/tokens` (its answer holds the token, shown
-//! once: TL-11), and a request whose first run wrote the record and then
+//! once: TL-11), `POST /api/patients/confirm` (its answer holds only for now: DR-20), and a request whose first run wrote the record and then
 //! failed with a non-success answer (the key is released, so a retry can write again).
 
 use crate::api_error::ApiError;
@@ -53,10 +53,17 @@ const MAX_RESPONSE: usize = 4 << 20;
 /// would hold the secret in clear for a day and give it again on a replay.
 pub const SHOWN_ONCE: &[&str] = &["/api/tokens"];
 
-/// Whether a request is one this layer runs once: a `POST` under `/api/`, except a [`SHOWN_ONCE`] route.
+/// The routes that write nothing and whose answer holds only for now: whether the caller treats the patient (DR-20). A kept
+/// answer would still say so when they no longer do, and names no patient that a replay could ask about again.
+pub const ASKED_EACH_TIME: &[&str] = &["/api/patients/confirm"];
+
+/// Whether a request is one this layer runs once: a `POST` under `/api/`, except a [`SHOWN_ONCE`] or an
+/// [`ASKED_EACH_TIME`] route.
 #[must_use]
 pub fn covered(method: &Method, path: &str) -> bool {
-    method == Method::POST && path.starts_with("/api/") && !SHOWN_ONCE.contains(&path)
+    method == Method::POST
+        && path.starts_with("/api/")
+        && ![SHOWN_ONCE, ASKED_EACH_TIME].concat().contains(&path)
 }
 
 /// The keys, in `db`, per token subject and caller authorisation envelope (roles + integration scopes)
@@ -216,6 +223,7 @@ mod tests {
             (Method::PATCH, "/api/patients/x"),
             (Method::GET, "/api/patients"),
             (Method::POST, "/api/tokens"),
+            (Method::POST, "/api/patients/confirm"),
         ] {
             assert!(!covered(&m, p), "{m} {p}");
         }

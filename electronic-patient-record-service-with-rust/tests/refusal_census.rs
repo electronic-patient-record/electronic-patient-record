@@ -46,6 +46,13 @@ const ACROSS: &[(&str, &str, OnRefusal)] = &[
     ("GET", "/fhir/R5/Patient", LeftOut),
     ("POST", "/fhir/R4/Patient/$match", LeftOut),
     ("POST", "/api/patients/compare", NoPatient),
+    (
+        "POST",
+        "/api/patients/confirm",
+        Pointers(
+            "whoever treats the patient may write for them, and gave all that is known of them",
+        ),
+    ),
     ("GET", "/api/tasks", LeftOut),
     (
         "GET",
@@ -298,7 +305,10 @@ fn of_one_patient(path: &str) -> bool {
 #[test]
 fn every_route_that_gives_something_out_says_what_a_refusal_does() {
     let gives = |m: &str, p: &str| {
-        m == "GET" || p.ends_with("/$match") || p.ends_with("/compare") || p.ends_with("/exports")
+        m == "GET"
+            || ["/$match", "/compare", "/confirm", "/exports"]
+                .iter()
+                .any(|end| p.ends_with(end))
     };
     let served: BTreeSet<(&str, &str)> = TABLE
         .iter()

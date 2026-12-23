@@ -11,6 +11,7 @@ pub mod audit;
 pub mod break_glass;
 pub mod calculators;
 mod common;
+mod confirm;
 pub mod consents;
 pub mod deaths;
 pub mod decision_ability;

@@ -123,6 +123,8 @@ mod http_assessments;
 mod http_audit_refusal;
 #[path = "http_audit_refusal_roles.rs"]
 mod http_audit_refusal_roles;
+#[path = "http_confirm.rs"]
+mod http_confirm;
 #[path = "http_conflicts.rs"]
 mod http_conflicts;
 #[path = "http_death_reports.rs"]

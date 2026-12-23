@@ -520,6 +520,27 @@ pub async fn holders(
     db: impl Into<Db<'_>>,
     identifiers: &[&electronic_patient_record_matcher::Identifier],
 ) -> Result<Vec<Stored>, StoreError> {
+    holding(db, identifiers, NOT_MERGED_AWAY).await
+}
+
+/// [`holders`], with the records merged away too: a patient may still give the number that only the old record holds.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn holders_with_merged(
+    db: impl Into<Db<'_>>,
+    identifiers: &[&electronic_patient_record_matcher::Identifier],
+) -> Result<Vec<Stored>, StoreError> {
+    holding(db, identifiers, "true").await
+}
+
+/// The current real patients who hold any of `identifiers` and meet `also`, a condition in SQL written here.
+async fn holding(
+    db: impl Into<Db<'_>>,
+    identifiers: &[&electronic_patient_record_matcher::Identifier],
+    also: &'static str,
+) -> Result<Vec<Stored>, StoreError> {
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let db = &mut *conn;
     let keys: Vec<String> = identifiers
@@ -528,7 +549,7 @@ pub async fn holders(
         .collect();
     let rows = sqlx::query(AssertSqlSafe(format!(
         "SELECT {COLUMNS} FROM patient_current
-                 WHERE id_keys && $1::text[] AND drill = false AND {NOT_MERGED_AWAY}
+                 WHERE id_keys && $1::text[] AND drill = false AND {also}
                  ORDER BY patient_id LIMIT {SEARCH_LIMIT}"
     )))
     .bind(keys)
