@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - Rust crates updated
+
+- **Changed (lock files):** in the service `axa` 0.27.1, `axa-test` 0.18.1, `tokio` 1.55.0, `snomed` 0.62.1, `fhir-r4` 4.2.7, `fhir-r5` 4.2.8, `er7` 0.5.4, `hl7-2` 0.7.3, `smallvec` 1.16.7, `block-buffer` 0.12.3 and `libc` 0.2.192; in the matcher `libc`; and everything in the fuzz targets' lock. All are at least two days old.
+- **Held back:** `axa` 0.28, `snomed` 0.65 and `fhir` 4.3 were published today. `generic-array` and `crypto-common` stay where they were, because taking the newer `generic-array` would move `crypto-common` back.
+- **Clinical risk:** none known: patch versions only.
+- **Not done / not verified:** the two Dependabot alerts on `jsonwebtoken` 9 (through `axum-keycloak-auth`) stay open; no release of that crate takes the fixed version. The fuzz targets were not built or run. Ran: every service and matcher gate and the whole database suite on a new Postgres 19 (369 passed).
+
 ## 2026-12-23 - UI packages updated
 
 - **Changed:** `svelte` 5.63.0, `vite` 8.4.5, `svelte-check` 4.8.2, `typescript-eslint` 8.77.0, `@sveltejs/vite-plugin-svelte` 7.4.0, `globals` 17.15.1, `syncpack` 15.6.0, `@playwright/test` 1.66.1 as the lowest version, and Lily's `svelte-picker-bar` 0.13.0 and `svelte-theme-picker` 0.7.0 (the standing exception to the two-day wait). No source change.
