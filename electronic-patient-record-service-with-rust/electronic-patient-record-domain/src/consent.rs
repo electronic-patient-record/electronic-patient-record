@@ -34,6 +34,7 @@
 )]
 
 use crate::policy::{self, Label, Purpose, Resource, Role};
+use crate::site;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
@@ -120,7 +121,8 @@ pub enum InPrivate {
     NotSaid,
 }
 
-/// A date range, both ends optional and inclusive, as `YYYY-MM-DD` (UTC).
+/// A date range, both ends optional and inclusive, as `YYYY-MM-DD`: days in the time zone that the person who recorded
+/// them gave (AD-9, decided by the maintainer 2026-12-23).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Period {
     /// First day covered.
@@ -129,6 +131,38 @@ pub struct Period {
     /// Last day covered.
     #[serde(default)]
     pub end: Option<String>,
+    /// The IANA name of the zone whose days they are, such as `Pacific/Auckland`. Given by the person who records the
+    /// dates and never filled in for them: [`period_problems`] refuses dates in force without it. `None` with dates is a
+    /// record from before it was asked, whose days are UTC's, as they were when it was recorded.
+    #[serde(default)]
+    pub time_zone: Option<String>,
+}
+
+impl Period {
+    /// Whether it has a first or a last day. One with neither covers every moment, whatever its zone.
+    #[must_use]
+    pub fn dated(&self) -> bool {
+        self.start.is_some() || self.end.is_some()
+    }
+
+    /// The name of the zone its days are in.
+    #[must_use]
+    pub fn zone_name(&self) -> &str {
+        self.time_zone.as_deref().unwrap_or(site::DEFAULT_ZONE)
+    }
+
+    /// The Unix second at which its first day starts: `Some(None)` when it has no first day, `None` when the day or the
+    /// zone cannot be read. Where the clocks skip midnight, the day starts at its first moment.
+    #[must_use]
+    pub fn starts_at(&self) -> Option<Option<i64>> {
+        let Some(start) = &self.start else {
+            return Some(None);
+        };
+        let first = day(start)?
+            .to_zoned_datetime(site::named(self.zone_name())?)
+            .ok()?;
+        Some(Some(first.timestamp().as_second()))
+    }
 }
 
 /// One permit or deny. An empty list means "any".
@@ -175,41 +209,74 @@ pub struct ConsentRecord {
     pub in_private: InPrivate,
 }
 
-/// Unix seconds at 00:00 UTC on a real `YYYY-MM-DD` date, else `None`.
+/// The day a real `YYYY-MM-DD` date names, else `None`.
 #[must_use]
-pub fn day_start(date: &str) -> Option<i64> {
-    if !crate::dates::valid_birth_date(date) {
-        return None;
-    }
-    let day: jiff::civil::Date = date.parse().ok()?;
-    // Counted in civil days, not through a `Timestamp`, whose range ends a few hours before 9999-12-31.
-    let days = day
-        .since((jiff::Unit::Day, jiff::civil::date(1970, 1, 1)))
-        .ok()?
-        .get_days();
-    i64::from(days).checked_mul(DAY_SECONDS)
+pub fn day(date: &str) -> Option<jiff::civil::Date> {
+    crate::dates::valid_birth_date(date)
+        .then(|| date.parse().ok())
+        .flatten()
 }
 
-/// One day, in seconds: a period's end date is the whole of that day.
-const DAY_SECONDS: i64 = 86_400;
-
-/// Whether `now` (unix seconds) lies in the period. `None` if a date does not parse.
+/// Whether `now` (unix seconds) lies in the period: whether the day it is in the period's own zone is one of its days.
+/// Days are compared, and not moments, so a day of 23 or 25 hours is the whole of that day. `None` if a date or the zone
+/// cannot be read.
 #[must_use]
 pub fn in_period(period: Option<&Period>, now: i64) -> Option<bool> {
-    let Some(p) = period else {
+    let Some(p) = period.filter(|p| p.dated()) else {
         return Some(true);
     };
+    let now = jiff::Timestamp::from_second(now).ok()?;
+    let today = site::day_in(&site::named(p.zone_name())?, now);
     if let Some(start) = &p.start
-        && now < day_start(start)?
+        && today < day(start)?
     {
         return Some(false);
     }
     if let Some(end) = &p.end
-        && now >= day_start(end)?.checked_add(DAY_SECONDS)?
+        && today > day(end)?
     {
         return Some(false);
     }
     Some(true)
+}
+
+/// Every problem with the period of a record, or of its provision `provision`. `in_force` is whether the record is: dates
+/// in force need the zone the person recording them means (AD-9). One that is not in force needs none, so that a record
+/// from before the zone was asked can still be withdrawn or ended as it stands.
+#[must_use]
+pub fn period_problems(period: &Period, provision: Option<usize>, in_force: bool) -> Vec<String> {
+    let mut problems = Vec::new();
+    // Each sentence is written out whole for a record's own period: `messages.rs` translates it by its English.
+    let mut say = |sentence: &str| {
+        problems.push(match provision {
+            None => sentence.to_string(),
+            Some(n) => sentence.replacen("period", &format!("provision {n}"), 1),
+        });
+    };
+    let read = |d: &Option<String>| d.as_deref().map(|d| (d.to_string(), day(d)));
+    let (start, end) = (read(&period.start), read(&period.end));
+    for (d, parsed) in start.iter().chain(end.iter()) {
+        if parsed.is_none() {
+            say(&format!("period: {d:?} is not a real YYYY-MM-DD date"));
+        }
+    }
+    if let (Some((_, Some(a))), Some((_, Some(b)))) = (start, end)
+        && a > b
+    {
+        say("period: the start is after the end");
+    }
+    match &period.time_zone {
+        Some(name) if site::named(name).is_none() => say(&format!(
+            "period: {name:?} is not an IANA time zone name (for example Europe/London)"
+        )),
+        None if in_force && period.dated() => {
+            say(
+                "period: say which time zone its days are in (time_zone, for example Europe/London)",
+            );
+        }
+        _ => {}
+    }
+    problems
 }
 
 /// Every problem with a record, or none if it may be stored.
@@ -239,22 +306,10 @@ pub fn validate(record: &ConsentRecord) -> Vec<String> {
     if record.provisions.len() > MAX_PROVISIONS {
         problems.push(format!("at most {MAX_PROVISIONS} provisions"));
     }
-    let period = |label: &str, p: &Option<Period>, problems: &mut Vec<String>| {
-        let Some(p) = p else { return };
-        let start = p.start.as_deref().map(|d| (d, day_start(d)));
-        let end = p.end.as_deref().map(|d| (d, day_start(d)));
-        for (d, parsed) in start.iter().chain(end.iter()) {
-            if parsed.is_none() {
-                problems.push(format!("{label}: {d:?} is not a real YYYY-MM-DD date"));
-            }
-        }
-        if let (Some((_, Some(a))), Some((_, Some(b)))) = (start, end)
-            && a > b
-        {
-            problems.push(format!("{label}: the start is after the end"));
-        }
-    };
-    period("period", &record.period, &mut problems);
+    let in_force = record.status == Status::Active;
+    if let Some(p) = &record.period {
+        problems.extend(period_problems(p, None, in_force));
+    }
     for (p, number) in record.provisions.iter().zip(1_usize..) {
         let at = format!("provision {number}");
         let unknown = |what: &str, values: &[String], known: &dyn Fn(&str) -> bool| {
@@ -272,7 +327,9 @@ pub fn validate(record: &ConsentRecord) -> Vec<String> {
             Resource::parse(v).is_some()
         }));
         problems.extend(unknown("label", &p.labels, &|v| Label::parse(v).is_some()));
-        period(&at, &p.period, &mut problems);
+        if let Some(period) = &p.period {
+            problems.extend(period_problems(period, Some(number), in_force));
+        }
     }
     problems
 }
@@ -350,8 +407,9 @@ pub fn same(a: &ConsentRecord, b: &ConsentRecord) -> bool {
     fn words(all: &[String]) -> BTreeSet<&str> {
         all.iter().map(String::as_str).collect()
     }
-    fn days(p: Option<&Period>) -> (Option<&str>, Option<&str>) {
-        p.map_or((None, None), |p| (p.start.as_deref(), p.end.as_deref()))
+    fn days(p: Option<&Period>) -> Option<(Option<&str>, Option<&str>, &str)> {
+        p.filter(|p| p.dated())
+            .map(|p| (p.start.as_deref(), p.end.as_deref(), p.zone_name()))
     }
     let says = |r: &'_ ConsentRecord| -> BTreeSet<String> {
         r.provisions
@@ -620,6 +678,7 @@ mod tests {
             dated(Some(Period {
                 start: None,
                 end: Some("2026-12-01".into()),
+                time_zone: None,
             })),
             record(vec![listed(&["nurse"]), provision(Effect::Deny)]),
             record(vec![listed(&["nurse", "clinician"])]),
@@ -641,15 +700,166 @@ mod tests {
         ));
     }
 
+    /// 00:00 UTC on a day, in unix seconds.
+    fn utc(day: &str) -> i64 {
+        let period = Period {
+            start: Some(day.into()),
+            ..Period::default()
+        };
+        period.starts_at().unwrap().unwrap()
+    }
+
+    /// A moment, in unix seconds.
+    fn moment(at: &str) -> i64 {
+        at.parse::<jiff::Timestamp>().unwrap().as_second()
+    }
+
+    fn days_in(zone: Option<&str>, start: Option<&str>, end: Option<&str>) -> Period {
+        Period {
+            start: start.map(String::from),
+            end: end.map(String::from),
+            time_zone: zone.map(String::from),
+        }
+    }
+
+    /// AD-9: in Auckland a refusal that starts today is in force from midnight there, not from 13:00.
+    #[test]
+    fn a_day_is_the_day_in_the_zone_the_person_recording_it_gave() {
+        let day = Some("2026-12-23");
+        let refusal = days_in(Some("Pacific/Auckland"), day, day);
+        for (at, within) in [
+            ("2026-12-22T10:59:59Z", false),
+            ("2026-12-22T11:00:00Z", true),
+            ("2026-12-23T10:59:59Z", true),
+            ("2026-12-23T11:00:00Z", false),
+        ] {
+            assert_eq!(in_period(Some(&refusal), moment(at)), Some(within), "{at}");
+        }
+        // The same days elsewhere are other moments; and recorded before a zone was asked for, they are UTC's.
+        let start = |zone| days_in(zone, day, None).starts_at().unwrap().unwrap();
+        assert_eq!(
+            start(Some("America/New_York")),
+            moment("2026-12-23T05:00:00Z")
+        );
+        assert_eq!(start(None), moment("2026-12-23T00:00:00Z"));
+        assert_eq!(days_in(None, day, None).zone_name(), "UTC");
+        assert_eq!(
+            days_in(Some("Pacific/Auckland"), None, day).starts_at(),
+            Some(None)
+        );
+    }
+
+    #[test]
+    fn a_day_of_23_or_25_hours_is_the_whole_of_that_day() {
+        for (zone, day, first, last) in [
+            (
+                "Europe/London",
+                "2026-03-29",
+                "2026-03-29T00:00:00Z",
+                "2026-03-29T22:59:59Z",
+            ),
+            (
+                "Europe/London",
+                "2026-10-25",
+                "2026-10-24T23:00:00Z",
+                "2026-10-25T23:59:59Z",
+            ),
+            // Midnight itself is skipped: the day starts at 01:00.
+            (
+                "Africa/Cairo",
+                "2026-04-24",
+                "2026-04-23T22:00:00Z",
+                "2026-04-24T20:59:59Z",
+            ),
+        ] {
+            let p = days_in(Some(zone), Some(day), Some(day));
+            assert_eq!(p.starts_at(), Some(Some(moment(first))), "{zone} {day}");
+            for (at, within) in [
+                (moment(first) - 1, false),
+                (moment(first), true),
+                (moment(last), true),
+                (moment(last) + 1, false),
+            ] {
+                assert_eq!(in_period(Some(&p), at), Some(within), "{zone} {day} {at}");
+            }
+        }
+    }
+
+    #[test]
+    fn dates_in_force_need_a_zone_and_nobody_fills_it_in() {
+        let with = |status, period| ConsentRecord {
+            status,
+            period: Some(period),
+            ..record(vec![provision(Effect::Deny)])
+        };
+        let day = Some("2026-12-23");
+        for (start, end) in [(day, None), (None, day), (day, day)] {
+            let problems = validate(&with(Status::Active, days_in(None, start, end)));
+            assert_eq!(problems.len(), 1, "{problems:?}");
+            assert!(problems[0].contains("which time zone"), "{problems:?}");
+            // One recorded before it was asked can still be withdrawn as it stands.
+            for over in [Status::Inactive, Status::EnteredInError] {
+                assert!(validate(&with(over, days_in(None, start, end))).is_empty());
+            }
+        }
+        assert!(
+            validate(&with(
+                Status::Active,
+                days_in(Some("Pacific/Auckland"), day, None)
+            ))
+            .is_empty()
+        );
+        assert!(validate(&with(Status::Active, Period::default())).is_empty());
+        // The provision's own dates are held to it too.
+        let mut p = provision(Effect::Deny);
+        p.period = Some(days_in(None, day, None));
+        assert!(validate(&record(vec![p]))[0].starts_with("provision 1: say which"));
+        for bad in ["", "NZDT", "+13:00", "pacific/auckland", "Mars/Olympus"] {
+            let period = days_in(Some(bad), day, None);
+            assert_eq!(
+                in_period(Some(&period), NOW),
+                None,
+                "{bad}: unreadable, so it withholds"
+            );
+            assert_eq!(period.starts_at(), None);
+            let problems = validate(&with(Status::Active, period));
+            assert!(
+                problems.len() == 1 && problems[0].contains("not an IANA"),
+                "{problems:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_same_days_in_another_zone_are_another_consent() {
+        let dated = |zone| ConsentRecord {
+            period: Some(days_in(zone, Some("2026-12-23"), None)),
+            ..record(vec![provision(Effect::Deny)])
+        };
+        assert!(!same(
+            &dated(Some("Pacific/Auckland")),
+            &dated(Some("Europe/London"))
+        ));
+        assert!(same(&dated(None), &dated(Some("UTC"))));
+        // With no days, a zone says nothing.
+        let undated = ConsentRecord {
+            period: Some(days_in(Some("Europe/London"), None, None)),
+            ..record(vec![provision(Effect::Deny)])
+        };
+        assert!(same(&undated, &record(vec![provision(Effect::Deny)])));
+    }
+
     #[test]
     fn dates_convert_to_unix_seconds() {
-        assert_eq!(day_start("1970-01-01"), Some(0));
-        assert_eq!(day_start("1970-01-02"), Some(86_400));
-        assert_eq!(day_start("2000-03-01"), Some(951_868_800));
-        assert_eq!(day_start("2024-02-29"), Some(1_709_164_800));
-        assert_eq!(day_start("1969-12-31"), Some(-86_400));
-        // The limits of the calendar the record accepts: the last day is a day, not an overflow.
-        assert_eq!(day_start("9999-12-31"), Some(253_402_214_400));
+        assert_eq!(utc("1970-01-01"), 0);
+        assert_eq!(utc("1970-01-02"), 86_400);
+        assert_eq!(utc("2000-03-01"), 951_868_800);
+        assert_eq!(utc("2024-02-29"), 1_709_164_800);
+        assert_eq!(utc("1969-12-31"), -86_400);
+        // The limits of the calendar the record accepts: the last day is a day, though its end is no moment.
+        let last = days_in(Some("Europe/London"), None, Some("9999-12-31"));
+        assert!(day("9999-12-31").is_some());
+        assert_eq!(in_period(Some(&last), NOW), Some(true));
         for bad in [
             "2023-02-29",
             "2026-13-01",
@@ -659,7 +869,7 @@ mod tests {
             "x",
             "",
         ] {
-            assert_eq!(day_start(bad), None, "{bad}");
+            assert_eq!(day(bad), None, "{bad}");
         }
     }
 
@@ -776,25 +986,25 @@ mod tests {
 
     #[test]
     fn periods_are_inclusive_of_both_days() {
-        let day = |s: &str| day_start(s).unwrap();
         let mut p = provision(Effect::Deny);
         p.period = Some(Period {
             start: Some("2026-09-21".into()),
             end: Some("2026-09-22".into()),
+            time_zone: None,
         });
         let r = vec![record(vec![p])];
         let at = |now| Context { now, ..ctx() };
         assert_eq!(
-            verdict(&r, &at(day("2026-09-21") - 1)),
+            verdict(&r, &at(utc("2026-09-21") - 1)),
             policy::Consent::NotRecorded
         );
-        assert_eq!(verdict(&r, &at(day("2026-09-21"))), policy::Consent::Deny);
+        assert_eq!(verdict(&r, &at(utc("2026-09-21"))), policy::Consent::Deny);
         assert_eq!(
-            verdict(&r, &at(day("2026-09-22") + 86_399)),
+            verdict(&r, &at(utc("2026-09-22") + 86_399)),
             policy::Consent::Deny
         );
         assert_eq!(
-            verdict(&r, &at(day("2026-09-23"))),
+            verdict(&r, &at(utc("2026-09-23"))),
             policy::Consent::NotRecorded
         );
 
@@ -803,9 +1013,10 @@ mod tests {
         whole.period = Some(Period {
             start: None,
             end: Some("2026-09-20".into()),
+            time_zone: None,
         });
         assert_eq!(
-            verdict(&[whole], &at(day("2026-09-21"))),
+            verdict(&[whole], &at(utc("2026-09-21"))),
             policy::Consent::NotRecorded
         );
     }
@@ -819,12 +1030,14 @@ mod tests {
         p.period = Some(Period {
             start: Some("not-a-date".into()),
             end: None,
+            time_zone: None,
         });
         assert_eq!(verdict(&[record(vec![p])], &ctx()), policy::Consent::Deny);
         let mut whole = record(vec![provision(Effect::Permit)]);
         whole.period = Some(Period {
             start: None,
             end: Some("2026-02-30".into()),
+            time_zone: None,
         });
         assert_eq!(verdict(&[whole], &ctx()), policy::Consent::Deny);
     }
@@ -886,6 +1099,7 @@ mod tests {
         bad.period = Some(Period {
             start: Some("2026-10-02".into()),
             end: Some("2026-10-01".into()),
+            time_zone: Some("Europe/London".into()),
         });
         let problems = validate(&record(vec![bad]));
         assert_eq!(problems.len(), 5, "{problems:?}");
@@ -894,6 +1108,7 @@ mod tests {
         dated.period = Some(Period {
             start: Some("2026-02-30".into()),
             end: None,
+            time_zone: Some("Europe/London".into()),
         });
         assert_eq!(validate(&dated).len(), 1);
 
@@ -905,6 +1120,7 @@ mod tests {
             period: Some(Period {
                 start: Some("2026-01-01".into()),
                 end: Some("2026-01-01".into()),
+                time_zone: Some("Europe/London".into()),
             }),
             ..record(vec![provision(Effect::Deny)])
         };

@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - A consent and a care relationship start and end by the day where the practitioner says (AD-9)
+
+- **Changed:** The first and last day of a consent, of one of its provisions and of a care relationship were days in UTC: in Auckland a refusal of disclosure that started today was not in force until 13:00. They are now days in a time zone that the person recording them chooses, kept with them as `period.time_zone` (an IANA name such as `Pacific/Auckland`) and shown after them. Decided by the maintainer: the practitioner states it. Nothing is chosen for them, the site's zone is only first in the list, and a day with no zone is not sent. A proxy's last day ends at midnight in that zone too. Two relationships with days in different zones are compared as moments.
+- **Before upgrading:** **this breaks API callers that send dates.** A consent or relationship that is in force and has a `start` or `end` with no `time_zone` is a 422. Withdrawing or ending one needs no zone.
+- **Clinical risk:** **Yes (H-005, H-006).** It decides when a refusal starts to hold and when access ends. A wrong zone moves both by up to a day.
+- **Not done / not verified:** What was recorded before keeps its days in UTC, as it was understood when it was written, and the page now says "(UTC)"; nobody is asked to look at it again. Nothing checks the zone against the place of care or the patient. The API takes a proxy's end as a moment and does not ask for a zone; the page does. Which zone decides age, due days and medication times is still open (OQ-TZ1). The new words are machine-written in 21 languages and no speaker has reviewed them. No Clinical Safety Officer or clinician has reviewed the change.
+
 ## 2026-12-23 - Emergency access ends at once when a review finds it inappropriate
 
 - **Changed:** Emergency access that a reviewer found inappropriate went on working until its 4 hours were over, and asking again gave the same access back. It now ends with the review: the next request is refused, with the offer to declare an emergency. Declaring one again needs a new reason and waits for a review of its own. Access found appropriate runs its 4 hours as before. The review form says what the verdict does before it is chosen. Decided by the maintainer.

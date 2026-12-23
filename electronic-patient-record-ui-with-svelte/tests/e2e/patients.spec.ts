@@ -2708,6 +2708,19 @@ test("an administrator records and ends a care relationship, and records and wit
   expect(sent[1].body.relationship.status).toBe("ended");
 
   await page.getByLabel("receptionist").check();
+  // Whose day it is is the person's to say: nothing is chosen for them, and without it nothing is sent (AD-9).
+  const consentForm = page.locator("form", {
+    has: page.getByRole("button", { name: "Record consent" }),
+  });
+  const zone = consentForm.getByLabel(/^Time zone of these days/);
+  await expect(zone).toHaveValue("");
+  await consentForm.getByLabel(/^From/).fill("2026-12-23");
+  await page.getByRole("button", { name: "Record consent" }).click();
+  await expect(
+    page.getByText("Choose the time zone of the days you gave."),
+  ).toBeVisible();
+  expect(sent).toHaveLength(2);
+  await zone.selectOption("Pacific/Auckland");
   await page.getByRole("button", { name: "Record consent" }).click();
   await expect(
     page.getByText(
@@ -2715,6 +2728,11 @@ test("an administrator records and ends a care relationship, and records and wit
     ),
   ).toBeVisible();
   expect(sent[2].body.consent.provisions[0].actors).toEqual(["receptionist"]);
+  expect(sent[2].body.consent.provisions[0].period).toEqual({
+    start: "2026-12-23",
+    time_zone: "Pacific/Auckland",
+  });
+  await expect(zone).toHaveValue("");
   await axe(page);
   await page.getByLabel("Reason (optional)").fill("for another consent");
   await page.getByRole("button", { name: "Withdraw" }).click();
@@ -6324,9 +6342,21 @@ test("recording a proxy sends its basis, scopes and last day, and the list shows
   await page.getByRole("button", { name: "Record relationship" }).click();
   expect(sent).toHaveLength(0);
   await why.fill("Birth certificate and photo identity seen");
+  // The last day is a day somewhere: nothing is sent until the person says where (AD-9).
   await page.getByRole("button", { name: "Record relationship" }).click();
   await expect(
-    page.getByText("Allergies · until the end of 2026-12-31"),
+    page.getByText("Choose the time zone of the days you gave."),
+  ).toBeVisible();
+  expect(sent).toHaveLength(0);
+  await page
+    .getByLabel(/^Time zone of these days/)
+    .first()
+    .selectOption("Pacific/Auckland");
+  await page.getByRole("button", { name: "Record relationship" }).click();
+  await expect(
+    page.getByText(
+      "Allergies · until the end of 2026-12-31 (Pacific/Auckland)",
+    ),
   ).toBeVisible();
   expect(sent).toHaveLength(1);
   expect(sent[0].reason).toBe("Birth certificate and photo identity seen");
@@ -6337,7 +6367,11 @@ test("recording a proxy sends its basis, scopes and last day, and the list shows
   expect(sent[0].relationship.proxy).toEqual({
     basis: "parental-responsibility",
     scopes: ["allergies"],
-    expires_at: Date.UTC(2027, 0, 1) / 1000,
+    // The end of that day in Auckland, 13 hours before the end of it in UTC.
+    expires_at: Date.UTC(2026, 11, 31, 11) / 1000,
+  });
+  expect(sent[0].relationship.period).toEqual({
+    time_zone: "Pacific/Auckland",
   });
   await expect(page.getByText(/this proxy sees nothing/)).toBeVisible();
 });

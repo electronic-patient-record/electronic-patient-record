@@ -18,7 +18,7 @@
     clippy::string_slice
 )]
 
-use crate::consent::{Period, in_period};
+use crate::consent::{Period, in_period, period_problems};
 use crate::ids;
 use crate::patients_store::{self, StoreError};
 use crate::policy::Relationship;
@@ -97,7 +97,8 @@ pub struct RelationshipRecord {
     pub kind: Kind,
     /// In force or ended.
     pub status: Status,
-    /// Optional dates (`YYYY-MM-DD`, inclusive).
+    /// Optional dates (`YYYY-MM-DD`, inclusive), with the time zone the person recording them gave. The zone may be there
+    /// with no dates: it is then the one a proxy's last day was given in, which the terms hold as a moment.
     #[serde(default)]
     pub period: Option<Period>,
     /// What a proxy may use and until when (PA-5). Required for `proxy`, refused for every other kind.
@@ -136,18 +137,7 @@ pub fn validate(r: &RelationshipRecord, recorded_by: &str, now: i64) -> Vec<Stri
         problems.push("subject must be the person's token sub (1 to 200 characters)".to_string());
     }
     if let Some(p) = &r.period {
-        for d in [&p.start, &p.end].into_iter().flatten() {
-            if crate::consent::day_start(d).is_none() {
-                problems.push(format!("period: {d:?} is not a real YYYY-MM-DD date"));
-            }
-        }
-        if let (Some(a), Some(b)) = (
-            p.start.as_deref().and_then(crate::consent::day_start),
-            p.end.as_deref().and_then(crate::consent::day_start),
-        ) && a > b
-        {
-            problems.push("period: the start is after the end".to_string());
-        }
+        problems.extend(period_problems(p, None, r.status == Status::Active));
     }
     problems
 }
@@ -194,40 +184,29 @@ fn proxy_allows(r: &RelationshipRecord, scope: Option<Scope>, now: i64) -> bool 
 /// read may be any date, so it overlaps.
 #[must_use]
 pub fn overlap(a: &RelationshipRecord, b: &RelationshipRecord, now: i64) -> bool {
-    let days = |r: &RelationshipRecord| -> Option<(Option<i64>, Option<i64>)> {
-        let Some(p) = &r.period else {
-            return Some((None, None));
-        };
-        let read = |d: &Option<String>| match d {
-            None => Some(None),
-            Some(d) => crate::consent::day_start(d).map(Some),
-        };
-        Some((read(&p.start)?, read(&p.end)?))
+    // Only an end that is past is over; a start to come is not.
+    let ended_by = |r: &RelationshipRecord, at: i64| {
+        r.period.as_ref().is_some_and(|p| {
+            let end = Period {
+                start: None,
+                ..p.clone()
+            };
+            in_period(Some(&end), at) == Some(false)
+        })
     };
     let over = |r: &RelationshipRecord| {
-        r.proxy.as_ref().is_some_and(|t| t.expires_at <= now)
-            || r.period.as_ref().is_some_and(|p| {
-                // Only an end that is past is over; a start to come is not.
-                p.end.is_some()
-                    && in_period(
-                        Some(&Period {
-                            start: None,
-                            end: p.end.clone(),
-                        }),
-                        now,
-                    ) == Some(false)
-            })
+        r.proxy.as_ref().is_some_and(|t| t.expires_at <= now) || ended_by(r, now)
     };
-    if over(a) || over(b) {
-        return false;
-    }
-    match (days(a), days(b)) {
-        (Some((a_start, a_end)), Some((b_start, b_end))) => {
-            let before = |end: Option<i64>, start: Option<i64>| matches!((end, start), (Some(e), Some(s)) if e < s);
-            !before(a_end, b_start) && !before(b_end, a_start)
-        }
-        _ => true,
-    }
+    // The two may give their days in different zones, so it is asked at the moment the other starts.
+    let before = |first: &RelationshipRecord, second: &RelationshipRecord| {
+        second
+            .period
+            .as_ref()
+            .and_then(Period::starts_at)
+            .flatten()
+            .is_some_and(|start| ended_by(first, start))
+    };
+    !over(a) && !over(b) && !before(a, b) && !before(b, a)
 }
 
 /// Refuse a relationship that would stand beside another of the same person and kind: ending one would leave the other,
@@ -615,11 +594,15 @@ mod tests {
             resolve(&[rec(Kind::SelfPatient, Status::Ended)], NOW, ID),
             Relationship::None
         );
-        let day = |d: &str| crate::consent::day_start(d).unwrap();
+        let day = |d: &str| {
+            let at: jiff::Timestamp = format!("{d}T00:00:00Z").parse().unwrap();
+            at.as_second()
+        };
         let mut r = rec(Kind::CareTeam, Status::Active);
         r.period = Some(Period {
             start: Some("2026-09-21".into()),
             end: Some("2026-09-22".into()),
+            time_zone: None,
         });
         assert_eq!(
             resolve(&[r.clone()], day("2026-09-20"), ID),
@@ -636,6 +619,7 @@ mod tests {
         r.period = Some(Period {
             start: Some("garbage".into()),
             end: None,
+            time_zone: None,
         });
         assert_eq!(
             resolve(&[r], NOW, ID),
@@ -652,9 +636,19 @@ mod tests {
         r.period = Some(Period {
             start: Some("2026-10-02".into()),
             end: Some("2026-10-01".into()),
+            time_zone: None,
         });
-        // The blank subject is named twice, once by each rule that needs it, and the period once.
-        assert_eq!(validate(&r, "admin", NOW).len(), 3);
+        // The blank subject is named twice, once by each rule that needs it, and the period twice: its order and its zone.
+        assert_eq!(validate(&r, "admin", NOW).len(), 4);
+        // Ending one recorded before the zone was asked needs none (AD-9).
+        let mut old = rec(Kind::CareTeam, Status::Active);
+        old.period = Some(Period {
+            start: Some("2026-10-01".into()),
+            ..Period::default()
+        });
+        assert!(validate(&old, "admin", NOW)[0].contains("which time zone"));
+        old.status = Status::Ended;
+        assert!(validate(&old, "admin", NOW).is_empty());
         let parsed: RelationshipRecord =
             serde_json::from_str(r#"{"subject":"s","kind":"self","status":"active"}"#).unwrap();
         assert_eq!(parsed.kind, Kind::SelfPatient);
@@ -732,5 +726,37 @@ mod tests {
             t
         });
         assert!(validate(&ended, "admin", NOW).is_empty());
+    }
+
+    /// Two that follow each other in one zone may overlap when their days are in two (AD-9).
+    #[test]
+    fn days_in_two_zones_are_compared_as_moments() {
+        let on = |zone: &str, start: Option<&str>, end: Option<&str>| {
+            let mut r = rec(Kind::CareTeam, Status::Active);
+            r.period = Some(Period {
+                start: start.map(String::from),
+                end: end.map(String::from),
+                time_zone: Some(zone.into()),
+            });
+            r
+        };
+        let (auckland, new_york) = ("Pacific/Auckland", "America/New_York");
+        let until = |zone| on(zone, None, Some("2090-01-01"));
+        let from = |zone| on(zone, Some("2090-01-02"), None);
+        for (a, b, both) in [
+            (until(auckland), from(auckland), false),
+            (until(auckland), from(new_york), false),
+            // New York's 1 January is not over when Auckland's 2 January starts.
+            (until(new_york), from(auckland), true),
+        ] {
+            assert_eq!(overlap(&a, &b, NOW), both, "{a:?} {b:?}");
+            assert_eq!(overlap(&b, &a, NOW), both, "{b:?} {a:?}");
+        }
+        // A start that cannot be read may be any day.
+        assert!(overlap(
+            &until(auckland),
+            &on("Mars/Olympus", Some("2090-01-02"), None),
+            NOW
+        ));
     }
 }

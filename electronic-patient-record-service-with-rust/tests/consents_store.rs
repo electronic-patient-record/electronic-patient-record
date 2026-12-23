@@ -222,6 +222,7 @@ async fn the_stored_consents_drive_the_decision_and_other_patients_are_untouched
     expired.period = Some(Period {
         start: None,
         end: Some("2020-01-01".into()),
+        time_zone: None,
     });
     store::create(&db, &b, "admin", None, &expired)
         .await

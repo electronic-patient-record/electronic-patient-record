@@ -1032,6 +1032,9 @@ export const STRINGS = {
     "Sensitive labels (none ticked = any; a permit must name every label on a record)",
   consentFrom: "From (YYYY-MM-DD, optional)",
   consentUntil: "Until (YYYY-MM-DD, optional)",
+  periodZone: "Time zone of these days (required with a date)",
+  periodZoneNeeded:
+    "Choose the time zone of the days you gave. Nothing was saved.",
   consentOptOutBox:
     "National data opt-out (secondary use is refused; held by this service only)",
   consentOptOut: "National data opt-out (held by this service only)",

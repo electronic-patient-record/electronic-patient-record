@@ -400,6 +400,7 @@ async fn one_that_is_over_or_does_not_overlap_is_not_in_the_way() {
         period: Some(Period {
             start: start.map(String::from),
             end: end.map(String::from),
+            time_zone: None,
         }),
         ..rec("gina", Kind::ActiveEncounter, Status::Active)
     };

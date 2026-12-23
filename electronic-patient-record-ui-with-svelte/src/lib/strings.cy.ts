@@ -1085,6 +1085,9 @@ export const CY: Strings = {
     "Labeli sensitif (dim wedi'u ticio = unrhyw un; rhaid i ganiatâd enwi pob label ar gofnod)",
   consentFrom: "O (BBBB-MM-DD, dewisol)",
   consentUntil: "Tan (BBBB-MM-DD, dewisol)",
+  periodZone: "Cylchfa amser y dyddiau hyn (gofynnol gyda dyddiad)",
+  periodZoneNeeded:
+    "Dewiswch gylchfa amser y dyddiau a roesoch. Ni chadwyd dim.",
   consentOptOutBox:
     "Optio allan o ddata cenedlaethol (gwrthodir defnydd eilaidd; cedwir gan y gwasanaeth hwn yn unig)",
   consentOptOut:

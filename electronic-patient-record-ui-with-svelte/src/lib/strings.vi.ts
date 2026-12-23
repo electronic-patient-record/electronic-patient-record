@@ -1050,6 +1050,9 @@ export const VI: Strings = {
     "Nhãn nhạy cảm (không chọn = bất kỳ; sự cho phép phải nêu mọi nhãn trên một hồ sơ)",
   consentFrom: "Từ (YYYY-MM-DD, không bắt buộc)",
   consentUntil: "Đến (YYYY-MM-DD, không bắt buộc)",
+  periodZone: "Múi giờ của những ngày này (bắt buộc khi có ngày)",
+  periodZoneNeeded:
+    "Chọn múi giờ của những ngày bạn đã nhập. Chưa có gì được lưu.",
   consentOptOutBox:
     "Từ chối dữ liệu quốc gia (từ chối sử dụng thứ cấp; chỉ dịch vụ này lưu giữ)",
   consentOptOut: "Từ chối dữ liệu quốc gia (chỉ dịch vụ này lưu giữ)",

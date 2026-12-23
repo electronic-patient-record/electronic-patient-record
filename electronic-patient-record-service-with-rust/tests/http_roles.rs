@@ -283,6 +283,43 @@ async fn roles_consent_and_break_glass_through_the_router() {
             .await;
         assert!(count.json::<Value>()["unreviewed"].as_i64() >= Some(1));
 
+        // Dates are days in the zone that the person recording them gives, and it is never filled in (AD-9).
+        let consent = |period: Value| {
+            json!({ "consent": { "status": "active", "period": period,
+                "provisions": [{ "effect": "deny", "purposes": ["research"] }] } })
+        };
+        let link = |period: Value| {
+            json!({ "relationship": { "subject": "somebody-dated", "kind": "care-team", "status": "active",
+                "period": period } })
+        };
+        let dated = |zone: Value| json!({ "start": "2090-01-01", "time_zone": zone });
+        for (path, body, bodies) in [
+            ("consents", "consent", &consent as &dyn Fn(Value) -> Value),
+            ("relationships", "relationship", &link),
+        ] {
+            let send = async |period: Value| {
+                server
+                    .post(&format!("/api/patients/{pid}/{path}"))
+                    .add_header(h.clone(), v.clone())
+                    .json(&bodies(period))
+                    .await
+            };
+            for (zone, says) in [
+                (Value::Null, "which time zone"),
+                (json!("NZDT"), "not an IANA time zone name"),
+            ] {
+                let refused = send(dated(zone)).await;
+                assert_eq!(refused.status_code(), StatusCode::UNPROCESSABLE_ENTITY, "{path}");
+                assert!(refused.text().contains(says), "{path}: {}", refused.text());
+            }
+            let kept = send(dated(json!("Pacific/Auckland"))).await;
+            assert_eq!(kept.status_code(), StatusCode::CREATED, "{}", kept.text());
+            assert_eq!(
+                kept.json::<Value>()[body]["period"]["time_zone"],
+                "Pacific/Auckland"
+            );
+        }
+
         // Found inappropriate, the access is over at the next request, and may be declared again (2026-12-23).
         let grant_id = listed["grants"]
             .as_array()

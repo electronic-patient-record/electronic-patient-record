@@ -2132,7 +2132,7 @@
             ]
           },
           "period": {
-            "description": "YYYY-MM-DD (UTC), both ends optional and inclusive.",
+            "description": "YYYY-MM-DD, both ends optional and inclusive, as days in time_zone.",
             "properties": {
               "end": {
                 "type": [
@@ -2141,6 +2141,13 @@
                 ]
               },
               "start": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "time_zone": {
+                "description": "The IANA name of the zone whose days they are, such as Pacific/Auckland, as the person recording them gave it. Required with a start or an end in a record that is in force; never filled in. Null with dates: recorded before it was asked, and the days are UTC's.",
                 "type": [
                   "string",
                   "null"
@@ -2177,7 +2184,7 @@
                   "type": "array"
                 },
                 "period": {
-                  "description": "YYYY-MM-DD (UTC), both ends optional and inclusive.",
+                  "description": "YYYY-MM-DD, both ends optional and inclusive, as days in time_zone.",
                   "properties": {
                     "end": {
                       "type": [
@@ -2186,6 +2193,13 @@
                       ]
                     },
                     "start": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "time_zone": {
+                      "description": "The IANA name of the zone whose days they are, such as Pacific/Auckland, as the person recording them gave it. Required with a start or an end in a record that is in force; never filled in. Null with dates: recorded before it was asked, and the days are UTC's.",
                       "type": [
                         "string",
                         "null"
@@ -6625,7 +6639,7 @@
             ]
           },
           "period": {
-            "description": "YYYY-MM-DD (UTC), both ends optional and inclusive.",
+            "description": "YYYY-MM-DD, both ends optional and inclusive, as days in time_zone.",
             "properties": {
               "end": {
                 "type": [
@@ -6634,6 +6648,13 @@
                 ]
               },
               "start": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "time_zone": {
+                "description": "The IANA name of the zone whose days they are, such as Pacific/Auckland, as the person recording them gave it. Required with a start or an end in a record that is in force; never filled in. Null with dates: recorded before it was asked, and the days are UTC's.",
                 "type": [
                   "string",
                   "null"

@@ -16,6 +16,15 @@ pub const DEFAULT_ZONE: &str = "UTC";
 /// The most holidays the setting may list: about ten years of a site's calendar. A longer list is a mistake.
 pub const MAX_HOLIDAYS: usize = 200;
 
+/// The time zone with this IANA name, or `None` when there is none. jiff finds a zone whatever its case; the name must be
+/// the database's own spelling, as it had to be before DEP-1, so that a zone reads the same in every log and screen.
+#[must_use]
+pub fn named(name: &str) -> Option<TimeZone> {
+    TimeZone::get(name)
+        .ok()
+        .filter(|tz| tz.iana_name() == Some(name))
+}
+
 /// The zone named by `value` (blank or absent is [`DEFAULT_ZONE`]).
 ///
 /// # Errors
@@ -26,12 +35,7 @@ pub fn zone_from(value: Option<&str>) -> Result<String, String> {
         .map(str::trim)
         .filter(|v| !v.is_empty())
         .unwrap_or(DEFAULT_ZONE);
-    // jiff finds a zone whatever its case; the name must be the database's own spelling, as it had to be before
-    // DEP-1, so a setting reads the same in every log and screen.
-    let known = TimeZone::get(name)
-        .ok()
-        .is_some_and(|tz| tz.iana_name() == Some(name));
-    known.then(|| name.to_string()).ok_or_else(|| {
+    named(name).map(|_| name.to_string()).ok_or_else(|| {
         format!(
             "EPR_SITE_TIME_ZONE `{name}` is not an IANA time zone name (for example Europe/London)"
         )

@@ -1069,6 +1069,9 @@ export const NL: Strings = {
     "Gevoelige labels (geen aangevinkt = elk; een toestemming moet elk label van een dossieronderdeel noemen)",
   consentFrom: "Vanaf (JJJJ-MM-DD, optioneel)",
   consentUntil: "Tot (JJJJ-MM-DD, optioneel)",
+  periodZone: "Tijdzone van deze dagen (verplicht bij een datum)",
+  periodZoneNeeded:
+    "Kies de tijdzone van de dagen die u hebt opgegeven. Er is niets opgeslagen.",
   consentOptOutBox:
     "Nationale opt-out voor gegevens (secundair gebruik wordt geweigerd; alleen door deze dienst bijgehouden)",
   consentOptOut:

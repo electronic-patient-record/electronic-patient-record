@@ -1054,6 +1054,9 @@ export const JA: Strings = {
     "機微ラベル（チェックなし＝すべて。許可には、記録にあるすべてのラベルを指定する必要があります）",
   consentFrom: "開始（YYYY-MM-DD、任意）",
   consentUntil: "終了（YYYY-MM-DD、任意）",
+  periodZone: "これらの日のタイムゾーン（日付を入力した場合は必須）",
+  periodZoneNeeded:
+    "入力した日のタイムゾーンを選んでください。何も保存されていません。",
   consentOptOutBox:
     "国のデータオプトアウト（二次利用を拒否。このサービスのみが保持）",
   consentOptOut: "国のデータオプトアウト（このサービスのみが保持）",

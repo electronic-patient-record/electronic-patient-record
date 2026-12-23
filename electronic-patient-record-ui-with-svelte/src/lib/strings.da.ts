@@ -1054,6 +1054,9 @@ export const DA: Strings = {
     "Følsomme mærkater (ingen afkrydsede = alle; en tilladelse skal nævne hvert mærkat på en post)",
   consentFrom: "Fra (ÅÅÅÅ-MM-DD, valgfri)",
   consentUntil: "Til (ÅÅÅÅ-MM-DD, valgfri)",
+  periodZone: "Tidszone for disse dage (påkrævet med en dato)",
+  periodZoneNeeded:
+    "Vælg tidszonen for de dage, du har angivet. Intet blev gemt.",
   consentOptOutBox:
     "National fravalgsordning for data (sekundær brug afvises; kun ført af denne tjeneste)",
   consentOptOut:

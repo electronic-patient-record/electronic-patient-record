@@ -1079,6 +1079,9 @@ export const ES: Strings = {
     "Etiquetas sensibles (ninguna marcada = cualquiera; un permiso debe nombrar todas las etiquetas de un registro)",
   consentFrom: "Desde (AAAA-MM-DD, opcional)",
   consentUntil: "Hasta (AAAA-MM-DD, opcional)",
+  periodZone: "Zona horaria de estos días (obligatoria con una fecha)",
+  periodZoneNeeded:
+    "Elija la zona horaria de los días que indicó. No se guardó nada.",
   consentOptOutBox:
     "Exclusión nacional de datos (se rechaza el uso secundario; la conserva solo este servicio)",
   consentOptOut: "Exclusión nacional de datos (la conserva solo este servicio)",

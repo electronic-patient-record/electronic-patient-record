@@ -1070,6 +1070,9 @@ export const ID: Strings = {
     "Label sensitif (tidak ada yang dicentang = semua; izin harus menyebut setiap label pada rekam)",
   consentFrom: "Dari (TTTT-BB-HH, opsional)",
   consentUntil: "Sampai (TTTT-BB-HH, opsional)",
+  periodZone: "Zona waktu hari-hari ini (wajib jika ada tanggal)",
+  periodZoneNeeded:
+    "Pilih zona waktu untuk hari yang Anda isi. Tidak ada yang disimpan.",
   consentOptOutBox:
     "Penolakan data nasional (penggunaan sekunder ditolak; hanya disimpan oleh layanan ini)",
   consentOptOut: "Penolakan data nasional (hanya disimpan oleh layanan ini)",

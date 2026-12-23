@@ -1474,8 +1474,8 @@ fn consent_schemas() -> Value {
                 "provisions": {"type": "array", "items": {"type": "object", "required": ["effect"], "properties": {
                     "effect": {"enum": ["permit", "deny"]},
                     "actors": {"type": "array", "items": {"type": "string"}}, "purposes": {"type": "array", "items": {"type": "string"}}, "resources": {"type": "array", "items": {"type": "string"}}, "labels": {"type": "array", "items": {"type": "string"}},
-                    "period": {"type": ["object", "null"], "properties": {"start": {"type": ["string", "null"]}, "end": {"type": ["string", "null"]}}, "description": "YYYY-MM-DD (UTC), both ends optional and inclusive."}}, "description": "An empty list means any."}},
-                "period": {"type": ["object", "null"], "properties": {"start": {"type": ["string", "null"]}, "end": {"type": ["string", "null"]}}, "description": "YYYY-MM-DD (UTC), both ends optional and inclusive."},
+                    "period": {"type": ["object", "null"], "properties": {"start": {"type": ["string", "null"]}, "end": {"type": ["string", "null"]}, "time_zone": {"type": ["string", "null"], "description": "The IANA name of the zone whose days they are, such as Pacific/Auckland, as the person recording them gave it. Required with a start or an end in a record that is in force; never filled in. Null with dates: recorded before it was asked, and the days are UTC's."}}, "description": "YYYY-MM-DD, both ends optional and inclusive, as days in time_zone."}}, "description": "An empty list means any."}},
+                "period": {"type": ["object", "null"], "properties": {"start": {"type": ["string", "null"]}, "end": {"type": ["string", "null"]}, "time_zone": {"type": ["string", "null"], "description": "The IANA name of the zone whose days they are, such as Pacific/Auckland, as the person recording them gave it. Required with a start or an end in a record that is in force; never filled in. Null with dates: recorded before it was asked, and the days are UTC's."}}, "description": "YYYY-MM-DD, both ends optional and inclusive, as days in time_zone."},
                 "in_emergency": {"enum": ["holds", "does-not-hold", "not-said"], "description": "For a refusal: whether the patient said it holds in an emergency (DR-2). Optional; not-said when absent, as for every record from before. Decides nothing yet: break-the-glass never lifts a refusal (OQ-PI8)."},
                 "in_private": {"enum": ["yes", "no", "not-said"], "description": "For a refusal: whether it was made in private (DR-2). Optional; not-said when absent. Decides nothing."}
             }
@@ -1977,7 +1977,7 @@ fn relationship_schemas() -> Value {
                 "subject": {"type": "string", "description": "The token sub of the person."},
                 "kind": {"enum": ["care-team", "active-encounter", "self", "proxy"]},
                 "status": {"enum": ["active", "ended"]},
-                "period": {"type": ["object", "null"], "properties": {"start": {"type": ["string", "null"]}, "end": {"type": ["string", "null"]}}, "description": "YYYY-MM-DD (UTC), both ends optional and inclusive."},
+                "period": {"type": ["object", "null"], "properties": {"start": {"type": ["string", "null"]}, "end": {"type": ["string", "null"]}, "time_zone": {"type": ["string", "null"], "description": "The IANA name of the zone whose days they are, such as Pacific/Auckland, as the person recording them gave it. Required with a start or an end in a record that is in force; never filled in. Null with dates: recorded before it was asked, and the days are UTC's."}}, "description": "YYYY-MM-DD, both ends optional and inclusive, as days in time_zone."},
                 "proxy": {"type": ["object", "null"], "required": ["basis", "scopes", "expires_at"], "properties": {
                     "basis": {"enum": ["parental-responsibility", "power-of-attorney", "deputyship", "patient-request"]},
                     "scopes": {"type": "array", "items": {"enum": ["identity", "allergies", "photo", "access-log", "adjustments"]}},
@@ -5633,6 +5633,7 @@ mod tests {
         let period = Period {
             start: Some("2026-01-01".into()),
             end: None,
+            time_zone: Some("Europe/London".into()),
         };
         let record = ConsentRecord {
             kind: Kind::General,
@@ -5739,6 +5740,7 @@ mod tests {
             period: Some(Period {
                 start: None,
                 end: None,
+                time_zone: Some("Europe/London".into()),
             }),
             proxy: Some(Terms {
                 basis: Basis::PatientRequest,

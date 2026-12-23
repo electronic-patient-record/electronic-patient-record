@@ -989,6 +989,8 @@ export const ZH: Strings = {
     "敏感标签（都不勾选 = 任何标签；允许必须列出记录上的每个标签）",
   consentFrom: "自（YYYY-MM-DD，可选）",
   consentUntil: "至（YYYY-MM-DD，可选）",
+  periodZone: "这些日期的时区（填写日期时必填）",
+  periodZoneNeeded: "请选择您填写的日期所在的时区。未保存任何内容。",
   consentOptOutBox: "国家数据退出（拒绝二次使用；仅由此服务保存）",
   consentOptOut: "国家数据退出（仅由此服务保存）",
   consentNoProvisions: "没有条款",

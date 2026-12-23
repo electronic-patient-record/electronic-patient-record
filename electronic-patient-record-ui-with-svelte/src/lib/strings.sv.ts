@@ -1056,6 +1056,8 @@ export const SV: Strings = {
     "Känsliga etiketter (inga ikryssade = alla; ett tillstånd måste ange varje etikett på en journalpost)",
   consentFrom: "Från (ÅÅÅÅ-MM-DD, valfritt)",
   consentUntil: "Till (ÅÅÅÅ-MM-DD, valfritt)",
+  periodZone: "Tidszon för dessa dagar (krävs med ett datum)",
+  periodZoneNeeded: "Välj tidszonen för de dagar du angav. Inget sparades.",
   consentOptOutBox:
     "Nationellt avstående från dataanvändning (sekundär användning nekas; hålls endast av den här tjänsten)",
   consentOptOut:

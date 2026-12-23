@@ -22,9 +22,25 @@ export const RELATIONSHIP_KINDS: readonly RelationshipKind[] = [
   "proxy",
 ];
 
+/** First and last day, both optional and inclusive. */
 export interface Period {
   start?: string | null;
   end?: string | null;
+  /** The zone whose days they are, as the person recording them chose it. None with dates: recorded before it was asked, in UTC. */
+  time_zone?: string | null;
+}
+
+/** The zone a period's days are in. */
+const zoneOf = (p: Period | null | undefined) => p?.time_zone ?? "UTC";
+
+/**
+ * The time zones to choose from, the site's first. None is chosen for the person: whose day it is decides when a refusal
+ * or someone's access starts and ends (AD-9).
+ */
+export function timeZones(site?: string | null): string[] {
+  const all = new Set([...Intl.supportedValuesOf("timeZone"), "UTC"]);
+  const first = site && all.delete(site) ? [site] : [];
+  return [...first, ...[...all].sort()];
 }
 
 export type ProxyScope =
@@ -142,6 +158,7 @@ export interface ConsentForm {
   labels: string[];
   start: string;
   end: string;
+  zone: string;
 }
 
 export const emptyConsentForm = (): ConsentForm => ({
@@ -153,15 +170,21 @@ export const emptyConsentForm = (): ConsentForm => ({
   labels: [],
   start: "",
   end: "",
+  zone: "",
 });
 
-const period = (start: string, end: string): Period | null =>
+const period = (start: string, end: string, zone: string): Period | null =>
   start.trim() || end.trim()
     ? {
         ...(start.trim() ? { start: start.trim() } : {}),
         ...(end.trim() ? { end: end.trim() } : {}),
+        ...(zone ? { time_zone: zone } : {}),
       }
     : null;
+
+/** Whether a day was typed and the zone it is in was not chosen: the form says so, and sends nothing. */
+export const zoneMissing = (zone: string, ...days: string[]): boolean =>
+  !zone && days.some((d) => d.trim() !== "");
 
 /** The consent record a form describes: one provision, or the opt-out with none of its own. */
 export function formToConsent(form: ConsentForm): ConsentRecord {
@@ -178,41 +201,75 @@ export function formToConsent(form: ConsentForm): ConsentRecord {
         purposes: form.purposes,
         resources: form.resources,
         labels: form.labels,
-        period: period(form.start, form.end),
+        period: period(form.start, form.end, form.zone),
       },
     ],
   };
 }
 
-/** The relationship record for a new link. Dates are optional. */
+/**
+ * The relationship record for a new link. Dates are optional. A proxy's last day is kept as a moment, in the terms, so
+ * the zone it was given in is kept beside it for whoever reads the day again.
+ */
 export function relationshipRecord(
   subject: string,
   kind: RelationshipKind,
   start: string,
   end: string,
+  zone: string,
   proxy?: ProxyTerms | null,
 ): RelationshipRecord {
+  const terms = kind === "proxy" && proxy ? proxy : null;
   return {
     subject: subject.trim(),
     kind,
     status: "active",
-    period: period(start, end),
-    ...(kind === "proxy" && proxy ? { proxy } : {}),
+    period:
+      period(start, end, zone) ?? (terms && zone ? { time_zone: zone } : null),
+    ...(terms ? { proxy: terms } : {}),
   };
+}
+
+/** The day a moment (Unix seconds) falls on in `zone`, as that day's midnight in UTC, so that days compare as numbers. */
+function dayIn(zone: string, at: number): number {
+  const parts = new Intl.DateTimeFormat("en-u-ca-gregory-nu-latn", {
+    timeZone: zone,
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(at * 1000);
+  const n = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return Date.UTC(n("year"), n("month") - 1, n("day"));
+}
+
+/**
+ * The first second of a day in `zone`, found by halving: no zone is more than 14 hours from UTC, and a day may start at
+ * 01:00 where the clocks skip midnight.
+ */
+function dayStart(day: number, zone: string): number {
+  let before = day / 1000 - 15 * 3600;
+  let from = day / 1000 + 15 * 3600;
+  while (from - before > 1) {
+    const middle = Math.floor((before + from) / 2);
+    if (dayIn(zone, middle) >= day) from = middle;
+    else before = middle;
+  }
+  return from;
 }
 
 /**
  * A proxy's terms from the form. The last day is inclusive, so the authority ends at the start of the day
- * after it (UTC). Null when the date is not a real `YYYY-MM-DD` day: the form then sends no terms and the
- * server refuses the proxy, rather than the page guessing an expiry.
+ * after it, in the zone the person chose. Null when the date is not a real `YYYY-MM-DD` day or no zone is chosen: the
+ * form then sends no terms and the server refuses the proxy, rather than the page guessing an expiry.
  */
 export function proxyTerms(
   basis: ProxyBasis,
   scopes: ProxyScope[],
   lastDay: string,
+  zone: string,
 ): ProxyTerms | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(lastDay.trim());
-  if (!m) return null;
+  if (!m || !zone) return null;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const start = Date.UTC(y, mo - 1, d);
   const real = new Date(start);
@@ -222,18 +279,31 @@ export function proxyTerms(
     real.getUTCDate() !== d
   )
     return null;
-  return { basis, scopes, expires_at: start / 1000 + 86_400 };
+  return { basis, scopes, expires_at: dayStart(start + 86_400_000, zone) };
 }
 
-/** One line for the list: what the proxy may use, and when it ends. */
-export function describeProxy(t: ProxyTerms | null | undefined): string {
+/** One line for the list: what the proxy may use, and its last day, in the zone kept with the relationship. */
+export function describeProxy(
+  t: ProxyTerms | null | undefined,
+  p?: Period | null,
+): string {
   if (!t) return TEXT.proxyNoTerms;
   // The authority ends at the start of the day after its last day.
-  const end = new Date((t.expires_at - 86_400) * 1000)
-    .toISOString()
-    .slice(0, 10);
-  return `${t.scopes.map((s) => TEXT.proxyScopes[s]).join(", ")} · ${TEXT.proxyUntil} ${end}`;
+  let zone = zoneOf(p);
+  let last: number;
+  try {
+    last = dayIn(zone, t.expires_at - 1);
+  } catch {
+    // A zone that the service knows and this browser does not.
+    zone = "UTC";
+    last = dayIn(zone, t.expires_at - 1);
+  }
+  const end = new Date(last).toISOString().slice(0, 10);
+  return `${t.scopes.map((s) => TEXT.proxyScopes[s]).join(", ")} · ${TEXT.proxyUntil} ${end} (${zone})`;
 }
+
+/** The zone after a period's days, for the list: a day is not shown without saying whose day it is. */
+export const periodZone = (p: Period): string => `(${zoneOf(p)})`;
 
 const list = (xs: string[], any: string) => (xs.length ? xs.join(", ") : any);
 
@@ -241,7 +311,7 @@ const list = (xs: string[], any: string) => (xs.length ? xs.join(", ") : any);
 export function describeProvision(p: Provision): string {
   const per =
     p.period?.start || p.period?.end
-      ? ` · ${p.period.start ?? "…"} to ${p.period.end ?? "…"}`
+      ? ` · ${p.period.start ?? "…"} to ${p.period.end ?? "…"} ${periodZone(p.period)}`
       : "";
   return (
     `${p.effect === "permit" ? TEXT.consentPermit : TEXT.consentDeny}: ` +
@@ -259,7 +329,13 @@ export function describeConsent(c: ConsentRecord): string {
         TEXT.consentNoProvisions;
 }
 
-const PERIOD = maybe(object<Period>({ start: maybe(text), end: maybe(text) }));
+const PERIOD = maybe(
+  object<Period>({
+    start: maybe(text),
+    end: maybe(text),
+    time_zone: maybe(text),
+  }),
+);
 const RELATIONSHIPS = object<{ relationships: StoredRelationship[] }>({
   relationships: listOf(
     object<StoredRelationship>({

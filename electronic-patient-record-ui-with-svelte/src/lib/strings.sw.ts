@@ -1062,6 +1062,9 @@ export const SW: Strings = {
     "Lebo nyeti (hakuna iliyotiwa alama = yoyote; ruhusa lazima itaje kila lebo kwenye rekodi)",
   consentFrom: "Kuanzia (YYYY-MM-DD, si lazima)",
   consentUntil: "Hadi (YYYY-MM-DD, si lazima)",
+  periodZone: "Saa za eneo za siku hizi (inahitajika ukiweka tarehe)",
+  periodZoneNeeded:
+    "Chagua saa za eneo za siku ulizoweka. Hakuna kilichohifadhiwa.",
   consentOptOutBox:
     "Kujiondoa kwenye data ya taifa (matumizi ya pili yanakataliwa; inashikiliwa na huduma hii pekee)",
   consentOptOut:

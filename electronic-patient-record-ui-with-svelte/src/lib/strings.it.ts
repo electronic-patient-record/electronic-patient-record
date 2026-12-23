@@ -1082,6 +1082,9 @@ export const IT: Strings = {
     "Etichette sensibili (nessuna selezionata = qualsiasi; un consenso deve nominare ogni etichetta di una cartella)",
   consentFrom: "Dal (AAAA-MM-GG, facoltativo)",
   consentUntil: "Fino al (AAAA-MM-GG, facoltativo)",
+  periodZone: "Fuso orario di questi giorni (obbligatorio con una data)",
+  periodZoneNeeded:
+    "Scegli il fuso orario dei giorni indicati. Non è stato salvato nulla.",
   consentOptOutBox:
     "Opposizione nazionale all'uso dei dati (l'uso secondario è rifiutato; conservata solo da questo servizio)",
   consentOptOut:

@@ -544,7 +544,7 @@ async fn real_responses_validate_against_the_served_schemas() {
             .post(&format!("/api/patients/{id}/consents"))
             .json(&json!({ "consent": { "kind": "general", "status": "active",
                 "provisions": [{ "effect": "deny", "purposes": ["research"] }],
-                "period": { "start": "2026-01-01" } }, "reason": "r" }))
+                "period": { "start": "2026-01-01", "time_zone": "Europe/London" } }, "reason": "r" }))
             .await;
         assert_eq!(
             consent.status_code(),

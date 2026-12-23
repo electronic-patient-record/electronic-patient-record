@@ -1096,6 +1096,9 @@ export const DE: Strings = {
     "Sensible Kennzeichnungen (keine angekreuzt = jede; eine Erlaubnis muss jede Kennzeichnung eines Eintrags nennen)",
   consentFrom: "Von (JJJJ-MM-TT, optional)",
   consentUntil: "Bis (JJJJ-MM-TT, optional)",
+  periodZone: "Zeitzone dieser Tage (erforderlich bei einem Datum)",
+  periodZoneNeeded:
+    "Wählen Sie die Zeitzone der angegebenen Tage. Es wurde nichts gespeichert.",
   consentOptOutBox:
     "Nationaler Widerspruch gegen die Datennutzung (Sekundärnutzung wird abgelehnt; nur von diesem Dienst geführt)",
   consentOptOut:

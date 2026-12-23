@@ -1047,6 +1047,9 @@ export const KO: Strings = {
     "민감 표시(선택하지 않으면 모두. 허용은 기록에 붙은 모든 표시를 지정해야 함)",
   consentFrom: "시작(YYYY-MM-DD, 선택)",
   consentUntil: "종료(YYYY-MM-DD, 선택)",
+  periodZone: "이 날짜들의 시간대(날짜를 입력하면 필수)",
+  periodZoneNeeded:
+    "입력한 날짜의 시간대를 선택하세요. 아무것도 저장되지 않았습니다.",
   consentOptOutBox: "국가 데이터 옵트아웃(2차 이용 거부. 이 서비스에서만 보관)",
   consentOptOut: "국가 데이터 옵트아웃(이 서비스에서만 보관)",
   consentNoProvisions: "조항 없음",

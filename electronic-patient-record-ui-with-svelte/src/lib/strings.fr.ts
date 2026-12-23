@@ -1082,6 +1082,9 @@ export const FR: Strings = {
     "Étiquettes sensibles (aucune cochée = toutes ; une autorisation doit nommer chaque étiquette d'un dossier)",
   consentFrom: "À partir du (AAAA-MM-JJ, facultatif)",
   consentUntil: "Jusqu'au (AAAA-MM-JJ, facultatif)",
+  periodZone: "Fuseau horaire de ces jours (obligatoire avec une date)",
+  periodZoneNeeded:
+    "Choisissez le fuseau horaire des jours indiqués. Rien n'a été enregistré.",
   consentOptOutBox:
     "Exclusion nationale des données (l'usage secondaire est refusé ; détenue par ce service uniquement)",
   consentOptOut:

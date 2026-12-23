@@ -1073,6 +1073,9 @@ export const PT: Strings = {
     "Rótulos sensíveis (nenhum marcado = qualquer; uma permissão deve nomear todos os rótulos de um registro)",
   consentFrom: "De (AAAA-MM-DD, opcional)",
   consentUntil: "Até (AAAA-MM-DD, opcional)",
+  periodZone: "Fuso horário destes dias (obrigatório com uma data)",
+  periodZoneNeeded:
+    "Escolha o fuso horário dos dias que indicou. Nada foi guardado.",
   consentOptOutBox:
     "Exclusão nacional de dados (o uso secundário é recusado; mantida só por este serviço)",
   consentOptOut: "Exclusão nacional de dados (mantida só por este serviço)",

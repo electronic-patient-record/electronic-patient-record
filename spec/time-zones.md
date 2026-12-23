@@ -14,6 +14,7 @@
 | Setting (`site.rs`) | One `EPR_SITE_TIME_ZONE` for the whole service; unset or blank is UTC for counting and showing, and no time can be typed (CQ-48) | There is nowhere to say that a clinic, team, clinician or patient is elsewhere |
 | Banner age, task due days, referral suspicion due days | The calendar day in that one zone; one list of holidays | An age or a due day may be a day out; another place's holidays are not skipped |
 | "Not in the future", for a date of death and the day a refusal of treatment was made or confirmed | The day in that one zone, since 2026-12-23 (AD-8); before, the day in UTC, so a correct entry just after midnight in summer time was refused. A time is judged against now, with five minutes for a clock that is fast (AD-28) | A place in a later zone may have its day refused |
+| The first and last day of a consent, of one of its provisions, and of a care relationship; a proxy's last day | **The zone that the person recording it chose**, kept with the days, since 2026-12-23 (AD-9, decided by the maintainer). Nothing is chosen for them, and days in force with no zone are refused. Recorded before that, the days are UTC's, and the page says so | Each is right in its own zone. Whoever records it must choose the right one, and nothing checks that it is where the patient or the place of care is |
 | Feed health windows (day, evening, weekend) | That one zone | A feed from elsewhere is judged by the wrong working day |
 | Some times shown (break-glass, "no known allergies", refused HL7 messages) | That one zone, with UTC beside it | The zone named may be neither the reader's nor the place of care |
 | The patient's access log | The reader's own zone | |
@@ -32,7 +33,7 @@ This list is from reading for where the site's zone and typed times are used. It
 
 ## To decide
 
-- **OQ-TZ1.** Which zone does each calendar rule follow: the patient's, the place of care's, or the responsible team's? Age, due days, medication times and consent expiry may differ. (clinical lead, Clinical Safety Officer)
+- **OQ-TZ1.** Which zone does each calendar rule follow: the patient's, the place of care's, or the responsible team's? Age, due days and medication times may differ. (clinical lead, Clinical Safety Officer) **Answered in part 2026-12-23 by the maintainer:** the days of a consent and of a care relationship are in the zone that the practitioner recording them states. The rest is open.
 - **OQ-TZ2.** In which zone is a typed time read, and how does the form say so, when clinician and patient are in different zones? (clinical lead)
 - **OQ-TZ3.** How are places and their zones and holidays listed, and who keeps them? (maintainer, operations)
 
