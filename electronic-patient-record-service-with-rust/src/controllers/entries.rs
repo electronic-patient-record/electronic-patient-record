@@ -482,7 +482,7 @@ pub(super) async fn update<R: Entry>(
         };
         let action = (needed, Action::Update);
         let caller = Caller::gate::<R>(&ctx, &agent, &subject, &headers, &patient, action).await?;
-        let viewer = caller.decider.viewer();
+        let viewer = caller.decider.writer();
         let mut tx = begin(&ctx.pool()).await?;
         let result = store::update(
             &mut *tx,
@@ -550,7 +550,7 @@ pub(super) async fn relabel<R: Entry>(
     let write = async {
         let action = (policy::Action::Update, Action::Update);
         let caller = Caller::gate::<R>(&ctx, &agent, &subject, &headers, &patient, action).await?;
-        let viewer = caller.decider.viewer();
+        let viewer = caller.decider.writer();
         let mut tx = begin(&ctx.pool()).await?;
         let actor = caller.decider.actor();
         let result =

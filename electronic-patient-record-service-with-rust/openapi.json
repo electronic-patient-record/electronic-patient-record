@@ -2091,6 +2091,38 @@
         ],
         "type": "object"
       },
+      "ClosedTask": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Task"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "done",
+                  "cancelled"
+                ],
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "version",
+              "status"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "The task as closed. For a patient who refuses disclosure to the caller, its id, version and status only: a refusal closes looking and not writing."
+      },
       "ConsentList": {
         "properties": {
           "consents": {
@@ -23742,7 +23774,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Task"
+                  "$ref": "#/components/schemas/ClosedTask"
                 }
               }
             },

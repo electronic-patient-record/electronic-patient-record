@@ -1208,6 +1208,15 @@ fn approved_source_schema() -> Value {
 fn task_schema_list(event: &Value) -> Value {
     let rule_source = rule_source_schema();
     json!({
+        "ClosedTask": {
+            "description": "The task as closed. For a patient who refuses disclosure to the caller, its id, version and status only: a refusal closes looking and not writing.",
+            "anyOf": [
+                {"$ref": "#/components/schemas/Task"},
+                {"type": "object", "additionalProperties": false, "required": ["id", "version", "status"], "properties": {
+                    "id": {"type": "string"}, "version": {"type": "integer"},
+                    "status": {"type": "string", "enum": ["done", "cancelled"]}}}
+            ]
+        },
         "Task": {
             "type": "object",
             "required": ["id", "version", "patient_id", "rule", "rule_version", "team", "status", "title", "due_on",
@@ -3377,7 +3386,7 @@ const BODIES: &[(&str, &str, &str, &str, &str, &str)] = &[
         "/api/tasks/{task_id}/close",
         "CloseTask",
         "200",
-        "Task",
+        "ClosedTask",
         "Error",
     ),
     (

@@ -273,7 +273,7 @@ async fn a_consent_that_names_a_label_decides_for_the_entries_that_carry_it() {
     let admin = token("clinical-admin", 0x10);
     let (doctor, urgent) = (token("clinician", 0x11), token("clinician", 0x12));
 
-    request_with::<App, _, _>(&settings, |server, _ctx| async move {
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
         let server = &server;
         let call = |method: &'static str, token: &str, path: String, body: Value| {
             let (h, v) = bearer(token);
@@ -370,6 +370,34 @@ async fn a_consent_that_names_a_label_decides_for_the_entries_that_carry_it() {
         assert_eq!(sees(&urgent).await, (true, false));
         let (_, text) = get(&doctor, url.clone()).await;
         assert!(text.contains("\"withheld\":1"), "{text}");
+        // Whoever wrote the withheld entry can still correct it by its id, and is told none of its labels (OQ-DR14); they
+        // cannot lift the label unseen.
+        let entry: String = sqlx::query_scalar(
+            "SELECT problem_id::text FROM problem_current WHERE patient_id = $1::uuid AND body::text LIKE '%BANDICOOT%'",
+        )
+        .bind(&pid)
+        .fetch_one(&ctx.pool())
+        .await
+        .unwrap();
+        let (status, text) = call(
+            "POST",
+            &doctor,
+            format!("{url}/{entry}/labels"),
+            json!({ "act": "lift", "label": "HIV", "basis": "patient-asked", "reason": "r" }),
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{text}");
+        let (status, text) = call(
+            "PUT",
+            &doctor,
+            format!("{url}/{entry}"),
+            json!({ "record": { "title": "corrected", "certainty": "confirmed", "status": "active" },
+                "expected_version": 1, "reason": "misheard" }),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        assert!(text.contains("\"labels\":[]") && !text.contains("HIV"), "{text}");
+        assert_eq!(sees(&doctor).await, (true, false));
     })
     .await;
 }

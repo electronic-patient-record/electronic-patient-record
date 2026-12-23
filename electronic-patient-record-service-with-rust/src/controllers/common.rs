@@ -185,6 +185,17 @@ impl Decider {
         &self,
         labels: std::collections::BTreeSet<policy::Label>,
     ) -> policy::Decision {
+        self.decision(labels, true)
+    }
+
+    /// The decision for an entry with these labels: to read it, or, with `refusals` false, to change it by its id. A refusal
+    /// of disclosure closes looking and not writing (OQ-DR14), so it counts only for the first; a label that hides the
+    /// entry from this person's role counts for both.
+    fn decision(
+        &self,
+        labels: std::collections::BTreeSet<policy::Label>,
+        refusals: bool,
+    ) -> policy::Decision {
         if !self.enforced {
             return policy::Decision::Allow(vec![policy::Obligation::Audit]);
         }
@@ -200,6 +211,11 @@ impl Decider {
             &ctx,
         )
         .consent;
+        let consent = if consent == Consent::Deny && !refusals {
+            Consent::NotRecorded
+        } else {
+            consent
+        };
         policy::evaluate(&policy::Request {
             subject: self.subject.clone(),
             resource: self.resource,
@@ -223,6 +239,12 @@ impl Decider {
             || crate::masking::told(&self.subject.roles, self.relationship)
             || crate::masking::emergency(&self.decide(std::collections::BTreeSet::new()));
         crate::entries_store::Viewer::new(|labels| self.decide(labels), told)
+    }
+
+    /// Who a change is by: they read what [`Decider::viewer`] shows, and may change what only a refusal withholds.
+    pub(super) fn writer(&self) -> crate::entries_store::Viewer<'_> {
+        self.viewer()
+            .changing(|labels| self.decision(labels, false))
     }
 
     /// Flag every audit row of this request from here, if the viewer was shown anything only because of break-the-glass.

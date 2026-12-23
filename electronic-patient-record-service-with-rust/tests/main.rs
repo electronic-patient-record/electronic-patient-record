@@ -253,6 +253,8 @@ mod referral_worklist;
 mod referrals_store;
 #[path = "refusal_census.rs"]
 mod refusal_census;
+#[path = "refusal_writes.rs"]
+mod refusal_writes;
 #[path = "relationships_store.rs"]
 mod relationships_store;
 #[path = "relative_history_census.rs"]

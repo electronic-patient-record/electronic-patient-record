@@ -1641,6 +1641,34 @@ mod tests {
         assert_eq!(evaluate(&r), Decision::Allow(vec![Obligation::Audit]));
     }
 
+    /// A refusal of disclosure closes looking and never writing, for every role, kind of record and relationship (OQ-DR14).
+    #[test]
+    fn a_refusal_of_disclosure_changes_no_decision_to_write() {
+        let mut writes = 0_u64;
+        for role in Role::ALL {
+            for resource in Resource::ALL {
+                for action in Action::ALL.into_iter().filter(|a| !a.reads()) {
+                    for relationship in [
+                        Relationship::None,
+                        Relationship::CareTeam,
+                        Relationship::ActiveEncounter,
+                        Relationship::SelfPatient,
+                        Relationship::Proxy,
+                    ] {
+                        let mut r = request(role, resource, action);
+                        r.relationship = relationship;
+                        r.consent = Consent::NotRecorded;
+                        let before = evaluate(&r);
+                        r.consent = Consent::Deny;
+                        assert_eq!(evaluate(&r), before, "{role:?} {resource:?} {action:?}");
+                        writes += u64::from(before.allowed());
+                    }
+                }
+            }
+        }
+        assert!(writes > 100, "only {writes} writes were allowed at all");
+    }
+
     #[test]
     fn labels_mask_for_roles_not_on_the_list() {
         let mut r = request(Role::Pharmacist, Resource::Condition, Action::Read);

@@ -296,6 +296,8 @@ pub struct StoredAt<R> {
 /// Who a read is for.
 pub struct Viewer<'a> {
     decide: Box<dyn Fn(BTreeSet<Label>) -> Decision + Send + Sync + 'a>,
+    /// The decision for an entry they change, where it differs from the one to read it.
+    change: Option<Box<dyn Fn(BTreeSet<Label>) -> Decision + Send + Sync + 'a>>,
     told: bool,
     emergency: AtomicBool,
 }
@@ -317,9 +319,36 @@ impl<'a> Viewer<'a> {
     ) -> Viewer<'a> {
         Viewer {
             decide: Box::new(decide),
+            change: None,
             told,
             emergency: AtomicBool::new(false),
         }
+    }
+
+    /// The same viewer, who may change an entry that `change` allows though `decide` does not show it: a refusal of
+    /// disclosure closes reading, and never writing (OQ-DR14).
+    #[must_use]
+    pub fn changing(
+        mut self,
+        change: impl Fn(BTreeSet<Label>) -> Decision + Send + Sync + 'a,
+    ) -> Viewer<'a> {
+        self.change = Some(Box::new(change));
+        self
+    }
+
+    /// Whether they may change an entry with these labels, whose id they gave.
+    fn may_change(&self, labels: &[String]) -> bool {
+        let decide = self.change.as_ref().unwrap_or(&self.decide);
+        let masked = masking::mask(
+            [()],
+            |()| "",
+            |()| Labels::read(labels.iter().map(String::as_str)),
+            decide,
+            false,
+        );
+        self.emergency
+            .fetch_or(masked.by_emergency, Ordering::SeqCst);
+        !masked.shown.is_empty()
     }
 
     /// One from whom nothing with a readable label is withheld. For tests: no route uses it.
@@ -773,7 +802,7 @@ pub struct Change<'a, R> {
 }
 
 /// Append version `expected_version + 1`. A mistake is entered in error, which is final. Call it inside a transaction,
-/// as [`create`].
+/// as [`create`]. An entry the writer may change and may not read ([`Viewer::changing`]) is answered with no labels named.
 ///
 /// # Errors
 ///
@@ -796,10 +825,9 @@ pub async fn update<R: Entry>(
     lock::<R>(&mut *db, &patient.id).await?;
     let all = every::<R>(&mut *db, &patient.id).await?;
     let view = View::of(all.clone(), viewer);
-    let now = view
-        .entries
+    let now = all
         .iter()
-        .find(|s| s.id == entry_id)
+        .find(|s| s.id == entry_id && viewer.may_change(&s.labels))
         .ok_or(StoreError::NotFound)?;
     if now.version != change.expected_version {
         return Err(StoreError::Conflict {
@@ -813,11 +841,7 @@ pub async fn update<R: Entry>(
     }
     // The rules see what the writer sees, so that a refusal does not tell of an entry withheld from them.
     refuse(sent.faults_in(Some(&entry_id), &view.entries))?;
-    let stored = all
-        .iter()
-        .find(|s| s.id == entry_id)
-        .ok_or(StoreError::NotFound)?;
-    let record = sent.keeping(&stored.record, &view.withheld);
+    let record = sent.keeping(&now.record, &view.withheld);
     let next = crate::store::next_version(change.expected_version)?;
     // A concurrent writer took this version: the primary key refuses the second (CQ-12).
     let insert = format!(
@@ -839,7 +863,11 @@ pub async fn update<R: Entry>(
         crate::store::Appended::Row(row) => {
             let written: Stored<R> = row_to(&row)?;
             Ok(Stored {
-                labels: now.labels.clone(),
+                labels: if view.withheld.contains(&entry_id) {
+                    Vec::new()
+                } else {
+                    now.labels.clone()
+                },
                 record: written.record.shown(&view.withheld),
                 ..written
             })
@@ -899,7 +927,8 @@ impl From<StoreError> for LabelError {
     }
 }
 
-/// Add or lift a label of an entry that `viewer` may have. Call it inside a transaction, as [`create`]: it holds the lock
+/// Add a label to an entry that `viewer` may change, or lift one from an entry they may also read: a label is not lifted
+/// unseen. Call it inside a transaction, as [`create`]: it holds the lock
 /// on the patient's list. Returns the entry's id and the patient record it is on.
 ///
 /// # Errors
@@ -918,11 +947,16 @@ pub async fn relabel<R: Entry>(
     let entry_id = ids::uuid(entry_id).ok_or(StoreError::NotFound)?;
     let patient = patients_store::current(&mut *db, patient_id).await?;
     lock::<R>(&mut *db, &patient.id).await?;
-    let view = View::of(every::<R>(&mut *db, &patient.id).await?, viewer);
-    let entry = view
-        .entries
+    let all = every::<R>(&mut *db, &patient.id).await?;
+    let view = View::of(all.clone(), viewer);
+    let adds = matches!(change, LabelChange::Add { .. });
+    let entry = all
         .iter()
-        .find(|s| s.id == entry_id)
+        .find(|s| {
+            s.id == entry_id
+                && viewer.may_change(&s.labels)
+                && (adds || !view.withheld.contains(&entry_id))
+        })
         .ok_or(StoreError::NotFound)?;
     let linked = links::linked_ids(&mut *db, &patient.id).await?;
     let history: Vec<labelling::Act> = acts::<R>(&mut *db, &linked)

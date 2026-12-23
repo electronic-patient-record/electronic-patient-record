@@ -281,8 +281,17 @@ fn only_the_three_lists_ask_the_decision_with_labels() {
         !handlers.contains("Viewer::"),
         "a handler makes its own viewer"
     );
+    // Two of them change an entry by its id: a refusal of disclosure withholds it from reading only (OQ-DR14), and a label
+    // from both.
+    let writers = handlers.matches("caller.decider.writer()").count();
+    assert_eq!(writers, 2, "only `update` and `relabel` change an entry");
     assert_eq!(
-        handlers.matches("caller.decider.viewer()").count(),
+        common.matches("self.decision(labels, false)").count(),
+        1,
+        "only a change is decided without the patient's refusal"
+    );
+    assert_eq!(
+        handlers.matches("caller.decider.viewer()").count() + writers,
         handlers.matches("Caller::gate::<R>(").count(),
         "each handler reads for its caller"
     );

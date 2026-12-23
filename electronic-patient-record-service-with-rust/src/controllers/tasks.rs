@@ -285,7 +285,8 @@ fn rule_source(rules: &[task_rules::Rule], id: &str, version: i32) -> serde_json
 }
 
 /// `POST /api/tasks/{task_id}/close`: a person closes a task of a team whose role they hold, at the version read,
-/// with a reason. Another team's task is a 403; a closed task or a blank reason a 422; a stale version a 409.
+/// with a reason. Another team's task is a 403; a closed task or a blank reason a 422; a stale version a 409. A patient's
+/// refusal of disclosure does not stop it (OQ-DR14): the answer then says that the task is closed, and nothing in it.
 async fn close(
     State(ctx): State<AppContext>,
     Extension(agent): Extension<Agent>,
@@ -327,6 +328,7 @@ async fn close(
         )
         .await;
     }
+    let mut withheld = false;
     if crate::auth::authentication_enforced() {
         let verdicts = match consent_verdicts(
             &ctx.pool(),
@@ -340,19 +342,9 @@ async fn close(
             Ok(v) => v,
             Err(r) => return r.into_response(),
         };
-        if verdicts
+        withheld = verdicts
             .get(&task.patient_id.to_lowercase())
-            .is_some_and(|v| v.consent == Consent::Deny)
-        {
-            return refuse(
-                &ctx,
-                &agent,
-                purpose,
-                Action::Update,
-                serde_json::json!({ "task": task.id, "team": task.team, "refused": "consent_denied" }),
-            )
-            .await;
-        }
+            .is_some_and(|v| v.consent == Consent::Deny);
     }
     let mut tx = match begin(&ctx.pool()).await {
         Ok(t) => t,
@@ -390,6 +382,12 @@ async fn close(
             }
             if let Err(r) = commit(tx).await {
                 return r.into_response();
+            }
+            if withheld {
+                return Json(serde_json::json!({
+                    "id": closed.id, "version": closed.version, "status": closed.status,
+                }))
+                .into_response();
             }
             Json(closed).into_response()
         }

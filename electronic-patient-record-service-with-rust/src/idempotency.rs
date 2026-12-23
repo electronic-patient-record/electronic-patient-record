@@ -173,7 +173,8 @@ async fn audit_replay_mw(State(gate): State<Gate>, req: Request, next: Next) -> 
         )
         .await
     {
-        return refused.into_response();
+        // The write was done, by this caller, under this key. Not saying so would have staff write it a second time.
+        return refused.with("already_written", true).into_response();
     }
     let patient_ref = patient.map(|id| format!("Patient/{id}"));
     let agent = agent.0;

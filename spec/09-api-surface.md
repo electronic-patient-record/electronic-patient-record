@@ -96,7 +96,9 @@ whether the caller could **read** that kind of record. If the refusal closes it,
 Under `/fhir` it has no body, and the `ETag` says the version. The status is the same, so a client knows that the write was made.
 When the decision cannot be made, the answer is cut in the same way. A FHIR update that sends `deceased` is refused whether or not
 it is right, so that a death cannot be learnt by guessing. `POST …/printed` says what somebody had on the screen, so it is refused
-as a read is. `tests/refusal_census.rs` drives every write route. **Not covered:** a rule that turns a change down can hint at what is
+as a read is. An entry is changed by the id its writer gives, and one that a security label hides from their role is still a
+404. Closing a task answers its id, version and status only. A keyed create sent again is a 403 with `already_written: true`.
+`tests/refusal_writes.rs` and `tests/refusal_census.rs` drive every write route. **Not covered:** a rule that turns a change down can hint at what is
 there, such as "2 problem(s) name this as their cause". What a blind write costs is hazard H-108, and what is still lost is H-107.
 A shared record, where the patient's choice about additions would apply, does not exist here.
 
