@@ -6,8 +6,8 @@
 #
 # The server side of the UI is a back-end for the browser (sign-in, session cookie, a proxy to the API),
 # so it needs to know where the API is: EPR_API_URL.
-# Behind a TLS-terminating proxy, have it send X-Forwarded-Proto: https (container-server.mjs explains why);
-# with no proxy the server treats requests as plain http.
+# Behind a TLS-terminating proxy, have it send X-Forwarded-Proto: https and set EPR_TRUST_FORWARDED_PROTO=true
+# (container-server.mjs explains why); otherwise that header is ignored and requests are taken as plain http.
 # The Node version equals `engines.node` in package.json.
 
 FROM docker.io/library/node:26-slim AS builder

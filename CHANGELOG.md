@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - The clinician UI's container stops cleanly, and three notes are corrected (AD-34)
+
+- **Changed:** The UI's server took no notice of a stop signal, and in a container a process with no handler for it is not stopped by it: each stop waited until it was killed, and cut off what was being answered. It now takes no new connections, finishes what it is answering, and leaves after 8 seconds at most. Three notes said what was not so: how the container learns the original protocol, which test covers the style rule, and that the example compose file sets the two settings for a cookie over plain HTTP (it sets neither).
+- **Clinical risk:** None for clinical data. A save in progress at a stop is more likely to be answered.
+- **Not done / not verified:** Tested as a process with a stand-in for the built app, not in a container. The other parts of AD-34 are in the commits for AD-8 and AD-15.
+
 ## 2026-12-23 - Seven more current views are read through an index (AD-12)
 
 - **Changed:** Seven `*_current` views picked the latest version of every record in the table before they looked for one patient's, so opening a chart took longer with every patient added. Migration 61 writes them as the others are, a version with no later version, and adds an index on the sign-offs of results by patient. A test reads the plan of 17 views asked for one patient, and fails if any builds every record first.

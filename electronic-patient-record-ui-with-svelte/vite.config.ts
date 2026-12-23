@@ -26,7 +26,7 @@ export default defineConfig({
           // 2026-10-18 by removing the old blanket 'unsafe-inline': every
           // route reported exactly this one violation and nothing else (no Lily
           // widget or page sets a style attribute). If SvelteKit changes that
-          // string, tests/e2e/security-headers.spec.ts fails on every route;
+          // string, tests/e2e/smoke.spec.ts fails on every route;
           // recompute with: printf '%s' '<style value>' | openssl dgst -sha256 -binary | base64
           "style-src-attr": [
             "unsafe-hashes",
