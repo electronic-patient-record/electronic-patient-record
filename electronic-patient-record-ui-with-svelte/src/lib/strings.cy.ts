@@ -780,6 +780,15 @@ export const CY: Strings = {
     "Dim arwyddion hanfodol wedi'u cofnodi yn y system hon. Nid yw hyn yn golygu na chymerwyd rhai.",
   writtenUnseen:
     "Ysgrifennwyd gan rywun na allai weld y cofnod. Gall ailadrodd neu wrth-ddweud yr hyn sydd yma.",
+  consentTell:
+    "Dywedwch wrth y claf: mae hyn yn atal pobl rhag edrych. Gall staff sy'n trin y claf ysgrifennu yn y cofnod o hyd, ac mae'r hyn y maent yn ei ysgrifennu ar gau i'r un bobl.",
+  consentToldAsk: "A ddywedwyd hyn wrth y claf?",
+  consentNotTold:
+    "Nid yw wedi'i gofnodi y dywedwyd wrth y claf y gall staff ysgrifennu o hyd.",
+  consentToldNow: "Cofnodi y dywedwyd wrth y claf",
+  ownRefusalTitle: "Rydych wedi gwrthod gadael i rai pobl weld eich cofnod",
+  ownRefusal:
+    "Mae hyn yn atal y bobl hynny rhag edrych. Gall staff sy'n eich trin ysgrifennu yn eich cofnod o hyd, ac mae'r hyn y maent yn ei ysgrifennu ar gau i'r un bobl.",
   writeUnseen:
     "Mae'r claf wedi gwrthod i hyn gael ei ddangos i chi. Gallwch gofnodi o hyd. Efallai fod rhywbeth na allwch ei weld eisoes wedi'i gofnodi.",
   vitalsNotShown:

@@ -58,6 +58,7 @@ fn deny_research() -> ConsentRecord {
         period: None,
         in_emergency: consent::InEmergency::NotSaid,
         in_private: consent::InPrivate::NotSaid,
+        writing_explained: consent::WritingExplained::NotSaid,
     }
 }
 
@@ -572,12 +573,17 @@ async fn a_refusal_keeps_what_it_says_of_an_emergency_and_an_old_body_reads_as_n
     let said = ConsentRecord {
         in_emergency: consent::InEmergency::DoesNotHold,
         in_private: consent::InPrivate::Yes,
+        writing_explained: consent::WritingExplained::Yes,
         ..deny_research()
     };
     let stored = store::create(&db, &p, "admin", None, &said).await.unwrap();
     let back = store::current(&db, &p, &stored.id).await.unwrap();
     assert_eq!(back.consent.in_emergency, consent::InEmergency::DoesNotHold);
     assert_eq!(back.consent.in_private, consent::InPrivate::Yes);
+    assert_eq!(
+        back.consent.writing_explained,
+        consent::WritingExplained::Yes
+    );
     // A body written before DR-2, with neither field, reads as not said.
     let old = sqlx::query(
         "INSERT INTO consent_versions (consent_id, version, patient_id, author, status, body)
@@ -592,4 +598,8 @@ async fn a_refusal_keeps_what_it_says_of_an_emergency_and_an_old_body_reads_as_n
     let old = store::current(&db, &p, &id).await.unwrap();
     assert_eq!(old.consent.in_emergency, consent::InEmergency::NotSaid);
     assert_eq!(old.consent.in_private, consent::InPrivate::NotSaid);
+    assert_eq!(
+        old.consent.writing_explained,
+        consent::WritingExplained::NotSaid
+    );
 }

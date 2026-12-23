@@ -24,6 +24,7 @@
     PROXY_SCOPES,
     proxyTerms,
     PURPOSES,
+    refusesDisclosure,
     RELATIONSHIP_KINDS,
     relationshipRecord,
     RESOURCES,
@@ -248,6 +249,22 @@
     await settle(res, (m) => (consentMessage = m), loadConsents);
   }
 
+  /** The patient has now been told what their refusal does not stop (DR-13): the refusal itself stays as it is. */
+  async function told(c: StoredConsent) {
+    await con.run(async () => {
+      consentMessage = null;
+      const res = await call(
+        "PUT",
+        `/api/patients/${c.patient_id}/consents/${c.id}`,
+        {
+          consent: { ...c.consent, writing_explained: "yes" },
+          expected_version: c.version,
+        },
+      );
+      await settle(res, (m) => (consentMessage = m), loadConsents);
+    });
+  }
+
   async function changeConsent(
     c: StoredConsent,
     status: "inactive" | "entered-in-error",
@@ -451,6 +468,16 @@
             <strong>{TEXT.consentStatuses[c.consent.status]}</strong>
             · {describeConsent(c.consent)}
             {#if c.from_merged_record}({TEXT.refusalFromMerged}){/if}
+            {#if refusesDisclosure(c.consent) && c.consent.writing_explained !== "yes"}
+              <p>{TEXT.consentNotTold}</p>
+              <button
+                disabled={con.on}
+                type="button"
+                onclick={() => void told(c)}
+              >
+                {TEXT.consentToldNow}
+              </button>
+            {/if}
             {#if changing?.id === c.id}
               {@const to = changing.to}
               {@const name =
@@ -539,6 +566,20 @@
           () => cform.zone,
           (z) => (cform.zone = z),
         )}
+        {#if cform.effect === "deny"}
+          <p id="c-tell">{TEXT.consentTell}</p>
+          <label for="c-told">{TEXT.consentToldAsk}</label>
+          <select
+            id="c-told"
+            aria-describedby="c-tell"
+            required
+            bind:value={cform.told}
+          >
+            <option value="">{TEXT.raiseChoose}</option>
+            <option value="yes">{TEXT.emKnown.yes}</option>
+            <option value="no">{TEXT.emKnown.no}</option>
+          </select>
+        {/if}
       {/if}
       <label for="c-why">{TEXT.consentWhy}</label>
       <input id="c-why" bind:value={consentWhy} autocomplete="off" />

@@ -783,6 +783,16 @@ export const DE: Strings = {
     "Keine Vitalwerte in diesem System erfasst. Das heißt nicht, dass keine gemessen wurden.",
   writtenUnseen:
     "Von jemandem geschrieben, der die Akte nicht sehen konnte. Es kann wiederholen, was hier steht, oder ihm widersprechen.",
+  consentTell:
+    "Sagen Sie der Patientin oder dem Patienten: Dies verhindert das Einsehen. Behandelndes Personal kann weiterhin in die Akte schreiben, und was es schreibt, bleibt für dieselben Personen gesperrt.",
+  consentToldAsk: "Wurde dies der Patientin oder dem Patienten gesagt?",
+  consentNotTold:
+    "Es ist nicht vermerkt, dass der Patientin oder dem Patienten gesagt wurde, dass das Personal weiterhin schreiben kann.",
+  consentToldNow: "Vermerken, dass es gesagt wurde",
+  ownRefusalTitle:
+    "Sie haben abgelehnt, dass bestimmte Personen Ihre Akte sehen",
+  ownRefusal:
+    "Dies verhindert, dass diese Personen sie einsehen. Personal, das Sie behandelt, kann weiterhin in Ihre Akte schreiben, und was es schreibt, bleibt für dieselben Personen gesperrt.",
   writeUnseen:
     "Die Patientin oder der Patient hat abgelehnt, dass Ihnen dies gezeigt wird. Sie können trotzdem dokumentieren. Möglicherweise ist bereits etwas dokumentiert, das Sie nicht sehen können.",
   vitalsNotShown:

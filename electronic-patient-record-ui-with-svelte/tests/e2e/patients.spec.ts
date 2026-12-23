@@ -2715,6 +2715,13 @@ test("an administrator records and ends a care relationship, and records and wit
   const zone = consentForm.getByLabel(/^Time zone of these days/);
   await expect(zone).toHaveValue("");
   await consentForm.getByLabel(/^From/).fill("2026-12-23");
+  // Whether the patient was told that staff can still write is asked, and not chosen beforehand (DR-13).
+  const told = consentForm.getByLabel("Was the patient told this?");
+  await expect(told).toHaveValue("");
+  await page.getByRole("button", { name: "Record consent" }).click();
+  await expect(told).toBeFocused();
+  expect(sent).toHaveLength(2);
+  await told.selectOption("no");
   await page.getByRole("button", { name: "Record consent" }).click();
   await expect(
     page.getByText("Choose the time zone of the days you gave."),
@@ -2726,6 +2733,10 @@ test("an administrator records and ends a care relationship, and records and wit
     page.getByText(
       "Deny: receptionist · for any purpose · any record · any label",
     ),
+  ).toBeVisible();
+  expect(sent[2].body.consent.writing_explained).toBe("no");
+  await expect(
+    page.getByRole("button", { name: "Record that they were told" }),
   ).toBeVisible();
   expect(sent[2].body.consent.provisions[0].actors).toEqual(["receptionist"]);
   expect(sent[2].body.consent.provisions[0].period).toEqual({
@@ -6435,6 +6446,7 @@ test("two clicks at once on record relationship, and on record consent, send one
   });
   await page.goto(`/en-001/patients/${ANN.id}/access`);
   await page.getByLabel(/^Person/).fill("sub-1");
+  await page.getByLabel("Was the patient told this?").selectOption("yes");
   const addRel = page.getByRole("button", { name: "Record relationship" });
   const addConsent = page.getByRole("button", { name: "Record consent" });
   // Two clicks in one task, before the page can redraw the button as disabled: only the guard in code stops these.

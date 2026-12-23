@@ -768,6 +768,15 @@ export const PT: Strings = {
     "Nenhum sinal vital registrado neste sistema. Isto não significa que nenhum tenha sido medido.",
   writtenUnseen:
     "Escrito por alguém que não podia ver o prontuário. Pode repetir ou contradizer o que está aqui.",
+  consentTell:
+    "Diga ao paciente: isto impede que as pessoas consultem. A equipe que o trata ainda pode escrever no prontuário, e o que escrever fica fechado para as mesmas pessoas.",
+  consentToldAsk: "Isto foi dito ao paciente?",
+  consentNotTold:
+    "Não está registrado que o paciente foi informado de que a equipe ainda pode escrever.",
+  consentToldNow: "Registrar que foi informado",
+  ownRefusalTitle: "Você recusou que algumas pessoas vejam o seu prontuário",
+  ownRefusal:
+    "Isto impede que essas pessoas o consultem. A equipe que trata você ainda pode escrever no seu prontuário, e o que escrever fica fechado para as mesmas pessoas.",
   writeUnseen:
     "O paciente recusou que isto lhe seja mostrado. Ainda assim, pode registar. Pode já estar registado algo que não consegue ver.",
   vitalsNotShown:

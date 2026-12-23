@@ -2288,6 +2288,14 @@
               "inactive",
               "entered-in-error"
             ]
+          },
+          "writing_explained": {
+            "description": "For a refusal: whether the patient was told that it closes looking, and that staff who treat them can still write (DR-13). Optional; not-said when absent. Decides nothing.",
+            "enum": [
+              "yes",
+              "no",
+              "not-said"
+            ]
           }
         },
         "required": [

@@ -687,6 +687,14 @@ export const ZH_TW: Strings = {
   vitalRangeInvalid: "範圍的每一端請填寫數字，或留空。",
   vitalsNone: "此係統中沒有生命體徵記錄。這並不表示沒有測量過。",
   writtenUnseen: "由無法查看紀錄的人填寫。內容可能與此處已有的重複或矛盾。",
+  consentTell:
+    "請告訴病人：這會阻止他人查看。為其治療的工作人員仍可在紀錄中填寫，所填寫的內容對同樣的人保持關閉。",
+  consentToldAsk: "是否已告訴病人？",
+  consentNotTold: "沒有紀錄顯示已告訴病人工作人員仍可填寫。",
+  consentToldNow: "記錄已告知病人",
+  ownRefusalTitle: "您已拒絕讓某些人查看您的紀錄",
+  ownRefusal:
+    "這會阻止這些人查看。為您治療的工作人員仍可在您的紀錄中填寫，所填寫的內容對同樣的人保持關閉。",
   writeUnseen:
     "患者已拒絕向您顯示此內容。您仍可以記錄。可能已有您看不到的記錄。",
   vitalsNotShown: "生命體徵不向您的角色顯示。這並不表示沒有記錄。",

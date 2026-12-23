@@ -754,6 +754,15 @@ export const VI: Strings = {
     "Không có dấu hiệu sinh tồn nào được ghi nhận trong hệ thống này. Điều này không có nghĩa là chưa đo.",
   writtenUnseen:
     "Do người không xem được hồ sơ viết. Nội dung có thể lặp lại hoặc mâu thuẫn với những gì có ở đây.",
+  consentTell:
+    "Hãy cho bệnh nhân biết: điều này ngăn người khác xem. Nhân viên điều trị vẫn có thể ghi vào hồ sơ, và những gì họ ghi cũng đóng đối với chính những người đó.",
+  consentToldAsk: "Bệnh nhân đã được cho biết điều này chưa?",
+  consentNotTold:
+    "Chưa có ghi nhận rằng bệnh nhân đã được cho biết nhân viên vẫn có thể ghi.",
+  consentToldNow: "Ghi nhận rằng bệnh nhân đã được cho biết",
+  ownRefusalTitle: "Bạn đã từ chối cho một số người xem hồ sơ của mình",
+  ownRefusal:
+    "Điều này ngăn những người đó xem. Nhân viên điều trị cho bạn vẫn có thể ghi vào hồ sơ của bạn, và những gì họ ghi cũng đóng đối với chính những người đó.",
   writeUnseen:
     "Bệnh nhân đã từ chối cho quý vị xem nội dung này. Quý vị vẫn có thể ghi nhận. Có thể đã có nội dung được ghi nhận mà quý vị không thấy được.",
   vitalsNotShown:

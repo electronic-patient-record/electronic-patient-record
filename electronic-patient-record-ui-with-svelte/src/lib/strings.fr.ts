@@ -773,6 +773,16 @@ export const FR: Strings = {
     "Aucun signe vital enregistré dans ce système. Cela ne signifie pas qu'aucun n'a été relevé.",
   writtenUnseen:
     "Écrit par une personne qui ne pouvait pas voir le dossier. Cela peut répéter ou contredire ce qui figure ici.",
+  consentTell:
+    "Dites au patient : cela empêche de consulter. Le personnel qui le soigne peut toujours écrire dans le dossier, et ce qu’il écrit reste fermé aux mêmes personnes.",
+  consentToldAsk: "Cela a-t-il été dit au patient ?",
+  consentNotTold:
+    "Il n’est pas enregistré que le patient a été informé que le personnel peut toujours écrire.",
+  consentToldNow: "Enregistrer qu’il en a été informé",
+  ownRefusalTitle:
+    "Vous avez refusé que certaines personnes voient votre dossier",
+  ownRefusal:
+    "Cela empêche ces personnes de le consulter. Le personnel qui vous soigne peut toujours écrire dans votre dossier, et ce qu’il écrit reste fermé aux mêmes personnes.",
   writeUnseen:
     "Le patient a refusé que ceci vous soit montré. Vous pouvez tout de même enregistrer. Il se peut qu’un élément que vous ne voyez pas soit déjà enregistré.",
   vitalsNotShown:

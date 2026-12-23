@@ -773,6 +773,15 @@ export const IT: Strings = {
     "Nessun parametro vitale registrato in questo sistema. Questo non significa che non ne siano stati rilevati.",
   writtenUnseen:
     "Scritto da una persona che non poteva vedere la cartella. Può ripetere o contraddire ciò che è presente qui.",
+  consentTell:
+    "Dica al paziente: questo impedisce di consultare. Il personale che lo cura può comunque scrivere nella cartella, e ciò che scrive resta chiuso alle stesse persone.",
+  consentToldAsk: "È stato detto al paziente?",
+  consentNotTold:
+    "Non risulta registrato che al paziente sia stato detto che il personale può comunque scrivere.",
+  consentToldNow: "Registrare che gli è stato detto",
+  ownRefusalTitle: "Ha rifiutato che alcune persone vedano la Sua cartella",
+  ownRefusal:
+    "Questo impedisce a quelle persone di consultarla. Il personale che La cura può comunque scrivere nella Sua cartella, e ciò che scrive resta chiuso alle stesse persone.",
   writeUnseen:
     "Il paziente ha rifiutato che questo le sia mostrato. Può comunque registrare. Potrebbe essere già registrato qualcosa che lei non può vedere.",
   vitalsNotShown:

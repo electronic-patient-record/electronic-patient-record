@@ -2,6 +2,14 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - Whoever refuses disclosure is told that staff can still write (DR-13, in part)
+
+- **Added:** the form that records a refusal says what to tell the patient: it stops people from looking, staff who treat them can still write, and what they write is closed to the same people. It then asks whether the patient was told, and has to be answered. A refusal in force where they were not told, or where it was not said, is shown so, with a button to record that they now were. The API keeps the answer as `writing_explained` on the consent.
+- **Added:** on My record the patient reads the same words above their own refusals in force.
+- **Before upgrading:** nothing is needed. A program that records a refusal may send `writing_explained`; when it does not, the refusal reads "not said".
+- **Clinical risk:** **Yes (H-107).** A patient who knows that a refusal does not stop the record from being kept may refuse less, or tell staff what matters. The answer decides nothing.
+- **Not done / not verified:** No example for the kinds of record chosen. Nobody is asked to go back to patients who refused before today; their refusals say that it is not recorded. The page cannot know that the words were said, only that somebody answered yes. A proxy is not shown the patient's refusals. The words are machine-translated and unreviewed, and no patient, privacy officer or Clinical Safety Officer has read them. The nightly test against a real Keycloak was changed and not run.
+
 ## 2026-12-23 - An entry written by somebody who could not see the record says so (H-108, DR-14)
 
 - **Added:** when staff write while the patient's refusal keeps them from reading that kind of record, the service marks that version. Whoever reads it later is told that its writer could not see the record and that it may repeat or contradict what is there: `written_unseen: true` in the API, a `meta.tag` in FHIR, and a line on the patient page and in its banner. The writer is not asked and cannot leave it out. The next version written by somebody who can see the record has no mark.

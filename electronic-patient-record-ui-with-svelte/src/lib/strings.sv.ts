@@ -756,6 +756,15 @@ export const SV: Strings = {
     "Inga vitala värden är registrerade i det här systemet. Det betyder inte att inga togs.",
   writtenUnseen:
     "Skrivet av någon som inte kunde se journalen. Det kan upprepa eller motsäga det som finns här.",
+  consentTell:
+    "Berätta för patienten: detta hindrar personer från att läsa. Personal som behandlar patienten kan fortfarande skriva i journalen, och det de skriver är stängt för samma personer.",
+  consentToldAsk: "Fick patienten veta detta?",
+  consentNotTold:
+    "Det är inte antecknat att patienten fått veta att personalen fortfarande kan skriva.",
+  consentToldNow: "Anteckna att patienten fått veta det",
+  ownRefusalTitle: "Du har sagt nej till att vissa personer ser din journal",
+  ownRefusal:
+    "Detta hindrar de personerna från att läsa. Personal som behandlar dig kan fortfarande skriva i din journal, och det de skriver är stängt för samma personer.",
   writeUnseen:
     "Patienten har motsatt sig att detta visas för dig. Du kan ändå dokumentera. Något som du inte kan se kan redan vara dokumenterat.",
   vitalsNotShown:

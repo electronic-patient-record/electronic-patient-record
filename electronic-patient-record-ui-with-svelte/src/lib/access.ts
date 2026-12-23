@@ -103,6 +103,8 @@ export interface ConsentRecord {
   status: "active" | "inactive" | "entered-in-error";
   provisions: Provision[];
   period?: Period | null;
+  /** For a refusal: whether the patient was told that staff who treat them can still write (DR-13). Absent: not said. */
+  writing_explained?: "yes" | "no" | "not-said";
 }
 
 export interface StoredConsent {
@@ -159,6 +161,8 @@ export interface ConsentForm {
   start: string;
   end: string;
   zone: string;
+  /** Whether the patient was told what a refusal does not stop (DR-13). Nothing is chosen beforehand. */
+  told: "" | "yes" | "no";
 }
 
 export const emptyConsentForm = (): ConsentForm => ({
@@ -171,6 +175,7 @@ export const emptyConsentForm = (): ConsentForm => ({
   start: "",
   end: "",
   zone: "",
+  told: "",
 });
 
 const period = (start: string, end: string, zone: string): Period | null =>
@@ -204,6 +209,9 @@ export function formToConsent(form: ConsentForm): ConsentRecord {
         period: period(form.start, form.end, form.zone),
       },
     ],
+    ...(form.effect === "deny" && form.told
+      ? { writing_explained: form.told }
+      : {}),
   };
 }
 
@@ -322,6 +330,12 @@ export function describeProvision(p: Provision): string {
   );
 }
 
+/** Whether a consent stops people from looking, now: a refusal of disclosure, in force or still to start. */
+export const refusesDisclosure = (c: ConsentRecord): boolean =>
+  c.kind === "general" &&
+  c.status === "active" &&
+  c.provisions.some((p) => p.effect === "deny");
+
 export function describeConsent(c: ConsentRecord): string {
   return c.kind === "national-data-opt-out"
     ? TEXT.consentOptOut
@@ -390,6 +404,9 @@ const CONSENTS = object<{ consents: StoredConsent[] }>({
           }),
         ),
         period: PERIOD,
+        writing_explained: maybe(
+          word<"yes" | "no" | "not-said">("yes", "no", "not-said"),
+        ),
       }),
     }),
   ),

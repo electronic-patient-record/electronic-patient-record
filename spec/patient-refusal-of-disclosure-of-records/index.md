@@ -91,7 +91,7 @@ A whole record; a kind; one entry; one visit; a period; a named person; a profes
 | Strength | Binds; a deny beats a permit; unreadable is a deny | No "considered"; no reason kept for declining |
 | What is told | The care team a count; others `unstated` (`masking.rs`) | By setting |
 | Emergency | Break-glass lifts no refusal; it lifts labels | By setting; who cannot be asked (PI-10) |
-| Writes | **Not stopped: this is the provider's own record** (decided by the maintainer 2026-12-23, OQ-DR14). The answer to one holds nothing that a read would not give, and whoever reads the entry later is told that it was written unseen | A screen for it (DR-20); [asking the patient](additions.md) (H-107, H-108) |
+| Writes | **Not stopped: this is the provider's own record** (decided by the maintainer 2026-12-23, OQ-DR14). The answer to one holds nothing that a read would not give, and whoever reads the entry later is told that it was written unseen. The patient is told so when they refuse, and on their own page (DR-13) | A screen for it (DR-20); an example for the kinds of record chosen (DR-13); [asking the patient](additions.md), for a shared record (H-107, H-108) |
 | Merge | Refusals follow, permissions do not (OQ-AG14) | |
 | Secondary use | National opt-out as a kind of consent | The rest |
 | Young people, proxies | Proxy by scope and date | No age rules; no hidden-from list |

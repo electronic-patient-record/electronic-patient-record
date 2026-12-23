@@ -771,6 +771,15 @@ export const ES: Strings = {
     "No hay signos vitales registrados en este sistema. Esto no significa que no se hayan tomado.",
   writtenUnseen:
     "Escrito por alguien que no podía ver la historia. Puede repetir o contradecir lo que hay aquí.",
+  consentTell:
+    "Diga al paciente: esto impide que se consulte. El personal que le trata puede seguir escribiendo en la historia, y lo que escriba queda cerrado a las mismas personas.",
+  consentToldAsk: "¿Se le dijo esto al paciente?",
+  consentNotTold:
+    "No consta que se dijera al paciente que el personal puede seguir escribiendo.",
+  consentToldNow: "Registrar que se le dijo",
+  ownRefusalTitle: "Usted ha rechazado que algunas personas vean su historia",
+  ownRefusal:
+    "Esto impide que esas personas la consulten. El personal que le trata puede seguir escribiendo en su historia, y lo que escriba queda cerrado a las mismas personas.",
   writeUnseen:
     "El paciente ha rechazado que se le muestre esto a usted. Aun así, puede registrar. Es posible que ya haya algo registrado que usted no puede ver.",
   vitalsNotShown:

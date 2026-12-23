@@ -754,6 +754,15 @@ export const DA: Strings = {
     "Ingen vitale tegn er registreret i dette system. Det betyder ikke, at ingen blev målt.",
   writtenUnseen:
     "Skrevet af en person, der ikke kunne se journalen. Det kan gentage eller modsige det, der står her.",
+  consentTell:
+    "Fortæl patienten: Dette forhindrer personer i at se. Personale, der behandler patienten, kan stadig skrive i journalen, og det, de skriver, er lukket for de samme personer.",
+  consentToldAsk: "Fik patienten dette at vide?",
+  consentNotTold:
+    "Det er ikke registreret, at patienten har fået at vide, at personalet stadig kan skrive.",
+  consentToldNow: "Registrér, at patienten fik det at vide",
+  ownRefusalTitle: "Du har afvist, at nogle personer må se din journal",
+  ownRefusal:
+    "Dette forhindrer disse personer i at se. Personale, der behandler dig, kan stadig skrive i din journal, og det, de skriver, er lukket for de samme personer.",
   writeUnseen:
     "Patienten har afvist, at dette vises for dig. Du kan stadig registrere. Der kan allerede være registreret noget, som du ikke kan se.",
   vitalsNotShown:

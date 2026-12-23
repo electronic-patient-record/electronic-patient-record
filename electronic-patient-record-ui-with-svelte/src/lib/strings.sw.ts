@@ -758,6 +758,15 @@ export const SW: Strings = {
     "Hakuna dalili muhimu za mwili zilizorekodiwa katika mfumo huu. Hii haimaanishi kwamba hakuna zilizopimwa.",
   writtenUnseen:
     "Imeandikwa na mtu ambaye hakuweza kuona rekodi. Inaweza kurudia au kupingana na yaliyo hapa.",
+  consentTell:
+    "Mwambie mgonjwa: hili linazuia watu kutazama. Wafanyakazi wanaomtibu bado wanaweza kuandika kwenye rekodi, na wanachoandika kimefungwa kwa watu wale wale.",
+  consentToldAsk: "Je, mgonjwa aliambiwa hili?",
+  consentNotTold:
+    "Haijarekodiwa kwamba mgonjwa aliambiwa kuwa wafanyakazi bado wanaweza kuandika.",
+  consentToldNow: "Rekodi kwamba aliambiwa",
+  ownRefusalTitle: "Umekataa baadhi ya watu kuona rekodi yako",
+  ownRefusal:
+    "Hili linazuia watu hao kutazama. Wafanyakazi wanaokutibu bado wanaweza kuandika kwenye rekodi yako, na wanachoandika kimefungwa kwa watu wale wale.",
   writeUnseen:
     "Mgonjwa amekataa hili lionyeshwe kwako. Bado unaweza kurekodi. Huenda tayari kuna jambo lililorekodiwa ambalo huwezi kuliona.",
   vitalsNotShown:

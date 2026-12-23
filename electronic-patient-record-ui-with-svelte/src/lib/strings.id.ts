@@ -767,6 +767,15 @@ export const ID: Strings = {
     "Tidak ada tanda vital yang dicatat dalam sistem ini. Ini tidak berarti tidak ada yang diukur.",
   writtenUnseen:
     "Ditulis oleh orang yang tidak dapat melihat rekam medis. Isinya mungkin mengulang atau bertentangan dengan yang ada di sini.",
+  consentTell:
+    "Beri tahu pasien: ini mencegah orang melihat. Staf yang merawat pasien tetap dapat menulis di rekam medis, dan yang mereka tulis tertutup bagi orang-orang yang sama.",
+  consentToldAsk: "Apakah pasien sudah diberi tahu hal ini?",
+  consentNotTold:
+    "Tidak tercatat bahwa pasien telah diberi tahu bahwa staf tetap dapat menulis.",
+  consentToldNow: "Catat bahwa pasien sudah diberi tahu",
+  ownRefusalTitle: "Anda telah menolak sebagian orang melihat rekam medis Anda",
+  ownRefusal:
+    "Ini mencegah orang-orang tersebut melihat. Staf yang merawat Anda tetap dapat menulis di rekam medis Anda, dan yang mereka tulis tertutup bagi orang-orang yang sama.",
   writeUnseen:
     "Pasien menolak hal ini ditampilkan kepada Anda. Anda tetap dapat mencatat. Mungkin sudah ada catatan yang tidak dapat Anda lihat.",
   vitalsNotShown:

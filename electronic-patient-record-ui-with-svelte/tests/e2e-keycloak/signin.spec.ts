@@ -902,6 +902,7 @@ test("an administrator grants, ends and restricts access through the page, and t
 
   // The patient's consent beats the relationship: deny clinicians, and the same read is refused.
   await page.getByLabel("clinician", { exact: true }).check();
+  await page.getByLabel("Was the patient told this?").selectOption("yes");
   await page.getByRole("button", { name: "Record consent" }).click();
   await expect(
     page.locator("li", { hasText: "Deny: clinician" }),

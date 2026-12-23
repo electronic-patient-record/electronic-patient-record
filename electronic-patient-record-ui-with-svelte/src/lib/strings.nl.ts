@@ -765,6 +765,15 @@ export const NL: Strings = {
     "Geen vitale waarden vastgelegd in dit systeem. Dit betekent niet dat er geen zijn gemeten.",
   writtenUnseen:
     "Geschreven door iemand die het dossier niet kon zien. Het kan herhalen of tegenspreken wat hier staat.",
+  consentTell:
+    "Vertel de patiënt: dit voorkomt dat mensen kijken. Medewerkers die de patiënt behandelen kunnen nog steeds in het dossier schrijven, en wat zij schrijven is gesloten voor dezelfde mensen.",
+  consentToldAsk: "Is dit aan de patiënt verteld?",
+  consentNotTold:
+    "Er is niet vastgelegd dat de patiënt is verteld dat medewerkers nog steeds kunnen schrijven.",
+  consentToldNow: "Vastleggen dat het is verteld",
+  ownRefusalTitle: "U hebt geweigerd dat sommige mensen uw dossier zien",
+  ownRefusal:
+    "Dit voorkomt dat die mensen kijken. Medewerkers die u behandelen kunnen nog steeds in uw dossier schrijven, en wat zij schrijven is gesloten voor dezelfde mensen.",
   writeUnseen:
     "De patiënt heeft geweigerd dat dit aan u wordt getoond. U kunt nog steeds vastleggen. Er kan al iets zijn vastgelegd dat u niet kunt zien.",
   vitalsNotShown:

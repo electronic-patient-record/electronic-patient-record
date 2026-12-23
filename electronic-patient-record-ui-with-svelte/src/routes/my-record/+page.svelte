@@ -6,6 +6,7 @@
   import AdjustmentsSection from "#lib/AdjustmentsSection.svelte";
   import PatientAmendments from "#lib/PatientAmendments.svelte";
   import PatientDisclosures from "#lib/PatientDisclosures.svelte";
+  import PatientRefusals from "#lib/PatientRefusals.svelte";
   import PatientBanner from "#lib/PatientBanner.svelte";
   import {
     describe,
@@ -334,6 +335,7 @@
         proxy={entry.relationship === "proxy"}
         siteZone={entry.patient.site_time_zone ?? "UTC"}
       />
+      <PatientRefusals patientId={entry.patient.id} />
       <PatientDisclosures
         patientId={entry.patient.id}
         proxy={entry.relationship === "proxy"}

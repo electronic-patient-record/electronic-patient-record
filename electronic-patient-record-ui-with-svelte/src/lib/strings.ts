@@ -736,6 +736,15 @@ export const STRINGS = {
     "No vital signs recorded in this system. This does not mean none were taken.",
   writtenUnseen:
     "Written by somebody who could not see the record. It may repeat or contradict what is here.",
+  consentTell:
+    "Tell the patient: this stops people from looking. Staff who treat them can still write in the record, and what they write is closed to the same people.",
+  consentToldAsk: "Was the patient told this?",
+  consentNotTold:
+    "It is not recorded that the patient was told that staff can still write.",
+  consentToldNow: "Record that they were told",
+  ownRefusalTitle: "You have refused to let some people see your record",
+  ownRefusal:
+    "This stops those people from looking. Staff who treat you can still write in your record, and what they write is closed to the same people.",
   writeUnseen:
     "The patient has refused that this is shown to you. You can still record. Something you cannot see may already be recorded.",
   vitalsNotShown:
