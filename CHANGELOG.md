@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - The label census counts the decision that cuts a write's answer (AD-13 follow-up)
+
+- **Changed:** `tests/label_census.rs` counts the places that ask for a decision with no labels. The one added for AD-13 makes three, and the reason is written there. No behaviour changes.
+- **Clinical risk:** None. It says plainly what stays open: no label is taken out of the answer to a write.
+- **Not done / not verified:** Whether the answer to a write on a labelled entry should be cut as well is not decided.
+
 ## 2026-12-23 - Coverage floors sit under what is measured, and the service's counts every test (AD-35)
 
 - **Changed:** The service's floor was 50 percent of lines, from its unit tests alone, though most of it is reached only through the database. CI now measures every test with a database: 96.99 percent on 2026-12-22, floor 96. The unit-test floor rises from 50 to 57, the matcher's from 95 to 97, and the UI's from 90 and 84 to 98 of lines and 94 of branches.
