@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - The service builds matcher 0.10.1: a name that is only a combining mark links nobody (CQ-60)
+
+- **Fixed (service, clinical):** `electronic-patient-record-matcher` 0.10.0 to 0.10.1, for the service and the domain crate, now that its two-day wait is over. Two records whose given name is only a combining mark, with one national number, were an automatic link with a score of 1.0; the pair now goes to a person.
+- **Clinical risk:** **Yes (H-001), lower.** Fewer links are made without a person. Nothing in the service links two records by itself, but it shows and answers the decision.
+- **Not done / not verified:** The matcher's newer fix for one family name written two ways (AD-29) is not in 0.10.1. No clinician, and no speaker of a language with such marks, has reviewed it. The new test failed on 0.10.0 and passes on 0.10.1.
+
 ## 2026-12-23 - CodeFloe replaces Codeberg as a mirror (HO-10)
 
 - **Changed:** the source is mirrored on GitLab and CodeFloe, and no longer on Codeberg, which had refused pushes since 2026-12-08. The release and incident runbooks, the local CI specification and the pre-push hook's test name three push addresses, not four. HO-10 is closed as no longer wanted.

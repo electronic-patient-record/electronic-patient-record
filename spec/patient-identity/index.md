@@ -12,7 +12,7 @@ A shared valid national health number no longer links two records automatically 
 
 ## Differing number sets and a contradicting birth year (CQ-52, in the service since 2026-12-11)
 
-The service is built with matcher 0.10.0. Two rules reach it with that version, through compare, through
+Two rules reached the service with matcher 0.10.0, through compare, through
 registration's duplicate check and through a merge:
 
 - **Two records that both carry national health numbers and do not carry the same set are a non-match.** A record
@@ -26,5 +26,10 @@ both, and fails on matcher 0.9.0.
 
 **Open, for the Clinical Safety Officer:** a true duplicate where one record holds a superseded number beside the
 current one can no longer be merged at all; the other choice is Review with a conflict, which lets a person decide.
-The matcher's changelog says this may change. A lone combining mark as a given name can still link under a shared
-number (CQ-60): the fix is in the matcher's source and in no published version.
+The matcher's changelog says this may change.
+
+## A given name that is only a combining mark (CQ-60, in the service since 2026-12-23)
+
+The service is built with matcher 0.10.1. A given name with no letter in it, such as a lone Devanagari vowel sign, is no
+name, so the pair goes to Review under a shared national number. On 0.10.0 it was an automatic link.
+`links::tests::a_given_name_that_is_only_a_combining_mark_never_links_by_itself` holds it, and fails on 0.10.0.

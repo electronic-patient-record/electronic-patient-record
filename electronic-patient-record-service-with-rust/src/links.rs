@@ -939,6 +939,22 @@ mod tests {
         }
     }
 
+    /// CQ-60 (H-001), on the matcher the service is built with: a given name that is only a combining mark (Devanagari
+    /// vowel sign AA) is no name, so a shared national number does not link the pair by itself, in either order.
+    #[test]
+    fn a_given_name_that_is_only_a_combining_mark_never_links_by_itself() {
+        use crate::controllers::patients::{CompareRequest, compare_patients};
+        let named = person("Smith", "John", "1980-03-14", Some("9434765919"));
+        let mark = person("Smith", "\u{093E}", "1980-03-14", Some("9434765919"));
+        for (a, b) in [(&mark, &mark), (&mark, &named), (&named, &mark)] {
+            let result = compare_patients(&CompareRequest {
+                a: a.clone(),
+                b: b.clone(),
+            });
+            assert_eq!(result.decision, Decision::Review, "{result:?}");
+        }
+    }
+
     #[test]
     fn two_different_verified_national_numbers_refuse_the_merge_whatever_else_matches() {
         let a = person("Smith", "John", "1980-03-14", Some("9434765919"));
