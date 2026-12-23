@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - UI packages updated
+
+- **Changed:** `svelte` 5.63.0, `vite` 8.4.5, `svelte-check` 4.8.2, `typescript-eslint` 8.77.0, `@sveltejs/vite-plugin-svelte` 7.4.0, `globals` 17.15.1, `syncpack` 15.6.0, `@playwright/test` 1.66.1 as the lowest version, and Lily's `svelte-picker-bar` 0.13.0 and `svelte-theme-picker` 0.7.0 (the standing exception to the two-day wait). No source change.
+- **Held back:** `@sveltejs/kit` stays at 3.5.3 and `adapter-node` at 6.0.7: the newer ones were under two days old. `typescript` stays at 6: `typescript-eslint` does not take 7.
+- **Clinical risk:** none known: packages only.
+- **Not done / not verified:** Svelte now warns that `{@const}` is deprecated; it still works, and the pages were not moved off it. Ran: lint, check, the test types, the unit tests and 500 browser tests, all passing. The phone projects and the Keycloak nightly test were not run.
+
 ## 2026-12-23 - The service builds matcher 0.10.1: a name that is only a combining mark links nobody (CQ-60)
 
 - **Fixed (service, clinical):** `electronic-patient-record-matcher` 0.10.0 to 0.10.1, for the service and the domain crate, now that its two-day wait is over. Two records whose given name is only a combining mark, with one national number, were an automatic link with a score of 1.0; the pair now goes to a person.
