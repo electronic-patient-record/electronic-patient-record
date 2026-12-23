@@ -330,13 +330,44 @@ pub enum State {
     NotRecorded,
 }
 
-/// The agreement of `reports`: what each said, and the instant its sample was taken if that can be read. Two samples are
-/// separate only when their times are known and differ, whatever their numbers, so tubes filled at one identity check
-/// count as one.
-fn agreement<T: Ord + Copy>(reports: &[(T, Option<jiff::Timestamp>)]) -> Agreement {
+/// Where one report's blood came from: its laboratory and sample number as one word (case and spaces at the ends left
+/// out), and the instant the sample was taken if that can be read.
+type Taken = ((String, String), Option<jiff::Timestamp>);
+
+fn taken(r: &TypingRecord) -> Taken {
+    let plain = |s: &str| s.trim().to_lowercase();
+    (
+        (plain(&r.laboratory), plain(&r.sample)),
+        crate::clock::parse_rfc3339(&r.collected_at),
+    )
+}
+
+/// How many separate collections `reports` come from. Two are one collection when they give the same instant, whatever
+/// their numbers (tubes filled at one identity check), or the same sample of the same laboratory, whatever their times:
+/// one tube is not taken twice, so one of the times is wrong (AD-26). One whose time cannot be read is not counted.
+fn collections<'a>(reports: impl Iterator<Item = &'a Taken>) -> usize {
+    let mut groups: Vec<(BTreeSet<jiff::Timestamp>, BTreeSet<&(String, String)>)> = Vec::new();
+    for (sample, at) in reports {
+        let Some(at) = *at else { continue };
+        let (mut times, mut samples) = (BTreeSet::from([at]), BTreeSet::from([sample]));
+        // This report can join groups that were apart until now.
+        groups.retain_mut(|(t, s)| {
+            let same = t.contains(&at) || s.contains(sample);
+            if same {
+                times.append(t);
+                samples.append(s);
+            }
+            !same
+        });
+        groups.push((times, samples));
+    }
+    groups.len()
+}
+
+/// The agreement of `reports`: what each said, and where its blood came from.
+fn agreement<T: Ord + Copy>(reports: &[(T, Taken)]) -> Agreement {
     let said: BTreeSet<T> = reports.iter().map(|(v, _)| *v).collect();
-    let taken: BTreeSet<jiff::Timestamp> = reports.iter().filter_map(|(_, at)| *at).collect();
-    match (said.len(), taken.len()) {
+    match (said.len(), collections(reports.iter().map(|(_, t)| t))) {
         (0, _) => Agreement::NotReported,
         (1, 0 | 1) => Agreement::OneCollection,
         (1, _) => Agreement::Agree,
@@ -354,10 +385,9 @@ pub fn summarise<'a>(records: impl IntoIterator<Item = &'a TypingRecord>) -> Sum
         .filter(|r| r.status != Status::EnteredInError)
     {
         any = true;
-        let at = crate::clock::parse_rfc3339(&r.collected_at);
         match &r.finding {
-            Finding::Abo { group } => abo.push((*group, at)),
-            Finding::Rhd { rhd: t } => rhd.push((*t, at)),
+            Finding::Abo { group } => abo.push((*group, taken(r))),
+            Finding::Rhd { rhd: t } => rhd.push((*t, taken(r))),
             _ => {}
         }
     }
@@ -440,6 +470,35 @@ mod tests {
             summary(&[abo(Abo::A, "S1", T1), abo(Abo::A, "S2", T2)]),
             Agreement::Agree
         );
+    }
+
+    #[test]
+    fn one_sample_entered_with_two_times_is_one_collection() {
+        let summary = |of: &[TypingRecord]| summarise(of).abo;
+        assert_eq!(
+            summary(&[abo(Abo::A, "S1", T1), abo(Abo::A, " s1 ", T2)]),
+            Agreement::OneCollection,
+            "one tube is not taken twice: one time is wrong (AD-26)"
+        );
+        // The same number at another laboratory is another sample.
+        let mut elsewhere = abo(Abo::A, "S1", T2);
+        elsewhere.laboratory = "Regional centre".into();
+        assert_eq!(
+            summary(&[abo(Abo::A, "S1", T1), elsewhere]),
+            Agreement::Agree
+        );
+        // S1 and S2 are joined by a third report, in whichever order they come.
+        let (first, second, joins) = (
+            abo(Abo::A, "S1", T1),
+            abo(Abo::A, "S2", T2),
+            abo(Abo::A, "S1", T2),
+        );
+        for of in [
+            [first.clone(), second.clone(), joins.clone()],
+            [joins, second, first],
+        ] {
+            assert_eq!(summary(&of), Agreement::OneCollection);
+        }
     }
 
     #[test]

@@ -21,7 +21,7 @@ Matching belongs to laboratories, registries and transplant teams, with their ow
 
 ## Rules
 
-1. **Every report names its laboratory, its sample and when the sample was taken.** The two-sample rule is about collection, so two tubes with different numbers taken at one time count as **one collection**.
+1. **Every report names its laboratory, its sample and when the sample was taken.** The two-sample rule is about collection, so two tubes with different numbers taken at one time count as **one collection**. So does one sample of one laboratory entered with two times (AD-26): one tube is not taken twice, so one of the times is wrong.
 2. The summary of ABO and of RhD is `not-reported`, `one-collection`, `agree` or `disagree`. **Any difference is `disagree`**, however many agree, until one is marked entered in error. Agreement is not permission, and a group can change after a stem cell transplant.
 3. After a merge the reports of both records are in one list, so two people merged by mistake may show as `disagree`. This is a help and not a check.
 4. An HLA allele is its fields (`02:01`), without the gene and without a list of possibilities, with the **release** of the database its name is from [HLA]. One allele is *one seen*, never two the same. Nothing is looked up, so a name that does not exist is accepted.

@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - One blood sample entered twice is one collection (AD-26)
+
+- **Changed:** The summary of ABO and RhD reports counts two reports as separate collections only when their times differ and they are not the same sample of the same laboratory. One sample entered twice, with a slip in one time, read as two collections that agree. Capitals and spaces at the ends of the laboratory and sample are ignored, and reports are joined through a third one.
+- **Clinical risk:** Clinical: the summary can only become more careful (`agree` to `one-collection`). H-069.
+- **Not done / not verified:** No screen shows this summary yet. A laboratory whose name is spelt two ways is still two laboratories. Not reviewed by a transfusion scientist.
+
 ## 2026-12-23 - A final result is followed only by an amended, corrected or withdrawn one (AD-25)
 
 - **Changed:** A change to a result that was final, amended or corrected is refused when it is marked `final`: 422 with the code `final_again` and the words "a final result can only be amended, corrected or entered in error". It was accepted, though the documentation and those words already said otherwise.
