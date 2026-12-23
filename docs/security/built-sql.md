@@ -23,7 +23,8 @@ Every value written into a built query's text was listed mechanically (the named
 | Fixed SELECTs: `select(at)`, `select(true)` | `break_glass.rs`, `feed_queue.rs`, `referral_unmatched.rs` | Built from the constants above and a boolean |
 | An archived partition's name: `partition` | `audit.rs` | Read from the service's own anchors, and refused unless `plain_name` accepts it |
 
-**Read since:** 2026-12-18, `holders` in `patients_store.rs` (AC-1): the column list, `NOT_MERGED_AWAY` and `SEARCH_LIMIT`; the
+**Read since:** 2026-12-23, `archived_digest` in `audit.rs` (AD-19): the partition name only, which `plain_name` has accepted; the
+id is bound; and the feed's lookup of merged-away numbers in `patients_store.rs` (AD-7): fixed clauses only. 2026-12-18, `holders` in `patients_store.rs` (AC-1): the column list, `NOT_MERGED_AWAY` and `SEARCH_LIMIT`; the
 identifiers are bound.
 
 **Finding:** nothing from a request reaches the text of a built query. Two values come from the deployer's settings,

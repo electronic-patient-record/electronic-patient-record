@@ -646,3 +646,53 @@ async fn an_archive_written_under_a_key_this_build_does_not_hold_is_unchecked_no
     }
     s.finish().await;
 }
+
+/// A digest published before its row was archived is still checked, in the archive (AD-19): the right one is confirmed,
+/// a wrong one or a row that is gone is a break. It used to say that rows had been removed.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_checkpoint_whose_row_was_archived_since_is_looked_up_there() {
+    use electronic_patient_record::audit::{Head, verify_against};
+    let chain = Chain::unkeyed();
+    let s = archived(&chain).await;
+    let id = s
+        .n("SELECT max(id) - 1 FROM audit_archive.audit_events_p0")
+        .await;
+    let digest = s
+        .text(&format!(
+            "SELECT digest FROM audit_archive.audit_events_p0 WHERE id = {id}"
+        ))
+        .await
+        .unwrap();
+    let head = Head { id, digest };
+    for batch in [1, 100] {
+        let (v, _) = verify_against(&s.db, &chain, batch, Some(&head))
+            .await
+            .unwrap();
+        assert!(matches!(v, Verdict::Intact { .. }), "{v:?}");
+    }
+    let wrong = Head {
+        id,
+        digest: "sha256:00".into(),
+    };
+    let (v, _) = verify_against(&s.db, &chain, 100, Some(&wrong))
+        .await
+        .unwrap();
+    assert!(
+        matches!(&v, Verdict::Broken { id: at, reason } if *at == id && reason.contains("does not match")),
+        "{v:?}"
+    );
+    tamper_archive(
+        &s,
+        &format!("DELETE FROM audit_archive.audit_events_p0 WHERE id = {id}"),
+    )
+    .await;
+    let (v, _) = verify_against(&s.db, &chain, 100, Some(&head))
+        .await
+        .unwrap();
+    assert!(
+        matches!(&v, Verdict::Broken { id: at, reason } if *at == id && reason.contains("missing")),
+        "{v:?}"
+    );
+    s.finish().await;
+}

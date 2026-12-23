@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - A checkpoint whose row is archived during the check is not called tampering (AD-19)
+
+- **Changed:** `GET /api/audit/verify` reads the archive's list first and the live rows after it. When a month was archived in between, the row a checkpoint names was in neither, and the answer was 409, "removed". The check now looks for it in the archive again, and starts over, up to three times, when the archive has changed during it.
+- **Clinical risk:** None for patients. A false alarm of tampering takes people from a true one: H-009.
+- **Not done / not verified:** Found by reading. The test archives between the two steps by calling them one at a time, not with two real processes.
+
 ## 2026-12-23 - The access page lists the refusals that came with a merged record (AD-17)
 
 - **Changed:** A refusal on a record that was merged into another is applied to the chart that remains, but the list of consents showed only the chart's own. Staff saw reads refused with nothing on the page to say why, and could not withdraw it there. `GET /api/patients/{id}/consents` now lists the consents of every record merged into this one, each with `from_merged_record`. The access page says so beside each, and changes it on the record that holds it.

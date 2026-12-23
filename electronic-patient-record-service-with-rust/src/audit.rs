@@ -1193,13 +1193,79 @@ pub async fn verify_against(
     batch: i64,
     checkpoint: Option<&Head>,
 ) -> Result<(Verdict, Option<Head>), AuditError> {
-    let missing = |c: &Head| Verdict::Broken {
+    for _ in 0..VERIFY_TRIES {
+        let before = newest_anchor(db).await?;
+        let found = verify_live(db, chain, batch, checkpoint).await?;
+        // A partition archived while the check ran takes rows away between two reads, which looks like a removal. One
+        // transaction for the whole check would hold the archive step, and every write behind it, for as long.
+        if !matches!(found.0, Verdict::Broken { .. }) || newest_anchor(db).await? == before {
+            return Ok(found);
+        }
+    }
+    verify_live(db, chain, batch, checkpoint).await
+}
+
+/// How often [`verify_against`] starts again because rows were archived while it ran.
+const VERIFY_TRIES: usize = 3;
+
+/// What an earlier checkpoint says when its row is not there.
+fn checkpoint_missing(c: &Head) -> Verdict {
+    Verdict::Broken {
         id: c.id,
         reason: format!(
             "the checkpoint row {} is missing: newer rows were removed, or the checkpoint is from another database",
             c.id
         ),
+    }
+}
+
+/// The stored digest of an archived row, or `None` when no archived partition holds it (AD-19).
+///
+/// # Errors
+///
+/// When the anchors or the archive cannot be read.
+async fn archived_digest(db: &PgPool, id: i64) -> Result<Option<String>, AuditError> {
+    let partition: Option<String> = sqlx::query_scalar(
+        "SELECT partition FROM audit_archive_anchors WHERE first_id <= $1 AND last_id >= $1 LIMIT 1",
+    )
+    .bind(id)
+    .fetch_optional(db)
+    .await
+    .map_err(err)?;
+    let Some(partition) = partition.filter(|p| plain_name(p)) else {
+        return Ok(None);
     };
+    // An archived table that is gone holds no row; it is not a failure to read.
+    let there: Option<bool> = sqlx::query_scalar("SELECT to_regclass($1) IS NOT NULL")
+        .bind(format!("audit_archive.{partition}"))
+        .fetch_optional(db)
+        .await
+        .map_err(err)?;
+    if there != Some(true) {
+        return Ok(None);
+    }
+    sqlx::query_scalar(AssertSqlSafe(format!(
+        "SELECT digest FROM audit_archive.{partition} WHERE id = $1"
+    )))
+    .bind(id)
+    .fetch_optional(db)
+    .await
+    .map_err(err)
+}
+
+/// One pass of [`verify_against`].
+///
+/// # Errors
+///
+/// When the rows cannot be read.
+async fn verify_live(
+    db: &PgPool,
+    chain: &Chain,
+    batch: i64,
+    checkpoint: Option<&Head>,
+) -> Result<(Verdict, Option<Head>), AuditError> {
+    let missing = checkpoint_missing;
+    let mut checkpoint = checkpoint;
     let mut head: Option<Head> = None;
     let mut unchecked: usize = 0;
     let mut first_unchecked: Option<i64> = None;
@@ -1209,6 +1275,25 @@ pub async fn verify_against(
         Some((id, digest)) => (id, Some(digest)),
         None => (0, None),
     };
+    // A checkpoint that was archived since is looked up there. `verify_archive` checks the rest of the archive.
+    if let Some(c) = checkpoint
+        && previous.is_some()
+        && c.id <= last_id
+    {
+        match archived_digest(db, c.id).await? {
+            Some(digest) if digest == c.digest => checkpoint = None,
+            Some(_) => {
+                return Ok((
+                    Verdict::Broken {
+                        id: c.id,
+                        reason: "does not match the published checkpoint".into(),
+                    },
+                    None,
+                ));
+            }
+            None => return Ok((missing(c), None)),
+        }
+    }
     let mut checked: usize = 0;
     loop {
         let rows = sqlx::query(AssertSqlSafe(format!(
