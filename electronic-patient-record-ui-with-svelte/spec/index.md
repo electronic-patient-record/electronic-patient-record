@@ -86,7 +86,9 @@ cross-subproject contract.
   does not say that no record is linked. An answer to a read sent earlier does not put the record back; a later read
   that succeeds does. The links to the summary, emergency and access pages stay (each asks the API itself). A 403 on
   one section (allergies, refusals, death, adjustments) says so in that section and does not clear the chart: whether
-  it should is not decided.
+  it should is not decided. **Emergency access that ends (AD-21, 2026-12-23):** within 15 s of its end, or as soon as the
+  tab comes back, the page takes the notice, the allergies and the refusals away and every section reads again, so each
+  shows what the service now allows; emergency access can be asked for again. The end is judged by the browser's clock.
 - **What a background look may change (CQ-59).** Never a newer version for an older one. At the same version, what
   only a read adds (photo, merges, merged records, the site's zone) is copied, and what is being typed is kept. A look
   sent before a photo upload or removal was answered is dropped. **A newer version seen while something is being typed

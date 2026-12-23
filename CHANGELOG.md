@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - An open chart stops showing what emergency access opened when it ends (AD-21)
+
+- **Changed:** the patient page watches the end of emergency access opened on it. Within 15 s of the end, or as soon as the tab comes back, the notice, allergies and refusals go, every section reads again and shows what the service now allows, and the form to ask again is offered.
+- **Clinical risk:** lower: before, vital signs, problems, results and referrals stayed on screen after the access had ended, beside a time that had passed. A form being typed under that access is closed when it ends; the service would refuse it anyway. H-005 updated; its rating is unchanged and unreviewed.
+- **Not done / not verified:** the end is judged by the browser's clock. The sections' one reading at the end counts as activity for the idle limit. Verified in a browser with a stubbed service, not against a running one.
+
 ## 2026-12-23 - A failed look no longer takes allergies off an open chart (AD-1)
 
 - **Changed:** on the patient page and on "my record", a background look that gets no answer for the allergies, refusals of treatment, death or needs keeps what was read before, keeps the form being typed into, and says that the record may not be current, with the time of the oldest part.

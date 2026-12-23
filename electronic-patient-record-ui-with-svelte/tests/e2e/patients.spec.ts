@@ -5117,6 +5117,8 @@ test("emergency access is offered only when the API offers it, needs a reason an
   await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
     json(route, 200, ANN),
   );
+  // Before the end of the access that is opened below, which the page watches (AD-21).
+  await page.clock.setFixedTime(new Date("2026-10-21T09:00:00Z"));
   let granted = false;
   await page.route("**/api/proxy/api/patients/*/allergies", (route) =>
     granted
@@ -5193,6 +5195,90 @@ test("emergency access is offered only when the API offers it, needs a reason an
   await expect(
     page.getByRole("region", { name: "Patient banner" }),
   ).toContainText("Penicillin");
+});
+
+test("when emergency access ends, the open chart stops showing what it opened and says so no longer (AD-21)", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-10-21T09:00:00Z") });
+  let open = false;
+  const refused = (route: Route) =>
+    json(route, 403, { detail: "forbidden", break_glass_offer: true });
+  // The identity is not clinical content: it stays readable, so no look clears the chart by itself.
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, ANN),
+  );
+  await page.route("**/api/proxy/api/patients/*/allergies", (route) =>
+    open
+      ? json(route, 200, {
+          allergies: [],
+          statement: null,
+          summary: {
+            state: "active",
+            items: [{ substance: "Penicillin", criticality: "high" }],
+          },
+        })
+      : refused(route),
+  );
+  await page.route("**/api/proxy/api/patients/*/problems", (route) =>
+    open
+      ? json(route, 200, {
+          entries: [
+            {
+              id: "p1",
+              patient_id: ANN.id,
+              version: 1,
+              record: {
+                title: "asthma",
+                certainty: "confirmed",
+                status: "active",
+              },
+            },
+          ],
+          completeness: "whole",
+          summary: { state: "active" },
+        })
+      : refused(route),
+  );
+  await page.route("**/api/proxy/api/patients/*/break-glass", (route) => {
+    open = true;
+    return json(route, 201, {
+      id: "g1",
+      patient_id: ANN.id,
+      expires_at: "2026-10-21T13:00:00.000000Z",
+    });
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  await page.getByLabel(/^Reason for emergency access/).fill("collapsed");
+  await page.getByLabel("I understand this is recorded and reviewed").check();
+  const asked = (legend: RegExp) => page.getByRole("group", { name: legend });
+  await asked(/What is at risk/)
+    .getByLabel("A life")
+    .check();
+  await asked(/How soon/)
+    .getByLabel("Within minutes")
+    .check();
+  await asked(/Can the patient be asked/)
+    .getByLabel("No", { exact: true })
+    .check();
+  await page.getByRole("button", { name: /Open emergency access/ }).click();
+  const notice = page.getByText(/^Emergency access is open until/);
+  const banner = page.getByRole("region", { name: "Patient banner" });
+  const problems = page.getByRole("region", { name: "Problems and diagnoses" });
+  await expect(notice).toBeVisible();
+  await expect(banner).toContainText("Penicillin");
+  await expect(problems).toContainText("asthma");
+
+  // The access ends; nobody touches the page.
+  open = false;
+  await page.clock.fastForward("04:00:01");
+  await expect(notice).toHaveCount(0);
+  await expect(banner).not.toContainText("Penicillin");
+  await expect(problems).not.toContainText("asthma");
+  // And it can be asked for again.
+  await expect(
+    page.getByRole("heading", { name: "Emergency access" }),
+  ).toBeVisible();
 });
 
 test("a refusal that break-the-glass cannot lift shows no emergency form", async ({

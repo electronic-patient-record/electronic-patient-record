@@ -314,7 +314,9 @@
 
   $effect(() => {
     const onVisible = () => {
-      if (!document.hidden) void look();
+      if (document.hidden) return;
+      now = new Date();
+      void look();
     };
     document.addEventListener("visibilitychange", onVisible);
     const timer = setInterval(() => void look(), 60_000);
@@ -324,6 +326,20 @@
       clearInterval(timer);
       clearInterval(tick);
     };
+  });
+
+  // Emergency access ends at a time, whatever the looks say (AD-21): `now` moves every 15 s and when the tab comes back.
+  // The sections read again as `glassUntil` goes, and each shows what the service now allows.
+  $effect(() => {
+    if (!glassUntil || now.getTime() < Date.parse(glassUntil)) return;
+    untrack(() => {
+      glassUntil = null;
+      // Read under access that has ended, so not kept if the next read gets no answer.
+      allergies = null;
+      refusals = null;
+      void reloadAllergies(true);
+      void reloadRefusals(true);
+    });
   });
 
   // One write at a time: a second click while the first is in flight is ignored, not sent.
