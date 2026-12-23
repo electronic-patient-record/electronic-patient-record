@@ -177,6 +177,21 @@ fn birth_date(ts: &str) -> Option<String> {
 /// Why a message that reports a death could not be recorded. Date-free: it reaches the audit log.
 pub const DEATH_NOT_APPLIED: &str = "this message reports a death, which was not recorded: nothing was applied, and a person must act on it";
 
+/// Why a message is refused when it holds a NUL, as itself or as HL7's `\X00\`: the database keeps no text with one, so
+/// it could never be applied however often it was sent (AD-11).
+pub const HOLDS_NUL: &str =
+    "the message holds a NUL character, which cannot be stored: the sender must correct it";
+
+/// Whether any text in `value` holds a NUL.
+fn holds_nul(value: &serde_json::Value) -> bool {
+    match value {
+        serde_json::Value::String(s) => s.contains('\0'),
+        serde_json::Value::Array(all) => all.iter().any(holds_nul),
+        serde_json::Value::Object(all) => all.values().any(holds_nul),
+        _ => false,
+    }
+}
+
 /// Why a report from a feed has no date, when the date it gave could not be used.
 pub const UNREADABLE_DEATH_DATE: &str = "the message gave a date that could not be read";
 
@@ -364,6 +379,10 @@ pub fn patient_from_adt(text: &str) -> Result<Inbound, Rejection> {
         warnings.push("PID-8 is not a known sex code; left blank".to_string());
     }
     let mut problems = patients_store::validate(&patient);
+    // Looked for after the reading, which turns `\X00\` into the character.
+    if serde_json::to_value(&patient).is_ok_and(|v| holds_nul(&v)) {
+        problems.push(HOLDS_NUL.to_string());
+    }
     let death = reports_a_death(&get(&message, "PID-29"), &get(&message, "PID-30"))
         .then(|| death_occurred(&get(&message, "PID-29")));
     if !problems.is_empty() {

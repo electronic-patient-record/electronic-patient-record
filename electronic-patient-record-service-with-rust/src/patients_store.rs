@@ -124,12 +124,16 @@ pub fn validate_coded(patient: &Patient) -> Vec<(&'static str, String)> {
             "at least one name with a family name is required".to_string(),
         ));
     }
-    if let Some(d) = &patient.birth_date
-        && !valid_birth_date(d)
+    if patient
+        .birth_date
+        .as_deref()
+        .is_some_and(|d| !valid_birth_date(d))
     {
         problems.push((
             "birth_date_invalid",
-            format!("birth_date {d:?} is not YYYY, YYYY-MM or YYYY-MM-DD"),
+            // The value is not quoted: the HL7 feed sends these words back, and keeps them where no patient data goes.
+            "birth_date is not a real date written YYYY, YYYY-MM or YYYY-MM-DD, from the year 1800"
+                .to_string(),
         ));
     }
     // The field is the matcher's, and is filled only from a standing assertion (OQ-BV3). A death has an
@@ -532,6 +536,31 @@ pub async fn holders(
     .await
     .map_err(db_err)?;
     rows.iter().map(row_to_stored).collect()
+}
+
+/// The ids of the real records **merged away** that hold any of `identifiers`: the ones [`holders`] leaves out.
+///
+/// # Errors
+///
+/// [`StoreError::Db`] on a database failure.
+pub async fn merged_away_holders(
+    db: impl Into<Db<'_>>,
+    identifiers: &[&electronic_patient_record_matcher::Identifier],
+) -> Result<Vec<String>, StoreError> {
+    let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let keys: Vec<String> = identifiers
+        .iter()
+        .map(|i| identifier_key(&i.system, &i.value))
+        .collect();
+    sqlx::query_scalar(AssertSqlSafe(format!(
+        "SELECT patient_id::text FROM patient_current
+                 WHERE id_keys && $1::text[] AND drill = false AND NOT ({NOT_MERGED_AWAY})
+                 ORDER BY patient_id LIMIT {SEARCH_LIMIT}"
+    )))
+    .bind(keys)
+    .fetch_all(&mut *conn)
+    .await
+    .map_err(db_err)
 }
 
 /// An entry of a list across patients, with whether its patient is a drill or test record (EC-10, H-033). Such a list

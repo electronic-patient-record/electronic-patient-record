@@ -1107,6 +1107,8 @@ async fn no_message_value_reaches_an_audit_row_the_queue_a_version_reason_a_metr
     );
     let applied = format!("{}\r{}", msh("A28", "ADT_A05", &tag("V")), pid(&born));
     let refused = format!("{}\r{}", msh("A08", "ADT_A05", &tag("V")), pid(&other));
+    // An impossible day in digits, which is read and then refused (AD-32): it was quoted back.
+    let impossible = format!("{}\r{}", msh("A08", "ADT_A05", &tag("V")), pid("19809999"));
     let unsupported = format!(
         "{}\r{}",
         msh("R01", "ORU_R01", &tag("V")).replace("ADT^R01", "ORU^R01"),
@@ -1114,7 +1116,7 @@ async fn no_message_value_reaches_an_audit_row_the_queue_a_version_reason_a_metr
     );
     let before = electronic_patient_record::metrics::render().unwrap();
     let mut acks = Vec::new();
-    for text in [&applied, &refused, &unsupported] {
+    for text in [&applied, &refused, &unsupported, &impossible] {
         acks.push(
             adt_feed::process(&db, text, &who, "ACK1", "20261117090001")
                 .await
@@ -1126,6 +1128,7 @@ async fn no_message_value_reaches_an_audit_row_the_queue_a_version_reason_a_metr
 
     for ack in &acks {
         assert!(!ack.contains(&marker), "an acknowledgement: {ack}");
+        assert!(!ack.contains("9999") && !ack.contains("99-99"), "{ack}");
     }
     let logged = String::from_utf8(lines.0.lock().unwrap().clone()).unwrap();
     assert!(
@@ -1166,8 +1169,13 @@ async fn no_message_value_reaches_an_audit_row_the_queue_a_version_reason_a_metr
     );
     assert_eq!(
         found("SELECT count(*) AS n FROM feed_refusals WHERE message LIKE $1").await,
-        2,
-        "the two kept messages hold it"
+        3,
+        "the three kept messages hold it"
+    );
+    assert_eq!(
+        found("SELECT count(*) AS n FROM feed_refusals WHERE message LIKE $1 AND reasons::text LIKE '%1980-99%'").await,
+        0,
+        "a birth date in the reasons"
     );
 }
 
@@ -1924,21 +1932,320 @@ async fn a_message_for_another_kind_of_deployment_is_kept_and_an_unreadable_msh_
     // The same message as production is applied.
     let ok = adt("A28", &tag("W"), &tag("mrn"), &tag("Live"), &dob(), "");
     assert_eq!(code(&send(&mut s, &ok).await.unwrap()), "AA");
-    // An MSH that does not read gets an `AE` with its control id, and the connection stays open.
+    // An MSH with a NUL can never be stored: it is kept for a person, and the connection stays open (AD-11).
     let unreadable = format!(
         "MSH|^~\\&|REG|CLINIC|EPR|HOSP|20261117090000||ADT^A28|{}|P|2.5\rPID|1||\u{0}",
         tag("U")
     );
-    if let Some(ack) = send(&mut s, &unreadable).await {
-        assert_eq!(code(&ack), "AE", "{ack}");
-        let after = send(
-            &mut s,
-            &adt("A28", &tag("W"), &tag("mrn"), &tag("After"), &dob(), ""),
+    let ack = send(&mut s, &unreadable).await.unwrap();
+    assert_eq!(code(&ack), "AR", "{ack}");
+    let after = send(
+        &mut s,
+        &adt("A28", &tag("W"), &tag("mrn"), &tag("After"), &dob(), ""),
+    )
+    .await
+    .unwrap();
+    assert_eq!(code(&after), "AA", "{after}");
+}
+
+/// The refusals kept for a control id of [`FEED_AGENT`]: the reasons and the message.
+async fn kept(db: &PgPool, control: &str) -> Vec<(String, String)> {
+    sqlx::query("SELECT reasons::text AS why, message FROM feed_refusals WHERE control_id = $1")
+        .bind(control_digest(FEED_AGENT, control))
+        .fetch_all(db)
+        .await
+        .unwrap()
+        .iter()
+        .map(|r| (r.get("why"), r.get("message")))
+        .collect()
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_message_that_can_never_be_stored_is_kept_once_and_holds_nothing_up() {
+    // AD-11: answered "send again" or not at all, a sender that waits its turn repeated it for ever.
+    let db = db().await;
+    let addr = start(&db, |_| {}).await;
+    let mut s = TcpStream::connect(addr).await.unwrap();
+    let message = |control: &str, given: &str| {
+        let family = tag("Bad");
+        adt("A28", control, &tag("mrn"), &family, &dob(), "").replace(
+            &format!("{family}^{}", given_of(&family)),
+            &format!("{family}^{given}"),
         )
+    };
+    let latin_1 = |text: String| -> Vec<u8> {
+        text.chars()
+            .map(|c| u8::try_from(u32::from(c)).unwrap())
+            .collect()
+    };
+    for (bytes, control, says, holds) in [
+        {
+            let c = tag("N");
+            (message(&c, "An\0n").into_bytes(), c, "NUL", "An␀n")
+        },
+        {
+            let c = tag("N");
+            (
+                message(&c, "An\\X00\\n").into_bytes(),
+                c,
+                "NUL",
+                "An\\X00\\n",
+            )
+        },
+        {
+            let c = tag("N");
+            (
+                latin_1(message(&c, "M\u{fc}ller")),
+                c,
+                "not UTF-8",
+                "M\u{fffd}ller",
+            )
+        },
+    ] {
+        // Sent twice, as a sender does: one entry, the same answer.
+        for _ in 0..2 {
+            s.write_all(&mllp::frame(&bytes)).await.unwrap();
+            let ack = read_ack(&mut s).await.expect("answered");
+            assert_eq!(code(&ack), "AR", "{ack}");
+            assert!(ack.contains(says), "{ack}");
+        }
+        let kept = kept(&db, &control).await;
+        assert_eq!(kept.len(), 1, "{kept:?}");
+        assert!(kept[0].0.contains(says), "{kept:?}");
+        assert!(kept[0].1.contains(holds), "{kept:?}");
+    }
+    let next = adt("A28", &tag("N"), &tag("mrn"), &tag("Next"), &dob(), "");
+    assert_eq!(code(&send(&mut s, &next).await.unwrap()), "AA");
+    // One that reports a death says that it was not recorded; what is no message at all still gets no answer.
+    let control = tag("N");
+    let dead = message(&control, "M\u{fc}ller").replace("|F\r", "|F||||||||||||||||||||||Y\r");
+    s.write_all(&mllp::frame(&latin_1(dead))).await.unwrap();
+    assert_eq!(code(&read_ack(&mut s).await.unwrap()), "AR");
+    let why = kept(&db, &control).await[0].0.clone();
+    assert!(
+        why.contains("reports a death, which was not recorded"),
+        "{why}"
+    );
+    s.write_all(&mllp::frame(b"\xff\xfe not a message"))
         .await
         .unwrap();
-        assert_eq!(code(&after), "AA", "{after}");
+    assert_eq!(read_ack(&mut s).await, None);
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn the_number_of_a_record_merged_away_registers_nobody_and_waits_for_a_person() {
+    // AD-7: the two records differ so much by now that the matcher would not call the message a possible duplicate.
+    use electronic_patient_record::links;
+    let db = db().await;
+    let addr = start(&db, |_| {}).await;
+    let mut s = TcpStream::connect(addr).await.unwrap();
+    let (kept_mrn, gone_mrn) = (tag("mrn"), tag("mrn"));
+    let (gone_family, gone_dob) = (tag("Gone"), dob());
+    for (mrn, family, d) in [
+        (&kept_mrn, tag("Kept"), dob()),
+        (&gone_mrn, gone_family.clone(), gone_dob.clone()),
+    ] {
+        let ack = send(&mut s, &adt("A28", &tag("G"), mrn, &family, &d, ""))
+            .await
+            .unwrap();
+        assert_eq!(code(&ack), "AA", "{ack}");
     }
+    let survivor = by_mrn(&db, &kept_mrn).await[0].clone();
+    // Found to be one person, and corrected to say so, which is why they could be merged.
+    let gone = by_mrn(&db, &gone_mrn).await[0].clone();
+    let source = gone.id.clone();
+    let mut corrected = gone.patient.clone();
+    corrected.names.clone_from(&survivor.patient.names);
+    corrected
+        .birth_date
+        .clone_from(&survivor.patient.birth_date);
+    let mut tx = db.begin().await.unwrap();
+    patients_store::update(&mut *tx, &source, gone.version, "admin", None, &corrected)
+        .await
+        .unwrap();
+    links::merge(&mut *tx, &survivor.id, &source, "admin", "same person")
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+
+    let control = tag("G");
+    let update = adt(
+        "A08",
+        &control,
+        &gone_mrn,
+        &gone_family,
+        &gone_dob,
+        "|||||01632960007",
+    );
+    let ack = send(&mut s, &update).await.unwrap();
+    assert_eq!(code(&ack), "AR", "{ack}");
+    assert!(ack.contains("merged into another"), "{ack}");
+    assert_eq!(kept(&db, &control).await.len(), 1);
+    assert_eq!(
+        by_mrn(&db, &gone_mrn).await.len(),
+        0,
+        "nobody was registered with it"
+    );
+    let holding: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM patient_current WHERE body::text LIKE '%' || $1 || '%'",
+    )
+    .bind(&gone_mrn)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(holding, 1, "the record merged away, and no third one");
+    let now = patients_store::current(&db, &survivor.id).await.unwrap();
+    assert_eq!(now.version, survivor.version, "nothing changed");
+
+    // A message that names the surviving record too is about it.
+    let both = adt(
+        "A08",
+        &tag("G"),
+        &kept_mrn,
+        survivor.patient.names[0].family.as_deref().unwrap(),
+        &survivor
+            .patient
+            .birth_date
+            .clone()
+            .unwrap()
+            .replace('-', ""),
+        "|||||01632960008",
+    )
+    .replace("^^^LOCAL||", &format!("^^^LOCAL~{gone_mrn}^^^LOCAL||"));
+    let ack = send(&mut s, &both).await.unwrap();
+    assert_eq!(code(&ack), "AA", "{ack}");
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_message_dated_in_the_future_does_not_hold_back_the_right_ones() {
+    // AD-10: its time was kept for ever, and every update for the patient refused until that day came.
+    let db = db().await;
+    let addr = start(&db, |_| {}).await;
+    let mut s = TcpStream::connect(addr).await.unwrap();
+    let (mrn, family, d) = (tag("mrn"), tag("Ahead"), dob());
+    let at = |m: String, t: &str| m.replace("20261021090000", t);
+    let control = tag("F");
+    let ahead = at(
+        adt("A28", &control, &mrn, &family, &d, ""),
+        "20620101090000",
+    );
+    assert_eq!(code(&send(&mut s, &ahead).await.unwrap()), "AA");
+    let known: Option<bool> = sqlx::query_scalar(
+        "SELECT (detail->>'message_time_known')::boolean FROM audit_events WHERE detail->>'control_id' = $1",
+    )
+    .bind(control_digest(FEED_AGENT, &control))
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(known, Some(false));
+    // One kept before this rule is passed over.
+    let id = by_mrn(&db, &mrn).await[0].id.clone();
+    sqlx::query(
+        "INSERT INTO feed_message_times (agent, patient_id, message_time, control_id)
+         VALUES ($1, $2::uuid, '2062-01-01T09:00:00Z', 'before')",
+    )
+    .bind(FEED_AGENT)
+    .bind(&id)
+    .execute(&db)
+    .await
+    .unwrap();
+    let right = adt("A08", &tag("F"), &mrn, &family, &d, "|||||01632960009");
+    let ack = send(&mut s, &right).await.unwrap();
+    assert_eq!(code(&ack), "AA", "{ack}");
+    assert_eq!(by_mrn(&db, &mrn).await[0].version, 2);
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn an_unknown_sex_on_a_message_leaves_the_recorded_one() {
+    // AD-6, end to end.
+    let db = db().await;
+    let addr = start(&db, |_| {}).await;
+    let mut s = TcpStream::connect(addr).await.unwrap();
+    let (mrn, family, d) = (tag("mrn"), tag("Sex"), dob());
+    let first = adt("A28", &tag("X"), &mrn, &family, &d, "");
+    assert_eq!(code(&send(&mut s, &first).await.unwrap()), "AA");
+    for unknown in ["U", "A", "N"] {
+        let again = adt("A08", &tag("X"), &mrn, &family, &d, "")
+            .replace(&format!("||{d}|F"), &format!("||{d}|{unknown}"));
+        assert!(again.contains(&format!("|{unknown}\r")), "{again}");
+        assert_eq!(code(&send(&mut s, &again).await.unwrap()), "AA");
+    }
+    let now = by_mrn(&db, &mrn).await[0].clone();
+    assert_eq!(now.version, 1);
+    assert_eq!(
+        now.patient.sex,
+        Some(electronic_patient_record_matcher::AdministrativeSex::Female)
+    );
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_message_with_nothing_to_change_looks_again_once_it_has_its_turn() {
+    // AD-33: while an older message is changing the record, a newer one that repeats what was held planned to do
+    // nothing, and the older change stood. This connection takes the older message's place: it holds the feed's lock
+    // for the patient until the newer message waits for it, and changes the record.
+    use sqlx::Connection;
+    let db = db().await;
+    let addr = start(&db, |_| {}).await;
+    let mut s = TcpStream::connect(addr).await.unwrap();
+    let (mrn, family, d) = (tag("mrn"), tag("Race"), dob());
+    let first = adt("A28", &tag("R"), &mrn, &family, &d, "");
+    assert_eq!(code(&send(&mut s, &first).await.unwrap()), "AA");
+    let held = by_mrn(&db, &mrn).await[0].clone();
+
+    let url = std::env::var("DB_URL").unwrap();
+    let mut older = sqlx::PgConnection::connect(&url).await.unwrap();
+    let mut tx = older.begin().await.unwrap();
+    sqlx::query(
+        "SELECT pg_advisory_xact_lock(hashtextextended('feed-order:' || $1 || ':' || $2, 0))",
+    )
+    .bind(FEED_AGENT)
+    .bind(&held.id)
+    .execute(&mut *tx)
+    .await
+    .unwrap();
+    let backend: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *tx)
+        .await
+        .unwrap();
+    let newer = adt("A08", &tag("R"), &mrn, &family, &d, "");
+    s.write_all(&mllp::frame(newer.as_bytes())).await.unwrap();
+    tokio::time::timeout(Duration::from_secs(20), async {
+        loop {
+            let n: i64 = sqlx::query_scalar(
+                "SELECT count(*) FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))",
+            )
+            .bind(backend)
+            .fetch_one(&mut *tx)
+            .await
+            .unwrap();
+            if n > 0 {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("the message with nothing to change waits its turn");
+    let mut changed = held.patient.clone();
+    changed.sex = Some(electronic_patient_record_matcher::AdministrativeSex::Other);
+    patients_store::update(&mut *tx, &held.id, held.version, "older", None, &changed)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    let ack = read_ack(&mut s).await.unwrap();
+    assert_eq!(code(&ack), "AE", "sent again, it finds the change: {ack}");
+    let ack = send(&mut s, &newer).await.unwrap();
+    assert_eq!(code(&ack), "AA", "{ack}");
+    let now = by_mrn(&db, &mrn).await[0].clone();
+    assert_eq!(
+        now.patient.sex, held.patient.sex,
+        "the newer message stands"
+    );
 }
 
 #[tokio::test]

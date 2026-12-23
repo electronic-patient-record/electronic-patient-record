@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - The HL7 feed keeps what it cannot store, and trusts neither a far-off time nor a merged number (AD-6, AD-7, AD-10, AD-11, AD-32, AD-33)
+
+- **Changed:** **AD-11:** a message that is not UTF-8, or holds a NUL, was answered "send it again" for ever, and held up every message behind it. It is now kept once, with those characters marked, and answered `AR`. **AD-10:** the time of a message dated years ahead was kept, and every right update for that patient was then refused as older. A time more than 14 hours and 5 minutes ahead is not used or kept, and one kept before is passed over. **AD-7:** a message with a number that belongs to a record merged into another could register a third record; it now waits for a person, unless it also names the record that remains. **AD-6:** a message that says the sex is unknown no longer replaces a recorded one. **AD-33:** a sender that sends a byte at a time, or never reads its answers, is closed after `EPR_MLLP_IDLE_SECONDS`; and a message with nothing to change reads the record again when its turn comes. **AD-32:** the reason kept for a bad birth date is fixed words, and cannot repeat what was typed.
+- **Clinical risk:** Clinical: updates that were lost or stuck are applied, or shown to a person. H-012, H-021, H-058. Every message for a merged record waits for a person, also when it brings a real change.
+- **Not done / not verified:** Only UTF-8 is read: a sender with another character set has each message with an accent kept. Whether a message for a merged record should change the one that remains is an open question (OQ-IH3). No real sender has been tried. The six share their files, so they are one commit.
+
 ## 2026-12-23 - A type that the lint gate asks for (AD-26 follow-up)
 
 - **Changed:** The function that counts separate blood samples for a blood group uses a named type. No behaviour changes: the lint gate failed on the commit for AD-26.

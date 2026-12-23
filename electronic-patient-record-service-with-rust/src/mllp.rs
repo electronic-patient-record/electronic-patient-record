@@ -155,7 +155,8 @@ pub struct Config {
     pub agent: String,
     /// How many connections are served at once.
     pub max_connections: usize,
-    /// How long a connection may be silent.
+    /// How long a connection may be silent, how long a message may take to arrive once it has started, and how long the
+    /// sender may take to read an answer: a peer that does less holds one of [`Config::max_connections`] (AD-33).
     pub idle: Duration,
     /// The largest message.
     pub max_frame: usize,
@@ -644,8 +645,8 @@ pub async fn stop_kept() -> bool {
 }
 
 /// Serve one connection: read bytes, answer every complete frame in the buffer with [`adt_feed::process`] (an `AA`, `AE` or
-/// `AR` acknowledgement, framed), and close on a stream that is not valid MLLP, a message that is not UTF-8 or a frame
-/// that is not an HL7 message. Each message is given an acknowledgement id from a process-wide counter.
+/// `AR` acknowledgement, framed), and close on a stream that is not valid MLLP, a frame that is not an HL7 message, or a
+/// peer that takes longer than [`Config::idle`] to say something, to finish a message or to read an answer. Each message is given an acknowledgement id from a process-wide counter.
 async fn connection<S: AsyncRead + AsyncWrite + Unpin>(
     mut stream: S,
     peer: SocketAddr,
@@ -664,6 +665,8 @@ async fn connection<S: AsyncRead + AsyncWrite + Unpin>(
     };
     let mut buf: Vec<u8> = Vec::new();
     let mut chunk = [0u8; 8192];
+    // When the message now arriving started, if one has.
+    let mut started: Option<tokio::time::Instant> = None;
     loop {
         // Answer every complete frame already buffered before reading more; when stopping, start no new one.
         loop {
@@ -671,16 +674,15 @@ async fn connection<S: AsyncRead + AsyncWrite + Unpin>(
                 return;
             }
             let payload = match take_frame(&mut buf, config.max_frame) {
-                Ok(Some(p)) => p,
+                Ok(Some(p)) => {
+                    started = None;
+                    p
+                }
                 Ok(None) => break,
                 Err(e) => {
                     tracing::warn!(%peer, error = ?e, "MLLP stream is not valid; closing");
                     return;
                 }
-            };
-            let Ok(text) = String::from_utf8(payload) else {
-                tracing::warn!(%peer, "MLLP message is not UTF-8; closing");
-                return;
             };
             let id = format!("EPR{}", ACK_COUNTER.fetch_add(1, Ordering::Relaxed));
             // A clock that is not a time is not guessed: the frame is left unanswered and the sender sends it again.
@@ -688,18 +690,25 @@ async fn connection<S: AsyncRead + AsyncWrite + Unpin>(
                 tracing::error!(%peer, "the clock is outside the range of an HL7 timestamp; closing");
                 return;
             };
-            match adt_feed::process(db, &text, &who, &id, &stamp).await {
+            match adt_feed::process_bytes(db, &payload, &who, &id, &stamp).await {
                 Some(ack) => {
-                    if stream.write_all(&frame(ack.as_bytes())).await.is_err() {
-                        return;
+                    let answer = frame(ack.as_bytes());
+                    match tokio::time::timeout(config.idle, stream.write_all(&answer)).await {
+                        Ok(Ok(())) => {}
+                        Ok(Err(_)) => return,
+                        Err(_) => {
+                            tracing::warn!(%peer, "MLLP peer does not read its answers; closing");
+                            return;
+                        }
                     }
                 }
                 None => {
                     // Its shape only, cut short: every value is masked (IH-4).
-                    let shape: String = crate::interop::redact::er7(&text)
-                        .chars()
-                        .take(200)
-                        .collect();
+                    let shape: String =
+                        crate::interop::redact::er7(&String::from_utf8_lossy(&payload))
+                            .chars()
+                            .take(200)
+                            .collect();
                     tracing::warn!(%peer, %shape, "MLLP frame is not an HL7 message; closing");
                     return;
                 }
@@ -708,8 +717,19 @@ async fn connection<S: AsyncRead + AsyncWrite + Unpin>(
         if *stop.borrow() {
             return;
         }
+        // A connection may be silent for so long; a message that has started must be whole within the same time of its
+        // start, however the bytes trickle in.
+        let wait = if buf.is_empty() {
+            config.idle
+        } else {
+            let since = *started.get_or_insert_with(tokio::time::Instant::now);
+            match config.idle.checked_sub(since.elapsed()) {
+                Some(left) => left,
+                None => return, // its time is up
+            }
+        };
         let read = tokio::select! {
-            r = tokio::time::timeout(config.idle, stream.read(&mut chunk)) => r,
+            r = tokio::time::timeout(wait, stream.read(&mut chunk)) => r,
             // Stopping: an idle connection closes now (IH-7).
             _ = stop.changed() => return,
         };
@@ -726,6 +746,59 @@ async fn connection<S: AsyncRead + AsyncWrite + Unpin>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// [`connection`] over a pipe that holds 64 bytes each way, with a second to be silent, to finish a message or to
+    /// read an answer, and no database.
+    fn over_a_pipe() -> (tokio::io::DuplexStream, tokio::task::JoinHandle<()>) {
+        let (near, far) = tokio::io::duplex(64);
+        let task = tokio::spawn(async move {
+            let db = sqlx::postgres::PgPoolOptions::new()
+                .acquire_timeout(Duration::from_millis(20))
+                .connect_lazy("postgres://nobody@127.0.0.1:1/none")
+                .unwrap();
+            let peer: SocketAddr = "127.0.0.1:1".parse().unwrap();
+            let mut config = Config::local(peer);
+            config.idle = Duration::from_secs(1);
+            let (_keep, stop) = tokio::sync::watch::channel(false);
+            connection(far, peer, None, &db, &config, stop).await;
+        });
+        (near, task)
+    }
+
+    #[tokio::test]
+    async fn a_peer_that_trickles_a_message_is_closed() {
+        // AD-33: each byte started the silence again, so a byte a minute held a connection for ever.
+        let (mut near, task) = over_a_pipe();
+        let trickle = async {
+            near.write_all(&[VT]).await.unwrap();
+            for _ in 0_u8..50 {
+                tokio::time::sleep(Duration::from_millis(200)).await;
+                if near.write_all(b"M").await.is_err() {
+                    return true;
+                }
+            }
+            false
+        };
+        assert!(
+            trickle.await,
+            "ten seconds of bytes is no message under way"
+        );
+        task.await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn a_peer_that_never_reads_its_answer_is_closed() {
+        let (mut near, task) = over_a_pipe();
+        let message =
+            "MSH|^~\\&|REG|CLINIC|EPR|HOSP|20261021090000||ORU^R01|C1|P|2.5\rPID|1||1^^^X||A^B\r";
+        near.write_all(&frame(message.as_bytes())).await.unwrap();
+        // The answer is longer than the pipe. It is not read, and the pipe stays open.
+        tokio::time::timeout(Duration::from_secs(10), task)
+            .await
+            .expect("closed")
+            .unwrap();
+        drop(near);
+    }
 
     fn take(buf: &mut Vec<u8>) -> Result<Option<Vec<u8>>, FrameError> {
         take_frame(buf, 100)

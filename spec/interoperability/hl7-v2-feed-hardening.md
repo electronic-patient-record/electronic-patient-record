@@ -68,7 +68,7 @@ Each is a design to be confirmed, not a built behaviour. Clinical ones add hazar
 5. **A late message does not undo a newer one (IH-5, clinical). Built 2026-11-17** (H-058), kept as kind `conflict` with the out-of-order reason. For each patient and sender, the message time (MSH-7,
    or EVN-2 when present) of the last applied update is kept. An update older than it is not applied: it is kept in the
    work queue as `out-of-order` and answered as rule 1. A message with no usable time is applied as now, with a warning
-   in the audit row (OQ-IH3).
+   in the audit row (OQ-IH3). Since 2026-12-23 a time more than 14 hours and 5 minutes ahead is not a usable time (AD-10).
 6. **Per-sender rules (IH-6). Built 2026-11-17 per listener**, one listener being one sender. Each configured sender names its sending application and facility (MSH-3, MSH-4), the
    HL7 version it sends (MSH-12) and the trigger events it may send; anything else is `AR` and kept (hub
    `spec/07-hl7-server.md` §3.3, §7). The audit agent stays configured, not taken from the message.

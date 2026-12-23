@@ -41,9 +41,11 @@ a renewed certificate needs a restart.
 
 - It is matched on the identifiers it carries: the sender's own number (`urn:hl7v2:<assigning authority>`), and a valid national
   health number. All of them are looked up: one patient holding any is an **update**, none is a **new patient**. Numbers held
-  by more than one patient, in whatever order, are refused and kept for a person (AC-1).
+  by more than one patient, in whatever order, are refused and kept for a person (AC-1). A number that belongs to a record
+  merged into another registers nobody and changes nobody: the message is kept for a person, unless it also names the
+  record that remains (AD-7).
 - A new patient that the matcher thinks may already exist is **refused** and kept for a person (`AR`), not created. A person decides.
-- An update **never blanks** a field the message lacks, and **never changes a birth date or an national health number**: those are
+- An update **never blanks** a field the message lacks, or replaces a recorded sex with "unknown" (AD-6), and **never changes a birth date or an national health number**: those are
   corrected by a person with a reason. The first name is corrected by the message's first name, part by part (AC-5): a part
   left out is kept, so a family name alone keeps the given names; a changed family name with no given name, or the reverse, and
   HL7's explicit `""` for a part that is on record, are refused and kept for a person. Other names, telecom and
@@ -55,16 +57,22 @@ a renewed certificate needs a restart.
 - A late update never undoes a newer one (IH-5): each applied message's time (EVN-2, or MSH-7) is kept per feed and
   patient, and an update older than the newest one applied is kept for a person (`AR`, "older than one this feed has
   already applied"). A time with no offset is read as UTC, so a sender must keep one convention. A message with no
-  usable time is applied as before.
+  usable time is applied as before. So is one whose time is more than 14 hours and 5 minutes ahead of the service's clock,
+  which no time zone explains: its time is not kept, so it holds up none of the right messages after it (AD-10).
 - No message value is written anywhere but the stored message and the patient record (IH-4): reasons and warnings name
   the field, never its value, and a frame that is not HL7 is logged only as its shape, with every value `***`.
 - Acknowledgements (IH-1): `AA` accepted. `AR` refused and **kept for a person**: `MSA-3` starts "kept for review by a
   person; do not resend", then the reasons. A message type that is not handled is `AR` too. `AE` only when a resend can
   help: the database unavailable, or the refusal could not be stored. `EPR_MLLP_KEPT_ANSWER=AE` answers kept refusals `AE`
-  instead (with the same words), for a sender that must have it; a type not handled stays `AR`. A stream that is not
-  MLLP, a frame that is not HL7 and text that is not UTF-8 close the connection, except a frame that starts as an `MSH`
+  instead (with the same words), for a sender that must have it; a type not handled stays `AR`. A message whose text is not
+  UTF-8, or that holds a NUL character, can never be stored as it is: it is kept with those characters marked and answered
+  `AR`, so the sender goes on to the next (AD-11). Only UTF-8 is read: `MSH-18` is not used. A stream that is not
+  MLLP and a frame that is not HL7 close the connection, except a frame that starts as an `MSH`
   but does not read, which gets an `AE` echoing its MSH-10. Every acknowledgement copies MSH-11 (`P` when there is
   none), and `MSA-3` is one line of at most 199 characters with HL7's delimiters escaped (IH-2).
+
+A sender has `EPR_MLLP_IDLE_SECONDS` to finish a message it has begun and to read its answer; after that the connection is
+closed, so one that sends a byte at a time or never reads cannot hold a place (AD-33).
 
 ## Stopping
 
