@@ -2563,3 +2563,27 @@ Read as search results on 2026-12-10, not as full texts:
 - EN 301 549: <https://www.deque.com/blog/en-301-549-v4-1-1-is-final-what-changed-what-it-means-and-what-you-should-do/> (a vendor), <https://www.w3.org/WAI/news/2025-10-21/wcag22-iso>
 - DTAC: <https://transform.england.nhs.uk/key-tools-and-info/digital-technology-assessment-criteria-dtac>, <https://innovation.nhs.uk/news/updated-nhs-england-digital-technology-assessment-criteria-dtac-form-and-guidance/>
 - OpenSSF: <https://www.bestpractices.dev/criteria/0>, <https://github.com/ossf/scorecard/blob/main/docs/checks.md>
+
+## 45. Research pass 2026-12-23: writing while the patient refuses disclosure
+
+Asked for on 2026-12-23, after the maintainer decided that a refusal stops writes: some patients refuse without knowing what it costs, so
+find ways to balance the two, such as a halfway addition, a second authorisation or a pending one. Spec:
+[`additions.md`](spec/patient-refusal-of-disclosure-of-records/additions.md). Tasks DR-13 to DR-18; open questions OQ-DR9 to OQ-DR13; hazard H-107. **Design only: nothing
+is built, and nothing is reviewed.**
+
+**Assessment.** Not looking and not writing are two refusals, and one question asks for both today. The places read give the first and,
+for a provider's own record, none was found that gives the second; Ontario, Germany and Sweden say that the duty to record stands. So the
+strict rule is safe for a shared record and probably wrong for a provider's own in those places.
+
+| Rank | Idea | Why | Risk |
+|---|---|---|---|
+| 1 | Say what a refusal stops, and ask about writing apart (DR-13) | Cheapest; breaks no refusal; meets the uninformed patient before the harm | Read out and not understood |
+| 2 | Count what is refused (DR-14) | Nobody knows how often this happens | None |
+| 3 | Allow this one entry (DR-15) | The patient is usually there | Pressure; a false "they agreed" |
+| 4 | Hold it until they answer (DR-16) | Nothing is lost when they cannot be asked | A queue nobody watches |
+| 5 | A second person releases it (DR-17) | The law, or serious harm | Becomes routine |
+| 6 | The rule by place (DR-18) | Law differs | Wrong law |
+
+**Order.** DR-13 and DR-14 now, if the maintainer agrees; the rest after OQ-DR9 and a lawyer. **Not done.** Nobody was asked. Several official sites
+refused automated reading and were left alone, so their rows are search extracts. No system that holds an entry for the patient's answer
+was found.

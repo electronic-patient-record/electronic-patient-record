@@ -92,7 +92,8 @@ A patient's refusal of disclosure closes a kind of record to writing as well as 
 Whoever it covers gets 403 on every route that adds to that kind of record or changes it, under `/api` and `/fhir`, the same
 `forbidden` as for a read and with no `break_glass_offer`. The attempt is audited as `ConsentDenied`. The patient is never
 stopped. The records that a refusal is managed with stay writable: consents, declined refusals, relationships, merges,
-disclosures, and the declaration of an emergency. `tests/refusal_census.rs` drives every write route. What it costs is hazard H-107.
+disclosures, and the declaration of an emergency. `tests/refusal_census.rs` drives every write route. What it costs is hazard H-107, and
+how it could be softened is in [adding to a record the patient has closed](patient-refusal-of-disclosure-of-records/additions.md).
 
 ### Error bodies
 

@@ -94,7 +94,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | AG | 2 | 14 |
 | QI | 28 | 52 |
 | RF | 2 | 10 |
-| DR | 1 | 11 |
+| DR | 1 | 17 |
 | DM | 0 | 5 |
 | PQ | 2 | 1 |
 | HO | 10 | 2 |
@@ -102,6 +102,6 @@ no network, database or compilation; counts are source lines, not test runs):
 | AR | 1 | 1 |
 | NA | 16 | 6 |
 | AC | 11 | 2 |
-| **Total** | **343** | **514** |
+| **Total** | **343** | **520** |
 
 <!-- generated:end -->

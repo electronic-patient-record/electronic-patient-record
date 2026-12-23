@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - Researched: how to record what matters when the patient has refused (H-107)
+
+- **Added:** [`additions.md`](spec/patient-refusal-of-disclosure-of-records/additions.md), `plan.md` §45, tasks DR-13 to DR-18 and open questions OQ-DR9 to OQ-DR13. Asked for by the maintainer: some patients refuse without knowing that it stops staff from writing down what may save them. It compares eight ways, and recommends asking about writing as a question of its own, then asking again about one entry, then holding it apart until the patient answers, and last a second person with a listed reason. It also found that several places oblige a provider to keep the record whatever the patient refuses, so today's strict rule may have to differ by place.
+- **Clinical risk:** None yet: nothing is built and today's rule is unchanged.
+- **Not done / not verified:** No lawyer, clinician, privacy officer or patient was asked. Several official sites refused automated reading, so their rows are from search extracts and are marked so. No study of how often this happens was found.
+
 ## 2026-12-23 - A refusal of disclosure stops writes too: nobody but the patient adds to the record (AD-13)
 
 - **Changed:** A patient's refusal of disclosure closed reading and not writing: a nurse who was refused could still add an allergy, without seeing what was there. It now closes both, for every kind of record that it closed to reading, on `/api` and `/fhir`. The attempt is a 403 and is in the audit log as the patient's refusal. Decided by the maintainer: the patient rules. The patient's own requests are not stopped, and what a refusal is managed with stays writable: consents, declined refusals, relationships, merges, disclosures and the declaration of an emergency. The layer that took the content out of a write's answer (this morning's AD-13) had nothing left to do and is removed. A test sends every write route under a patient before the refusal, after it and once it is withdrawn.

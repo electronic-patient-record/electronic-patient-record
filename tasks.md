@@ -2493,6 +2493,15 @@ Ranked in plan.md §42. Specs: [treatment](spec/patient-refusal-of-consent/index
 - [ ] **DR-11 (M) — It travels.** Referral, transfer, FHIR `Consent`, export, change of provider, death. **Acceptance:** a receiver that cannot honour it is said to the patient.
 - [ ] **DR-12 (L, with people) — Consult before a build.** Those OQ-DR8 names. **Acceptance:** a dated record of who, and what changed.
 
+**Writing while disclosure is refused (researched 2026-12-23, H-107).** [Spec](spec/patient-refusal-of-disclosure-of-records/additions.md), plan.md §45. Today a refusal stops writes.
+
+- [ ] **DR-13 (S, clinical) — Say what a refusal stops, and ask about writing.** When a refusal is recorded: what it stops, with an example for the kinds chosen, then `additions` as its own question with nothing chosen beforehand; what was explained is kept. **Acceptance:** an old record reads "not said"; the answer changes nothing until OQ-DR9 is decided; the words are marked unreviewed.
+- [ ] **DR-14 (S) — Count what is refused.** Writes refused by a patient's refusal, by kind and never by patient, as a figure the service gives. **Acceptance:** a measure for H-107.
+- [ ] **DR-15 (M, clinical) — Allow this one.** The patient agrees to one entry; the record stays closed; it is in their own log. **Acceptance:** the writer cannot read anything by it; a second use is refused.
+- [ ] **DR-16 (L, clinical) — Hold an addition.** Its own append-only store and states; whoever may read the record is told that one is waiting. **Needs first:** OQ-DR9, OQ-DR11, OQ-DR13. **Acceptance:** a census that no list, count, search, summary, export or FHIR answer holds one; its limit makes a task and never a decision.
+- [ ] **DR-17 (M, clinical) — The second person.** Never the writer; a closed list of grounds; the patient is told. **Needs first:** DR-16, OQ-DR12. **Acceptance:** a released entry is as closed to reading as the rest.
+- [ ] **DR-18 (S, decision) — The rule by place.** `additions` in the disclosure rules file, with "the provider's own record" and "a shared record" told apart. **Needs first:** OQ-DR10, a lawyer by name. **Acceptance:** a pack that says strict for a place that obliges the record does not load.
+
 ## Customer request 2026-11-24 — information for matching donors (DM)
 
 [Spec](spec/donor-matching/index.md). The record keeps what laboratories report and never matches.
