@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-23 - Seven more current views are read through an index (AD-12)
+
+- **Changed:** Seven `*_current` views picked the latest version of every record in the table before they looked for one patient's, so opening a chart took longer with every patient added. Migration 61 writes them as the others are, a version with no later version, and adds an index on the sign-offs of results by patient. A test reads the plan of 17 views asked for one patient, and fails if any builds every record first.
+- **Clinical risk:** None in what is shown: each view gives the same rows, and only the plan changes. A slow chart is a risk in itself.
+- **Not done / not verified:** The time gained was not measured on a large database. The migration replaces views and builds one index, which locks its table against writes while it runs; there is no down migration.
+
 ## 2026-12-23 - A checkpoint whose row is archived during the check is not called tampering (AD-19)
 
 - **Changed:** `GET /api/audit/verify` reads the archive's list first and the live rows after it. When a month was archived in between, the row a checkpoint names was in neither, and the answer was 409, "removed". The check now looks for it in the archive again, and starts over, up to three times, when the archive has changed during it.

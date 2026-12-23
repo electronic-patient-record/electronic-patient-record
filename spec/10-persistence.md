@@ -18,7 +18,8 @@ query filters the view on a column other than the record's own key (a patient's 
 links), the view is an anti-join: a version with no later version of the same record. The filter then reaches the
 versions table and its index. `DISTINCT ON (key)` hides such a filter from the index and builds every record's current
 version first, so it is used only for views keyed by what they are filtered on (`patient_photo_current`,
-`allergy_assertion_current`). `patient_current` is an anti-join too, because search filters it on the record body.
+`allergy_assertion_current`). `patient_current` is an anti-join too, because search filters it on the record body. Seven more were changed on
+2026-12-23 (migration 61), and `tests/current_views.rs` reads the plan of each such view (AD-12).
 `patient_versions` has a GIN index on `body->'identifiers'` (`jsonb_path_ops`, for `@>`) and an expression index on
 `body->>'birth_date'`. Family-name search and the duplicate check's family arm have no index yet (RC-2). Ids are
 bound as `uuid`, never compared as text (`tests/sql_census.rs`).

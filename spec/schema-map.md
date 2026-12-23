@@ -78,16 +78,16 @@ Not listed: tables made by a statement built at run time (the monthly `audit_eve
 | `allergy_current` | `20261021000007_allergies`, `20261021000011_current_views_seek` |
 | `amendment_current` | `20261027000015_amendments` |
 | `api_token_current` | `20261118000041_api_tokens` |
-| `asking_now_current` | `20261127000051_asking_now` |
+| `asking_now_current` | `20261127000051_asking_now`, `20261223000061_current_views_seek_more` |
 | `assessment_current` | `20261109000030_assessments`, `20261218000058_assessment_entered_in_error` |
 | `audit_events_all` | `20261031000019_audit_archive_view` |
 | `consent_current` | `20261021000003_consent_versions`, `20261021000011_current_views_seek` |
 | `death_assertion_current` | `20261105000025_death_assertions` |
-| `decision_ability_current` | `20261126000050_decision_ability` |
-| `declined_refusal_current` | `20261127000052_declined_refusals` |
-| `disclosure_current` | `20261208000055_disclosures` |
+| `decision_ability_current` | `20261126000050_decision_ability`, `20261223000061_current_views_seek_more` |
+| `declined_refusal_current` | `20261127000052_declined_refusals`, `20261223000061_current_views_seek_more` |
+| `disclosure_current` | `20261208000055_disclosures`, `20261223000061_current_views_seek_more` |
 | `hazard_current` | `20261028000016_hazard_events` |
-| `implant_current` | `20261208000056_implants` |
+| `implant_current` | `20261208000056_implants`, `20261223000061_current_views_seek_more` |
 | `observation_current` | `20261026000014_observations` |
 | `patient_current` | `20261021000002_patient_versions`, `20261021000012_patient_search_indexes`, `20261024000013_patient_drill`, `20261125000046_name_keys` |
 | `patient_link_current` | `20261021000008_patient_links`, `20261021000011_current_views_seek` |
@@ -99,8 +99,8 @@ Not listed: tables made by a statement built at run time (the monthly `audit_eve
 | `relationship_current` | `20261021000004_relationship_versions`, `20261021000011_current_views_seek` |
 | `relative_history_current` | `20261124000043_relative_history` |
 | `result_current` | `20261109000029_results` |
-| `speaker_current` | `20261127000053_speakers` |
+| `speaker_current` | `20261127000053_speakers`, `20261223000061_current_views_seek_more` |
 | `task_current` | `20261117000040_tasks` |
-| `treatment_refusal_current` | `20261126000048_treatment_refusals` |
+| `treatment_refusal_current` | `20261126000048_treatment_refusals`, `20261223000061_current_views_seek_more` |
 | `typing_current` | `20261125000044_compatibility_typing` |
 | `watch_entry_current` | `20261109000034_watch_lists` |

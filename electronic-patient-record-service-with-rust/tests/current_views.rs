@@ -20,7 +20,7 @@ async fn db() -> PgPool {
 }
 
 /// (view, versions table, record key, the patient column a page filters on)
-const VIEWS: [(&str, &str, &str, &str); 10] = [
+const VIEWS: [(&str, &str, &str, &str); 17] = [
     (
         "consent_current",
         "consent_versions",
@@ -80,6 +80,48 @@ const VIEWS: [(&str, &str, &str, &str); 10] = [
         "patient_link_versions",
         "link_id",
         "source_patient_id",
+    ),
+    (
+        "treatment_refusal_current",
+        "treatment_refusal_versions",
+        "refusal_id",
+        "patient_id",
+    ),
+    (
+        "decision_ability_current",
+        "decision_ability_versions",
+        "judgement_id",
+        "patient_id",
+    ),
+    (
+        "asking_now_current",
+        "asking_now_versions",
+        "record_id",
+        "patient_id",
+    ),
+    (
+        "declined_refusal_current",
+        "declined_refusal_versions",
+        "decline_id",
+        "patient_id",
+    ),
+    (
+        "speaker_current",
+        "speaker_versions",
+        "speaker_id",
+        "patient_id",
+    ),
+    (
+        "disclosure_current",
+        "disclosure_versions",
+        "disclosure_id",
+        "patient_id",
+    ),
+    (
+        "implant_current",
+        "implant_versions",
+        "implant_id",
+        "patient_id",
     ),
 ];
 
@@ -152,6 +194,26 @@ async fn a_filter_on_the_patient_seeks_an_index() {
             "{view}: {plan:#?}"
         );
     }
+}
+
+/// Any view of a patient's entries, whoever adds it: `DISTINCT ON` something other than the patient keeps a filter on the
+/// patient from reaching the table, so the read grows with every patient there is (AD-12).
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn no_view_of_a_patient_s_entries_is_built_for_every_patient_first() {
+    let db = db().await;
+    let views = "FROM pg_views v WHERE v.schemaname = 'public' AND v.viewname LIKE '%\\_current'
+         AND EXISTS (SELECT 1 FROM information_schema.columns c
+                     WHERE c.table_schema = 'public' AND c.table_name = v.viewname AND c.column_name = 'patient_id')";
+    assert!(count(&db, &format!("SELECT count(*) {views}")).await > 20);
+    let slow: Vec<String> = sqlx::query_scalar(AssertSqlSafe(format!(
+        "SELECT v.viewname::text {views} AND v.definition ~ 'DISTINCT ON'
+         AND v.definition !~ 'DISTINCT ON \\((\\w+\\.)?patient_id\\)' ORDER BY 1"
+    )))
+    .fetch_all(&db)
+    .await
+    .unwrap();
+    assert!(slow.is_empty(), "{slow:?}");
 }
 
 async fn plan(db: &PgPool, sql: &str) -> Vec<String> {
