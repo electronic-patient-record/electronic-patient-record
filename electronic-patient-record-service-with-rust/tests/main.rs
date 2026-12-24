@@ -275,6 +275,8 @@ mod risk_field_census;
 mod route_census;
 #[path = "runtime_boot.rs"]
 mod runtime_boot;
+#[path = "sent_twice.rs"]
+mod sent_twice;
 #[path = "shared_place.rs"]
 mod shared_place;
 #[path = "sql_census.rs"]
@@ -291,5 +293,7 @@ mod tasks_store;
 mod test_targets;
 #[path = "today_census.rs"]
 mod today_census;
+#[path = "unkeyed_writes.rs"]
+mod unkeyed_writes;
 #[path = "who_may_read_census.rs"]
 mod who_may_read_census;

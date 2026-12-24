@@ -18,21 +18,23 @@ use electronic_patient_record::{task_rules, tasks_store};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// Who sends a write: someone who treats the patient, or the administrator who keeps the record.
+/// Who sends a write: someone who treats the patient, or the administrator who keeps the record. The patient sends none of
+/// [`writes`]; `sent_twice.rs` has one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Who {
+pub(crate) enum Who {
     Clinician,
     Admin,
+    Patient,
 }
 use Who::{Admin, Clinician};
 
 /// One write: who, the method, the route, the name its answer's id goes by in later routes, and the body. `{name}` in a
 /// route or a body is an id an earlier answer gave: nothing here is read back, because reading is refused.
-type Write = (Who, &'static str, &'static str, &'static str, Value);
+pub(crate) type Write = (Who, &'static str, &'static str, &'static str, Value);
 
 /// Every write about one patient, in an order that needs nothing but earlier answers.
 #[expect(clippy::too_many_lines, reason = "one list of every route")]
-fn writes() -> Vec<Write> {
+pub(crate) fn writes() -> Vec<Write> {
     let recent = electronic_patient_record::clock::rfc3339_offset(
         jiff::Timestamp::now() - jiff::SignedDuration::from_hours(1),
     );
@@ -565,7 +567,7 @@ const NOT_MARKED: &[(&str, &str)] = &[
 ];
 
 /// A route with each parameter after the patient's id as `{}`: two routes name a parameter differently from this list.
-fn shape(route: &str) -> String {
+pub(crate) fn shape(route: &str) -> String {
     let (start, rest) = route.split_once("{id}").unwrap_or((route, ""));
     let rest: Vec<&str> = rest
         .split('/')
@@ -613,8 +615,8 @@ fn said_unseen(answer: &Value, ids: &mut BTreeSet<String>) {
     }
 }
 
-const CLINICIAN: &str = "0c4f1e2a-0000-4000-8000-0000000009c1";
-const PNG: [u8; 11] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
+pub(crate) const CLINICIAN: &str = "0c4f1e2a-0000-4000-8000-0000000009c1";
+pub(crate) const PNG: [u8; 11] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
 
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]

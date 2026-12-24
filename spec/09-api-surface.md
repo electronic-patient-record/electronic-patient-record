@@ -70,6 +70,11 @@ request is refused (503 `idempotency_unavailable`), not run unguarded, and the s
 table. A request without the header behaves as before. `/fhir/` creates and other methods are not covered. Hazard
 H-043.
 
+Without a key, a write that makes a new entry stores a second one when it is sent twice; every other write is stored once, because a
+version, a lock or a rule stops the second. `tests/sent_twice.rs` holds the list of the first kind (`REPEATS`), sends every write that
+it can twice at once to prove it, and fails when a new route is in neither list. `tests/unkeyed_writes.rs` fails when a screen sends one
+of them without a key.
+
 ### Explicit updates and list limits (TL-13, H-060)
 
 Updates are whole new versions. There is no `PATCH` route. If one is added, it must distinguish an absent field (keep

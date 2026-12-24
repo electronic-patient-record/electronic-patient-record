@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Every write, sent twice (OF-1)
+
+- **Added:** `tests/sent_twice.rs`. It sends every write about a patient twice at the same moment, as a double click does, and then once more, with no `Idempotency-Key`, and counts the rows of every table. 19 routes store a second entry; all the others store one, because a version, a lock or a rule stops the second.
+- **Found:** no fault. Every screen that sends one of the 19 already sends a key, and the forms that send none (a reasonable adjustment, a watch-list entry, a photo, a merge, the steps of something that exists) are safe without one. It fails when a new route is in neither list, and `tests/unkeyed_writes.rs` reads the screens and fails when one sends such a write without a key.
+- **Clinical risk:** H-043, controls and evidence. No rating or status was changed.
+- **Not done / not verified:** nothing about the service or the screens changed. 17 routes are not sent, each with its reason in the file: seven store only an audit row; for the others the reason was read in the code or is in another test. `POST /fhir/R4/Patient` and `POST /api/referral-messages` are for programs, and what a second one stores was not tried here. The audit rows are not counted: two requests are two rows. No browser test sends a double click.
+
 ## 2026-12-24 - A request sent again, after a refusal or the end of an emergency (RV-17, RV-18)
 
 - **Fixed (clinical):** a task closed under an `Idempotency-Key` before the patient refused disclosure was given out whole when the same person sent the same request again within a day. It is now a 403 with `already_written: true`, and the refusal is audited.
