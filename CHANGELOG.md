@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Published: service 0.5.0, domain 0.5.1, and the release on GitHub
+
+- **Published (maintainer asked):** `electronic-patient-record` 0.5.0 and `electronic-patient-record-domain` 0.5.1 on crates.io, from `54471ed73`, after CI passed on it; tag `v0.5.0`; the GitHub release, with component lists and the FHIR validator's report; the public site, with the figures of today. Cargo's two-day minimum was lifted for the publish command, for our own domain crate published a moment before; nothing else in the lock file moved.
+- **The first release by the new workflow:** each image was built and started on a machine of its own platform. It took 24 minutes; 0.4.0 took four hours (LC-28). The clinician UI's image was published for the first time (CQ-22).
+- **Clinical risk:** none: a record of what was published.
+- **Not done / not verified:** both images are in private packages, so nobody outside the organisation can pull them. Neither was pulled and run after publishing, and the crates were not installed from crates.io again. No trainers' page was written. Nothing is deployed.
+
 ## 2026-12-24 - Release 0.5.0 (service and UI), domain 0.5.1
 
 - **Changed:** `electronic-patient-record` 0.4.0 to 0.5.0, `electronic-patient-record-domain` 0.5.0 to 0.5.1 and the UI 0.4.0 to 0.5.0. The matcher stays at 0.11.0: nothing in it changed. What is in the release is in the [service's changelog](electronic-patient-record-service-with-rust/CHANGELOG.md).
