@@ -415,6 +415,13 @@ else
       skip scratch-db-test "no Postgres tools found"
     fi
 
+    # The unsafe case pack (SM-4): what must not happen, tried against the service on a scratch database.
+    if [ "$list_only" = yes ] || find_postgres || command -v psql >/dev/null 2>&1; then
+      gate_script service-unsafe-cases
+    else
+      skip service-unsafe-cases "no Postgres tools found"
+    fi
+
     # The service to a PostgreSQL 19 that allows only the hybrid key exchange (HO-4, PQ-11): a throwaway container.
     if [ "$list_only" = yes ] || { podman info >/dev/null 2>&1 && command -v openssl >/dev/null 2>&1; }; then
       gate_script service-pq-tls-db

@@ -289,3 +289,55 @@ async fn stale_versions_are_409_with_the_current_version_and_bad_merges_are_422(
     })
     .await;
 }
+
+/// SM-4 (H-020): the record merged away is read-only with login off too, for each kind of write that a chart takes; the
+/// answer names the surviving record, and an unmerge opens it again.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_record_merged_away_is_read_only_with_login_off() {
+    request_with::<App, _, _>(&settings(), |server, _ctx| async move {
+        let body = json!({ "patient": patient(&tag("away")), "override_reason": "two records of one person" });
+        let mut ids = Vec::new();
+        for _ in 0..2 {
+            let made = server.post("/api/patients").json(&body).await;
+            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+            ids.push(made.json::<Value>()["id"].as_str().unwrap().to_string());
+        }
+        let (kept, old) = (&ids[0], &ids[1]);
+        let link = json!({ "source": old, "reason": "the same person" });
+        let merged = server.post(&format!("/api/patients/{kept}/merge")).json(&link).await;
+        assert_eq!(merged.status_code(), StatusCode::CREATED, "{}", merged.text());
+
+        let allergy = json!({ "allergy": { "substance": "latex", "status": "active" } });
+        let allergies = format!("/api/patients/{old}/allergies");
+        let writes = [
+            server.post(&allergies).json(&allergy).await,
+            server
+                .put(&format!("/api/patients/{old}/allergy-statement"))
+                .json(&json!({ "none_known": true, "expected_version": 0 }))
+                .await,
+            server
+                .put(&format!("/api/patients/{old}"))
+                .json(&json!({ "patient": body["patient"], "expected_version": 1 }))
+                .await,
+            server
+                .post(&format!("/api/patients/{old}/referrals"))
+                .json(&json!({ "referral": { "recipient": "Cardiology", "reason": "r", "question": "q", "priority": "urgent" } }))
+                .await,
+        ];
+        for r in writes {
+            assert_eq!(r.status_code(), StatusCode::CONFLICT, "{}", r.text());
+            assert_eq!(r.json::<Value>()["replaced_by"], json!(kept));
+        }
+        // Still read, and the surviving record still written.
+        assert_eq!(server.get(&allergies).await.status_code(), StatusCode::OK);
+        let on_kept = server.post(&format!("/api/patients/{kept}/allergies")).json(&allergy).await;
+        assert_eq!(on_kept.status_code(), StatusCode::CREATED, "{}", on_kept.text());
+
+        let undone = server.post(&format!("/api/patients/{kept}/unmerge")).json(&link).await;
+        assert_eq!(undone.status_code(), StatusCode::OK, "{}", undone.text());
+        let again = server.post(&allergies).json(&allergy).await;
+        assert_eq!(again.status_code(), StatusCode::CREATED, "{}", again.text());
+    })
+    .await;
+}

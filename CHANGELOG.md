@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Sixteen things that must not happen, tried on each change (SM-4)
+
+- **Added:** the [unsafe case pack](spec/clinical-safety/unsafe-cases.md). It tries the wrong patient, a missed allergy and a lost referral through the API of a running service and scores the answers. It is a new CI gate, `service-unsafe-cases`, and CI keeps the score.
+- **Fixed, found while writing it:** with login off, the service took an allergy, a referral or an identity change on a record that had been merged into another. It now answers 409 and names the surviving record, as it always did with login on. Login is off only in development and demonstrations.
+- **Clinical risk:** H-020 (a merge hides information). An entry made on the old record was still shown on the surviving one, so none was lost; but the old record is meant to be read-only.
+- **Not done / not verified:** no clinician chose or reviewed a case. The pack has not been run with login on or against a deployment, and does not try the screens.
+
 ## 2026-12-24 - What a registration waits for (AC-12)
 
 - **Measured:** patients registered 1, 8 and 32 at a time against 60,000 on record. The wait is for the one lock that keeps two people from registering the same patient; scoring the possible duplicates is 1 to 3 % of what is done under it. Nothing was changed: neither the lock nor the matcher is worth changing for this ([figures](spec/performance-testing.md)).

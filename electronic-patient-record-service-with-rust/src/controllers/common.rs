@@ -284,6 +284,30 @@ fn refusal_closes(resource: Resource) -> bool {
         )
 }
 
+/// A record merged into another is read-only: changes go to the surviving record. (Consent and relationship changes are
+/// allowed, so a refusal on the old record can still be withdrawn.) It is a rule about the record and not about who asks,
+/// so it holds with login off too.
+async fn refuse_merged_away(
+    db: &PgPool,
+    resource: Resource,
+    action: policy::Action,
+    patient_id: Option<&str>,
+) -> Result<(), ApiError> {
+    if !action.reads()
+        && (resource == Resource::PatientIdentity || resource.clinical())
+        && let Some(id) = patient_id
+        && let Some(into) = links::merged_into(db, id)
+            .await
+            .map_err(|e| ApiError::from(&e))?
+    {
+        return Err(
+            ApiError::conflict("this record was merged into another: change that one")
+                .with("replaced_by", into),
+        );
+    }
+    Ok(())
+}
+
 /// [`authorize`], for a route that is a narrower part of a resource than the resource itself (the photo
 /// and the access log are identity data to the policy, and their own scope to a proxy).
 #[expect(
@@ -301,7 +325,7 @@ pub(super) async fn authorize_scoped(
     scope: Option<Scope>,
 ) -> Result<(), ApiError> {
     if !auth::authentication_enforced() {
-        return Ok(());
+        return refuse_merged_away(db, resource, action, patient_id).await;
     }
     // Permission at the point of care (WL-4): where the setting requires it, a staff read of one patient's
     // clinical content needs a basis. The patient and a proxy act on their own behalf and need none.
@@ -352,20 +376,7 @@ pub(super) async fn authorize_scoped(
     {
         crate::written_unseen::note();
     }
-    // A record merged into another is read-only: changes go to the surviving record. (Consent and
-    // relationship changes are allowed, so a refusal on the old record can still be withdrawn.)
-    if !action.reads()
-        && (resource == Resource::PatientIdentity || resource.clinical())
-        && let Some(id) = patient_id
-        && let Some(into) = links::merged_into(db, id)
-            .await
-            .map_err(|e| ApiError::from(&e))?
-    {
-        return Err(
-            ApiError::conflict("this record was merged into another: change that one")
-                .with("replaced_by", into),
-        );
-    }
+    refuse_merged_away(db, resource, action, patient_id).await?;
     // The subject's relationship to this patient, from the recorded relationships. A failed lookup
     // fails the request: assuming "none" would be safe, but would hide an outage as a refusal.
     let relationship = match patient_id {

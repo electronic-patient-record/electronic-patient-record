@@ -125,7 +125,7 @@ closest to what a software project controls.
 | 2.3 | Updates are tested before and after go-live; systems are watched after change; users are told | Partial | As High Priority 2.5 above |
 | 2.4 | Interfaces are tested before and after go-live and after updates, for integrity and volume | Partial | HL7 feed tests against a database, a replay-and-compare step before going live ([HL7 going live](../../operations/hl7/going-live.md)), load tests ([performance testing](../performance-testing.md)). Volume for a deployer's real feed is not measured |
 | 2.5 | The interface is tested for basic safety and usability for each role and context | Partial | Accessibility checks in end-to-end tests, and per-role access tests. No usability study (AS-4) |
-| 2.6 | Testing is clinically authentic, with real-world collaborative scenarios aimed at high-risk concerns | Not met | Tests use synthetic data and engineers' scenarios. A clinically written unsafe-case pack is planned (SM-4) |
+| 2.6 | Testing is clinically authentic, with real-world collaborative scenarios aimed at high-risk concerns | Not met | Tests use synthetic data and engineers' scenarios. The [unsafe case pack](unsafe-cases.md) runs in CI (SM-4), and engineers wrote it too |
 | 3.1 | Key configuration and API settings are monitored automatically | Partial | Settings are checked at start (`electronic-patient-record check`, and `EPR_*` at boot), feed health has its own route and alerts. Configuration drift after start is not watched |
 | 3.2 | Hardware, software and changes are watched closely after updates for function and data integrity | Partial | Alerts with tests, a daily audit-chain check, and a bad-release procedure ([bad release](../../operations/release/bad-release.md)) |
 

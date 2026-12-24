@@ -114,7 +114,7 @@ Proposal only; the risk management plan states that no post-market surveillance 
 1. Add a `measure` column to the hazard log and a report of hazards without one (the PR-2 route).
 2. A measures registry under `spec/clinical-safety/`, one spec entry per measure with definition, numerator, denominator, owner, review cadence and the hazards it serves.
 3. Compute the identity measures first (queue age, merge and unmerge, duplicates): all exist in the scaffold.
-4. A replayable "unsafe case pack" in the Leapfrog style [LEAPFROG]: fixed wrong-patient, allergy and lost-referral scenarios run in CI and at each deployment, with a stored score.
+4. A replayable "unsafe case pack" in the Leapfrog style [LEAPFROG]: fixed wrong-patient, allergy and lost-referral scenarios run in CI and at each deployment, with a stored score. **Built 2026-12-24, by engineers:** [the pack](unsafe-cases.md).
 5. A WP-RAR-like measure for any retractable entry once such entries exist [WPRAR].
 6. A planted-failure test for each measure: break the control and show the measure moves.
 7. An in-product "report a concern" button that attaches the screen's record id, not patient data in free text.

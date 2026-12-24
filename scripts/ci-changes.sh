@@ -57,8 +57,8 @@ while IFS= read -r path; do
     scripts/generate-*.sh | scripts/generate-*.py | scripts/gates/docs-*)
       l_docs=true
       l_script_docs=true ;;
-    # Load harness (spec/performance-testing.md): service jobs in CI, no mobile runners.
-    scripts/load/*)
+    # Load harness (spec/performance-testing.md) and unsafe case pack (SM-4): service jobs in CI, no mobile runners.
+    scripts/load/* | scripts/unsafe-cases/*)
       rust=true
       service=true
       l_service=true
