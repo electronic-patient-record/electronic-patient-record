@@ -1205,13 +1205,19 @@ pub async fn verify_against(
     for _ in 0..VERIFY_TRIES {
         let before = newest_anchor(db).await?;
         let found = verify_live(db, chain, batch, checkpoint).await?;
-        // A partition archived while the check ran takes rows away between two reads, which looks like a removal. One
-        // transaction for the whole check would hold the archive step, and every write behind it, for as long.
-        if !matches!(found.0, Verdict::Broken { .. }) || newest_anchor(db).await? == before {
+        let after = newest_anchor(db).await?;
+        if stands(&found.0, before.as_ref(), after.as_ref()) {
             return Ok(found);
         }
     }
     verify_live(db, chain, batch, checkpoint).await
+}
+
+/// Whether what one pass found can be told, by the newest anchor before it and after it. A partition archived while the check
+/// ran takes rows away between two reads, which looks like a removal, so a break found then is looked for again. One
+/// transaction for the whole check would hold the archive step, and every write behind it, for as long.
+fn stands(found: &Verdict, before: Option<&(i64, String)>, after: Option<&(i64, String)>) -> bool {
+    !matches!(found, Verdict::Broken { .. }) || before == after
 }
 
 /// How often [`verify_against`] starts again because rows were archived while it ran.
@@ -1575,6 +1581,22 @@ pub async fn verify_archive(db: &PgPool, chain: &Chain, batch: i64) -> Result<Ve
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_break_is_looked_for_again_only_when_rows_were_archived_meanwhile() {
+        let broken = Verdict::Broken {
+            id: 7,
+            reason: "a row is missing".into(),
+        };
+        let intact = Verdict::Intact { rows: 3 };
+        let (old, new) = ((4, "a".to_string()), (9, "b".to_string()));
+        assert!(stands(&broken, None, None));
+        assert!(stands(&broken, Some(&old), Some(&old)));
+        assert!(!stands(&broken, None, Some(&new)));
+        assert!(!stands(&broken, Some(&old), Some(&new)));
+        assert!(stands(&intact, Some(&old), Some(&old)));
+        assert!(stands(&intact, Some(&old), Some(&new)));
+    }
+
     #[test]
     fn a_row_count_that_no_longer_fits_is_an_error_not_a_held_value() {
         let mut n = 0_usize;

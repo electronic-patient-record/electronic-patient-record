@@ -815,3 +815,33 @@ async fn link_versions_cannot_be_changed_or_removed() {
         assert!(e.contains("append-only"), "{sql}: {e}");
     }
 }
+
+/// Each merge alone is sound, so only the lock stops the two together, after which neither record would be on top (H-020).
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn two_records_cannot_be_merged_into_each_other_at_the_same_moment() {
+    let db = db().await;
+    let family = tag("circle");
+    let (a, b) = (person(&db, &family).await, person(&db, &family).await);
+    // A into B is written and not committed, so nobody else can see it yet.
+    let mut first = db.begin().await.unwrap();
+    links::merge(&mut *first, &b, &a, "admin", "same person")
+        .await
+        .unwrap();
+    let second = {
+        let (db, a, b) = (db.clone(), a.clone(), b.clone());
+        tokio::spawn(async move { merge(&db, &a, &b).await })
+    };
+    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    assert!(
+        !second.is_finished(),
+        "the second merge waits for the first"
+    );
+    first.commit().await.unwrap();
+    assert!(
+        matches!(second.await.unwrap(), Err(StoreError::BadQuery(_))),
+        "and is refused by it"
+    );
+    assert_eq!(links::merged_into(&db, &a).await.unwrap(), Some(b.clone()));
+    assert_eq!(links::merged_into(&db, &b).await.unwrap(), None);
+}

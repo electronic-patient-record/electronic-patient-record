@@ -2,6 +2,14 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Tests for the audit check and for two merges at once (QA-2)
+
+- **Added:** a test that two records cannot be merged into each other at the same moment (H-020). The lock that prevents it was there and works; nothing would have noticed its removal.
+- **Added:** a test of the rule that the audit check looks again when rows were archived while it ran, so that archiving is not told as a removal. The rule is now a function of its own; the check does what it did, and reads the newest archive mark once more when it finds nothing wrong.
+- **Measured:** `authz.rs` and `audit.rs`, 209 deliberate faults, one left that no test finds: it loses a warning in the log ([results](docs/maintainability/mutation-testing.md)).
+- **Clinical risk:** none changed. H-020 has a further test as evidence.
+- **Not done / not verified:** the same run of emergency access, merging and the HL7 reader is not finished.
+
 ## 2026-12-24 - A long list of possible duplicates keeps the likely ones (RV-23)
 
 - **Changed (clinical):** the duplicate check looks at no more than 200 records, the strongest evidence first. A record with the same family name and a birth date that may be the same (`1980` for `1980-03-14`) came after every record that shares only the date, and so could be cut. It now comes straight after the same name and the same date.

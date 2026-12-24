@@ -122,3 +122,21 @@ unviable, none missed.**
 **One was a fault and not only a gap (RV-19):** two opposite judgements by one person at one time counted by the order of
 their random ids. The same question, asked of the screens, found that the summary showed one of two readings taken at one
 time. A count of mutants says nothing of whether the rules are the right ones: no clinician or lawyer has read them.
+
+## The audit trail and the gate, again (2026-12-24, QA-2)
+
+The second run of `authz.rs` and `audit.rs` that a reboot stopped in November, made again whole, with the unit tests and the
+audit, gate and role tests on a real Postgres: **209 mutants, 168 caught, 34 unviable, none timed out, 7 missed**, all in
+`audit.rs`.
+
+| Where | Missed | What became of it |
+|---|---|---|
+| `append_row`, which writes are marked as made by somebody who could not see the record | 3 | Caught by `tests/refusal_writes.rs`, which the run left out; each was tried by hand |
+| `verify_against`, which looks again when rows were archived while it ran | 3 | A gap. The rule is now a function of its own, `stands`, with a test; its mutants are caught |
+| `chain`, the warning that the chain has no key | 1 | Left, as in November: only a line in the log is lost |
+
+The 19 tests written in November hold: none of the faults that they were written for was missed.
+
+A run of emergency access, merging, the HL7 reader and its redactor is not finished. Its first miss is dealt with: nothing
+held the lock that lets one merge happen at a time, without which two people could merge two records into each other at the
+same moment. `links_store::two_records_cannot_be_merged_into_each_other_at_the_same_moment` now does.
