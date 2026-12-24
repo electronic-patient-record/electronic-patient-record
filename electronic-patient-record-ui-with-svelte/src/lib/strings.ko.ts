@@ -1059,7 +1059,11 @@ export const KO: Strings = {
   relAdd: "관계 기록",
   relEnd_: "관계 종료",
   relEnded: "종료됨",
-  relActive: "유효함",
+  standings: {
+    before: "아직 유효하지 않음",
+    in: "유효함",
+    over: "만료됨: 종료일이 지났음",
+  },
   consentTitle: "동의",
   consentNone: "기록된 동의가 없습니다. 기본 규칙이 적용됩니다.",
   consentEffect: "선택",

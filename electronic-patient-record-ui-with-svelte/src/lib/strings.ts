@@ -1044,7 +1044,12 @@ export const STRINGS = {
   relAdd: "Record relationship",
   relEnd_: "End relationship",
   relEnded: "Ended",
-  relActive: "In force",
+  /** Where a relationship or a consent that nobody ended stands today, by its first and last day. */
+  standings: {
+    before: "Not yet in force",
+    in: "In force",
+    over: "Lapsed: its end day has passed",
+  },
   consentTitle: "Consent",
   consentNone: "No consent recorded: the default rules apply.",
   consentEffect: "Choice",

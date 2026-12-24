@@ -1082,7 +1082,11 @@ export const ID: Strings = {
   relAdd: "Catat hubungan",
   relEnd_: "Akhiri hubungan",
   relEnded: "Berakhir",
-  relActive: "Berlaku",
+  standings: {
+    before: "Belum berlaku",
+    in: "Berlaku",
+    over: "Kedaluwarsa: hari akhirnya sudah lewat",
+  },
   consentTitle: "Persetujuan",
   consentNone: "Tidak ada persetujuan yang dicatat: aturan bawaan berlaku.",
   consentEffect: "Pilihan",

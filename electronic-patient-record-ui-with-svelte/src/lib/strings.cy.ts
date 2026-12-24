@@ -1096,7 +1096,11 @@ export const CY: Strings = {
   relAdd: "Cofnodi perthynas",
   relEnd_: "Dod â'r berthynas i ben",
   relEnded: "Daeth i ben",
-  relActive: "Mewn grym",
+  standings: {
+    before: "Ddim mewn grym eto",
+    in: "Mewn grym",
+    over: "Wedi darfod: mae ei ddiwrnod olaf wedi mynd heibio",
+  },
   consentTitle: "Caniatâd",
   consentNone:
     "Dim caniatâd wedi'i gofnodi: mae'r rheolau diofyn yn berthnasol.",

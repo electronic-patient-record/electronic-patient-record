@@ -1062,7 +1062,11 @@ export const VI: Strings = {
   relAdd: "Ghi nhận mối quan hệ",
   relEnd_: "Kết thúc mối quan hệ",
   relEnded: "Đã kết thúc",
-  relActive: "Đang có hiệu lực",
+  standings: {
+    before: "Chưa có hiệu lực",
+    in: "Đang có hiệu lực",
+    over: "Đã hết hạn: ngày kết thúc đã qua",
+  },
   consentTitle: "Đồng ý",
   consentNone: "Chưa ghi nhận sự đồng ý: áp dụng các quy tắc mặc định.",
   consentEffect: "Lựa chọn",

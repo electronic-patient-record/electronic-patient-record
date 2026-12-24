@@ -12,6 +12,7 @@
   import { loadRefusals, type RefusalLoad } from "#lib/treatment-refusals.js";
   import { readPatient, type Stored } from "#lib/patient.js";
   import {
+    consentStanding,
     describeConsent,
     describeProxy,
     emptyConsentForm,
@@ -27,6 +28,7 @@
     refusesDisclosure,
     RELATIONSHIP_KINDS,
     relationshipRecord,
+    relationshipStanding,
     RESOURCES,
     ROLES,
     loadConsents as readConsents,
@@ -351,7 +353,7 @@
             <strong>{TEXT.relKinds[r.relationship.kind]}</strong>
             · <code>{r.relationship.subject}</code>
             · {r.relationship.status === "active"
-              ? TEXT.relActive
+              ? TEXT.standings[relationshipStanding(r.relationship)]
               : TEXT.relEnded}
             {#if r.relationship.period?.start || r.relationship.period?.end}
               · {ltr(r.relationship.period.start ?? "…")} – {ltr(
@@ -465,7 +467,11 @@
       <ul>
         {#each consents as c (c.id)}
           <li>
-            <strong>{TEXT.consentStatuses[c.consent.status]}</strong>
+            <strong>
+              {c.consent.status === "active"
+                ? TEXT.standings[consentStanding(c.consent)]
+                : TEXT.consentStatuses[c.consent.status]}
+            </strong>
             · {describeConsent(c.consent)}
             {#if c.from_merged_record}({TEXT.refusalFromMerged}){/if}
             {#if refusesDisclosure(c.consent) && c.consent.writing_explained !== "yes"}

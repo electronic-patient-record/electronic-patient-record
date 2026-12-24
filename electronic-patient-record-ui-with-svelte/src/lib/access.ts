@@ -310,37 +310,93 @@ export function describeProxy(
   return `${t.scopes.map((s) => TEXT.proxyScopes[s]).join(", ")} · ${TEXT.proxyUntil} ${end} (${zone})`;
 }
 
+/** Where a moment lies in a period or a record: not begun, in force, or past its last day. */
+export type Standing = "before" | "in" | "over";
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Where `now` (Unix seconds) lies in a period, by the day it is in the period's own zone, as the service decides it. One
+ * whose days or zone this browser cannot read counts as in force: the page must not say that a refusal is over when it
+ * does not know.
+ */
+export function standing(
+  p: Period | null | undefined,
+  now: number = Date.now() / 1000,
+): Standing {
+  if (!p?.start && !p?.end) return "in";
+  let today: string;
+  try {
+    today = new Date(dayIn(zoneOf(p), now)).toISOString().slice(0, 10);
+  } catch {
+    return "in";
+  }
+  if (p.end && DAY.test(p.end) && today > p.end) return "over";
+  return p.start && DAY.test(p.start) && today < p.start ? "before" : "in";
+}
+
+/** Where an active relationship stands: by its period, and for a proxy by the end of its terms too. */
+export const relationshipStanding = (
+  r: RelationshipRecord,
+  now: number = Date.now() / 1000,
+): Standing =>
+  r.kind === "proxy" && r.proxy && r.proxy.expires_at <= now
+    ? "over"
+    : standing(r.period, now);
+
+/** Where an active consent stands: by its own period, and by those of its provisions when they all agree. */
+export function consentStanding(
+  c: ConsentRecord,
+  now: number = Date.now() / 1000,
+): Standing {
+  const own = standing(c.period, now);
+  if (own !== "in" || c.provisions.length === 0) return own;
+  const each = c.provisions.map((p) => standing(p.period, now));
+  if (each.includes("in")) return "in";
+  return each.includes("before") ? "before" : "over";
+}
+
 /** The zone after a period's days, for the list: a day is not shown without saying whose day it is. */
 export const periodZone = (p: Period): string => `(${zoneOf(p)})`;
 
 const list = (xs: string[], any: string) => (xs.length ? xs.join(", ") : any);
 
+/** A period's days for the end of a line, or nothing for one with none. */
+const days = (p: Period | null | undefined): string =>
+  p?.start || p?.end
+    ? ` · ${p.start ?? "…"} – ${p.end ?? "…"} ${periodZone(p)}`
+    : "";
+
 /** One provision in words, e.g. "Deny: clinician, nurse · for any purpose · any record · any label". */
 export function describeProvision(p: Provision): string {
-  const per =
-    p.period?.start || p.period?.end
-      ? ` · ${p.period.start ?? "…"} to ${p.period.end ?? "…"} ${periodZone(p.period)}`
-      : "";
   return (
     `${p.effect === "permit" ? TEXT.consentPermit : TEXT.consentDeny}: ` +
     `${list(p.actors, TEXT.anyRole)} · ${TEXT.consentFor} ` +
     `${list(p.purposes, TEXT.anyPurpose)} · ` +
     `${list(p.resources, TEXT.anyRecord)} · ` +
-    `${p.labels.length ? p.labels.join(", ") : TEXT.anyLabel}${per}`
+    `${p.labels.length ? p.labels.join(", ") : TEXT.anyLabel}${days(p.period)}`
   );
 }
 
 /** Whether a consent stops people from looking, now: a refusal of disclosure, in force or still to start. */
-export const refusesDisclosure = (c: ConsentRecord): boolean =>
+export const refusesDisclosure = (
+  c: ConsentRecord,
+  now: number = Date.now() / 1000,
+): boolean =>
   c.kind === "general" &&
   c.status === "active" &&
-  c.provisions.some((p) => p.effect === "deny");
+  standing(c.period, now) !== "over" &&
+  c.provisions.some(
+    (p) => p.effect === "deny" && standing(p.period, now) !== "over",
+  );
 
 export function describeConsent(c: ConsentRecord): string {
-  return c.kind === "national-data-opt-out"
-    ? TEXT.consentOptOut
-    : c.provisions.map(describeProvision).join(" | ") ||
+  const what =
+    c.kind === "national-data-opt-out"
+      ? TEXT.consentOptOut
+      : c.provisions.map(describeProvision).join(" | ") ||
         TEXT.consentNoProvisions;
+  return what + days(c.period);
 }
 
 const PERIOD = maybe(

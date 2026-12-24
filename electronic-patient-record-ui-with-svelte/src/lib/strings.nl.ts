@@ -1081,7 +1081,11 @@ export const NL: Strings = {
   relAdd: "Relatie vastleggen",
   relEnd_: "Relatie beëindigen",
   relEnded: "Beëindigd",
-  relActive: "Van kracht",
+  standings: {
+    before: "Nog niet van kracht",
+    in: "Van kracht",
+    over: "Verlopen: de einddag is verstreken",
+  },
   consentTitle: "Toestemming",
   consentNone: "Geen toestemming vastgelegd: de standaardregels gelden.",
   consentEffect: "Keuze",

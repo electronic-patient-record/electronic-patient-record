@@ -1066,7 +1066,11 @@ export const DA: Strings = {
   relAdd: "Registrér relation",
   relEnd_: "Afslut relation",
   relEnded: "Afsluttet",
-  relActive: "I kraft",
+  standings: {
+    before: "Endnu ikke i kraft",
+    in: "I kraft",
+    over: "Udløbet: dens slutdag er overskredet",
+  },
   consentTitle: "Samtykke",
   consentNone: "Intet samtykke registreret: standardreglerne gælder.",
   consentEffect: "Valg",

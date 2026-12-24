@@ -1034,7 +1034,11 @@ export const AR: Strings = {
   relAdd: "سجّل العلاقة",
   relEnd_: "أنهِ العلاقة",
   relEnded: "منتهية",
-  relActive: "سارية",
+  standings: {
+    before: "لم تسرِ بعد",
+    in: "سارية",
+    over: "انقضى: فات يوم انتهائه",
+  },
   consentTitle: "الموافقة",
   consentNone: "لا موافقة مسجَّلة: تسري القواعد الافتراضية.",
   consentEffect: "الاختيار",

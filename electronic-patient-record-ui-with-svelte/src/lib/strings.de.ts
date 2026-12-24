@@ -1111,7 +1111,11 @@ export const DE: Strings = {
   relAdd: "Beziehung erfassen",
   relEnd_: "Beziehung beenden",
   relEnded: "Beendet",
-  relActive: "In Kraft",
+  standings: {
+    before: "Noch nicht in Kraft",
+    in: "In Kraft",
+    over: "Abgelaufen: Der letzte Tag ist verstrichen",
+  },
   consentTitle: "Einwilligung",
   consentNone: "Keine Einwilligung erfasst: Es gelten die Standardregeln.",
   consentEffect: "Entscheidung",

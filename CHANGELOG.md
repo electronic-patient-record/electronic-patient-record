@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - The access page says when a refusal or a relationship has lapsed (RV-14)
+
+- **Fixed:** a refusal, a care relationship or a proxy whose last day had passed was still shown as "In force", to staff and to the patient, although the service no longer applied it. It now says that it has lapsed, or that it is not yet in force, by the day in the time zone kept with it. The days of a consent as a whole are shown; only those of its provisions were.
+- **Clinical risk:** H-006 and H-011: controls added, no rating changed. A patient could believe that a refusal protected them when it had ended.
+- **Not done / not verified:** the page judges the day by the clock of the browser, the service by its own. The words are machine-translated and unreviewed. Nobody is told on the day that a refusal lapses.
+
 ## 2026-12-24 - Seven faults in the service (RV-7 to RV-13)
 
 Found by the same review of the changes made on 23 December.

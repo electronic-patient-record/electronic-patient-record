@@ -984,7 +984,11 @@ export const ZH_TW: Strings = {
   relAdd: "記錄關係",
   relEnd_: "結束關係",
   relEnded: "已結束",
-  relActive: "有效",
+  standings: {
+    before: "尚未生效",
+    in: "有效",
+    over: "已失效：其結束日已過",
+  },
   consentTitle: "同意",
   consentNone: "沒有記錄同意：適用預設規則。",
   consentEffect: "選擇",

@@ -1091,7 +1091,11 @@ export const ES: Strings = {
   relAdd: "Registrar la relación",
   relEnd_: "Finalizar la relación",
   relEnded: "Finalizada",
-  relActive: "En vigor",
+  standings: {
+    before: "Aún no en vigor",
+    in: "En vigor",
+    over: "Caducada: ya pasó su día final",
+  },
   consentTitle: "Consentimiento",
   consentNone:
     "No hay consentimiento registrado: se aplican las reglas por defecto.",

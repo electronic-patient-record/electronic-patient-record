@@ -1078,7 +1078,11 @@ export const RU: Strings = {
   relAdd: "Записать отношение",
   relEnd_: "Завершить отношение",
   relEnded: "Завершено",
-  relActive: "Действует",
+  standings: {
+    before: "Ещё не действует",
+    in: "Действует",
+    over: "Истекло: прошёл его последний день",
+  },
   consentTitle: "Согласие",
   consentNone: "Согласие не записано: действуют правила по умолчанию.",
   consentEffect: "Выбор",

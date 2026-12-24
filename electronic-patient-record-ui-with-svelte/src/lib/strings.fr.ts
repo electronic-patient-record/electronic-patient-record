@@ -1095,7 +1095,11 @@ export const FR: Strings = {
   relAdd: "Enregistrer la relation",
   relEnd_: "Mettre fin à la relation",
   relEnded: "Terminée",
-  relActive: "En vigueur",
+  standings: {
+    before: "Pas encore en vigueur",
+    in: "En vigueur",
+    over: "Expirée : son dernier jour est passé",
+  },
   consentTitle: "Consentement",
   consentNone:
     "Aucun consentement enregistré : les règles par défaut s'appliquent.",

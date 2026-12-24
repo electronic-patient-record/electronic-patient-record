@@ -1074,7 +1074,11 @@ export const SW: Strings = {
   relAdd: "Rekodi uhusiano",
   relEnd_: "Maliza uhusiano",
   relEnded: "Umeisha",
-  relActive: "Unatumika",
+  standings: {
+    before: "Bado haijaanza kutumika",
+    in: "Inatumika",
+    over: "Imekwisha muda: siku yake ya mwisho imepita",
+  },
   consentTitle: "Idhini",
   consentNone: "Hakuna idhini iliyorekodiwa: kanuni za msingi zinatumika.",
   consentEffect: "Chaguo",

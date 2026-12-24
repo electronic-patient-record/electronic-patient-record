@@ -1066,7 +1066,11 @@ export const UR: Strings = {
   relAdd: "تعلق درج کریں",
   relEnd_: "تعلق ختم کریں",
   relEnded: "ختم",
-  relActive: "نافذ",
+  standings: {
+    before: "ابھی نافذ نہیں",
+    in: "نافذ",
+    over: "میعاد گزر گئی: اس کا آخری دن گزر چکا",
+  },
   consentTitle: "رضامندی",
   consentNone: "کوئی رضامندی درج نہیں: ڈیفالٹ اصول لاگو ہیں۔",
   consentEffect: "انتخاب",

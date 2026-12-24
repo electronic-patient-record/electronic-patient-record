@@ -1052,7 +1052,11 @@ export const HI: Strings = {
   relAdd: "संबंध दर्ज करें",
   relEnd_: "संबंध समाप्त करें",
   relEnded: "समाप्त",
-  relActive: "लागू",
+  standings: {
+    before: "अभी लागू नहीं",
+    in: "लागू",
+    over: "समय बीत गया: इसका अंतिम दिन निकल चुका है",
+  },
   consentTitle: "सहमति",
   consentNone: "कोई सहमति दर्ज नहीं: डिफ़ॉल्ट नियम लागू होते हैं।",
   consentEffect: "चुनाव",

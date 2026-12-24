@@ -1066,7 +1066,11 @@ export const JA: Strings = {
   relAdd: "ケア関係を記録",
   relEnd_: "ケア関係を終了",
   relEnded: "終了",
-  relActive: "有効",
+  standings: {
+    before: "まだ有効ではありません",
+    in: "有効",
+    over: "失効：終了日を過ぎました",
+  },
   consentTitle: "同意",
   consentNone: "記録された同意はありません。既定のルールが適用されます。",
   consentEffect: "選択",

@@ -1063,7 +1063,11 @@ export const BN: Strings = {
   relAdd: "সম্পর্ক নথিভুক্ত করুন",
   relEnd_: "সম্পর্ক শেষ করুন",
   relEnded: "শেষ",
-  relActive: "বহাল",
+  standings: {
+    before: "এখনও বহাল হয়নি",
+    in: "বহাল",
+    over: "মেয়াদ শেষ: এর শেষ দিন পেরিয়ে গেছে",
+  },
   consentTitle: "সম্মতি",
   consentNone: "কোনো সম্মতি নথিভুক্ত নেই: ডিফল্ট নিয়ম প্রযোজ্য।",
   consentEffect: "পছন্দ",

@@ -1,13 +1,17 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
+  consentStanding,
   describeConsent,
   describeProvision,
   describeProxy,
   emptyConsentForm,
   formToConsent,
   proxyTerms,
+  refusesDisclosure,
   relationshipRecord,
+  relationshipStanding,
+  standing,
   timeZones,
   zoneMissing,
 } from "../../src/lib/access";
@@ -108,7 +112,7 @@ describe("access and consent requests", () => {
         period: { start: "2026-01-01", time_zone: "Pacific/Auckland" },
       }),
     ).toBe(
-      "Permit: clinician, nurse · for treatment · AllergyIntolerance · SUD · 2026-01-01 to … (Pacific/Auckland)",
+      "Permit: clinician, nurse · for treatment · AllergyIntolerance · SUD · 2026-01-01 – … (Pacific/Auckland)",
     );
     expect(
       describeProvision({
@@ -120,7 +124,7 @@ describe("access and consent requests", () => {
         period: { end: "2026-12-31" },
       }),
       // Recorded before the zone was asked: UTC, and it says so.
-    ).toContain("… to 2026-12-31 (UTC)");
+    ).toContain("… – 2026-12-31 (UTC)");
     expect(
       describeConsent({
         kind: "national-data-opt-out",
@@ -190,5 +194,67 @@ describe("access and consent requests", () => {
         "Photo · until the end of 2026-12-31 (UTC)",
       );
     expect(describeProxy(null)).toContain("sees nothing");
+  });
+
+  it("says where a period stands by the day in its own zone, both days included", () => {
+    // 11:30 UTC on 23 December is 00:30 on the 24th in Auckland and 01:30 on the 23rd in Honolulu.
+    const now = Date.UTC(2026, 11, 23, 11, 30) / 1000;
+    const on = (start: string | null, end: string | null, zone?: string) =>
+      standing({ start, end, time_zone: zone }, now);
+    expect(on(null, "2026-12-23", "Pacific/Auckland")).toBe("over");
+    expect(on(null, "2026-12-23", "Pacific/Honolulu")).toBe("in");
+    expect(on("2026-12-24", null, "Pacific/Auckland")).toBe("in");
+    expect(on("2026-12-24", null, "Pacific/Honolulu")).toBe("before");
+    // Recorded before the zone was asked: UTC.
+    expect(on("2026-12-23", "2026-12-23")).toBe("in");
+    expect(standing(null, now)).toBe("in");
+    // What cannot be read is not called over.
+    expect(on(null, "2020-01-01", "Mars/Olympus")).toBe("in");
+    expect(on(null, "last year", "UTC")).toBe("in");
+  });
+
+  it("says that a proxy, a relationship or a consent has lapsed though nobody ended it", () => {
+    const now = Date.UTC(2026, 11, 23, 12) / 1000;
+    const past = { end: "2026-12-01", time_zone: "UTC" };
+    const later = { start: "2027-01-01", time_zone: "UTC" };
+    const r = { subject: "s", kind: "proxy", status: "active" } as const;
+    const t = { basis: "patient-request", scopes: [] } as const;
+    const proxy = (expires_at: number) => ({
+      ...r,
+      proxy: { ...t, scopes: [...t.scopes], expires_at },
+    });
+    expect(relationshipStanding(proxy(now), now)).toBe("over");
+    expect(relationshipStanding(proxy(now + 1), now)).toBe("in");
+    expect(
+      relationshipStanding({ ...r, kind: "self", period: past }, now),
+    ).toBe("over");
+
+    const deny = {
+      effect: "deny" as const,
+      actors: [],
+      purposes: [],
+      resources: [],
+      labels: [],
+    };
+    const consent = (...periods: (typeof past | typeof later | null)[]) => ({
+      kind: "general" as const,
+      status: "active" as const,
+      provisions: periods.map((period) => ({ ...deny, period })),
+    });
+    for (const [c, stands, refuses] of [
+      [consent(null), "in", true],
+      [consent(past), "over", false],
+      [consent(later), "before", true],
+      [consent(past, later), "before", true],
+      [consent(past, null), "in", true],
+      [{ ...consent(null), period: past }, "over", false],
+    ] as const) {
+      expect(consentStanding(c, now)).toBe(stands);
+      expect(refusesDisclosure(c, now)).toBe(refuses);
+    }
+    // A consent's own days are shown, not only those of its provisions.
+    expect(describeConsent({ ...consent(null), period: past })).toContain(
+      "any label · … – 2026-12-01 (UTC)",
+    );
   });
 });

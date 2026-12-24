@@ -78,6 +78,26 @@ describe("telling the patient what a refusal does not stop (DR-13)", () => {
     expect(document.querySelector("section")).toBeNull();
   });
 
+  it("is not said of a refusal whose last day has passed, and is of one still to start", async () => {
+    const past = { end: "2020-01-01", time_zone: "Pacific/Auckland" };
+    const later = { start: "2999-01-01", time_zone: "Pacific/Auckland" };
+    answer(200, {
+      consents: [
+        { ...stored({ period: past }), id: "c1" },
+        {
+          ...stored({ provisions: [{ ...deny, period: past }] }),
+          id: "c2",
+        },
+        { ...stored({ period: later }), id: "c3" },
+      ],
+    });
+    render(PatientRefusals, { patientId: "p1" });
+    await screen.findByText(STRINGS.ownRefusal);
+    const lines = document.querySelectorAll("li");
+    expect(lines).toHaveLength(1);
+    expect(lines[0].textContent).toContain("2999-01-01 – … (Pacific/Auckland)");
+  });
+
   it("says that it could not look, and never that there is no refusal", async () => {
     answer(500, {});
     render(PatientRefusals, { patientId: "p1" });

@@ -1086,7 +1086,11 @@ export const PT: Strings = {
   relAdd: "Registrar relação",
   relEnd_: "Encerrar relação",
   relEnded: "Encerrada",
-  relActive: "Em vigor",
+  standings: {
+    before: "Ainda não em vigor",
+    in: "Em vigor",
+    over: "Vencida: o seu último dia passou",
+  },
   consentTitle: "Consentimento",
   consentNone: "Nenhum consentimento registrado: aplicam-se as regras padrão.",
   consentEffect: "Escolha",

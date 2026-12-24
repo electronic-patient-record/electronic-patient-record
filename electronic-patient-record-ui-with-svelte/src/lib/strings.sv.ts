@@ -1069,7 +1069,11 @@ export const SV: Strings = {
   relAdd: "Registrera relation",
   relEnd_: "Avsluta relation",
   relEnded: "Avslutad",
-  relActive: "Gällande",
+  standings: {
+    before: "Gäller inte ännu",
+    in: "Gällande",
+    over: "Förfallen: slutdagen har passerat",
+  },
   consentTitle: "Samtycke",
   consentNone: "Inget samtycke registrerat: standardreglerna gäller.",
   consentEffect: "Val",
