@@ -137,6 +137,14 @@ audit, gate and role tests on a real Postgres: **209 mutants, 168 caught, 34 unv
 
 The 19 tests written in November hold: none of the faults that they were written for was missed.
 
-A run of emergency access, merging, the HL7 reader and its redactor is not finished. Its first miss is dealt with: nothing
-held the lock that lets one merge happen at a time, without which two people could merge two records into each other at the
-same moment. `links_store::two_records_cannot_be_merged_into_each_other_at_the_same_moment` now does.
+## Emergency access, merging and the HL7 reader, in part (2026-12-24, QA-2)
+
+`break_glass.rs`, `links.rs`, `interop/hl7_adt.rs` and `interop/redact.rs` hold 239 mutants. With the unit tests and the database
+tests about them, **52 were tried before the run was stopped for a release: 43 caught, 5 unviable, none timed out, 4 missed.**
+All four now have a test, and each test was seen to fail with its fault put in by hand. **The other 187 were not tried.**
+
+| Where | What the tests lacked |
+|---|---|
+| `links.rs`, `lock` | Two people who merge two records into each other at the same moment |
+| `break_glass.rs`, `check_settings` | A wrong limit for the review of emergency access stops the start |
+| `hl7_adt.rs`, `message_time` (2) | A time zone of three or five digits; one that ends in 59 minutes |

@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Tests for a wrong review limit and an odd time zone (QA-2)
+
+- **Added:** tests that a wrong `EPR_BREAK_GLASS_REVIEW_HOURS` stops the service at start, and that an HL7 time with a time zone of three or five digits is no time. The code did both; no test would have noticed otherwise.
+- **Clinical risk:** none changed.
+- **Not done / not verified:** the mutation run of emergency access, merging and the HL7 reader was stopped after 52 of 239 deliberate faults; the other 187 were not tried ([results](docs/maintainability/mutation-testing.md)).
+
 ## 2026-12-24 - Tests for the audit check and for two merges at once (QA-2)
 
 - **Added:** a test that two records cannot be merged into each other at the same moment (H-020). The lock that prevents it was there and works; nothing would have noticed its removal.

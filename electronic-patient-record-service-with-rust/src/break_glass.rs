@@ -558,4 +558,17 @@ mod tests {
             );
         }
     }
+
+    #[tokio::test]
+    async fn a_wrong_review_limit_stops_the_start() {
+        for (hours, starts) in [("24", true), ("0", false), ("soon", false)] {
+            let set = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+                crate::runtime::Settings::from_pairs(&[("EPR_BREAK_GLASS_REVIEW_HOURS", hours)]),
+            ));
+            crate::runtime::Runtime::scope(set, async {
+                assert_eq!(check_settings().is_ok(), starts, "{hours}");
+            })
+            .await;
+        }
+    }
 }
