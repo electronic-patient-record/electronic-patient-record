@@ -498,6 +498,10 @@ async fn the_strongest_candidates_survive_a_crowded_birth_date() {
         value: number.clone(),
     });
     let by_number = store::create(&db, "t", None, &by_number).await.unwrap();
+    // Whoever has the name and only the year of birth may be the same person (RV-23).
+    let by_year = store::create(&db, "t", None, &patient(&family, &dob[..4]))
+        .await
+        .unwrap();
     let by_name = store::create(&db, "t", None, &patient(&family, &dob))
         .await
         .unwrap();
@@ -518,6 +522,10 @@ async fn the_strongest_candidates_survive_a_crowded_birth_date() {
     assert_eq!(
         ids[1], by_name.id,
         "then family name and birth date together"
+    );
+    assert_eq!(
+        ids[2], by_year.id,
+        "then the family name with a birth date that may be the same, before all who share only the date"
     );
 }
 

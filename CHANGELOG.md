@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - A long list of possible duplicates keeps the likely ones (RV-23)
+
+- **Changed (clinical):** the duplicate check looks at no more than 200 records, the strongest evidence first. A record with the same family name and a birth date that may be the same (`1980` for `1980-03-14`) came after every record that shares only the date, and so could be cut. It now comes straight after the same name and the same date.
+- **Corrected:** the service's spec still said that a FHIR search takes an exact birth date only, which RV-21 changed.
+- **Clinical risk:** H-002, made smaller. No rating or status was changed.
+- **Not done / not verified:** a birth date that only may be the same, with no name or number in common, still does not bring a record into the check: a year is shared by too many people. How often more than 200 records match was not measured on real data.
+
 ## 2026-12-24 - Staff who are a patient's proxy too can treat them (RV-22)
 
 - **Fixed (clinical):** somebody on a patient's care team who is also that patient's proxy, such as a nurse whose parent is a patient there, counted as the proxy only. As staff they were refused the patient's allergies and could not record one. The care team role now comes first (decided by the maintainer).

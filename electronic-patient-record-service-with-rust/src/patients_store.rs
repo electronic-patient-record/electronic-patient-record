@@ -409,7 +409,8 @@ pub async fn candidates(
 
 /// [`candidates`], and whether more matched than [`CANDIDATE_LIMIT`] (CQ-36). When the list is cut,
 /// the strongest evidence is kept: a shared identifier first, then the same family name and birth
-/// date together, then a birth date alone, then a family name with the day and month swapped, then the names swapped, then
+/// date together, then a family name with a birth date that may be the same (`1980` and `1980-03-14`, RV-23), then a birth
+/// date alone, then a family name with the day and month swapped, then the names swapped, then
 /// a family name alone, then a swapped date alone. Within a rank, patient id.
 ///
 /// # Errors
@@ -451,6 +452,10 @@ pub async fn candidates_in(
         return Ok((Vec::new(), false));
     }
     let swapped_date = patient.birth_date.as_deref().and_then(transposed);
+    let may_be_born = patient
+        .birth_date
+        .as_deref()
+        .map(|d| crate::dates::birth_dates_that_fit(d, true));
     // The names are folded by the database on both sides (migration 46): here for what is asked, once, and in the stored
     // columns for what is there. Each of these may only widen the list: the
     // matcher judges, and the strongest evidence comes first in case the list is cut.
@@ -472,6 +477,10 @@ pub async fn candidates_in(
     let order = [
         first(by_identifier),
         first(&format!("({by_birth} AND {by_family})")),
+        // In the order only: by itself, a year in common is too little to be offered for.
+        first(&format!(
+            "({by_family} AND body->>'birth_date' = ANY($7::text[]))"
+        )),
         first(by_birth),
         first(&format!("({by_swapped_date} AND {by_family})")),
         first(by_swapped_names),
@@ -493,6 +502,7 @@ pub async fn candidates_in(
     .bind(family)
     .bind(given)
     .bind(drill)
+    .bind(may_be_born)
     .fetch_all(&mut *db)
     .await
     .map_err(db_err)?;
