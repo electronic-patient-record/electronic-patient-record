@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - An index test no longer depends on how a tiny table is planned
+
+- **Fixed:** `current_views::patient_search_by_identifier_or_birth_date_uses_an_index` failed on GitHub (run 51578990496) for a change that did not touch it. On a table of 56 rows the planner walked the whole primary key and filtered, which there costs about the same. The test already turned sequential scans off; it now turns off plain index scans too, so what is left is a bitmap scan, which needs a condition that its index can answer.
+- **Clinical risk:** none: a test.
+- **Not done / not verified:** the failure was read from the plan that GitHub printed; a copy with 56 rows did not repeat it here.
+
 ## 2026-12-24 - Six faults in the clinician UI (RV-1 to RV-6)
 
 Found by a review of the changes made on 23 December.

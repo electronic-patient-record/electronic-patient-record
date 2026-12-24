@@ -218,7 +218,9 @@ async fn no_view_of_a_patient_s_entries_is_built_for_every_patient_first() {
 
 async fn plan(db: &PgPool, sql: &str) -> Vec<String> {
     let mut tx = db.begin().await.unwrap();
-    sqlx::raw_sql("SET LOCAL enable_seqscan = off")
+    // On a table of a few rows a scan wins, or a walk of the whole primary key with a filter. A bitmap scan needs a
+    // condition that its index can answer, so what is left names the index.
+    sqlx::raw_sql("SET LOCAL enable_seqscan = off; SET LOCAL enable_indexscan = off")
         .execute(&mut *tx)
         .await
         .unwrap();
