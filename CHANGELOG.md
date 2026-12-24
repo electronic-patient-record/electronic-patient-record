@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - What a registration waits for (AC-12)
+
+- **Measured:** patients registered 1, 8 and 32 at a time against 60,000 on record. The wait is for the one lock that keeps two people from registering the same patient; scoring the possible duplicates is 1 to 3 % of what is done under it. Nothing was changed: neither the lock nor the matcher is worth changing for this ([figures](spec/performance-testing.md)).
+- **Clinical risk:** none: no code changed. The lock is part of what controls H-002, a person registered twice.
+- **Not done / not verified:** the machine was busy with other work, so the rates are rough and only the shares are to be relied on. Login was off. Splitting names once was not tried.
+
 ## 2026-12-24 - A vital sign sent again after a lost answer is stored once (OF-1, in part)
 
 - **Fixed:** vital signs, reports of a death and patients' requests for a correction are sent with an idempotency key, as the other entries already were. Sent again after the answer was lost, each is the same request: the service answers what it answered the first time and writes nothing. A vital sign measured "Now" keeps the moment of the first sending.

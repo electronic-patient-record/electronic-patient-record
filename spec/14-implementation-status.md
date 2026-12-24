@@ -101,8 +101,8 @@ no network, database or compilation; counts are source lines, not test runs):
 | OM | 1 | 15 |
 | AR | 1 | 1 |
 | NA | 16 | 6 |
-| AC | 11 | 2 |
+| AC | 12 | 1 |
 | RV | 16 | 0 |
-| **Total** | **361** | **521** |
+| **Total** | **362** | **520** |
 
 <!-- generated:end -->

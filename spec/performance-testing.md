@@ -125,6 +125,30 @@ one machine, the commit and whether the tree was dirty, the host (OS, CPU, cores
 settings, every step, the budget checks, drift and the comparison. Exit 0 passed; 1 a budget, drift or regression
 failed; 2 a usage error; 3 the service could not be reached or refused the seeding.
 
+### Where the time goes when patients are registered at once (AC-12, 2026-12-24)
+
+A registration holds one lock for the whole service from before its duplicate check until it is committed, so that two
+registrations of one person cannot both find nobody (CQ-7). Measured with timers in a copy of the release build that was
+not kept: 60,000 patients whose surnames come round about as often as real ones (the commonest 903 times), 40 connections, 10
+seconds at each step. Means in milliseconds, for registrations that were carried out:
+
+| At once | Registered or refused a second | Waiting for the lock | Finding candidates | Scoring them | Write, audit row and commit |
+|---|---|---|---|---|---|
+| 1 | 37 | 0.6 | 4.2 | 0.29 | 7.6 |
+| 8 | 99 | 78 | 3.3 | 0.30 | 5.6 |
+| 32 | 18 | 1,412 | 12 | 0.40 | 34 |
+
+- **The wait is the queue.** What is done under the lock takes 9 to 13 ms at 1 and at 8. More at once wait longer and are not
+  registered faster.
+- **The matcher is not the reason.** Scoring is 1 to 3 % of what is done under the lock, and at most 4 ms, for 200 candidates.
+  Splitting each name into its parts once, in place of once for each comparison, could save less than that, so the matcher was
+  left as it is.
+- **The lock stays.** Nothing here comes near a rate at which people register patients by hand. Loading many patients at once
+  would meet it: they are registered one after another.
+- **The figures are rough.** The machine was busy with other work (a load average above 40), which is most of the difference
+  between 8 and 32: an earlier run gave 5, 58 and 35 a second. The shares hold in both runs; the rates are not to be quoted as
+  the service's.
+
 ## Where each runs
 
 | | Every push | `ci-local.sh --full` | Nightly CI (`performance` job) |
