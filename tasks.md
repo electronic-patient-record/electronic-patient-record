@@ -61,8 +61,7 @@ Conventions:
 clinical and needs its own test); then `axa` 0.28, `snomed` 0.65, `fhir` 4.3 and SvelteKit 3.7, all published 22 or 23
 December. The UI's `{@const}` tags are deprecated by Svelte and still work.
 
-**Waiting for the maintainer:** a tag and GitHub release for 0.4.0; branch `audit/gpt-6.2-astra-high-20261125`, one
-document of 25 November that was never merged: keep or delete; the open questions OQ-DR9, OQ-DR11, OQ-DR15 and the rest of OQ-TZ1.
+**Waiting for the maintainer:** the open questions OQ-DR9, OQ-DR11, OQ-DR15 and the rest of OQ-TZ1.
 
 ---
 
@@ -252,8 +251,7 @@ service to the matcher), CQ-54 (does a section's 403 clear the chart), CQ-57 (th
 GitHub), CQ-58 (a witnessed restore), OQ-TZ1 to OQ-TZ3 before XP-17, and the scores proposed for H-085 to H-087.
 
 **Working notes.** Gates: `sh scripts/ci-local.sh --fast`. The maintainer's cargo settings hold back releases for two days;
-an exception is theirs to approve and is recorded here. Branch `audit/gpt-6.2-astra-high-20261125` has one commit not on
-`main`; the worktree `.claude/worktrees/fold` is behind `main` and has nothing of its own.
+an exception is theirs to approve and is recorded here. The worktree `.claude/worktrees/fold` is behind `main` and has nothing of its own.
 
 ---
 

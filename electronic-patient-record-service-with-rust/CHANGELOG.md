@@ -8,7 +8,7 @@ Nothing yet. Changes are recorded, with what was not done or run, in the [reposi
 
 With `electronic-patient-record-domain` 0.5.0 and `electronic-patient-record-matcher` 0.10.1 (0.11.0 awaits the two-day
 crates.io wait). Not for clinical use. Each item's detail, and what was not done or run, is in the
-[repository changelog](../CHANGELOG.md). 0.3.0 was never published on crates.io: this release holds its changes too.
+[repository changelog](https://github.com/electronic-patient-record/electronic-patient-record/blob/main/CHANGELOG.md). 0.3.0 was never published on crates.io: this release holds its changes too.
 
 - **Irreversible migrations:** `20261223000061_current_views_seek_more.sql` (seven more current views read through an
   index) and `20261223000062_unseen_writes.sql` (who wrote without seeing the record). A release that holds migrations
@@ -30,8 +30,7 @@ crates.io wait). Not for clinical use. Each item's detail, and what was not done
 - **Clinical risk / hazards touched:** new and open: `H-107` and `H-108`. Changed: `H-001`, `H-002`, `H-005`, `H-006`,
   `H-008`, `H-009`, `H-010`, `H-012`, `H-013`, `H-016`, `H-021`, `H-024`, `H-025`, `H-046`, `H-050`, `H-058`, `H-066`,
   `H-069` and `H-090`. No rating is validated and no Clinical Safety Officer is named.
-- **Not done / not verified:** no trainers' page was written; no clinical, legal or privacy review; synthetic data only;
-  no git tag, GitHub release or container image for this version.
+- **Not done / not verified:** no trainers' page was written; no clinical, legal or privacy review; synthetic data only.
 
 ## [0.3.0] - 2026-12-20
 

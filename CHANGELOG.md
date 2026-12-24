@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Release notes of 0.4.0 made ready for its tag; an audit branch deleted
+
+- **Changed:** the 0.4.0 section of the service's changelog, which becomes the GitHub release's text, no longer says that there is no tag, release or image, and its links work from the release page. The copy on crates.io keeps the old words.
+- **Removed (maintainer asked):** branch `audit/gpt-6.2-astra-high-20261125` (commit `7ea00d831`), from GitHub, GitLab and this clone; CodeFloe never had it. Its one document was read against `tasks.md` first: its six findings and its later priorities are AG-1 to AG-11 and AG-14 to AG-16. Most of those are still open.
+- **Clinical risk:** none: documents only.
+- **Not done / not verified:** the findings were matched to their tasks by reading; their tests were not run again for this. The tag is pushed after CI passes on this commit.
+
 ## 2026-12-23 - Published: service 0.4.0, domain 0.5.0, matcher 0.11.0
 
 - **Published (maintainer asked):** the three crates on crates.io, from `2bf15f597`, after `ci-ok` passed on it. Cargo's two-day minimum was lifted for the publish command, which needed the domain crate published a moment before. The public site was published too, with the figures of today.
