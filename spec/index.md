@@ -127,6 +127,7 @@ Topics that span several numbered chapters and are kept whole:
 - [Manual steps](manual-steps/index.md) — how information changes when a person is in the middle (DX).
 - [Data exchange](data-exchange/index.md) — getting data in and out: migration, import runs, `$export`, patient copies (DX).
 - [Data quality](data-quality/index.md) — rules, dictionary, duplicate sweep and governance (DX).
+- [Data dictionary](data-quality/dictionary.md) — every field a person writes into a record: meaning, what absence means, rules; generated and checked in CI (DX-5).
 - [Productivity measurement](productivity-measurement/index.md) — before-and-after measures for phasing in the EPR (PM).
 - [Training](training/index.md) and the [training overlay](training-overlay/index.md) — what training will be available, and learning on the real screens safely apart from real patients; a design, not built (TO).
 - [System quality attributes](../docs/index.md) — twelve pages under `docs/`, from ISO/IEC 25010:2023 plus interoperability, privacy and auditability (QA, plan.md §30).

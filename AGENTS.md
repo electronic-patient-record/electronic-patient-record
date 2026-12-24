@@ -22,7 +22,7 @@ Service 0.4.0, domain 0.5.0, matcher 0.11.0 (crates.io; service builds 0.10.1 du
    verified. Never weaken a guard or a census test to get green; fix the cause or record why.
 4. **Clinical risk.** If a change could alter what a clinician sees, decides or signs, say so and update `governance/clinical-safety/hazard-log.csv` (task AS-1) in the same commit; a `clinical-impact` PR without that change fails CI. Never set a hazard to `accepted` or `closed`: only the Clinical Safety Officer does. When unsure, treat it as clinical.
 5. **Run the gates before pushing** (below), and `sh scripts/generate-status.sh` after adding tests or ticking tasks, and
-   `python3 scripts/generate-llms.py` after adding or moving a document it lists (`llms.txt`, `llms.json`), or the docs job fails; `python3 scripts/generate-schema-map.py` after a migration adds a table or view (`spec/schema-map.md`); `python3 scripts/generate-requirements-trace.py` after changing a functional requirement or `governance/requirements-trace.csv`; `python3 scripts/generate-measures.py` after adding a hazard or changing `governance/clinical-safety/measures.csv`.
+   `python3 scripts/generate-llms.py` after adding or moving a document it lists (`llms.txt`, `llms.json`), or the docs job fails; `python3 scripts/generate-schema-map.py` after a migration adds a table or view (`spec/schema-map.md`); `python3 scripts/generate-data-dictionary.py` after changing `openapi.json` or `src/data_dictionary.tsv`; `python3 scripts/generate-requirements-trace.py` after changing a functional requirement or `governance/requirements-trace.csv`; `python3 scripts/generate-measures.py` after adding a hazard or changing `governance/clinical-safety/measures.csv`.
 
 ## Gates
 
@@ -43,7 +43,7 @@ sh scripts/gates/mobile-swift-test.sh && sh scripts/gates/mobile-swift-build.sh 
 # load and benchmarks (spec/performance-testing.md): a release build on a scratch database; `--profile standard` to measure
 sh scripts/load/run-local.sh --profile smoke && (cd electronic-patient-record-matcher-with-rust && cargo bench --bench matcher -- --test)
 # docs
-python3 scripts/check-links.py . && sh scripts/generate-status.sh --check && python3 scripts/generate-llms.py --check && python3 scripts/generate-schema-map.py --check
+python3 scripts/check-links.py . && sh scripts/generate-status.sh --check && python3 scripts/generate-llms.py --check && python3 scripts/generate-schema-map.py --check && python3 scripts/generate-data-dictionary.py --check
 ```
 
 ## Things that are easy to get wrong

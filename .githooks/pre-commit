@@ -20,11 +20,12 @@ for dir in electronic-patient-record-service-with-rust electronic-patient-record
     (cd "$dir" && cargo fmt --all --check) || fail=1
   fi
 done
-if has '\.(md|csv|rs|ts|svelte)$|^scripts/|^tasks\.md$'; then
+if has '\.(md|csv|tsv|rs|ts|svelte)$|^scripts/|^tasks\.md$'; then
   echo "pre-commit: generated docs are current"
   sh scripts/generate-status.sh --check || fail=1
   python3 scripts/generate-llms.py --check || fail=1
   python3 scripts/generate-schema-map.py --check || fail=1
+  python3 scripts/generate-data-dictionary.py --check || fail=1
 fi
 if has '^locales/|^scripts/(generate-locale-sitemaps\.py|locale-segments\.tsv)'; then
   python3 scripts/generate-locale-sitemaps.py --check || fail=1

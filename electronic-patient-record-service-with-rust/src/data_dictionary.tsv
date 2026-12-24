@@ -1,0 +1,259 @@
+field	meaning	absent	rules
+Patient.id	The service's own id for the record. The service sets it and ignores one that is sent.	Not stored yet	none
+Patient.names	The person's names; one record may carry several.	Refused: a family name is needed	DQ-1;DQ-49;DQ-50
+Patient.names.family	The family name.	Refused unless another name has one	DQ-1;DQ-49
+Patient.names.given	The given names, in order.	None recorded	DQ-49;DQ-50
+Patient.birth_date	The birth date.	Not known; it blocks an automatic link	DQ-2;DQ-49
+Patient.sex	The administrative sex. `unknown` was recorded as not known; null was not recorded.	Not recorded, which is not the same as unknown	none
+Patient.identifiers	Numbers that name the person, such as a national health number or a hospital number.	None recorded; it never counts as agreement	DQ-4;DQ-5;DQ-6;DQ-48;DQ-51
+Patient.identifiers.system	Who issued the number, named by a URI where there is one.	-	DQ-6
+Patient.identifiers.value	The number, as issued.	-	DQ-4;DQ-5;DQ-6
+Patient.addresses	The person's addresses. Only the postcode is kept.	None recorded	none
+Patient.addresses.postal_code	The postcode.	Not recorded	none
+Patient.telecom	Telephone numbers and email addresses.	None recorded	none
+Patient.telecom.system	What it is, such as phone or email.	-	none
+Patient.telecom.value	The number or address.	-	none
+Patient.temporary_identity		The names and birth date are taken as the person's own	none
+LateEntry.occurred_at		-	DQ-46
+LateEntry.source		-	none
+AllergyRecord.substance	What the patient reacts to.	-	DQ-33
+AllergyRecord.coding	The same substance, coded.	Not coded; the words are what is shown	DQ-34
+AllergyRecord.coding.system	The code system.	-	DQ-34
+AllergyRecord.coding.code	The code in that system.	-	DQ-34
+AllergyRecord.category	The kind of substance.	Not stated	none
+AllergyRecord.criticality	How serious a reaction could be.	Not stated, never low	none
+AllergyRecord.reaction	The reaction, in words.	Not stated	none
+AllergyRecord.onset	When it started.	Not known	DQ-35
+AllergyRecord.status	Whether the allergy is current. `entered-in-error` is final.	-	none
+AllergyRecord.late_entry		Written as it happened, at `recorded_at`	DQ-46
+ObservationRecord.code	What was measured.	-	DQ-7
+ObservationRecord.value	The measured value. Never zero for a value that was not taken.	Not taken; `absent_reason` says why	DQ-8;DQ-9;DQ-10;DQ-13;DQ-14
+ObservationRecord.unit	The unit of the value.	Refused with a value	DQ-11;DQ-12
+ObservationRecord.absent_reason	Why there is no value.	Refused when there is no value	DQ-8;DQ-9;DQ-15
+ObservationRecord.effective_at	When it was measured.	-	DQ-20;DQ-21;DQ-22;DQ-23;DQ-24
+ObservationRecord.range	The reference range that the sender gave.	The sender gave no reference range; not the same as normal	DQ-16;DQ-17
+ObservationRecord.range.low	The lower end.	No lower limit	DQ-17
+ObservationRecord.range.high	The upper end.	No upper limit	DQ-17
+ObservationRecord.critical	The critical range that the sender gave: a value outside it is critical.	The sender gave no critical range	DQ-18;DQ-19
+ObservationRecord.critical.low	The lower end: a value below it is critical.	No lower limit	DQ-18;DQ-19
+ObservationRecord.critical.high	The upper end: a value above it is critical.	No upper limit	DQ-18;DQ-19
+ObservationRecord.reassesses		Not a second look at an earlier score	DQ-25;DQ-29;DQ-30;DQ-31;DQ-32
+ObservationRecord.reassesses.observation_id	The id of the earlier score.	-	DQ-29;DQ-30;DQ-31;DQ-32
+ObservationRecord.reassesses.intervention_at	When the intervention was.	-	DQ-26;DQ-27;DQ-28
+ObservationRecord.status	Whether the reading stands. `entered-in-error` is final.	-	none
+ProblemRecord.title	The problem.	-	DQ-36
+ProblemRecord.coding	The same problem, coded.	Not coded; the words are what is shown	none
+ProblemRecord.coding.system	The code system.	-	none
+ProblemRecord.coding.code	The code in that system.	-	none
+ProblemRecord.certainty		-	DQ-38
+ProblemRecord.status	Whether the problem is current. `entered-in-error` is final.	-	DQ-38
+ProblemRecord.severity	How severe it is.	Not stated, never mild	none
+ProblemRecord.body_site	Where in the body, in words.	Not stated	none
+ProblemRecord.onset	When it started.	Not known	DQ-36
+ProblemRecord.abated	When it ended or went into remission.	Not known, or the problem is active	DQ-36;DQ-37
+ProblemRecord.due_to		No cause named	DQ-39
+RelativeHistoryRecord.genetic		-	none
+RelativeHistoryRecord.line		Refused where the relation has a side	none
+RelativeHistoryRecord.gestational		Refused where it is needed	none
+RelativeHistoryRecord.environment		-	none
+RelativeHistoryRecord.sex		Not stated	none
+RelativeHistoryRecord.member		Not numbered	none
+RelativeHistoryRecord.condition	The condition, in words.	-	none
+RelativeHistoryRecord.coding	The same condition, coded.	Not coded; the words are what is shown	none
+RelativeHistoryRecord.coding.system	The code system.	-	none
+RelativeHistoryRecord.coding.code	The code in that system.	-	none
+RelativeHistoryRecord.presence		-	none
+RelativeHistoryRecord.onset_age	How old they were when it started.	Not known, or they did not have it	DQ-40
+RelativeHistoryRecord.source	Who said so.	-	none
+RelativeHistoryRecord.status	Whether the entry stands.	-	none
+RelativeHistoryRecord.late_entry		Written as it was told, at `recorded_at`	DQ-46
+TypingRecord.finding	What was reported: an ABO group, an RhD type, or HLA alleles at one locus.	-	none
+TypingRecord.laboratory	The laboratory that reported it.	-	none
+TypingRecord.sample		-	none
+TypingRecord.collected_at		-	none
+TypingRecord.status	Whether the report stands.	-	none
+ResultRecord.test	The test, in the reporting service's words.	-	DQ-44
+ResultRecord.value	The value.	No value was reported	none
+ResultRecord.unit	The unit, as reported.	The report gave none	none
+ResultRecord.reference_range	The reference range, as reported.	The report gave none; not the same as normal	none
+ResultRecord.interpretation	The reporting service's flag.	The service gave no flag, never normal	none
+ResultRecord.status	Where this version of the result stands.	-	DQ-45
+ResultRecord.issued	When the reporting service issued this version.	-	DQ-44
+ResultRecord.performer	The laboratory or person that reported it, as reported.	The report gave none	none
+Implant.device	What it is, in words: kind, maker, model.	-	none
+Implant.udi	The unique device identifier, as printed.	Not known	none
+Implant.site	Where it is in the body.	-	none
+Implant.implanted_on	The day it went in, YYYY-MM-DD.	Not known; `implanted_on_not_known_because` says why	DQ-41
+Implant.implanted_on_not_known_because	Why the day it went in is not known. Given exactly when `implanted_on` is not.	The day is known	DQ-41
+Implant.removed_on	The day it came out, YYYY-MM-DD.	Not recorded as removed	DQ-41
+Implant.mri	Whether a scan by MRI is safe.	-	DQ-42
+Implant.mri_conditions	The conditions for a scan. Given exactly when `mri` is `conditional`.	The MRI status is not `conditional`	DQ-42
+Implant.source		-	none
+AssessmentRecord.form	The id of the form.	-	none
+AssessmentRecord.form_version	The version of the form that was answered.	-	none
+AssessmentRecord.answers	One answer for each question, in any order.	-	none
+AssessmentRecord.answers.question	The id of the question.	-	none
+AssessmentRecord.answers.value	The answer: true or false for a yes-no question, one of its choices for a choice.	Not answered; `absent_reason` says why	none
+AssessmentRecord.answers.absent_reason	Why there is no answer. Required when `value` is null.	There is an answer	none
+AssessmentRecord.late_entry		Written as it was done, at `recorded_at`	DQ-46
+RecordAdjustment.code		-	none
+RecordAdjustment.note		No note	none
+RecordAdjustment.review_by	The day by which to check it with the person again.	No day was set to ask again	none
+RecordAdjustment.reason	Why this is recorded.	-	none
+RecordAdjustment.late_entry		Written as it was said, at `recorded_at`	DQ-46
+ReferralRecord.recipient		-	none
+ReferralRecord.reason	Why the patient is referred.	-	none
+ReferralRecord.question	What the referrer asks the recipient.	-	none
+ReferralRecord.priority	How soon it is needed.	-	none
+ReferralRecord.external_ids	Numbers other systems use for this referral.	None recorded	none
+ReferralRecord.external_ids.system	Who issued the number, named by a URI where there is one.	-	none
+ReferralRecord.external_ids.value	The number, as issued.	-	none
+ReferralRecord.replaces		It replaces none	none
+ReferralRecord.late_entry		Written as it was made, at `recorded_at`	DQ-46
+Suspicion.condition		-	none
+Suspicion.code	A code for the suspected condition.	Not coded; the words are what is shown	none
+Suspicion.code.system	The code system.	-	none
+Suspicion.code.code	The code in that system.	-	none
+Suspicion.code.display	The code's own words.	Not given	none
+Suspicion.subtype	The subtype.	Refused where the pathway has a list	none
+Suspicion.subtype.scheme	The list, as the pathway names it.	-	none
+Suspicion.subtype.code	A code from that list.	-	none
+Suspicion.point_of_suspicion	When the suspicion arose.	-	none
+Suspicion.source	Who or what raised it.	-	none
+Suspicion.by	The clinician, programme or test, named.	-	none
+Suspicion.grounds	What the suspicion rests on.	-	none
+Suspicion.grounds.kind	Which kind of ground.	-	none
+Suspicion.grounds.detail	The criterion named, the result as the referrer reads it, or the judgement in words.	-	none
+Suspicion.grounds.result_id		Refused for a result; otherwise it rests on none	none
+Suspicion.instruction	Anything the receiving team must see.	None given	none
+Suspicion.patient_told	Whether the patient has been told of the suspicion.	-	none
+Suspicion.pathway	The id of the pathway it is made under.	-	none
+Suspicion.pathway_version	The version of that pathway.	-	none
+Suspicion.band	The band chosen.	Refused where the pathway has bands	none
+Suspicion.factors		None recorded	none
+Suspicion.agreed	Whether the person agrees to the referral.	Refused where the pathway needs agreement	none
+SuspicionOutcome.kind	What became of the suspicion.	-	none
+SuspicionOutcome.diagnosis	For `confirmed`: the diagnosis, in words.	The suspicion was not confirmed	none
+SuspicionOutcome.code	For `confirmed`: a code for the diagnosis. It is not looked up.	Not coded; the words are what is shown	none
+SuspicionOutcome.code.system	The code system.	-	none
+SuspicionOutcome.code.code	The code in that system.	-	none
+SuspicionOutcome.code.display	The code's own words.	Not given	none
+SuspicionOutcome.by	For `ruled-out`: who ruled it out.	The suspicion was not ruled out	none
+SuspicionOutcome.detail		-	none
+ReportDeath.source	Where the report came from.	-	none
+ReportDeath.occurred		-	none
+ReportDeath.reason	Why this is recorded.	-	none
+DeathOccurred.kind	Whether the time of death is known.	-	none
+DeathOccurred.at	When the person died.	Not known; `reason` says why	none
+DeathOccurred.reason	Why the time of death is not known.	The time is known	none
+Asked.offered	What was offered, in words.	-	none
+Asked.explained	What was explained.	-	none
+Asked.explained.risks	Whether the risks of refusing were explained.	-	none
+Asked.explained.benefits	Whether the benefits of what was offered were explained.	-	none
+Asked.explained.alternatives	Whether the other choices were explained.	-	none
+Asked.explained.language	The language it was explained in, when it is not the record's usual one.	The record's usual one	none
+Asked.explained.helped_by		Nobody recorded as helping	none
+Asked.refused		Nothing recorded as refused	none
+Asked.accepted	What they accepted, instead or of what was offered.	Nothing recorded as accepted	none
+Asked.told_may_change_mind	Whether they were told that they may change their mind and come back.	-	none
+Asked.in_private	Whether it was in private.	-	none
+Asked.with_whom		Nobody else recorded	none
+Asked.leaving_against_advice		Not recorded as leaving	none
+Asked.written	Whether the refusal was put in writing.	-	none
+Asked.signed	Whether they signed that writing.	-	none
+Asked.witnessed	Whether it was witnessed.	-	none
+Asked.at	When they were asked.	-	none
+Asked.by		-	none
+Judgement.about		-	none
+Judgement.at		-	none
+Judgement.conscious	Whether they were conscious.	-	none
+Judgement.communicates	How they communicated.	-	none
+Judgement.decides		-	none
+Judgement.help_given		None recorded, never none needed	none
+Judgement.help_words	The help, in words.	No other help recorded	none
+Judgement.because	Why, in the judge's words.	-	none
+Judgement.by		-	none
+Speaker.role	Who they are to the person.	-	none
+Speaker.name	Their name, or for a court the court and the order.	Nobody speaks for them	none
+Speaker.paper	What was seen of the paper that gives the power.	The role holds no power	none
+Speaker.seen_by		No paper was seen	none
+Speaker.covers		Not recorded	none
+Speaker.views		None recorded	none
+Speaker.views.about	The decision, in words.	-	none
+Speaker.views.says	What they say about it.	-	none
+Speaker.late_entry		Written as it was said, at `recorded_at`	DQ-46
+TreatmentRefusalRecord.kind	What kind of refusal it is.	-	none
+TreatmentRefusalRecord.treatment		-	none
+TreatmentRefusalRecord.coding		Not coded; the words are what is shown	none
+TreatmentRefusalRecord.accepts	What they would accept instead.	Not recorded	none
+TreatmentRefusalRecord.circumstances	When it is meant to apply.	Not recorded	none
+TreatmentRefusalRecord.if_life_at_risk	Whether it says that it applies though life is at risk.	-	none
+TreatmentRefusalRecord.form	The facts of its form.	-	none
+TreatmentRefusalRecord.form.written	Whether it is in writing.	-	none
+TreatmentRefusalRecord.form.signed	Whether it is signed.	-	none
+TreatmentRefusalRecord.form.witnessed	Whether it was witnessed.	-	none
+TreatmentRefusalRecord.form.witnesses	How many witnesses there were.	Not known	none
+TreatmentRefusalRecord.form.seen	What was seen of the paper.	-	none
+TreatmentRefusalRecord.form.kept	Where the paper is.	Not recorded	none
+TreatmentRefusalRecord.made_on	When it was made.	Not known	none
+TreatmentRefusalRecord.confirmed_on	When the person last confirmed it.	Not recorded	none
+TreatmentRefusalRecord.said_by	Who said it.	-	none
+TreatmentRefusalRecord.power_seen	Whether an attorney's, guardian's or parent's power was seen.	The role needs no power	none
+TreatmentRefusalRecord.identity		-	none
+TreatmentRefusalRecord.state	Where it stands. `entered-in-error` is final.	-	none
+TreatmentRefusalRecord.doubt	Why it is doubted.	It is not doubted	none
+TreatmentRefusalRecord.withdrawal	A withdrawal that someone noticed.	None noticed	none
+TreatmentRefusalRecord.withdrawal.how	How it was withdrawn.	-	none
+TreatmentRefusalRecord.withdrawal.noticed_by	Who heard it, read it or saw it, in words.	-	none
+TreatmentRefusalRecord.withdrawal.at	When it was withdrawn.	-	none
+TreatmentRefusalRecord.late_entry		Written as it happened, at `recorded_at`	DQ-46
+ConsentRecord.kind	A general consent, or the national data opt-out.	A general consent	none
+ConsentRecord.status	Whether it is in force, withdrawn, or entered in error.	-	none
+ConsentRecord.provisions	What it permits and denies. Required for a general consent; none for an opt-out.	It is an opt-out	none
+ConsentRecord.provisions.effect	Permit or deny. A deny wins.	-	none
+ConsentRecord.provisions.actors	The roles it applies to. Empty means any.	Any role	none
+ConsentRecord.provisions.purposes	The purposes of use it applies to. Empty means any.	Any purpose	none
+ConsentRecord.provisions.resources	The kinds of record it applies to. Empty means any.	Any kind of record	none
+ConsentRecord.provisions.labels	The security labels it applies to. Empty means any.	Any label, or none	none
+ConsentRecord.provisions.period	When this provision applies.	No limit in time	none
+ConsentRecord.provisions.period.start	The first day covered.	No first day	none
+ConsentRecord.provisions.period.end	The last day covered.	No last day	none
+ConsentRecord.provisions.period.time_zone		Refused with a date in force	none
+ConsentRecord.period	When it applies.	No limit in time	none
+ConsentRecord.period.start	The first day covered.	No first day	none
+ConsentRecord.period.end	The last day covered.	No last day	none
+ConsentRecord.period.time_zone		Refused with a date in force	none
+ConsentRecord.in_emergency		Not said	none
+ConsentRecord.in_private		Not said	none
+ConsentRecord.writing_explained		Not said	none
+RelationshipRecord.subject		-	none
+RelationshipRecord.kind	What the person is to the patient.	-	none
+RelationshipRecord.status	Whether it is in force.	-	none
+RelationshipRecord.period	When it holds.	No limit in time	none
+RelationshipRecord.period.start	The first day covered.	No first day	none
+RelationshipRecord.period.end	The last day covered.	No last day	none
+RelationshipRecord.period.time_zone		Refused with a date in force	none
+RelationshipRecord.proxy	The terms of a proxy.	The person is no proxy	none
+RelationshipRecord.proxy.basis	What the administrator relied on.	-	none
+RelationshipRecord.proxy.scopes	What the proxy may use.	-	none
+RelationshipRecord.proxy.expires_at	When it ends.	-	none
+Disclosure.what	What was disclosed, in words.	-	none
+Disclosure.to	The body outside the organisation that received it.	-	none
+Disclosure.why	Why, in words.	-	none
+Disclosure.basis	What allowed it.	-	none
+Disclosure.compelled		-	none
+Disclosure.decided_by	Who decided to disclose, by name and role.	-	none
+Disclosure.disclosed_at	When it was disclosed.	-	none
+Disclosure.told	Whether the patient was told.	-	DQ-43
+Disclosure.told_at	When the patient was told.	The patient was not told, or not yet	DQ-43
+Disclosure.not_told_because	Why the patient was not told. Given exactly when `told` is `no` or `not-yet`.	The patient was told	DQ-43
+Disclosure.review_on		The patient was told	DQ-43
+Declined.by		-	none
+Declined.ground	What allowed the refusal to be declined.	-	none
+Declined.because		-	none
+Declined.told_at		-	none
+Declined.told_how	How they were told: in person, by letter, by telephone, in words.	-	none
+Declined.complain_to		-	none
+NewWatchEntry.reason		-	none
+NewWatchEntry.until		No last day	none
+NewWatchEntry.late_entry		Written as it was decided, at `recorded_at`	DQ-46

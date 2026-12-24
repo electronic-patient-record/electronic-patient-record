@@ -73,6 +73,8 @@ mod current_views;
 mod data_check_identity_defects;
 #[path = "data_check_lost_national_numbers.rs"]
 mod data_check_lost_national_numbers;
+#[path = "data_dictionary_census.rs"]
+mod data_dictionary_census;
 #[path = "data_rules_census.rs"]
 mod data_rules_census;
 #[path = "database_down_sweep.rs"]

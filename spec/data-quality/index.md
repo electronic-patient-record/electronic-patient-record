@@ -1,6 +1,6 @@
 # Data quality assurance and governance
 
-Public-source research read 2026-11-04 plus this repository's own files. A proposal: only the [rule catalogue](#the-rule-catalogue-dx-4) is built, and no clinician or data protection officer has reviewed it.
+Public-source research read 2026-11-04 plus this repository's own files. A proposal: only the [rule catalogue](#the-rule-catalogue-dx-4) and the [data dictionary](#the-data-dictionary-dx-5) are built, and no clinician or data protection officer has reviewed it.
 
 Question: what data quality assurance and governance? Quality is not a feature of one screen. It comes from how data is captured ([manual steps](../manual-steps/index.md)), how it arrives ([data exchange](../data-exchange/index.md)), and who answers for it afterwards. See also [audit](../audit/index.md), [patient identity](../patient-identity/index.md), [domain model](../05-domain-model.md) and the [retention schedule](../../governance/retention-schedule.md).
 
@@ -41,13 +41,13 @@ Data quality work normally edits data. Here it cannot. A correction is a new ver
 
 | Need | This project today | Gap |
 | --- | --- | --- |
-| Entry validation | Types and invariants in the Rust service; SNOMED identifier check; HL7 ADT parsing with accept/error/reject; a [catalogue](rules.csv) of the main rules | The catalogue is not complete; no per-field dictionary |
+| Entry validation | Types and invariants in the Rust service; SNOMED identifier check; HL7 ADT parsing with accept/error/reject; a [catalogue](rules.csv) of the main rules | The catalogue is not complete |
 | Absent is not zero | Stated rule; `null` with reason | Not measured; no census of defaults |
 | Batch DQ checks | Four read-only queries run by hand ([data checks](../../operations/data-checks/README.md)) | No jobs, no rule engine, no results store |
 | Duplicate and overlay monitoring | Matcher scores; duplicate check on create; merge and unmerge routes, audited | No scheduled duplicate sweep; no reversal-rate metric; no overlay detection |
 | DQ dashboard | Metrics counters (for example audit append failures) | No clinical-data quality view, no DQMI-style score |
 | Provenance | Planned on every version; audit shape is IHE BALP | Provenance not yet general; no import or transcription roles |
-| Data dictionary | `spec/schema-map.md` and `personal-data-inventory.csv` | No semantic dictionary (definition, owner, rule) |
+| Data dictionary | A generated [dictionary](dictionary.md) of every field a person writes into a record, with its meaning, what absence means and its rules; `spec/schema-map.md` for the tables | No owners; nobody but engineers has read the meanings |
 | Stewardship roles | Stakeholders chapter; Clinical Safety Officer role | No data owner or steward roles defined |
 | Governance board | Change control (spec 18); hazard log | No data quality board or terms of reference |
 | Correction | Append-only versions; amendment requests with open/resolve (migration 15) | Entered-in-error semantics not specified or tested |
@@ -68,6 +68,21 @@ checks are exactly those listed (`tests/data_rules_census.rs`).
 - **It is not every rule.** The checks on consent, care relationships, refusals of treatment, decision ability, who speaks,
   death reports, adjustments, referrals and photographs are in the code with tests and are not listed, and a missing row for
   a check that answers in a sentence is not found by the tests.
+
+## The data dictionary (DX-5)
+
+[`dictionary.md`](dictionary.md) lists every field that a person writes into a patient's record. It is made from the API
+document (type, allowed words) and one hand-written file, `src/data_dictionary.tsv` in the service: a line for each field with
+its meaning, what it means when it is absent, and the ids of its rules or `none`.
+
+- **The fields come from the API and not from the tables.** A clinical table keeps its content in one JSON column, so its
+  columns do not name them.
+- **The meanings go into the API document too**, so whoever writes a program against it reads the same words.
+- **A new field fails** `tests/data_dictionary_census.rs` until it has a line, and so does a new kind of record. A body that is
+  an act and no record (a merge, a step of a referral) is named in that test. A rule of the catalogue that no field names fails
+  too, unless the test says why.
+- **Not covered:** how an HL7 field becomes one of these, the tables of access, audit and tasks, and what the service adds to a record.
+  Whether a meaning is right is a person's judgement, and no clinician has given it.
 
 ## A register of data-quality issues (DX-7)
 

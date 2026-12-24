@@ -2,6 +2,14 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Every field of a record has a meaning (DX-5)
+
+- **Added:** a [data dictionary](spec/data-quality/dictionary.md) of the 258 fields that a person can write into a patient's record: what each means, what it means when it is absent, and which rules apply. The service's tests fail when a new field or a new kind of record is not in it.
+- **Changed:** the API document (`openapi.json`) now gives a meaning for each of these fields; many had none, or only a format. No field, type or answer changed.
+- **Clinical risk:** none: no behaviour changed. Whoever writes a program against the API now reads that an absent criticality is not "low", and an absent flag on a result is not "normal".
+- **Not done / not verified:** engineers wrote the meanings, from the code; no clinician or data owner has read them. No field has an owner. What arrives by HL7 is not mapped field by field.
+- **Also fixed, a test:** the refusal test registered a patient with one birth date and asked for them with the next, so about one run in a hundred failed before it reached what it tests. In the full database run for this change it did, and the other 370 tests passed; mended, it passed on its own.
+
 ## 2026-12-24 - Sixteen things that must not happen, tried on each change (SM-4)
 
 - **Added:** the [unsafe case pack](spec/clinical-safety/unsafe-cases.md). It tries the wrong patient, a missed allergy and a lost referral through the API of a running service and scores the answers. It is a new CI gate, `service-unsafe-cases`, and CI keeps the score.

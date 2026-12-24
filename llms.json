@@ -55,6 +55,12 @@
           "description": "Generated: every table and view the migrations create, with columns."
         },
         {
+          "title": "Data dictionary",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/data-quality/dictionary.md",
+          "path": "spec/data-quality/dictionary.md",
+          "description": "Generated: every field a person writes into a patient's record, with its meaning, what absence means and its rules."
+        },
+        {
           "title": "Tasks",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/tasks.md",
           "path": "tasks.md",

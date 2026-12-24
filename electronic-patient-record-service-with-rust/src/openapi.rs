@@ -3857,6 +3857,7 @@ fn error_schemas() -> Value {
 fn all_schemas() -> Value {
     let mut all = error_schemas();
     crate::json::extend(&mut all, &patient_schemas());
+    crate::data_dictionary::describe(&mut all);
     all
 }
 
