@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Release 0.4.0 on GitHub
+
+- **Published (maintainer asked):** tag `v0.4.0` on `e6fef0688`, on GitHub, GitLab and CodeFloe. The release workflow passed every job in about four hours, nearly all of it the image build. The GitHub release carries four lists of components (SBOMs) and the FHIR validator's report; the image is tagged `0.4.0`, `0.4` and by commit.
+- **Found:** the image's package on GitHub is private, as it was for 0.2.0, so the address in the release notes answers 403 to anyone outside the organisation. Making it public is the maintainer's decision, and cannot be undone.
+- **Clinical risk:** none: a record of what was published.
+- **Not done / not verified:** the image was not pulled and run after publishing; the workflow started the amd64 build before that, and the arm64 one was never started. Nothing is deployed.
+
 ## 2026-12-24 - Release notes of 0.4.0 made ready for its tag; an audit branch deleted
 
 - **Changed:** the 0.4.0 section of the service's changelog, which becomes the GitHub release's text, no longer says that there is no tag, release or image, and its links work from the release page. The copy on crates.io keeps the old words.
