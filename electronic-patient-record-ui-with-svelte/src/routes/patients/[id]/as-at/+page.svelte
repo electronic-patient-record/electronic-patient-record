@@ -282,7 +282,7 @@
   </form>
 
   {#if asked}
-    {@const at = asked}
+    {const at = $derived(asked)}
     <PastList
       id="past-allergies-h"
       name={TEXT.allergiesTitle}

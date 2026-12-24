@@ -293,7 +293,7 @@
             <p><strong>{TEXT.assessDraft}</strong></p>
           {/if}
           {#each form.question as q (q.id)}
-            {@const at = filled[q.id]}
+            {const at = $derived(filled[q.id])}
             {#if at}
               <fieldset>
                 <legend><bdi lang="en">{q.text}</bdi></legend>

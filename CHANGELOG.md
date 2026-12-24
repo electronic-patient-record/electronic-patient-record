@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - The screens use Svelte's present syntax
+
+- **Changed:** the 31 `{@const x = y}` tags in 20 components, which Svelte calls legacy, are `{const x = $derived(y)}`, and the six deprecated `class:` directives are `class` attributes. Nothing is meant to look or behave differently.
+- **Added:** a lint rule against `{@const}`; `tests/unit/declaration-tags.test.ts`, which fails on a tag that is not derived, because it would keep the first value on the screen when the record changes; and `svelte-check` now fails on a warning. The one warning left, a scrolling table that a keyboard can reach, is there on purpose and is marked so.
+- **Clinical risk:** none meant. The change touches what the summary, the emergency sheet and the lists show, so the full browser suite was run on it: 500 passed.
+- **Not done / not verified:** the pages were not compared by eye or by picture with those before. The lint rule reads only components that use runes; no component has the old tag.
+
 ## 2026-12-24 - Every write, sent twice (OF-1)
 
 - **Added:** `tests/sent_twice.rs`. It sends every write about a patient twice at the same moment, as a double click does, and then once more, with no `Idempotency-Key`, and counts the rows of every table. 19 routes store a second entry; all the others store one, because a version, a lock or a rule stops the second.

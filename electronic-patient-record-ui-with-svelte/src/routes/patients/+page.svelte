@@ -122,7 +122,7 @@
         </thead>
         <tbody role="rowgroup">
           {#each found as s (s.id)}
-            {@const f = patientToForm(s.patient)}
+            {const f = $derived(patientToForm(s.patient))}
             <tr role="row">
               <td role="cell" data-label={`${TEXT.family} / ${TEXT.given}`}>
                 {label(s)}

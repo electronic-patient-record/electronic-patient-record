@@ -40,12 +40,12 @@
   {:else if !list}
     <p role="alert">{listProblem(problems.status)}</p>
   {:else}
-    {@const hidden = withheldText(list)}
+    {const hidden = $derived(withheldText(list))}
     <p role="note">{TEXT.plIntro}</p>
     {#if hidden}<p><strong>{hidden}</strong></p>{/if}
     {#if standing.length === 0}<p>{TEXT.anNone}</p>{/if}
     {#each ["current", "unsure"] as const as g (g)}
-      {@const entries = inGroup(g)}
+      {const entries = $derived(inGroup(g))}
       {#if entries.length > 0}
         <h3 id="{headingId}-{g}">{groupName(g)}</h3>
         <ul aria-labelledby="{headingId}-{g}">
@@ -62,7 +62,7 @@
       {/if}
     {/each}
     {#each ["past", "refuted"] as const as g (g)}
-      {@const n = inGroup(g).length}
+      {const n = $derived(inGroup(g).length)}
       {#if n > 0}<p>{groupName(g)}: {n}</p>{/if}
     {/each}
   {/if}

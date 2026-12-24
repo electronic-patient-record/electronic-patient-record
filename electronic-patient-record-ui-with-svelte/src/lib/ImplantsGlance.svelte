@@ -24,14 +24,16 @@
   {:else if implants.status === 403}
     <p>{TEXT.implantsNotShown}</p>
   {:else if implants.status !== 200 || !implants.data}
-    <p class:loud role="alert">{TEXT.implantsLoadFailed}</p>
+    <p class={{ loud }} role="alert">{TEXT.implantsLoadFailed}</p>
   {:else if implants.data.summary.state === "none-recorded"}
     <p>{TEXT.implantsNoneRecorded}</p>
   {:else}
-    {@const here = inPlace(implants.data)}
-    {@const s = implants.data.summary}
+    {const here = $derived(inPlace(implants.data))}
+    {const s = $derived(implants.data.summary)}
     {#if s.mri_unsafe_in_place.length + s.mri_not_known_in_place.length > 0}
-      <p class:loud role="note"><strong>{TEXT.implantsMriCheck}</strong></p>
+      <p class={{ loud }} role="note">
+        <strong>{TEXT.implantsMriCheck}</strong>
+      </p>
     {/if}
     {#if here.length === 0}
       <p>{TEXT.implantsNoneInPlace}</p>

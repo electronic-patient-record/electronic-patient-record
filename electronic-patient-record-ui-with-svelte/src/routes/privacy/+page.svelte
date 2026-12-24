@@ -15,6 +15,7 @@
 <h2>{TEXT.privacyKeptTitle}</h2>
 <!-- A table may scroll on its own at 400 % zoom (WCAG 1.4.10 lets data tables keep two dimensions); the page does not.
      Focusable and named, so a keyboard can scroll it. -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   class="table-scroll"
   role="region"

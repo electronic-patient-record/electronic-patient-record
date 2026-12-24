@@ -52,7 +52,7 @@
       <p>{TEXT.pdNone}</p>
     {:else if shown}
       {#each shown as d (d.id)}
-        {@const x = d.disclosure}
+        {const x = $derived(d.disclosure)}
         <dl>
           <dt>{TEXT.dcTo}</dt>
           <dd>{x.to}</dd>

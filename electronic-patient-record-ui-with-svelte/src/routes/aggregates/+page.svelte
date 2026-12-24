@@ -53,7 +53,7 @@
     </thead>
     <tbody>
       {#each report.measures as m (m.name)}
-        {@const shown = shownCount(m, locale)}
+        {const shown = $derived(shownCount(m, locale))}
         <tr>
           <th scope="row">
             {isKnownMeasure(m.name) ? TEXT.agMeasures[m.name] : m.name}

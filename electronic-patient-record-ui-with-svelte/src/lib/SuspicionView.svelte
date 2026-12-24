@@ -52,9 +52,9 @@
 {:else if res.status !== 200 || !res.history}
   <p>{TEXT.suspicionCouldNot}</p>
 {:else if res.history.current}
-  {@const h = res.history}
-  {@const c = h.current!}
-  {@const ended = h.outcome !== null}
+  {const h = $derived(res.history)}
+  {const c = $derived(h.current!)}
+  {const ended = $derived(h.outcome !== null)}
   <div>
     <p>
       <strong>
@@ -120,7 +120,7 @@
       <p>{TEXT.suspicionTargets.replace("{zone}", c.plan.time_zone)}</p>
       <ul>
         {#each c.plan.targets as t (t.id)}
-          {@const mark = targetMark(t, ended)}
+          {const mark = $derived(targetMark(t, ended))}
           <li>
             {TEXT.suspicionDue
               .replace("{text}", t.text)

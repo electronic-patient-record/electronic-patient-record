@@ -197,9 +197,11 @@
         {:else if allergies.status !== 200 || !allergies.data}
           <p role="alert">{TEXT.allergyLoadFailed}</p>
         {:else}
-          {@const data = allergies.data}
-          {@const standing = data.allergies.filter(
-            (a) => a.allergy.status !== "entered-in-error",
+          {const data = $derived(allergies.data)}
+          {const standing = $derived(
+            data.allergies.filter(
+              (a) => a.allergy.status !== "entered-in-error",
+            ),
           )}
           {#if standing.length === 0}
             <p>{TEXT.allergyNone}</p>

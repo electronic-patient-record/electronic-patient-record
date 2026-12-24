@@ -61,7 +61,7 @@ organisation can pull it.
 
 **Next, from 2026-12-26:** the service takes matcher 0.11.0 once it is two days old (AD-29, H-001: more pairs link, so it is
 clinical and needs its own test); then `axa` 0.28, `snomed` 0.65, `fhir` 4.3 and SvelteKit 3.7, all published 22 or 23
-December. The UI's `{@const}` tags are deprecated by Svelte and still work.
+December. The UI's `{@const}` tags, which Svelte calls legacy, were replaced on 2026-12-24.
 
 **Waiting for the maintainer:** whether the container image is made public (GitHub cannot make it private again); the open questions OQ-DR9, OQ-DR11, OQ-DR15 and the rest of OQ-TZ1.
 

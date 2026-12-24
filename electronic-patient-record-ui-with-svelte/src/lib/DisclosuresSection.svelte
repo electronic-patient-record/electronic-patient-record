@@ -249,7 +249,7 @@
       {:else}
         <ul>
           {#each loaded as d (d.id)}
-            {@const x = d.disclosure}
+            {const x = $derived(d.disclosure)}
             <li>
               <strong>{x.to}</strong> · {x.what} · {(
                 TEXT.dcBasisWords as Record<string, string>

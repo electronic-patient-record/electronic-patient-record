@@ -74,7 +74,7 @@
 </script>
 
 {#snippet one(r: ResultView)}
-  {@const now = r.current.result}
+  {const now = $derived(r.current.result)}
   <li>
     <WrittenUnseen of={r} />
     {#if r.sign_off === "changed-since-sign-off"}

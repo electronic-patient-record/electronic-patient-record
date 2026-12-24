@@ -33,6 +33,9 @@ export default ts.config(
       // Links go through `localizePath` (locale prefix), the project's own resolver; the rule only
       // knows SvelteKit's `resolve`, so it would flag every link.
       "svelte/no-navigation-without-resolve": "off",
+      // Svelte's legacy tag: `{const x = $derived(y)}` takes its place. A plain `const` would keep the first value on the
+      // screen when the record changes.
+      "svelte/no-at-const-tags": "error",
     },
   },
   {

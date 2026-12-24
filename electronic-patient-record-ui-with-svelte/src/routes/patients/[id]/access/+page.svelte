@@ -485,9 +485,10 @@
               </button>
             {/if}
             {#if changing?.id === c.id}
-              {@const to = changing.to}
-              {@const name =
-                to === "inactive" ? TEXT.consentWithdraw : TEXT.consentMistake}
+              {const to = $derived(changing.to)}
+              {const name = $derived(
+                to === "inactive" ? TEXT.consentWithdraw : TEXT.consentMistake,
+              )}
               <form
                 aria-label={name}
                 onsubmit={(e) => {

@@ -233,12 +233,14 @@
       {#if glass}{TEXT.glassWouldShow}{/if}
     </p>
   {:else if loaded}
-    {@const all = loaded}
-    {@const hidden = withheldText(loaded)}
+    {const all = $derived(loaded)}
+    {const hidden = $derived(withheldText(loaded))}
     {#if hidden}<p><strong>{hidden}</strong></p>{/if}
     {#if loaded.entries.length === 0}<p>{TEXT.anNone}</p>{/if}
     {#each GROUPS as g (g)}
-      {@const entries = all.entries.filter((e) => groupOf(e.record) === g)}
+      {const entries = $derived(
+        all.entries.filter((e) => groupOf(e.record) === g),
+      )}
       {#if entries.length > 0}
         <h3 id="problems-{g}">{groupName(g)}</h3>
         <ul aria-labelledby="problems-{g}">

@@ -192,11 +192,11 @@
   {:else}
     <p>{TEXT.bannerPhoto}</p>
   {/if}
-  <p class="allergies" class:high={allergyLine.high}>
+  <p class={["allergies", { high: allergyLine.high }]}>
     {TEXT.bannerAllergies}: {allergyLine.text}
   </p>
   {#if refusalLine.show}
-    <p class="refusals" class:high={refusalLine.loud}>
+    <p class={["refusals", { high: refusalLine.loud }]}>
       {TEXT.bannerRefusals}: {refusalLine.text}
     </p>
   {/if}
@@ -213,7 +213,7 @@
         ? ltr(`${other.system} ${other.value}`)
         : TEXT.bannerNone}{/if}
   </p>
-  <p class="allergies" class:high={strip.allergies.high}>
+  <p class={["allergies", { high: strip.allergies.high }]}>
     {TEXT.bannerAllergies}: {strip.allergies.text}
   </p>
   {#if strip.refusals}

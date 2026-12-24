@@ -293,7 +293,7 @@
 
 {#if records}
   {#each records as entry (entry.patient.id)}
-    {@const log = logs[entry.patient.id]}
+    {const log = $derived(logs[entry.patient.id])}
     <section aria-labelledby="rec-{entry.patient.id}">
       <h2 id="rec-{entry.patient.id}">
         {[
@@ -351,7 +351,7 @@
           {TEXT.accessLogShow}
         </button>
       {:else}
-        {@const f = editing[entry.patient.id] ?? { ...NO_FILTER }}
+        {const f = $derived(editing[entry.patient.id] ?? { ...NO_FILTER })}
         <form
           onsubmit={(e) => {
             e.preventDefault();

@@ -324,7 +324,7 @@
   {#if loadProblem}
     <p role="status"><strong>{loadProblem}</strong></p>
   {:else if loaded}
-    {@const hidden = withheldText(loaded)}
+    {const hidden = $derived(withheldText(loaded))}
     {#if hidden}<p><strong>{hidden}</strong></p>{/if}
     {#if loaded.entries.length === 0}
       <p>{TEXT.anNone}</p>

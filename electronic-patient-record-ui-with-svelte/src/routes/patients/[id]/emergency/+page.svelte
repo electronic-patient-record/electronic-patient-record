@@ -211,8 +211,8 @@
         <p>{TEXT.emNoneRecorded}</p>
       {:else}
         {#each shown as r (r.id)}
-          {@const x = r.refusal}
-          <article class:loud={x.state !== "withdrawn"}>
+          {const x = $derived(r.refusal)}
+          <article class={{ loud: x.state !== "withdrawn" }}>
             <h3>{x.treatment}</h3>
             <p>
               <strong>

@@ -182,7 +182,7 @@
     <a href={localizePath(`/patients/${matched.id}`, locale)}>{TEXT.open}</a>
   </p>
 {:else if matched}
-  {@const { id: patientId, zone: siteZone, entryZone } = matched}
+  {const { id: patientId, zone: siteZone, entryZone } = $derived(matched)}
   {#key patientId}
     {#if allergies && (allergies.data || allergies.may_write)}
       <AllergySection

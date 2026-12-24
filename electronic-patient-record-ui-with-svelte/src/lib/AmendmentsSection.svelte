@@ -147,7 +147,7 @@
     {/if}
     <ul>
       {#each rows as a (a.id)}
-        {@const s = a.request.state}
+        {const s = $derived(a.request.state)}
         <li>
           <strong>
             {TEXT.amendAbout.replace("{kind}", aboutText(a, lines))}

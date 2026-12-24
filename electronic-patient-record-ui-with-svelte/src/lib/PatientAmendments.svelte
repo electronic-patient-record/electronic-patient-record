@@ -208,7 +208,7 @@
   {:else}
     <ul>
       {#each rows as a (a.id)}
-        {@const s = a.request.state}
+        {const s = $derived(a.request.state)}
         <li>
           <strong>
             {TEXT.askAboutReading.replace("{reading}", aboutText(a, lines))}

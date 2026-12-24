@@ -338,7 +338,7 @@
 {/snippet}
 
 {#snippet historyList(o: StoredObservation)}
-  {@const h = histories[o.id]}
+  {const h = $derived(histories[o.id])}
   {#if h}
     {#if h.status === null}
       <p>{TEXT.vitalHistoryLoading}</p>
