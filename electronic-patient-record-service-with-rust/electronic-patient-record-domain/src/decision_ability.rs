@@ -240,23 +240,29 @@ pub fn about_this<'a>(all: &'a [Judgement], about: &str) -> Vec<&'a Judgement> {
 
 /// Whether the latest judgements of two or more people about one decision disagree on whether the person can decide.
 /// "Not known" disagrees with neither. Older judgements by the same person do not count: a person who changed their view
-/// is not in dispute with themselves.
+/// is not in dispute with themselves. Two by one person at one time are both their latest, since nothing says which came
+/// second: neither is dropped, so a disagreement with someone else is shown whichever was meant.
 #[must_use]
 pub fn disputed(about: &[&Judgement]) -> bool {
-    let mut latest: Vec<(&str, Decides, jiff::Timestamp)> = Vec::new();
+    let mut latest: Vec<(&str, jiff::Timestamp, Vec<Decides>)> = Vec::new();
     for j in about {
         let Some(at) = crate::clock::parse_rfc3339(&j.at) else {
             continue;
         };
         let by = j.by.trim();
         match latest.iter_mut().find(|(b, ..)| b.eq_ignore_ascii_case(by)) {
-            Some(entry) if entry.2 < at => *entry = (by, j.decides, at),
+            Some(entry) if entry.1 < at => *entry = (by, at, vec![j.decides]),
+            Some(entry) if entry.1 == at => entry.2.push(j.decides),
             Some(_) => {}
-            None => latest.push((by, j.decides, at)),
+            None => latest.push((by, at, vec![j.decides])),
         }
     }
-    let said = |d: Decides| latest.iter().any(|(_, x, _)| *x == d);
-    said(Decides::Can) && said(Decides::Cannot)
+    latest.iter().any(|(can, _, said)| {
+        said.contains(&Decides::Can)
+            && latest
+                .iter()
+                .any(|(cannot, _, said)| cannot != can && said.contains(&Decides::Cannot))
+    })
 }
 
 #[cfg(test)]
@@ -413,5 +419,48 @@ mod tests {
             serde_json::from_value::<Judgement>(score).is_err(),
             "a score was taken"
         );
+    }
+
+    #[test]
+    fn whose_view_is_latest_does_not_depend_on_the_order_they_are_read_in() {
+        let a = judged("2026-11-26T09:00:00Z", "Dr A", Decides::Can);
+        let b = judged("2026-11-26T10:00:00Z", "Dr B", Decides::Cannot);
+        let b_later = judged("2026-11-26T11:00:00Z", "Dr B", Decides::Can);
+        assert!(!disputed(&[&b_later, &b, &a]), "newest first, as listed");
+        assert!(!disputed(&[&b, &a, &b_later]));
+    }
+
+    #[test]
+    fn two_judgements_by_one_person_at_one_time_both_count_against_someone_else() {
+        let a = judged("2026-11-26T09:00:00Z", "Dr A", Decides::Can);
+        let cannot = judged("2026-11-26T10:00:00Z", "Dr B", Decides::Cannot);
+        let can = judged("2026-11-26T10:00:00Z", "dr b ", Decides::Can);
+        // Nothing says which Dr B wrote second, so the disagreement with Dr A is shown in either order.
+        assert!(disputed(&[&cannot, &can, &a]));
+        assert!(disputed(&[&can, &cannot, &a]));
+        // With nobody else, it is not a dispute between two people.
+        assert!(!disputed(&[&cannot, &can]));
+        assert!(!disputed(&[&can, &cannot]));
+    }
+
+    #[test]
+    fn a_gap_is_said_only_of_the_judgement_it_is_about() {
+        // Unable, with help given, and speaking: nothing is missing.
+        let helped = judged("2026-11-26T09:00:00Z", "Dr A", Decides::Cannot);
+        assert!(gaps(&helped).is_empty());
+        // Able, with no help and by other means: no help was needed for it to stand.
+        let able = Judgement {
+            communicates: Communicates::OtherMeans,
+            help_given: vec![],
+            ..judged("2026-11-26T09:00:00Z", "Dr A", Decides::Can)
+        };
+        assert!(gaps(&able).is_empty());
+    }
+
+    #[test]
+    fn words_of_exactly_the_limit_are_taken() {
+        let mut j = judged("2026-11-26T09:00:00Z", "Dr A", Decides::Can);
+        j.because = "é".repeat(WORDS_LIMIT);
+        assert!(validate(&j, now()).is_empty());
     }
 }

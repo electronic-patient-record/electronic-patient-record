@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Two at one time: neither is hidden (RV-19)
+
+- **Fixed (clinical):** when two readings of a vital sign had the same time, the patient summary showed one and hid the other, and a random id decided which. It now shows both.
+- **Fixed (clinical):** when one person recorded "can decide" and "cannot decide" with the same time, a random id decided which counted, so a disagreement with someone else could go unlisted. Both now count. One person alone is still not a dispute.
+- **Clinical risk:** H-034 and H-080, both made smaller. No rating or status was changed.
+- **Not done / not verified:** the summary does not say that two readings share a time; it shows each with its time. In the full lists, entries with the same time still have no meaningful order between them; all of them are shown. Whether anyone met either fault is not known.
+
 ## 2026-12-24 - The screens use Svelte's present syntax
 
 - **Changed:** the 31 `{@const x = y}` tags in 20 components, which Svelte calls legacy, are `{const x = $derived(y)}`, and the six deprecated `class:` directives are `class` attributes. Nothing is meant to look or behave differently.

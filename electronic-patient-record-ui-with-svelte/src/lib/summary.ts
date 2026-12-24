@@ -5,12 +5,18 @@ import { trends, type StoredObservation } from "./vitals.js";
 /**
  * The newest standing reading of each vital, in the order of `trends`. An entry in error is never
  * the latest. A newest reading with no value stays as it is (with its reason): an older reading is
- * not put in its place, because that would show a stale value as current.
+ * not put in its place, because that would show a stale value as current. Two or more taken at one time
+ * are all the newest, and all are given: nothing says which is the better one (RV-19).
  */
 export function latestReadings(
   observations: StoredObservation[],
 ): StoredObservation[] {
-  return trends(observations).flatMap((t) => (t.rows[0] ? [t.rows[0]] : []));
+  const takenAt = (o: StoredObservation) => Date.parse(o.effective_at);
+  return trends(observations).flatMap(({ rows: [newest, ...older] }) =>
+    newest
+      ? [newest, ...older.filter((o) => takenAt(o) === takenAt(newest))]
+      : [],
+  );
 }
 
 /**

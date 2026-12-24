@@ -95,7 +95,7 @@ The facts are recorded by a person, each with who and when, and **"not known" is
 | Age | adult, young person, child, **not known** | The ages are the tenant's. An estimated birth date is not known |
 | Conscious | yes, fluctuating, no, not known | Consciousness is not capacity |
 | Can communicate | yes, with help (language, sign, eye gaze, speech aid), no, not known | Someone intubated or speaking another language may decide perfectly well |
-| Can decide **this, now** | yes, with support, fluctuating, no, **doubted or disputed**, not assessed | Only a person says. It is about one decision at one time, and an old answer is shown with its age |
+| Can decide **this, now** | yes, with support, fluctuating, no, **doubted or disputed**, not assessed | Only a person says. It is about one decision at one time, and an old answer is shown with its age. Where the latest views of two people differ, both are shown and the decision is listed as disputed; two judgements by one person with the same time both count as that person's latest, since nothing says which came second |
 | Threat | to life, to limb or organ, to an unborn child, serious deterioration, severe pain, to another person, none, not known | Laws name different ones. Some cover only life |
 | Time | now, hours, can wait, not known | Whether a court, a committee or a relative can be reached |
 | Refusal | said now; advance, in the place's form; advance, not in its form or not seen; by a representative; by a parent; carried (a card, a band); reported by another; **none recorded** | They differ in force |

@@ -64,6 +64,15 @@ describe("latestReadings", () => {
     expect(got.map((r) => r.id)).toEqual(["n"]);
   });
 
+  it("gives every reading taken at the newest time, in the order of the list, and none older", () => {
+    const got = latestReadings([
+      o({ id: "a", value: 72, effective_at: "2026-10-26T13:00:00Z" }),
+      o({ id: "b", value: 140, effective_at: "2026-10-26T15:00:00+02:00" }),
+      o({ id: "c", value: 60, effective_at: "2026-10-26T12:59:00Z" }),
+    ]);
+    expect(got.map((r) => r.id)).toEqual(["a", "b"]);
+  });
+
   it("is empty with no readings", () => {
     expect(latestReadings([])).toEqual([]);
   });
