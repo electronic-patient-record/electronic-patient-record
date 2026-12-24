@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Release 0.5.0 (service and UI), domain 0.5.1
+
+- **Changed:** `electronic-patient-record` 0.4.0 to 0.5.0, `electronic-patient-record-domain` 0.5.0 to 0.5.1 and the UI 0.4.0 to 0.5.0. The matcher stays at 0.11.0: nothing in it changed. What is in the release is in the [service's changelog](electronic-patient-record-service-with-rust/CHANGELOG.md).
+- **Clinical risk:** none in the numbers themselves. The release holds the clinical changes of 24 December, each with its entry below.
+- **Not done / not verified:** the service still builds matcher 0.10.1, until 0.11.0 is two days old (AD-29). No trainers' page was written, and no clinician has reviewed the release.
+
 ## 2026-12-24 - Tests for a wrong review limit and an odd time zone (QA-2)
 
 - **Added:** tests that a wrong `EPR_BREAK_GLASS_REVIEW_HOURS` stops the service at start, and that an HL7 time with a time zone of three or five digits is no time. The code did both; no test would have noticed otherwise.

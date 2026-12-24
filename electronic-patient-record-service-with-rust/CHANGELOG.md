@@ -4,6 +4,39 @@
 
 Nothing yet. Changes are recorded, with what was not done or run, in the [repository changelog](../CHANGELOG.md).
 
+## [0.5.0] - 2026-12-24
+
+With `electronic-patient-record-domain` 0.5.1 and `electronic-patient-record-matcher` 0.10.1 (0.11.0 awaits the two-day
+crates.io wait). Not for clinical use. Each item's detail, and what was not done or run, is in the
+[repository changelog](https://github.com/electronic-patient-record/electronic-patient-record/blob/main/CHANGELOG.md).
+
+- **Migrations:** none since 0.4.0.
+- **Breaking, for a program that uses the API:** a patient search for a birth date that cannot be read (`14/03/1980`,
+  `19800314`) is a 400 with `birth_date_invalid`, where it was a 200 with nobody in it (RV-20). `birthdate=1980` in FHIR now
+  finds the whole dates in that year (RV-21). `POST /api/patients/{id}/break-glass` no longer reads `Idempotency-Key`
+  (RV-18). With login off, a write to a record merged into another is a 409, as it was with login on.
+- **Breaking, for a program that uses the library:** some public functions take other arguments, such as
+  `relationships::resolve` and `relationships::lookup`, which now take the purpose.
+- **Changed (clinical):** a search for a whole birth date also finds a record that holds only its month or its year, though
+  not in FHIR, and one for a year finds the whole dates in it (RV-21). When more than 200 records may be the same person,
+  one with the same family name and a birth date that may be the same is kept before those that share only the date (RV-23).
+  Staff who are also the patient's proxy count as staff when they treat, and as the proxy when they look as one (RV-22).
+- **Fixed (clinical):** of two readings or two judgements with one time, neither is hidden (RV-19). A repeated request no
+  longer gives out what a refusal has closed since (RV-17). A FHIR patient no longer gives out a death that a refusal closes
+  (RV-7). An HL7 message with the number of a record that was merged away no longer replaces the survivor's own. The mark
+  "written unseen" stays with its entry when a merge is undone. An old refusal can be marked as explained, and a proxy's
+  next period recorded ahead (RV-15, RV-16).
+- **Added:** a meaning in `openapi.json` for each of the 258 fields that a person can write into a record; sixteen unsafe
+  cases, tried on each change (SM-4); every write about a patient sent twice, in a test (OF-1). Reminders are decided in batches.
+- **The clinician UI**, released with the service at the same version: an unreadable birth date is told as such and not as "no
+  patient"; the access page says when a refusal or a relationship has lapsed; vital signs, reports of a death and requests for
+  a correction are stored once when sent again; six faults mended (RV-1 to RV-6). Its container image is new in this release.
+- **Clinical risk / hazards touched:** none new. Changed: `H-002`, `H-005`, `H-006`, `H-011`, `H-018`, `H-020`, `H-024`,
+  `H-025`, `H-034`, `H-043`, `H-044`, `H-046`, `H-080`, `H-085`, `H-106`, `H-107` and `H-108`. No rating is validated and no
+  Clinical Safety Officer is named.
+- **Not done / not verified:** no trainers' page was written; no clinical, legal or privacy review; synthetic data only. Two
+  alerts on `jsonwebtoken` 9 stay open, with no way to take the fix yet.
+
 ## [0.4.0] - 2026-12-23
 
 With `electronic-patient-record-domain` 0.5.0 and `electronic-patient-record-matcher` 0.10.1 (0.11.0 awaits the two-day
