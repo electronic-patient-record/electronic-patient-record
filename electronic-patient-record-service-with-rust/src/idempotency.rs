@@ -11,7 +11,8 @@
 //! the kept answer can hold patient data, so [`run_loop`] sweeps expired rows. A replay is audited (it
 //! discloses the answer again), and if that row cannot be written the replay is refused. For an answer about a
 //! patient (one named in the path, or the one a create made) the record decision is made again first, so a
-//! caller who has since lost the right to read it gets a refusal and not the kept answer (CQ-55).
+//! caller who has since lost the right to read it gets a refusal and not the kept answer (CQ-55). A closed task names its
+//! patient in its answer, and the patient's refusal is asked about again (RV-17).
 //!
 //! **A run holds its key for the key's whole life.** A run lost to a crash, or one that wrote the record
 //! and then could not keep its answer, may have written; a retry under its key is a 409 until the key
@@ -20,13 +21,14 @@
 //! shorter lease; a unit test pins that.
 //!
 //! Not covered: `/fhir/` creates, other methods, `POST /api/tokens` (its answer holds the token, shown
-//! once: TL-11), `POST /api/patients/confirm` (its answer holds only for now: DR-20), and a request whose first run wrote the record and then
+//! once: TL-11), `POST /api/patients/confirm` (its answer holds only for now: DR-20),
+//! `POST /api/patients/{id}/break-glass` (the same, and it gives a repeated request the grant it has: RV-18), and a request whose first run wrote the record and then
 //! failed with a non-success answer (the key is released, so a retry can write again).
 
 use crate::api_error::ApiError;
 use crate::audit::{self, Action, Event};
 use crate::auth::Agent;
-use crate::controllers::authorize_replay;
+use crate::controllers::{authorize_replay, authorize_task_replay};
 use crate::policy::Subject;
 use axa::idempotency::{ConfigError, Idempotency, REPLAYED, idempotent};
 use axum::{
@@ -53,9 +55,23 @@ const MAX_RESPONSE: usize = 4 << 20;
 /// would hold the secret in clear for a day and give it again on a replay.
 pub const SHOWN_ONCE: &[&str] = &["/api/tokens"];
 
-/// The routes that write nothing and whose answer holds only for now: whether the caller treats the patient (DR-20). A kept
-/// answer would still say so when they no longer do, and names no patient that a replay could ask about again.
-pub const ASKED_EACH_TIME: &[&str] = &["/api/patients/confirm"];
+/// The routes whose answer holds only for now. Whether the caller treats the patient (DR-20): it writes nothing, and a kept
+/// answer would still say so when they no longer do, and names no patient that a replay could ask about again. Emergency
+/// access: a kept answer would still say that it is open once its hours are over or a review has ended it, and the route
+/// itself gives whoever asks twice the grant that they hold, under a lock.
+pub const ASKED_EACH_TIME: &[&str] = &["/api/patients/confirm", "/api/patients/{id}/break-glass"];
+
+/// Whether `path` is a path of the route `template`, whose `{…}` parts stand for any one part.
+fn is_route(template: &str, path: &str) -> bool {
+    let (mut wanted, mut given) = (template.split('/'), path.split('/'));
+    loop {
+        match (wanted.next(), given.next()) {
+            (None, None) => return true,
+            (Some(w), Some(g)) if w == g || w.starts_with('{') => {}
+            _ => return false,
+        }
+    }
+}
 
 /// Whether a request is one this layer runs once: a `POST` under `/api/`, except a [`SHOWN_ONCE`] or an
 /// [`ASKED_EACH_TIME`] route.
@@ -63,7 +79,10 @@ pub const ASKED_EACH_TIME: &[&str] = &["/api/patients/confirm"];
 pub fn covered(method: &Method, path: &str) -> bool {
     method == Method::POST
         && path.starts_with("/api/")
-        && ![SHOWN_ONCE, ASKED_EACH_TIME].concat().contains(&path)
+        && ![SHOWN_ONCE, ASKED_EACH_TIME]
+            .concat()
+            .iter()
+            .any(|template| is_route(template, path))
 }
 
 /// The keys, in `db`, per token subject and caller authorisation envelope (roles + integration scopes)
@@ -116,17 +135,17 @@ pub fn layer(router: Router, keys: Idempotency, db: PgPool) -> Router {
         .layer(from_fn_with_state(Gate { db }, audit_replay_mw))
 }
 
-/// The patient a replayed create made, from the kept answer: `POST /api/patients` names none in its path.
-/// `None` when the answer cannot be read or names none.
-async fn created_patient(res: Response) -> Option<(Response, String)> {
+/// The patient a kept answer names in `field`, for a route that names none in its path: the one a `POST /api/patients`
+/// made, or whose task was closed. The answer comes back with it, whole. `None` when the answer cannot be read as JSON.
+async fn patient_in(res: Response, field: &str) -> Option<(Response, Option<String>)> {
     let (parts, body) = res.into_parts();
     let bytes = to_bytes(body, MAX_RESPONSE).await.ok()?;
     let id = serde_json::from_slice::<serde_json::Value>(&bytes)
         .ok()?
-        .get("id")
+        .get(field)
         .and_then(serde_json::Value::as_str)
-        .and_then(crate::ids::uuid)?
-        .to_string();
+        .and_then(crate::ids::uuid)
+        .map(|id| id.to_string());
     Some((Response::from_parts(parts, Body::from(bytes)), id))
 }
 
@@ -161,14 +180,28 @@ async fn audit_replay_mw(State(gate): State<Gate>, req: Request, next: Next) -> 
         return res;
     };
     if raw_path == "/api/patients" {
-        let Some((kept, id)) = created_patient(res).await else {
+        let Some((kept, Some(id))) = patient_in(res, "id").await else {
             tracing::error!("refusing to replay: the kept answer names no patient");
             return ApiError::internal().into_response();
         };
         res = kept;
         patient = Some(id);
     }
-    if let (Some(id), Some((template, requirement))) = (&patient, requirement)
+    if is_route("/api/tasks/{task_id}/close", &raw_path) {
+        let Some((kept, id)) = patient_in(res, "patient_id").await else {
+            tracing::error!("refusing to replay: the kept answer cannot be read");
+            return ApiError::internal().into_response();
+        };
+        res = kept;
+        // None where the patient refused when it was closed: that answer says nothing of them.
+        if let Some(id) = &id
+            && let Err(refused) =
+                authorize_task_replay(&gate.db, &headers, &agent, &subject, id).await
+        {
+            return refused.with("already_written", true).into_response();
+        }
+        patient = id;
+    } else if let (Some(id), Some((template, requirement))) = (&patient, requirement)
         && let Err(refused) = authorize_replay(
             &gate.db,
             &headers,
@@ -224,8 +257,17 @@ mod tests {
             (Method::GET, "/api/patients"),
             (Method::POST, "/api/tokens"),
             (Method::POST, "/api/patients/confirm"),
+            (Method::POST, "/api/patients/x/break-glass"),
+            (Method::POST, "/api/patients/{id}/break-glass"),
         ] {
             assert!(!covered(&m, p), "{m} {p}");
+        }
+        for p in [
+            "/api/patients/x/break-glass/more",
+            "/api/break-glass/reviews/x",
+            "/api/patients/x/allergies",
+        ] {
+            assert!(covered(&Method::POST, p), "{p}");
         }
     }
 

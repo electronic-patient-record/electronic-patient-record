@@ -690,7 +690,21 @@ async fn staff_write_every_kind_of_entry_for_a_patient_who_refuses_disclosure() 
         let task = tasks_store::create_from_event(&mut conn, std::slice::from_ref(&rule), rule.event, &facts, &id,
             &tasks_store::Source { kind: "result".into(), id: format!("r-{id}"), version: None },
             jiff::civil::date(2026, 11, 18), &BTreeSet::new()).await.unwrap().remove(0);
+        // And one closed under a key before the patient refuses: the answer holds it whole, then and when it is sent again.
+        let early = tasks_store::create_from_event(&mut conn, std::slice::from_ref(&rule), rule.event, &facts, &id,
+            &tasks_store::Source { kind: "result".into(), id: format!("early-{id}"), version: None },
+            jiff::civil::date(2026, 11, 18), &BTreeSet::new()).await.unwrap().remove(0);
         drop(conn);
+        let early_key = uuid::Uuid::new_v4().to_string();
+        let close_early = async || {
+            call(&clinician, "POST", &format!("/api/tasks/{}/close", early.id),
+                Some(json!({ "expected_version": 1, "status": "done", "reason": "seen on the ward" })), Some(&early_key)).await
+        };
+        for _ in 0..2 {
+            let (status, text) = close_early().await;
+            assert_eq!(status, StatusCode::OK, "{text}");
+            assert!(text.contains(&early.title) && text.contains(&id), "{text}");
+        }
 
         // The patient refuses everything, to everyone, and looking is closed.
         let (status, text) = call(&admin, "POST", &format!("{p}/consents"),
@@ -759,6 +773,12 @@ async fn staff_write_every_kind_of_entry_for_a_patient_who_refuses_disclosure() 
                 ids.insert(gives, made.unwrap_or_else(|| uuid::Uuid::new_v4().to_string()));
             }
         }
+
+        // The one closed before is told to be closed, and is not given out again (RV-17).
+        let (status, text) = close_early().await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{text}");
+        assert_eq!(serde_json::from_str::<Value>(&text).unwrap()["already_written"], true, "{text}");
+        assert!(!text.contains(&early.title) && !text.contains(&id), "{text}");
 
         // A task can be closed by someone who holds its id. The answer says only that it is closed.
         let (status, text) = call(&clinician, "POST", &format!("/api/tasks/{}/close", task.id),

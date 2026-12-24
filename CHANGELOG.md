@@ -2,6 +2,14 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - A request sent again, after a refusal or the end of an emergency (RV-17, RV-18)
+
+- **Fixed (clinical):** a task closed under an `Idempotency-Key` before the patient refused disclosure was given out whole when the same person sent the same request again within a day. It is now a 403 with `already_written: true`, and the refusal is audited.
+- **Fixed:** `POST /api/patients/{id}/break-glass` no longer reads `Idempotency-Key`. A repeated request was answered with the first grant for a day, also when its four hours were over or a review had ended it. No record was opened by that: each read asks again.
+- **For a program that uses the API:** the header is gone from that route in `openapi.json`. One that still sends it is served as before, with a 200 and the open grant in place of a repeated 201.
+- **Clinical risk:** H-006 and H-024, both made smaller. No rating or status was changed.
+- **Not done / not verified:** no screen sends a key with either request, so nobody using the screens could meet these. The other repeated answers that name no patient in their path (a cleared queue entry, a feed refusal, a review of emergency access) are for administrators and are given again as they were.
+
 ## 2026-12-24 - Every field of a record has a meaning (DX-5)
 
 - **Added:** a [data dictionary](spec/data-quality/dictionary.md) of the 258 fields that a person can write into a patient's record: what each means, what it means when it is absent, and which rules apply. The service's tests fail when a new field or a new kind of record is not in it.

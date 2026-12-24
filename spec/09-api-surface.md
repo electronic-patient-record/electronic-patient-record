@@ -52,7 +52,7 @@ The feed-refusal list, the break-glass review list and the referral queue list r
 ### Idempotent creates (OF-1)
 
 A `POST` under `/api` may carry `Idempotency-Key: <1 to 255 visible ASCII characters>`, run by `axa-idempotency`
-(since 2026-11-07), except a route whose answer holds a secret shown once (`POST /api/tokens`, TL-11): keeping that
+(since 2026-11-07), except `POST /api/patients/confirm` and `POST /api/patients/{id}/break-glass`, whose answers hold only for now (the second gives a repeated request the grant that is open, RV-18), and a route whose answer holds a secret shown once (`POST /api/tokens`, TL-11): keeping that
 answer for a replay would store the secret in clear, so there the header is not read, and a retry is a new request (for
 a token, a 409 because the name is taken; revoke it and issue another). The request runs once per (token subject, key). A retry with the same method, path, query and body
 returns the first answer, its status, body and content headers, with `Idempotent-Replayed: true`, and writes nothing;
@@ -98,7 +98,7 @@ Under `/fhir` it has no body, and the `ETag` says the version. The status is the
 When the decision cannot be made, the answer is cut in the same way. A FHIR update that sends `deceased` is refused whether or not
 it is right, so that a death cannot be learnt by guessing. `POST …/printed` says what somebody had on the screen, so it is refused
 as a read is. An entry is changed by the id its writer gives, and one that a security label hides from their role is still a
-404. Closing a task answers its id, version and status only. A keyed create sent again is a 403 with `already_written: true`.
+404. Closing a task answers its id, version and status only. A keyed create sent again is a 403 with `already_written: true`, and so is a keyed closing of a task that was done before the refusal (RV-17).
 A read that only the refusal closes is a 403 with `may_write: true` for staff who treat the patient and may record that kind, so that
 a screen can keep its form; anyone else gets the plain 403. Where the patient's identity is refused, it is for whoever may record an entry.
 **Telling the patient (DR-13).** A consent that refuses something may say `writing_explained`: `yes`, `no` or `not-said` (when absent, as

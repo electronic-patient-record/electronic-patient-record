@@ -532,6 +532,49 @@ pub(crate) async fn authorize_replay(
     .await
 }
 
+/// The same for a task that the caller closed (RV-17). A task belongs to a team and needs no care relationship, so what is
+/// asked again is what the closing asked: whether the patient refuses disclosure to them. A refusal is audited.
+///
+/// # Errors
+///
+/// The refusal, or the failed lookup.
+pub(crate) async fn authorize_task_replay(
+    db: &PgPool,
+    headers: &HeaderMap,
+    agent: &Agent,
+    subject: &Subject,
+    patient_id: &str,
+) -> Result<(), ApiError> {
+    if !auth::authentication_enforced() {
+        return Ok(());
+    }
+    let purpose = purpose_of(headers)?;
+    let ids = [patient_id.to_string()];
+    let verdicts = consent_verdicts(db, subject, purpose, Resource::Tasks, &ids).await?;
+    let Some(verdict) = verdicts
+        .get(&patient_id.to_lowercase())
+        .filter(|v| v.consent == Consent::Deny)
+    else {
+        return Ok(());
+    };
+    let mut event = Event::new(Action::Execute, agent.0.clone());
+    event.outcome = 4;
+    event.patient_ref = Some(format!("Patient/{patient_id}"));
+    event.resource_ref = Some(format!(
+        "{}/{}",
+        Resource::Tasks.name(),
+        policy::Action::Read.name()
+    ));
+    event.purpose_of_use = Some(purpose.code().to_string());
+    event.detail =
+        Some(serde_json::json!({ "denied": "ConsentDenied", "consent": verdict.decided_by }));
+    if let Err(e) = audit::append(db, &audit::chain(), &event).await {
+        crate::metrics::UNAUDITED_REFUSALS.inc();
+        tracing::error!(error = %e, "a refusal could not be audited");
+    }
+    Err(ApiError::forbidden())
+}
+
 /// A database failure at the start of a request: 503 when the database cannot serve for now (the rule the stores
 /// use, [`crate::store::unavailable`]), a plain 500 for anything else.
 fn db_failed(e: &sqlx::Error, what: &str) -> ApiError {

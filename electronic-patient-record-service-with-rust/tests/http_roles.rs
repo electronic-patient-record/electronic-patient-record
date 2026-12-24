@@ -190,9 +190,12 @@ async fn roles_consent_and_break_glass_through_the_router() {
             "{}",
             blank.text()
         );
+        // An `Idempotency-Key` is not read here: the second answer is what holds now, a 200, and not the kept 201 (RV-18).
+        let key = HeaderName::from_static("idempotency-key");
         let opened = server
             .post(&grant)
             .add_header(ch.clone(), cv.clone())
+            .add_header(key.clone(), HeaderValue::from_static("one-emergency"))
             .json(&json!({ "reason": "collapsed in the street", "emergency": { "threat": "life", "time_to_harm": "minutes", "can_be_asked": "no" } }))
             .await;
         assert_eq!(
@@ -205,6 +208,7 @@ async fn roles_consent_and_break_glass_through_the_router() {
         let repeat = server
             .post(&grant)
             .add_header(ch.clone(), cv.clone())
+            .add_header(key.clone(), HeaderValue::from_static("one-emergency"))
             .json(&json!({ "reason": "collapsed in the street", "emergency": { "threat": "life", "time_to_harm": "minutes", "can_be_asked": "no" } }))
             .await;
         assert_eq!(
