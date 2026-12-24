@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - The rehearsal of a release with both images passed (CQ-22)
+
+- **Verified on GitHub:** run 51579057572, on `1d14f54b9`, built the API's image and the clinician UI's for amd64 and arm64, started all four, joined each pair by digest and listed their components, in 21 minutes. It stopped before publishing, as a rehearsal does.
+- **Clinical risk:** none.
+- **Not done / not verified:** no release has been made this way yet, and the UI's image is published nowhere.
+
 ## 2026-12-24 - An index test no longer depends on how a tiny table is planned
 
 - **Fixed:** `current_views::patient_search_by_identifier_or_birth_date_uses_an_index` failed on GitHub (run 51578990496) for a change that did not touch it. On a table of 56 rows the planner walked the whole primary key and filtered, which there costs about the same. The test already turned sequential scans off; it now turns off plain index scans too, so what is left is a bitmap scan, which needs a condition that its index can answer.

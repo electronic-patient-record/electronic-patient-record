@@ -844,7 +844,7 @@ hazard-log row (AS-1) in the same commit. Keep each entry to description, accept
   `pull_request` trigger (ci.yml:9); fail a PR that moves a hazard to `accepted` or `closed` unless its author is on
   a Clinical Safety Officer allow-list; a CODEOWNERS entry for `governance/clinical-safety/`; validate ISO dates.
   **Acceptance:** fixture tests for `check-hazard-log.py` cover each rule.
-- [ ] **CQ-22 (S/M) — Release the UI image.** **Built 2026-12-24** with LC-28: the UI goes through the same steps as the API (started with `scripts/smoke-ui-image.sh`), under `…/electronic-patient-record-ui`. **Left:** the next release publishes it; it is not started against the API image there. As first written: `release.yml` builds and pushes only the API image; add the UI with
+- [ ] **CQ-22 (S/M) — Release the UI image.** **Built 2026-12-24** with LC-28: the UI goes through the same steps as the API (started with `scripts/smoke-ui-image.sh`), under `…/electronic-patient-record-ui`. **Rehearsed 2026-12-24** (run 51579057572). **Left:** the next release publishes it; it is not started against the API image there. As first written: `release.yml` builds and pushes only the API image; add the UI with
   provenance; set `org.opencontainers.image.source`.
   **Acceptance:** a dry-run release produces both images.
 - [ ] **CQ-23 (M) — Supply chain.** Pin actions by SHA (Dependabot keeps them current), pin base images by digest,
