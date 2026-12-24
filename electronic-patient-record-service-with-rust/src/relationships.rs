@@ -21,7 +21,7 @@
 use crate::consent::{Period, in_period, period_problems};
 use crate::ids;
 use crate::patients_store::{self, StoreError};
-use crate::policy::Relationship;
+use crate::policy::{Purpose, Relationship};
 use crate::pool::Db;
 use crate::proxy::{self, Scope, Terms};
 use serde::{Deserialize, Serialize};
@@ -142,8 +142,10 @@ pub fn validate(r: &RelationshipRecord, recorded_by: &str, now: i64) -> Vec<Stri
     problems
 }
 
-/// The strongest relationship in force at `now`. Order: self, proxy, active encounter, care team,
-/// none. An unreadable period counts as not in force, so corrupt data can only withhold access.
+/// The relationship that counts at `now`, of those in force. Order: self, active encounter, care team, proxy, none. For
+/// the purpose `patient-access`, which is how a proxy looks, a proxy comes before the two of staff. So somebody who is
+/// both on the care team and a proxy reads as staff when they treat and as a proxy when they look as one, and neither
+/// takes the other away (RV-22, decided by the maintainer 2026-12-24). An unreadable period counts as not in force, so corrupt data can only withhold access.
 /// A proxy is in force only when its terms allow `scope` at `now`; with no scope, or terms missing
 /// (a proxy recorded before PA-5), it is not in force. That is a refusal, never a wider grant.
 #[must_use]
@@ -151,12 +153,14 @@ pub fn resolve<'a>(
     records: impl IntoIterator<Item = &'a RelationshipRecord>,
     now: i64,
     scope: Option<Scope>,
+    purpose: Purpose,
 ) -> Relationship {
     let rank = |r: Relationship| match r {
-        Relationship::SelfPatient => 4_u8,
-        Relationship::Proxy => 3_u8,
-        Relationship::ActiveEncounter => 2_u8,
-        Relationship::CareTeam => 1_u8,
+        Relationship::SelfPatient => 5_u8,
+        Relationship::Proxy if purpose == Purpose::PatientAccess => 4_u8,
+        Relationship::ActiveEncounter => 3_u8,
+        Relationship::CareTeam => 2_u8,
+        Relationship::Proxy => 1_u8,
         Relationship::None => 0_u8,
     };
     records
@@ -423,7 +427,7 @@ pub async fn update(
     Ok(stored)
 }
 
-/// The relationship `subject` has to a patient now: the strongest one in force. A proxy has none
+/// The relationship `subject` has to a patient now, for `purpose`: see [`resolve`]. A proxy has none
 /// while a report that the patient has died stands (BV-5): this is worked out on each request, so
 /// nothing is ended and a withdrawal restores it. A failed look fails the request.
 ///
@@ -436,9 +440,10 @@ pub async fn lookup(
     subject: &str,
     now: i64,
     scope: Option<Scope>,
+    purpose: Purpose,
 ) -> Result<Relationship, StoreError> {
     let Some(patient_id) = ids::uuid(patient_id) else {
-        return Ok(resolve(&[], now, scope));
+        return Ok(Relationship::None);
     };
     let rows = sqlx::query(
         "SELECT body FROM relationship_current
@@ -456,7 +461,7 @@ pub async fn lookup(
             serde_json::from_value::<RelationshipRecord>(body).map_err(db_err)
         })
         .collect::<Result<Vec<_>, _>>()?;
-    let relationship = resolve(&records, now, scope);
+    let relationship = resolve(&records, now, scope, purpose);
     // A proxy and the patient's own login stop once a person has confirmed a death, and not at a report, so
     // that a wrong report cannot lock a living person or their carer out (decided 2026-11-05). Worked out on
     // each request, so that a withdrawal restores access with nothing to do by hand.
@@ -573,24 +578,78 @@ mod tests {
     const ID: Option<Scope> = Some(Scope::Identity);
 
     #[test]
+    fn staff_who_are_a_proxy_too_act_as_staff_when_they_treat_and_as_a_proxy_when_they_look_as_one()
+    {
+        let team = rec(Kind::CareTeam, Status::Active);
+        let encounter = rec(Kind::ActiveEncounter, Status::Active);
+        let proxy = rec(Kind::Proxy, Status::Active);
+        let own = rec(Kind::SelfPatient, Status::Active);
+        let allergies = Some(Scope::Allergies);
+        for order in [[team.clone(), proxy.clone()], [proxy.clone(), team.clone()]] {
+            for purpose in [Purpose::Treatment, Purpose::Emergency, Purpose::Operations] {
+                assert_eq!(
+                    resolve(&order, NOW, allergies, purpose),
+                    Relationship::CareTeam,
+                    "{purpose:?}"
+                );
+            }
+            assert_eq!(
+                resolve(&order, NOW, allergies, Purpose::PatientAccess),
+                Relationship::Proxy
+            );
+        }
+        let treats = Purpose::Treatment;
+        assert_eq!(
+            resolve(&[proxy.clone(), encounter, team], NOW, allergies, treats),
+            Relationship::ActiveEncounter
+        );
+        // Whoever is a proxy alone, or the patient, is that whatever the purpose.
+        assert_eq!(
+            resolve(std::slice::from_ref(&proxy), NOW, allergies, treats),
+            Relationship::Proxy
+        );
+        assert_eq!(
+            resolve(&[proxy, own], NOW, allergies, treats),
+            Relationship::SelfPatient
+        );
+    }
+
+    #[test]
     fn the_strongest_active_relationship_wins() {
         let all = [
             rec(Kind::CareTeam, Status::Active),
             rec(Kind::Proxy, Status::Active),
             rec(Kind::ActiveEncounter, Status::Active),
         ];
-        assert_eq!(resolve(&all, NOW, ID), Relationship::Proxy);
-        assert_eq!(resolve(&all[..1], NOW, ID), Relationship::CareTeam);
-        assert_eq!(resolve(&[], NOW, ID), Relationship::None);
+        assert_eq!(
+            resolve(&all, NOW, ID, Purpose::PatientAccess),
+            Relationship::Proxy
+        );
+        assert_eq!(
+            resolve(&all[..1], NOW, ID, Purpose::PatientAccess),
+            Relationship::CareTeam
+        );
+        assert_eq!(
+            resolve(&[], NOW, ID, Purpose::PatientAccess),
+            Relationship::None
+        );
         let mut with_self = all.to_vec();
         with_self.push(rec(Kind::SelfPatient, Status::Active));
-        assert_eq!(resolve(&with_self, NOW, ID), Relationship::SelfPatient);
+        assert_eq!(
+            resolve(&with_self, NOW, ID, Purpose::PatientAccess),
+            Relationship::SelfPatient
+        );
     }
 
     #[test]
     fn ended_relationships_and_those_out_of_period_grant_nothing() {
         assert_eq!(
-            resolve(&[rec(Kind::SelfPatient, Status::Ended)], NOW, ID),
+            resolve(
+                &[rec(Kind::SelfPatient, Status::Ended)],
+                NOW,
+                ID,
+                Purpose::PatientAccess
+            ),
             Relationship::None
         );
         let day = |d: &str| {
@@ -604,15 +663,20 @@ mod tests {
             time_zone: None,
         });
         assert_eq!(
-            resolve(&[r.clone()], day("2026-09-20"), ID),
+            resolve(&[r.clone()], day("2026-09-20"), ID, Purpose::PatientAccess),
             Relationship::None
         );
         assert_eq!(
-            resolve(&[r.clone()], day("2026-09-22") + 86_399, ID),
+            resolve(
+                &[r.clone()],
+                day("2026-09-22") + 86_399,
+                ID,
+                Purpose::PatientAccess
+            ),
             Relationship::CareTeam
         );
         assert_eq!(
-            resolve(&[r.clone()], day("2026-09-23"), ID),
+            resolve(&[r.clone()], day("2026-09-23"), ID, Purpose::PatientAccess),
             Relationship::None
         );
         r.period = Some(Period {
@@ -621,7 +685,7 @@ mod tests {
             time_zone: None,
         });
         assert_eq!(
-            resolve(&[r], NOW, ID),
+            resolve(&[r], NOW, ID, Purpose::PatientAccess),
             Relationship::None,
             "unreadable withholds"
         );
@@ -670,13 +734,20 @@ mod tests {
     #[test]
     fn a_proxy_is_in_force_only_for_a_scope_its_terms_allow() {
         let p = [rec(Kind::Proxy, Status::Active)];
-        assert_eq!(resolve(&p, NOW, ID), Relationship::Proxy);
         assert_eq!(
-            resolve(&p, NOW, Some(Scope::Allergies)),
+            resolve(&p, NOW, ID, Purpose::PatientAccess),
+            Relationship::Proxy
+        );
+        assert_eq!(
+            resolve(&p, NOW, Some(Scope::Allergies), Purpose::PatientAccess),
             Relationship::Proxy
         );
         for scope in [Some(Scope::Photo), Some(Scope::AccessLog), None] {
-            assert_eq!(resolve(&p, NOW, scope), Relationship::None, "{scope:?}");
+            assert_eq!(
+                resolve(&p, NOW, scope, Purpose::PatientAccess),
+                Relationship::None,
+                "{scope:?}"
+            );
         }
     }
 
@@ -684,16 +755,25 @@ mod tests {
     fn an_expired_or_unrecorded_proxy_grants_nothing_and_never_hides_a_stronger_link() {
         let mut p = rec(Kind::Proxy, Status::Active);
         let end = p.proxy.as_ref().unwrap().expires_at;
-        assert_eq!(resolve(&[p.clone()], end - 1, ID), Relationship::Proxy);
-        assert_eq!(resolve(&[p.clone()], end, ID), Relationship::None);
+        assert_eq!(
+            resolve(&[p.clone()], end - 1, ID, Purpose::PatientAccess),
+            Relationship::Proxy
+        );
+        assert_eq!(
+            resolve(&[p.clone()], end, ID, Purpose::PatientAccess),
+            Relationship::None
+        );
         p.proxy = None;
         assert_eq!(
-            resolve(&[p.clone()], NOW, ID),
+            resolve(&[p.clone()], NOW, ID, Purpose::PatientAccess),
             Relationship::None,
             "a proxy recorded before PA-5 has no terms and reads nothing"
         );
         let team = rec(Kind::CareTeam, Status::Active);
-        assert_eq!(resolve(&[p, team], NOW, ID), Relationship::CareTeam);
+        assert_eq!(
+            resolve(&[p, team], NOW, ID, Purpose::PatientAccess),
+            Relationship::CareTeam
+        );
     }
 
     #[test]

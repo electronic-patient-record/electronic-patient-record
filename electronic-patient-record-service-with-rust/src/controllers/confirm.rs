@@ -200,7 +200,7 @@ async fn treats(
     if !auth::authentication_enforced() {
         return Ok(true);
     }
-    let relationship = relationships::lookup(db, patient, &agent.0, time_now(), None)
+    let relationship = relationships::lookup(db, patient, &agent.0, time_now(), None, purpose)
         .await
         .map_err(|e| ApiError::from(&e))?;
     Ok(relationship.treating()

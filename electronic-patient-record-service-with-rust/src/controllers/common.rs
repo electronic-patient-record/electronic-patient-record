@@ -161,10 +161,16 @@ impl Decider {
             return Ok(decider);
         }
         let failed = |e: StoreError| ApiError::from(&e);
-        decider.relationship =
-            relationships::lookup(db, patient, &agent.0, decider.now, scope_of(resource))
-                .await
-                .map_err(failed)?;
+        decider.relationship = relationships::lookup(
+            db,
+            patient,
+            &agent.0,
+            decider.now,
+            scope_of(resource),
+            purpose,
+        )
+        .await
+        .map_err(failed)?;
         decider.consents = consents_store::active_with_merged(db, &[patient.to_string()])
             .await
             .map_err(failed)?
@@ -386,6 +392,7 @@ pub(super) async fn authorize_scoped(
             &agent.0,
             time_now(),
             scope.or_else(|| scope_of(resource)),
+            purpose,
         )
         .await
         .map_err(|e| ApiError::from(&e))?,
@@ -820,10 +827,16 @@ async fn refusal_closes_to(
     let Some(consent) = verdict.map(|v| v.consent).filter(|c| *c == Consent::Deny) else {
         return Ok(false);
     };
-    let relationship =
-        relationships::lookup(db, patient_id, &agent.0, time_now(), scope_of(resource))
-            .await
-            .map_err(|e| ApiError::from(&e))?;
+    let relationship = relationships::lookup(
+        db,
+        patient_id,
+        &agent.0,
+        time_now(),
+        scope_of(resource),
+        purpose,
+    )
+    .await
+    .map_err(|e| ApiError::from(&e))?;
     let read = policy::evaluate(&policy::Request {
         subject: subject.clone(),
         resource,

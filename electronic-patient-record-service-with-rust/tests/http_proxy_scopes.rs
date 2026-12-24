@@ -304,3 +304,94 @@ async fn a_proxy_reads_only_what_its_terms_list_and_only_until_they_end() {
     })
     .await;
 }
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn staff_who_are_a_proxy_too_treat_as_staff_and_look_as_a_proxy() {
+    let idp = TestIdp::start().await;
+    let map: Value = ["clinical-admin", "clinician", "proxy"]
+        .iter()
+        .map(|r| ((*r).to_string(), json!({ "role": [r] })))
+        .collect();
+    let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
+    let role_map = map.to_string();
+    let settings: Vec<(&str, &str)> = vec![
+        ("DB_URL", &db_url),
+        ("EPR_REQUIRE_AUTH", "true"),
+        ("EPR_KEYCLOAK_URL", &idp.base_url),
+        ("EPR_KEYCLOAK_REALM", REALM),
+        ("EPR_KEYCLOAK_AUDIENCES", AUDIENCE),
+        ("EPR_KEYCLOAK_ROLE_MAP", &role_map),
+    ];
+    let both = "0c4f1e2a-0000-4000-8000-0000000000c1";
+    let token = |roles: &[&str], sub: &str| {
+        idp.token(|c| {
+            c["realm_access"] = json!({ "roles": roles });
+            c["sub"] = json!(sub);
+        })
+    };
+    let admin = bearer(&token(
+        &["clinical-admin"],
+        "0c4f1e2a-0000-4000-8000-0000000000c2",
+    ));
+    let person = bearer(&token(&["clinician", "proxy"], both));
+
+    request_with::<App, _, _>(&settings, |server, _ctx| async move {
+        let family = format!("bothroles{}", nanos());
+        let made = server
+            .post("/api/patients")
+            .add_header(admin.0.clone(), admin.1.clone())
+            .json(&json!({ "patient": { "names": [{ "family": family, "given": ["A"] }], "birth_date": dob() },
+                "override_reason": "test setup" }))
+            .await;
+        assert_eq!(made.status_code(), 201, "{}", made.text());
+        let pid = made.json::<Value>()["id"].as_str().unwrap().to_string();
+        let relate = async |relationship: Value| {
+            let r = server
+                .post(&format!("/api/patients/{pid}/relationships"))
+                .add_header(admin.0.clone(), admin.1.clone())
+                .json(&json!({ "relationship": relationship, "reason": "identity document seen" }))
+                .await;
+            assert_eq!(r.status_code(), 201, "{}", r.text());
+        };
+        let get = async |purpose: &'static str, path: String| {
+            server
+                .get(&path)
+                .add_header(person.0.clone(), person.1.clone())
+                .add_header(HeaderName::from_static("x-purpose-of-use"), HeaderValue::from_static(purpose))
+                .await
+                .status_code()
+                .as_u16()
+        };
+        let allergies = format!("/api/patients/{pid}/allergies");
+        let log = format!("/api/me/patients/{pid}/access-log");
+
+        // A proxy alone: their patient's allergies as a proxy, and not as staff.
+        relate(json!({ "subject": both, "kind": "proxy", "status": "active",
+            "proxy": terms(&["identity", "allergies", "access-log"], unix() + 3600) })).await;
+        assert_eq!(get("patient-access", allergies.clone()).await, 200);
+        assert_eq!(get("treatment", allergies.clone()).await, 403);
+
+        // On the care team too: both, each for its own purpose.
+        relate(json!({ "subject": both, "kind": "care-team", "status": "active" })).await;
+        assert_eq!(get("treatment", allergies.clone()).await, 200);
+        assert_eq!(get("patient-access", allergies.clone()).await, 200);
+        assert_eq!(get("patient-access", log).await, 200);
+        let written = server
+            .post(&allergies)
+            .add_header(person.0.clone(), person.1.clone())
+            .add_header(HeaderName::from_static("x-purpose-of-use"), HeaderValue::from_static("treatment"))
+            .json(&json!({ "allergy": { "substance": "penicillin", "status": "active" } }))
+            .await;
+        assert_eq!(written.status_code(), 201, "{}", written.text());
+        // As a proxy they still record nothing.
+        let as_proxy = server
+            .post(&allergies)
+            .add_header(person.0.clone(), person.1.clone())
+            .add_header(HeaderName::from_static("x-purpose-of-use"), HeaderValue::from_static("patient-access"))
+            .json(&json!({ "allergy": { "substance": "latex", "status": "active" } }))
+            .await;
+        assert_eq!(as_proxy.status_code(), 403, "{}", as_proxy.text());
+    })
+    .await;
+}

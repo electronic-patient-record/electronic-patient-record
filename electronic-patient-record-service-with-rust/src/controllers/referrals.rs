@@ -126,9 +126,10 @@ async fn sees_reasons(db: &PgPool, agent: &Agent, patient: &str) -> Result<bool,
     }
     // No scope is asked for, so a proxy has no relationship here.
     let now = super::common::time_now();
-    let relationship = crate::relationships::lookup(db, patient, &agent.0, now, None)
-        .await
-        .map_err(|e| ApiError::from(&e))?;
+    let relationship =
+        crate::relationships::lookup(db, patient, &agent.0, now, None, policy::Purpose::Treatment)
+            .await
+            .map_err(|e| ApiError::from(&e))?;
     Ok(relationship.treating() || relationship == policy::Relationship::SelfPatient)
 }
 

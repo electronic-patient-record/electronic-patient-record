@@ -108,10 +108,16 @@ async fn treating_team(
     if !subject.roles.iter().any(|r| r.treats()) {
         return Ok(false);
     }
-    let relationship =
-        crate::relationships::lookup(db, patient, &agent.0, super::common::time_now(), None)
-            .await
-            .map_err(|e| ApiError::from(&e))?;
+    let relationship = crate::relationships::lookup(
+        db,
+        patient,
+        &agent.0,
+        super::common::time_now(),
+        None,
+        Purpose::Treatment,
+    )
+    .await
+    .map_err(|e| ApiError::from(&e))?;
     Ok(relationship.treating())
 }
 

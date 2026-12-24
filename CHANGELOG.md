@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Staff who are a patient's proxy too can treat them (RV-22)
+
+- **Fixed (clinical):** somebody on a patient's care team who is also that patient's proxy, such as a nurse whose parent is a patient there, counted as the proxy only. As staff they were refused the patient's allergies and could not record one. The care team role now comes first (decided by the maintainer).
+- **Unchanged:** when the same person looks as a proxy (purpose `patient-access`), they are the proxy, with only the parts that their terms list, and they record nothing.
+- **Clinical risk:** H-024, made smaller: such a person had to use emergency access to read the allergies. No rating or status was changed.
+- **Not done / not verified:** the order holds for every part that a proxy's terms can cover and not for allergies alone, because the reason is the same. Staff who are the patient themselves still count as the patient. Nothing warns anybody that a member of the care team is also the proxy; whether they should treat the patient is for the organisation to say.
+
 ## 2026-12-24 - A birth date finds a record that holds less of it, or more (RV-21)
 
 - **Changed (clinical):** a patient search for a whole birth date now also finds a record that holds only its month or its year, and a search for a year or a month finds the whole dates in it. The list shows each record's birth date as the record has it.
