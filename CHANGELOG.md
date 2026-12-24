@@ -2,6 +2,18 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Task reminders are found and decided in batches (AC-12)
+
+- **Changed:** a run of the reminder sender asks the database for the reminders that are due and undecided, 500 at a time, and writes each batch at once. With 100,000 open tasks a run with nothing to do took 5.6 s and now takes 0.15 s; one with 100,000 due took 5 min 39 s and now takes 8.4 s; the most memory fell from 241 MB to 28 MB. The figures are from a laptop and an unoptimised build ([spec](spec/clinical-workflows/task-rules.md)).
+- **Clinical risk:** H-059, no change to the rules: the same reminders get the same decisions, once each, and a late one follows its rule. The day of the last run is read once for the whole run, as before. A new test decides more than a batch holds, with tasks whose days fall on both sides of a batch's edge.
+- **Not done / not verified:** two senders at once were not run at this size. The other half of AC-12, the registration lock, is not measured.
+
+## 2026-12-24 - The release rehearsal passed (LC-28)
+
+- **Verified on GitHub:** run 51570893447 built amd64 and arm64 on a machine of each kind, started both, joined them, compared the digests, started the whole on amd64 and made both component lists. It took 24 minutes; the release of 0.4.0 took four hours. Nothing was published: the steps after it were skipped.
+- **Clinical risk:** none.
+- **Not done / not verified:** no release has been made this way yet.
+
 ## 2026-12-24 - Each release image is started on its own platform, and a release can be rehearsed (LC-28)
 
 - **Changed:** the release workflow builds amd64 and arm64 on a machine of each kind, starts both, and joins exactly the two that were started, compared by digest (`scripts/release-platform.sh`, `scripts/check-image-platforms.py`). For 0.4.0 the arm64 image was built under emulation, which took nearly four hours, and was published without being started. The component list of the image is now made for both platforms, so a release carries `…-image-amd64.cdx.json` and `…-image-arm64.cdx.json` in place of one file.

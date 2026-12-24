@@ -19,7 +19,6 @@
 )]
 
 use crate::patients_store::StoreError;
-use crate::task_rules::ReminderNow;
 use crate::tasks_store;
 use jiff::civil::Date;
 use sqlx::PgPool;
@@ -57,35 +56,38 @@ pub struct Tick {
     pub already: usize,
 }
 
-/// Decide every reminder due on `today`, then record the run. Each decision is its own write, so a failure part way
-/// leaves the decided ones decided and the rest for the next run.
+/// Decide every reminder due on `today`, then record the run. They are read and decided a batch at a time (AC-12), each batch
+/// in one write, so a failure part way leaves the decided ones decided and the rest for the next run.
 ///
 /// # Errors
 ///
 /// [`StoreError::Db`] when the reminders cannot be read, a decision cannot be written, or the run cannot be recorded.
 pub async fn run_once(db: &PgPool, today: Date) -> Result<Tick, StoreError> {
     let mut tick = Tick::default();
-    for r in tasks_store::reminders_due(db, today).await? {
-        let skipped = match &r.now {
-            ReminderNow::Wait => continue,
-            ReminderNow::Send => None,
-            ReminderNow::Skip { reason } => Some(reason.as_str()),
-        };
-        match tasks_store::decide_reminder(db, &r.task.id, r.on, skipped).await {
-            Ok(()) if skipped.is_some() => count(&mut tick.skipped)?,
-            Ok(()) => count(&mut tick.sent)?,
-            Err(StoreError::Conflict { .. }) => count(&mut tick.already)?,
-            Err(e) => return Err(e),
-        }
+    let last = tasks_store::last_run(db).await?;
+    let mut from: Option<String> = None;
+    loop {
+        let due = tasks_store::reminders_due(db, today, last, from.as_deref()).await?;
+        // From the last task of this batch, not after it: it may have more. What is decided is not offered again.
+        let Some(until) = due.last() else { break };
+        let decided = tasks_store::decide_reminders(db, &due).await?;
+        let written = decided.sent.checked_add(decided.skipped);
+        add(&mut tick.sent, Some(decided.sent))?;
+        add(&mut tick.skipped, Some(decided.skipped))?;
+        add(
+            &mut tick.already,
+            written.and_then(|n| due.len().checked_sub(n)),
+        )?;
+        from = Some(until.task_id.clone());
     }
     tasks_store::record_run(db, today).await?;
     Ok(tick)
 }
 
-/// One more decision in a run's count. A count that no longer fits is an error, never a held or wrapped value.
-fn count(n: &mut usize) -> Result<(), StoreError> {
-    *n = n
-        .checked_add(1)
+/// More decisions in a run's count. A count that does not fit is an error, never a held or wrapped value.
+fn add(n: &mut usize, more: Option<usize>) -> Result<(), StoreError> {
+    *n = more
+        .and_then(|more| n.checked_add(more))
         .ok_or_else(|| StoreError::Db("the reminder count overflows".into()))?;
     Ok(())
 }
@@ -127,10 +129,11 @@ mod tests {
             assert!(e.contains(SETTING) && e.contains(bad), "{e}");
         }
         let mut n: usize = 0;
-        count(&mut n).unwrap();
-        assert_eq!(n, 1_usize);
+        add(&mut n, Some(2)).unwrap();
+        assert_eq!(n, 2_usize);
+        assert!(add(&mut n, None).is_err());
         let mut max = usize::MAX;
-        assert!(count(&mut max).is_err());
+        assert!(add(&mut max, Some(1)).is_err());
     }
 
     #[tokio::test]

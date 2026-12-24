@@ -86,10 +86,14 @@ with the reason and who: a person, or `event:<word>`. `task_current` is the late
   reminder puts the task on its team's list as reminded; nothing goes to a patient. A task cancelled while the sender was
   down is not reminded when it comes back. A referral's timeouts are not reminders: they are worked out each time the
   sender's list is read, so none is stored to go stale and none needs cancelling.
+- **At scale (AC-12, measured 2026-12-24).** The database finds the reminders that are due and undecided, 500 at a time, and each
+  batch is decided in one write; before, a run read every open task with its text and wrote one decision at a time. On a
+  laptop, unoptimised build, 100,000 open tasks: a run with nothing left to decide 0.15 to 0.19 s (5.6 to 8.8 s before), 1,000 due
+  0.26 s (7.9 s), 100,000 due 8.4 s (339 s), and at most 28 MB for the test process (241 MB). A failure part way leaves whole batches decided.
 - **The sender** (`task_reminders.rs`) runs every `EPR_TASK_REMINDER_MINUTES` (1 to 1440; a bad value stops the
   start). Unset, it is off and the start logs a warning: no reminder is decided, so none shows on a list. Each run takes
   the reminders whose day has come on the site's today, decides each (sent, or skipped with the reason), and records
-  the run; one already decided, by another replica or an earlier run, is left. Each decision is its own write, so a
+  the run; one already decided, by another replica or an earlier run, is left. Each batch of decisions is one write, so a
   failure part way leaves the rest for the next run. The log line carries counts only. A team's list shows each task's
   `reminded_on`, the latest day a reminder was sent, or null.
 

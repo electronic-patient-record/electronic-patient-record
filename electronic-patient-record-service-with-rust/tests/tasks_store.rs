@@ -392,33 +392,40 @@ async fn each_reminder_is_decided_once_and_a_late_one_follows_its_rule() {
 
     let mine = |all: Vec<store::Reminder>| {
         all.into_iter()
-            .filter(|r| r.task.id == task.id)
+            .filter(|r| r.task_id == task.id)
             .collect::<Vec<_>>()
     };
-    assert!(
-        mine(store::reminders_due(&db, d("2026-11-22")).await.unwrap()).is_empty(),
-        "not yet its day"
-    );
+    let last = d("2026-11-23");
+    let due_on = async |today: &str| {
+        let offered = store::reminders_due(&db, d(today), Some(last), Some(&task.id));
+        mine(offered.await.unwrap())
+    };
+    assert!(due_on("2026-11-22").await.is_empty(), "not yet its day");
     // On Wednesday, with the sender's last run recorded after the reminder's day, it was not missed: send it.
-    store::record_run(&db, d("2026-11-23")).await.unwrap();
-    let due = mine(store::reminders_due(&db, d("2026-11-25")).await.unwrap());
+    let due = due_on("2026-11-25").await;
     assert_eq!(due.len(), 1);
     assert_eq!(
         (due[0].on, &due[0].now),
         (d("2026-11-23"), &ReminderNow::Send)
     );
-    store::decide_reminder(&db, &task.id, d("2026-11-23"), None)
-        .await
-        .unwrap();
-    assert!(
-        matches!(
-            store::decide_reminder(&db, &task.id, d("2026-11-23"), Some("again")).await,
-            Err(StoreError::Conflict { .. })
-        ),
+    let one = store::Decided {
+        sent: 1,
+        skipped: 0,
+    };
+    assert_eq!(store::decide_reminders(&db, &due).await.unwrap(), one);
+    let again = store::Reminder {
+        now: ReminderNow::Skip {
+            reason: "again".into(),
+        },
+        ..due[0].clone()
+    };
+    assert_eq!(
+        store::decide_reminders(&db, &[again]).await.unwrap(),
+        store::Decided::default(),
         "a reminder is decided once"
     );
     assert!(
-        mine(store::reminders_due(&db, d("2026-11-25")).await.unwrap()).is_empty(),
+        due_on("2026-11-25").await.is_empty(),
         "decided, so not offered again"
     );
 }
@@ -1782,4 +1789,65 @@ async fn a_second_signature_says_that_an_earlier_version_was_signed() {
             "version {version}"
         );
     }
+}
+
+/// More reminders than one batch holds (AC-12), with a task whose days fall on both sides of the first cut: each is decided once.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn reminders_of_more_tasks_than_a_batch_are_each_decided_once() {
+    let db = db().await;
+    let team = format!("team-{}", stamp());
+    let p = patient(&db).await;
+    let mut tx = db.begin().await.unwrap();
+    let source = Source {
+        kind: "result".into(),
+        id: format!("r-{}", stamp()),
+        version: None,
+    };
+    let task = store::create_from_event(
+        &mut tx,
+        &rules(&team),
+        Event::ResultFiled,
+        &abnormal(),
+        &p,
+        &source,
+        d("2026-11-20"),
+        &BTreeSet::new(),
+    )
+    .await
+    .unwrap()
+    .remove(0);
+    tx.commit().await.unwrap();
+    // As many again as a batch, each with three days due and one to come.
+    sqlx::query(
+        "INSERT INTO task_versions (task_id, version, patient_id, rule_id, rule_version, team, author, status, due_on, body)
+         SELECT gen_random_uuid(), 1, patient_id, rule_id, rule_version, team, author, 'open', due_on,
+                jsonb_set(body, '{reminders}', '[\"2026-11-21\", \"2026-11-22\", \"2026-11-23\", \"2099-01-01\"]')
+         FROM task_versions, generate_series(1, $2) WHERE task_id = $1::uuid",
+    )
+    .bind(&task.id)
+    .bind(store::REMINDER_BATCH)
+    .execute(&db)
+    .await
+    .unwrap();
+
+    let first = task_reminders::run_once(&db, d("2026-11-23"))
+        .await
+        .unwrap();
+    let expected = 3 * store::REMINDER_BATCH + 1;
+    let decided: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM task_reminder_decisions d JOIN task_versions v USING (task_id)
+         WHERE v.team = $1 AND d.remind_on <= '2026-11-23'",
+    )
+    .bind(&team)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(decided, expected);
+    assert!(i64::try_from(first.sent + first.skipped).unwrap() >= expected);
+    assert_eq!(first.already, 0);
+    let second = task_reminders::run_once(&db, d("2026-11-23"))
+        .await
+        .unwrap();
+    assert_eq!(second, task_reminders::Tick::default(), "nothing is left");
 }

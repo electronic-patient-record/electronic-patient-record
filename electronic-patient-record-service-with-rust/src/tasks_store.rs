@@ -6,7 +6,7 @@
 //! that raised the event, every task it makes or cancels, and their audit rows commit together or not at all. Only an
 //! approved rule makes a task; a draft is the dry run's.
 //!
-//! **Reminders (TL-4).** Each reminder is decided once ([`decide_reminder`]): sent, or skipped with the reason. The
+//! **Reminders (TL-4).** Each reminder is decided once ([`decide_reminders`]): sent, or skipped with the reason. The
 //! sender's runs are recorded ([`record_run`]), so a reminder whose day fell while nothing ran is known to be late,
 //! and its rule says whether it is still sent once or skipped. A reminder here puts the task on its team's list as
 //! reminded; nothing is sent to a patient.
@@ -629,12 +629,15 @@ pub async fn for_team(db: impl Into<Db<'_>>, team: &str) -> Result<(Vec<Task>, b
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Reminder {
     /// The task.
-    pub task: Task,
+    pub task_id: String,
     /// The reminder's day.
     pub on: Date,
     /// What to do with it now.
     pub now: ReminderNow,
 }
+
+/// The most reminders read and decided at a time (AC-12): what one run holds in memory, however many tasks are open.
+pub const REMINDER_BATCH: i64 = 500;
 
 /// The day the reminder sender last ran, if it ever has.
 ///
@@ -651,7 +654,9 @@ pub async fn last_run(db: impl Into<Db<'_>>) -> Result<Option<Date>, StoreError>
     Ok(day.as_deref().and_then(crate::clock::parse_day))
 }
 
-/// Every reminder of an open task whose day is today or past and that has not been decided, with what to do now.
+/// The next reminders of open tasks whose day is today or past and that have not been decided, with what to do now: at
+/// most [`REMINDER_BATCH`], in the order of their tasks, from task `from` on. `last` is the day of the last run before
+/// this one ([`last_run`]), read once for a whole run, so that a run that ends elsewhere meanwhile makes none look on time.
 ///
 /// # Errors
 ///
@@ -659,46 +664,36 @@ pub async fn last_run(db: impl Into<Db<'_>>) -> Result<Option<Date>, StoreError>
 pub async fn reminders_due(
     db: impl Into<Db<'_>>,
     today: Date,
+    last: Option<Date>,
+    from: Option<&str>,
 ) -> Result<Vec<Reminder>, StoreError> {
     let mut conn = db.into().acquire().await.map_err(db_err)?;
-    let last = last_run(&mut *conn).await?;
-    let rows = sqlx::query(AssertSqlSafe(format!(
-        "SELECT {COLUMNS} FROM task_current WHERE status = 'open' ORDER BY due_on, task_id"
-    )))
-    .fetch_all(&mut *conn)
-    .await
-    .map_err(db_err)?;
-    let mut tasks = Vec::with_capacity(rows.len());
-    for row in &rows {
-        tasks.push(row_to_task(row)?);
-    }
-    if tasks.is_empty() {
-        return Ok(Vec::new());
-    }
-    let open_ids: Vec<String> = tasks.iter().map(|t| t.id.clone()).collect();
-    let decided: Vec<(String, String)> = sqlx::query_as(
-        "SELECT task_id::text, remind_on::text FROM task_reminder_decisions WHERE task_id = ANY($1::uuid[])",
+    let rows: Vec<(String, String, serde_json::Value)> = sqlx::query_as(
+        "SELECT t.task_id::text, r.day::date::text, t.body->'late_reminder'
+         FROM task_current t CROSS JOIN LATERAL jsonb_array_elements_text(t.body->'reminders') AS r(day)
+         WHERE t.status = 'open' AND ($1::uuid IS NULL OR t.task_id >= $1::uuid) AND r.day::date <= $2
+           AND NOT EXISTS (SELECT 1 FROM task_reminder_decisions d
+                           WHERE d.task_id = t.task_id AND d.remind_on = r.day::date)
+         ORDER BY t.task_id, r.day::date LIMIT $3",
     )
-    .bind(open_ids)
+    .bind(from)
+    .bind(PgDate(today))
+    .bind(REMINDER_BATCH)
     .fetch_all(&mut *conn)
     .await
     .map_err(db_err)?;
-    let decided: BTreeSet<(String, String)> = decided.into_iter().collect();
-    let mut out = Vec::new();
-    for task in &tasks {
-        for on in task.reminders.iter().copied().filter(|d| *d <= today) {
-            if decided.contains(&(task.id.clone(), on.to_string())) {
-                continue;
-            }
-            let now = task_rules::reminder_now(on, today, last, task.late_reminder);
-            out.push(Reminder {
-                task: task.clone(),
+    rows.into_iter()
+        .map(|(task_id, day, late)| {
+            let on = crate::clock::parse_day(&day)
+                .ok_or_else(|| StoreError::Db("a reminder's day cannot be read".into()))?;
+            let late: Late = serde_json::from_value(late).map_err(db_err)?;
+            Ok(Reminder {
+                task_id,
                 on,
-                now,
-            });
-        }
-    }
-    Ok(out)
+                now: task_rules::reminder_now(on, today, last, late),
+            })
+        })
+        .collect()
 }
 
 /// The latest day each of `task_ids` was reminded (a reminder decided `sent`), for a list to show. A task never
@@ -731,36 +726,55 @@ pub async fn reminded_on(
         .collect())
 }
 
-/// Record a reminder's one decision: `None` reason is sent, `Some` is skipped with it. A second decision for the same
-/// task and day is refused by the table, so no reminder is sent twice.
+/// How many reminders [`decide_reminders`] decided.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Decided {
+    /// Sent.
+    pub sent: usize,
+    /// Skipped, with the reason.
+    pub skipped: usize,
+}
+
+/// Record the one decision of each of `reminders`, in one write: sent, or skipped with its reason. One already decided for
+/// its task and day is left as it is by the table's key, so no reminder is sent twice, and is not counted. One that is to
+/// wait is not decided.
 ///
 /// # Errors
 ///
-/// [`StoreError::Conflict`] (already decided), [`StoreError::Db`].
-pub async fn decide_reminder(
+/// [`StoreError::NotFound`] for an id that is not one, [`StoreError::Db`]: then none of them is decided.
+pub async fn decide_reminders(
     db: impl Into<Db<'_>>,
-    task_id: &str,
-    on: Date,
-    skipped: Option<&str>,
-) -> Result<(), StoreError> {
-    let id = ids::uuid(task_id).ok_or(StoreError::NotFound)?;
-    let mut conn = db.into().acquire().await.map_err(db_err)?;
-    let inserted = sqlx::query(
-        "INSERT INTO task_reminder_decisions (task_id, remind_on, decision, reason)
-         VALUES ($1::uuid, $2, $3, $4) ON CONFLICT DO NOTHING",
-    )
-    .bind(id)
-    .bind(PgDate(on))
-    .bind(if skipped.is_some() { "skipped" } else { "sent" })
-    .bind(skipped)
-    .execute(&mut *conn)
-    .await
-    .map_err(db_err)?
-    .rows_affected();
-    if inserted == 0 {
-        return Err(StoreError::Conflict { current: 1 });
+    reminders: &[Reminder],
+) -> Result<Decided, StoreError> {
+    let (mut tasks, mut days, mut reasons) = (Vec::new(), Vec::new(), Vec::new());
+    for r in reminders {
+        let reason = match &r.now {
+            ReminderNow::Wait => continue,
+            ReminderNow::Send => None,
+            ReminderNow::Skip { reason } => Some(reason.clone()),
+        };
+        tasks.push(ids::uuid(&r.task_id).ok_or(StoreError::NotFound)?);
+        days.push(r.on.to_string());
+        reasons.push(reason);
     }
-    Ok(())
+    let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let words: Vec<String> = sqlx::query_scalar(
+        "INSERT INTO task_reminder_decisions (task_id, remind_on, decision, reason)
+         SELECT task::uuid, day::date, CASE WHEN reason IS NULL THEN 'sent' ELSE 'skipped' END, reason
+         FROM unnest($1::text[], $2::text[], $3::text[]) AS r(task, day, reason)
+         ON CONFLICT DO NOTHING RETURNING decision",
+    )
+    .bind(tasks)
+    .bind(days)
+    .bind(reasons)
+    .fetch_all(&mut *conn)
+    .await
+    .map_err(db_err)?;
+    let of = |word: &str| words.iter().filter(|w| *w == word).count();
+    Ok(Decided {
+        sent: of("sent"),
+        skipped: of("skipped"),
+    })
 }
 
 /// Record that the reminder sender ran on site day `day`.
