@@ -168,7 +168,7 @@ async fn a_search_for_a_birth_date_written_another_way_is_refused_and_never_find
                 }
             }
         }
-        for (written, found) in [("1980-03-14", 1), (" 1980-03-14 ", 1), ("1980", 0), ("", 1)] {
+        for (written, found) in [("1980-03-14", 1), (" 1980-03-14 ", 1), ("1980", 1), ("1981", 0), ("", 1)] {
             let answer = server
                 .get("/api/patients")
                 .add_query_param("family", &family)
@@ -178,6 +178,36 @@ async fn a_search_for_a_birth_date_written_another_way_is_refused_and_never_find
             let body: serde_json::Value = answer.json();
             assert_eq!(body["results"].as_array().unwrap().len(), found, "{written:?}");
         }
+    })
+    .await;
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_whole_birth_date_finds_a_record_that_holds_the_year_and_in_fhir_the_year_has_to_be_asked_for()
+ {
+    request_with::<App, _, _>(&settings(), |server, _ctx| async move {
+        let family = tag("onlyyear");
+        let made = server
+            .post("/api/patients")
+            .json(&serde_json::json!({ "patient": patient(&family, "1980"), "override_reason": "test setup" }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let found = async |path: &str, name: &str, typed: &str| {
+            let answer = server
+                .get(path)
+                .add_query_param("family", &family)
+                .add_query_param(name, typed)
+                .await;
+            assert_eq!(answer.status_code(), StatusCode::OK, "{}", answer.text());
+            answer.text().contains(&family)
+        };
+        for (typed, rest, fhir) in [("1980-03-14", true, false), ("1980", true, true), ("1981-03-14", false, false)] {
+            assert_eq!(found("/api/patients", "birth_date", typed).await, rest, "{typed}");
+            assert_eq!(found("/fhir/R4/Patient", "birthdate", typed).await, fhir, "{typed}");
+        }
+        // A request cannot ask to leave the less exact ones out: what it does not know is ignored.
+        assert!(found("/api/patients?only_as_exact=true", "birth_date", "1980-03-14").await);
     })
     .await;
 }

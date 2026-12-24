@@ -640,13 +640,18 @@ pub const BIRTH_DATE_INVALID: (&str, &str) = (
 pub struct Search {
     /// Family name prefix, case-insensitive.
     pub family: Option<String>,
-    /// Exact birth date as stored.
+    /// Birth date: `YYYY`, `YYYY-MM` or `YYYY-MM-DD`. It finds every record whose own birth date may be the same day: a year
+    /// finds the days in it, and a day finds a record that holds only its month or its year (RV-21).
     pub birth_date: Option<String>,
     /// `system|value`.
     pub identifier: Option<String>,
     /// Search drill and test records instead of real ones (`?drill=true`, EC-10). Never both.
     #[serde(default)]
     pub drill: bool,
+    /// Leave out a record whose birth date is less exact than the one asked for, as FHIR's date search does. Never read
+    /// from a request.
+    #[serde(skip)]
+    pub only_as_exact: bool,
 }
 
 /// The most results a search returns.
@@ -704,7 +709,8 @@ pub async fn search_page(
         .birth_date
         .as_deref()
         .map(str::trim)
-        .filter(|s| !s.is_empty());
+        .filter(|s| !s.is_empty())
+        .map(|d| crate::dates::birth_dates_that_fit(d, !q.only_as_exact));
     let identifier = match q
         .identifier
         .as_deref()
@@ -725,7 +731,7 @@ pub async fn search_page(
                  WHERE ($1::text IS NULL OR EXISTS (
                          SELECT 1 FROM jsonb_array_elements(body->'names') n
                          WHERE lower(n->>'family') LIKE lower($1) ESCAPE '\\'))
-                   AND ($2::text IS NULL OR body->>'birth_date' = $2)
+                   AND ($2::text[] IS NULL OR body->>'birth_date' = ANY($2::text[]))
                    AND ($3::text[] IS NULL OR id_keys @> $3::text[])
                    AND drill = $4
                    AND {NOT_MERGED_AWAY}
@@ -733,7 +739,7 @@ pub async fn search_page(
                  LIMIT $5 OFFSET $6"
     )))
     .bind(family.map(like_prefix))
-    .bind(birth.map(str::to_string))
+    .bind(birth)
     .bind(identifier)
     .bind(q.drill)
     .bind(limit)

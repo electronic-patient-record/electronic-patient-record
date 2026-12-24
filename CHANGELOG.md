@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - A birth date finds a record that holds less of it, or more (RV-21)
+
+- **Changed (clinical):** a patient search for a whole birth date now also finds a record that holds only its month or its year, and a search for a year or a month finds the whole dates in it. The list shows each record's birth date as the record has it.
+- **In FHIR:** `birthdate=1980` now finds the whole dates in that year. A whole date does not find a record that holds only the year, because FHIR defines the search so; the capability statement says to ask for the year too.
+- **Clinical risk:** H-002, made smaller. No rating or status was changed.
+- **Not done / not verified:** a search by birth date alone can now give more people, a page at a time, in order of family name, and one that fits exactly does not come first. The check for a possible duplicate at registration still compares birth dates exactly; it also looks by family name and by number. A search for a year among 60,000 made-up records took about 2 ms.
+
 ## 2026-12-24 - A birth date written another way is not "nobody" (RV-20)
 
 - **Fixed (clinical):** a patient search for a birth date written as `14/03/1980` or `19800314` found nobody, and the page said "No patient matches", though the person may have a record. The service now refuses such a date (400 with `errors` and `error_codes`; in FHIR an outcome). The page says that the search did not work, that this does not mean that the person has no record, and how to write the date.

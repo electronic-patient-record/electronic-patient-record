@@ -333,6 +333,8 @@ fn search_from(params: &HashMap<String, String>) -> Result<Search, String> {
         identifier: params.get("identifier").cloned(),
         // The FHIR facade shows real patients only (EC-10).
         drill: false,
+        // FHIR: the date asked for has to hold the whole of the record's own, so a day does not find a year.
+        only_as_exact: true,
     })
 }
 
@@ -1776,7 +1778,7 @@ fn resource_notes(kind: &str) -> serde_json::Value {
             "conditionalRead": "not-supported",
             "searchParam": [
                 { "name": "family", "type": "string" },
-                { "name": "birthdate", "type": "date", "documentation": "exact date only" },
+                { "name": "birthdate", "type": "date", "documentation": "YYYY, YYYY-MM or YYYY-MM-DD, with no prefix but eq: finds the birth dates within it. A patient whose record holds only a year or a month is not found by a day in it: ask for the year too" },
                 { "name": "identifier", "type": "token" },
             ],
         }),
@@ -1828,7 +1830,7 @@ fn resource_notes(kind: &str) -> serde_json::Value {
 }
 
 /// The day the R4 statement last changed, which FHIR calls its `date`. A test holds it to the statement's content.
-const STATEMENT_DATE: &str = "2026-12-18";
+const STATEMENT_DATE: &str = "2026-12-24";
 
 /// A digest of a statement without its date and the software's version, so that a test can tell that it changed.
 #[cfg(test)]
@@ -2544,7 +2546,7 @@ mod tests {
         let c = capability();
         assert_eq!(
             (c["date"].as_str().unwrap(), statement_digest(&c).as_str()),
-            ("2026-12-18", "ab9c25f5a20772ee"),
+            ("2026-12-24", "2425f1ed57491f75"),
             "the statement changed: set STATEMENT_DATE to today, and both values here"
         );
         let mut other = c.clone();
