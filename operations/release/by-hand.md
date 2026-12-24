@@ -104,24 +104,31 @@ two things, and keeps it in a directory. On each machine, in a clone at the tag:
 
 ```sh
 podman run -d --name staging -p 127.0.0.1:5000:5000 docker.io/library/registry:2
-sh scripts/release-platform.sh build amd64 "$VERSION" "$SHA" kept/amd64    # on an x86-64 machine
-sh scripts/release-platform.sh build arm64 "$VERSION" "$SHA" kept/arm64    # on an ARM one
+platform=amd64    # on an x86-64 machine; arm64 on an ARM one
+for part in api ui; do
+  sh scripts/release-platform.sh build "$part" "$platform" "$VERSION" "$SHA" "kept/$platform/$part"
+done
 ```
 
 Copy both directories to one of the machines, and join them there. It fails unless the whole holds the two images that
 were started, by digest:
 
 ```sh
-sh scripts/release-platform.sh join "$VERSION" digest.txt kept/amd64 kept/arm64
-DIGEST=$(cat digest.txt)
+for part in api ui; do
+  sh scripts/release-platform.sh join "$part" "$VERSION" "digest-$part.txt" "kept/amd64/$part" "kept/arm64/$part"
+done
+DIGEST=$(cat digest-api.txt)
+UI_DIGEST=$(cat digest-ui.txt)
 for platform in amd64 arm64; do
-  list="sbom/electronic-patient-record-image-$platform.cdx.json"
-  trivy image --insecure --platform "linux/$platform" --format cyclonedx --output "$list" "127.0.0.1:5000/epr@$DIGEST"
-  python3 scripts/check-image-sbom.py "$list"
+  for image in "electronic-patient-record-image 127.0.0.1:5000/epr@$DIGEST" "electronic-patient-record-ui-image 127.0.0.1:5000/epr-ui@$UI_DIGEST"; do
+    list="sbom/${image%% *}-$platform.cdx.json"
+    trivy image --insecure --platform "linux/$platform" --format cyclonedx --output "$list" "${image#* }"
+    python3 scripts/check-image-sbom.py "$list"
+  done
 done
 ```
 
-Install `trivy` at the version and checksum `release.yml` pins. With one machine only, join the one directory and say in the
+Install `trivy` at the version and checksum `release.yml` pins. With one machine only, join its directories alone and say in the
 release notes that the image is for that platform alone.
 
 ### 7. Publish by digest, then tag (jobs `image` and `promote`)
@@ -133,7 +140,9 @@ registry has been chosen. Say in the advisory where the image is and give its di
 IMAGE=ghcr.io/electronic-patient-record/electronic-patient-record
 podman login ghcr.io          # and: skopeo login ghcr.io
 sh scripts/release-publish.sh digest 127.0.0.1:5000/epr "$DIGEST" "$IMAGE"    # no tag yet: nobody follows it
-sh scripts/release-publish.sh promote "$IMAGE" "$DIGEST" "$VERSION" "$SHA"    # the tags, worked out now
+sh scripts/release-publish.sh digest 127.0.0.1:5000/epr-ui "$UI_DIGEST" "$IMAGE-ui"
+sh scripts/release-publish.sh promote "$IMAGE-ui" "$UI_DIGEST" "$VERSION" "$SHA"    # the tags, worked out now
+sh scripts/release-publish.sh promote "$IMAGE" "$DIGEST" "$VERSION" "$SHA"
 podman rm -f staging
 ```
 
@@ -143,6 +152,7 @@ podman rm -f staging
 
 ```sh
 { echo; echo "Container image: \`$IMAGE:$VERSION\` (digest \`$DIGEST\`)"; echo
+  echo "Clinician UI image: \`$IMAGE-ui:$VERSION\` (digest \`$UI_DIGEST\`)"; echo
   echo "**Made by hand, not by the release workflow: this image has no build provenance attestation.**"; echo
   sh scripts/release-conformance-note.sh conformance/conformance-report.md; } >> release-notes.md
 gh release create "$TAG" sbom/*.cdx.json conformance/conformance-report.md \

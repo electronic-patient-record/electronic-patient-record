@@ -133,7 +133,7 @@ jobs:
   platform:
     name: Build and start the image (${{ matrix.platform }})
     needs: [verify, deny, test]
-    # Each platform on a machine of its own (LC-28): under emulation the arm64 build took four hours and was never started.
+    # The API and the clinician UI (CQ-22), each platform on a machine of its own (LC-28): under emulation the arm64 build took four hours and was never started.
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: true
@@ -150,7 +150,9 @@ jobs:
           set -euo pipefail
           # Nothing here has a public name: the image gets its digest in a registry only this runner can reach.
           podman run -d --name staging -p 127.0.0.1:5000:5000 docker.io/library/registry:2
-          sh scripts/release-platform.sh build "${{ matrix.platform }}" "$VERSION" "${{ github.sha }}" "kept/${{ matrix.platform }}"
+          for part in api ui; do
+            sh scripts/release-platform.sh build "$part" "${{ matrix.platform }}" "$VERSION" "${{ github.sha }}" "kept/${{ matrix.platform }}/$part"
+          done
           tar -C kept -cf "image-${{ matrix.platform }}.tar" "${{ matrix.platform }}"
       - uses: actions/upload-artifact@v7
         with:
@@ -160,7 +162,7 @@ jobs:
           retention-days: 1
 
   image:
-    name: Join the platforms, publish by digest and attest the image
+    name: Join the platforms, publish by digest and attest the images
     needs: [verify, platform, sbom]
     runs-on: ubuntu-latest
     permissions:
@@ -170,6 +172,7 @@ jobs:
       attestations: write
     outputs:
       digest: ${{ steps.build.outputs.digest }}
+      ui_digest: ${{ steps.build.outputs.ui_digest }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -188,12 +191,19 @@ jobs:
           set -euo pipefail
           for platform in amd64 arm64; do tar -C kept -xf "kept/image-$platform.tar"; done
           podman run -d --name staging -p 127.0.0.1:5000:5000 docker.io/library/registry:2
-          sh scripts/release-platform.sh join "$VERSION" digest.txt kept/amd64 kept/arm64
-          echo "digest=$(cat digest.txt)" >> "$GITHUB_OUTPUT"
-      - name: Start it by the digest that is published (amd64)
+          for part in api ui; do
+            sh scripts/release-platform.sh join "$part" "$VERSION" "digest-$part.txt" "kept/amd64/$part" "kept/arm64/$part"
+          done
+          echo "digest=$(cat digest-api.txt)" >> "$GITHUB_OUTPUT"
+          echo "ui_digest=$(cat digest-ui.txt)" >> "$GITHUB_OUTPUT"
+      - name: Start each by the digest that is published (amd64)
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
-        run: sh scripts/smoke-image.sh "127.0.0.1:5000/epr@$DIGEST" --tls-verify=false
+          UI_DIGEST: ${{ steps.build.outputs.ui_digest }}
+        run: |
+          set -euo pipefail
+          sh scripts/smoke-image.sh "127.0.0.1:5000/epr@$DIGEST" --tls-verify=false
+          sh scripts/smoke-ui-image.sh "127.0.0.1:5000/epr-ui@$UI_DIGEST" --tls-verify=false
       # The image's own layers (NA-16): the base image's system packages, read from the image by its digest, before
       # anything is public. The crates and the UI's packages have their own SBOMs (job sbom).
       - name: Install trivy (pinned by checksum)
@@ -206,16 +216,19 @@ jobs:
           curl -sSfL -o trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
           echo "${TRIVY_SHA256}  trivy.tgz" | sha256sum -c -
           tar -xzf trivy.tgz trivy
-      - name: Image SBOM
+      - name: Image SBOMs
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
+          UI_DIGEST: ${{ steps.build.outputs.ui_digest }}
         run: |
           set -euo pipefail
           mkdir -p image-sbom
           for platform in amd64 arm64; do
-            sbom="image-sbom/electronic-patient-record-image-$platform.cdx.json"
-            ./trivy image --insecure --platform "linux/$platform" --format cyclonedx --output "$sbom" "127.0.0.1:5000/epr@$DIGEST"
-            python3 scripts/check-image-sbom.py "$sbom"
+            for image in "electronic-patient-record-image 127.0.0.1:5000/epr@$DIGEST" "electronic-patient-record-ui-image 127.0.0.1:5000/epr-ui@$UI_DIGEST"; do
+              sbom="image-sbom/${image%% *}-$platform.cdx.json"
+              ./trivy image --insecure --platform "linux/$platform" --format cyclonedx --output "$sbom" "${image#* }"
+              python3 scripts/check-image-sbom.py "$sbom"
+            done
           done
       - uses: actions/upload-artifact@v7
         with:
@@ -238,16 +251,24 @@ jobs:
         if: github.event_name == 'push'
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
+          UI_DIGEST: ${{ steps.build.outputs.ui_digest }}
           REGISTRY_AUTH_FILE: /home/runner/.docker/config.json
         run: |
           set -euo pipefail
           image="ghcr.io/${GITHUB_REPOSITORY,,}"   # registry names are lowercase
           sh scripts/release-publish.sh digest 127.0.0.1:5000/epr "$DIGEST" "$image"
+          sh scripts/release-publish.sh digest 127.0.0.1:5000/epr-ui "$UI_DIGEST" "$image-ui"
       - uses: actions/attest-build-provenance@v4
         if: github.event_name == 'push'
         with:
           subject-name: ghcr.io/${{ github.repository }}
           subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+      - uses: actions/attest-build-provenance@v4
+        if: github.event_name == 'push'
+        with:
+          subject-name: ghcr.io/${{ github.repository }}-ui
+          subject-digest: ${{ steps.build.outputs.ui_digest }}
           push-to-registry: true
 
   sbom:
@@ -336,7 +357,7 @@ jobs:
 
   # The only job that gives the image a name, after every check (CQ-57).
   promote:
-    name: Tag the image
+    name: Tag the images
     needs: [verify, image, sbom, conformance]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -361,12 +382,16 @@ jobs:
       - name: Tag
         env:
           DIGEST: ${{ needs.image.outputs.digest }}
+          UI_DIGEST: ${{ needs.image.outputs.ui_digest }}
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          tags="$(sh scripts/release-publish.sh promote "$image" "$DIGEST" "$VERSION" "$GITHUB_SHA")"   # on its own line: a failure stops here
-          echo "Tagged $image@$DIGEST as $(echo $tags)" >> "$GITHUB_STEP_SUMMARY"
+          # The UI first: whoever finds the API's new tag finds the UI's too.
+          for each in "$image-ui $UI_DIGEST" "$image $DIGEST"; do
+            tags="$(sh scripts/release-publish.sh promote "${each% *}" "${each#* }" "$VERSION" "$GITHUB_SHA")"   # on its own line: a failure stops here
+            echo "Tagged ${each% *}@${each#* } as $(echo $tags)" >> "$GITHUB_STEP_SUMMARY"
+          done
 
   release:
     name: Create the GitHub release
@@ -398,6 +423,8 @@ jobs:
           {
             echo
             echo "Container image: \`ghcr.io/${{ github.repository }}:${{ needs.verify.outputs.version }}\` (digest \`${{ needs.image.outputs.digest }}\`)"
+            echo
+            echo "Clinician UI image: \`ghcr.io/${{ github.repository }}-ui:${{ needs.verify.outputs.version }}\` (digest \`${{ needs.image.outputs.ui_digest }}\`)"
             echo
             sh scripts/release-conformance-note.sh conformance/conformance-report.md
           } >> release-notes.md

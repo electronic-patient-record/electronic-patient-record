@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - A release includes the clinician UI's image (CQ-22)
+
+- **Added:** the release workflow builds, starts, joins, lists, publishes, attests and tags the clinician UI's image beside the API's, as `ghcr.io/electronic-patient-record/electronic-patient-record-ui`, for amd64 and arm64. `scripts/smoke-ui-image.sh` starts it read-only as UID 1000, asks for a public page and runs its health check.
+- **Clinical risk:** none: how an image is released. The UI is still a scaffold on synthetic data.
+- **Not done / not verified:** nothing is published until the next release, and GitHub makes a new package private. The workflow does not start the UI against the API it is released with; CI's container job does, from the same sources. The rehearsal of this version is in a later entry.
+
 ## 2026-12-24 - Task reminders are found and decided in batches (AC-12)
 
 - **Changed:** a run of the reminder sender asks the database for the reminders that are due and undecided, 500 at a time, and writes each batch at once. With 100,000 open tasks a run with nothing to do took 5.6 s and now takes 0.15 s; one with 100,000 due took 5 min 39 s and now takes 8.4 s; the most memory fell from 241 MB to 28 MB. The figures are from a laptop and an unoptimised build ([spec](spec/clinical-workflows/task-rules.md)).

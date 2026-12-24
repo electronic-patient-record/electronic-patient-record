@@ -13,10 +13,12 @@ locally first with GitHub as a second, independent witness, and what that does a
 | 2 | Fifteen jobs behind one required check, `ci-ok`; a clean x86-64 Linux machine each time | GitHub Actions on `ubuntu-latest` | `.github/workflows/ci.yml` |
 | 3 | The release build on a version tag (see "Releases" below) | GitHub Actions | `.github/workflows/release.yml` |
 
-**Releases (CQ-57).** A tag `vX.Y.Z` stops unless the newest `ci-ok` check on that commit succeeded. **Each platform is built and
+**Releases (CQ-57).** A tag `vX.Y.Z` stops unless the newest `ci-ok` check on that commit succeeded. There are two images, the API and
+the clinician UI (CQ-22, `…/electronic-patient-record-ui`), and all that follows is done for both. **Each platform is built and
 started on a machine of its own (LC-28):** `scripts/release-platform.sh build` puts the image in a registry on that runner, starts
 it by its digest with a throwaway PostgreSQL and asks whether it is live and refuses a request with no token
-(`scripts/smoke-image.sh`), and keeps it. The `image` job joins the two (`release-platform.sh join`), which fails unless the whole
+(`scripts/smoke-image.sh`), and keeps it; the UI is started with no API and asked for a public page, its user and its health
+check (`scripts/smoke-ui-image.sh`). The `image` job joins the two (`release-platform.sh join`), which fails unless the whole
 holds exactly the images that were started, by digest; it is then published to GHCR **by digest, with no tag**, and attested. The
 kept images pass between jobs as workflow artifacts, which anyone signed in to GitHub can download for a day: they are not
 released, and have no tag. **A rehearsal** (`gh workflow run release.yml`) does the same for the version in the source and stops
@@ -29,7 +31,7 @@ newer image. GitHub keeps one waiting job for each queue: a third promotion of o
 one waits cancels the one that waited, which then has no tags and is run again by hand. The registry's own tags are
 not read. A failure before `promote` leaves no tag. `scripts/test_release.sh` (gate `docs-release`)
 checks the scripts and that no other job names the image. Releases 0.2.0 and 0.4.0 were made by the workflow as it was before
-LC-28, with arm64 built under emulation (three and four hours) and not started. Not covered: the UI image is not released; a failure inside `promote` can leave some of the tags, all on
+LC-28, with arm64 built under emulation (three and four hours) and not started. Not covered: the UI image is not started against the API image; a failure inside `promote` can leave some of the tags, all on
 the attested digest, and a failure after it leaves tags with no GitHub release.
 
 Measured 2026-11-04 (one run and the last 200 statuses; the 30-day table is task LC-1): about 40 job-minutes and 11 to 16 minutes by the clock per push; 143 success, 14 failure, 39 cancelled. The repository is public, so

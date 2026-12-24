@@ -113,7 +113,23 @@ check "a machine for amd64" yes "$(has platform 'platform: amd64, runner: ubuntu
 check "a machine for arm64" yes "$(has platform 'platform: arm64, runner: ubuntu-.*-arm')"
 check "each is built and started there" yes "$(has platform 'sh scripts/release-platform.sh build')"
 # shellcheck disable=SC2016 # the script's own words
-check "build starts it by its digest" 1 "$(grep -c 'smoke-image.sh" "$staging@$digest"' "$root/scripts/release-platform.sh")"
+check "build starts it by its digest" 1 "$(grep -c 'scripts/$smoke" "$staging@$digest"' "$root/scripts/release-platform.sh")"
+# The clinician UI goes the same way (CQ-22): built, started, joined, listed, published by digest, attested and tagged.
+check "both are built on each platform" yes "$(has platform 'for part in api ui; do')"
+check "both are joined" yes "$(has image 'for part in api ui; do')"
+check "the UI is started" yes "$(has image 'sh scripts/smoke-ui-image.sh')"
+check "the UI's layers are listed" yes "$(has image 'electronic-patient-record-ui-image 127.0.0.1:5000/epr-ui@')"
+check "both are published by digest" 2 "$(job image | grep -c 'release-publish.sh digest')"
+check "both are attested" 2 "$(job image | grep -c 'uses: actions/attest-build-provenance')"
+# shellcheck disable=SC2016 # the workflow's own words
+check "both are tagged" yes "$(has promote 'for each in "$image-ui $UI_DIGEST" "$image $DIGEST"; do')"
+check "the notes name the UI's" yes "$(has release 'needs.image.outputs.ui_digest')"
+for bad in "build web amd64 1.2.3 abc $work/x" "build api s390x 1.2.3 abc $work/x" "build api" "join ui 1.2.3" ""; do
+  code=0
+  # shellcheck disable=SC2086 # several arguments
+  env PODMAN=false SKOPEO=false sh "$root/scripts/release-platform.sh" $bad >/dev/null 2>&1 || code=$?
+  check "refused: release-platform.sh $bad" 2 "$code"
+done
 check "image waits for both" yes "$(has image 'needs: \[verify, platform, sbom\]')"
 check "image joins them" yes "$(has image 'release-platform.sh join')"
 check "nothing is emulated" 0 "$(grep -c 'qemu' "$yml" || true)"
@@ -123,7 +139,7 @@ guard="if: github.event_name == 'push'"
 after() { job image | grep -A1 -- "$1" | grep -qF -- "$guard" && echo yes || echo no; }
 check "logging in needs a tag" yes "$(after 'name: Log in to GHCR')"
 check "publishing needs a tag" yes "$(after 'name: Publish by digest')"
-check "attesting needs a tag" yes "$(after 'uses: actions/attest-build-provenance')"
+check "attesting needs a tag, twice" 2 "$(job image | grep -A1 'uses: actions/attest-build-provenance' | grep -cF -- "$guard")"
 check "promote needs a tag" yes "$(job promote | sed -n '1,3p' | grep -qF -- "$guard" && echo yes || echo no)"
 check "release needs a tag" yes "$(job release | sed -n '1,3p' | grep -qF -- "$guard" && echo yes || echo no)"
 # check-image-platforms.py: the joined image holds what was started, and nothing else.
@@ -193,7 +209,7 @@ check "verify hands on no tags" 0 "$(grep -c 'outputs.tags' "$yml" || true)"
 # Every push by podman is in release-platform.sh, into the runner's own registry.
 check "no podman push here" 0 "$(grep -c 'podman.* push' "$yml" || true)"
 # shellcheck disable=SC2016 # the script's own words
-check "staging is this machine" 1 "$(grep -c 'staging="${EPR_STAGING:-127.0.0.1:5000/epr}"' "$root/scripts/release-platform.sh")"
+check "staging is this machine" 1 "$(grep -c 'registry="${EPR_STAGING:-127.0.0.1:5000}"' "$root/scripts/release-platform.sh")"
 check "and nothing sets another" 0 "$(grep -c 'EPR_STAGING' "$yml" || true)"
 check "nothing else copies" 0 "$(grep -c 'skopeo copy' "$yml" || true)"
 
