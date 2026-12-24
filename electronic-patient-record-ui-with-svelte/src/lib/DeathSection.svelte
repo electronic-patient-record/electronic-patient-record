@@ -18,6 +18,7 @@
     type StoredAssertion,
   } from "./death.js";
   import { TEXT } from "./i18n.js";
+  import { newIdempotencyKey } from "./idempotency.js";
   import Said from "./Said.svelte";
   import WrittenUnseen from "./WrittenUnseen.svelte";
 
@@ -37,6 +38,8 @@
   let message = $state<string | null>(null);
   let form = $state(emptyReport());
   let reporting = $state(false);
+  // One report: sent again after its answer was lost, it is the same sending (OF-1, H-043).
+  let idempotencyKey = newIdempotencyKey();
   // The one step being filled in, on one assertion.
   let open = $state<{ id: string; to: Status } | null>(null);
   let reason = $state("");
@@ -58,6 +61,7 @@
     open = null;
     reporting = false;
     form = emptyReport();
+    idempotencyKey = newIdempotencyKey();
     message = null;
     void load();
   });
@@ -75,6 +79,8 @@
         "POST",
         `/api/patients/${patientId}/death/assertions`,
         built.body,
+        undefined,
+        { idempotencyKey },
       );
       await handle(res, (m) => (message = m), {
         ok: {
@@ -82,6 +88,7 @@
           then: async () => {
             reporting = false;
             form = emptyReport();
+            idempotencyKey = newIdempotencyKey();
             await Promise.all([load(), onchange()]);
           },
         },

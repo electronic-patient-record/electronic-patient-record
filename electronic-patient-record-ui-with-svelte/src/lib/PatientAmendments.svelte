@@ -26,6 +26,7 @@
     type StoredAllergy,
   } from "./allergies.js";
   import { TEXT } from "./i18n.js";
+  import { newIdempotencyKey } from "./idempotency.js";
   import {
     loadObservations,
     vitalLine,
@@ -50,6 +51,8 @@
 
   let reading = $state("");
   let text = $state("");
+  // One request: sent again after its answer was lost, it is the same sending (OF-1, H-043).
+  let idempotencyKey = newIdempotencyKey();
   let stating = $state<string | null>(null);
   let statement = $state("");
 
@@ -78,6 +81,7 @@
   const forPatient = $derived(patientId);
   $effect(() => {
     void forPatient;
+    idempotencyKey = newIdempotencyKey();
     untrack(() => void load());
   });
 
@@ -104,12 +108,14 @@
         `/api/patients/${patientId}/amendments`,
         built.body,
         PURPOSE,
+        { idempotencyKey },
       );
       await handle(res, (m) => (message = m), {
         ok: {
           say: TEXT.askSent,
           then: async () => {
             reading = text = "";
+            idempotencyKey = newIdempotencyKey();
             await load();
           },
         },

@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - A vital sign sent again after a lost answer is stored once (OF-1, in part)
+
+- **Fixed:** vital signs, reports of a death and patients' requests for a correction are sent with an idempotency key, as the other entries already were. Sent again after the answer was lost, each is the same request: the service answers what it answered the first time and writes nothing. A vital sign measured "Now" keeps the moment of the first sending.
+- **Clinical risk:** H-043: controls added, no rating changed. A pulse stored twice reads as two measurements.
+- **Changed for the person:** if what was typed is changed after a lost answer, and the first sending did arrive, the page says so and asks to reload before sending again.
+- **Not done / not verified:** held by unit tests of the three forms with the network replaced; no browser test loses an answer here. In the last full run one of the 500 browser tests, about a stale edit, did not get its page within 30 s; run 30 times by itself it passed each time. A reasonable adjustment, a watch-list entry, a photo, a merge and the steps of an existing entry send no key; whether each of them is safe to repeat was not gone through one by one.
+
 ## 2026-12-24 - Two records that the service refused and should not (RV-15, RV-16)
 
 - **Fixed:** "Record that they were told" answered 422 for a refusal with dates recorded before 23 December, because it had no time zone. A change that says only whether the patient was told is now taken, and the dates stay as they were. Any other change of such a refusal still asks for the zone.
