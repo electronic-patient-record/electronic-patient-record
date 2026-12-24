@@ -2,6 +2,18 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Six faults in the clinician UI (RV-1 to RV-6)
+
+Found by a review of the changes made on 23 December.
+
+- **Fixed:** `/patients/add` refused everybody who had not first set the purpose picker to treatment, and told them it was their role. It now always asks as treatment. It also says so when the allergies or refusals of treatment cannot be read; the form was left out without a word.
+- **Fixed:** work in one browser tab no longer empties the others. Each tab counted its own inactivity and removed its page, with what was typed, while the session was alive.
+- **Fixed:** when emergency access ends, a page that was loaded after it was granted reads every section again. It kept vital signs, problems and results on screen.
+- **Fixed:** on the problem list and in relatives' conditions, a change that somebody else forestalled keeps what was typed. In every section, a request whose first sending still runs is no longer called somebody else's change, and keeps its form and key.
+- **Fixed:** with several replicas, one that is refused a refresh token waits up to 1.5 s for the other's new tokens before it ends the session.
+- **Clinical risk:** H-107, H-025 and H-005: controls added, no rating changed. What was typed is kept over the version it was typed against, so sending it again is refused again and cannot replace a colleague's change.
+- **Not done / not verified:** the 500 browser tests pass, but none opens two tabs or runs two replicas: those two are held by unit tests. A page loaded during emergency access still does not say when it ends. On other sections, a small form (a reason, a note) still closes on a conflict.
+
 ## 2026-12-24 - A release includes the clinician UI's image (CQ-22)
 
 - **Added:** the release workflow builds, starts, joins, lists, publishes, attests and tags the clinician UI's image beside the API's, as `ghcr.io/electronic-patient-record/electronic-patient-record-ui`, for amd64 and arm64. `scripts/smoke-ui-image.sh` starts it read-only as UID 1000, asks for a public page and runs its health check.

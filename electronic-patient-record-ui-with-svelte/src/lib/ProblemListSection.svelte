@@ -105,13 +105,22 @@
     status: number;
     body: unknown;
   }): Promise<void> {
-    const after = async () => {
-      settle();
-      await load();
-    };
     await handle(res, (m) => (message = m), {
-      ok: { say: TEXT.rfSaved, then: after },
-      conflict: { say: TEXT.rfChanged, then: after },
+      ok: {
+        say: TEXT.rfSaved,
+        then: async () => {
+          settle();
+          await load();
+        },
+      },
+      // What was typed stays, over the version it was typed against, so sending it again is refused again (RV-6).
+      conflict: {
+        say: TEXT.rfChanged,
+        then: async () => {
+          if (marking) settle();
+          await load();
+        },
+      },
     });
   }
 

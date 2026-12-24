@@ -35,6 +35,8 @@ export class AuthUnavailableError extends Error {}
 /** Refresh the access token when it has less than this long to live. */
 export const REFRESH_MARGIN_SECONDS = 30;
 const TIMEOUT_MS = 10_000;
+/** How long to wait, each time, for another replica to store the tokens it was given. */
+const ROTATED_ELSEWHERE_MS = [100, 200, 400, 800];
 
 export class Auth {
   private endpointsPromise: Promise<Endpoints> | null = null;
@@ -197,10 +199,14 @@ export class Auth {
       return kept && kept.accessToken;
     } catch (e) {
       if (e instanceof AuthError && e.code === "invalid_grant") {
-        // Another replica used this refresh token first: its answer is the session's, not the end of it.
-        const now = await this.stored(session.id);
-        if (now && now.refreshToken !== session.refreshToken)
-          return now.accessToken;
+        // Another replica may have used this refresh token first: its answer is the session's, not the end of it. It
+        // may not be stored yet, so look again for a moment before the session is deleted (RV-4).
+        for (const wait of [0, ...ROTATED_ELSEWHERE_MS]) {
+          if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+          const now = await this.stored(session.id);
+          if (!now) return null;
+          if (now.refreshToken !== session.refreshToken) return now.accessToken;
+        }
         await this.store.delete(session.id);
         return null;
       }

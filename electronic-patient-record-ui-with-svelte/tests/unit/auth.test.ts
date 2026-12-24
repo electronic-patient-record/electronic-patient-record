@@ -373,6 +373,23 @@ describe("Auth tokens and sign-out", () => {
       expect(s.refreshes()).toBe(1);
     });
 
+    it("a replica that is refused waits for the other's new token to be stored (RV-4)", async () => {
+      const s = await shared();
+      const [mine, theirs] = [await s.copy(), { ...(await s.copy()) }];
+      const keep = s.store.keepTokens.bind(s.store);
+      s.store.keepTokens = async (...args) => {
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        return keep(...args);
+      };
+      const both = await Promise.all([
+        s.auth.accessToken(mine),
+        s.replica().accessToken(theirs),
+      ]);
+      expect(both).toEqual(["access-2", "access-2"]);
+      expect((await s.store.get(s.id))?.refreshToken).toBe("refresh-2");
+      expect(s.refreshes()).toBe(1);
+    });
+
     it("a session that ended while the provider was asked stays ended", async () => {
       const s = await shared();
       const mine = await s.copy();

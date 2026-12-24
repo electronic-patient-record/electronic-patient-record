@@ -1,5 +1,6 @@
 <script lang="ts">
   import "../app.css";
+  import { untrack } from "svelte";
   import { page } from "$app/state";
   import {
     DEFAULT_LOCALE,
@@ -37,7 +38,12 @@
     isAdminPage,
     refreshFeedCount,
   } from "#lib/feed-count.svelte.js";
-  import { idleWarning, lastActivityAt, noteActivity } from "#lib/idle.js";
+  import {
+    idleWarning,
+    lastActivityAt,
+    noteActivity,
+    shareActivity,
+  } from "#lib/idle.js";
   import { ThemePicker } from "@lilydesignsystem/svelte-theme-picker";
   import {
     normalizeTheme,
@@ -184,6 +190,14 @@
     tick();
     const timer = setInterval(tick, 15_000);
     return () => clearInterval(timer);
+  });
+  // The other tabs share the session: work in one keeps the page, and what is typed, in the others (RV-2).
+  $effect(() => {
+    if (idleSeconds === null || typeof BroadcastChannel === "undefined") return;
+    return shareActivity(
+      new BroadcastChannel("epr-activity"),
+      () => untrack(() => minutesLeft) === 0,
+    );
   });
   async function staySignedIn() {
     stayFailed = false;

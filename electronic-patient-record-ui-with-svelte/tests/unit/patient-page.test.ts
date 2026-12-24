@@ -33,10 +33,14 @@ const PATIENT = {
 };
 
 let answer: { status: number; body: unknown };
+let allergies: { status: number; body: unknown };
+let asked: string[];
 let saves: Record<string, unknown>[];
 let saveStatus: number;
 beforeEach(() => {
   answer = { status: 200, body: PATIENT };
+  allergies = { status: 404, body: {} };
+  asked = [];
   saves = [];
   saveStatus = 409;
   // jsdom says that the page is hidden, and a hidden page does not look again.
@@ -46,6 +50,9 @@ beforeEach(() => {
     vi.fn(async (url: string, init: RequestInit) => {
       const reply = (status: number, body: unknown) =>
         new Response(JSON.stringify(body), { status });
+      asked.push(url);
+      if (url.endsWith("/p1/allergies"))
+        return reply(allergies.status, allergies.body);
       if (url !== "/api/proxy/api/patients/p1") return reply(404, {});
       if (init.method === "PUT") {
         saves.push(JSON.parse(init.body as string) as Record<string, unknown>);
@@ -135,6 +142,32 @@ describe("the patient page (CQ-35)", () => {
     expect(screen.queryByRole("link", { name: STRINGS.auTitle })).toBeNull();
     expect(heading(STRINGS.photoTitle)).toBeNull();
     expect(screen.queryByRole("button", { name: STRINGS.save })).toBeNull();
+  });
+
+  it("reads every section again when a look is refused what it was given, whoever opened the access (RV-3)", async () => {
+    // Emergency access was opened before this page was loaded: nothing here knows when it ends.
+    allergies = {
+      status: 200,
+      body: { allergies: [], summary: { state: "not-recorded" } },
+    };
+    render(PatientPage);
+    await shown();
+    const read = (list: string) =>
+      asked.filter((url) => url.endsWith(`/p1/${list}`)).length;
+    await waitFor(() => expect(read("problems")).toBe(1));
+    await waitFor(() =>
+      expect(document.body.textContent).toContain(
+        STRINGS.bannerAllergiesUnknown,
+      ),
+    );
+    allergies = { status: 403, body: { break_glass_offer: true } };
+    document.dispatchEvent(new Event("visibilitychange"));
+    await waitFor(() => expect(read("problems")).toBe(2));
+    expect(read("referrals")).toBe(2);
+    // Refused again is no news.
+    document.dispatchEvent(new Event("visibilitychange"));
+    await waitFor(() => expect(read("allergies")).toBe(3));
+    expect(read("problems")).toBe(2);
   });
 
   it("sends a reader who may still record to the page that asks who the patient is (DR-20)", async () => {

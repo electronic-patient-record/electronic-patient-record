@@ -18,7 +18,11 @@
   import WatchListSection from "#lib/WatchListSection.svelte";
   import { page } from "$app/state";
   import { loadAdjustments, type AdjustmentLoad } from "#lib/adjustments.js";
-  import { loadAllergies, type AllergyLoad } from "#lib/allergies.js";
+  import {
+    bannerAllergies,
+    loadAllergies,
+    type AllergyLoad,
+  } from "#lib/allergies.js";
   import { commonProblem, mayWrite } from "#lib/api.js";
   import { Busy } from "#lib/busy.svelte.js";
   import { ltr, TEXT } from "#lib/i18n.js";
@@ -31,7 +35,11 @@
     readPatient,
     type PatientForm,
   } from "#lib/patient.js";
-  import { loadRefusals, type RefusalLoad } from "#lib/treatment-refusals.js";
+  import {
+    bannerRefusals,
+    loadRefusals,
+    type RefusalLoad,
+  } from "#lib/treatment-refusals.js";
 
   interface Matched {
     id: string;
@@ -183,6 +191,11 @@
         data={allergies.data}
         onchange={reloadAllergies}
       />
+    {:else if allergies}
+      <!-- No banner here to say it: a form that is missing without a word reads as one that is not needed (RV-5). -->
+      <p role="alert">
+        {TEXT.bannerAllergies}: {bannerAllergies(allergies, siteZone).text}
+      </p>
     {/if}
     <VitalsSection {entryZone} {patientId} {siteZone} />
     <ProblemListSection {patientId} {siteZone} />
@@ -202,6 +215,10 @@
         data={refusals.data}
         onchange={reloadRefusals}
       />
+    {:else if refusals && bannerRefusals(refusals).show}
+      <p role="alert">
+        {TEXT.bannerRefusals}: {bannerRefusals(refusals).text}
+      </p>
     {/if}
     <AskingNowSection {entryZone} {patientId} {siteZone} />
     <DecisionAbilitySection {entryZone} {patientId} />

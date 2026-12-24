@@ -166,23 +166,36 @@
     );
   }
 
-  /** Say what came of a write. Saved, or changed by someone else meanwhile: nothing of it stays, and the list is read. */
+  /**
+   * Say what came of a write, and read the list. A change that somebody else forestalled keeps what was typed, over the
+   * version it was typed against, so sending it again is refused again (RV-6).
+   */
   async function answered(res: {
     status: number;
     body: unknown;
   }): Promise<void> {
-    const then = async () => {
-      settle();
-      await load();
-    };
     await handle(res, (m) => (message = m), {
-      ok: { say: TEXT.rfSaved, then },
-      conflict: { say: TEXT.rfChanged, then },
+      ok: {
+        say: TEXT.rfSaved,
+        then: async () => {
+          settle();
+          await load();
+        },
+      },
+      conflict: {
+        say: TEXT.rfChanged,
+        then: async () => {
+          if (marking) settle();
+          await load();
+        },
+      },
     });
   }
 
   /** A new version of `s`: the change in the form, or that it was entered in error. */
-  async function change(s: StoredRelative) {
+  async function change(listed: StoredRelative) {
+    // The version the form was filled from, not a newer one that the list now shows (RV-6).
+    const s = changing ?? listed;
     message = null;
     const built = changing
       ? buildRelative(form, s.record)

@@ -1,7 +1,7 @@
 // What a page does with the answer to a write (CQ-32). The same chain of statuses was written out in every section, so one
 // that forgot a step (a limit, a key used before) said the wrong thing. A page gives only what is its own: what to say
 // and do when the write was done, and when someone else had changed the record first.
-import { alreadyWritten, commonProblem, errorsIn } from "./api.js";
+import { alreadyWritten, commonProblem, errorsIn, stillRuns } from "./api.js";
 import { TEXT } from "./i18n.js";
 
 export interface Outcome {
@@ -22,6 +22,8 @@ export const writeFailed = (status: number): string =>
 
 /** `commonProblem` in words, for a write. */
 export function writeProblem(status: number, body?: unknown): string | null {
+  // Not a change by somebody else: what was sent may yet be stored, so the form and its key stay (RV-6).
+  if (stillRuns(status, body)) return TEXT.saveUnknown;
   const problem = commonProblem(status, body);
   if (!problem) return null;
   return problem === "error" ? writeFailed(status) : TEXT[problem];

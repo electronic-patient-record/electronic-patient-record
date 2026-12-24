@@ -194,6 +194,13 @@ export const offersBreakGlass = (body: unknown): boolean =>
 /** The code the API gives for an idempotency key sent again with a different request (`axa-idempotency-key`). */
 export const KEY_REUSED = "idempotency_key_reused";
 
+/** The code of a 409 to a request whose first sending, under the same key, still runs: nobody else changed anything. */
+export const KEY_IN_PROGRESS = "idempotency_in_progress";
+
+/** Whether an answer says that the first sending of this request still runs. */
+export const stillRuns = (status: number, body: unknown): boolean =>
+  status === 409 && field(body, "code") === KEY_IN_PROGRESS;
+
 /**
  * The message key for the answers every page treats alike, or null for the page to handle. Give the body too: a 422
  * for a key used before with a different form (HO-6) means the first sending may be stored, which a page must say,

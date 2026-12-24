@@ -137,6 +137,7 @@ export type Confirmed =
     }
   | { result: "no_match" };
 
+// Asked as treatment whatever the picker says: the service answers it for no other purpose (RV-1).
 export const confirmPatient = (form: PatientForm) =>
   call(
     "POST",
@@ -147,7 +148,7 @@ export const confirmPatient = (form: PatientForm) =>
       birth_date: visible(form.birthDate).trim(),
       identifier: `${NATIONAL_NUMBER_SYSTEM}|${nationalNumberDigits(visible(form.nationalNumber))}`,
     },
-    undefined,
+    "treatment",
     {
       shape: either(
         object<Extract<Confirmed, { result: "match" }>>({

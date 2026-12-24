@@ -56,6 +56,12 @@ describe("what a page does with the answer to a write (CQ-32)", () => {
     });
   });
 
+  it("does not blame anybody else when the first sending still runs (RV-6)", async () => {
+    expect(
+      await came(409, { code: "idempotency_in_progress" }, { conflict: true }),
+    ).toEqual({ done: false, log: [TEXT.saveUnknown] });
+  });
+
   it("shows the service's reasons for a 422, or the page's own words", async () => {
     expect((await came(422, REFUSED)).log).toEqual(["One. Two."]);
     expect((await came(422, {})).log).toEqual([TEXT.error]);

@@ -7,6 +7,7 @@ import {
 } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AddPage from "../../src/routes/patients/add/+page.svelte";
+import { setDefaultPurpose } from "../../src/lib/api";
 import { STRINGS } from "../../src/lib/strings";
 
 // DR-20, H-107, H-108: adding to the record of a patient whom no search finds. Only the network is replaced.
@@ -26,10 +27,12 @@ const MATCH = {
 };
 let confirmed: { status: number; body: unknown };
 let read: { status: number; body: unknown };
-let sent: { method: string; url: string; body: unknown }[];
+let lists: { status: number; body: unknown } | null;
+let sent: { method: string; url: string; body: unknown; purpose?: string }[];
 beforeEach(() => {
   confirmed = { status: 200, body: MATCH };
   read = { status: 403, body: { may_write: true } };
+  lists = null;
   sent = [];
   vi.stubGlobal(
     "fetch",
@@ -37,8 +40,14 @@ beforeEach(() => {
       const method = init?.method ?? "GET";
       const reply = ({ status, body }: { status: number; body: unknown }) =>
         new Response(JSON.stringify(body), { status });
-      if (method === "GET") return reply(read);
-      sent.push({ method, url, body: JSON.parse(String(init?.body)) });
+      if (method === "GET")
+        return reply(lists && !url.endsWith("/p1") ? lists : read);
+      sent.push({
+        method,
+        url,
+        body: JSON.parse(String(init?.body)),
+        purpose: (init?.headers as Record<string, string>)["x-purpose-of-use"],
+      });
       return url.endsWith("/confirm")
         ? reply(confirmed)
         : reply({
@@ -89,6 +98,27 @@ describe("adding to a record that the reader may not see", () => {
     ]);
     expect(forms()).toBe(1);
     expect(document.body.textContent).not.toContain(STRINGS.auMatch);
+  });
+
+  it("asks as treatment whatever the picker says, since the service answers for nothing else (RV-1)", async () => {
+    setDefaultPurpose("operations");
+    try {
+      render(AddPage);
+      await check();
+      await screen.findByText(STRINGS.auMatch);
+      expect(sent.map((s) => s.purpose)).toEqual(["treatment"]);
+    } finally {
+      setDefaultPurpose(undefined);
+    }
+  });
+
+  it("says that allergies and refusals of treatment could not be read, where their forms would be (RV-5)", async () => {
+    lists = { status: 503, body: {} };
+    render(AddPage);
+    await check();
+    await screen.findByText(STRINGS.auMatch);
+    await screen.findByText(STRINGS.allergyLoadFailed, { exact: false });
+    await screen.findByText(STRINGS.refusalLoadFailed, { exact: false });
   });
 
   it("offers the forms on a match, shows only what was typed, and records an allergy", async () => {
