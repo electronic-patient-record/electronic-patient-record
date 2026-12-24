@@ -129,12 +129,7 @@ pub fn validate_coded(patient: &Patient) -> Vec<(&'static str, String)> {
         .as_deref()
         .is_some_and(|d| !valid_birth_date(d))
     {
-        problems.push((
-            "birth_date_invalid",
-            // The value is not quoted: the HL7 feed sends these words back, and keeps them where no patient data goes.
-            "birth_date is not a real date written YYYY, YYYY-MM or YYYY-MM-DD, from the year 1800"
-                .to_string(),
-        ));
+        problems.push((BIRTH_DATE_INVALID.0, BIRTH_DATE_INVALID.1.to_string()));
     }
     // The field is the matcher's, and is filled only from a standing assertion (OQ-BV3). A death has an
     // author and a reason, so it is reported on its own route and never arrives with an identity.
@@ -633,6 +628,13 @@ pub async fn mark_drills<T>(
         .collect())
 }
 
+/// The code and the words for a birth date that cannot be read, for a record and for a search. The value is not quoted: the
+/// HL7 feed sends these words back, and keeps them where no patient data goes.
+pub const BIRTH_DATE_INVALID: (&str, &str) = (
+    "birth_date_invalid",
+    "birth_date is not a real date written YYYY, YYYY-MM or YYYY-MM-DD, from the year 1800",
+);
+
 /// Search criteria. At least one must be set: there is no "list everyone".
 #[derive(Debug, Default, Clone, serde::Deserialize)]
 pub struct Search {
@@ -657,6 +659,16 @@ impl Search {
         [&self.family, &self.birth_date, &self.identifier]
             .iter()
             .any(|c| c.as_deref().is_some_and(|s| !s.trim().is_empty()))
+    }
+
+    /// Whether the birth date is one that no record can hold, so that nothing found would only mean that it was written
+    /// another way (`14/03/1980`, `19800314`).
+    #[must_use]
+    pub fn birth_date_unreadable(&self) -> bool {
+        self.birth_date
+            .as_deref()
+            .map(str::trim)
+            .is_some_and(|d| !d.is_empty() && !valid_birth_date(d))
     }
 }
 

@@ -583,8 +583,9 @@ pub(super) async fn update(
 ///
 /// # Errors
 ///
-/// An `ApiError`: 403 for a refused decision, 400 for a search with none of `family`, `birth_date` or `identifier`, or a
-/// bad `limit` or `cursor`, or 500 for a failed audit write.
+/// An `ApiError`: 403 for a refused decision, 400 for a search with none of `family`, `birth_date` or `identifier`, a
+/// `birth_date` that is no date (with `errors` and `error_codes`, as a refused record has), or a bad `limit` or
+/// `cursor`, or 500 for a failed audit write.
 pub(super) async fn search_service(
     ctx: &AppContext,
     agent: &Agent,
@@ -612,6 +613,13 @@ pub(super) async fn search_service(
             StatusCode::BAD_REQUEST,
             "give at least one of family, birth_date, identifier",
         ));
+    }
+    // Refused and not looked up: "nobody" for a date written another way would lead to a second record (H-002).
+    if query.birth_date_unreadable() {
+        let (code, words) = store::BIRTH_DATE_INVALID;
+        return Err(ApiError::bad_request(words)
+            .with("errors", vec![words])
+            .with("error_codes", vec![code]));
     }
     let key = crate::cursor::key().map_err(|e| {
         tracing::error!(error = %e, "the cursor key is wrong");

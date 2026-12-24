@@ -21,7 +21,7 @@ use crate::{
     api_error::ApiError,
     audit::Action,
     auth::{self, Agent},
-    links, patients_store as store,
+    clock, links, patients_store as store,
     policy::{self, Purpose, Subject},
     pool::Pool as _,
     relationships,
@@ -145,7 +145,7 @@ async fn confirm_service(
         number,
         said.family.trim().is_empty(),
         said.given.trim().is_empty(),
-        said.birth_date.trim().parse::<jiff::civil::Date>().is_ok(),
+        clock::parse_day(said.birth_date.trim()).is_some(),
     ) else {
         return Err(ApiError::bad_request(
             "give the family name, the given name, the birth date as YYYY-MM-DD and a number as system|value",

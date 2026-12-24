@@ -144,6 +144,46 @@ async fn a_likely_duplicate_is_409_with_candidates_and_an_override_needs_a_reaso
 
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
+async fn a_search_for_a_birth_date_written_another_way_is_refused_and_never_finds_nobody() {
+    request_with::<App, _, _>(&settings(), |server, _ctx| async move {
+        let family = tag("written");
+        let made = server
+            .post("/api/patients")
+            .json(&serde_json::json!({ "patient": patient(&family, "1980-03-14"), "override_reason": "test setup" }))
+            .await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        for unreadable in ["14/03/1980", "19800314", "1980-3-14", "1980-02-30", "14.03.1980"] {
+            for (path, name) in [("/api/patients", "birth_date"), ("/fhir/R4/Patient", "birthdate")] {
+                let answer = server
+                    .get(path)
+                    .add_query_param("family", &family)
+                    .add_query_param(name, unreadable)
+                    .await;
+                assert_eq!(answer.status_code(), StatusCode::BAD_REQUEST, "{path} {unreadable}");
+                assert!(!answer.text().contains(unreadable), "the value is quoted");
+                if path == "/api/patients" {
+                    let body: serde_json::Value = answer.json();
+                    assert_eq!(body["error_codes"], serde_json::json!(["birth_date_invalid"]));
+                    assert_eq!(body["errors"].as_array().unwrap().len(), 1);
+                }
+            }
+        }
+        for (written, found) in [("1980-03-14", 1), (" 1980-03-14 ", 1), ("1980", 0), ("", 1)] {
+            let answer = server
+                .get("/api/patients")
+                .add_query_param("family", &family)
+                .add_query_param("birth_date", written)
+                .await;
+            assert_eq!(answer.status_code(), StatusCode::OK, "{written:?}");
+            let body: serde_json::Value = answer.json();
+            assert_eq!(body["results"].as_array().unwrap().len(), found, "{written:?}");
+        }
+    })
+    .await;
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
 async fn fhir_refusals_are_operation_outcomes_and_never_carry_candidates() {
     request_with::<App, _, _>(&settings(), |server, _ctx| async move {
         let family = tag("fhir");

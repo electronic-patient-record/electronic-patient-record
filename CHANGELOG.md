@@ -2,10 +2,18 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - A birth date written another way is not "nobody" (RV-20)
+
+- **Fixed (clinical):** a patient search for a birth date written as `14/03/1980` or `19800314` found nobody, and the page said "No patient matches", though the person may have a record. The service now refuses such a date (400 with `errors` and `error_codes`; in FHIR an outcome). The page says that the search did not work, that this does not mean that the person has no record, and how to write the date.
+- **Fixed (clinical):** the page for adding to a record one cannot see answered "No match" for the right patient when the birth date was typed as `19750601`. It now asks for a whole date.
+- **For a program that uses the API:** `GET /api/patients` and `GET /fhir/R4/Patient` answered 200 with no results for such a date, and now answer 400.
+- **Clinical risk:** H-002 and H-107, both made smaller. No rating or status was changed.
+- **Not done / not verified:** the pages do not turn `14/03/1980` into the right form, because `03/04/1980` is two dates. A search for `1980` still finds only a record that holds just the year, and a search for a whole date does not find a record that holds just the year. Whether a duplicate was ever registered this way is not known.
+
 ## 2026-12-24 - The rules about refusals are held by their tests (QA-2)
 
 - **Added:** tests for 41 small changes to the rules that no test had noticed, in eleven files: refusals of treatment and of disclosure, asking now, who can decide and who speaks, proxies, emergencies and late entries. All 413 changes that were tried again are now caught, or do not compile ([results](docs/maintainability/mutation-testing.md)). The eleven files are in the default list of `scripts/mutants.sh`.
-- **Found:** one fault, fixed above as RV-19. The rest were gaps in the tests; no rule changed.
+- **Found:** one fault, fixed below as RV-19. The rest were gaps in the tests; no rule changed.
 - **Not done / not verified:** the run was made with the domain crate's tests only and not through `scripts/mutants.sh`. The second run of `authz.rs` and `audit.rs` is still open, as are the service's other examined files. That a rule is held by its tests does not say it is the right rule: no clinician or lawyer has read them.
 
 ## 2026-12-24 - Two at one time: neither is hidden (RV-19)

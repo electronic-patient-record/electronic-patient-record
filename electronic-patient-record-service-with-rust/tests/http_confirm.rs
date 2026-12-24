@@ -146,6 +146,13 @@ async fn only_whoever_treats_the_patient_is_told_that_all_the_parts_agree() {
             let (status, text) = post_for(&treats, "treatment", "/api/patients/confirm", &said).await;
             assert_eq!(status, StatusCode::BAD_REQUEST, "{part}: {text}");
         }
+        // The right day written another way is one that cannot be read, and never "no match".
+        for other in [born.replace('-', ""), format!("{born}T00:00:00"), "1975-6-1".into()] {
+            let mut said = right.clone();
+            said["birth_date"] = json!(other);
+            let (status, text) = post_for(&treats, "treatment", "/api/patients/confirm", &said).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{other}: {text}");
+        }
 
         // The match is on the patient's record. The rest name no patient, and nothing that was sent is kept.
         let rows: Vec<(Option<String>, Value)> = sqlx::query_as(

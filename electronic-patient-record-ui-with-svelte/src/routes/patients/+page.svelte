@@ -2,7 +2,8 @@
   import NationalNumbers from "#lib/NationalNumbers.svelte";
   import { Busy } from "#lib/busy.svelte.js";
   import { page } from "$app/state";
-  import { commonProblem } from "#lib/api.js";
+  import { commonProblem, part, reasonsIn } from "#lib/api.js";
+  import { patientProblemList } from "#lib/conflicts.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import PatientFields from "#lib/PatientFields.svelte";
   import {
@@ -14,6 +15,7 @@
     type Stored,
   } from "#lib/patient.js";
   import { ltr, TEXT } from "#lib/i18n.js";
+  import { anything } from "#lib/shape.js";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
   let form = $state(emptyForm());
@@ -50,7 +52,13 @@
       next = res.next ?? null;
     } else {
       found = null;
-      message = TEXT.searchFailed;
+      // A birth date that cannot be read is refused (RV-20): say why, beside that it does not mean nobody.
+      const reasons = patientProblemList(
+        reasonsIn(res.body) ?? [],
+        part(res.body, "error_codes", anything),
+        locale,
+      );
+      message = [TEXT.searchFailed, ...reasons].join(" ");
     }
   }
 

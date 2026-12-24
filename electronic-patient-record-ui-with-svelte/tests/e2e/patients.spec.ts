@@ -865,6 +865,36 @@ test("a search with no match says so; a refusal is announced", async ({
   );
 });
 
+test("a birth date the service cannot read is said, and never that nobody matches (RV-20)", async ({
+  page,
+}) => {
+  const english =
+    "birth_date is not a real date written YYYY, YYYY-MM or YYYY-MM-DD, from the year 1800";
+  await page.route("**/api/proxy/api/patients?**", (route) =>
+    json(route, 400, {
+      detail: english,
+      errors: [english],
+      error_codes: ["birth_date_invalid"],
+    }),
+  );
+  for (const [locale, name, search, words] of [
+    ["en-001", /^Birth date/, "Search", english],
+    ["de-de", /^Geburtsdatum/, "Suchen", "ein echtes Datum sein"],
+  ] as const) {
+    await page.goto(`/${locale}/patients`);
+    await page.getByLabel(name).fill("14/03/1980");
+    await page.getByRole("button", { name: search, exact: true }).click();
+    const said = page.getByRole("alert");
+    await expect(said).toContainText(words);
+    if (locale === "en-001") {
+      await expect(said).toContainText(
+        "This does not mean that the person has no record here.",
+      );
+      await expect(page.getByText("No patient matches.")).toHaveCount(0);
+    }
+  }
+});
+
 test("registering shows the server's validation problems", async ({ page }) => {
   await page.route("**/api/proxy/api/patients", (route) =>
     json(route, 422, {
