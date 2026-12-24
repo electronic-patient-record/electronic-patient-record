@@ -586,7 +586,8 @@ async fn a_refusal_closes_every_route_of_the_patient_and_takes_them_out_of_every
         assert_eq!(right, wrong_day, "the right day and a wrong one are answered alike");
         assert_eq!(right.0, StatusCode::UNPROCESSABLE_ENTITY, "{}", right.1);
         // Nor from the FHIR patient, when the refusal closes the answer about a death and nothing else (RV-7).
-        let fourth = json!({ "names": [{ "family": format!("Zy{family}"), "given": ["Wyn"] }], "birth_date": dob() });
+        let born = dob(); // one date for the record and the question: each call gives another
+        let fourth = json!({ "names": [{ "family": format!("Zy{family}"), "given": ["Wyn"] }], "birth_date": born });
         let y = make(&admin, "/api/patients", json!({ "patient": fourth, "override_reason": "refusal test" })).await;
         make(&admin, &format!("/api/patients/{y}/relationships"), json!({ "relationship": { "subject": CLINICIAN, "kind": "care-team", "status": "active" }, "reason": "passport seen" })).await;
         let day = "2026-11-03";
@@ -599,7 +600,7 @@ async fn a_refusal_closes_every_route_of_the_patient_and_takes_them_out_of_every
             .await;
         assert_eq!(verified.status_code(), StatusCode::OK, "{}", verified.text());
         let asked = json!({ "resourceType": "Parameters", "parameter": [{ "name": "resource", "resource":
-            { "resourceType": "Patient", "name": [{ "family": format!("Zy{family}"), "given": ["Wyn"] }], "birthDate": dob() } }] });
+            { "resourceType": "Patient", "name": [{ "family": format!("Zy{family}"), "given": ["Wyn"] }], "birthDate": born } }] });
         let in_fhir = [
             ("GET", format!("/fhir/R4/Patient/{y}"), None),
             ("GET", format!("/fhir/R5/Patient/{y}"), None),
