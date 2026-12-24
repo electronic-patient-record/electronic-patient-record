@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Each release image is started on its own platform, and a release can be rehearsed (LC-28)
+
+- **Changed:** the release workflow builds amd64 and arm64 on a machine of each kind, starts both, and joins exactly the two that were started, compared by digest (`scripts/release-platform.sh`, `scripts/check-image-platforms.py`). For 0.4.0 the arm64 image was built under emulation, which took nearly four hours, and was published without being started. The component list of the image is now made for both platforms, so a release carries `…-image-amd64.cdx.json` and `…-image-arm64.cdx.json` in place of one file.
+- **Added:** `gh workflow run release.yml` is a rehearsal. It does every step up to publishing, and stops there. `scripts/test_release.sh` checks that each step that signs in, publishes, attests, tags or releases needs a pushed tag.
+- **Clinical risk:** none: how the image is made, not what is in it.
+- **Not done / not verified:** written before the first rehearsal, whose outcome is in a later entry. The by-hand runbook has the new steps, not run by hand. The UI image is still not released.
+
 ## 2026-12-24 - Release 0.4.0 on GitHub
 
 - **Published (maintainer asked):** tag `v0.4.0` on `e6fef0688`, on GitHub, GitLab and CodeFloe. The release workflow passed every job in about four hours, nearly all of it the image build. The GitHub release carries four lists of components (SBOMs) and the FHIR validator's report; the image is tagged `0.4.0`, `0.4` and by commit.

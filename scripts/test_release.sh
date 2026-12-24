@@ -108,6 +108,43 @@ job() { awk -v j="  $1:" '$0 == j { on = 1; next } on && /^  [a-z]/ { exit } on'
 has() { job "$1" | grep -q -- "$2" && echo yes || echo no; }
 check "verify requires ci-ok" yes "$(has verify 'sh scripts/require-ci-ok.sh')"
 check "image starts it" yes "$(has image 'sh scripts/smoke-image.sh')"
+# LC-28: each platform is built and started on a machine of its own, and the image is joined from those.
+check "a machine for amd64" yes "$(has platform 'platform: amd64, runner: ubuntu-latest')"
+check "a machine for arm64" yes "$(has platform 'platform: arm64, runner: ubuntu-.*-arm')"
+check "each is built and started there" yes "$(has platform 'sh scripts/release-platform.sh build')"
+# shellcheck disable=SC2016 # the script's own words
+check "build starts it by its digest" 1 "$(grep -c 'smoke-image.sh" "$staging@$digest"' "$root/scripts/release-platform.sh")"
+check "image waits for both" yes "$(has image 'needs: \[verify, platform, sbom\]')"
+check "image joins them" yes "$(has image 'release-platform.sh join')"
+check "nothing is emulated" 0 "$(grep -c 'qemu' "$yml" || true)"
+# A rehearsal publishes nothing: every step that logs in, publishes or attests, and both last jobs, need a pushed tag.
+check "a rehearsal can be started" 1 "$(grep -c '^  workflow_dispatch:$' "$yml")"
+guard="if: github.event_name == 'push'"
+after() { job image | grep -A1 -- "$1" | grep -qF -- "$guard" && echo yes || echo no; }
+check "logging in needs a tag" yes "$(after 'name: Log in to GHCR')"
+check "publishing needs a tag" yes "$(after 'name: Publish by digest')"
+check "attesting needs a tag" yes "$(after 'uses: actions/attest-build-provenance')"
+check "promote needs a tag" yes "$(job promote | sed -n '1,3p' | grep -qF -- "$guard" && echo yes || echo no)"
+check "release needs a tag" yes "$(job release | sed -n '1,3p' | grep -qF -- "$guard" && echo yes || echo no)"
+# check-image-platforms.py: the joined image holds what was started, and nothing else.
+for p in amd64 arm64; do
+  mkdir -p "$work/kept-$p"
+  echo "$p" >"$work/kept-$p/platform"
+  echo "sha256:$p" >"$work/kept-$p/digest"
+done
+joined() { # <expected exit> <what> <manifests>
+  code=0
+  printf '{"manifests":[%s]}' "$3" |
+    python3 "$root/scripts/check-image-platforms.py" "$work/kept-amd64" "$work/kept-arm64" >/dev/null 2>&1 || code=$?
+  check "$2" "$1" "$code"
+}
+m() { printf '{"digest":"sha256:%s","platform":{"os":"linux","architecture":"%s"}}' "$1" "$2"; }
+joined 0 "both images that were started" "$(m arm64 arm64),$(m amd64 amd64)"
+joined 1 "one is missing" "$(m amd64 amd64)"
+joined 1 "one is another image" "$(m amd64 amd64),$(m other arm64)"
+joined 1 "one is under the wrong platform" "$(m amd64 arm64),$(m arm64 amd64)"
+joined 1 "one more than was started" "$(m amd64 amd64),$(m arm64 arm64),$(m other s390x)"
+joined 1 "none" ""
 check "image publishes by digest" yes "$(has image 'release-publish.sh digest')"
 check "image attests" yes "$(has image 'attest-build-provenance')"
 # The components are listed (NA-16): both Rust crates and the UI, each checked against its lock file, and none may be missing.
@@ -119,11 +156,13 @@ check "sbom checks the UI" yes "$(has sbom 'check-sbom.py.*pnpm-lock.yaml')"
 check "sbom needs its files" yes "$(has sbom 'if-no-files-found: error')"
 check "the release attaches them" yes "$(has release 'sbom/\*.cdx.json')"
 # And the image's own layers, read from the image by its digest before it is public, checked, and attached.
-check "image lists its layers" yes "$(has image 'trivy image --insecure --platform linux/amd64 --format cyclonedx')"
+# shellcheck disable=SC2016 # the workflow's own text, matched as written
+check "image lists its layers" yes "$(has image 'trivy image --insecure --platform "linux/$platform" --format cyclonedx')"
 # shellcheck disable=SC2016 # the workflow's own text, matched as written
 check "image reads it by digest" yes "$(has image '"127.0.0.1:5000/epr@$DIGEST"')"
 check "trivy is pinned" yes "$(has image 'sha256sum -c -')"
-check "image checks it" yes "$(has image 'check-image-sbom.py image-sbom/')"
+# shellcheck disable=SC2016 # the workflow's own text, matched as written
+check "image checks it" yes "$(has image 'check-image-sbom.py "$sbom"')"
 check "image keeps it" yes "$(has image 'name: image-sbom')"
 check "the release attaches it" yes "$(has release 'name: image-sbom')"
 # check-image-sbom.py: a real shape passes; no system package, or no operating system, fails.
@@ -151,9 +190,11 @@ check "promote takes turns by series" yes "$(has promote 'group: release-promote
 check "and none is cancelled" yes "$(has promote 'cancel-in-progress: false')"
 check "promote fetches the tags" yes "$(has promote 'fetch-tags: true')"
 check "verify hands on no tags" 0 "$(grep -c 'outputs.tags' "$yml" || true)"
-# The only push by podman is into the runner's own registry.
-check "one podman push" 1 "$(grep -c 'podman.* push' "$yml")"
-check "to the runner" yes "$(has image 'docker://127.0.0.1:5000/epr:candidate')"
+# Every push by podman is in release-platform.sh, into the runner's own registry.
+check "no podman push here" 0 "$(grep -c 'podman.* push' "$yml" || true)"
+# shellcheck disable=SC2016 # the script's own words
+check "staging is this machine" 1 "$(grep -c 'staging="${EPR_STAGING:-127.0.0.1:5000/epr}"' "$root/scripts/release-platform.sh")"
+check "and nothing sets another" 0 "$(grep -c 'EPR_STAGING' "$yml" || true)"
 check "nothing else copies" 0 "$(grep -c 'skopeo copy' "$yml" || true)"
 
 # --- conformance-report.sh and release-conformance-note.sh

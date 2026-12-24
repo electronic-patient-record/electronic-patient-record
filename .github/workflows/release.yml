@@ -2,14 +2,17 @@ name: Release
 
 # Push a tag `vX.Y.Z` to publish a release. The tag must equal the API crate's
 # version; the matcher and UI versions are reported (they version independently).
-# No public tag before the checks (CQ-57): the commit must have passed CI; the image is built into a
-# registry on the runner, started and asked two things there, published by digest only, attested, and
+# No public tag before the checks (CQ-57): the commit must have passed CI; the image is built and started on a
+# machine of each platform (LC-28), joined in a registry on the runner, published by digest only, attested, and
 # tagged last, in `promote`. A failure before that leaves no tag. `scripts/test_release.sh` holds the order.
+# Started by hand (`gh workflow run release.yml`) it is a rehearsal: the same steps for the version in the source, and
+# it stops before anything is published. It does not ask whether CI passed.
 # Action pinning: major-version tags; full-SHA pinning is the stricter option.
 
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -39,6 +42,7 @@ jobs:
           fetch-depth: 0        # every tag, to know whether this is the highest patch
           fetch-tags: true
       - name: CI passed on this commit
+        if: github.event_name != 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -46,10 +50,11 @@ jobs:
       - id: v
         run: |
           set -euo pipefail
-          tag="${GITHUB_REF_NAME}"
-          version="${tag#v}"
           crate_version() { sed -n 's/^version *= *"\(.*\)"/\1/p' "$1" | head -1; }
           api="$(crate_version "$API/Cargo.toml")"
+          tag="${GITHUB_REF_NAME}"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then tag="v$api"; fi   # a rehearsal has no tag
+          version="${tag#v}"
           matcher="$(crate_version "$MATCHER/Cargo.toml")"
           ui="$(sed -n 's/^ *"version": *"\(.*\)",*/\1/p' "$UI/package.json" | head -1)"
           echo "tag=$version api=$api matcher=$matcher ui=$ui"
@@ -125,9 +130,38 @@ jobs:
           pnpm run check
           pnpm exec vitest run
 
+  platform:
+    name: Build and start the image (${{ matrix.platform }})
+    needs: [verify, deny, test]
+    # Each platform on a machine of its own (LC-28): under emulation the arm64 build took four hours and was never started.
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { platform: amd64, runner: ubuntu-latest }
+          - { platform: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build into a registry on this runner, start it, and keep it
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          # Nothing here has a public name: the image gets its digest in a registry only this runner can reach.
+          podman run -d --name staging -p 127.0.0.1:5000:5000 docker.io/library/registry:2
+          sh scripts/release-platform.sh build "${{ matrix.platform }}" "$VERSION" "${{ github.sha }}" "kept/${{ matrix.platform }}"
+          tar -C kept -cf "image-${{ matrix.platform }}.tar" "${{ matrix.platform }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: image-${{ matrix.platform }}
+          path: image-${{ matrix.platform }}.tar
+          if-no-files-found: error
+          retention-days: 1
+
   image:
-    name: Build, smoke test, publish by digest and attest the image
-    needs: [verify, deny, test, sbom]
+    name: Join the platforms, publish by digest and attest the image
+    needs: [verify, platform, sbom]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -138,36 +172,30 @@ jobs:
       digest: ${{ steps.build.outputs.digest }}
     steps:
       - uses: actions/checkout@v7
-      # Podman and skopeo are preinstalled on ubuntu-latest. QEMU user emulation builds the arm64 image.
-      # Ubuntu 26.04 (ubuntu-latest from late 2026) folds qemu-user-static into qemu-user-binfmt, whose emulators are
-      # static and registered with the fix-binary flag, as builds for other architectures in a container need; the
-      # first run of this workflow (v0.2.0, 2026-12-10) stopped here. Older images still have qemu-user-static.
-      - run: sudo apt-get update && (sudo apt-get install -y qemu-user-binfmt || sudo apt-get install -y qemu-user-static)
+      - uses: actions/download-artifact@v8
+        with:
+          name: image-amd64
+          path: kept
+      - uses: actions/download-artifact@v8
+        with:
+          name: image-arm64
+          path: kept
       - id: build
-        name: Build into a registry on this runner
+        name: Join the images that were started
         env:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
-          # Nothing here is public: the image gets its digest in a registry only this runner can reach.
+          for platform in amd64 arm64; do tar -C kept -xf "kept/image-$platform.tar"; done
           podman run -d --name staging -p 127.0.0.1:5000:5000 docker.io/library/registry:2
-          # `--format docker` keeps the HEALTHCHECK, which the OCI format drops.
-          # The build fails unless VERSION equals the crate's version (see the Containerfile).
-          podman build --format docker \
-            --platform linux/amd64,linux/arm64 \
-            --manifest "epr-release:$VERSION" \
-            --build-arg "VERSION=$VERSION" --build-arg "REVISION=${{ github.sha }}" \
-            -f "$API/Containerfile" .
-          podman manifest push --all --tls-verify=false --digestfile digest.txt \
-            "epr-release:$VERSION" docker://127.0.0.1:5000/epr:candidate
+          sh scripts/release-platform.sh join "$VERSION" digest.txt kept/amd64 kept/arm64
           echo "digest=$(cat digest.txt)" >> "$GITHUB_OUTPUT"
-      - name: Start the image and ask it two things (amd64)
+      - name: Start it by the digest that is published (amd64)
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: sh scripts/smoke-image.sh "127.0.0.1:5000/epr@$DIGEST" --tls-verify=false
       # The image's own layers (NA-16): the base image's system packages, read from the image by its digest, before
-      # anything is public. The crates and the UI's packages have their own SBOMs (job sbom). The amd64 image only:
-      # the arm64 one is built from the same Containerfile and base, and is not read.
+      # anything is public. The crates and the UI's packages have their own SBOMs (job sbom).
       - name: Install trivy (pinned by checksum)
         env:
           TRIVY_VERSION: "0.77.0"
@@ -184,15 +212,19 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p image-sbom
-          ./trivy image --insecure --platform linux/amd64 --format cyclonedx \
-            --output image-sbom/electronic-patient-record-image.cdx.json "127.0.0.1:5000/epr@$DIGEST"
-          python3 scripts/check-image-sbom.py image-sbom/electronic-patient-record-image.cdx.json
+          for platform in amd64 arm64; do
+            sbom="image-sbom/electronic-patient-record-image-$platform.cdx.json"
+            ./trivy image --insecure --platform "linux/$platform" --format cyclonedx --output "$sbom" "127.0.0.1:5000/epr@$DIGEST"
+            python3 scripts/check-image-sbom.py "$sbom"
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: image-sbom
           path: image-sbom/*.cdx.json
           if-no-files-found: error
+      # A rehearsal ends here: nothing below runs without a pushed tag.
       - name: Log in to GHCR
+        if: github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTOR: ${{ github.actor }}
@@ -203,6 +235,7 @@ jobs:
           printf '%s' "$GITHUB_TOKEN" |
             podman login --authfile "$HOME/.docker/config.json" ghcr.io -u "$GITHUB_ACTOR" --password-stdin
       - name: Publish by digest, with no tag
+        if: github.event_name == 'push'
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
           REGISTRY_AUTH_FILE: /home/runner/.docker/config.json
@@ -211,6 +244,7 @@ jobs:
           image="ghcr.io/${GITHUB_REPOSITORY,,}"   # registry names are lowercase
           sh scripts/release-publish.sh digest 127.0.0.1:5000/epr "$DIGEST" "$image"
       - uses: actions/attest-build-provenance@v4
+        if: github.event_name == 'push'
         with:
           subject-name: ghcr.io/${{ github.repository }}
           subject-digest: ${{ steps.build.outputs.digest }}
@@ -304,6 +338,7 @@ jobs:
   promote:
     name: Tag the image
     needs: [verify, image, sbom, conformance]
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     # One promotion at a time for each `major.minor` (CQ-66): two patch releases of a series cannot tag at once,
     # and each works out its tags from the git tags as they stand when its turn comes.
@@ -336,6 +371,7 @@ jobs:
   release:
     name: Create the GitHub release
     needs: [verify, image, sbom, promote, conformance]
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write

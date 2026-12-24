@@ -98,24 +98,31 @@ sh scripts/conformance-report.sh conformance/kept "$VERSION" > conformance/confo
 
 ### 6. Build the image and start it (job `image`)
 
-Build into a registry on your own machine, so that the image has its digest before anything is public, then start
-that image and ask it two things:
+Build into a registry on your own machine, so that the image has its digest before anything is public. It needs
+`skopeo`, and **a machine of each platform**: `build` refuses to build for another, builds, starts the image and asks it
+two things, and keeps it in a directory. On each machine, in a clone at the tag:
 
 ```sh
 podman run -d --name staging -p 127.0.0.1:5000:5000 docker.io/library/registry:2
-podman build --format docker --platform linux/amd64,linux/arm64 --manifest "epr-release:$VERSION" \
-  --build-arg "VERSION=$VERSION" --build-arg "REVISION=$SHA" -f "$API/Containerfile" .
-podman manifest push --all --tls-verify=false --digestfile digest.txt "epr-release:$VERSION" docker://127.0.0.1:5000/epr:candidate
-DIGEST=$(cat digest.txt)
-sh scripts/smoke-image.sh "127.0.0.1:5000/epr@$DIGEST" --tls-verify=false
-trivy image --insecure --platform linux/amd64 --format cyclonedx --output sbom/electronic-patient-record-image.cdx.json \
-  "127.0.0.1:5000/epr@$DIGEST"
-python3 scripts/check-image-sbom.py sbom/electronic-patient-record-image.cdx.json
+sh scripts/release-platform.sh build amd64 "$VERSION" "$SHA" kept/amd64    # on an x86-64 machine
+sh scripts/release-platform.sh build arm64 "$VERSION" "$SHA" kept/arm64    # on an ARM one
 ```
 
-Install `trivy` at the version and checksum `release.yml` pins.
+Copy both directories to one of the machines, and join them there. It fails unless the whole holds the two images that
+were started, by digest:
 
-The second platform is built under emulation and is slow. `smoke-image.sh` runs the image for the machine it is on.
+```sh
+sh scripts/release-platform.sh join "$VERSION" digest.txt kept/amd64 kept/arm64
+DIGEST=$(cat digest.txt)
+for platform in amd64 arm64; do
+  list="sbom/electronic-patient-record-image-$platform.cdx.json"
+  trivy image --insecure --platform "linux/$platform" --format cyclonedx --output "$list" "127.0.0.1:5000/epr@$DIGEST"
+  python3 scripts/check-image-sbom.py "$list"
+done
+```
+
+Install `trivy` at the version and checksum `release.yml` pins. With one machine only, join the one directory and say in the
+release notes that the image is for that platform alone.
 
 ### 7. Publish by digest, then tag (jobs `image` and `promote`)
 
@@ -166,5 +173,7 @@ On 2026-12-11, on macOS, at the commit of `v0.2.0` for steps 1 and on `main` for
 | 6. Image build and smoke test | Yes, one platform | Later the same day, at `main` (`fa43bf547`), for `linux/arm64` only (the machine's own; amd64 under emulation was not tried): built with the release's arguments into a manifest, pushed to a registry on this machine, `smoke-image.sh` by digest (live, and 401 with no token), and the image SBOM made by trivy and passed `check-image-sbom.py` (Debian 13.8, 104 packages). The version label read `0.2.0` and the revision the commit |
 | 7. Publish and tag | No | `skopeo` is not installed on this machine and was not installed for this. `scripts/test_release.sh` runs `release-publish.sh` against a stand-in |
 | 8. Release | No | |
+
+Step 6 has changed since (LC-28: each platform on its own machine), and has not been run by hand as it is now.
 
 So the acceptance of LC-11 is mostly met: the runbook exists, and every step up to publishing has been run by hand except the conformance report and the second platform. Publishing, tagging and the release have not.
