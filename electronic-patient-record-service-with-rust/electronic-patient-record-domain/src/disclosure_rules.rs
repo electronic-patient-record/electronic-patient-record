@@ -650,4 +650,71 @@ mod tests {
         broken.head.lawyer = None;
         assert_eq!(broken.review(day("2027-01-01")), Review::Unreviewed);
     }
+
+    #[test]
+    fn a_number_and_a_list_are_settings_a_pack_can_have() {
+        let hours = parsed(&rule("emergency-hours", "8")).unwrap();
+        assert_eq!(
+            hours.setting("emergency-hours"),
+            Setting::Pack {
+                value: Value::Number(8),
+                source: "s".into()
+            }
+        );
+        let roles = parsed(&rule("emergency-roles", "[\"nurse\"]")).unwrap();
+        assert_eq!(
+            roles.setting("emergency-roles"),
+            Setting::Pack {
+                value: Value::Any(vec!["nurse".into()]),
+                source: "s".into()
+            }
+        );
+    }
+
+    #[test]
+    fn an_id_is_lower_case_letters_digits_and_hyphens_a_letter_first() {
+        let of = |id: &str| parse(&HEAD.replace("\"x\"", &format!("{id:?}")), "mine");
+        let longest = format!("x{}", "-1".repeat(19));
+        for good in ["x", "wales-2026", &format!("{longest}a")] {
+            assert!(of(good).is_ok(), "{good}");
+        }
+        for bad in ["", "1x", "-x", "xY", "x_y", &format!("{longest}ab")] {
+            assert!(of(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn half_of_a_contradiction_is_none() {
+        for alone in [
+            rule("emergency-exists", "\"no\""),
+            format!(
+                "{}{}",
+                rule("emergency-exists", "\"no\""),
+                rule("flag", "\"count\"")
+            ),
+            rule("emergency-hours", "8"),
+            rule("flag", "\"none\""),
+            rule("emergency-notice", "\"at-once\""),
+            rule("model", "\"opt-in\""),
+        ] {
+            assert!(parsed(&alone).is_ok(), "{alone}");
+        }
+    }
+
+    #[test]
+    fn a_review_without_any_one_of_its_three_people_is_none() {
+        let full = parse(&format!("{HEAD}{REVIEW}"), "mine").unwrap();
+        let without = |f: fn(&mut Pack)| {
+            let mut p = full.clone();
+            f(&mut p);
+            p.review(day("2027-01-01"))
+        };
+        assert_eq!(without(|_| {}), Review::Current);
+        assert_eq!(without(|p| p.head.lawyer = None), Review::Unreviewed);
+        assert_eq!(
+            without(|p| p.head.data_protection_officer = None),
+            Review::Unreviewed
+        );
+        assert_eq!(without(|p| p.head.clinician = None), Review::Unreviewed);
+    }
 }

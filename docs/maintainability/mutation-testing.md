@@ -99,3 +99,26 @@ Worth saying: nothing tested that an export reads one row more than it returns (
 whole), that a chain holding a "create" row verifies, that a check against the very newest row does not call it missing, or
 that an archived partition's name is refused before it reaches SQL. Left: `chain`, where the missed fault only drops the
 warning that the chain has no key.
+
+## A patient's refusals, who decides, and who is told (2026-12-24, QA-2)
+
+Eleven files of the domain crate that no run had measured, with that crate's own tests: refusals of treatment and of
+disclosure, their packs of rules, a declined refusal, a disclosure, asking now, whether a person can decide, who speaks for
+them, a proxy's authority, emergency access and late entries. **First run: 409 mutants, 332 caught, 36 unviable, none timed
+out, 41 missed.** Tests were written for all 41, and the whole run was made again the same day: **413 mutants, 377 caught, 36
+unviable, none missed.**
+
+| Where | Missed | What the tests lacked |
+|---|---|---|
+| The longest words, in seven files | 7 | A text of exactly the limit: only one longer was tried |
+| `disclosure_rules.rs` | 9 | A pack that sets a number or a list; the shape of an id; half of a contradiction; a review without each one of its people |
+| `treatment_refusal.rs` | 6 | A withdrawal already heard; a list where all stand or all are doubted |
+| `asking_now.rs` | 5 | A signed refusal; four of a pack's nine words, met |
+| `decision_ability.rs` | 4 | Judgements read out of the order of time, or at one time; what is not a gap |
+| `late_entry.rs` | 4 | The sentence and the FHIR extension that say an entry is late; the first moment of 1900 |
+| `who_speaks.rs` | 2 | Who is in each group of the summary: only how many was asked |
+| `declined_refusal.rs`, `disclosure.rs`, `proxy.rs`, `refusal_rules.rs` | 4 | A telling yet to come; that the time of telling is kept; the longest term as a number; that the list of rules is not empty |
+
+**One was a fault and not only a gap (RV-19):** two opposite judgements by one person at one time counted by the order of
+their random ids. The same question, asked of the screens, found that the summary showed one of two readings taken at one
+time. A count of mutants says nothing of whether the rules are the right ones: no clinician or lawyer has read them.

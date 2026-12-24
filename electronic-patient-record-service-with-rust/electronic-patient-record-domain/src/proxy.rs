@@ -300,4 +300,12 @@ mod tests {
         a.revoked_at = Some(a.recorded_at);
         assert!(validate(&a).is_empty());
     }
+
+    #[test]
+    fn a_name_of_exactly_200_is_taken_and_the_longest_term_is_five_years() {
+        let mut a = authority();
+        a.recorded_by = "x".repeat(200);
+        assert!(validate(&a).is_empty());
+        assert_eq!(MAX_TERM_SECS, 158_112_000, "1,830 days");
+    }
 }

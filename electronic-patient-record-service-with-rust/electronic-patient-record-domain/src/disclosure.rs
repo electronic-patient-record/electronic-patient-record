@@ -272,6 +272,7 @@ mod tests {
     fn telling_later_keeps_the_disclosure_and_drops_why_not() {
         let t = told_now(&withheld(), "2027-03-02T10:00:00Z").unwrap();
         assert_eq!(t.told, Told::Yes);
+        assert_eq!(t.told_at.as_deref(), Some("2027-03-02T10:00:00Z"));
         assert_eq!(t.not_told_because, None);
         assert_eq!(t.review_on, None);
         assert_eq!(t.what, withheld().what);
@@ -292,5 +293,14 @@ mod tests {
                 serde_json::Value::String(t.as_str().into())
             );
         }
+    }
+
+    #[test]
+    fn words_of_exactly_the_limit_are_taken() {
+        let longest = Disclosure {
+            what: "é".repeat(WORDS_LIMIT),
+            ..told()
+        };
+        assert!(validate(&longest, now()).is_empty());
     }
 }

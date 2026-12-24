@@ -225,4 +225,10 @@ mod tests {
             assert_eq!(Answer::parse(a.as_str()), Some(*a));
         }
     }
+
+    #[test]
+    fn what_they_said_may_be_exactly_the_limit_long() {
+        let longest = "é".repeat(SAID_LIMIT);
+        assert!(validate(&of(CanBeAsked::Yes, Some(&longest))).is_empty());
+    }
 }

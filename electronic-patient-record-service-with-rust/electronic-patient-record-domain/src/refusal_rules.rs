@@ -525,6 +525,11 @@ mod tests {
         assert_eq!(pack.head.place, "England and Wales");
         // It establishes less than it could, and says so.
         assert!(!pack.not_established().is_empty());
+        assert_eq!(
+            pack.rules().count() + pack.not_established().len(),
+            KEYS.len(),
+            "each key has a rule or is listed as not established"
+        );
         for r in pack.rules() {
             assert!(r.source.contains("http"), "{}", r.key);
         }

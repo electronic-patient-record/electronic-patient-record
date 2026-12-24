@@ -286,4 +286,78 @@ mod tests {
         .unwrap();
         assert_eq!(pack_gaps(&asked(), &extra_pack), vec!["witnessed"]);
     }
+
+    #[test]
+    fn each_of_a_places_words_is_met_by_its_own_answer_and_by_no_other() {
+        let all = [
+            "written",
+            "signed",
+            "witnessed",
+            "described",
+            "risks-explained",
+            "benefits-explained",
+            "alternatives-explained",
+            "may-change-mind",
+            "in-private",
+        ];
+        let quoted: Vec<String> = all.iter().map(|w| format!("{w:?}")).collect();
+        let place = pack(&quoted.join(", "));
+        let none = Asked {
+            explained: Explained {
+                risks: Known::No,
+                benefits: Known::No,
+                alternatives: Known::No,
+                ..asked().explained
+            },
+            refused: None,
+            told_may_change_mind: Known::No,
+            in_private: Known::No,
+            written: Known::No,
+            signed: Known::No,
+            witnessed: Known::No,
+            ..asked()
+        };
+        assert_eq!(pack_gaps(&none, &place), all);
+        for word in all {
+            let mut one = none.clone();
+            match word {
+                "written" => one.written = Known::Yes,
+                "signed" => one.signed = Known::Yes,
+                "witnessed" => one.witnessed = Known::Yes,
+                "described" => one.refused = Some("blood".into()),
+                "risks-explained" => one.explained.risks = Known::Yes,
+                "benefits-explained" => one.explained.benefits = Known::Yes,
+                "alternatives-explained" => one.explained.alternatives = Known::Yes,
+                "may-change-mind" => one.told_may_change_mind = Known::Yes,
+                _ => one.in_private = Known::Yes,
+            }
+            let left: Vec<&str> = all.into_iter().filter(|w| *w != word).collect();
+            assert_eq!(pack_gaps(&one, &place), left, "{word}");
+        }
+    }
+
+    #[test]
+    fn a_signed_refusal_and_an_unwritten_one_are_both_whole_and_so_are_the_longest_words() {
+        let signed = Asked {
+            signed: Known::Yes,
+            witnessed: Known::Yes,
+            ..asked()
+        };
+        assert!(validate(&signed, now()).is_empty());
+        let spoken = Asked {
+            written: Known::No,
+            leaving_against_advice: false,
+            offered: "é".repeat(WORDS_LIMIT),
+            ..asked()
+        };
+        assert!(validate(&spoken, now()).is_empty());
+        let accepted_only = Asked {
+            refused: None,
+            leaving_against_advice: false,
+            in_private: Known::Yes,
+            with_whom: None,
+            ..asked()
+        };
+        assert!(validate(&accepted_only, now()).is_empty());
+    }
 }

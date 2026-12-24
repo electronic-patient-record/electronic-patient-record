@@ -503,4 +503,29 @@ mod tests {
                 .any(|m| m.contains("nobody has no views"))
         );
     }
+
+    #[test]
+    fn the_summary_says_who_is_in_each_group() {
+        let seen = parent("Parent A", Paper::Original, Says::Agrees);
+        let claimed = parent("Parent B", Paper::NotSeen, Says::Refuses);
+        let sister = Speaker {
+            role: Role::Relative,
+            name: Some("their sister".into()),
+            paper: None,
+            ..claimed.clone()
+        };
+        let all = [seen.clone(), claimed.clone(), sister.clone()];
+        let summary = summarise(&all);
+        assert_eq!(summary.powers_seen, vec![&seen]);
+        assert_eq!(summary.claimed_not_seen, vec![&claimed]);
+        assert_eq!(summary.without_power, vec![&sister]);
+        assert!(!summary.nobody_recorded && !summary.contradicts);
+    }
+
+    #[test]
+    fn words_of_exactly_the_limit_are_taken() {
+        let mut s = parent("Parent A", Paper::Original, Says::Agrees);
+        s.name = Some("é".repeat(WORDS_LIMIT));
+        assert!(validate(&s).is_empty());
+    }
 }

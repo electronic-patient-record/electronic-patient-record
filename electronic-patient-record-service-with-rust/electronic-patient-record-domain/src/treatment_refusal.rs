@@ -964,4 +964,54 @@ mod tests {
         assert_eq!(ev, crate::task_rules::Event::TreatmentRefusalResolved);
         assert_eq!(facts.get("state").map(String::as_str), Some("stands"));
     }
+
+    #[test]
+    fn a_withdrawal_already_heard_is_taken_and_one_yet_to_come_is_not() {
+        let mut r = RefusalRecord {
+            state: State::Withdrawn,
+            withdrawal: Some(heard(How::Spoken)),
+            ..advance()
+        };
+        fine(&r);
+        r.withdrawal.as_mut().unwrap().at = "2026-11-26T11:00:00Z".into();
+        says(&r, "withdrawal.at must not be in the future");
+    }
+
+    #[test]
+    fn one_that_stands_alone_or_is_doubted_alone_is_recorded() {
+        let of = |state, identity| RefusalRecord {
+            state,
+            identity,
+            ..advance()
+        };
+        assert_eq!(
+            summarise(&[of(State::Stands, IdentityOf::Certain)]),
+            Summary::Recorded {
+                stands: 1,
+                doubted: 0,
+                identity_uncertain: 0
+            }
+        );
+        assert_eq!(
+            summarise(&[of(State::Doubted, IdentityOf::Certain)]),
+            Summary::Recorded {
+                stands: 0,
+                doubted: 1,
+                identity_uncertain: 0
+            }
+        );
+        assert_eq!(
+            summarise(&[
+                of(State::Stands, IdentityOf::Certain),
+                of(State::Stands, IdentityOf::Uncertain),
+                of(State::Doubted, IdentityOf::Uncertain),
+                of(State::Withdrawn, IdentityOf::Uncertain),
+            ]),
+            Summary::Recorded {
+                stands: 2,
+                doubted: 1,
+                identity_uncertain: 2
+            }
+        );
+    }
 }

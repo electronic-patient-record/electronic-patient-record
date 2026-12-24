@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - The rules about refusals are held by their tests (QA-2)
+
+- **Added:** tests for 41 small changes to the rules that no test had noticed, in eleven files: refusals of treatment and of disclosure, asking now, who can decide and who speaks, proxies, emergencies and late entries. All 413 changes that were tried again are now caught, or do not compile ([results](docs/maintainability/mutation-testing.md)). The eleven files are in the default list of `scripts/mutants.sh`.
+- **Found:** one fault, fixed above as RV-19. The rest were gaps in the tests; no rule changed.
+- **Not done / not verified:** the run was made with the domain crate's tests only and not through `scripts/mutants.sh`. The second run of `authz.rs` and `audit.rs` is still open, as are the service's other examined files. That a rule is held by its tests does not say it is the right rule: no clinician or lawyer has read them.
+
 ## 2026-12-24 - Two at one time: neither is hidden (RV-19)
 
 - **Fixed (clinical):** when two readings of a vital sign had the same time, the patient summary showed one and hid the other, and a random id decided which. It now shows both.
