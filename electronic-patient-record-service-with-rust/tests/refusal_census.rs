@@ -585,6 +585,39 @@ async fn a_refusal_closes_every_route_of_the_patient_and_takes_them_out_of_every
         let (right, wrong_day) = (guess("2026-11-01", "W/\"2\"").await, guess("2026-11-02", "W/\"2\"").await);
         assert_eq!(right, wrong_day, "the right day and a wrong one are answered alike");
         assert_eq!(right.0, StatusCode::UNPROCESSABLE_ENTITY, "{}", right.1);
+        // Nor from the FHIR patient, when the refusal closes the answer about a death and nothing else (RV-7).
+        let fourth = json!({ "names": [{ "family": format!("Zy{family}"), "given": ["Wyn"] }], "birth_date": dob() });
+        let y = make(&admin, "/api/patients", json!({ "patient": fourth, "override_reason": "refusal test" })).await;
+        make(&admin, &format!("/api/patients/{y}/relationships"), json!({ "relationship": { "subject": CLINICIAN, "kind": "care-team", "status": "active" }, "reason": "passport seen" })).await;
+        let day = "2026-11-03";
+        let report = make(&clinician, &format!("/api/patients/{y}/death/assertions"), json!({ "source": "hospital", "occurred": { "kind": "known", "at": day }, "reason": "the ward telephoned" })).await;
+        let verified = server
+            .put(&format!("/api/patients/{y}/death/assertions/{report}"))
+            .add_header(HeaderName::from_static("authorization"), clinician.clone())
+            .add_header(HeaderName::from_static("x-purpose-of-use"), HeaderValue::from_static("operations"))
+            .json(&json!({ "expected_version": 1, "to": "verified", "reason": "seen" }))
+            .await;
+        assert_eq!(verified.status_code(), StatusCode::OK, "{}", verified.text());
+        let asked = json!({ "resourceType": "Parameters", "parameter": [{ "name": "resource", "resource":
+            { "resourceType": "Patient", "name": [{ "family": format!("Zy{family}"), "given": ["Wyn"] }], "birthDate": dob() } }] });
+        let in_fhir = [
+            ("GET", format!("/fhir/R4/Patient/{y}"), None),
+            ("GET", format!("/fhir/R5/Patient/{y}"), None),
+            ("GET", format!("/fhir/R4/Patient?family=Zy{family}"), None),
+            ("POST", "/fhir/R4/Patient/$match".to_string(), Some(asked)),
+        ];
+        for closed in [false, true] {
+            if closed {
+                make(&admin, &format!("/api/patients/{y}/consents"), json!({ "consent": { "kind": "general", "status": "active", "provisions": [{ "effect": "deny", "resources": ["DeathAssertion"] }] } })).await;
+                let (status, text) = call(&clinician, "GET", &format!("/api/patients/{y}/death"), None).await;
+                assert_eq!(status, StatusCode::FORBIDDEN, "{text}");
+            }
+            for (method, path, body) in &in_fhir {
+                let (status, text) = call(&clinician, method, path, body.clone()).await;
+                assert!(status.is_success() && text.contains(&y), "{path} finds the patient: {status} {text}");
+                assert_eq!(text.contains(day), !closed, "{path}, refused: {closed}: {text}");
+            }
+        }
         // Reading it is closed all the same, to the person who has just written.
         for path in ["adjustments", "referrals", "observations"] {
             let (status, text) = call(&clinician, "GET", &format!("/api/patients/{w}/{path}"), None).await;

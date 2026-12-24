@@ -2027,6 +2027,20 @@ async fn a_message_that_can_never_be_stored_is_kept_once_and_holds_nothing_up() 
         why.contains("reports a death, which was not recorded"),
         "{why}"
     );
+    // Also when it would be refused for something else: a discharge, or a person with no name (RV-10).
+    for (from, to) in [("ADT^A28", "ADT^A03"), ("^^^LOCAL||", "^^^LOCAL||^~")] {
+        let control = tag("N");
+        let dead = message(&control, "M\u{fc}ller")
+            .replace("|F\r", "|F||||||||||||||||||||||Y\r")
+            .replace(from, to);
+        s.write_all(&mllp::frame(&latin_1(dead))).await.unwrap();
+        assert_eq!(code(&read_ack(&mut s).await.unwrap()), "AR");
+        let why = kept(&db, &control).await[0].0.clone();
+        assert!(
+            why.contains("reports a death, which was not recorded"),
+            "{why}"
+        );
+    }
     s.write_all(&mllp::frame(b"\xff\xfe not a message"))
         .await
         .unwrap();
@@ -2116,6 +2130,47 @@ async fn the_number_of_a_record_merged_away_registers_nobody_and_waits_for_a_per
     .replace("^^^LOCAL||", &format!("^^^LOCAL~{gone_mrn}^^^LOCAL||"));
     let ack = send(&mut s, &both).await.unwrap();
     assert_eq!(code(&ack), "AA", "{ack}");
+
+    // So is one that names it by a national number and carries the number of the record merged away. That number is no
+    // correction of the surviving record's own, which would then find nobody (RV-11).
+    let nhs = format!("{}^^^NHS^NH", national());
+    let own = format!("{kept_mrn}^^^LOCAL");
+    let theirs = format!("{gone_mrn}^^^LOCAL");
+    for (numbers, phone) in [
+        (format!("{own}~{nhs}"), "01632960009"),
+        (format!("{nhs}~{theirs}"), "01632960010"),
+    ] {
+        let message = adt(
+            "A08",
+            &tag("G"),
+            "MRN",
+            survivor.patient.names[0].family.as_deref().unwrap(),
+            &survivor
+                .patient
+                .birth_date
+                .clone()
+                .unwrap()
+                .replace('-', ""),
+            &format!("|||||{phone}"),
+        )
+        .replace("MRN^^^LOCAL", &numbers);
+        let ack = send(&mut s, &message).await.unwrap();
+        assert_eq!(code(&ack), "AA", "{ack}");
+    }
+    let now = patients_store::current(&db, &survivor.id).await.unwrap();
+    assert!(
+        now.patient
+            .telecom
+            .iter()
+            .any(|t| t.value.contains("960010")),
+        "the message was applied: {:?}",
+        now.patient.telecom
+    );
+    assert_eq!(by_mrn(&db, &kept_mrn).await.len(), 1, "still found by it");
+    assert!(
+        !now.patient.identifiers.iter().any(|i| i.value == gone_mrn),
+        "and does not hold the other's, which an undone merge gives back"
+    );
 }
 
 #[tokio::test]

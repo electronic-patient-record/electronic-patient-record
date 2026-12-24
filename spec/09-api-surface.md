@@ -108,7 +108,9 @@ decides nothing. On a consent that refuses nothing it is a 422.
 transaction of its audit row, in the append-only table `unseen_writes`; the writer neither asks for the mark nor can stop it. A read of
 one patient's record then has `written_unseen: true` on that entry, and on the statement that there are no allergies; under `/fhir/R4` and
 `/fhir/R5` the resource has the `meta.tag` `written-unseen` (`urn:epr:record-kind`). The mark is on that version only: a later change by
-somebody who can read clears it. `epr_unseen_writes_total{kind}` counts them. Messages from a feed are not marked, nor are labels,
+somebody who can read clears it. It is kept under the record that the entry is on, so undoing a merge leaves it with the entry. A
+`Condition` or a `Device` read by its own id has the tag as well, and so does the `AllergyIntolerance` that states no known allergies,
+which now has a `meta.versionId` (RV-12, RV-13). `epr_unseen_writes_total{kind}` counts them. Messages from a feed are not marked, nor are labels,
 photos, sign-offs and suspicions. **Not said yet:** in lists across patients, exports, events and HL7 messages.
 Whoever may not read the allergies and states that there are none is not told how many there are: the statement is kept, and the summary
 puts an active allergy above it.

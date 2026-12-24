@@ -57,7 +57,7 @@ fn bearer(token: &str) -> (HeaderName, HeaderValue) {
 #[ignore = "needs Postgres: set DB_URL"]
 async fn roles_consent_and_break_glass_through_the_router() {
     let idp = TestIdp::start().await;
-    let roles = ["clinical-admin", "clinician", "auditor"];
+    let roles = ["clinical-admin", "clinician", "auditor", "patient"];
     let map: Value = roles
         .iter()
         .map(|r| ((*r).to_string(), json!({ "role": [r] })))
@@ -82,6 +82,8 @@ async fn roles_consent_and_break_glass_through_the_router() {
     let admin = token("clinical-admin", "0c4f1e2a-0000-4000-8000-0000000000a1");
     let clinician = token("clinician", "0c4f1e2a-0000-4000-8000-0000000000c1");
     let auditor = token("auditor", "0c4f1e2a-0000-4000-8000-0000000000d1");
+    let patient_sub = uuid::Uuid::new_v4().to_string();
+    let themselves = token("patient", &patient_sub);
 
     request_with::<App, _, _>(&settings, |server, _ctx| async move {
         let (h, v) = bearer(&admin);
@@ -391,6 +393,13 @@ async fn roles_consent_and_break_glass_through_the_router() {
                 "kind": "care-team", "status": "active" } }))
             .await;
         assert_eq!(care.status_code(), StatusCode::CREATED, "{}", care.text());
+        let login = server
+            .post(&format!("/api/patients/{away}/relationships"))
+            .add_header(h.clone(), v.clone())
+            .json(&json!({ "relationship": { "subject": patient_sub, "kind": "self", "status": "active" },
+                "reason": "passport seen" }))
+            .await;
+        assert_eq!(login.status_code(), StatusCode::CREATED, "{}", login.text());
         let objection = server
             .post(&format!("/api/patients/{away}/consents"))
             .add_header(h.clone(), v.clone())
@@ -472,6 +481,65 @@ async fn roles_consent_and_break_glass_through_the_router() {
             refusal["detail"]["consent_from_merged"],
             json!([away.to_lowercase()])
         );
+
+        // The surviving record has a choice of its own. Staff who open the record merged away are given both; somebody whose
+        // login reaches only that record is given that record's, since the merge may be a mistake (RV-8).
+        let own = server
+            .post(&format!("/api/patients/{keep}/consents"))
+            .add_header(h.clone(), v.clone())
+            .json(&json!({ "consent": { "kind": "general", "status": "active",
+                "provisions": [{ "effect": "deny", "purposes": ["research"] }] } }))
+            .await;
+        assert_eq!(own.status_code(), StatusCode::CREATED, "{}", own.text());
+        let (ph, pv) = bearer(&themselves);
+        for ((name, value), purpose, expected) in [
+            ((h.clone(), v.clone()), "operations", 2),
+            ((ph, pv), "patient-access", 1),
+        ] {
+            let listed = server
+                .get(&format!("/api/patients/{away}/consents"))
+                .add_header(name, value)
+                .add_header(
+                    HeaderName::from_static("x-purpose-of-use"),
+                    HeaderValue::from_static(purpose),
+                )
+                .await;
+            assert_eq!(listed.status_code(), StatusCode::OK, "{}", listed.text());
+            let listed = listed.json::<Value>();
+            let listed = listed["consents"].as_array().unwrap();
+            assert_eq!(listed.len(), expected, "{purpose}: {listed:?}");
+            assert!(listed.iter().any(|c| c["patient_id"] == json!(away)));
+        }
+
+        // Withdrawing the refusal opens the surviving record, so its log says so as well (RV-9).
+        let refused = objection.json::<Value>();
+        let mut withdrawn = refused["consent"].clone();
+        withdrawn["status"] = json!("inactive");
+        let withdrawn = server
+            .put(&format!(
+                "/api/patients/{away}/consents/{}",
+                refused["id"].as_str().unwrap()
+            ))
+            .add_header(h.clone(), v.clone())
+            .json(&json!({ "consent": withdrawn, "expected_version": 1, "reason": "changed their mind" }))
+            .await;
+        assert_eq!(withdrawn.status_code(), StatusCode::OK, "{}", withdrawn.text());
+        for (opened, records) in [(&keep, json!([away.to_lowercase()])), (&away, Value::Null)] {
+            let (ah, av) = bearer(&auditor);
+            let trail = server
+                .get(&format!("/api/audit?patient={opened}"))
+                .add_header(ah, av)
+                .await
+                .json::<Value>();
+            let row = trail["events"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["detail"]["consent"] == refused["id"] && e["detail"]["version"] == 2)
+                .unwrap_or_else(|| panic!("the withdrawal on {opened}: {trail}"));
+            assert_eq!(row["detail"]["status"], "inactive");
+            assert_eq!(row["detail"]["records"], records, "{opened}");
+        }
     })
     .await;
 }

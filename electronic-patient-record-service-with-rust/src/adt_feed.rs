@@ -513,10 +513,12 @@ pub const MERGED_AWAY: &str = "a number on this message belongs to a record that
 /// in whatever order they are sent, are a person's to sort out: an update would give one patient another's number (AC-1).
 /// So is the number of a record merged away, unless the message also names the record that it was merged into: it is
 /// never taken for nobody's, which would register the person again (AD-7).
+///
+/// The numbers of the records merged into it come with the record found: they stay where they are ([`without`]).
 async fn find(
     db: impl Into<crate::pool::Db<'_>>,
     patient: &Patient,
-) -> Result<Option<store::Stored>, Refusal> {
+) -> Result<Option<(store::Stored, Vec<Identifier>)>, Refusal> {
     // The sender's own numbers and a national number.
     let carried: Vec<&Identifier> = patient
         .identifiers
@@ -538,6 +540,7 @@ async fn find(
         )]));
     }
     let named = found.first().map(|s| s.id.clone());
+    let mut merged_in = Vec::new();
     for id in store::merged_away_holders(&mut *conn, &carried)
         .await
         .map_err(|e| temporary(&e))?
@@ -548,8 +551,26 @@ async fn find(
         if survivor.is_none() || survivor != named {
             return Err(Refusal::Conflict(vec![MERGED_AWAY.into()]));
         }
+        let away = store::current(&mut *conn, &id)
+            .await
+            .map_err(|e| temporary(&e))?;
+        merged_in.extend(away.patient.identifiers);
     }
-    Ok(found.pop())
+    Ok(found.pop().map(|s| (s, merged_in)))
+}
+
+/// `incoming` without the sender's own numbers for records merged into the one it is about. Such a number leads to the
+/// surviving record already. Taken for a correction it would replace that record's own number, by which nobody would then
+/// be found; added, it would be held by two patients if the merge is undone (RV-11).
+fn without(incoming: &Patient, merged_in: &[Identifier]) -> Patient {
+    let mut out = incoming.clone();
+    out.identifiers.retain(|i| {
+        i.system == NATIONAL_NUMBER_SYSTEM
+            || !merged_in
+                .iter()
+                .any(|m| m.system == i.system && compared(m) == compared(i))
+    });
+    out
 }
 
 /// What a message will do, decided before the transaction starts.
@@ -700,13 +721,14 @@ async fn apply_message(
     // transaction holds a connection, and asking the pool for a second one while holding it waits
     // forever on a pool of one (the development default).
     let plan = match existing {
-        Some(current) => {
+        Some((current, merged_in)) => {
             if inbound.name_part_cleared
                 && holds_more_of_the_name(&current.patient, &inbound.patient)
             {
                 return Err(Refusal::Conflict(vec![NAME_CLEARED.into()]));
             }
-            match merge_update(&current.patient, &inbound.patient).map_err(Refusal::Conflict)? {
+            let incoming = without(&inbound.patient, &merged_in);
+            match merge_update(&current.patient, &incoming).map_err(Refusal::Conflict)? {
                 None => Plan::Nothing {
                     id: current.id,
                     version: current.version,
@@ -772,7 +794,7 @@ async fn apply_message(
     };
     let holder = find(&mut *tx, &inbound.patient)
         .await?
-        .map(|s| (s.id, s.version));
+        .map(|(s, _)| (s.id, s.version));
     if holder != planned {
         return Err(Refusal::Temporary(
             "the record changed meanwhile, please retry".into(),
@@ -1124,7 +1146,8 @@ pub async fn process_bytes(
         return None;
     }
     let mut reasons = vec![why.to_string()];
-    if hl7_adt::patient_from_adt(&text).is_ok_and(|inbound| inbound.death.is_some()) {
+    // Asked of the fields alone: the message may be one that would be refused for another reason too (RV-10).
+    if hl7_adt::says_a_death(&text) {
         reasons.push(hl7_adt::DEATH_NOT_APPLIED.to_string());
     }
     let (event, control_id) = message_ids(&text);

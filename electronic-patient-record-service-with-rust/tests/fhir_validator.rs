@@ -283,7 +283,8 @@ fn resources() -> Vec<(&'static str, Value)> {
     let mut drill_record = patient();
     drill_record.drill = true;
     let drill = value(&fhir_patient::to_fhir(&drill_record).unwrap());
-    let none = value(&fhir_allergy::no_known_allergies(PATIENT, "2026-10-21T09:30:00Z").unwrap());
+    let none =
+        value(&fhir_allergy::no_known_allergies(PATIENT, "2026-10-21T09:30:00Z", 1).unwrap());
     let audit = value(&fhir_audit::to_fhir(&audit_row()).unwrap());
     let vital = value(
         &fhir_observation::to_fhir(&observation(Some(130.0)), PATIENT, &[])

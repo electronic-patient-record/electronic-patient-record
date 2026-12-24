@@ -2,6 +2,18 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Seven faults in the service (RV-7 to RV-13)
+
+Found by the same review of the changes made on 23 December.
+
+- **Fixed:** when a patient's refusal closes the answer about their death, a FHIR patient no longer gives it out, on read, search, `$match` or the answer to an update.
+- **Fixed:** a patient or proxy whose login reaches only a record that was merged away is given that record's consents, and not those of the record it was merged into. Staff see both, as before. A consent changed on a merged record is now in the audit trail of the surviving record too.
+- **Fixed:** an HL7 message that names the surviving record and carries the local number of the one merged away no longer replaces the survivor's own number. A message in an unreadable character set says that it reported a death also when it would be refused for something else.
+- **Fixed:** the mark "written unseen" goes back with its entry when a merge is undone, and is now on a FHIR condition or device read by its own id, and on the FHIR statement of no known allergies, which has a `meta.versionId`.
+- **Corrected:** the service's specification still said that a refusal stops writes.
+- **Clinical risk:** H-006, H-046, H-085, H-108: controls added, no rating changed. One new residual risk on H-046, for the Clinical Safety Officer: FHIR does not say that a death is kept back, so a system that reads it may go on writing to somebody who has died.
+- **Not done / not verified:** records whose number was already replaced, and marks already kept under the surviving record, are not corrected or looked for. That a mark survives an undone merge is held by a unit test of where it is kept, not by undoing a merge. `unseen_writes` has no index by entry; the table is small.
+
 ## 2026-12-24 - The rehearsal of a release with both images passed (CQ-22)
 
 - **Verified on GitHub:** run 51579057572, on `1d14f54b9`, built the API's image and the clinician UI's for amd64 and arm64, started all four, joined each pair by digest and listed their components, in 21 minutes. It stopped before publishing, as a rehearsal does.

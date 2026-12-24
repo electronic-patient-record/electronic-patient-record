@@ -720,6 +720,34 @@ pub(crate) async fn refusal_withholds(
     .await
 }
 
+/// Those of `patient_ids` whose refusal of disclosure does not keep this caller from reading this kind of record: for an
+/// answer that takes in something of another kind.
+///
+/// # Errors
+///
+/// As [`refusal_withholds`].
+pub(crate) async fn not_withheld(
+    db: &PgPool,
+    headers: &HeaderMap,
+    agent: &Agent,
+    subject: &Subject,
+    resource: Resource,
+    patient_ids: Vec<String>,
+) -> Result<Vec<String>, ApiError> {
+    let purpose = purpose_of(headers)?;
+    let verdicts = consent_verdicts(db, subject, purpose, resource, &patient_ids).await?;
+    let mut open = Vec::with_capacity(patient_ids.len());
+    for id in patient_ids {
+        let refused = verdicts
+            .get(&id.to_lowercase())
+            .is_some_and(|v| v.consent == Consent::Deny);
+        if !refused || !refusal_closes_to(db, agent, subject, resource, purpose, &id).await? {
+            open.push(id);
+        }
+    }
+    Ok(open)
+}
+
 /// [`refusal_withholds`], for a purpose already read.
 async fn refusal_closes_to(
     db: &PgPool,

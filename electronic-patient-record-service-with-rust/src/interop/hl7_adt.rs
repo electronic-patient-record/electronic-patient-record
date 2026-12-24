@@ -205,6 +205,14 @@ fn reports_a_death(date: &str, indicator: &str) -> bool {
     given(date) || indicator.trim().eq_ignore_ascii_case("Y")
 }
 
+/// Whether a message reports a death, for one that is refused before a patient is read from it. The fields are read as far
+/// as they can be: a message that cannot be applied still says what it reported (H-046).
+#[must_use]
+pub fn says_a_death(text: &str) -> bool {
+    er7::parse(text)
+        .is_ok_and(|message| reports_a_death(&get(&message, "PID-29"), &get(&message, "PID-30")))
+}
+
 /// When the death happened, as far as PID-29 says. A date that cannot be read is not a reason to lose
 /// the report, so it becomes a date not known. A date that cannot be stored is left to the caller.
 fn death_occurred(date: &str) -> Occurred {
@@ -284,9 +292,11 @@ pub fn patient_from_adt(text: &str) -> Result<Inbound, Rejection> {
     match hl7::v2::parse(text) {
         Ok(m) => warnings.extend(m.validate().iter().map(|f| withhold_values(&f.to_string()))),
         Err(e) => {
-            return Err(Rejection::Invalid(vec![withhold_values(&format!(
-                "hl7 v2: {e}"
-            ))]));
+            let mut problems = vec![withhold_values(&format!("hl7 v2: {e}"))];
+            if reports_a_death(&get(&message, "PID-29"), &get(&message, "PID-30")) {
+                problems.push(DEATH_NOT_APPLIED.to_string());
+            }
+            return Err(Rejection::Invalid(problems));
         }
     }
     if message.segment_at("PID", 1).is_none() {

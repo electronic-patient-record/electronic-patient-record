@@ -169,14 +169,25 @@ pub(super) async fn list(
         Ok(p) => p,
         Err(e) => return refused(&ctx, &agent, purpose, Action::Read, &e).await,
     };
-    // A refusal stands on every record of a person that merges join, so the list has those of each (AD-17): one that
-    // closes this record and is not listed here could not be found, or withdrawn.
-    let mut records =
-        match crate::links::component_of_many(&ctx.pool(), std::slice::from_ref(&known.id)).await {
-            Ok(mut joined) => joined.remove(&known.id).unwrap_or_else(Vec::new),
-            Err(e) => return store_failure(&e),
-        };
-    records.push(known.id.clone());
+    // A refusal stands on every record of a person that merges join, so staff are given those of each (AD-17): one that
+    // closes this record and is not listed here could not be found, or withdrawn. A patient or a proxy is given this
+    // record's and those merged into it: a link to a record merged away does not reach the surviving one, which may be
+    // another person's if the merge was a mistake (RV-8).
+    let joined = if super::common::speaks_as_patient(&subject, purpose) {
+        crate::links::linked_ids(&ctx.pool(), &known.id).await
+    } else {
+        crate::links::component_of_many(&ctx.pool(), std::slice::from_ref(&known.id))
+            .await
+            .map(|mut joined| {
+                let mut all = joined.remove(&known.id).unwrap_or_else(Vec::new);
+                all.push(known.id.clone());
+                all
+            })
+    };
+    let records = match joined {
+        Ok(records) => records,
+        Err(e) => return store_failure(&e),
+    };
     match store::list_of(&ctx.pool(), &records).await {
         Ok(consents) => {
             if let Err(r) = audit_resource(
@@ -276,6 +287,36 @@ pub(super) async fn update(
                 }),
             )
             .await
+            {
+                return r.into_response();
+            }
+            // A change here can open or close the record that this one was merged into, whose log would not say so (RV-9).
+            let survivor = match crate::links::merged_into(&mut *tx, &stored.patient_id).await {
+                Ok(survivor) => survivor,
+                Err(e) => return store_failure(&e),
+            };
+            if let Some(survivor) = survivor
+                && let Err(r) = audit_resource(
+                    &mut *tx,
+                    &agent,
+                    Access {
+                        action: Action::Update,
+                        outcome: 0,
+                        purpose,
+                        resource: "Consent",
+                        patient_id: Some(&survivor),
+                    },
+                    super::common::with_records(
+                        serde_json::json!({
+                            "consent": stored.id,
+                            "version": stored.version,
+                            "status": stored.consent.status.as_str(),
+                        }),
+                        &survivor,
+                        [stored.patient_id.as_str()],
+                    ),
+                )
+                .await
             {
                 return r.into_response();
             }

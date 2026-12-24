@@ -815,6 +815,14 @@ async fn staff_write_every_kind_of_entry_for_a_patient_who_refuses_disclosure() 
         }
         let unsaid: Vec<_> = marked.iter().filter(|(kind, entry)| !kind.ends_with("/statement") && !said.contains(entry)).collect();
         assert!(unsaid.is_empty(), "written unseen, and no reader is told: {unsaid:?}");
+        // Read by its own id in FHIR, where the address names no patient, it says so too (RV-13).
+        for (kind, resource) in [("Condition", "Condition"), ("Implant", "Device")] {
+            let (_, entry) = marked.iter().find(|(k, _)| k == kind).expect(kind);
+            for release in ["R4", "R5"] {
+                let (status, text) = call(&clinician, "GET", &format!("/fhir/{release}/{resource}/{entry}"), None, None).await;
+                assert!(status.is_success() && text.contains("written-unseen"), "{release} {resource}: {status} {text}");
+            }
+        }
 
         // The allergy stands above the later statement, and both say how they were written.
         let (_, text) = call(&clinician, "GET", &format!("{p}/allergies"), None, None).await;

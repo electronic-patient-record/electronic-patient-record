@@ -14,6 +14,7 @@
 use crate::api_error::ApiError;
 use crate::audit::Event;
 use crate::ids;
+use crate::interop::fhir_allergy::NO_KNOWN_ALLERGIES_ID;
 use crate::interop::fhir_patient::DRILL_TAG_SYSTEM;
 use crate::links;
 use crate::patients_store::StoreError;
@@ -90,11 +91,20 @@ fn written(event: &Event) -> Option<(&'static str, String, String, i32)> {
     let patient = ids::uuid(event.patient_ref.as_deref()?.strip_prefix("Patient/")?)?;
     let detail = event.detail.as_ref()?;
     let version = i32::try_from(detail.get("version")?.as_i64()?).ok()?;
-    let entry = match key {
-        Some(key) => ids::uuid(detail.get(*key)?.as_str()?)?,
-        None => patient.clone(),
+    let Some(key) = key else {
+        return Some((kind, patient.clone(), patient, version));
     };
-    Some((kind, patient, entry, version))
+    let entry = ids::uuid(detail.get(*key)?.as_str()?)?;
+    // The row is about the chart that was opened. An entry that belongs to a record merged into it goes back with that
+    // record if the merge is undone, so the mark goes with the entry (RV-12).
+    let owner = detail
+        .get("records")
+        .and_then(Value::as_array)
+        .and_then(|records| match records.as_slice() {
+            [one] => ids::uuid(one.as_str()?),
+            _ => None,
+        });
+    Some((kind, owner.unwrap_or(patient), entry, version))
 }
 
 /// Mark the version that this audit row says was written, in its transaction.
@@ -156,6 +166,24 @@ impl Marks {
         Ok(marks)
     }
 
+    /// Those of one entry, whoever it belongs to.
+    async fn of_entry(db: &PgPool, entry: &str) -> Result<Marks, StoreError> {
+        let versions: Vec<i32> =
+            sqlx::query_scalar("SELECT version FROM unseen_writes WHERE entry_id = $1::uuid")
+                .bind(entry)
+                .fetch_all(db)
+                .await
+                .map_err(db_err)?;
+        let entries = versions
+            .into_iter()
+            .map(|v| (entry.to_string(), i64::from(v)))
+            .collect();
+        Ok(Marks {
+            entries,
+            statements: BTreeSet::new(),
+        })
+    }
+
     fn is_empty(&self) -> bool {
         self.entries.is_empty() && self.statements.is_empty()
     }
@@ -176,10 +204,14 @@ impl Marks {
                     .get("id")
                     .and_then(Value::as_str)
                     .map(str::to_ascii_lowercase);
+                // In FHIR the statement of "no known allergies" is a resource of its own.
+                let stated = id
+                    .as_ref()
+                    .is_some_and(|id| id.starts_with(NO_KNOWN_ALLERGIES_ID));
                 let is = |version: Option<i64>| {
-                    id.clone()
-                        .zip(version)
-                        .is_some_and(|k| self.entries.contains(&k))
+                    id.clone().zip(version).is_some_and(|k| {
+                        self.entries.contains(&k) || (stated && self.statements.contains(&k.1))
+                    })
                 };
                 let mut any = false;
                 if is(entry.get("version").and_then(Value::as_i64)) {
@@ -219,6 +251,16 @@ impl Marks {
     }
 }
 
+/// The entry that a FHIR read by its own id is of (`Condition/{id}`, `Device/{id}`): the address names no patient, and an R5
+/// `Device` does not either (RV-13).
+fn entry_of(path: &str) -> Option<String> {
+    let mut parts = path.strip_prefix("/fhir/")?.split('/').skip(1);
+    let (kind, id, rest) = (parts.next()?, parts.next()?, parts.next());
+    (kind != "Patient" && rest.is_none())
+        .then(|| ids::uuid(id))
+        .flatten()
+}
+
 /// The patient whose record a read is about: the one in the path, or a FHIR search's `patient`.
 fn patient_of(path: &str, query: Option<&str>) -> Option<String> {
     crate::write_answers::patient_in(path).or_else(|| {
@@ -229,24 +271,39 @@ fn patient_of(path: &str, query: Option<&str>) -> Option<String> {
     })
 }
 
+/// What a read is of.
+enum About {
+    /// One patient's record, or a part of it.
+    Patient(String),
+    /// One entry, by its own id.
+    Entry(String),
+}
+
 /// The layer. It runs inside the `ETag` layer, so a reader who holds the answer without the mark is not told that nothing
 /// changed. An answer that cannot say what it must is not given.
 pub async fn mw(State(db): State<PgPool>, req: Request, next: Next) -> Response {
-    let patient = req
-        .method()
-        .is_safe()
-        .then(|| patient_of(req.uri().path(), req.uri().query()))
-        .flatten();
+    let about = if req.method().is_safe() {
+        let path = req.uri().path();
+        patient_of(path, req.uri().query())
+            .map(About::Patient)
+            .or_else(|| entry_of(path).map(About::Entry))
+    } else {
+        None
+    };
     let res = next.run(req).await;
     let json = res
         .headers()
         .get(header::CONTENT_TYPE)
         .and_then(|t| t.to_str().ok())
         .is_some_and(|t| t.contains("json"));
-    let Some(patient) = patient.filter(|_| res.status().is_success() && json) else {
+    let Some(about) = about.filter(|_| res.status().is_success() && json) else {
         return res;
     };
-    let marks = match Marks::load(&db, &patient).await {
+    let marks = match &about {
+        About::Patient(id) => Marks::load(&db, id).await,
+        About::Entry(id) => Marks::of_entry(&db, id).await,
+    };
+    let marks = match marks {
         Ok(marks) => marks,
         Err(e) => return ApiError::from(&e).into_response(),
     };
@@ -275,6 +332,7 @@ mod tests {
 
     const P: &str = "0c4f1e2a-0000-4000-8000-0000000006c1";
     const A: &str = "0c4f1e2a-0000-4000-8000-0000000006c2";
+    const B: &str = "0c4f1e2a-0000-4000-8000-0000000006c3";
 
     fn row(resource: &str, detail: Value) -> Event {
         let mut e = Event::new(Action::Create, "nurse");
@@ -308,6 +366,25 @@ mod tests {
             None
         );
         assert_eq!(one("Tasks", json!({ "task": A, "version": 2 })), None);
+        // An entry on a record merged into the opened one is marked with the record it is on.
+        let of_merged = json!({ "entry": A, "version": 2, "records": [B] });
+        assert_eq!(
+            one("Condition", of_merged),
+            Some(("Condition", B.into(), A.into(), 2))
+        );
+    }
+
+    #[test]
+    fn a_fhir_read_by_id_is_about_that_entry() {
+        for release in ["R4", "R5"] {
+            let path = |rest: &str| entry_of(&format!("/fhir/{release}/{rest}"));
+            assert_eq!(path(&format!("Condition/{A}")).as_deref(), Some(A));
+            assert_eq!(path(&format!("Device/{A}")).as_deref(), Some(A));
+            assert_eq!(path(&format!("Patient/{A}")), None);
+            assert_eq!(path("Condition"), None);
+            assert_eq!(path("Condition/x"), None);
+        }
+        assert_eq!(entry_of(&format!("/api/tasks/{A}")), None);
     }
 
     #[test]
@@ -326,6 +403,15 @@ mod tests {
         );
         let mut later = json!({ "id": A, "version": 3, "statement": { "version": 2 } });
         assert!(!marks.put(&mut later));
+
+        // The FHIR resource that states "no known allergies": its writer could not see whether there were any (RV-13).
+        let none = |version: &str| {
+            json!({ "resourceType": "AllergyIntolerance", "id": format!("{NO_KNOWN_ALLERGIES_ID}{P}"),
+                "meta": { "versionId": version } })
+        };
+        let (mut unseen, mut seen) = (none("1"), none("2"));
+        assert!(marks.put(&mut unseen) && !marks.put(&mut seen));
+        assert_eq!(unseen["meta"]["tag"][0]["code"], TAG);
 
         let mut bundle = json!({ "resourceType": "Bundle", "entry": [
             { "resource": { "resourceType": "Observation", "id": A, "meta": { "versionId": "2" } } },

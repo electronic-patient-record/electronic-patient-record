@@ -163,16 +163,24 @@ pub fn retracted_to_fhir(
     .map(Some)
 }
 
-/// The statement "no known allergies" as an `AllergyIntolerance`. Call it only while the summary
+/// How the id of the statement "no known allergies" starts; the patient's id follows.
+pub const NO_KNOWN_ALLERGIES_ID: &str = "no-known-allergies-";
+
+/// The statement "no known allergies" as an `AllergyIntolerance`, with its own version. Call it only while the summary
 /// is `NoKnown`: a withdrawn or outdated statement must not be exported.
 ///
 /// # Errors
 ///
 /// A message when the typed model refuses the result.
-pub fn no_known_allergies(patient: &str, asserted_at: &str) -> Result<Resource, String> {
+pub fn no_known_allergies(
+    patient: &str,
+    asserted_at: &str,
+    version: i32,
+) -> Result<Resource, String> {
     parse(json!({
         "resourceType": "AllergyIntolerance",
-        "id": format!("no-known-allergies-{patient}"),
+        "id": format!("{NO_KNOWN_ALLERGIES_ID}{patient}"),
+        "meta": { "versionId": version.to_string() },
         "clinicalStatus": status_coding(CLINICAL_STATUS, "active"),
         "verificationStatus": status_coding(VERIFICATION_STATUS, "confirmed"),
         "code": {
@@ -351,7 +359,7 @@ mod tests {
 
     #[test]
     fn the_none_known_statement_is_a_confirmed_snomed_concept() {
-        let j = json_of(&no_known_allergies("P1", "2026-10-21T09:30:00Z").unwrap());
+        let j = json_of(&no_known_allergies("P1", "2026-10-21T09:30:00Z", 3).unwrap());
         assert_eq!(j["code"]["coding"][0]["code"], NO_KNOWN_ALLERGY);
         assert_eq!(j["verificationStatus"]["coding"][0]["code"], "confirmed");
         // The concept id the export uses is itself a valid SCTID naming a concept.

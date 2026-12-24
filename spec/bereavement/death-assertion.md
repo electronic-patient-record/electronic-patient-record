@@ -111,7 +111,7 @@ Decided as OQ-BV3: the matcher's `Patient` has `death_date` as weak evidence (ma
 | Confirmed, with one date | `deceasedDateTime`, as precise as it was given |
 | Confirmed, with no date or dates that disagree | `deceasedBoolean: true` |
 
-An unconfirmed report is not `deceased[x]` because any other system takes that as a fact, and a wrong report would spread to it. A patient and a proxy are not told, on any route. A failed look answers 500 rather than leaving the element out, which would read as nothing reported.
+An unconfirmed report is not `deceased[x]` because any other system takes that as a fact, and a wrong report would spread to it. A patient and a proxy are not told, on any route. A failed look answers 500 rather than leaving the element out, which would read as nothing reported. **When the patient's refusal closes the answer about a death to the caller, the resource has neither the element nor the tag (RV-7, 2026-12-24)**: on read, search, `$match` and the answer to an update, in R4 and R5, as `GET …/death` is a 403. FHIR has no word here for "withheld", so such a reader cannot tell it from nothing reported; whether the resource should say that something is kept back is for the Clinical Safety Officer (H-046).
 
 A `Patient` write cannot report, change or retract a death, because a report has an author and a reason. A write with `deceased[x]` gets a 422 that names the report route. The exception is an update that sends back exactly what a read gave, which changes nothing about the death, so that a client that reads, edits and writes keeps working. Leaving the element out of an update changes nothing either.
 
