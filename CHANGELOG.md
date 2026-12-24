@@ -2,6 +2,13 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-24 - Two records that the service refused and should not (RV-15, RV-16)
+
+- **Fixed:** "Record that they were told" answered 422 for a refusal with dates recorded before 23 December, because it had no time zone. A change that says only whether the patient was told is now taken, and the dates stay as they were. Any other change of such a refusal still asks for the zone.
+- **Fixed:** a proxy's next period can be recorded before the present one ends, if it starts after it. The rule looked at the dates and not at the end of the terms, and refused it as a second relationship.
+- **Clinical risk:** H-107 and H-011: controls added, no rating changed. No access is wider: one relationship of a kind is in force at a time, as before.
+- **Not done / not verified:** the page has no button that renews a proxy; the administrator fills in the form again, with a first day.
+
 ## 2026-12-24 - The access page says when a refusal or a relationship has lapsed (RV-14)
 
 - **Fixed:** a refusal, a care relationship or a proxy whose last day had passed was still shown as "In force", to staff and to the patient, although the service no longer applied it. It now says that it has lapsed, or that it is not yet in force, by the day in the time zone kept with it. The days of a consent as a whole are shown; only those of its provisions were.

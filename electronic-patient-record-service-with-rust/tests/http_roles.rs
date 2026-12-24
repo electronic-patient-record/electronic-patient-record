@@ -16,6 +16,7 @@ use authentication_verifier::test_idp::{AUDIENCE, REALM, TestIdp};
 use axa_test::prelude::request_with;
 use axum::http::{HeaderName, HeaderValue, StatusCode};
 use electronic_patient_record::app::App;
+use electronic_patient_record::pool::Pool;
 use electronic_patient_record_matcher::{HumanName, Patient};
 use serde_json::{Value, json};
 
@@ -85,7 +86,7 @@ async fn roles_consent_and_break_glass_through_the_router() {
     let patient_sub = uuid::Uuid::new_v4().to_string();
     let themselves = token("patient", &patient_sub);
 
-    request_with::<App, _, _>(&settings, |server, _ctx| async move {
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
         let (h, v) = bearer(&admin);
         let family = tag("roles");
         let born = dob();
@@ -509,6 +510,47 @@ async fn roles_consent_and_break_glass_through_the_router() {
             let listed = listed["consents"].as_array().unwrap();
             assert_eq!(listed.len(), expected, "{purpose}: {listed:?}");
             assert!(listed.iter().any(|c| c["patient_id"] == json!(away)));
+        }
+
+        // One recorded with a day before its zone was asked can still be marked as explained, and not otherwise changed (RV-15).
+        let old: String = sqlx::query_scalar(
+            "INSERT INTO consent_versions (consent_id, version, patient_id, author, status, body)
+                 VALUES (gen_random_uuid(), 1, $1::uuid, 'old', 'active', $2) RETURNING consent_id::text",
+        )
+        .bind(&keep)
+        .bind(json!({ "status": "active", "period": { "end": "2090-01-01" },
+            "provisions": [{ "effect": "deny", "purposes": ["payment"] }] }))
+        .fetch_one(&ctx.pool())
+        .await
+        .unwrap();
+        let mut as_read = server
+            .get(&format!("/api/patients/{keep}/consents"))
+            .add_header(h.clone(), v.clone())
+            .add_header(
+                HeaderName::from_static("x-purpose-of-use"),
+                HeaderValue::from_static("operations"),
+            )
+            .await
+            .json::<Value>()["consents"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == json!(old))
+            .expect("the old consent")["consent"]
+            .clone();
+        as_read["writing_explained"] = json!("yes");
+        let mut wider = as_read.clone();
+        wider["provisions"][0]["purposes"] = json!([]);
+        for (body, expected) in [
+            (wider, StatusCode::UNPROCESSABLE_ENTITY),
+            (as_read, StatusCode::OK),
+        ] {
+            let changed = server
+                .put(&format!("/api/patients/{keep}/consents/{old}"))
+                .add_header(h.clone(), v.clone())
+                .json(&json!({ "consent": body, "expected_version": 1 }))
+                .await;
+            assert_eq!(changed.status_code(), expected, "{}", changed.text());
         }
 
         // Withdrawing the refusal opens the surviving record, so its log says so as well (RV-9).

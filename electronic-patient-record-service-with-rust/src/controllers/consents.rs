@@ -250,7 +250,13 @@ pub(super) async fn update(
     {
         return r.into_response();
     }
-    let problems = consent::validate(&request.consent);
+    let mut problems = consent::validate(&request.consent);
+    // A record from before a rule may still be marked as explained to the patient (RV-15). A stale version is refused below.
+    if !problems.is_empty()
+        && let Ok(before) = store::current(&ctx.pool(), &patient, &consent_id).await
+    {
+        problems = consent::validate_change(&request.consent, &before.consent);
+    }
     if !problems.is_empty() {
         return invalid(&problems);
     }

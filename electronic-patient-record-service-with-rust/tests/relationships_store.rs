@@ -437,6 +437,25 @@ async fn one_that_is_over_or_does_not_overlap_is_not_in_the_way() {
     };
     make(proxy(now - 60)).await.unwrap();
     make(proxy(now + 86_400)).await.unwrap();
+    // The next one can be recorded before this one ends, if it starts after it (RV-16).
+    let ahead = |days: i64| RelationshipRecord {
+        period: Some(Period {
+            start: Some(
+                jiff::Timestamp::from_second(now + days * 86_400)
+                    .unwrap()
+                    .strftime("%Y-%m-%d")
+                    .to_string(),
+            ),
+            end: None,
+            time_zone: Some("UTC".into()),
+        }),
+        ..proxy(now + 60 * 86_400)
+    };
+    match make(ahead(0)).await {
+        Err(StoreError::BadQuery(m)) => assert!(m.contains("already has"), "{m}"),
+        other => panic!("{other:?}"),
+    }
+    make(ahead(3)).await.unwrap();
 }
 
 /// Two administrators at one moment.

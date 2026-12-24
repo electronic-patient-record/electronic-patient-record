@@ -180,22 +180,21 @@ fn proxy_allows(r: &RelationshipRecord, scope: Option<Scope>, now: i64) -> bool 
 }
 
 /// Whether two active relationships of one person and kind could both be in force at some moment from `now` on. One whose
-/// period is over, or whose proxy terms have run out, is not in the way though nobody ended it. A date that cannot be
+/// period is over, or whose proxy terms have run out, is not in the way though nobody ended it; nor is one that is over by
+/// then in the way of another that starts later, so a proxy's renewal can be recorded ahead (RV-16). A date that cannot be
 /// read may be any date, so it overlaps.
 #[must_use]
 pub fn overlap(a: &RelationshipRecord, b: &RelationshipRecord, now: i64) -> bool {
     // Only an end that is past is over; a start to come is not.
     let ended_by = |r: &RelationshipRecord, at: i64| {
-        r.period.as_ref().is_some_and(|p| {
-            let end = Period {
-                start: None,
-                ..p.clone()
-            };
-            in_period(Some(&end), at) == Some(false)
-        })
-    };
-    let over = |r: &RelationshipRecord| {
-        r.proxy.as_ref().is_some_and(|t| t.expires_at <= now) || ended_by(r, now)
+        r.proxy.as_ref().is_some_and(|t| t.expires_at <= at)
+            || r.period.as_ref().is_some_and(|p| {
+                let end = Period {
+                    start: None,
+                    ..p.clone()
+                };
+                in_period(Some(&end), at) == Some(false)
+            })
     };
     // The two may give their days in different zones, so it is asked at the moment the other starts.
     let before = |first: &RelationshipRecord, second: &RelationshipRecord| {
@@ -206,7 +205,7 @@ pub fn overlap(a: &RelationshipRecord, b: &RelationshipRecord, now: i64) -> bool
             .flatten()
             .is_some_and(|start| ended_by(first, start))
     };
-    !over(a) && !over(b) && !before(a, b) && !before(b, a)
+    !ended_by(a, now) && !ended_by(b, now) && !before(a, b) && !before(b, a)
 }
 
 /// Refuse a relationship that would stand beside another of the same person and kind: ending one would leave the other,

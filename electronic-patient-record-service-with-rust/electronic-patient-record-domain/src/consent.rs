@@ -296,6 +296,28 @@ pub fn period_problems(period: &Period, provision: Option<usize>, in_force: bool
     problems
 }
 
+/// Every problem with a change of `before` into `record`, or none if it may be stored: those of [`validate`], except that a
+/// change which only says whether the patient was told ([`WritingExplained`]) is not held to rules that came after the
+/// record did. A refusal recorded with dates before the zone was asked can so be marked as explained, as it stands (RV-15).
+#[must_use]
+pub fn validate_change(record: &ConsentRecord, before: &ConsentRecord) -> Vec<String> {
+    let only_told = ConsentRecord {
+        writing_explained: before.writing_explained,
+        ..record.clone()
+    } == *before;
+    if only_told {
+        told_problem(record).into_iter().collect()
+    } else {
+        validate(record)
+    }
+}
+
+/// Saying whether the patient was told is about a refusal.
+fn told_problem(record: &ConsentRecord) -> Option<String> {
+    (record.writing_explained != WritingExplained::NotSaid && refusals(record).is_none())
+        .then(|| "writing_explained is for a consent that refuses something".to_string())
+}
+
 /// Every problem with a record, or none if it may be stored.
 #[must_use]
 pub fn validate(record: &ConsentRecord) -> Vec<String> {
@@ -320,9 +342,7 @@ pub fn validate(record: &ConsentRecord) -> Vec<String> {
             "in_emergency and in_private are for a consent that refuses something".to_string(),
         );
     }
-    if record.writing_explained != WritingExplained::NotSaid && refusals(record).is_none() {
-        problems.push("writing_explained is for a consent that refuses something".to_string());
-    }
+    problems.extend(told_problem(record));
     if record.provisions.len() > MAX_PROVISIONS {
         problems.push(format!("at most {MAX_PROVISIONS} provisions"));
     }
@@ -832,6 +852,17 @@ mod tests {
             .is_empty()
         );
         assert!(validate(&with(Status::Active, Period::default())).is_empty());
+        // That the patient was told can be added to one from before (RV-15), and nothing else changed with it.
+        let old = with(Status::Active, days_in(None, day, None));
+        let mut told = old.clone();
+        told.writing_explained = WritingExplained::Yes;
+        assert!(validate_change(&told, &old).is_empty());
+        told.provisions[0].actors = vec!["nurse".into()];
+        assert_eq!(validate_change(&told, &old).len(), 1);
+        let permit = record(vec![provision(Effect::Permit)]);
+        let mut said = permit.clone();
+        said.writing_explained = WritingExplained::Yes;
+        assert_eq!(validate_change(&said, &permit).len(), 1);
         // The provision's own dates are held to it too.
         let mut p = provision(Effect::Deny);
         p.period = Some(days_in(None, day, None));
