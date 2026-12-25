@@ -6,7 +6,7 @@
   // API lets the reader list them.
   import { Busy } from "#lib/busy.svelte.js";
   import { siteWhenText } from "./access-log.js";
-  import { call } from "./api.js";
+  import { alreadyWritten, call } from "./api.js";
   import { handle } from "./answers.js";
   import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import { ltr, TEXT } from "./i18n.js";
@@ -184,10 +184,14 @@
         undefined,
         { idempotencyKey },
       );
-      sentNow.answered(res.status);
+      sentNow.answered(res.status, res.body);
       // Only the treating team decides not to tell (decided 2026-12-09): the service refuses anyone else, and the
       // form says why rather than a bare "not allowed". What was typed stays, so it can be recorded as told instead.
-      if (res.status === 403 && told !== "yes") {
+      if (
+        res.status === 403 &&
+        !alreadyWritten(res.status, res.body) &&
+        told !== "yes"
+      ) {
         message = TEXT.dcTreatingTeamOnly;
         return;
       }

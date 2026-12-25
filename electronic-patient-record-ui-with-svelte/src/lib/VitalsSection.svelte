@@ -311,7 +311,7 @@
         );
     // An answer about the patient the page has moved away from says nothing of this one.
     if (forId !== patientId) return;
-    if (isNew) sentNow.answered(res.status);
+    if (isNew) sentNow.answered(res.status, res.body);
     await handle(res, (m) => (message = m), {
       ok: {
         say: correcting ? TEXT.vitalCorrected : TEXT.vitalsSaved,

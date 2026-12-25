@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - Preserve the original minute while a write is pending (AD-40)
+
+- **Changed** Five forms retain Now on a pending 409. Disclosures honour an already-written reply before showing a refusal.
+- **Not verified** No live delayed replay or clinical review.
+
 ## 2026-12-25 - The service builds matcher 0.11.0 (AD-29)
 
 - **Changed (clinical):** a family name written two ways (`O'Brien` and `OBrien`, `Yıldız` and `Yildiz`) is one name in the duplicate check, in a comparison and in a merge. Such a pair scores higher. With no shared number it still goes to a person. With a shared verified number and a different given name it was sent to a person and is now offered as an automatic link, as any two records with one family name are.

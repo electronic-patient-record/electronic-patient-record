@@ -137,7 +137,7 @@
         { idempotencyKey },
       );
       if (forId !== patientId) return;
-      sentNow.answered(res.status);
+      sentNow.answered(res.status, res.body);
       await handle(res, (m) => (message = m), {
         ok: {
           say: TEXT.painSaved,
