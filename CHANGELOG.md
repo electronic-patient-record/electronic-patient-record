@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - Published: matcher 0.12.0
+
+- **Published (maintainer asked):** `electronic-patient-record-matcher` 0.12.0 on crates.io, from `570e7b30e`, after CI passed on it, the coverage gate included; the public site, with the figures of today in every locale.
+- **Clinical risk:** none: a record of what was published. The change is CQ-81, below.
+- **Not done / not verified:** the service still builds 0.11.0, because the maintainer's cargo settings make a new version wait two days. So no release of the service was made, and its changes since 0.6.0 (drill records, the "UNKNOWN" hospital number) are on `main` only. The crate was built from its package before it was sent and not installed from crates.io again.
+
 ## 2026-12-25 - Specified: middle names, and the name a person goes by (MN-1 to MN-5)
 
 - **Asked for by the maintainer.** [Middle names](spec/patient-identity/middle-names.md): in some regions people have a first name, a middle name and a family name, and go by the middle one. Middle names stay in the list of given names, in order, as in FHIR and HL7 v2; one new optional field on a name says what the person goes by. With it, what the matcher, the service, FHIR, HL7 v2 and the screens would do.
