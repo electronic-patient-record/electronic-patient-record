@@ -52,12 +52,15 @@ export default defineConfig({
     globals: true,
     coverage: {
       provider: "v8",
-      include: ["src/lib/**/*.ts"],
-      reporter: ["text-summary", "lcov"],
-      // Floors sit just under the figures measured on 2026-12-22 (lines 99.23, branches 95.36; 92.17 and 86.57 on
-      // 2026-10-30). A floor may rise; lowering one needs a written reason. Only these files are measured: the pages and
-      // components are reached by the browser tests, which measure nothing (AD-35).
-      thresholds: { lines: 98, branches: 94 },
+      include: ["src/lib/**/*.ts", "src/**/*.svelte"],
+      reporter: ["text-summary", "lcov", "json-summary"],
+      // Keep the existing TypeScript floors independent of the component and route figures (AD-45).
+      thresholds: {
+        "src/lib/**/*.ts": { lines: 98, branches: 94 },
+        // First measured 25 December 2026 at 51.87% and 26.51% of lines.
+        "src/lib/**/*.svelte": { lines: 50 },
+        "src/routes/**/*.svelte": { lines: 25 },
+      },
     },
   },
 });

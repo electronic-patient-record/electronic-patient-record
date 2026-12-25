@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - Separate library, component and route coverage (AD-45)
+
+- **Changed** The UI coverage gate checks for omitted screens and reports Vitest counts separately, retaining the TypeScript thresholds. Component and route line floors start at 50% and 25% against measurements of 51.87% and 26.51%.
+- **Not verified** Browser coverage and 99% across all projects remain outstanding.
+
 ## 2026-12-25 - Resolve review worklist destinations in one batch (AD-44)
 
 - **Changed** The store takes at most two queries per page and retains the merge depth guard.
