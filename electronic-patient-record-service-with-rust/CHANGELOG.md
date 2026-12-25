@@ -9,6 +9,8 @@ Changes are recorded, with what was not done or run, in the [repository changelo
 - **Fixed (clinical, H-021):** an HL7 message that gives only some of the given names on record ("Robert" for James Robert) no longer
   takes the others away (MN-5). The rest of the message is applied, and its audit row has `given_name_left_out`. A message that gives
   another given name and fewer of them than the record holds is refused and kept for a person; it was applied before.
+- **Changed (clinical, H-107, H-108):** `POST /api/patients/confirm` takes any one given name on record, or several that stand together,
+  where it took the first or all of them (MN-3). The other three parts must still agree.
 
 ## [0.6.0] - 2026-12-25
 

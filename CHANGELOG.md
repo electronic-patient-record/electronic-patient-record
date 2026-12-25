@@ -2,6 +2,14 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - A patient who gives their middle name is found when adding to a hidden record (MN-3, first part; H-107, H-108)
+
+- **Fixed (clinical):** when a patient refuses that their record is shown, staff type what the patient says of themselves, and the service answers match or no match. It took the first given name or all of them, so James Robert Smith, who says "Robert", was no match. Any one given name on record now agrees, or several that stand together.
+- **As before:** the family name, the birth date and the number must all agree with exactly one record, of a patient the writer treats. No match still says nothing more. A short form or an initial does not agree.
+- **Clinical risk:** H-107, a control. H-108, what remains: twins often share a middle name, so the number is what tells them apart. No rating or status was changed.
+- **Verified:** through the real router with login on, for somebody who treats the patient and somebody who does not. The tests failed on the old code.
+- **Not done / not verified:** the rest of MN-3, the name a person goes by. No screen changed, and the page was not opened in a browser. No clinician has reviewed it. Not in a release.
+
 ## 2026-12-25 - A hospital message with only the middle name keeps the first (MN-5, H-021)
 
 - **Fixed (clinical):** for James Robert Smith on record, a message that said "Robert Smith" left Robert as the only given name. Now given names that are only some of those on record, in any order, keep them all. The rest of the message, such as a new address or a report of death, is applied, and the audit row says that a name was left out.

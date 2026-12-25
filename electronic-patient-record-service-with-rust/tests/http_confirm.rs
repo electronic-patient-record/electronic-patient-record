@@ -105,6 +105,11 @@ async fn only_whoever_treats_the_patient_is_told_that_all_the_parts_agree() {
         let right = json!({ "family": family.to_uppercase(), "given": "Zoe", "birth_date": born,
             "identifier": format!("{HOSPITAL}|{number}") });
         assert_eq!(confirm(&treats, &right).await, matched);
+        // Known by the middle name, which is what the patient says (MN-3).
+        let mut by_middle = right.clone();
+        by_middle["given"] = json!("ann");
+        assert_eq!(confirm(&treats, &by_middle).await, matched);
+        assert_eq!(confirm(&stranger, &by_middle).await, no_match);
 
         // A nurse may change no identity and may record an entry: the refusal to show the patient says so to a screen, and
         // the entry is taken. Somebody who does not treat them is told nothing.
@@ -125,7 +130,7 @@ async fn only_whoever_treats_the_patient_is_told_that_all_the_parts_agree() {
         // One part that differs, a number nobody holds, and somebody who does not treat the patient: one answer.
         for (part, other) in [
             ("family", json!("Another")),
-            ("given", json!("Ann")),
+            ("given", json!("Olive")),
             ("birth_date", json!("1901-01-01")),
             ("identifier", json!(format!("{HOSPITAL}|{}", uuid::Uuid::new_v4().simple()))),
         ] {
@@ -164,10 +169,12 @@ async fn only_whoever_treats_the_patient_is_told_that_all_the_parts_agree() {
         .await
         .unwrap();
         let on_the_record: Vec<_> = rows.iter().filter(|(p, _)| p.is_some()).collect();
-        assert_eq!(on_the_record.len(), 1, "{rows:?}");
-        assert_eq!(on_the_record[0].0.as_deref(), Some(format!("Patient/{id}").as_str()));
+        assert_eq!(on_the_record.len(), 2, "{rows:?}");
+        for (patient, _) in on_the_record {
+            assert_eq!(patient.as_deref(), Some(format!("Patient/{id}").as_str()));
+        }
         let why: Vec<&str> = rows.iter().filter_map(|(_, d)| d["why"].as_str()).collect();
-        assert_eq!(why, ["differs", "differs", "differs", "nobody", "not_treating"]);
+        assert_eq!(why, ["not_treating", "differs", "differs", "differs", "nobody", "not_treating"]);
         let kept = format!("{rows:?}").to_lowercase();
         for said in [family.to_lowercase(), number.clone(), born.clone()] {
             assert!(!kept.contains(&said), "{said} is in the audit trail");
