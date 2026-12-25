@@ -6,7 +6,7 @@
 //! entered in error do not; telling the patient takes one off; the item is a pointer with no words; the count; only the
 //! clinical administrator reads it (403 for every other role tried, the patient included); the audit rows hold the count
 //! and no words; the day comes on the site's day, not the UTC day.
-//! Both steps follow active merges. Not covered here: a list that is cut short.
+//! Both steps follow active merges. A cut list keeps the oldest entries and resolves repeated patients.
 //!
 //! ```text
 //! DB_URL=postgres://loco:loco@localhost:5543/electronic_patient_record_test \
@@ -346,4 +346,48 @@ async fn the_day_to_look_again_comes_on_the_site_s_day() {
     assert!(at_kiritimati, "today at Kiritimati: the day has come there");
     let (_, at_pago_pago) = listed("Pacific/Pago_Pago", Some(pid)).await;
     assert!(!at_pago_pago, "a day or two ahead at Pago Pago: not yet");
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_full_page_resolves_repeated_sources_and_keeps_each_disclosure() {
+    use electronic_patient_record::{MIGRATOR, disclosures_store};
+    let pool = sqlx::PgPool::connect(&std::env::var("DB_URL").unwrap())
+        .await
+        .unwrap();
+    MIGRATOR.run(&pool).await.unwrap();
+    let mut tx = pool.begin().await.unwrap();
+    let ids: Vec<String> =
+        sqlx::query_scalar("SELECT gen_random_uuid()::text FROM generate_series(1,4)")
+            .fetch_all(&mut *tx)
+            .await
+            .unwrap();
+    for pair in ids[..3].windows(2) {
+        sqlx::query("INSERT INTO patient_link_versions(link_id, version, author, reason, source_patient_id, target_patient_id, status)
+                     VALUES (gen_random_uuid(), 1, 'fixture', 'same person', $1::uuid, $2::uuid, 'active')")
+            .bind(&pair[0]).bind(&pair[1]).execute(&mut *tx).await.unwrap();
+    }
+    sqlx::query("INSERT INTO disclosure_versions(disclosure_id, patient_id, version, author, state, basis, told, body)
+        SELECT gen_random_uuid(), CASE WHEN n % 2 = 0 THEN $1::uuid ELSE $2::uuid END, 1, 'fixture', 'recorded', 'law', 'no',
+            jsonb_build_object('review_on', to_char(date '0001-01-01' + n, 'YYYY-MM-DD'))
+        FROM generate_series(1,51) AS n")
+        .bind(&ids[0]).bind(&ids[3]).execute(&mut *tx).await.unwrap();
+    let page = disclosures_store::due(&mut *tx, jiff::civil::date(1, 3, 1))
+        .await
+        .unwrap();
+    assert!(page.more);
+    assert_eq!(page.len(), 50);
+    assert_eq!(
+        page.iter()
+            .map(|i| &i.disclosure_id)
+            .collect::<std::collections::HashSet<_>>()
+            .len(),
+        50
+    );
+    for (index, item) in page.iter().enumerate() {
+        let expected = if index % 2 == 0 { &ids[3] } else { &ids[2] };
+        assert_eq!(&item.patient_id, expected);
+    }
+    assert!(page.windows(2).all(|w| w[0].review_on < w[1].review_on));
+    tx.rollback().await.unwrap();
 }

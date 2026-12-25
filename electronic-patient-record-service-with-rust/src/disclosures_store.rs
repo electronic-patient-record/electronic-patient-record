@@ -283,21 +283,29 @@ pub async fn due(
     .fetch_all(&mut *db)
     .await
     .map_err(db_err)?;
-    let mut items = Vec::with_capacity(rows.len());
-    for row in rows {
-        let patient_id: String = row.try_get("patient_id").map_err(db_err)?;
-        let live = links::merged_into(&mut *db, &patient_id)
-            .await?
-            .unwrap_or(patient_id);
+    let page = Page::cut(rows, DUE_LIMIT);
+    let mut items = Vec::with_capacity(page.len());
+    for row in page.rows {
         items.push(DueDisclosure {
             disclosure_id: row.try_get("id").map_err(db_err)?,
-            patient_id: live,
+            patient_id: row.try_get("patient_id").map_err(db_err)?,
             version: row.try_get("version").map_err(db_err)?,
             review_on: row.try_get("review_on").map_err(db_err)?,
             told: row.try_get("told").map_err(db_err)?,
         });
     }
-    Ok(Page::cut(items, DUE_LIMIT))
+    // ANY matches each source once, even for several reviews on the same chart.
+    let ids: Vec<_> = items.iter().map(|i| i.patient_id.clone()).collect();
+    let destinations = links::merged_into_many(db, &ids).await?;
+    for item in &mut items {
+        if let Some(live) = destinations.get(&item.patient_id) {
+            item.patient_id.clone_from(live);
+        }
+    }
+    Ok(Page {
+        rows: items,
+        more: page.more,
+    })
 }
 
 /// How many disclosures are due a look.

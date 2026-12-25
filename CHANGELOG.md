@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - Resolve review worklist destinations in one batch (AD-44)
+
+- **Changed** The store takes at most two queries per page and retains the merge depth guard.
+- **Not verified** No deployment-scale latency benchmark.
+
 ## 2026-12-25 - Recover abandoned export jobs (AD-43)
 
 - **Changed** Workers may reclaim after 15 minutes. A superseded or expired worker cannot publish a file, log a failure or increment the failed count.
