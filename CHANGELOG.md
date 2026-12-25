@@ -37,6 +37,23 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Changed** Five forms retain Now on a pending 409. Disclosures honour an already-written reply before showing a refusal.
 - **Not verified** No live delayed replay or clinical review.
 
+## 2026-12-25 - Specified: middle names, and the name a person goes by (MN-1 to MN-5)
+
+- **Asked for by the maintainer.** [Middle names](spec/patient-identity/middle-names.md): in some regions people have a first name, a middle name and a family name, and go by the middle one. Middle names stay in the list of given names, in order, as in FHIR and HL7 v2; one new optional field on a name says what the person goes by. With it, what the matcher, the service, FHIR, HL7 v2 and the screens would do.
+- **Found, not fixed (H-021, MN-5):** a hospital message that sends only "Robert" for James Robert Smith replaces both given names, so James is gone from the current version. The earlier version keeps it.
+- **Found, not fixed:** adding to a hidden record takes the first given name or all of them, so a patient who gives the middle name is answered "no match" (MN-3).
+- **Clinical risk:** H-002 and H-021, what remains. No rating or status was changed, and nothing behaves differently.
+- **Not done / not verified:** nothing is built. The rules are proposals with four open questions (OQ-MN1 to OQ-MN4). Nobody who registers patients, and nobody from the regions named, has read it. No figure was found for how many people go by a middle name.
+
+## 2026-12-25 - Matcher: a given name that disagrees under one number goes to a person (CQ-81, AC-4)
+
+- **Decided by the maintainer:** two records with one verified national number, one birth date and one family name, and given names that are not alike, are always for a person to decide. They were offered as an automatic link, as twins would be when one was given the other's number.
+- **Changed (clinical), in the matcher only:** with a shared number, a given name below the usual minimum (0.85) gives `Review`, with the reason. A family name that changed by itself still links. A short form (`Bill`, `William`) or an initial alone is below the minimum, so these go to a person too.
+- **People known by a middle name:** each given name is compared with every one on the other record, so James Robert Smith, known as Robert, agrees where both records hold both names. Tests now hold this.
+- **Clinical risk:** H-001 and H-094, controls and what remains. No rating or status was changed. No code links two records by itself.
+- **Verified:** the new tests fail without the rule. The service's unit tests, with one for twins added for the trial, pass on the new matcher.
+- **Not done / not verified:** the service still builds matcher 0.11.0, without the rule. Twins whose given names differ by a letter (Kofi, Kofe) are still an automatic link under one number. How many more pairs go to a person was not measured. No clinician has reviewed it. The matcher's coverage gate could not finish on this machine (a missing tool); CI runs it.
+
 ## 2026-12-25 - The service builds matcher 0.11.0 (AD-29)
 
 - **Changed (clinical):** a family name written two ways (`O'Brien` and `OBrien`, `Yıldız` and `Yildiz`) is one name in the duplicate check, in a comparison and in a merge. Such a pair scores higher. With no shared number it still goes to a person. With a shared verified number and a different given name it was sent to a person and is now offered as an automatic link, as any two records with one family name are.

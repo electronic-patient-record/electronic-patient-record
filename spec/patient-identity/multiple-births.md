@@ -13,7 +13,7 @@ nearly the given name. Today nothing on a record says that there is a brother or
 
 | Today | Task |
 |---|---|
-| Twins who were given one national number are offered as an automatic link, though their given names have nothing in common | CQ-81 |
+| Twins who were given one national number are offered as an automatic link, though their given names have nothing in common (decided and in the matcher 2026-12-25, not yet in the service) | CQ-81 |
 | Two newborn twins with no number yet can be merged, if an administrator confirms | MT-3 |
 
 A marking lets the record say so, once, by a person who knows. FHIR gives the same purpose for its own field: "for
@@ -77,9 +77,9 @@ or says that two records are two people.
 
 Every rule reads the same in either direction. A temporary name ("Baby One") stays absent evidence when it is marked as temporary.
 
-**The marking cannot replace CQ-81.** It protects only records that somebody has marked, and at first none is. Two unmarked twins
-with one number are still an automatic link until the general rule is changed: under a shared number, a very different given name
-goes to a person. Both are recommended, CQ-81 first, because it is smaller and needs nobody to have typed anything.
+**The marking and CQ-81 do different things.** The marking protects only records that somebody has marked, and at first none is. CQ-81
+([decided 2026-12-25](index.md)) needs nobody to have typed anything: under a shared number, a very different given name goes to a
+person. It does not catch twins whose names differ by a letter, and the marking does.
 
 ## What the service does with it (proposed)
 

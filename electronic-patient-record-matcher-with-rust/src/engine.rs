@@ -516,9 +516,9 @@ impl MatchingEngine {
             // A family name alone may change (marriage); both names disagreeing suggests a
             // mistyped or reused number.
             let c = &self.config;
-            if given.is_some_and(|s| s < c.min_given_for_auto)
-                && family.is_some_and(|s| s < c.min_family_for_auto)
-            {
+            let given_low = given.filter(|s| *s < c.min_given_for_auto);
+            let family_low = family.is_some_and(|s| s < c.min_family_for_auto);
+            if given_low.is_some() && family_low {
                 conflicts.push(if national_shared {
                     ConflictCode::SameNationalNumberDifferentNames
                 } else {
@@ -543,6 +543,16 @@ impl MatchingEngine {
                 if sim.is_none() {
                     conflicts.push(ConflictCode::FieldUnavailable { field });
                 }
+            }
+            // A given name seldom changes, so one that disagrees by itself is for a person too: twins given one
+            // number share the family name and the birth date (CQ-81). Every given name on one record is compared with
+            // every one on the other, so somebody known by a middle name agrees where both records hold it.
+            if !family_low && let Some(s) = given_low {
+                conflicts.push(ConflictCode::FieldBelowMinimum {
+                    field: GuardField::GivenName,
+                    similarity: s,
+                    minimum: c.min_given_for_auto,
+                });
             }
             if !dob_conflict
                 && let Some(s) = dob

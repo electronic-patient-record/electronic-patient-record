@@ -507,7 +507,18 @@ fn a_family_name_exactly_at_the_minimum_still_counts_as_agreeing_when_the_given_
     let a = with_national_number(full("Smith", "Ann", "1980-03-14"));
     let b = with_national_number(full("Smith", "Zed", "1980-03-14"));
     let m = MatchingEngine::new(config).compare(&a, &b);
-    assert_eq!(m.decision, Decision::AutoLink, "{m:?}");
+    // The given name goes to a person by itself (CQ-81). The family name agrees, so it is not said that both differ.
+    assert_eq!(m.decision, Decision::Review, "{m:?}");
+    assert!(
+        matches!(
+            m.conflict_codes[..],
+            [ConflictCode::FieldBelowMinimum {
+                field: GuardField::GivenName,
+                ..
+            }]
+        ),
+        "{m:?}"
+    );
 }
 
 /// A date of death is weak evidence (OQ-BV3): it counts only when both records have one, it moves the

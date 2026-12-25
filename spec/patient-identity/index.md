@@ -9,6 +9,9 @@ Planned; nothing here is built yet unless stated. Source: [`../../plan.md`](../.
 **Specified 2026-12-25, not built:** [twins, triplets, quadruplets and more](multiple-births.md) — an explicit marking of a multiple birth on
 the identity record, with the number born and the order.
 
+**Specified 2026-12-25, not built:** [middle names, and the name a person goes by](middle-names.md) — for somebody who has a first name,
+a middle name and a family name, and is known by the middle one.
+
 ## A shared national health number (CQ-37, decided 2026-10-25)
 
 A shared valid national health number no longer links two records automatically on its own. Missing evidence is not agreement: if the given name, the family name or the birth date is absent on either record, the pair goes to Review and the matcher says which field is missing. A pair with all three present, no full-birth-date disagreement and not both names disagreeing still links; a family name that differs (marriage) does not block it. The decision was the maintainer's, taken on the recommendation to apply the project-wide rule here too; the Clinical Safety Officer has not reviewed it (H-001 stays `controlled-unreviewed`).
@@ -48,6 +51,17 @@ in a letter such as `ı` or `đ` (`Yıldız`, `Yildiz`) is one name, so the pair
 
 `links::tests::one_family_name_written_two_ways_is_judged_as_one_name` holds it, and fails on 0.10.1.
 
-**Open (CQ-81):** the same rule offers an automatic link for two people with one number, one birth date and one family name whose
-given names have nothing in common, as twins have when one was given the other's number. An
-[explicit marking](multiple-births.md) will help only for records that somebody has marked, so the general rule is still needed.
+## A given name that disagrees under one number (CQ-81, decided 2026-12-25; in the matcher, not yet in the service)
+
+Two people with one number, one birth date and one family name were offered as an automatic link though their given names had
+nothing in common, as twins have when one was given the other's number. The maintainer decided that such a pair always goes to a
+person. The Clinical Safety Officer, not yet named, has not reviewed it (AC-4 asked for that).
+
+- **The line** is the given name's usual minimum, 0.85. A short form or an initial alone is under it. A small difference of
+  spelling is not, so twins called Kofi and Kofe with one number are still offered as a link: the
+  [explicit marking](multiple-births.md) is what would catch them.
+- **A family name that changed by itself** still links, because family names change with marriage.
+- **Somebody known by a middle name** is not taken for somebody else where both records hold that name: each given name is compared
+  with every one on the other record.
+
+The service builds matcher 0.11.0, which does not have the rule. It comes with 0.12.0.

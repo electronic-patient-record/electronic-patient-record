@@ -9,7 +9,9 @@ FR-1.1 Compare two patients with an explainable score (partly built). FR-1.2 War
 registration; override needs a reason. FR-1.3 Merge and unmerge with provenance. FR-1.4 Search by name, birth date,
 identifier, phonetic name. FR-1.5 FHIR `Patient/$match`. FR-1.6 Mark a person as one of a multiple birth (twin,
 triplet, quadruplet and so on), with the number and order of birth, so that two of one birth are never taken for one person
-(specified, not built: [multiple births](patient-identity/multiple-births.md)).
+(specified, not built: [multiple births](patient-identity/multiple-births.md)). FR-1.7 Record a person's middle names and the
+name they go by, so that somebody known by a middle name is called by it and is not registered twice (specified, not built:
+[middle names](patient-identity/middle-names.md)).
 
 ### 6.2 Audit (AU-, M1)
 FR-2.1 One AuditEvent per access, hash-chained. FR-2.2 Auditor-only read API; denial audited.

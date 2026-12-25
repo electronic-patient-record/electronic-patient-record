@@ -32,6 +32,8 @@ mod phonetic;
 mod placeholders;
 #[path = "main/properties.rs"]
 mod properties;
+#[path = "main/shared_number_given_names.rs"]
+mod shared_number_given_names;
 #[path = "main/swap.rs"]
 mod swap;
 #[path = "main/temporary_identity.rs"]
