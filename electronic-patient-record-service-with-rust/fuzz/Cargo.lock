@@ -1059,27 +1059,24 @@ dependencies = [
 
 [[package]]
 name = "fhir"
-version = "4.2.11"
+version = "5.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ccdc25eb522343bb4ac0bd0f11f3749deaa4ea9b02b84d22fc3b8ef072ce08b3"
+checksum = "7a650e7150286c63a0c6c855b27580d009c2a1849446286316e442f44c647f50"
 dependencies = [
- "convert_case",
  "fhir-core",
  "fhir-derive-macros",
  "fhir-r4",
  "fhir-r5",
- "indoc",
  "serde",
  "serde_json",
- "serde_with",
  "vec1",
 ]
 
 [[package]]
 name = "fhir-core"
-version = "3.3.10"
+version = "3.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7c71a2a14980a959582bc577e1ec3cc4e80a3d8225861758e4c450ba5e2da4bf"
+checksum = "d414773a14e0357c6ae5e2718ac3918cb9a70fb9d98e8641663ac8cb85b5a8d7"
 dependencies = [
  "convert_case",
  "num-bigint 0.5.1",
@@ -1101,9 +1098,9 @@ dependencies = [
 
 [[package]]
 name = "fhir-r4"
-version = "4.2.7"
+version = "4.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "196736dc7bb341ff0a237570e184965a8c961969fab5b72ea6e7a08d60e5dc6f"
+checksum = "a0b485f358ca3f500da483e503cd13c08841f26ec045611f1ad4fe9c7b176bfd"
 dependencies = [
  "fhir-core",
  "fhir-derive-macros",
@@ -1115,9 +1112,9 @@ dependencies = [
 
 [[package]]
 name = "fhir-r5"
-version = "4.2.8"
+version = "4.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "13a457cba99e891badb231edc68027ca1427aa9c6a4d97146abe94e1b67fc585"
+checksum = "87416aa63b8251b7dc0489e4c5440570c45932e00994ab6a9f23f0e204f7e698"
 dependencies = [
  "convert_case",
  "fhir-core",
@@ -1677,15 +1674,6 @@ dependencies = [
  "hashbrown 0.17.2",
  "serde",
  "serde_core",
-]
-
-[[package]]
-name = "indoc"
-version = "2.0.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "76e7217d10630ccd0e2f599fb4093264334839c620648a103ac60b863438b05d"
-dependencies = [
- "rustversion",
 ]
 
 [[package]]
@@ -2957,13 +2945,14 @@ dependencies = [
 
 [[package]]
 name = "snomed"
-version = "0.62.1"
+version = "0.66.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4671f6392eb9a6ad7d746f9e648378dfd9c2321d48dff5654dab2451fe949b28"
+checksum = "8efb5b5d9addc3d1035ecb3544fdffaab037308e3a7179e67354be4e161283ac"
 dependencies = [
  "snomed-classify",
  "snomed-core",
  "snomed-ecl",
+ "snomed-fake",
  "snomed-fhir",
  "snomed-owl",
  "snomed-rf2",
@@ -2972,9 +2961,9 @@ dependencies = [
 
 [[package]]
 name = "snomed-classify"
-version = "0.62.1"
+version = "0.66.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a82e9c71ef6f9ead89196fbb01317ce497af6b344ad91bb7bf3c5ee5d2455b80"
+checksum = "9d492e55f3b697c43c49ad3ba7e72eb5065a06e956397d873272efa2c1b6d19a"
 dependencies = [
  "snomed-core",
  "snomed-owl",
@@ -2982,15 +2971,15 @@ dependencies = [
 
 [[package]]
 name = "snomed-core"
-version = "0.62.1"
+version = "0.66.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f99e464b95a384c30c6f39bf681007a9a933616030dd5c89281a1a9439984d8b"
+checksum = "895c973b0cb63978e1c44fbe92fd24455ab6c1c098cece7f94a9c1987c06b3d9"
 
 [[package]]
 name = "snomed-ecl"
-version = "0.62.1"
+version = "0.66.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "35e02ac40f3143b1a10f17a858a14e084b29d6b6514bb08dd7c14b30845257dd"
+checksum = "88a93af9f079042bfc95203c86e67da27c6ce4778f9d37e39a643c35131340ea"
 dependencies = [
  "snomed-core",
  "snomed-rf2",
@@ -2998,10 +2987,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "snomed-fhir"
-version = "0.62.1"
+name = "snomed-fake"
+version = "0.66.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9d6b6a049f569d6a22c48184a24597ab9147eaf4dbff759d60041a78f0667018"
+checksum = "af9053c329318391d513fcccd499f50833108281c6bf28f9f614ff304f32bfa3"
+dependencies = [
+ "snomed-classify",
+ "snomed-core",
+ "snomed-owl",
+ "snomed-rf2",
+]
+
+[[package]]
+name = "snomed-fhir"
+version = "0.66.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "35d8b4a0ad351d5bf8be43110e7e73938b9d76fd5f0e80c39a50a63a10ac2a67"
 dependencies = [
  "snomed-classify",
  "snomed-core",
@@ -3011,27 +3012,27 @@ dependencies = [
 
 [[package]]
 name = "snomed-owl"
-version = "0.62.1"
+version = "0.66.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1da03fcde63c03f38d94b49a9a37c5e30a488561f5ba9da8bf745a92ffdd7e7b"
+checksum = "cb3470de8f9cc2606efc4cf4ecf8a6e565f3306bd331ff6fd3a7abad3afc689a"
 dependencies = [
  "snomed-core",
 ]
 
 [[package]]
 name = "snomed-rf2"
-version = "0.62.1"
+version = "0.66.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "99dfcfd4854b5d9e91a4d165c944b56272917b1b2ec372c0e8b2e79a2fc1bc41"
+checksum = "ed1a33e59b392ac8e2501420b6bca3746f5303836ae9391c3964c6055271b8d4"
 dependencies = [
  "snomed-core",
 ]
 
 [[package]]
 name = "snomed-store"
-version = "0.62.1"
+version = "0.66.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f0398f03ff2e39192a9b88feeea6331d3497b45428af280c2c9b93e128cbb073"
+checksum = "03a481e649016f9357c22257594edc637a1e63537997ab863eecee0497fb3b37"
 dependencies = [
  "snomed-core",
  "snomed-rf2",

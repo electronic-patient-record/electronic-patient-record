@@ -28,6 +28,14 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none: build and framework. The full browser suite was run on it: 502 passed.
 - **Not done / not verified:** `vite` 8.4.6 (a day old), `typescript` 7, `@sveltia/i18n` 1.6.1 and `@lilydesignsystem/svelte-record-editor` 0.4.0 were not taken. The sign-in tests against a real Keycloak were not run here.
 
+## 2026-12-25 - The service builds fhir 5.0 and snomed 0.66
+
+- **Changed:** `fhir` 4.2.11 to 5.0.1 with `fhir-r4` and `fhir-r5` 4.3.0 and `fhir-core` 3.4.0; `snomed` 0.62.1 to 0.66.1 with its crates. No source change was needed, and the published description of the FHIR interface did not change. Takes the place of Dependabot #39.
+- **Not taken:** `fhir` 5.1.0. Its optional SQLite store asks for another `libsqlite3-sys` than `sqlx` 0.9 does, and cargo refuses the two together even with that feature off. `Cargo.toml` holds it at 5.0 and says why.
+- **Approved exception:** `snomed` was 20 hours old and the inner `fhir` crates 43; the maintainer approved skipping the two-day wait. No package of anybody else moved.
+- **Clinical risk:** none: the service's own rules decide what is written. No hazard row changed.
+- **Not done / not verified:** `snomed` ships no changelog; the service uses it only to read a concept's id, whose tests pass.
+
 ## 2026-12-24 - Published: service 0.5.0, domain 0.5.1, and the release on GitHub
 
 - **Published (maintainer asked):** `electronic-patient-record` 0.5.0 and `electronic-patient-record-domain` 0.5.1 on crates.io, from `54471ed73`, after CI passed on it; tag `v0.5.0`; the GitHub release, with component lists and the FHIR validator's report; the public site, with the figures of today. Cargo's two-day minimum was lifted for the publish command, for our own domain crate published a moment before; nothing else in the lock file moved.

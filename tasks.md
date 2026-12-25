@@ -60,7 +60,7 @@ site has the figures of the day. The matcher did not change and stays at 0.11.0.
 
 **Done that day:** the review findings RV-1 to RV-23, OF-1, SM-4, DX-5, AC-12, LC-28, and QA-2 for thirteen files.
 
-**Taken 2026-12-25** (the maintainer approved skipping the two-day wait): what the handoff below lists. **Next:** the rest of QA-2: 187 deliberate
+**Taken 2026-12-25** (the maintainer approved skipping the two-day wait): matcher 0.11.0, `axa` 0.29, `fhir` 5.0.1, `snomed` 0.66.1, SvelteKit 3.7. **Next:** the rest of QA-2: 187 deliberate
 faults in emergency access, merging and the HL7 reader were not tried, nor were the other files that `.cargo/mutants.toml` names.
 
 **Waiting for the maintainer:** who may create a drill record (EC-10); CQ-81, twins with one number; to make the two images

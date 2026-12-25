@@ -98,8 +98,10 @@ authentication-verifier = { version = "0.10.0", default-features = false, featur
 # R4 only (each release is ~135k generated lines).
 hl7 = "0.6.0"
 er7 = "0.5.3"
-fhir = { version = "4.2.11", default-features = false, features = ["r4", "r5"] }
-snomed = "0.62.0"
+# Not 5.1 yet: its optional SQLite store wants another `libsqlite3-sys` than sqlx 0.9, and cargo refuses the two together
+# even with the feature off.
+fhir = { version = "~5.0.1", default-features = false, features = ["r4", "r5"] }
+snomed = "0.66.1"
 
 [dev-dependencies]
 authentication-verifier = { version = "0.10.0", default-features = false, features = ["test-idp"] }
