@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - Include archived requests in both 30-day aggregates (AD-42)
+
+- **Changed** The two counts read the combined audit view with the existing date and outcome filters.
+- **Not verified** No deployment-scale report timing.
+
 ## 2026-12-25 - Preserve the HL7 silence alarm across archiving (AD-41)
 
 - **Changed** Feed health includes the last archived message.
