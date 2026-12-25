@@ -696,3 +696,38 @@ async fn a_checkpoint_whose_row_was_archived_since_is_looked_up_there() {
     );
     s.finish().await;
 }
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn an_archived_last_message_still_raises_the_silence_alarm() {
+    use electronic_patient_record::feed_health::{self, State, Thresholds};
+    let s = Scratch::new(None).await;
+    let now = jiff::Timestamp::now();
+    let assess = async |agent: &str| {
+        let facts = feed_health::facts(&s.db, agent, now).await.unwrap();
+        feed_health::assess(
+            now,
+            &jiff::tz::TimeZone::UTC,
+            &facts,
+            &Thresholds::default(),
+        )
+    };
+    s.exec(
+        "INSERT INTO audit_events(recorded_at, action, agent, resource_ref, digest)
+            VALUES (now() - interval '90 days', 'C', 'silent', 'Patient/hl7', 'fixture')",
+    )
+    .await;
+    let before = assess("silent").await;
+    assert_eq!(before.state, State::Critical);
+    // The initial partition extends through the end of the current month.
+    s.exec("SELECT audit_archive_before(now() + interval '2 months')")
+        .await;
+    assert_eq!(
+        s.n("SELECT count(*) FROM audit_events WHERE agent = 'silent'")
+            .await,
+        0
+    );
+    assert_eq!(assess("silent").await, before);
+    assert_eq!(assess("new").await.state, State::Unknown);
+    s.finish().await;
+}

@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - Preserve the HL7 silence alarm across archiving (AD-41)
+
+- **Changed** Feed health includes the last archived message.
+- **Not verified** No live HL7 sender or long-running monitoring deployment.
+
 ## 2026-12-25 - Complete disclosure reviews on the surviving chart (AD-39)
 
 - **Changed** Both disclosure steps follow current merge links and keep the source record and version checks.
