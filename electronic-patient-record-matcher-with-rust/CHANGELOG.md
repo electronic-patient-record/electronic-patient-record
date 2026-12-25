@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- **Changed decision, so a minor version:** with a shared verified number (or IHI), a given name below `min_given_for_auto` (0.85) sends the pair to `Review` with `field_below_minimum` for the given name. Before, only a given **and** a family name that both disagreed did, so `Sam` and `Olive` of one family name and one birth date were `AutoLink`, as twins given one number would be (the project's CQ-81 and AC-4). No type or function changed, and no score.
+- **Also to a person now, under a shared number:** a short form alone (`Bill`, `William`), an initial alone (`J`, `James`), and two people who share only a middle name (`Anna Maria`, `Eva Maria`).
+- **As before:** a family name that changed by itself still links; small differences of spelling (`Jane`, `Janet`) still link, so **twins whose given names are that alike are still `AutoLink` under one number**; when both names disagree the one conflict `same_national_number_different_names` says it. Somebody known by a middle name agrees where both records hold it, in either order.
+- **Not done / not verified:** how many more pairs go to a person was not measured. No clinician has reviewed the rule. The service builds 0.11.0 until it takes this version.
+
 ## [0.11.0] - 2026-12-23
 
 - **Changed decision, so a minor version:** the fix below lets more pairs reach `AutoLink`. No type or function changed.

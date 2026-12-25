@@ -69,8 +69,13 @@ values** (ID-1 asks for a 200-pair labelled corpus before they are trusted).
 - A **shared valid national health number** (the identifier system `NATIONAL_NUMBER_SYSTEM`, the one FHIR URI real records carry for it) gives score 1.0 and `AutoLink`, unless
   any of these holds, which gives `Review` with a conflict for each:
   - the birth dates contradict on any component both carry (year, month or day — including partial dates such as `1980` vs `1990-05-01` or `1980-03` vs `1980-09-14`), or a partial birth date falls below `min_birth_date_for_auto`;
-  - both the given and the family name are below their auto-link minimums (a family name alone may change, as on
-    marriage; both disagreeing suggests a mistyped or reused number);
+  - the given name is below `min_given_for_auto` (`FieldBelowMinimum`, CQ-81, decided by the maintainer 2026-12-25): twins who
+    were given one number share the family name and the birth date, and only the given name tells them apart. A short form
+    (`Bill`, `William`) and an initial alone score 0.8, so they go to a person too. **A family name alone may still change, as on
+    marriage.** Every given name on one record is compared with every one on the other, so somebody known by a middle name
+    agrees where both records hold it;
+  - both the given and the family name are below their auto-link minimums (`SameNationalNumberDifferentNames`, in place of the
+    conflict above): both disagreeing suggests a mistyped or reused number;
   - the given and family names appear swapped (`NamesSwapped`) or one record carries an extra unmatched given name (`ExtraGivenName`);
   - the given name, the family name or the birth date is absent on either record (`FieldUnavailable`, one per
     missing field): missing evidence is not agreement, as for every other pair (CQ-37, decided 2026-10-25). A
