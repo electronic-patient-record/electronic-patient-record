@@ -8,6 +8,11 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none: a record of what was published. The change is CQ-81, below.
 - **Not done / not verified:** the service still builds 0.11.0, because the maintainer's cargo settings make a new version wait two days. So no release of the service was made, and its changes since 0.6.0 (drill records, the "UNKNOWN" hospital number) are on `main` only. The crate was built from its package before it was sent and not installed from crates.io again.
 
+## 2026-12-25 - Show Rust coverage denominators (AD-45)
+
+- **Changed** Both Rust gates show the tool version and LCOV line counts. The matcher measured 1,178 of 1,196 lines locally with the kache wrapper disabled. All existing floors remain in place.
+- **Not verified** No fresh service coverage measurement or cross-platform comparison.
+
 ## 2026-12-25 - Separate library, component and route coverage (AD-45)
 
 - **Changed** The UI coverage gate checks for omitted screens and reports Vitest counts separately, retaining the TypeScript thresholds. Component and route line floors start at 50% and 25% against measurements of 51.87% and 26.51%.

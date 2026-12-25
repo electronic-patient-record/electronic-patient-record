@@ -19,10 +19,10 @@ case "${1:-}" in
     : "${DB_URL:?names the database for the tests that need one}"
     # The same seed and the same tests as the service-database gate, and the ones that need no database.
     export EPR_CHAOS_SEED="${EPR_CHAOS_SEED:-20261028}"
-    cargo llvm-cov --locked --workspace --lcov --output-path lcov.info --fail-under-lines 96 -- \
+    sh ../scripts/coverage-lines.sh 96 --workspace -- \
       --include-ignored --test-threads=1 --skip fhir_validator_
     ;;
-  "") cargo llvm-cov --locked --workspace --lib --lcov --output-path lcov.info --fail-under-lines 57 ;;
+  "") sh ../scripts/coverage-lines.sh 57 --workspace --lib ;;
   *)
     echo "usage: $0 [--database]" >&2
     exit 2
