@@ -112,7 +112,7 @@ pub async fn list_with_merged(
     Ok(all)
 }
 
-/// The current version of one disclosure on one patient record.
+/// The current version of a disclosure on this chart, including its merged records.
 ///
 /// # Errors
 ///
@@ -127,12 +127,13 @@ pub async fn current(
     else {
         return Err(StoreError::NotFound);
     };
+    let linked = links::linked_ids(&mut *conn, &patient_id).await?;
     let row = sqlx::query(AssertSqlSafe(format!(
         "SELECT {COLUMNS} FROM disclosure_current
-                 WHERE disclosure_id = $1::uuid AND patient_id = $2::uuid"
+                 WHERE disclosure_id = $1::uuid AND patient_id = ANY($2::uuid[])"
     )))
     .bind(disclosure_id)
-    .bind(patient_id)
+    .bind(linked)
     .fetch_optional(&mut *conn)
     .await
     .map_err(db_err)?
@@ -176,6 +177,8 @@ pub async fn step(
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let mut tx = conn.begin().await.map_err(db_err)?;
     let db = &mut *tx;
+    // Keep a reversal from changing which records belong to the chart during this step.
+    links::lock(&mut *db).await?;
     let now = current(&mut *db, patient_id, disclosure_id).await?;
     if now.version != expected_version {
         return Err(StoreError::Conflict {

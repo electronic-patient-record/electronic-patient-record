@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - Complete disclosure reviews on the surviving chart (AD-39)
+
+- **Changed** Both disclosure steps follow current merge links and keep the source record and version checks.
+- **Not verified** No clinician review or live browser session.
+
 ## 2026-12-25 - Preserve the original minute while a write is pending (AD-40)
 
 - **Changed** Five forms retain Now on a pending 409. Disclosures honour an already-written reply before showing a refusal.

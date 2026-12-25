@@ -349,6 +349,7 @@ async fn write_step(
     .await
     {
         Ok(stored) => {
+            let opened = patient.to_ascii_lowercase();
             if let Err(r) = audit_resource(
                 &mut *tx,
                 agent,
@@ -357,9 +358,9 @@ async fn write_step(
                     outcome: 0,
                     purpose,
                     resource: "Disclosure",
-                    patient_id: Some(&stored.patient_id),
+                    patient_id: Some(&opened),
                 },
-                detail(&stored),
+                super::common::with_records(detail(&stored), &opened, [stored.patient_id.as_str()]),
             )
             .await
             {

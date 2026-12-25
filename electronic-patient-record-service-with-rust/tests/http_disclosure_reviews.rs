@@ -6,7 +6,7 @@
 //! entered in error do not; telling the patient takes one off; the item is a pointer with no words; the count; only the
 //! clinical administrator reads it (403 for every other role tried, the patient included); the audit rows hold the count
 //! and no words; the day comes on the site's day, not the UTC day.
-//! Not covered: a disclosure on a record merged away, and a list that is cut short.
+//! Both steps follow active merges. Not covered here: a list that is cut short.
 //!
 //! ```text
 //! DB_URL=postgres://loco:loco@localhost:5543/electronic_patient_record_test \
@@ -187,6 +187,45 @@ async fn the_clinical_administrator_alone_sees_disclosures_due_a_look() {
             .await;
         assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
         assert_eq!(mine(&list().await), vec![newer.clone()]);
+
+        // AD-39. A worklist points at the survivor, while the disclosure stays on its source.
+        use electronic_patient_record::{links, patients_store};
+        let db = ctx.pool();
+        let person = patients_store::current(&db, &pid).await.unwrap().patient;
+        let copy = async || patients_store::create_as(&db, "test", None, &person, true).await.unwrap().id;
+        let middle = copy().await;
+        let live = copy().await;
+        let mark = async |chart: &str| server.post(&format!("/api/patients/{chart}/disclosures/{newer}/entered-in-error"))
+            .add_header(admin.0.clone(), admin.1.clone())
+            .json(&json!({"expected_version": 1, "reason": "wrong entry"})).await.status_code();
+        assert_eq!(mark(&live).await, StatusCode::NOT_FOUND);
+        let mut tx = db.begin().await.unwrap();
+        links::merge(&mut *tx, &middle, &pid, "admin", "same person").await.unwrap();
+        links::merge(&mut *tx, &live, &middle, "admin", "same person").await.unwrap();
+        tx.commit().await.unwrap();
+        let page = list().await;
+        assert!(page["items"].as_array().unwrap().iter().any(|i|
+            i["disclosure_id"] == newer && i["patient_id"] == live));
+        let before = electronic_patient_record::disclosures_store::due_count(&db, electronic_patient_record::site::today()).await.unwrap();
+        let r = server.post(&format!("/api/patients/{live}/disclosures/{newer}/told"))
+            .add_header(admin.0.clone(), admin.1.clone())
+            .json(&json!({"expected_version": 1, "told_at": "2026-12-05T09:00:00Z"})).await;
+        assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+        assert_eq!(r.json::<Value>()["patient_id"], pid);
+        assert_eq!(mark(&live).await, StatusCode::CONFLICT);
+        assert_eq!(electronic_patient_record::disclosures_store::due_count(&db, electronic_patient_record::site::today()).await.unwrap(), before - 1);
+        let detail: Value = sqlx::query_scalar("SELECT detail FROM audit_events_all WHERE patient_ref = $1 AND detail->>'disclosure' = $2 AND action = 'U' AND outcome = 0")
+            .bind(format!("Patient/{live}")).bind(&newer).fetch_one(&db).await.unwrap();
+        assert_eq!(detail["records"], json!([pid]));
+        let mut tx = db.begin().await.unwrap();
+        links::unmerge(&mut *tx, &live, &middle, "admin", "different people").await.unwrap();
+        tx.commit().await.unwrap();
+        assert_eq!(mark(&live).await, StatusCode::NOT_FOUND);
+        let r = server.post(&format!("/api/patients/{middle}/disclosures/{ahead}/entered-in-error"))
+            .add_header(admin.0.clone(), admin.1.clone())
+            .json(&json!({"expected_version": 1, "reason": "wrong entry"})).await;
+        assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
+        assert_eq!(r.json::<Value>()["patient_id"], pid);
 
         let rows = sqlx::query(
             "SELECT detail::text AS d FROM audit_events_all WHERE resource_ref = 'DisclosureReviews'",
