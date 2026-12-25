@@ -2,6 +2,15 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - The service builds matcher 0.11.0 (AD-29)
+
+- **Changed (clinical):** a family name written two ways (`O'Brien` and `OBrien`, `Yıldız` and `Yildiz`) is one name in the duplicate check, in a comparison and in a merge. Such a pair scores higher. With no shared number it still goes to a person. With a shared verified number and a different given name it was sent to a person and is now offered as an automatic link, as any two records with one family name are.
+- **Corrected:** the notes of 23 December said that these pairs went to a person because the family name fell under the minimum. That holds only without a shared number, or when the given name differs too.
+- **Found, not fixed:** CQ-81. Two records with one number, birth date and family name are offered as an automatic link when their given names have nothing in common, as twins given one number would be. It is older than this version.
+- **Approved exception:** the version was 33 hours old; the maintainer approved skipping the two-day wait.
+- **Clinical risk:** H-001 and H-002. H-001: the control "twins never AutoLink" is qualified, and CQ-81 is open. No rating or status was changed. No code links two records by itself.
+- **Not done / not verified:** how many pairs change decision was not measured on real data. No clinician, and no speaker of these languages, has reviewed it. The new test failed on 0.10.1 and passes on 0.11.0.
+
 ## 2026-12-24 - Published: service 0.5.0, domain 0.5.1, and the release on GitHub
 
 - **Published (maintainer asked):** `electronic-patient-record` 0.5.0 and `electronic-patient-record-domain` 0.5.1 on crates.io, from `54471ed73`, after CI passed on it; tag `v0.5.0`; the GitHub release, with component lists and the FHIR validator's report; the public site, with the figures of today. Cargo's two-day minimum was lifted for the publish command, for our own domain crate published a moment before; nothing else in the lock file moved.

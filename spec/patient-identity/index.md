@@ -30,6 +30,20 @@ The matcher's changelog says this may change.
 
 ## A given name that is only a combining mark (CQ-60, in the service since 2026-12-23)
 
-The service is built with matcher 0.10.1. A given name with no letter in it, such as a lone Devanagari vowel sign, is no
+This reached the service with matcher 0.10.1. A given name with no letter in it, such as a lone Devanagari vowel sign, is no
 name, so the pair goes to Review under a shared national number. On 0.10.0 it was an automatic link.
 `links::tests::a_given_name_that_is_only_a_combining_mark_never_links_by_itself` holds it, and fails on 0.10.0.
+
+## One family name written two ways (AD-29, in the service since 2026-12-25)
+
+The service is built with matcher 0.11.0. A family name that differs only in what separates its parts (`O'Brien`, `OBrien`) or
+in a letter such as `ı` or `đ` (`Yıldız`, `Yildiz`) is one name, so the pair is judged as two records with one family name are:
+
+- **With no shared number** the pair scores higher and still goes to a person.
+- **With a shared verified number** a pair whose given names also differ was sent to a person because both names differed. Only
+  one differs now, which the matcher allows, so the pair is offered as an automatic link. Nothing links by itself.
+
+`links::tests::one_family_name_written_two_ways_is_judged_as_one_name` holds it, and fails on 0.10.1.
+
+**Open (CQ-81):** the same rule offers an automatic link for two people with one number, one birth date and one family name whose
+given names have nothing in common, as twins have when one was given the other's number.

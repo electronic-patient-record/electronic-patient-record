@@ -955,6 +955,45 @@ mod tests {
         }
     }
 
+    /// AD-29 (H-001, H-002), on the matcher the service is built with: a family name written two ways is one name. So the pair
+    /// is judged as any two records with one family name are: with no shared number a person has to look, and under a shared
+    /// number another given name is one name that differs and not two.
+    #[test]
+    fn one_family_name_written_two_ways_is_judged_as_one_name() {
+        use crate::controllers::patients::{CompareRequest, compare_patients};
+        let judged = |(a, given_a): (&str, &str), (b, given_b): (&str, &str), number| {
+            compare_patients(&CompareRequest {
+                a: person(a, given_a, "1980-03-14", number),
+                b: person(b, given_b, "1980-03-14", number),
+            })
+        };
+        let number = Some("9434765919");
+        for (a, b) in [
+            ("O'Brien", "OBrien"),
+            ("Smith-Jones", "SmithJones"),
+            ("Yıldız", "Yildiz"),
+            ("Đặng", "Dang"),
+        ] {
+            for (a, b) in [(a, b), (b, a)] {
+                let (two, one) = (
+                    judged((a, "Sam"), (b, "Sam"), None),
+                    judged((a, "Sam"), (a, "Sam"), None),
+                );
+                assert!((two.score - one.score).abs() < 1e-9, "{a} {b}: {two:?}");
+                assert_eq!(two.decision, Decision::Review, "{a} {b}");
+                let (two, one) = (
+                    judged((a, "Sam"), (b, "Olive"), number),
+                    judged((a, "Sam"), (a, "Olive"), number),
+                );
+                assert_eq!(two.decision, one.decision, "{a} {b}: {two:?}");
+                assert_eq!(two.conflict_codes, one.conflict_codes, "{a} {b}");
+            }
+        }
+        // Another family name and another given name: a shared number is not enough.
+        let other = judged(("Yıldız", "Sam"), ("Demir", "Olive"), number);
+        assert_eq!(other.decision, Decision::Review, "{other:?}");
+    }
+
     #[test]
     fn two_different_verified_national_numbers_refuse_the_merge_whatever_else_matches() {
         let a = person("Smith", "John", "1980-03-14", Some("9434765919"));

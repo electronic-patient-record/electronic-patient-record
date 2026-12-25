@@ -1154,9 +1154,9 @@ dependencies = [
 
 [[package]]
 name = "electronic-patient-record-matcher"
-version = "0.10.1"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c66c97b73e264336b1a01b9be0788c74a5a731e438bbbc167bc286e268a9d0aa"
+checksum = "b58786c766a1f16e811d28fc4effe83ad40a4c922a9a7e9f4d0706c72cbf89c5"
 dependencies = [
  "serde",
  "serde_json",
