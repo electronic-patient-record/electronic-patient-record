@@ -22,6 +22,12 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** H-043 (something stored twice), made smaller. No rating or status was changed.
 - **Not done / not verified:** no test waits for a write to time out; what the screens say of a 504 is held by the unit tests of any answer from 500 up. The new count of TLS key exchanges (`install_counting_provider`) is not used.
 
+## 2026-12-25 - The clinician UI builds with SvelteKit 3.7
+
+- **Changed:** `@sveltejs/kit` 3.5.3 to 3.7.0 and `@sveltejs/adapter-node` 6.0.7 to 6.0.8, which bring `@sveltejs/adapter-server` 0.2.1. Both were more than two days old. No source change. Takes the place of Dependabot #40.
+- **Clinical risk:** none: build and framework. The full browser suite was run on it: 502 passed.
+- **Not done / not verified:** `vite` 8.4.6 (a day old), `typescript` 7, `@sveltia/i18n` 1.6.1 and `@lilydesignsystem/svelte-record-editor` 0.4.0 were not taken. The sign-in tests against a real Keycloak were not run here.
+
 ## 2026-12-24 - Published: service 0.5.0, domain 0.5.1, and the release on GitHub
 
 - **Published (maintainer asked):** `electronic-patient-record` 0.5.0 and `electronic-patient-record-domain` 0.5.1 on crates.io, from `54471ed73`, after CI passed on it; tag `v0.5.0`; the GitHub release, with component lists and the FHIR validator's report; the public site, with the figures of today. Cargo's two-day minimum was lifted for the publish command, for our own domain crate published a moment before; nothing else in the lock file moved.
