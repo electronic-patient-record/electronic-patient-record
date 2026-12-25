@@ -9,6 +9,9 @@ Planned; nothing here is built yet unless stated. Source: [`../../plan.md`](../.
 **Specified 2026-12-25, not built:** [twins, triplets, quadruplets and more](multiple-births.md) — an explicit marking of a multiple birth on
 the identity record, with the number born and the order.
 
+**Specified 2026-12-25, not built:** [middle names, and the name a person goes by](middle-names.md) — for somebody who has a first name,
+a middle name and a family name, and is known by the middle one.
+
 ## A shared national health number (CQ-37, decided 2026-10-25)
 
 A shared valid national health number no longer links two records automatically on its own. Missing evidence is not agreement: if the given name, the family name or the birth date is absent on either record, the pair goes to Review and the matcher says which field is missing. A pair with all three present, no full-birth-date disagreement and not both names disagreeing still links; a family name that differs (marriage) does not block it. The decision was the maintainer's, taken on the recommendation to apply the project-wide rule here too; the Clinical Safety Officer has not reviewed it (H-001 stays `controlled-unreviewed`).

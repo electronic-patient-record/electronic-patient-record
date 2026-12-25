@@ -2,6 +2,14 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - Specified: middle names, and the name a person goes by (MN-1 to MN-5)
+
+- **Asked for by the maintainer.** [Middle names](spec/patient-identity/middle-names.md): in some regions people have a first name, a middle name and a family name, and go by the middle one. Middle names stay in the list of given names, in order, as in FHIR and HL7 v2; one new optional field on a name says what the person goes by. With it, what the matcher, the service, FHIR, HL7 v2 and the screens would do.
+- **Found, not fixed (H-021, MN-5):** a hospital message that sends only "Robert" for James Robert Smith replaces both given names, so James is gone from the current version. The earlier version keeps it.
+- **Found, not fixed:** adding to a hidden record takes the first given name or all of them, so a patient who gives the middle name is answered "no match" (MN-3).
+- **Clinical risk:** H-002 and H-021, what remains. No rating or status was changed, and nothing behaves differently.
+- **Not done / not verified:** nothing is built. The rules are proposals with four open questions (OQ-MN1 to OQ-MN4). Nobody who registers patients, and nobody from the regions named, has read it. No figure was found for how many people go by a middle name.
+
 ## 2026-12-25 - Matcher: a given name that disagrees under one number goes to a person (CQ-81, AC-4)
 
 - **Decided by the maintainer:** two records with one verified national number, one birth date and one family name, and given names that are not alike, are always for a person to decide. They were offered as an automatic link, as twins would be when one was given the other's number.
