@@ -141,6 +141,8 @@ mod http_declined_refusals;
 mod http_disclosure_reviews;
 #[path = "http_disclosures.rs"]
 mod http_disclosures;
+#[path = "http_drill_roles.rs"]
+mod http_drill_roles;
 #[path = "http_entries.rs"]
 mod http_entries;
 #[path = "http_entry_labels.rs"]

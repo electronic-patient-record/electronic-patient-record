@@ -149,6 +149,7 @@ pub fn when_it_happened(r: crate::policy::Resource) -> WhenItHappened {
         R::DecisionAbility | R::AskingNow => OwnField("at"),
         R::Encounter | R::MedicationRequest | R::Document => NoStore,
         R::PatientIdentity
+        | R::DrillRecord
         | R::DisclosureReviews
         | R::DeathReports
         | R::OverdueReviews

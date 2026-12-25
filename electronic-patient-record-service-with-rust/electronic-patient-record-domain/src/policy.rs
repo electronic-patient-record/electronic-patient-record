@@ -167,6 +167,9 @@ impl Role {
 pub enum Resource {
     /// Demographics and identifiers (FHIR `Patient`), and matching them.
     PatientIdentity,
+    /// Registering a drill or test record (EC-10, H-033): a made-up patient, whose mark can never be taken off. Asked
+    /// beside [`Resource::PatientIdentity`], which governs the record itself once it exists.
+    DrillRecord,
     /// FHIR `Encounter`.
     Encounter,
     /// FHIR `Condition`.
@@ -274,8 +277,9 @@ pub enum Resource {
 
 impl Resource {
     /// Every resource kind, in a fixed order.
-    pub const ALL: [Resource; 39] = [
+    pub const ALL: [Resource; 40] = [
         Resource::PatientIdentity,
+        Resource::DrillRecord,
         Resource::Encounter,
         Resource::Condition,
         Resource::RelativeHistory,
@@ -321,6 +325,7 @@ impl Resource {
     pub fn name(self) -> &'static str {
         match self {
             Resource::PatientIdentity => "PatientIdentity",
+            Resource::DrillRecord => "DrillRecord",
             Resource::Encounter => "Encounter",
             Resource::Condition => "Condition",
             Resource::RelativeHistory => "RelativeHistory",
@@ -374,6 +379,7 @@ impl Resource {
         !matches!(
             self,
             Resource::PatientIdentity
+                | Resource::DrillRecord
                 | Resource::Adjustment
                 | Resource::DeathAssertion
                 | Resource::DeathReports
@@ -744,7 +750,7 @@ fn permitted(role: Role, resource: Resource) -> &'static [Action] {
         CompatibilityTyping as Typing, Condition, Consent as Cons, DeathAssertion as Death,
         DeathReports as Deaths, DecisionAbility as Ability, DeclinedRefusal as Declined,
         DiagnosticReport as Results, Disclosure as Disclosed, DisclosureReviews as DisclosedDue,
-        Document, Encounter, FeedQueue as Queue, Hazard, Implant as Implants,
+        Document, DrillRecord as Drill, Encounter, FeedQueue as Queue, Hazard, Implant as Implants,
         MedicationRequest as Meds, Observation, OverdueReviews as Overdue,
         OwnWatchList as OwnWatch, PatientIdentity as Identity, PatientLink as Link,
         QuestionnaireResponse as Assess, Referral, ReferralQueue as RefQueue,
@@ -910,6 +916,9 @@ fn permitted(role: Role, resource: Resource) -> &'static [Action] {
         // Clinical admin: identity and consent records. No clinical content: that would need a care
         // relationship an administrator does not have.
         (Role::ClinicalAdmin, Identity) => &[Read, Search, Create, Update],
+        // A drill record: the administrator alone (EC-10, decided by the maintainer 2026-12-25). A real patient made a
+        // drill by mistake is found by no ordinary search, and the mark cannot be taken off (H-033).
+        (Role::ClinicalAdmin, Drill) => &[Create],
         (Role::ClinicalAdmin, Cons) => &[Read, Search, Create, Update],
         // Only an administrator says who is a patient's team, self or proxy: never the person
         // who would gain access by it.
@@ -1185,6 +1194,20 @@ mod tests {
             );
         }
         assert!(!Resource::DisclosureReviews.clinical());
+    }
+
+    #[test]
+    fn only_the_clinical_administrator_registers_a_drill_record() {
+        for role in Role::ALL {
+            for action in Action::ALL {
+                assert_eq!(
+                    gate(&subject(&[role]), Resource::DrillRecord, action),
+                    role == Role::ClinicalAdmin && action == Action::Create,
+                    "{role:?} {action:?}"
+                );
+            }
+        }
+        assert!(!Resource::DrillRecord.clinical());
     }
 
     #[test]
@@ -1966,9 +1989,10 @@ mod tests {
                 }
             }
         }
-        // 18 roles × 39 resources × 6 actions × 8 × 5 × 3 × 8 purposes × 2: guard against the loops silently shrinking.
-        assert_eq!(cells, 18 * 39 * 6 * 8 * 5 * 3 * 8 * 2);
-        assert_eq!(allows, 151_152);
+        // 18 roles × 40 resources × 6 actions × 8 × 5 × 3 × 8 purposes × 2: guard against the loops silently shrinking.
+        assert_eq!(cells, 18 * 40 * 6 * 8 * 5 * 3 * 8 * 2);
+        // 480 of them are a drill record's (EC-10): one role, one action, 8 label sets × 5 × 3 × 2 purposes × 2.
+        assert_eq!(allows, 151_632);
     }
 
     #[test]

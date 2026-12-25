@@ -2540,6 +2540,7 @@
       "CreatePatient": {
         "properties": {
           "drill": {
+            "description": "Register a drill or test record, not a real patient (EC-10). Only a clinical administrator may: anyone else is a 403 and nothing is registered. It cannot be changed later.",
             "type": "boolean"
           },
           "override_reason": {

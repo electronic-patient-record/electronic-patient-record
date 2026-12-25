@@ -61,7 +61,7 @@ release, the images of the API and the clinician UI, and the public site. The se
 **Next:** the rest of QA-2 (187 deliberate faults in emergency access, merging and the HL7 reader were not tried); `fhir` 5.1 once
 it and `sqlx` take one `libsqlite3-sys`.
 
-**Waiting for the maintainer:** CQ-81, twins with one number, before the next release; who may create a drill record (EC-10); to
+**Waiting for the maintainer:** CQ-81, twins with one number, before the next release; to
 make the two image packages public, decided 2026-12-25, which only GitHub's own pages can do; OQ-DR9, OQ-DR11, OQ-DR15 and the
 rest of OQ-TZ1. **For the Clinical Safety Officer, not yet named:** the ratings of H-107 and H-108, CQ-71, CQ-54 and AC-4.
 
@@ -1431,7 +1431,7 @@ otherwise. Nothing here is built.
 - [ ] **EC-9 (L) — Major-incident mode (post-1.0, with EM-12).** Minimal registration with numbered ids, a tracking
   board, a family information list, surge areas and a stand-down, kept behind a flag. Decides OQ-E3.
   **Acceptance:** a spike result and a scope decision in `spec/02-scope.md`; nothing is built before EM-1.
-- [ ] **EC-10 (M) — Drill mode and test-data separation.** **First slice landed 2026-10-24** (service only: `patient_versions.drill`, search and duplicate check apart, merge refused, FHIR tag; `tests/drill_records.rs`, 5, and an HTTP test; H-033). **UI banner landed 2026-10-24** (the patient banner shows "DRILL — NOT A REAL PATIENT" on the patient page and my-record; one e2e test). The emergency access to review marks them too, and the tab title of every page of a drill record says so. **Open:** registering a drill record from the UI, and who may create a drill record. **Lists, service 2026-12-18:** every entry of the six worklists says `drill`. **Screens 2026-12-18:** each marks it. **Aggregates 2026-12-18:** the anonymous counts (AR-1) counted drill records until then; they no longer do. The one export there is holds audit rows, of drills too, since it is the log of the system's use. Any drill or synthetic patient is flagged at creation,
+- [ ] **EC-10 (M) — Drill mode and test-data separation.** **First slice landed 2026-10-24** (service only: `patient_versions.drill`, search and duplicate check apart, merge refused, FHIR tag; `tests/drill_records.rs`, 5, and an HTTP test; H-033). **UI banner landed 2026-10-24** (the patient banner shows "DRILL — NOT A REAL PATIENT" on the patient page and my-record; one e2e test). The emergency access to review marks them too, and the tab title of every page of a drill record says so. **Who may create one, decided by the maintainer 2026-12-25 and built the same day:** only a clinical administrator (`DrillRecord` in the policy). **Open:** registering a drill record from the UI. **Lists, service 2026-12-18:** every entry of the six worklists says `drill`. **Screens 2026-12-18:** each marks it. **Aggregates 2026-12-18:** the anonymous counts (AR-1) counted drill records until then; they no longer do. The one export there is holds audit rows, of drills too, since it is the log of the system's use. Any drill or synthetic patient is flagged at creation,
   shows a banner "DRILL — NOT A REAL PATIENT" everywhere it appears, is excluded from real lists, metrics and exports
   by default, and can never be merged into a real record.
   **Acceptance:** a test merge of a drill record into a real one is refused, a drill record is absent from the

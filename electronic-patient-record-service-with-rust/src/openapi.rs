@@ -158,7 +158,7 @@ fn identity_schemas() -> Value {
                 "patient": {"$ref": "#/components/schemas/Patient"},
                 "reason": {"type": ["string", "null"]},
                 "override_reason": {"type": ["string", "null"], "description": "Register despite likely duplicates (409 otherwise); a reason is required."},
-                "drill": {"type": "boolean"}
+                "drill": {"type": "boolean", "description": "Register a drill or test record, not a real patient (EC-10). Only a clinical administrator may: anyone else is a 403 and nothing is registered. It cannot be changed later."}
             }
         },
         "UpdatePatient": {

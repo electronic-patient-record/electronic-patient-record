@@ -58,6 +58,15 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none: a record of what was published.
 - **Not done / not verified:** neither image was pulled and run after publishing. The crates were built from the packages before they were sent and not installed from crates.io again. Nothing is deployed.
 
+## 2026-12-25 - Only a clinical administrator registers a drill record (EC-10; H-033)
+
+- **Decided by the maintainer:** a drill or test record is made by a clinical administrator and nobody else. Until now everybody who may register a patient could make one through the API: a clinician, a receptionist and an integration too. A real patient registered as a drill by mistake is found by no ordinary search, and the mark cannot be taken off.
+- **Changed:** `POST /api/patients` with `"drill": true` asks the policy for a second permission, `DrillRecord`, which the clinical administrator alone holds. Anybody else gets a 403; the refusal is in the audit trail and nothing is registered. Registering a real patient is as before. Somebody who is a clinician and an administrator may.
+- **Breaking, for a program that makes drill records:** it needs an administrator's sign-in. None is known.
+- **Clinical risk:** H-033, its controls and what remains. No rating or status was changed.
+- **Verified:** `tests/http_drill_roles.rs` through the real router with login on; with the new check taken out it fails. The full database suite: 380 passed.
+- **Not done / not verified:** no screen registers a drill record. With login off, on a developer's machine, there are no roles and the rule does not apply. Nobody looks for a real patient who was registered as a drill before today. No clinician has reviewed the rule.
+
 ## 2026-12-24 - Published: service 0.5.0, domain 0.5.1, and the release on GitHub
 
 - **Published (maintainer asked):** `electronic-patient-record` 0.5.0 and `electronic-patient-record-domain` 0.5.1 on crates.io, from `54471ed73`, after CI passed on it; tag `v0.5.0`; the GitHub release, with component lists and the FHIR validator's report; the public site, with the figures of today. Cargo's two-day minimum was lifted for the publish command, for our own domain crate published a moment before; nothing else in the lock file moved.

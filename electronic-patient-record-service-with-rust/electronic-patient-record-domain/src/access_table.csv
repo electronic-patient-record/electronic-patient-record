@@ -131,6 +131,7 @@ receptionist,resource,Tasks,search update
 clinical-admin,purpose,treatment,yes
 clinical-admin,purpose,operations,yes
 clinical-admin,resource,PatientIdentity,create read search update
+clinical-admin,resource,DrillRecord,create
 clinical-admin,resource,DeclinedRefusal,create entered-in-error read search
 clinical-admin,resource,Disclosure,create entered-in-error read search update
 clinical-admin,resource,DisclosureReviews,search

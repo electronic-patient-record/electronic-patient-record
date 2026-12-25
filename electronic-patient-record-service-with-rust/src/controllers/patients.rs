@@ -106,7 +106,7 @@ pub struct CreateRequest {
     #[serde(default)]
     pub override_reason: Option<String>,
     /// Register a drill or test record (EC-10): it is compared only with other drill records, kept out
-    /// of ordinary search and never merged with a real patient.
+    /// of ordinary search and never merged with a real patient. Only a clinical administrator may.
     #[serde(default)]
     pub drill: bool,
 }
@@ -231,6 +231,19 @@ pub(super) async fn create_service(
         None,
     )
     .await?;
+    // A drill record is hidden from ordinary search for good, so fewer people may make one (EC-10, H-033).
+    if request.drill {
+        authorize(
+            &ctx.pool(),
+            agent,
+            subject,
+            Resource::DrillRecord,
+            policy::Action::Create,
+            purpose,
+            None,
+        )
+        .await?;
+    }
     if let Some(refused) = store::refusal(&request.patient) {
         return Err(refused);
     }

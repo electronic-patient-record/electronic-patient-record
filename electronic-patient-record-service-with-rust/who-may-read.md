@@ -24,6 +24,7 @@ A kind marked "no" under Served has rules and no address yet: nothing can be rea
 | Kind | Served | Clinical | Read one | Search or list | Export | Add, change or withdraw |
 |---|---|---|---|---|---|---|
 | `PatientIdentity` | yes | no | clinician, nurse, pharmacist, allied-health, receptionist, clinical-admin, patient, proxy, vaccinator | clinician, nurse, pharmacist, allied-health, receptionist, clinical-admin, integrator, vaccinator | - | clinician, receptionist, clinical-admin, integrator |
+| `DrillRecord` | no | no | - | - | - | clinical-admin |
 | `Encounter` | no | yes | clinician, nurse, allied-health, patient, proxy | clinician, nurse, allied-health, patient, proxy | - | clinician, nurse, allied-health |
 | `Condition` | yes | yes | clinician, nurse, pharmacist, allied-health, patient, proxy | clinician, nurse, pharmacist, allied-health, patient, proxy | - | clinician, nurse, allied-health |
 | `RelativeHistory` | yes | yes | clinician, nurse, allied-health | clinician, nurse, allied-health | - | clinician, nurse, allied-health |

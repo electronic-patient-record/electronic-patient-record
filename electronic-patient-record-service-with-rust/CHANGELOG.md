@@ -4,6 +4,7 @@
 
 Changes are recorded, with what was not done or run, in the [repository changelog](../CHANGELOG.md).
 
+- **Changed, for a program that uses the API (H-033):** only a clinical administrator may register a drill record; `"drill": true` from anybody else, an integration included, is a 403.
 - **Fixed (clinical, H-021):** the HL7 feed no longer takes a word such as `UNKNOWN`, zeros only or a sign for a hospital number. The second person sent with one was written over the first.
 
 ## [0.6.0] - 2026-12-25
