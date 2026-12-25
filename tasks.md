@@ -52,6 +52,21 @@ Conventions:
 
 ---
 
+## Handoff 2026-12-25
+
+**Where things stand.** 0.6.0 is out, from `33d334388` (CI green): service and domain 0.6.0 on crates.io, tag `v0.6.0`, the GitHub
+release, the images of the API and the clinician UI, and the public site. The service builds matcher 0.11.0, `axa` 0.29, `fhir`
+5.0.1 and `snomed` 0.66.1; the UI builds with SvelteKit 3.7. The fix of "UNKNOWN" as a hospital number (`7158d55ad`) came after it.
+
+**Next:** the rest of QA-2 (187 deliberate faults in emergency access, merging and the HL7 reader were not tried); `fhir` 5.1 once
+it and `sqlx` take one `libsqlite3-sys`.
+
+**Waiting for the maintainer:** CQ-81, twins with one number, before the next release; who may create a drill record (EC-10); to
+make the two image packages public, decided 2026-12-25, which only GitHub's own pages can do; OQ-DR9, OQ-DR11, OQ-DR15 and the
+rest of OQ-TZ1. **For the Clinical Safety Officer, not yet named:** the ratings of H-107 and H-108, CQ-71, CQ-54 and AC-4.
+
+---
+
 ## Handoff 2026-12-24
 
 **Where things stand.** 0.5.0 is out, from `54471ed73` (CI green): service 0.5.0 and domain 0.5.1 on crates.io, tag `v0.5.0` on

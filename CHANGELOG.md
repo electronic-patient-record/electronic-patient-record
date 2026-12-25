@@ -51,6 +51,13 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** it lowers H-021, which names the fault, the tests and what is left.
 - **Not done / not verified:** the list of words is short and English only. A made-up number other than these, given to several people, is still taken for one person. The query has run on made-up records only. No real sender has been tried, and no clinician has reviewed it. Not released: version 0.6.0 and those before it have the fault.
 
+## 2026-12-25 - Published: service and domain 0.6.0, and the release on GitHub
+
+- **Published (maintainer asked):** `electronic-patient-record` 0.6.0 and `electronic-patient-record-domain` 0.6.0 on crates.io, from `33d334388`, after CI passed on it; tag `v0.6.0`; the GitHub release with its component lists and the images of the API and the clinician UI, in 30 minutes; the public site, with the figures of today. The maintainer approved skipping cargo's two-day wait.
+- **Decided by the maintainer:** the two image packages are to be public. GitHub offers that only on its own pages, so they are private until the maintainer changes them.
+- **Clinical risk:** none: a record of what was published.
+- **Not done / not verified:** neither image was pulled and run after publishing. The crates were built from the packages before they were sent and not installed from crates.io again. Nothing is deployed.
+
 ## 2026-12-24 - Published: service 0.5.0, domain 0.5.1, and the release on GitHub
 
 - **Published (maintainer asked):** `electronic-patient-record` 0.5.0 and `electronic-patient-record-domain` 0.5.1 on crates.io, from `54471ed73`, after CI passed on it; tag `v0.5.0`; the GitHub release, with component lists and the FHIR validator's report; the public site, with the figures of today. Cargo's two-day minimum was lifted for the publish command, for our own domain crate published a moment before; nothing else in the lock file moved.
