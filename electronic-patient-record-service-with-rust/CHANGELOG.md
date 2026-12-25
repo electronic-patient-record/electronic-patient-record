@@ -17,7 +17,7 @@ build with matcher 0.11.0. No new database migration since 0.6.0.
 - Workers can reclaim exports stalled for 15 minutes. Only the current attempt can publish or mark a failure.
   Rust callers now receive the claim time on `Taken` and a boolean from `exports::fail` (AD-43).
 - Coverage reports include Svelte components and routes, and show Rust line denominators (AD-45).
-- The hazard log changed for H-001, H-002, H-021, H-023, H-033, H-042, H-087, H-090 and H-094.
+- The hazard log changed for H-001, H-002, H-021, H-023, H-033, H-042, H-087, H-090, H-094, H-107 and H-108.
   No clinical approval. The separate matcher 0.12.0 release is outside this service build.
   See the [training notes](https://github.com/electronic-patient-record/electronic-patient-record/blob/v0.7.0/operations/release/training-0.7.0.md).
 
@@ -26,6 +26,8 @@ build with matcher 0.11.0. No new database migration since 0.6.0.
 - **Fixed (clinical, H-021):** an HL7 message that gives only some of the given names on record ("Robert" for James Robert) no longer
   takes the others away (MN-5). The rest of the message is applied, and its audit row has `given_name_left_out`. A message that gives
   another given name and fewer of them than the record holds is refused and kept for a person; it was applied before.
+- **Changed (clinical, H-107, H-108):** `POST /api/patients/confirm` takes any one given name on record, or several that stand together,
+  where it took the first or all of them (MN-3). The other three parts must still agree.
 
 ## [0.6.0] - 2026-12-25
 

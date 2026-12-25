@@ -95,7 +95,9 @@ patient without being shown who it is, so the patient says it (DR-20). Built fir
    have a care relationship with that patient now, without which no clinical entry could be written anyway.
 3. **No match says nothing more**: not which part differed, that a record exists, that two do, or that the writer is not on
    the patient's team. It is not "this patient has no record".
-4. Case and accents do not count (`Zoë` and `Zoe` agree). Nothing else is forgiven: no likely match, no score.
+4. Case and accents do not count (`Zoë` and `Zoe` agree). The given name may be any one of those on record, or several that stand
+   together, because [many people go by a middle name](../patient-identity/middle-names.md) (since 2026-12-25, MN-3). Nothing else
+   is forgiven: no short form, no initial, no likely match, no score.
 5. A match is in the patient's own access log. A no match is in the audit trail with no patient and nothing that was typed.
 6. The answer is the same whether or not the patient refuses, so it does not say that they do.
 

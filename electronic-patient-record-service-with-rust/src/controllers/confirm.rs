@@ -45,7 +45,7 @@ use std::collections::BTreeSet;
 pub struct Said {
     /// The family name.
     pub family: String,
-    /// The given name: the first, or all of them.
+    /// The given name the patient goes by: any one of those recorded, several that stand together, or all of them.
     pub given: String,
     /// The birth date, `YYYY-MM-DD`.
     pub birth_date: String,
@@ -85,19 +85,37 @@ fn same_name(a: &str, b: &str) -> bool {
     !a.is_empty() && (a == b || transliterate(&a) == transliterate(&b))
 }
 
-/// Whether `patient` has the birth date and one name with both the family and the given name. A given name may be the
-/// first of several or all of them.
+/// Whether `said` is one of the given names on record or several that stand together, each of them whole. The words are walked
+/// once from each name, so a record with very many given names costs no more than reading them.
+fn says_given(given: &[String], said: &str) -> bool {
+    let said = fold_name(said);
+    let said: Vec<&str> = said.split_whitespace().collect();
+    !said.is_empty()
+        && (0..given.len()).any(|start| {
+            let mut wanted = said.iter();
+            for entry in given.iter().skip(start) {
+                for word in fold_name(entry).split_whitespace() {
+                    if !wanted.next().is_some_and(|w| same_name(w, word)) {
+                        return false;
+                    }
+                }
+                if wanted.len() == 0 {
+                    return true;
+                }
+            }
+            false
+        })
+}
+
+/// Whether `patient` has the birth date and one name with both the family and the given name. A given name may be any one of
+/// those recorded, since many people go by a middle name (MN-3), or several that stand together, or all of them.
 fn agrees(patient: &Patient, said: &Said) -> bool {
     patient.birth_date.as_deref() == Some(said.birth_date.trim())
         && patient.names.iter().any(|name| {
             name.family
                 .as_deref()
                 .is_some_and(|f| same_name(f, &said.family))
-                && (name
-                    .given
-                    .first()
-                    .is_some_and(|g| same_name(g, &said.given))
-                    || same_name(&name.given.join(" "), &said.given))
+                && says_given(&name.given, &said.given)
         })
 }
 
@@ -268,10 +286,16 @@ mod tests {
             ("Müller", "Zoë", "1980-03-14", true),
             ("MUELLER", "zoe", "1980-03-14", true),
             ("Müller", "Zoë Ann", "1980-03-14", true),
-            ("Müller", "Ann", "1980-03-14", false),
+            // Known by the middle name (MN-3).
+            ("Müller", "Ann", "1980-03-14", true),
+            ("Müller", "ann", "1980-03-15", false),
+            ("Miller", "Ann", "1980-03-14", false),
             ("Miller", "Zoë", "1980-03-14", false),
             ("Müller", "Zoë", "1980-03-15", false),
             ("Müller", "Z", "1980-03-14", false),
+            ("Müller", "Ann Zoë", "1980-03-14", false),
+            ("Müller", "Zoë Olive", "1980-03-14", false),
+            ("Müller", "Olive", "1980-03-14", false),
             ("-", "Zoë", "1980-03-14", false),
             ("Müller", "-", "1980-03-14", false),
         ] {
@@ -282,6 +306,28 @@ mod tests {
             );
         }
         assert!(!agrees(&Patient::default(), &said("-", "-", "")));
+        // Several that stand together, as somebody who goes by both middle names says them; and one entry with a space.
+        let three = Patient {
+            names: vec![HumanName {
+                family: Some("Smith".into()),
+                given: vec!["Louise".into(), "Mary Anne".into(), "Jo".into()],
+            }],
+            birth_date: Some("1980-03-14".into()),
+            ..Default::default()
+        };
+        for (given, expected) in [
+            ("Mary Anne", true),
+            ("Mary Anne Jo", true),
+            ("Louise Mary Anne", true),
+            ("Louise Jo", false),
+            ("Anne Jo", false),
+            ("Louise Mary", false),
+            ("Mary-Anne", true),
+            ("Mary", false),
+        ] {
+            let told = said("Smith", given, "1980-03-14");
+            assert_eq!(agrees(&three, &told), expected, "{given}");
+        }
     }
 
     #[test]

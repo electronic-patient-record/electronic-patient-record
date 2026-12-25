@@ -15,6 +15,8 @@
 
 ## Looks the same and behaves differently
 
+When adding to a hidden record, staff can enter a middle name given by the person. A single recorded given name or a consecutive group can match. The family name, birth date and number must still agree with one eligible record. Include an exercise where siblings share a middle name and the number differs.
+
 The five forms are vital signs, pain, asking now, decision ability and disclosures. A pending response leaves the outcome unknown. A message that the entry was saved but cannot be displayed means it was recorded. Do not create a second entry.
 
 A disclosure stays on its source record. If a merge was reversed while the form was open, refresh the list and check the chart again. Export workers can reclaim stalled jobs after 15 minutes.

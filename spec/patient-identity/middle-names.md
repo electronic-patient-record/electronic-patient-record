@@ -26,7 +26,7 @@ What goes wrong today, each tried or read in this repository:
 | Nothing on a record says which name the person goes by | Staff call out "James", and Robert does not answer |
 | The form has one box, "Given name", and splits it at each space | "Mary Anne" as one first name cannot be told from Mary with the middle name Anne |
 | ~~A hospital message that sends only "Robert" replaces "James Robert"~~ | James was gone from the current version of the record, and the earlier version kept it. **Fixed 2026-12-25** (MN-5) |
-| Adding to a record that is hidden from the writer asks for the name the patient gives, and takes the first given name or all of them | "Robert" with the right family name, birth date and number is answered "no match" (tried 2026-12-25) |
+| ~~Adding to a record that is hidden from the writer asks for the name the patient gives, and takes the first given name or all of them~~ | "Robert" with the right family name, birth date and number was answered "no match". **Fixed 2026-12-25** (MN-3) |
 | The rules for names that sound alike, and for a given and a family name in each other's boxes, look only at the first given name | A slip in the middle name of somebody who goes by it is not noticed |
 
 ## What is recorded
@@ -86,8 +86,8 @@ the record. Recording every name is what helps, so the form asks for them.
   out. This page first said that such a message waits for a person. That would have held back a new address or a report of death each
   time a sender who knows him as Robert writes. A message that gives another given name and fewer of them than the record holds
   ("Bob") does wait for a person, and so does another family name with only a middle name.
-- **Adding to a hidden record** takes any one recorded given name, or `goes_by`. The family name, the birth date and the number must
-  still all agree.
+- **Adding to a hidden record** takes any one recorded given name, or several that stand together (built 2026-12-25), and `goes_by`
+  (not built). The family name, the birth date and the number must still all agree.
 - **Losing it.** A writer that does not know `goes_by` cannot drop it unnoticed: a new version that leaves it out keeps it, unless it
   says that it takes it away.
 - **Storage.** The identity is one document for each version, so no migration is expected.
