@@ -12,6 +12,9 @@ list. See also [when a release is bad](bad-release.md) and [a release by hand](b
 4. The [hazard log](../../governance/clinical-safety/hazard-log.csv) covers every clinical change in it, and the notes name the
    hazards that changed. The Clinical Safety Officer decides whether it may be used with patients, and nobody has been named.
 5. The notes for trainers are written (below), from the same changelog entries.
+6. A new version of the matcher in the service needs a new version of the domain crate too, whose types hold the matcher's. Before
+   `cargo publish`, package the service (`cargo package --no-verify`) and compare the lock file in it with the one in the source:
+   only the domain crate's source and the tools of the tests may differ, and there is one matcher.
 
 ## Notes for trainers
 

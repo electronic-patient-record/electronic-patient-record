@@ -36,9 +36,9 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none: the service's own rules decide what is written. No hazard row changed.
 - **Not done / not verified:** `snomed` ships no changelog; the service uses it only to read a concept's id, whose tests pass.
 
-## 2026-12-25 - Release 0.6.0 (service and UI)
+## 2026-12-25 - Release 0.6.0 (service and UI), domain 0.6.0
 
-- **Changed:** `electronic-patient-record` and the UI 0.5.0 to 0.6.0. The domain crate stays at 0.5.1 and the matcher at 0.11.0: nothing in them changed. What is in the release is in the [service's changelog](electronic-patient-record-service-with-rust/CHANGELOG.md).
+- **Changed:** `electronic-patient-record` and the UI 0.5.0 to 0.6.0, and `electronic-patient-record-domain` 0.5.1 to 0.6.0. No rule in the domain crate changed: its 0.5.1 on crates.io asks for matcher 0.10, so with it the published service would hold two matchers. Found by comparing the packaged lock file before publishing; the [release checklist](operations/release/checklist.md) now has that step. The matcher stays at 0.11.0. What is in the release is in the [service's changelog](electronic-patient-record-service-with-rust/CHANGELOG.md).
 - **Clinical risk:** none in the number itself. The release holds the clinical changes of 25 December, each with its entry below, and names CQ-81 as a known defect.
 - **Not done / not verified:** no trainers' page was written, and no clinician has reviewed the release.
 

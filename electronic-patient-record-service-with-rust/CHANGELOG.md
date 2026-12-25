@@ -6,7 +6,7 @@ Nothing yet. Changes are recorded, with what was not done or run, in the [reposi
 
 ## [0.6.0] - 2026-12-25
 
-With `electronic-patient-record-domain` 0.5.1 and `electronic-patient-record-matcher` 0.11.0. Not for clinical use. Each
+With `electronic-patient-record-domain` 0.6.0 and `electronic-patient-record-matcher` 0.11.0. Not for clinical use. Each
 item's detail, and what was not done or run, is in the
 [repository changelog](https://github.com/electronic-patient-record/electronic-patient-record/blob/main/CHANGELOG.md).
 

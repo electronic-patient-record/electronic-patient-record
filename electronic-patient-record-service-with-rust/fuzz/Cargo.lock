@@ -968,7 +968,7 @@ dependencies = [
 
 [[package]]
 name = "electronic-patient-record-domain"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "electronic-patient-record-matcher",
  "jiff 1.1.1",
