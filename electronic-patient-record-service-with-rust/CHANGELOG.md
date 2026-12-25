@@ -4,6 +4,23 @@
 
 Changes are recorded, with what was not done or run, in the [repository changelog](../CHANGELOG.md).
 
+## [0.7.0] - 2026-12-25
+
+**Synthetic data only. Not for clinical use.** Includes service, UI and domain 0.7.0. The service and domain
+build with matcher 0.11.0. No new database migration since 0.6.0.
+
+- Staff can complete both disclosure review actions on the surviving chart. The original chart keeps the entry,
+  and the audit records both charts. A full review page now takes two store queries (AD-39, AD-44).
+- Five forms keep the original time through a pending retry. A saved disclosure followed by a refusal of read
+  access is shown as saved (AD-40).
+- Archived audit events still count towards feed silence and both rolling request totals (AD-41, AD-42).
+- Workers can reclaim exports stalled for 15 minutes. Only the current attempt can publish or mark a failure.
+  Rust callers now receive the claim time on `Taken` and a boolean from `exports::fail` (AD-43).
+- Coverage reports include Svelte components and routes, and show Rust line denominators (AD-45).
+- The hazard log changed for H-001, H-002, H-021, H-023, H-033, H-042, H-087, H-090 and H-094.
+  No clinical approval. The separate matcher 0.12.0 release is outside this service build.
+  See the [training notes](https://github.com/electronic-patient-record/electronic-patient-record/blob/v0.7.0/operations/release/training-0.7.0.md).
+
 - **Changed, for a program that uses the API (H-033):** only a clinical administrator may register a drill record; `"drill": true` from anybody else, an integration included, is a 403.
 - **Fixed (clinical, H-021):** the HL7 feed no longer takes a word such as `UNKNOWN`, zeros only or a sign for a hospital number. The second person sent with one was written over the first.
 - **Fixed (clinical, H-021):** an HL7 message that gives only some of the given names on record ("Robert" for James Robert) no longer

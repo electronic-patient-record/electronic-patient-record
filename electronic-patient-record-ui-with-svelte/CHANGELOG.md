@@ -2,8 +2,13 @@
 
 ## Unreleased
 
-No version has been cut since 0.1.0. Changes since then are recorded, with what was not done or run, in the
-[repository changelog](../CHANGELOG.md); a release will move them here.
+See the [repository changelog](../CHANGELOG.md) for the history of the earlier versions.
+
+## [0.7.0] - 2026-12-25
+
+- Pending retries keep the original time on five forms. A saved disclosure remains marked saved when reading it is refused.
+- The service now supports disclosure reviews on the surviving chart after a merge.
+- Component and route coverage is measured separately. No clinical review or end-to-end verification with live patient data.
 
 ## [0.1.0] - 2026-10-20
 

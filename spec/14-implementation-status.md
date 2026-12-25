@@ -17,9 +17,9 @@ no network, database or compilation; counts are source lines, not test runs):
 
 | Fact | Value | Method |
 |---|---|---|
-| Service version | 0.6.0 | `version` in the service `Cargo.toml` |
+| Service version | 0.7.0 | `version` in the service `Cargo.toml` |
 | Matcher version | 0.12.0 | `version` in the matcher `Cargo.toml` |
-| Front-end version | 0.6.0 | `version` in the front-end `package.json` |
+| Front-end version | 0.7.0 | `version` in the front-end `package.json` |
 | Migrations | 63 | files named `*.sql` in `migrations` |
 | Route registrations | 174 | `.add(` calls in `src/controllers/*.rs` |
 | Service tests | 1435, plus 391 `#[ignore]`d (database gated) | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |

@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - Service, domain and UI 0.7.0
+
+- The [release notes](electronic-patient-record-service-with-rust/CHANGELOG.md) cover drill permissions, HL7 identity handling and the [25 December audit](docs/audits/2026-12-25.md). No new database migration. The service and domain both use matcher 0.11.0.
+- Clinical changes affect disclosure review, pending writes, drill registration and incoming hospital messages. See [training notes](operations/release/training-0.7.0.md).
+- No clinical sign-off, live deployment of a patient record system or 99% coverage claim. The 15-minute recovery interval for export jobs has not been tuned on a deployment.
+
 ## 2026-12-25 - A hospital message with only the middle name keeps the first (MN-5, H-021)
 
 - **Fixed (clinical):** for James Robert Smith on record, a message that said "Robert Smith" left Robert as the only given name. Now given names that are only some of those on record, in any order, keep them all. The rest of the message, such as a new address or a report of death, is applied, and the audit row says that a name was left out.

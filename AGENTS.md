@@ -10,7 +10,7 @@ Entry point for AI coding agents at the repository root. Five projects live here
 | iOS app (Swift, SwiftUI, Lily Design System for Swift; a scaffold) | `electronic-patient-record-mobile-app-with-swift` | [AGENTS.md](electronic-patient-record-mobile-app-with-swift/AGENTS.md) |
 | Android app (Kotlin, Jetpack Compose, Lily Design System for Kotlin; a scaffold) | `electronic-patient-record-mobile-app-with-kotlin` | [AGENTS.md](electronic-patient-record-mobile-app-with-kotlin/AGENTS.md) |
 
-Service 0.6.0, domain 0.6.0, matcher 0.12.0 (crates.io; the service builds 0.11.0). Rust 1.100.1 (pinned in `rust-toolchain.toml`; minimum supported 1.98 for the service, which axa needs, and the matcher), Node 26, pnpm, Podman.
+Service 0.7.0, domain 0.7.0, matcher 0.12.0 (crates.io; the service builds 0.11.0). Rust 1.100.1 (pinned in `rust-toolchain.toml`; minimum supported 1.98 for the service, which axa needs, and the matcher), Node 26, pnpm, Podman.
 **NOT FOR CLINICAL USE.** This is a pre-release scaffold (milestone M0): built identity and clinical slices run on synthetic data only; see [`spec/14-implementation-status.md`](spec/14-implementation-status.md).
 
 ## How work is done here
