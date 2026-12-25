@@ -8,6 +8,7 @@ const SHARED: &str = include_str!("../../operations/data-checks/ac-11-shared-ide
 const REPEATS: &str =
     include_str!("../../operations/data-checks/ac-11-same-name-and-birth-date.sql");
 const ERASED: &str = include_str!("../../operations/data-checks/ac-11-erased-given-names.sql");
+const WORDS: &str = include_str!("../../operations/data-checks/h-021-words-for-numbers.sql");
 const NATIONAL: &str = "https://fhir.nhs.uk/Id/nhs-number";
 const FEED: &str = "HL7 ADT A31 sha256:0";
 const PERSON: &str = "corrected at the desk";
@@ -311,4 +312,68 @@ async fn given_names_a_feed_message_took_off_are_listed_with_what_is_held_now() 
     ];
     want.sort();
     assert_eq!(found, want);
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_patient_with_a_word_for_a_number_is_listed_with_the_names_the_record_has_had() {
+    let db = db().await;
+    let named = |family: &str, value: &str| {
+        json!({ "names": [{ "family": family }],
+                "identifiers": [{ "system": "urn:hl7v2:WARDS", "value": value }] })
+    };
+    // Two people whom the feed wrote over each other; one person changed twice under one name; zeros; a real number.
+    let mixed = patient(
+        &db,
+        false,
+        &[
+            (FEED, named("Ash", "Unknown")),
+            (FEED, named("Birch", "Unknown")),
+        ],
+    )
+    .await;
+    let alone = patient(
+        &db,
+        false,
+        &[
+            (FEED, named("Cedar", "N/A")),
+            (PERSON, named("CEDAR", "N/A")),
+        ],
+    )
+    .await;
+    let zeros = patient(&db, false, &[(PERSON, named("Elm", "000-0"))]).await;
+    let real = patient(&db, false, &[(FEED, named("Fir", "NA-1"))]).await;
+    let drill = patient(&db, true, &[(FEED, named("Gum", "UNKNOWN"))]).await;
+    let merged = patient(&db, false, &[(FEED, named("Holly", "UNKNOWN"))]).await;
+    merge(&db, &merged, &real, false).await;
+    let ours = [&mixed, &alone, &zeros, &real, &drill, &merged];
+    let found: Vec<(String, String, i64, i64)> = rows(
+        &db,
+        WORDS,
+        "identifier, patient_id::text AS id, family_names, versions_by_feed",
+        "patient_id",
+        &ours,
+    )
+    .await
+    .iter()
+    .map(|r| {
+        (
+            r.get("identifier"),
+            r.get("id"),
+            r.get("family_names"),
+            r.get("versions_by_feed"),
+        )
+    })
+    .collect();
+    assert_eq!(found.len(), 3, "{found:?}");
+    for (word, id, names, by_feed) in [
+        ("Unknown", mixed, 2, 2),
+        ("N/A", alone, 1, 1),
+        ("000-0", zeros, 1, 0),
+    ] {
+        assert!(
+            found.contains(&(format!("urn:hl7v2:WARDS|{word}"), id, names, by_feed)),
+            "{word}: {found:?}"
+        );
+    }
 }

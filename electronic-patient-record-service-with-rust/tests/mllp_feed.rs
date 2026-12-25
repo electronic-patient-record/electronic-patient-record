@@ -2852,3 +2852,49 @@ async fn a_number_given_to_somebody_else_meanwhile_is_not_added_by_the_feed() {
     assert_eq!(held[0].id, them.id);
     assert_eq!(by_mrn(&db, mrn).await[0].version, 1);
 }
+
+/// H-021: a word sent where there is no hospital number is nobody's number. Taken for one, the second person sent with
+/// it was written over the first: their name, birth date and telephone.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn two_people_sent_with_a_word_for_a_number_are_two_records() {
+    let db = db().await;
+    let addr = start(&db, |_| {}).await;
+    let mut s = TcpStream::connect(addr).await.unwrap();
+    let held = |family: String| {
+        let db = &db;
+        async move {
+            let by_family = Search {
+                family: Some(family),
+                ..Search::default()
+            };
+            patients_store::search(db, &by_family).await.unwrap()
+        }
+    };
+    let (first, second) = (tag("One"), tag("Two"));
+    // The first arrives with no birth date, as somebody unidentified does.
+    let ack = send(&mut s, &adt("A28", "W1", "UNKNOWN", &first, "", ""))
+        .await
+        .unwrap();
+    assert_eq!(code(&ack), "AA", "{ack}");
+    let d = dob();
+    let ack = send(&mut s, &adt("A28", "W2", "UNKNOWN", &second, &d, ""))
+        .await
+        .unwrap();
+    assert_eq!(code(&ack), "AA", "{ack}");
+    let one = held(first).await;
+    assert_eq!(one.len(), 1, "the first person is still on record");
+    assert_eq!((one[0].version, &one[0].patient.birth_date), (1, &None));
+    let two = held(second.clone()).await;
+    assert_eq!(two.len(), 1);
+    assert_eq!(two[0].patient.birth_date.as_deref(), Some(iso(&d).as_str()));
+    for record in [&one[0], &two[0]] {
+        assert_eq!(record.patient.identifiers, [], "the word is not kept");
+    }
+    // With no number to know them by, a later message about the second is for a person to match.
+    let ack = send(&mut s, &adt("A08", "W3", "UNKNOWN", &second, &d, ""))
+        .await
+        .unwrap();
+    assert_eq!(code(&ack), "AR", "{ack}");
+    assert_eq!(held(second).await.len(), 1);
+}

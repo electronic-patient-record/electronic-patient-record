@@ -42,6 +42,15 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none in the number itself. The release holds the clinical changes of 25 December, each with its entry below, and names CQ-81 as a known defect.
 - **Not done / not verified:** no trainers' page was written, and no clinician has reviewed the release.
 
+## 2026-12-25 - Two people sent as "UNKNOWN" are not one patient
+
+- **Safety fix (H-021):** the HL7 feed took any text in PID-3 for the sender's number of a patient. A sender that writes `UNKNOWN` for people not yet identified, as an emergency department may, had the second person written over the first: the name replaced, and the birth date, postcode and telephone added, unless both birth dates were known and differed. A word for no number, zeros only or a sign is now passed over with a warning and not kept, so each is a record of their own.
+- **Before upgrading:** a later message about somebody registered with no number waits for a person, as a possible duplicate.
+- **To check on a system in use:** run [`h-021-words-for-numbers.sql`](operations/data-checks/h-021-words-for-numbers.sql), a read-only query that lists the patients who hold such a word, those whose record has had most family names first. A patient listed may be several people; every earlier version is kept.
+- **Found and first fixed in** the sibling Electronic Health Record project. The feed's new test fails on the old code here too.
+- **Clinical risk:** it lowers H-021, which names the fault, the tests and what is left.
+- **Not done / not verified:** the list of words is short and English only. A made-up number other than these, given to several people, is still taken for one person. The query has run on made-up records only. No real sender has been tried, and no clinician has reviewed it. Not released: version 0.6.0 and those before it have the fault.
+
 ## 2026-12-24 - Published: service 0.5.0, domain 0.5.1, and the release on GitHub
 
 - **Published (maintainer asked):** `electronic-patient-record` 0.5.0 and `electronic-patient-record-domain` 0.5.1 on crates.io, from `54471ed73`, after CI passed on it; tag `v0.5.0`; the GitHub release, with component lists and the FHIR validator's report; the public site, with the figures of today. Cargo's two-day minimum was lifted for the publish command, for our own domain crate published a moment before; nothing else in the lock file moved.
