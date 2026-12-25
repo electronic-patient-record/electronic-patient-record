@@ -58,7 +58,12 @@ Conventions:
 release, the images of the API and the clinician UI, and the public site. The service builds matcher 0.11.0, `axa` 0.29, `fhir`
 5.0.1 and `snomed` 0.66.1; the UI builds with SvelteKit 3.7. The fix of "UNKNOWN" as a hospital number (`7158d55ad`) came after it.
 
-**Next:** the rest of QA-2 (187 deliberate faults in emergency access, merging and the HL7 reader were not tried); `fhir` 5.1 once
+**Later the same day:** matcher 0.12.0 is on crates.io, from `570e7b30e` (CQ-81: under one number, a given name that disagrees is
+for a person). The rule on drill records (EC-10), the "UNKNOWN" fix and CQ-81 are not in a release of the service.
+
+**Next:** the service takes matcher 0.12.0, from 2026-12-27 or sooner if the maintainer approves skipping the two-day wait, with a test for
+twins in `links.rs`, the full database suite and H-001 and H-094; then a release of the service. MN-5, a hospital message that drops
+a first name. The rest of QA-2 (187 deliberate faults in emergency access, merging and the HL7 reader were not tried); `fhir` 5.1 once
 it and `sqlx` take one `libsqlite3-sys`.
 
 **Waiting for the maintainer:** OQ-MB1 to OQ-MB4 on
