@@ -11,6 +11,17 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** H-001 and H-002. H-001: the control "twins never AutoLink" is qualified, and CQ-81 is open. No rating or status was changed. No code links two records by itself.
 - **Not done / not verified:** how many pairs change decision was not measured on real data. No clinician, and no speaker of these languages, has reviewed it. The new test failed on 0.10.1 and passes on 0.11.0.
 
+## 2026-12-25 - The service builds axa 0.29
+
+- **Changed:** `axa` 0.27.1 to 0.29.0 and `axa-test` 0.18.1 to 0.20.0, with the seven `axa-*` crates that come with them. No source change was needed.
+- **Irreversible forward-only migration 63:** `20261225000063_axa_outbox_payloads_guard.sql`. The trigger that lets the content of an outgoing message be blanked, and only once it was erased, now names the table it asks by its schema. No row is changed.
+- **For a program that uses the API:** a write that runs past its time limit answers 504, where it was a 408. Some browsers send a request again by themselves after a 408. The `code` is `request_timeout` for both, and a read keeps the 408. A 504 does not say that nothing was stored.
+- **At start:** a setting that is not UTF-8 stops the service, where it counted as not set; and so does a database address without TLS that names another machine in any of its parts.
+- **Approved exception:** the versions were 26 hours old; the maintainer approved skipping the two-day wait. No other package moved.
+- **Fixed by it (clinical):** a write that ran past its limit was told on the screens as refused, so as not saved, though it may have been. For a 504 they say that it is not known, and keep the form.
+- **Clinical risk:** H-043 (something stored twice), made smaller. No rating or status was changed.
+- **Not done / not verified:** no test waits for a write to time out; what the screens say of a 504 is held by the unit tests of any answer from 500 up. The new count of TLS key exchanges (`install_counting_provider`) is not used.
+
 ## 2026-12-24 - Published: service 0.5.0, domain 0.5.1, and the release on GitHub
 
 - **Published (maintainer asked):** `electronic-patient-record` 0.5.0 and `electronic-patient-record-domain` 0.5.1 on crates.io, from `54471ed73`, after CI passed on it; tag `v0.5.0`; the GitHub release, with component lists and the FHIR validator's report; the public site, with the figures of today. Cargo's two-day minimum was lifted for the publish command, for our own domain crate published a moment before; nothing else in the lock file moved.
