@@ -246,6 +246,15 @@ async fn given_names_a_feed_message_took_off_are_listed_with_what_is_held_now() 
         &[(PERSON, named(&["Ann", "Marie"])), (FEED, named(&["Ann"]))],
     )
     .await;
+    let first = patient(
+        &db,
+        false,
+        &[
+            (PERSON, named(&["James", "Robert"])),
+            (FEED, named(&["Robert"])),
+        ],
+    )
+    .await;
     let mended = patient(
         &db,
         false,
@@ -283,7 +292,7 @@ async fn given_names_a_feed_message_took_off_are_listed_with_what_is_held_now() 
     .await;
 
     let ours = [
-        &all, &middle, &mended, &person, &corrected, &gained, &nameless,
+        &all, &middle, &first, &mended, &person, &corrected, &gained, &nameless,
     ];
     let mut found: Vec<(String, i32, Vec<String>, Vec<String>)> = rows(
         &db,
@@ -308,6 +317,12 @@ async fn given_names_a_feed_message_took_off_are_listed_with_what_is_held_now() 
     let mut want = vec![
         (all.clone(), 2, list(&["Ann", "Marie"]), list(&[])),
         (middle.clone(), 2, list(&["Ann", "Marie"]), list(&["Ann"])),
+        (
+            first.clone(),
+            2,
+            list(&["James", "Robert"]),
+            list(&["Robert"]),
+        ),
         (mended.clone(), 2, list(&["Ann"]), list(&["Ann"])),
     ];
     want.sort();

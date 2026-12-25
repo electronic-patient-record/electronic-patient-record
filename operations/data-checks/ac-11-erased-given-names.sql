@@ -1,7 +1,8 @@
 -- AC-11 data check: given names an HL7 message took off a record. Before 2026-12-18 (AC-5, H-021) a message with a family
--- name only erased the given names held, and one with the first given name only erased the middle name. One row per
--- version written by a feed whose first name lost given names and kept the ones before them; `given_now` is what the
--- record holds today, so a row already put right can be told apart. A sender may have dropped a name on purpose.
+-- name only erased the given names held, and one with the first given name only erased the middle name. Before 2026-12-25
+-- (MN-5) one with the middle name only erased the first. One row per version written by a feed whose first name lost given
+-- names and gained none; `given_now` is what the record holds today, so a row already put right can be told apart. A sender
+-- may have dropped a name on purpose. **Not listed:** a version that lost one name and changed another.
 --
 -- Read only: it changes nothing. Run it in a read-only session, as operations/data-checks/README.md shows. The rows name
 -- patients: keep them as you keep the record. The record is append-only: a correction is made through the application.
@@ -26,5 +27,5 @@ JOIN named latest ON latest.patient_id = c.patient_id AND latest.version = c.ver
 WHERE cur.reason LIKE 'HL7 ADT %'
   AND cur.drill = false
   AND cardinality(cur.given) < cardinality(prev.given)
-  AND cur.given = prev.given[1:cardinality(cur.given)]
+  AND cur.given <@ prev.given
 ORDER BY cur.recorded_at, cur.patient_id, cur.version

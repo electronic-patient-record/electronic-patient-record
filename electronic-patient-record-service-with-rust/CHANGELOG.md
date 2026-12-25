@@ -6,6 +6,9 @@ Changes are recorded, with what was not done or run, in the [repository changelo
 
 - **Changed, for a program that uses the API (H-033):** only a clinical administrator may register a drill record; `"drill": true` from anybody else, an integration included, is a 403.
 - **Fixed (clinical, H-021):** the HL7 feed no longer takes a word such as `UNKNOWN`, zeros only or a sign for a hospital number. The second person sent with one was written over the first.
+- **Fixed (clinical, H-021):** an HL7 message that gives only some of the given names on record ("Robert" for James Robert) no longer
+  takes the others away (MN-5). The rest of the message is applied, and its audit row has `given_name_left_out`. A message that gives
+  another given name and fewer of them than the record holds is refused and kept for a person; it was applied before.
 
 ## [0.6.0] - 2026-12-25
 

@@ -53,8 +53,11 @@ a renewed certificate needs a restart.
 - An update **never blanks** a field the message lacks, or replaces a recorded sex with "unknown" (AD-6), and **never changes a birth date or an national health number**: those are
   corrected by a person with a reason. The first name is corrected by the message's first name, part by part (AC-5): a part
   left out is kept, so a family name alone keeps the given names; a changed family name with no given name, or the reverse, and
-  HL7's explicit `""` for a part that is on record, are refused and kept for a person. Other names, telecom and
-  addresses are added.
+  HL7's explicit `""` for a part that is on record, are refused and kept for a person. **No given name is lost because a
+  message leaves it out (MN-5):** a message that says only "Robert" for James Robert keeps both, the rest of it is applied, and
+  the audit row says `given_name_left_out`. One that gives another given name and fewer of them than the record holds ("Bob"), or
+  another family name with only a middle name, is refused and kept for a person. As many given names as the record holds is
+  the name said in full, and corrects it. Other names, telecom and addresses are added.
 - A repeat of what is held writes nothing (`AA`, "unchanged"). Every message, accepted or refused, writes an audit row with
   the event, the control id and the result, never the message. The control id (MSH-10) is kept only as a keyed
   fingerprint of the feed and the id (IH-3), in the audit row, the work queue, the version history and the log, because

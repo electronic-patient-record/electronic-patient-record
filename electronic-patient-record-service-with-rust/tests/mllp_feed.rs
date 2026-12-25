@@ -283,6 +283,43 @@ async fn a_name_with_a_part_left_out_keeps_what_is_held_or_waits_for_a_person() 
         );
         assert_eq!(now[0].patient.names[0].given, held, "{pid5}");
     }
+    // MN-5: James Robert, known as Robert. A message with only the name he goes by takes nothing away, and the rest of
+    // it is applied. One that gives another name and leaves one out waits for a person.
+    let (mrn, family, d) = (tag("mrn"), tag("Agate"), dob());
+    let given = given_of(&family);
+    let message = |given_sent: &str| {
+        adt("A31", &tag("C"), &mrn, &family, &d, "").replace(
+            &format!("|{family}^{given}|"),
+            &format!("|{family}^{given_sent}|"),
+        )
+    };
+    let _ = send(&mut s, &message(&format!("{given}^Robert")))
+        .await
+        .unwrap();
+    for (sent, answer) in [
+        ("Robert", "AA"),
+        ("ROBERT", "AA"),
+        ("Bob", "AR"),
+        ("Robert", "AA"),
+    ] {
+        let ack = send(&mut s, &message(sent)).await.unwrap();
+        assert_eq!(code(&ack), answer, "{sent}: {ack}");
+        let now = by_mrn(&db, &mrn).await;
+        assert_eq!(now[0].version, 1, "{sent}: nothing is written");
+        assert_eq!(
+            now[0].patient.names[0].given,
+            [given.as_str(), "Robert"],
+            "{sent}"
+        );
+    }
+    let left_out: Vec<bool> = sqlx::query_scalar(
+        "SELECT (detail->>'given_name_left_out')::boolean FROM audit_events WHERE patient_ref = $1 AND resource_ref = 'Patient/hl7' ORDER BY id",
+    )
+    .bind(format!("Patient/{}", by_mrn(&db, &mrn).await[0].id))
+    .fetch_all(&db)
+    .await
+    .unwrap();
+    assert_eq!(left_out, [false, true, true, true], "the audit row says so");
     // A new patient whose sender writes "" for a middle name has none, and not one called "".
     let (mrn, family, d) = (tag("mrn"), tag("Beryl"), dob());
     let first = adt("A28", "N1", &mrn, &family, &d, "");

@@ -25,7 +25,7 @@ What goes wrong today, each tried or read in this repository:
 |---|---|
 | Nothing on a record says which name the person goes by | Staff call out "James", and Robert does not answer |
 | The form has one box, "Given name", and splits it at each space | "Mary Anne" as one first name cannot be told from Mary with the middle name Anne |
-| **A hospital message that sends only "Robert" replaces "James Robert"** | James is gone from the current version of the record (tried 2026-12-25). The earlier version keeps it |
+| ~~A hospital message that sends only "Robert" replaces "James Robert"~~ | James was gone from the current version of the record, and the earlier version kept it. **Fixed 2026-12-25** (MN-5) |
 | Adding to a record that is hidden from the writer asks for the name the patient gives, and takes the first given name or all of them | "Robert" with the right family name, birth date and number is answered "no match" (tried 2026-12-25) |
 | The rules for names that sound alike, and for a given and a family name in each other's boxes, look only at the first given name | A slip in the middle name of somebody who goes by it is not noticed |
 
@@ -81,8 +81,11 @@ the record. Recording every name is what helps, so the form asks for them.
 
 ## What the service does with it (proposed)
 
-- **A hospital message never drops a given name by itself (MN-5).** When what it sends is only some of the names on record, and not
-  the first of them in order, nothing is replaced and a person decides. This needs none of the questions answered.
+- **A hospital message never drops a given name by leaving it out (MN-5, built 2026-12-25).** When what it sends is only some of the
+  given names on record, in any order, all of them stay and the rest of the message is applied; the audit row says that one was left
+  out. This page first said that such a message waits for a person. That would have held back a new address or a report of death each
+  time a sender who knows him as Robert writes. A message that gives another given name and fewer of them than the record holds
+  ("Bob") does wait for a person, and so does another family name with only a middle name.
 - **Adding to a hidden record** takes any one recorded given name, or `goes_by`. The family name, the birth date and the number must
   still all agree.
 - **Losing it.** A writer that does not know `goes_by` cannot drop it unnoticed: a new version that leaves it out keeps it, unless it
@@ -134,7 +137,7 @@ For the hazard log with the first code, except the third, which is there now.
 1. **The wrong person answers to a name called out.** Two people in a waiting room go by Robert. Calling is not checking.
 2. **`goes_by` is copied to a label or a request in place of the recorded name**, and the laboratory refuses the sample or files it
    under a new record.
-3. **A feed drops a recorded name** (H-021, found today, MN-5).
+3. **A feed drops a recorded name** (H-021, MN-5, fixed 2026-12-25).
 4. **More pairs reach a person** (H-002's work), since one more name can agree.
 5. **It tells something.** The name somebody goes by can say more than they meant for the reader. It is shown to whoever may read the identity,
    and to the patient.

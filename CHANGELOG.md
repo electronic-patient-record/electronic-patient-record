@@ -2,6 +2,16 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - A hospital message with only the middle name keeps the first (MN-5, H-021)
+
+- **Fixed (clinical):** for James Robert Smith on record, a message that said "Robert Smith" left Robert as the only given name. Now given names that are only some of those on record, in any order, keep them all. The rest of the message, such as a new address or a report of death, is applied, and the audit row says that a name was left out.
+- **Changed:** a message that gives another given name, and fewer of them than the record holds ("Bob" for James Robert), waits for a person. It was applied, and the names it left out were lost. Another family name with only a middle name waits too. As many given names as the record holds still corrects them.
+- **Data check:** `operations/data-checks/ac-11-erased-given-names.sql` now also lists records that lost a first name this way.
+- **Found, not fixed:** an initial for a middle name ("James R" for James Robert) still replaces the name with the initial (MN-6).
+- **Clinical risk:** H-021, controls, evidence and what remains. No rating or status was changed.
+- **Verified:** the new tests failed on the old code, over TCP and in the merge itself, and pass now.
+- **Not done / not verified:** more messages may wait for a person, and how many was not measured. A sender who takes a name away on purpose by leaving it out is not heard. The data check does not list a version that lost one name and changed another. No real sender was tried and no clinician has reviewed it. Not in a release.
+
 ## 2026-12-25 - Published: matcher 0.12.0
 
 - **Published (maintainer asked):** `electronic-patient-record-matcher` 0.12.0 on crates.io, from `570e7b30e`, after CI passed on it, the coverage gate included; the public site, with the figures of today in every locale.

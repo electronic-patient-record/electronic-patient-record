@@ -347,6 +347,27 @@ fn given_start_alike(held: &HumanName, sent: &HumanName) -> bool {
             .all(|(h, s)| same_part(h, s))
 }
 
+/// The words of the given names, in order, without regard to case: a sender may put several names in one part.
+fn given_words(name: &HumanName) -> Vec<String> {
+    name.given
+        .iter()
+        .flat_map(|g| g.split_whitespace())
+        .map(str::to_lowercase)
+        .collect()
+}
+
+/// Whether `sent` gives fewer given names than `held` has, each of them one of those, and not simply the first ones: the
+/// middle name of somebody who goes by it (MN-5).
+fn leaves_an_earlier_name_out(held: &HumanName, sent: &HumanName) -> bool {
+    let (mut left, words) = (given_words(held), given_words(sent));
+    !given_start_alike(held, sent)
+        && words.len() < left.len()
+        && words.iter().all(|word| {
+            let at = left.iter().position(|h| h == word);
+            at.map(|i| left.remove(i)).is_some()
+        })
+}
+
 /// Whether `held` already says all that `sent` does: each part sent is there, and only parts left out differ.
 fn says_as_much(held: &HumanName, sent: &HumanName) -> bool {
     let family = sent
@@ -357,8 +378,10 @@ fn says_as_much(held: &HumanName, sent: &HumanName) -> bool {
 }
 
 /// The record's name as the message corrects it (AC-5, H-021). A part the message leaves out is kept when the rest says
-/// it is the same name: a family name alone keeps the given names, and a first given name alone keeps the middle one.
-/// `None` when a part is changed and the other left out: whether the one on record still holds is for a person.
+/// it is the same name: a family name alone keeps the given names, a first given name alone keeps the middle one, and a middle
+/// name alone keeps the first (MN-5).
+/// `None` when a part is changed and another left out: whether the one on record still holds is for a person. So no given
+/// name is lost from the record because a message does not mention it.
 fn corrected_name(held: &HumanName, sent: &HumanName) -> Option<HumanName> {
     let family_kept = match (&held.family, &sent.family) {
         (Some(h), Some(s)) => same_part(h, s),
@@ -369,6 +392,15 @@ fn corrected_name(held: &HumanName, sent: &HumanName) -> Option<HumanName> {
         return None;
     }
     let given_kept = given_start_alike(held, sent);
+    if family_kept && leaves_an_earlier_name_out(held, sent) {
+        return Some(HumanName {
+            family: sent.family.clone().or_else(|| held.family.clone()),
+            given: held.given.clone(),
+        });
+    }
+    if !given_kept && given_words(sent).len() < given_words(held).len() {
+        return None;
+    }
     if sent.family.is_none() && held.family.is_some() && !given_kept {
         return None;
     }
@@ -720,6 +752,12 @@ async fn apply_message(
     // Everything that reads through the pool is done before the transaction starts: the
     // transaction holds a connection, and asking the pool for a second one while holding it waits
     // forever on a pool of one (the development default).
+    let given_name_left_out = existing.as_ref().is_some_and(|(current, _)| {
+        let first = |p: &Patient| p.names.first().cloned();
+        first(&current.patient)
+            .zip(first(&inbound.patient))
+            .is_some_and(|(held, sent)| leaves_an_earlier_name_out(&held, &sent))
+    });
     let plan = match existing {
         Some((current, merged_in)) => {
             if inbound.name_part_cleared
@@ -900,6 +938,7 @@ async fn apply_message(
             Applied::Unchanged { .. } => "unchanged",
         },
         "warnings": inbound.warnings.len(),
+        "given_name_left_out": given_name_left_out,
         "candidates_cut": candidates_cut,
         "message_time_known": message_time.is_some(),
     })));
@@ -1490,6 +1529,65 @@ mod tests {
         assert_eq!(out.telecom.len(), 2, "the phone stays, the email is added");
         assert_eq!(out.identifiers.len(), 3);
         assert_eq!(out.id, existing.id);
+    }
+
+    /// MN-5, H-021: a message never takes a given name off a record by itself.
+    #[test]
+    fn a_message_with_some_of_the_given_names_takes_none_away() {
+        let named = |family: Option<&str>, given: &[&str]| HumanName {
+            family: family.map(Into::into),
+            given: given.iter().map(|g| (*g).into()).collect(),
+        };
+        let smith = Some("Smith");
+        let held = named(smith, &["James", "Robert", "Lee"]);
+        // Some of the names on record, in any order: every one is kept. Another way of writing the family name is taken.
+        for sent in [
+            named(smith, &["Robert"]),
+            named(smith, &["lee "]),
+            named(smith, &["Robert", "Lee"]),
+            named(smith, &["Robert Lee"]),
+            named(smith, &["Lee", "James"]),
+            named(None, &["Robert"]),
+            named(smith, &["James"]),
+            named(smith, &[]),
+        ] {
+            let kept = corrected_name(&held, &sent);
+            assert_eq!(kept.as_ref(), Some(&held), "{sent:?}");
+        }
+        // A name changed and one left out, or another family name with only some of the given ones that are not the
+        // first: for a person.
+        for sent in [
+            named(smith, &["Bob"]),
+            named(smith, &["James", "Bob"]),
+            named(smith, &["Robert", "Robert"]),
+            named(Some("Jones"), &["Robert"]),
+        ] {
+            assert_eq!(corrected_name(&held, &sent), None, "{sent:?}");
+        }
+        // As many names as there are on record is the name said in full: corrected, or put in another order.
+        for sent in [
+            named(smith, &["Annie", "Rose", "May"]),
+            named(smith, &["Robert", "James", "Lee"]),
+            named(Some("Jones"), &["Robert", "James", "Lee"]),
+        ] {
+            assert_eq!(corrected_name(&held, &sent).as_ref(), Some(&sent));
+        }
+        // The rest of such a message is applied.
+        let existing = Patient {
+            names: vec![held.clone()],
+            ..Patient::default()
+        };
+        let incoming = Patient {
+            names: vec![named(smith, &["Robert"])],
+            telecom: vec![Telecom {
+                system: "phone".into(),
+                value: "01632 960001".into(),
+            }],
+            ..Patient::default()
+        };
+        let out = merge_update(&existing, &incoming).unwrap().unwrap();
+        assert_eq!(out.names, [held]);
+        assert_eq!(out.telecom, incoming.telecom);
     }
 
     #[test]
