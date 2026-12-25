@@ -7,7 +7,9 @@ test is not for that reason met, and most are met in part or not at all.
 ### 6.1 Identity (ID-, M1)
 FR-1.1 Compare two patients with an explainable score (partly built). FR-1.2 Warn of likely duplicates at
 registration; override needs a reason. FR-1.3 Merge and unmerge with provenance. FR-1.4 Search by name, birth date,
-identifier, phonetic name. FR-1.5 FHIR `Patient/$match`.
+identifier, phonetic name. FR-1.5 FHIR `Patient/$match`. FR-1.6 Mark a person as one of a multiple birth (twin,
+triplet, quadruplet and so on), with the number and order of birth, so that two of one birth are never taken for one person
+(specified, not built: [multiple births](patient-identity/multiple-births.md)).
 
 ### 6.2 Audit (AU-, M1)
 FR-2.1 One AuditEvent per access, hash-chained. FR-2.2 Auditor-only read API; denial audited.

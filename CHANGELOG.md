@@ -67,6 +67,14 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Verified:** `tests/http_drill_roles.rs` through the real router with login on; with the new check taken out it fails. The full database suite: 380 passed.
 - **Not done / not verified:** no screen registers a drill record. With login off, on a developer's machine, there are no roles and the rule does not apply. Nobody looks for a real patient who was registered as a drill before today. No clinician has reviewed the rule.
 
+## 2026-12-25 - Specified: an explicit marking for twins, triplets, quadruplets and more (MB-1 to MB-5)
+
+- **Asked for by the maintainer.** [Multiple births](spec/patient-identity/multiple-births.md): one optional field on the identity record that says whether the person was born alone or as one of several, how many were born and in what order; "not recorded" and "cannot be known" are states of their own. With it, what the matcher, a merge, registration, FHIR, HL7 v2 and the screens would do.
+- **Found while writing:** a birth order of 1 is the first of several in FHIR, and "the first or only birth" in a national data dictionary in England. So a 1 by itself must mark nobody.
+- **It does not replace CQ-81.** The marking protects only records that somebody has marked. Twins with one number are still offered as an automatic link.
+- **Clinical risk:** none now, since nothing behaves differently. The hazards that the marking brings are listed in the page, for the hazard log with the first code.
+- **Not done / not verified:** nothing is built. The rules are proposals with four open questions (OQ-MB1 to OQ-MB4). No midwife, neonatal nurse, records officer or parent has read it. The English data dictionary was seen only as search extracts.
+
 ## 2026-12-24 - Published: service 0.5.0, domain 0.5.1, and the release on GitHub
 
 - **Published (maintainer asked):** `electronic-patient-record` 0.5.0 and `electronic-patient-record-domain` 0.5.1 on crates.io, from `54471ed73`, after CI passed on it; tag `v0.5.0`; the GitHub release, with component lists and the FHIR validator's report; the public site, with the figures of today. Cargo's two-day minimum was lifted for the publish command, for our own domain crate published a moment before; nothing else in the lock file moved.

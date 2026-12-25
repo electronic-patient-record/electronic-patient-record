@@ -144,7 +144,8 @@ So for the hours or days before numbers arrive, one wrong confirmation joins two
 3. **It can be wrong, and is corrected, not removed.** A baby tied to the wrong mother is put right by a new version with a
    reason, by a role that may merge, and both records show that it happened. Only then can a true duplicate be merged.
 4. **The baby has an identity before a number.** A temporary identifier says that it is temporary and why (TT-1), and shows
-   "not yet numbered". The birth order is part of the banner for a multiple birth: "Twin 2 of 2". A name that is only a
+   "not yet numbered". The birth order is part of the banner for a multiple birth: "Twin 2 of 2"
+   ([the marking](../patient-identity/multiple-births.md), specified 2026-12-25; the event fills it in for each baby). A name that is only a
    placeholder is marked as one, and the matcher treats it as absent evidence and never as agreement.
 5. **The number is added by a person or a national service, to one named baby.** Numbers for twins are never given out by order of
    arrival. The wristband is checked against the record at that step.

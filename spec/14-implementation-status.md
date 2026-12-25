@@ -103,6 +103,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | NA | 16 | 6 |
 | AC | 12 | 1 |
 | RV | 23 | 0 |
-| **Total** | **372** | **518** |
+| MB | 0 | 5 |
+| **Total** | **372** | **523** |
 
 <!-- generated:end -->

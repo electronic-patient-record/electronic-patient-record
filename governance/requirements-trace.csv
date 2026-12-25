@@ -4,6 +4,7 @@ FR-1.2,electronic-patient-record-service-with-rust/tests/http_patients.rs::a_lik
 FR-1.3,electronic-patient-record-service-with-rust/tests/links_store.rs::property_unmerging_everything_restores_every_record_exactly; electronic-patient-record-service-with-rust/tests/links_store.rs::bad_merges_are_refused_with_a_reason,
 FR-1.4,electronic-patient-record-service-with-rust/tests/patients_store.rs::search_finds_current_versions_by_name_prefix_birth_date_and_identifier,No search by a name that sounds alike
 FR-1.5,,
+FR-1.6,,
 FR-2.1,electronic-patient-record-service-with-rust/tests/audit_chain.rs::appended_rows_form_an_intact_chain_keyed_and_unkeyed; electronic-patient-record-service-with-rust/tests/audit_coverage.rs::a_successful_read_of_a_patient_record_leaves_an_audit_row; electronic-patient-record-service-with-rust/tests/http_audit_refusal.rs::a_write_whose_audit_row_cannot_be_written_is_refused_on_every_covered_route,The chain has no witness outside (QA-11)
 FR-2.2,electronic-patient-record-service-with-rust/tests/audit_chain.rs::the_audit_search_filters_pages_newest_first_and_refuses_bad_criteria,
 FR-3.1,electronic-patient-record-service-with-rust/tests/patients_store.rs::versions_cannot_be_changed_or_removed; electronic-patient-record-service-with-rust/tests/entries_store.rs::a_list_as_at_a_time_is_what_the_record_held_then,

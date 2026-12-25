@@ -6,6 +6,9 @@ Explainable weighted matching, deterministic national-health-number rule, refusa
 
 Planned; nothing here is built yet unless stated. Source: [`../../plan.md`](../../plan.md).
 
+**Specified 2026-12-25, not built:** [twins, triplets, quadruplets and more](multiple-births.md) — an explicit marking of a multiple birth on
+the identity record, with the number born and the order.
+
 ## A shared national health number (CQ-37, decided 2026-10-25)
 
 A shared valid national health number no longer links two records automatically on its own. Missing evidence is not agreement: if the given name, the family name or the birth date is absent on either record, the pair goes to Review and the matcher says which field is missing. A pair with all three present, no full-birth-date disagreement and not both names disagreeing still links; a family name that differs (marriage) does not block it. The decision was the maintainer's, taken on the recommendation to apply the project-wide rule here too; the Clinical Safety Officer has not reviewed it (H-001 stays `controlled-unreviewed`).
@@ -46,4 +49,5 @@ in a letter such as `ı` or `đ` (`Yıldız`, `Yildiz`) is one name, so the pair
 `links::tests::one_family_name_written_two_ways_is_judged_as_one_name` holds it, and fails on 0.10.1.
 
 **Open (CQ-81):** the same rule offers an automatic link for two people with one number, one birth date and one family name whose
-given names have nothing in common, as twins have when one was given the other's number.
+given names have nothing in common, as twins have when one was given the other's number. An
+[explicit marking](multiple-births.md) will help only for records that somebody has marked, so the general rule is still needed.
