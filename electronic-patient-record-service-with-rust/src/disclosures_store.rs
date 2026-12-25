@@ -112,7 +112,7 @@ pub async fn list_with_merged(
     Ok(all)
 }
 
-/// The current version of one disclosure on one patient record.
+/// The current version of a disclosure on this chart, including its merged records.
 ///
 /// # Errors
 ///
@@ -127,12 +127,13 @@ pub async fn current(
     else {
         return Err(StoreError::NotFound);
     };
+    let linked = links::linked_ids(&mut *conn, &patient_id).await?;
     let row = sqlx::query(AssertSqlSafe(format!(
         "SELECT {COLUMNS} FROM disclosure_current
-                 WHERE disclosure_id = $1::uuid AND patient_id = $2::uuid"
+                 WHERE disclosure_id = $1::uuid AND patient_id = ANY($2::uuid[])"
     )))
     .bind(disclosure_id)
-    .bind(patient_id)
+    .bind(linked)
     .fetch_optional(&mut *conn)
     .await
     .map_err(db_err)?
@@ -176,6 +177,8 @@ pub async fn step(
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let mut tx = conn.begin().await.map_err(db_err)?;
     let db = &mut *tx;
+    // Keep a reversal from changing which records belong to the chart during this step.
+    links::lock(&mut *db).await?;
     let now = current(&mut *db, patient_id, disclosure_id).await?;
     if now.version != expected_version {
         return Err(StoreError::Conflict {
@@ -280,21 +283,29 @@ pub async fn due(
     .fetch_all(&mut *db)
     .await
     .map_err(db_err)?;
-    let mut items = Vec::with_capacity(rows.len());
-    for row in rows {
-        let patient_id: String = row.try_get("patient_id").map_err(db_err)?;
-        let live = links::merged_into(&mut *db, &patient_id)
-            .await?
-            .unwrap_or(patient_id);
+    let page = Page::cut(rows, DUE_LIMIT);
+    let mut items = Vec::with_capacity(page.len());
+    for row in page.rows {
         items.push(DueDisclosure {
             disclosure_id: row.try_get("id").map_err(db_err)?,
-            patient_id: live,
+            patient_id: row.try_get("patient_id").map_err(db_err)?,
             version: row.try_get("version").map_err(db_err)?,
             review_on: row.try_get("review_on").map_err(db_err)?,
             told: row.try_get("told").map_err(db_err)?,
         });
     }
-    Ok(Page::cut(items, DUE_LIMIT))
+    // ANY matches each source once, even for several reviews on the same chart.
+    let ids: Vec<_> = items.iter().map(|i| i.patient_id.clone()).collect();
+    let destinations = links::merged_into_many(db, &ids).await?;
+    for item in &mut items {
+        if let Some(live) = destinations.get(&item.patient_id) {
+            item.patient_id.clone_from(live);
+        }
+    }
+    Ok(Page {
+        rows: items,
+        more: page.more,
+    })
 }
 
 /// How many disclosures are due a look.

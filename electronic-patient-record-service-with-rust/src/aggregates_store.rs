@@ -22,11 +22,11 @@ pub const MEASURES: [(&str, &str); 6] = [
     ),
     (
         "audited-requests-last-30-days",
-        "SELECT count(*)::bigint AS n FROM audit_events WHERE recorded_at >= now() - interval '30 days'",
+        "SELECT count(*)::bigint AS n FROM audit_events_all WHERE recorded_at >= now() - interval '30 days'",
     ),
     (
         "refused-requests-last-30-days",
-        "SELECT count(*)::bigint AS n FROM audit_events \
+        "SELECT count(*)::bigint AS n FROM audit_events_all \
          WHERE outcome <> 0 AND recorded_at >= now() - interval '30 days'",
     ),
     (

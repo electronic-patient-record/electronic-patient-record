@@ -18,6 +18,46 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 - **Clinical risk:** none: a record of what was published. The change is CQ-81, below.
 - **Not done / not verified:** the service still builds 0.11.0, because the maintainer's cargo settings make a new version wait two days. So no release of the service was made, and its changes since 0.6.0 (drill records, the "UNKNOWN" hospital number) are on `main` only. The crate was built from its package before it was sent and not installed from crates.io again.
 
+## 2026-12-25 - Show Rust coverage denominators (AD-45)
+
+- **Changed** Both Rust gates show the tool version and LCOV line counts. The matcher measured 1,178 of 1,196 lines locally with the kache wrapper disabled. All existing floors remain in place.
+- **Not verified** No fresh service coverage measurement or cross-platform comparison.
+
+## 2026-12-25 - Separate library, component and route coverage (AD-45)
+
+- **Changed** The UI coverage gate checks for omitted screens and reports Vitest counts separately, retaining the TypeScript thresholds. Component and route line floors start at 50% and 25% against measurements of 51.87% and 26.51%.
+- **Not verified** Browser coverage and 99% across all projects remain outstanding.
+
+## 2026-12-25 - Resolve review worklist destinations in one batch (AD-44)
+
+- **Changed** The store takes at most two queries per page and retains the merge depth guard.
+- **Not verified** No deployment-scale latency benchmark.
+
+## 2026-12-25 - Recover abandoned export jobs (AD-43)
+
+- **Changed** Workers may reclaim after 15 minutes. A superseded or expired worker cannot publish a file, log a failure or increment the failed count.
+- **Not verified** The recovery interval has not been tuned against production workloads. No worker was killed.
+
+## 2026-12-25 - Include archived requests in both 30-day aggregates (AD-42)
+
+- **Changed** The two counts read the combined audit view with the existing date and outcome filters.
+- **Not verified** No deployment-scale report timing.
+
+## 2026-12-25 - Preserve the HL7 silence alarm across archiving (AD-41)
+
+- **Changed** Feed health includes the last archived message.
+- **Not verified** No live HL7 sender or long-running monitoring deployment.
+
+## 2026-12-25 - Complete disclosure reviews on the surviving chart (AD-39)
+
+- **Changed** Both disclosure steps follow current merge links and keep the source record and version checks.
+- **Not verified** No clinician review or live browser session.
+
+## 2026-12-25 - Preserve the original minute while a write is pending (AD-40)
+
+- **Changed** Five forms retain Now on a pending 409. Disclosures honour an already-written reply before showing a refusal.
+- **Not verified** No live delayed replay or clinical review.
+
 ## 2026-12-25 - Specified: middle names, and the name a person goes by (MN-1 to MN-5)
 
 - **Asked for by the maintainer.** [Middle names](spec/patient-identity/middle-names.md): in some regions people have a first name, a middle name and a family name, and go by the middle one. Middle names stay in the list of given names, in order, as in FHIR and HL7 v2; one new optional field on a name says what the person goes by. With it, what the matcher, the service, FHIR, HL7 v2 and the screens would do.

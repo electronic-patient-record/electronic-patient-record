@@ -207,3 +207,74 @@ async fn an_export_is_queued_sealed_fetched_by_its_asker_alone_expires_and_each_
     })
     .await;
 }
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn only_the_current_unexpired_export_claim_can_publish_or_fail() {
+    let db = sqlx::PgPool::connect(&std::env::var("DB_URL").unwrap())
+        .await
+        .unwrap();
+    electronic_patient_record::MIGRATOR.run(&db).await.unwrap();
+    let ask = async || {
+        exports::request(&db, "audit", "csv", &json!([]), &[], "test", "audit")
+            .await
+            .unwrap()
+    };
+    let job = ask().await;
+    let (left, right) = tokio::join!(exports::take(&db), exports::take(&db));
+    let mut claims: Vec<_> = [left.unwrap(), right.unwrap()]
+        .into_iter()
+        .flatten()
+        .collect();
+    assert_eq!(claims.len(), 1);
+    let first = claims.pop().unwrap();
+    assert_eq!(first.id, job.id);
+    sqlx::query(
+        "UPDATE export_jobs SET started_at = now() - interval '16 minutes' WHERE id = $1::uuid",
+    )
+    .bind(&job.id)
+    .execute(&db)
+    .await
+    .unwrap();
+    let next = exports::take(&db).await.unwrap().unwrap();
+    assert_eq!(next.id, job.id);
+    assert_ne!(first.started_at, next.started_at);
+    let file = || exports::Written {
+        body: b"test".to_vec(),
+        rows: 1,
+        truncated: false,
+        next_before: None,
+    };
+    let key = exports::key_from_hex(KEY).unwrap();
+    assert!(exports::finish(&db, &key, &first, file()).await.is_err());
+    assert!(!exports::fail(&db, &first, "stale").await.unwrap());
+    assert!(exports::sealed_file(&db, &job.id).await.unwrap().is_none());
+    exports::finish(&db, &key, &next, file()).await.unwrap();
+    assert!(!exports::fail(&db, &next, "already ready").await.unwrap());
+    let expired = ask().await;
+    let claim = exports::take(&db).await.unwrap().unwrap();
+    sqlx::query("UPDATE export_jobs SET expires_at = requested_at + interval '1 microsecond' WHERE id = $1::uuid")
+        .bind(&expired.id).execute(&db).await.unwrap();
+    exports::expire(&db).await.unwrap();
+    assert!(exports::finish(&db, &key, &claim, file()).await.is_err());
+    assert!(!exports::fail(&db, &claim, "late").await.unwrap());
+    let failed = ask().await;
+    let claim = exports::take(&db).await.unwrap().unwrap();
+    assert!(exports::fail(&db, &claim, "fixture").await.unwrap());
+    assert!(!exports::fail(&db, &claim, "twice").await.unwrap());
+    for (id, state) in [
+        (job.id, "ready"),
+        (expired.id, "expired"),
+        (failed.id, "failed"),
+    ] {
+        let events: Vec<String> = sqlx::query_scalar(
+            "SELECT detail->>'state' FROM audit_events_all
+            WHERE resource_ref = $1 AND detail->>'state' IN ('ready','expired','failed')",
+        )
+        .bind(format!("ExportJob/{id}"))
+        .fetch_all(&db)
+        .await
+        .unwrap();
+        assert_eq!(events, [state]);
+    }
+}

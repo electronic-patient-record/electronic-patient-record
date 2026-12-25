@@ -11,6 +11,7 @@ import AdjustmentsSection from "../../src/lib/AdjustmentsSection.svelte";
 import AllergySection from "../../src/lib/AllergySection.svelte";
 import AskingNowSection from "../../src/lib/AskingNowSection.svelte";
 import DecisionAbilitySection from "../../src/lib/DecisionAbilitySection.svelte";
+import DisclosuresSection from "../../src/lib/DisclosuresSection.svelte";
 import ImplantsSection from "../../src/lib/ImplantsSection.svelte";
 import ProblemListSection from "../../src/lib/ProblemListSection.svelte";
 import ReferralsSection from "../../src/lib/ReferralsSection.svelte";
@@ -164,6 +165,31 @@ describe("a section that the patient's refusal closes", () => {
     expect(document.body.textContent).not.toContain(STRINGS.forbidden);
   });
 
+  it("a saved disclosure is not reported as unsaved", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url, init) =>
+        init.method === "POST"
+          ? new Response(JSON.stringify({ already_written: true }), {
+              status: 403,
+            })
+          : new Response(JSON.stringify({ disclosures: [] })),
+      ),
+    );
+    render(DisclosuresSection, { patientId: "p1" });
+    await screen.findByText(STRINGS.dcRecord);
+    const elem = (name: string) => document.getElementById("dc-" + name)!;
+    for (const name of ["what", "to", "why", "decided"])
+      await fireEvent.input(elem(name), { target: { value: "example" } });
+    await fireEvent.change(elem("basis"), { target: { value: "law" } });
+    await fireEvent.click(elem("at-now"));
+    await fireEvent.change(elem("told"), { target: { value: "no" } });
+    await fireEvent.input(elem("not-told"), { target: { value: "example" } });
+    await fireEvent.input(elem("review"), { target: { value: "2026-12-26" } });
+    await fireEvent.submit(document.querySelector("form")!);
+    await screen.findByText(STRINGS.rfSaved);
+    expect(document.body.textContent).not.toContain(STRINGS.dcTreatingTeamOnly);
+  });
   it("a refusal of treatment is recorded unseen", () => {
     render(RefusalSection, { patientId: "p1", data: null, onchange });
     screen.getByText(STRINGS.writeUnseen);

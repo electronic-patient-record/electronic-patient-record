@@ -47,7 +47,7 @@ The measures, each one whole-service count (`aggregates_store.rs`):
 |---|---|
 | `patients-on-record` | Current patient records |
 | `patients-registered-last-12-months` | First versions of patient records in the last 12 months |
-| `audited-requests-last-30-days` | Audit rows in the last 30 days |
+| `audited-requests-last-30-days` | Audit rows in the last 30 days, including archived rows as for the refused count (AD-42) |
 | `refused-requests-last-30-days` | Audit rows with a refused outcome in the last 30 days |
 | `break-glass-grants-last-12-months` | Emergency access grants in the last 12 months |
 | `disclosures-outside-last-12-months` | Disclosures outside the organisation first recorded in the last 12 months |

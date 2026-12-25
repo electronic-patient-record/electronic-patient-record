@@ -288,7 +288,7 @@ pub async fn facts(
         .map_err(|_| StoreError::Db("the clock is outside the calendar".into()))?;
     let row = sqlx::query(
         "SELECT
-           to_char((SELECT max(recorded_at) FROM audit_events WHERE agent = $1 AND resource_ref = 'Patient/hl7')
+           to_char((SELECT max(recorded_at) FROM audit_events_all WHERE agent = $1 AND resource_ref = 'Patient/hl7')
              AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS last_message_at,
            (SELECT count(*) FROM feed_refusals WHERE agent = $1 AND received_at > $2::timestamptz) AS refusals_last_hour,
            (SELECT count(*) FROM feed_refusals f LEFT JOIN feed_refusal_resolutions r USING (refusal_id)

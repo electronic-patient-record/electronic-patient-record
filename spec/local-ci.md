@@ -168,6 +168,12 @@ names them.
 Since 2026-12-23 CI measures the service with every test and a database (`coverage-service.sh --database`, AD-35); the local run
 measures the unit tests. They SKIP without `cargo-llvm-cov` (`cargo-tarpaulin` from 2026-11-17 to 2026-11-29).
 
+Both Rust gates print the `cargo-llvm-cov` version, the floor and the LCOV line totals (AD-45).
+Sum the lines hit (`LH`) and lines found (`LF`) across files in the artifact. Counting individual
+`DA` entries can give a different denominator. The tool still enforces the floor before rounding.
+The coverage builds bypass the kache Rust wrapper even when invoked directly, because its path
+remapping can count both the checkout and a second copy under `/src`.
+
 ## Speed spike (LC-8, run 2026-11-15)
 
 **Where the time goes.** In CI's last full run (`d520ab6`) the API container image took **679 s**, a release build from

@@ -357,30 +357,49 @@ pub async fn merged_into(
     let Some(start) = ids::uuid(patient_id) else {
         return Ok(None);
     };
-    let row = sqlx::query(
-        "WITH RECURSIVE up(id, depth) AS (
-                 SELECT target_patient_id, 1 FROM patient_link_current
-                 WHERE source_patient_id = $1::uuid AND status = 'active'
-               UNION ALL
-                 SELECT l.target_patient_id, up.depth + 1
-                 FROM patient_link_current l JOIN up ON l.source_patient_id = up.id
-                 WHERE l.status = 'active' AND up.depth < $2
-             )
-             SELECT id::text AS id, depth FROM up ORDER BY depth DESC LIMIT 1",
+    Ok(merged_into_many(db, std::slice::from_ref(&start))
+        .await?
+        .remove(&start))
+}
+
+/// Active merge destinations for a page of canonical patient IDs, in one snapshot.
+/// A live record has no entry. The same depth guard applies to a single record and a page.
+pub(crate) async fn merged_into_many(
+    db: &mut sqlx::PgConnection,
+    starts: &[String],
+) -> Result<std::collections::HashMap<String, String>, StoreError> {
+    let mut destinations = std::collections::HashMap::new();
+    if starts.is_empty() {
+        return Ok(destinations);
+    }
+    let rows = sqlx::query(
+        "WITH RECURSIVE up(root, id, depth) AS (
+             SELECT source_patient_id, target_patient_id, 1 FROM patient_link_current
+             WHERE source_patient_id = ANY($1::uuid[]) AND status = 'active'
+           UNION ALL
+             SELECT up.root, l.target_patient_id, up.depth + 1
+             FROM patient_link_current l JOIN up ON l.source_patient_id = up.id
+             WHERE l.status = 'active' AND up.depth < $2
+         )
+         SELECT DISTINCT ON (root) root::text AS source, id::text AS id, depth
+         FROM up ORDER BY root, depth DESC",
     )
-    .bind(start)
+    .bind(starts)
     .bind(DEPTH_BOUND)
-    .fetch_optional(&mut *db)
+    .fetch_all(db)
     .await
     .map_err(db_err)?;
-    let Some(row) = row else { return Ok(None) };
-    let depth: i32 = row.try_get("depth").map_err(db_err)?;
-    if depth > MAX_DEPTH {
-        return Err(db_err(format!(
-            "record {patient_id} is merged through more than {MAX_DEPTH} records"
-        )));
+    for row in rows {
+        let source: String = row.try_get("source").map_err(db_err)?;
+        let depth: i32 = row.try_get("depth").map_err(db_err)?;
+        if depth > MAX_DEPTH {
+            return Err(db_err(format!(
+                "record {source} is merged through more than {MAX_DEPTH} records"
+            )));
+        }
+        destinations.insert(source, row.try_get("id").map_err(db_err)?);
     }
-    row.try_get("id").map(Some).map_err(db_err)
+    Ok(destinations)
 }
 
 /// [`sources_of`] for many targets in one query: each target's merged-in records, keyed by the
