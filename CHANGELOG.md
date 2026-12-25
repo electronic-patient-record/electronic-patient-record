@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - Recover abandoned export jobs (AD-43)
+
+- **Changed** Workers may reclaim after 15 minutes. A superseded or expired worker cannot publish a file, log a failure or increment the failed count.
+- **Not verified** The recovery interval has not been tuned against production workloads. No worker was killed.
+
 ## 2026-12-25 - Include archived requests in both 30-day aggregates (AD-42)
 
 - **Changed** The two counts read the combined audit view with the existing date and outcome filters.

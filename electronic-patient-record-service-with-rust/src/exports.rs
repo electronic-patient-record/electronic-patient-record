@@ -349,6 +349,8 @@ pub async fn sealed_file(db: &PgPool, id: &str) -> Result<Option<(Vec<u8>, Vec<u
 /// A job the worker has taken: its id, kind, format, criteria and who asked.
 #[derive(Debug, Clone)]
 pub struct Taken {
+    /// Database time of this claim, replaced atomically when a stalled job is reclaimed.
+    pub started_at: crate::pg_time::PgTimestamp,
     /// The job's id.
     pub id: String,
     /// What to export.
@@ -363,7 +365,8 @@ pub struct Taken {
     pub purpose: String,
 }
 
-/// Take the oldest queued job that has not expired, marking it running. Two workers never take the same job.
+/// Take the oldest queued or stalled job, reclaiming after 15 minutes (AD-43).
+/// Each worker must present the exact start time of its claim to publish a result.
 ///
 /// # Errors
 ///
@@ -371,15 +374,18 @@ pub struct Taken {
 pub async fn take(db: &PgPool) -> Result<Option<Taken>, StoreError> {
     let row = sqlx::query(
         "UPDATE export_jobs SET state = 'running', started_at = clock_timestamp()
-         WHERE id = (SELECT id FROM export_jobs WHERE state = 'queued' AND expires_at > clock_timestamp()
+         WHERE id = (SELECT id FROM export_jobs
+                     WHERE (state = 'queued' OR (state = 'running' AND started_at <= statement_timestamp() - interval '15 minutes'))
+                       AND expires_at > clock_timestamp()
                      ORDER BY requested_at FOR UPDATE SKIP LOCKED LIMIT 1)
-         RETURNING id::text AS id, kind, format, criteria, requested_by, purpose",
+         RETURNING id::text AS id, kind, format, criteria, requested_by, purpose, started_at",
     )
     .fetch_optional(db)
     .await
     .map_err(db_err)?;
     row.map(|r| {
         Ok(Taken {
+            started_at: r.try_get("started_at").map_err(db_err)?,
             id: r.try_get("id").map_err(db_err)?,
             kind: r.try_get("kind").map_err(db_err)?,
             format: r.try_get("format").map_err(db_err)?,
@@ -425,17 +431,10 @@ pub async fn finish(
     let (nonce, sealed) = seal(master, &job.id, written.body)?;
     let id = crate::ids::uuid(&job.id).ok_or("a job id that is not one")?;
     let mut tx = db.begin().await.map_err(|e| e.to_string())?;
-    sqlx::query("INSERT INTO export_files (job_id, nonce, ciphertext) VALUES ($1::uuid, $2, $3)")
-        .bind(&id)
-        .bind(nonce.as_slice())
-        .bind(sealed)
-        .execute(&mut *tx)
-        .await
-        .map_err(|e| e.to_string())?;
     let done = sqlx::query(
         "UPDATE export_jobs SET state = 'ready', finished_at = clock_timestamp(), row_count = $2, truncated = $3,
                 next_before = $4, byte_count = $5, sha256 = $6
-         WHERE id = $1::uuid AND state = 'running' AND expires_at > clock_timestamp()",
+         WHERE id = $1::uuid AND state = 'running' AND started_at = $7 AND expires_at > clock_timestamp()",
     )
     .bind(&id)
     .bind(rows)
@@ -443,12 +442,20 @@ pub async fn finish(
     .bind(written.next_before)
     .bind(bytes)
     .bind(&sha256)
+    .bind(job.started_at)
     .execute(&mut *tx)
     .await
     .map_err(|e| e.to_string())?;
     if done.rows_affected() != 1 {
         return Err("the job expired or was taken back while it was written".into());
     }
+    sqlx::query("INSERT INTO export_files (job_id, nonce, ciphertext) VALUES ($1::uuid, $2, $3)")
+        .bind(&id)
+        .bind(nonce.as_slice())
+        .bind(sealed)
+        .execute(&mut *tx)
+        .await
+        .map_err(|e| e.to_string())?;
     let mut event = Event::new(Action::Create, job.requested_by.clone());
     event.resource_ref = Some(format!("ExportJob/{}", job.id));
     event.purpose_of_use = Some(job.purpose.clone());
@@ -463,22 +470,26 @@ pub async fn finish(
 }
 
 /// Mark a running job failed and write its audit row. The reason is logged, not stored or audited: it may carry
-/// what was being exported.
+/// what was being exported. Returns false if the job expired or another claim owns it.
 ///
 /// # Errors
 ///
 /// [`StoreError`] when the database refuses.
-pub async fn fail(db: &PgPool, job: &Taken, reason: &str) -> Result<(), StoreError> {
-    tracing::error!(job = %job.id, error = %reason, "export job failed");
+pub async fn fail(db: &PgPool, job: &Taken, reason: &str) -> Result<bool, StoreError> {
     let id = crate::ids::uuid(&job.id).ok_or(StoreError::NotFound)?;
     let mut tx = db.begin().await.map_err(db_err)?;
-    sqlx::query(
-        "UPDATE export_jobs SET state = 'failed', finished_at = clock_timestamp() WHERE id = $1::uuid AND state = 'running'",
+    let failed = sqlx::query(
+        "UPDATE export_jobs SET state = 'failed', finished_at = clock_timestamp()
+         WHERE id = $1::uuid AND state = 'running' AND started_at = $2 AND expires_at > clock_timestamp()",
     )
     .bind(&id)
+    .bind(job.started_at)
     .execute(&mut *tx)
     .await
     .map_err(db_err)?;
+    if failed.rows_affected() == 0 {
+        return Ok(false);
+    }
     let mut event = Event::new(Action::Create, job.requested_by.clone());
     event.outcome = 8;
     event.resource_ref = Some(format!("ExportJob/{}", job.id));
@@ -488,7 +499,9 @@ pub async fn fail(db: &PgPool, job: &Taken, reason: &str) -> Result<(), StoreErr
     audit::append(&mut *tx, &audit::chain(), &event)
         .await
         .map_err(|e| StoreError::Db(e.to_string()))?;
-    tx.commit().await.map_err(db_err)
+    tx.commit().await.map_err(db_err)?;
+    tracing::error!(job = %job.id, error = %reason, "export job failed");
+    Ok(true)
 }
 
 /// Expire every job past its time that has not expired: its file is deleted and each gets an audit row, in one
@@ -619,17 +632,16 @@ pub async fn run_once(db: &PgPool) -> Result<Pass, StoreError> {
             "audit" => audit_rows(db, &job).await,
             other => Err(format!("no export of kind {other}")),
         };
-        match written {
-            Ok(w) => match finish(db, &master, &job, w).await {
-                Ok(()) => bump(&mut pass.ready)?,
-                Err(e) => {
-                    fail(db, &job, &e).await?;
+        let result = match written {
+            Ok(w) => finish(db, &master, &job, w).await,
+            Err(e) => Err(e),
+        };
+        match result {
+            Ok(()) => bump(&mut pass.ready)?,
+            Err(e) => {
+                if fail(db, &job, &e).await? {
                     bump(&mut pass.failed)?;
                 }
-            },
-            Err(e) => {
-                fail(db, &job, &e).await?;
-                bump(&mut pass.failed)?;
             }
         }
     }
