@@ -4,7 +4,7 @@ members = [".", "electronic-patient-record-domain"]
 
 [package]
 name = "electronic-patient-record"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 # The integration tests are listed below: most share one program (LC-15), so an edit relinks one, not eighty.
 autotests = false

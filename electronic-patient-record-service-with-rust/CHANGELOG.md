@@ -4,6 +4,30 @@
 
 Nothing yet. Changes are recorded, with what was not done or run, in the [repository changelog](../CHANGELOG.md).
 
+## [0.6.0] - 2026-12-25
+
+With `electronic-patient-record-domain` 0.5.1 and `electronic-patient-record-matcher` 0.11.0. Not for clinical use. Each
+item's detail, and what was not done or run, is in the
+[repository changelog](https://github.com/electronic-patient-record/electronic-patient-record/blob/main/CHANGELOG.md).
+
+- **Irreversible migration:** `20261225000063_axa_outbox_payloads_guard.sql` (the outbox's guard names its table by schema; no
+  row is changed). A release that holds a migration cannot be undone by rolling back.
+- **Changed (clinical):** a family name written two ways (`O'Brien` and `OBrien`, `Yıldız` and `Yildiz`) is one name in the
+  duplicate check, in a comparison and in a merge (AD-29). With no shared number such a pair still goes to a person. Under a
+  shared verified number, one whose given names differ is now offered as an automatic link, as any two records with one
+  family name are. No code links two records by itself.
+- **Fixed (clinical):** a write that ran past its time limit was told on the screens as not saved, though it may have been.
+- **Breaking, for a program that uses the API:** such a write answers 504, where it was a 408; the `code` is
+  `request_timeout` as before, and a read keeps the 408. A setting that is not UTF-8 stops the start.
+- **Known defect (clinical):** two records with one number, one birth date and one family name are offered as an automatic
+  link even when the given names have nothing in common, as twins given one number would have (CQ-81). Older than this
+  release; open.
+- **Built with:** `axa` 0.29, `fhir` 5.0.1, `snomed` 0.66.1; the clinician UI, released at the same version, with SvelteKit 3.7.
+- **Clinical risk / hazards touched:** none new. Changed: `H-001`, `H-002` and `H-043`. No rating is validated and no Clinical
+  Safety Officer is named.
+- **Not done / not verified:** no trainers' page was written; no clinical, legal or privacy review; synthetic data only. Two
+  alerts on `jsonwebtoken` 9 stay open, with no way to take the fix yet.
+
 ## [0.5.0] - 2026-12-24
 
 With `electronic-patient-record-domain` 0.5.1 and `electronic-patient-record-matcher` 0.10.1 (0.11.0 awaits the two-day

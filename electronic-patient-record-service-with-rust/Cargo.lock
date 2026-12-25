@@ -1102,7 +1102,7 @@ dependencies = [
 
 [[package]]
 name = "electronic-patient-record"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "async-trait",
  "authentication-verifier",
