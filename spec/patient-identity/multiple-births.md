@@ -13,7 +13,7 @@ nearly the given name. Today nothing on a record says that there is a brother or
 
 | Today | Task |
 |---|---|
-| Twins who were given one national number are offered as an automatic link, though their given names have nothing in common (decided and in the matcher 2026-12-25, not yet in the service) | CQ-81 |
+| ~~Twins who were given one national number are offered as an automatic link, though their given names have nothing in common~~ (fixed in the service 2026-12-25; not where the names differ by a letter) | CQ-81 |
 | Two newborn twins with no number yet can be merged, if an administrator confirms | MT-3 |
 
 A marking lets the record say so, once, by a person who knows. FHIR gives the same purpose for its own field: "for

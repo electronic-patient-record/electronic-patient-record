@@ -50,7 +50,7 @@ fn marker() -> String {
 }
 
 /// A national number that passes its check digit, from `seed`.
-fn national_number(seed: u128) -> String {
+pub(crate) fn national_number(seed: u128) -> String {
     (0..)
         .map(|i| 100_000_000 + (seed + i) % 899_999_999)
         .find_map(|n| {

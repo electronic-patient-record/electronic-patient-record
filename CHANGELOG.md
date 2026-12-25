@@ -2,6 +2,14 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-25 - The service builds matcher 0.12.0: twins with one number go to a person (CQ-81, AC-4)
+
+- **Changed (clinical):** two records with one national number, one birth date and one family name were offered as an automatic link whatever the given names. When the given names disagree, a person now decides, on the compare page, in the duplicate check and in a merge. FHIR `Patient/$match` grades such a pair `possible` and leaves it out of `onlyCertainMatches`; it said `certain`.
+- **Approved exception:** the matcher was published today, inside the maintainer's two-day wait (`registry.global-min-publish-age`). The maintainer approved skipping it for this package. It was overridden for the two update commands; the settings are unchanged, and nothing else in the lock files moved.
+- **Clinical risk:** H-001 and H-094, controls and what remains. No rating or status was changed.
+- **Verified:** two new tests, one on the verdict that a merge keeps and one of `$match` over HTTP. Both fail on matcher 0.11.0 and pass on 0.12.0. In the full database suite on this machine 383 passed and 2 failed ("time is in the future", adjustments and implants as at a time): the database container's clock was 8 ms ahead of the host's. Those two tests fail in the same way with matcher 0.11.0.
+- **Not done / not verified:** twins whose given names differ by a letter (Kofi, Kofe) are still offered as an automatic link under one number. More pairs go to a person, short forms and initials among them, and how many was not measured. Links already made are not looked at again. No Clinical Safety Officer has reviewed the rule. Not in a release: 0.7.0 is built with 0.11.0.
+
 ## 2026-12-25 - Service, domain and UI 0.7.0
 
 - The [release notes](electronic-patient-record-service-with-rust/CHANGELOG.md) cover drill permissions, HL7 identity handling and the [25 December audit](docs/audits/2026-12-25.md). No new database migration. The service and domain both use matcher 0.11.0.

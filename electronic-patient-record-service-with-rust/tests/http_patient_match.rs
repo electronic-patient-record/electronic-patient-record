@@ -149,6 +149,47 @@ async fn match_answers_the_stored_record_with_a_score_and_grade_links_nothing_an
     .await;
 }
 
+/// AC-4, CQ-81, H-094: twins who carry one number are never graded certain.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_wholly_different_given_name_under_one_number_is_never_a_certain_match() {
+    request_with::<App, _, _>(&settings(), |server, _ctx| async move {
+        let seed = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_micros();
+        let (family, born, number) = (tag("Twinfam"), crate::birth_dates::unshared(), crate::http_log_privacy::national_number(seed));
+        let named = |given: &str| {
+            json!({
+                "resourceType": "Patient",
+                "identifier": [{ "system": electronic_patient_record_matcher::NATIONAL_NUMBER_SYSTEM, "value": number }],
+                "name": [{ "family": family, "given": [given] }],
+                "birthDate": born,
+            })
+        };
+        let made = server.post("/fhir/R4/Patient").text(named("Sam").to_string()).await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let id = made.json::<Value>()["id"].as_str().unwrap().to_string();
+        for (given, grade, certain) in [("Sam", "certain", 1), ("Olive", "possible", 0)] {
+            let ask = async |extra: &[Value]| {
+                let answer = server
+                    .post("/fhir/R4/Patient/$match")
+                    .text(parameters(&named(given), extra).to_string())
+                    .await;
+                assert_eq!(answer.status_code(), StatusCode::OK, "{}", answer.text());
+                answer.json::<Value>()
+            };
+            let bundle = ask(&[]).await;
+            let first = &bundle["entry"][0];
+            assert_eq!(first["resource"]["id"], id.as_str(), "{given}: {bundle}");
+            assert_eq!(first["search"]["extension"][0]["valueCode"], grade, "{given}");
+            let only = ask(&[json!({ "name": "onlyCertainMatches", "valueBoolean": true })]).await;
+            assert_eq!(only["total"], certain, "{given}: {only}");
+        }
+    })
+    .await;
+}
+
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn match_leaves_out_a_patient_whose_refusal_of_disclosure_hides_them() {

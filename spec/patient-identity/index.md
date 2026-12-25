@@ -42,7 +42,7 @@ name, so the pair goes to Review under a shared national number. On 0.10.0 it wa
 
 ## One family name written two ways (AD-29, in the service since 2026-12-25)
 
-The service is built with matcher 0.11.0. A family name that differs only in what separates its parts (`O'Brien`, `OBrien`) or
+This reached the service with matcher 0.11.0. A family name that differs only in what separates its parts (`O'Brien`, `OBrien`) or
 in a letter such as `ı` or `đ` (`Yıldız`, `Yildiz`) is one name, so the pair is judged as two records with one family name are:
 
 - **With no shared number** the pair scores higher and still goes to a person.
@@ -51,7 +51,7 @@ in a letter such as `ı` or `đ` (`Yıldız`, `Yildiz`) is one name, so the pair
 
 `links::tests::one_family_name_written_two_ways_is_judged_as_one_name` holds it, and fails on 0.10.1.
 
-## A given name that disagrees under one number (CQ-81, decided 2026-12-25; in the matcher, not yet in the service)
+## A given name that disagrees under one number (CQ-81, in the service since 2026-12-25)
 
 Two people with one number, one birth date and one family name were offered as an automatic link though their given names had
 nothing in common, as twins have when one was given the other's number. The maintainer decided that such a pair always goes to a
@@ -64,4 +64,7 @@ person. The Clinical Safety Officer, not yet named, has not reviewed it (AC-4 as
 - **Somebody known by a middle name** is not taken for somebody else where both records hold that name: each given name is compared
   with every one on the other record.
 
-The service builds matcher 0.11.0, which does not have the rule. It comes with 0.12.0.
+The service is built with matcher 0.12.0, which has the rule. A FHIR `$match` grades such a pair `possible`, where it said `certain` (AC-4).
+`links::tests::twins_who_carry_one_number_never_link_by_themselves` and
+`http_patient_match::a_wholly_different_given_name_under_one_number_is_never_a_certain_match` hold it, and fail on 0.11.0. Releases of
+the service up to 0.7.0 were built without it.

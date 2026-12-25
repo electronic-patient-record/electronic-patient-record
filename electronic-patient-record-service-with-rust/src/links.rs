@@ -1013,6 +1013,22 @@ mod tests {
         assert_eq!(other.decision, Decision::Review, "{other:?}");
     }
 
+    /// CQ-81, AC-4, H-001: from matcher 0.12.0. The numbers and the birth date agree, and the given names say two people.
+    #[test]
+    fn twins_who_carry_one_number_never_link_by_themselves() {
+        let named = |given| person("Smith", given, "1980-03-14", Some("9434765919"));
+        for (a, b) in [("Sam", "Olive"), ("Mary", "Zoe")] {
+            for (one, other) in [(named(a), named(b)), (named(b), named(a))] {
+                let said = crate::packs::engine().compare(&one, &other);
+                assert_eq!(said.decision, Decision::Review, "{a} and {b}");
+                assert!(!said.conflict_codes.is_empty(), "the screen can say why");
+                assert_eq!(judge(&one, &other).unwrap().1, "review");
+            }
+        }
+        // One person whose name is written alike is still one.
+        assert_eq!(judge(&named("Sam"), &named("Sam")).unwrap().1, "auto_link");
+    }
+
     #[test]
     fn two_different_verified_national_numbers_refuse_the_merge_whatever_else_matches() {
         let a = person("Smith", "John", "1980-03-14", Some("9434765919"));

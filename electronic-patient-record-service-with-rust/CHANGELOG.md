@@ -4,6 +4,10 @@
 
 Changes are recorded, with what was not done or run, in the [repository changelog](../CHANGELOG.md).
 
+- **Changed (clinical, H-001, H-094):** built with matcher 0.12.0. Two records with one national number, one birth date and one family
+  name whose given names disagree, as twins given one number have, go to a person; they were offered as an automatic link. FHIR
+  `Patient/$match` grades such a pair `possible`, where it said `certain` (CQ-81, AC-4).
+
 ## [0.7.0] - 2026-12-25
 
 **Synthetic data only. Not for clinical use.** Includes service, UI and domain 0.7.0. The service and domain
