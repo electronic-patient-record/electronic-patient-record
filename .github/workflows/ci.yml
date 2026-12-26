@@ -657,7 +657,7 @@ jobs:
     name: ci-ok
     if: always()
     # A job the `changes` job left out is `skipped`, which passes; a failed `changes` fails this.
-    needs: [changes, matcher, api, msrv, api-db, fhir-validator, deny, coverage, codeql, pnpm-audit, secrets, ui, mobile-swift, mobile-kotlin, docs, hazard-log, hazard-signoff, container, fresh-clone, performance, try-it]
+    needs: [changes, matcher, api, msrv, api-db, fhir-validator, deny, coverage, codeql, pnpm-audit, secrets, ui, mobile-swift, mobile-kotlin, docs, hazard-log, hazard-signoff, container, fresh-clone, performance, try-it, rescan]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
