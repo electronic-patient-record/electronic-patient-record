@@ -104,7 +104,9 @@ PY
     printf '%s\n' "$digest" >"$payload"
     rm -f "$sig" "$payload.sig"
     ssh-keygen -Y sign -f "$key" -n "$NAMESPACE" "$payload" >/dev/null
-    mv "$payload.sig" "$sig"
+    if [ "$payload.sig" != "$sig" ]; then
+      mv "$payload.sig" "$sig"
+    fi
     echo "release-bundle: signed $digest as $signer -> $sig"
     ;;
 
