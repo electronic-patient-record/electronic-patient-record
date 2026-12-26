@@ -1,4 +1,4 @@
-//! The transactional outbox (task OS-3; `spec/08` "Outbox"), kept and relayed by `axa-transactional-outbox` 0.5.
+//! The transactional outbox (task OS-3; `spec/08` "Outbox"), kept and relayed by `axa-transactional-outbox` 0.6.
 //!
 //! [`enqueue`] writes an event in the caller's transaction, so a rollback removes it and a commit keeps
 //! it. [`run`] relays: for each event it makes the read path's own decision for the *recipient*
@@ -606,14 +606,16 @@ mod tests {
 
     #[test]
     fn the_migration_makes_the_tables_axa_outbox_expects() {
-        // The tables, the tenant columns of axa 0.14, the send mark of axa 0.25, the locked search_path of axa 0.27, then
-        // the guard of axa 0.29 (`axa-transactional-outbox` 0.5.5): together, every statement.
+        // The tables, the tenant columns of axa 0.14, the send mark of axa 0.25, the locked search_path of axa 0.27,
+        // the guard of axa 0.29 (`axa-transactional-outbox` 0.5.5), then the index and elapsed-hour/clock guards of
+        // axa 0.31 (`axa-transactional-outbox` 0.6.0): together, every statement.
         let sql = [
             include_str!("../migrations/20261108100028_axa_outbox.sql"),
             include_str!("../migrations/20261115000036_axa_outbox_tenant.sql"),
             include_str!("../migrations/20261206000054_axa_outbox_sending.sql"),
             include_str!("../migrations/20261220000060_axa_outbox_search_path.sql"),
             include_str!("../migrations/20261225000063_axa_outbox_payloads_guard.sql"),
+            include_str!("../migrations/20261226000064_axa_outbox_0_6.sql"),
         ]
         .join("\n");
         let squash = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");

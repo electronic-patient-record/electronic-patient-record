@@ -7,6 +7,10 @@ Changes are recorded, with what was not done or run, in the [repository changelo
 - **Changed (clinical, H-001, H-094):** built with matcher 0.12.0. Two records with one national number, one birth date and one family
   name whose given names disagree, as twins given one number have, go to a person; they were offered as an automatic link. FHIR
   `Patient/$match` grades such a pair `possible`, where it said `certain` (CQ-81, AC-4).
+- **Changed (deps, H-043, H-046):** upgraded `axa` to `0.31.0` and `axa-test` to `0.22.0` (cooldown skipped), added irreversible migration
+  `20261226000064_axa_outbox_0_6.sql` (`axa-transactional-outbox` 0.6.0), bumped `rust-version` to `1.99`, and updated `Cargo.toml`/`Cargo.lock`
+  (`tokio 1.55`, `er7 0.5.4`, `tracing-subscriber 0.3.24`, and patch bumps). Database-gated tests against PostgreSQL 19 were not run in this step;
+  `jsonwebtoken 9.3.1` (`GHSA-h395-gr6q-cpjc`) awaits upstream `authentication-verifier` and `axum-keycloak-auth` releases.
 
 ## [0.7.0] - 2026-12-25
 
