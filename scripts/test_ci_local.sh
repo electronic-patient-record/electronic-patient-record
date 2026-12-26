@@ -40,7 +40,7 @@ check_not_contains() { # what, needle, haystack
 
 cd "$root"
 full_count="$(sh scripts/ci-local.sh --list | wc -l | tr -d ' ')"
-check "--list still lists all 52 canonical gates" "52" "$full_count"
+check "--list still lists all 53 canonical gates" "53" "$full_count"
 
 smoke_list="$(sh scripts/ci-local.sh --smoke --list | paste -sd' ' -)"
 check_contains "--smoke --list includes matcher-fmt" "matcher-fmt" "$smoke_list"

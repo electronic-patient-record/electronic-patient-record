@@ -57,6 +57,15 @@ while IFS= read -r path; do
     scripts/generate-*.sh | scripts/generate-*.py | scripts/gates/docs-*)
       l_docs=true
       l_script_docs=true ;;
+    # Container recipes, compose files, and build-context ignore rules: service, UI, and docs (not mobile).
+    containers/* | compose.yaml | compose.dev.yaml | .containerignore)
+      rust=true
+      service=true
+      ui=true
+      l_service=true
+      l_ui=true
+      l_docs=true
+      l_script_docs=true ;;
     # Load harness (spec/performance-testing.md) and unsafe case pack (SM-4): service jobs in CI, no mobile runners.
     scripts/load/* | scripts/unsafe-cases/*)
       rust=true

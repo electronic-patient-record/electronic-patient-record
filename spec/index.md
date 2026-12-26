@@ -64,6 +64,7 @@ repositories read the same way.
 Topics that span several numbered chapters and are kept whole:
 
 - [Adoption](adoption/index.md) — what a buyer asks, where the answer is, and its state; no claim of compliance.
+- [Containerization with Podman](containerization-with-podman/index.md) — rootless Podman, `FROM scratch` OCI images, supply-chain independence, secret mounts, scanning, and portable release bundles ([project mapping](containerization-with-podman/project.md)).
 - [The newcomer's path](newcomers.md) — the tutorials, the one-command local stack and the sandbox, and what keeps
   them working.
 - [Time zones](time-zones.md) — organisations, clinicians and patients in more than one zone; what assumes one today.

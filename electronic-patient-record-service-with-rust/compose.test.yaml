@@ -26,7 +26,12 @@ services:
   postgres:
     # Fully qualified: podman refuses a short name (or prompts for a
     # registry), which would hang an unattended run.
-    image: docker.io/library/postgres:19-alpine
+    image: ${EPR_POSTGRES_IMAGE:-docker.io/library/postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8}
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
     container_name: electronic-patient-record-test-db
     environment:
       POSTGRES_USER: loco
@@ -63,7 +68,12 @@ services:
   # The production cache provider, for running the service against Redis locally. Throwaway: nothing is
   # saved to disk. Bound to the loopback address only.
   redis:
-    image: docker.io/library/redis:7-alpine
+    image: ${EPR_REDIS_IMAGE:-docker.io/library/redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe}
+    cpus: 0.5
+    mem_limit: 256m
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
     container_name: electronic-patient-record-test-redis
     command: ["redis-server", "--requirepass", "loco", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
     ports:

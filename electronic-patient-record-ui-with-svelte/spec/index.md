@@ -144,8 +144,7 @@ cross-subproject contract.
 
 ### Session storage (OS-8)
 
-Sessions live in this process's memory unless `EPR_SESSION_REDIS_URL` is set, in which case `EPR_SESSION_ENCRYPTION_KEY`
-(32 bytes, base64) must be set too; half a setting stops startup. In Redis each record is encrypted (AES-256-GCM, bound to
+Sessions live in this process's memory unless `EPR_SESSION_REDIS_URL` (or `EPR_SESSION_REDIS_URL_FILE`) is set, in which case `EPR_SESSION_ENCRYPTION_KEY` (or `EPR_SESSION_ENCRYPTION_KEY_FILE`; 32 bytes, base64) must be set too; half a setting, setting both inline and file for the same secret, an empty file, or an unreadable file stops startup without logging the secret. In Redis each record is encrypted (AES-256-GCM, bound to
 its storage key) and stored under a SHA-256 of the cookie value, so Redis holds no token and nothing that works as a cookie.
 Expiry is the record's TTL (idle or absolute, whichever comes first) and a background look does not extend it. A login
 attempt is read with `GETDEL`, so it is single-use across replicas. If Redis is unreachable the proxy answers 503 and keeps

@@ -1,4 +1,7 @@
 // @vitest-environment node
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import type { Cookies } from "@sveltejs/kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -20,6 +23,7 @@ import {
   cookieName,
   getAuth,
   localeFrom,
+  resolveSecretSetting,
   sameOrigin,
   sessionFrom,
 } from "../../src/lib/auth-instance";
@@ -161,7 +165,9 @@ describe("looking up the session", () => {
       EPR_SESSION_IDLE_SECONDS: "900",
       EPR_SESSION_ABSOLUTE_SECONDS: "28800",
       EPR_SESSION_REDIS_URL: "",
+      EPR_SESSION_REDIS_URL_FILE: "",
       EPR_SESSION_ENCRYPTION_KEY: "",
+      EPR_SESSION_ENCRYPTION_KEY_FILE: "",
     }));
     const mod = await import("../../src/lib/auth-instance");
     const built = mod.getAuth();
@@ -169,5 +175,56 @@ describe("looking up the session", () => {
     expect(built?.config.clientId).toBe("epr-web");
     vi.doUnmock("$app/env/private");
     vi.resetModules();
+  });
+
+  it("resolves session secrets from inline values or *_FILE mounts without leaking values", () => {
+    const dir = mkdtempSync(join(tmpdir(), "epr-secret-"));
+    try {
+      const validFile = join(dir, "secret.txt");
+      const emptyFile = join(dir, "empty.txt");
+      const missingFile = join(dir, "missing.txt");
+      writeFileSync(validFile, "  s3cr3t-value\n");
+      writeFileSync(emptyFile, "   \n");
+
+      expect(resolveSecretSetting("EPR_SESSION_ENCRYPTION_KEY", "", "")).toBe(
+        "",
+      );
+      expect(
+        resolveSecretSetting("EPR_SESSION_ENCRYPTION_KEY", "  inline  ", ""),
+      ).toBe("inline");
+      expect(
+        resolveSecretSetting("EPR_SESSION_ENCRYPTION_KEY", "", validFile),
+      ).toBe("s3cr3t-value");
+
+      expect(() =>
+        resolveSecretSetting("EPR_SESSION_ENCRYPTION_KEY", "inline", validFile),
+      ).toThrow("both set");
+      expect(() =>
+        resolveSecretSetting(
+          "EPR_SESSION_ENCRYPTION_KEY",
+          "s3cr3t-value",
+          validFile,
+        ),
+      ).not.toThrow("s3cr3t-value");
+
+      expect(() =>
+        resolveSecretSetting("EPR_SESSION_ENCRYPTION_KEY", "", emptyFile),
+      ).toThrow("is empty");
+
+      expect(() =>
+        resolveSecretSetting("EPR_SESSION_ENCRYPTION_KEY", "", missingFile),
+      ).toThrow(/could not be read \(ENOENT\)/);
+
+      // Non-Error thrown object without `code` hits the "unreadable" branch.
+      expect(() =>
+        resolveSecretSetting("EPR_SESSION_ENCRYPTION_KEY", "", dir),
+      ).toThrow(/could not be read \(EISDIR\)/);
+      // Force an error without a `code` property via null-byte path or mock.
+      expect(() =>
+        resolveSecretSetting("EPR_SESSION_ENCRYPTION_KEY", "", "\0bad"),
+      ).toThrow(/could not be read \(ERR_INVALID_ARG_VALUE\)/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

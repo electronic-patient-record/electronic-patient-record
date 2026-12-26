@@ -1,5 +1,6 @@
 // The process-wide sign-in singleton, built from the environment. Sign-in is
 // off (null) when EPR_OIDC_ISSUER is unset; a bad value throws at startup.
+import { readFileSync } from "node:fs";
 import * as env from "$app/env/private";
 import type { Cookies } from "@sveltejs/kit";
 import { Auth } from "./auth.js";
@@ -65,6 +66,36 @@ export function backendFrom(
   );
 }
 
+/**
+ * Read a secret from either its inline env var or a `*_FILE` path (never both).
+ * Returns `""` when neither is set; throws without echoing the value on conflict,
+ * unreadable file, or empty file.
+ */
+export function resolveSecretSetting(
+  name: string,
+  inlineValue: string,
+  fileValue: string,
+): string {
+  const inline = inlineValue.trim();
+  const filePath = fileValue.trim();
+  if (inline && filePath) {
+    throw new Error(`${name} and ${name}_FILE are both set; set only one`);
+  }
+  if (!filePath) return inline;
+  let content: string;
+  try {
+    content = readFileSync(filePath, "utf8").trim();
+  } catch (e) {
+    const code =
+      e && typeof e === "object" && "code" in e ? String(e.code) : "unreadable";
+    throw new Error(`${name}_FILE could not be read (${code})`, { cause: e });
+  }
+  if (!content) {
+    throw new Error(`${name}_FILE is empty`);
+  }
+  return content;
+}
+
 export function getAuth(): Auth | null {
   if (instance === undefined) {
     const config = loadOidcConfig({
@@ -82,8 +113,16 @@ export function getAuth(): Auth | null {
             config.absoluteSeconds,
             undefined,
             backendFrom(
-              env.EPR_SESSION_REDIS_URL,
-              env.EPR_SESSION_ENCRYPTION_KEY,
+              resolveSecretSetting(
+                "EPR_SESSION_REDIS_URL",
+                env.EPR_SESSION_REDIS_URL,
+                env.EPR_SESSION_REDIS_URL_FILE,
+              ),
+              resolveSecretSetting(
+                "EPR_SESSION_ENCRYPTION_KEY",
+                env.EPR_SESSION_ENCRYPTION_KEY,
+                env.EPR_SESSION_ENCRYPTION_KEY_FILE,
+              ),
             ),
           ),
         )

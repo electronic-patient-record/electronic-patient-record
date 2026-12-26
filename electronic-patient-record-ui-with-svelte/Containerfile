@@ -1,25 +1,138 @@
-# Container build for the Electronic Patient Record UI (SvelteKit, adapter-node).
+# Multi-stage container build for the Electronic Patient Record UI (SvelteKit, adapter-node).
 #
-# BUILD CONTEXT IS THE REPOSITORY ROOT, as for the service image (compose.yaml builds both):
+# BUILD CONTEXT IS THE REPOSITORY ROOT, as for the service image (compose.yaml builds both).
+# Runtime is FROM scratch with only glibc, libgcc, libstdc++, libatomic, CA certificates, tzdata,
+# NSS DNS libraries, RPM metadata (for Trivy OS CVE scanning and CycloneDX SBOM generation; no
+# rpm/dnf binaries), passwd/group for UID/GID 1000, /tmp, /usr/local/bin/node, and /app.
+# No shell, package manager, compiler, or debugging tool is present in the runtime image.
 #
-#   podman build -f electronic-patient-record-ui-with-svelte/Containerfile -t electronic-patient-record-ui .
+#   podman build --format oci -f electronic-patient-record-ui-with-svelte/Containerfile \
+#     -t epr-ui:local .
 #
-# The server side of the UI is a back-end for the browser (sign-in, session cookie, a proxy to the API),
-# so it needs to know where the API is: EPR_API_URL.
-# Behind a TLS-terminating proxy, have it send X-Forwarded-Proto: https and set EPR_TRUST_FORWARDED_PROTO=true
-# (container-server.mjs explains why); otherwise that header is ignored and requests are taken as plain http.
-# The Node version equals `engines.node` in package.json.
+# Offline rebuild: mount a cache made by scripts/cache-container-inputs.sh at /var/cache/epr-inputs.
+# The Node major version equals `engines.node` in package.json.
 
-FROM docker.io/library/node:26-slim AS builder
-RUN npm install --global pnpm@11.21.0
+# quay.io/almalinuxorg/almalinux:10 (linux/amd64, linux/arm64, ppc64le, s390x, 386)
+FROM quay.io/almalinuxorg/almalinux:10@sha256:498b0b31dab82c3be22ac50efb8bf865adce85576495da20de8cedc48b29eec6 AS builder
+
+ARG NODE_VERSION=26.15.1
+ARG NODE_SHA256_X64=382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae
+ARG NODE_SHA256_ARM64=47740c479c839dec174bfffccda8207540211c4d33031759fa168472f2fa6420
+ARG PNPM_VERSION=11.21.0
+ARG PNPM_SHA512=521705bce689924eac72f5a3587122f362689ef6571e55ba80076fd637c11132ecffada26fad4ea79c485bfddbfd3d5a2a5b05805a77e893de71ec8a6cca3bb1
+
+RUN dnf -y upgrade \
+    && dnf --setopt=install_weak_deps=False --setopt=tsflags=nodocs -y install \
+        ca-certificates xz tar findutils libstdc++ libatomic \
+    && dnf clean all
+
+# Install pinned Node and pnpm tarballs (or read from /var/cache/epr-inputs), verifying hashes.
+RUN set -eu; \
+    arch="$(uname -m)"; \
+    case "${arch}" in \
+      x86_64)  node_arch="x64";   sha="${NODE_SHA256_X64}" ;; \
+      aarch64) node_arch="arm64"; sha="${NODE_SHA256_ARM64}" ;; \
+      *) echo "unsupported architecture: ${arch}" >&2; exit 1 ;; \
+    esac; \
+    tarball="node-v${NODE_VERSION}-linux-${node_arch}.tar.xz"; \
+    if [ -f "/var/cache/epr-inputs/${tarball}" ]; then \
+      cp "/var/cache/epr-inputs/${tarball}" "/tmp/${tarball}"; \
+    else \
+      curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/${tarball}" -o "/tmp/${tarball}"; \
+    fi; \
+    echo "${sha}  /tmp/${tarball}" | sha256sum -c -; \
+    tar -xJf "/tmp/${tarball}" -C /usr/local --strip-components=1; \
+    rm -f "/tmp/${tarball}"; \
+    pnpm_tgz="pnpm-${PNPM_VERSION}.tgz"; \
+    if [ -f "/var/cache/epr-inputs/${pnpm_tgz}" ]; then \
+      cp "/var/cache/epr-inputs/${pnpm_tgz}" "/tmp/${pnpm_tgz}"; \
+    else \
+      curl -fsSL "https://registry.npmjs.org/pnpm/-/${pnpm_tgz}" -o "/tmp/${pnpm_tgz}"; \
+    fi; \
+    echo "${PNPM_SHA512}  /tmp/${pnpm_tgz}" | sha512sum -c -; \
+    npm install --global --offline "/tmp/${pnpm_tgz}"; \
+    rm -f "/tmp/${pnpm_tgz}"; \
+    node --version; \
+    pnpm --version
+
 WORKDIR /ui
-COPY electronic-patient-record-ui-with-svelte/package.json electronic-patient-record-ui-with-svelte/pnpm-lock.yaml electronic-patient-record-ui-with-svelte/pnpm-workspace.yaml electronic-patient-record-ui-with-svelte/.npmrc ./
-RUN pnpm install --frozen-lockfile
-COPY electronic-patient-record-ui-with-svelte/ ./
-RUN pnpm run build \
- && pnpm install --frozen-lockfile --prod
+COPY electronic-patient-record-ui-with-svelte/package.json \
+     electronic-patient-record-ui-with-svelte/pnpm-lock.yaml \
+     electronic-patient-record-ui-with-svelte/pnpm-workspace.yaml \
+     electronic-patient-record-ui-with-svelte/.npmrc ./
 
-FROM docker.io/library/node:26-slim
+RUN set -eu; \
+    offline=""; \
+    if [ -d /var/cache/epr-inputs/pnpm-store ]; then \
+      pnpm config set store-dir /var/cache/epr-inputs/pnpm-store; \
+      offline="--offline"; \
+    fi; \
+    pnpm install --frozen-lockfile ${offline}
+
+COPY electronic-patient-record-ui-with-svelte/ ./
+RUN set -eu; \
+    offline=""; \
+    if [ -d /var/cache/epr-inputs/pnpm-store ]; then \
+      pnpm config set store-dir /var/cache/epr-inputs/pnpm-store; \
+      offline="--offline"; \
+    fi; \
+    pnpm run build; \
+    pnpm install --frozen-lockfile --prod ${offline}
+
+# Assemble a minimal /rootfs from AlmaLinux 10 packages, then strip shells and package-manager binaries
+# while keeping almalinux-release and RPM metadata DB for Trivy OS CVE scanning and CycloneDX SBOMs.
+RUN set -eu; \
+    mkdir -p /rootfs/tmp /rootfs/app /rootfs/usr/local/bin; \
+    dnf --installroot=/rootfs --releasever=10 \
+      --setopt=install_weak_deps=False --setopt=tsflags=nodocs -y install \
+      filesystem setup almalinux-release glibc glibc-minimal-langpack libgcc libstdc++ libatomic ca-certificates tzdata; \
+    dnf --installroot=/rootfs clean all; \
+    rm -rf /rootfs/var/cache/* /rootfs/var/log/* /rootfs/usr/share/doc /rootfs/usr/share/man /rootfs/usr/share/info; \
+    mkdir -p /rootfs/etc/pki/tls/certs; \
+    rm -f /rootfs/etc/ssl/certs/ca-certificates.crt /rootfs/etc/pki/tls/certs/ca-bundle.crt; \
+    cp /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /rootfs/etc/pki/tls/certs/ca-bundle.crt; \
+    cp /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /rootfs/etc/pki/tls/certs/ca-certificates.crt; \
+    for pkg in dnf dnf-plugins-core libdnf rpm rpm-libs bash coreutils coreutils-common coreutils-single \
+               sed grep gawk findutils curl-minimal curl libcurl-minimal wget shadow-utils util-linux \
+               util-linux-core python3 p11-kit p11-kit-trust info almalinux-repos alternatives; do \
+      if rpm --root /rootfs -q "${pkg}" >/dev/null 2>&1; then \
+        rpm --root /rootfs -e --nodeps --noscripts "${pkg}" || true; \
+      fi; \
+    done; \
+    rm -rf /rootfs/bin/sh /rootfs/usr/bin/sh /rootfs/bin/bash /rootfs/usr/bin/bash \
+           /rootfs/usr/bin/dnf* /rootfs/usr/bin/rpm* /rootfs/usr/bin/curl /rootfs/usr/bin/wget \
+           /rootfs/var/lib/dnf; \
+    printf 'hosts: files dns\n' > /rootfs/etc/nsswitch.conf; \
+    printf 'root:x:0:0:root:/root:/sbin/nologin\nnode:x:1000:1000::/nonexistent:/sbin/nologin\n' > /rootfs/etc/passwd; \
+    printf 'root:x:0:\nnode:x:1000:\n' > /rootfs/etc/group; \
+    chmod 1777 /rootfs/tmp; \
+    cp /usr/local/bin/node /rootfs/usr/local/bin/node; \
+    cp -r /ui/build /rootfs/app/build; \
+    cp -r /ui/node_modules /rootfs/app/node_modules; \
+    cp /ui/package.json /rootfs/app/package.json; \
+    cp /ui/container-server.mjs /rootfs/app/container-server.mjs; \
+    chown -R 1000:1000 /rootfs/app; \
+    echo "--- ldd check ---"; \
+    ldd /usr/local/bin/node; \
+    ldd /usr/local/bin/node \
+      | awk '/=> \// {print $3} /^\s*\// {print $1}' | sort -u | while read -r lib; do \
+        test -e "/rootfs${lib}" || { echo "missing runtime lib in /rootfs: ${lib}" >&2; exit 1; }; \
+      done; \
+    echo "--- NSS DNS check ---"; \
+    find /rootfs/usr/lib* /rootfs/lib* -maxdepth 2 -name 'libnss_dns.so*' 2>/dev/null | grep -q . \
+      || { echo "missing libnss_dns.so*" >&2; exit 1; }; \
+    find /rootfs/usr/lib* /rootfs/lib* -maxdepth 2 -name 'libnss_files.so*' 2>/dev/null | grep -q . \
+      || { echo "missing libnss_files.so*" >&2; exit 1; }; \
+    echo "--- no-shell / no-pkg-manager check ---"; \
+    for forbidden in /rootfs/bin/sh /rootfs/usr/bin/sh /rootfs/bin/bash /rootfs/usr/bin/bash \
+                     /rootfs/usr/bin/dash /rootfs/usr/bin/dnf /rootfs/usr/bin/dnf5 /rootfs/usr/bin/rpm \
+                     /rootfs/usr/bin/curl /rootfs/usr/bin/wget; do \
+      test ! -e "${forbidden}" || { echo "forbidden tool present in /rootfs: ${forbidden}" >&2; exit 1; }; \
+    done
+
+# ---- runtime (FROM scratch) ------------------------------------------------
+FROM scratch
+
 ARG VERSION=""
 ARG REVISION=""
 LABEL org.opencontainers.image.version="${VERSION}" \
@@ -28,16 +141,18 @@ LABEL org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.source="https://github.com/electronic-patient-record/electronic-patient-record" \
       org.opencontainers.image.licenses="MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 OR CC-BY-SA-4.0 OR CECILL-B" \
       org.opencontainers.image.revision="${REVISION}"
-ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0 PROTOCOL_HEADER=x-forwarded-proto
+
+ENV NODE_ENV=production \
+    PORT=3000 \
+    HOST=0.0.0.0 \
+    PROTOCOL_HEADER=x-forwarded-proto \
+    SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+
 WORKDIR /app
-COPY --from=builder /ui/build ./build
-COPY --from=builder /ui/node_modules ./node_modules
-COPY --from=builder /ui/package.json ./package.json
-COPY electronic-patient-record-ui-with-svelte/container-server.mjs ./container-server.mjs
-# Numeric (the image's `node` user), so a platform that requires a non-root user can check it without reading /etc/passwd
-# (CQ-27).
+COPY --from=builder /rootfs /
+
 USER 1000:1000
 EXPOSE 3000
-HEALTHCHECK --interval=5s --timeout=3s --retries=20 --start-period=5s \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
-CMD ["node", "container-server.mjs"]
+
+# OCI format has no HEALTHCHECK instruction; compose.yaml and smoke-ui-image.sh run a node probe directly.
+CMD ["/usr/local/bin/node", "/app/container-server.mjs"]

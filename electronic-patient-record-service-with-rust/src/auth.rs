@@ -145,7 +145,7 @@ pub fn check_startup(
     }
     if require_auth && keys == 0 && !keys_url_set && !keycloak {
         return Err("login enforcement is on but no token keys are configured \
-             (set EPR_PASETO_KEYS, EPR_PASETO_KEYS_URL or EPR_KEYCLOAK_URL); refusing to start"
+             (set EPR_PASETO_KEYS, EPR_PASETO_KEYS_FILE, EPR_PASETO_KEYS_URL or EPR_KEYCLOAK_URL); refusing to start"
             .into());
     }
     Ok(())
@@ -171,6 +171,22 @@ fn inline_keys(raw: Option<&str>) -> Result<serde_json::Value, String> {
     }
 }
 
+/// Resolve `EPR_PASETO_KEYS` or `EPR_PASETO_KEYS_FILE` via [`integrity_mac::resolve_root_key`].
+/// A file wins over an inline value with a warning that omits key material; an unreadable file fails startup.
+fn resolve_paseto_keys(
+    inline: Option<&str>,
+    file: Option<&str>,
+) -> Result<serde_json::Value, String> {
+    let source = integrity_mac::resolve_root_key(inline, file);
+    if let Some(warning) = &source.warning {
+        tracing::warn!("{warning}");
+    }
+    if let Some(error) = source.error {
+        return Err(error);
+    }
+    inline_keys(source.key.as_deref())
+}
+
 /// Initialise the process-wide guard from config and environment, fetching the
 /// key set from `EPR_PASETO_KEYS_URL` when set. Call once before serving.
 ///
@@ -183,7 +199,10 @@ pub async fn init(production: bool, config_require_auth: Option<bool>) -> Result
         crate::runtime::setting("EPR_REQUIRE_AUTH").as_deref(),
     );
     let url = crate::runtime::setting("EPR_PASETO_KEYS_URL").filter(|s| !s.trim().is_empty());
-    let inline = inline_keys(crate::runtime::setting("EPR_PASETO_KEYS").as_deref())?;
+    let inline = resolve_paseto_keys(
+        crate::runtime::setting("EPR_PASETO_KEYS").as_deref(),
+        crate::runtime::setting("EPR_PASETO_KEYS_FILE").as_deref(),
+    )?;
     let mut verifier = build(&inline)?;
     if let Some(url) = &url {
         let issuer = env_or("EPR_TOKEN_ISSUER", DEFAULT_ISSUER);
@@ -661,5 +680,29 @@ mod tests {
             assert_eq!(bad_jwt.status(), StatusCode::UNAUTHORIZED);
         })
         .await;
+    }
+
+    #[test]
+    fn paseto_keys_resolve_from_file_or_inline_without_falling_back() {
+        let dir = std::env::temp_dir().join(format!("epr-paseto-test-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let valid_path = dir.join("keys.json");
+        std::fs::write(&valid_path, r#"{"keys":[]}"#).unwrap();
+        let bad_path = dir.join("bad.json");
+        std::fs::write(&bad_path, "not-json").unwrap();
+        let missing_path = dir.join("missing.json");
+
+        assert_eq!(
+            resolve_paseto_keys(None, Some(valid_path.to_str().unwrap())).unwrap(),
+            serde_json::json!({ "keys": [] })
+        );
+        assert_eq!(
+            resolve_paseto_keys(Some("not-json"), Some(valid_path.to_str().unwrap())).unwrap(),
+            serde_json::json!({ "keys": [] })
+        );
+        assert!(resolve_paseto_keys(None, Some(bad_path.to_str().unwrap())).is_err());
+        assert!(resolve_paseto_keys(None, Some(missing_path.to_str().unwrap())).is_err());
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -148,8 +148,9 @@ jobs:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
-          # Nothing here has a public name: the image gets its digest in a registry only this runner can reach.
-          podman run -d --name staging -p 127.0.0.1:5000:5000 docker.io/library/registry:2
+          # Nothing here has a public name: the image gets its digest in a local non-root zot registry only this runner can reach.
+          podman run -d --name staging -p 127.0.0.1:5000:5000 \
+            ghcr.io/project-zot/zot-minimal:v2.1.24-nonroot@sha256:c2fb30cdd087f5e2e670cfcbc2baf605c487f5511609ed45bb450d22d2f66a94
           for part in api ui; do
             sh scripts/release-platform.sh build "$part" "${{ matrix.platform }}" "$VERSION" "${{ github.sha }}" "kept/${{ matrix.platform }}/$part"
           done
@@ -190,7 +191,8 @@ jobs:
         run: |
           set -euo pipefail
           for platform in amd64 arm64; do tar -C kept -xf "kept/image-$platform.tar"; done
-          podman run -d --name staging -p 127.0.0.1:5000:5000 docker.io/library/registry:2
+          podman run -d --name staging -p 127.0.0.1:5000:5000 \
+            ghcr.io/project-zot/zot-minimal:v2.1.24-nonroot@sha256:c2fb30cdd087f5e2e670cfcbc2baf605c487f5511609ed45bb450d22d2f66a94
           for part in api ui; do
             sh scripts/release-platform.sh join "$part" "$VERSION" "digest-$part.txt" "kept/amd64/$part" "kept/arm64/$part"
           done
@@ -230,10 +232,40 @@ jobs:
               python3 scripts/check-image-sbom.py "$sbom"
             done
           done
+      - name: Scan images (blocking on fixable HIGH/CRITICAL and KEV)
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          UI_DIGEST: ${{ steps.build.outputs.ui_digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p vuln-reports
+          for platform in amd64 arm64; do
+            sh scripts/scan-image.sh "127.0.0.1:5000/epr@$DIGEST" --platform "linux/$platform" --insecure --label epr --out "vuln-reports/epr-$platform.json"
+            sh scripts/scan-image.sh "127.0.0.1:5000/epr-ui@$UI_DIGEST" --platform "linux/$platform" --insecure --label epr-ui --out "vuln-reports/epr-ui-$platform.json"
+          done
+      - name: Create portable OCI archives and provenance
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          UI_DIGEST: ${{ steps.build.outputs.ui_digest }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          RELEASE_REGISTRY: ${{ vars.EPR_RELEASE_REGISTRY || format('ghcr.io/{0}', github.repository) }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-bundle
+          image="$(printf '%s' "$RELEASE_REGISTRY" | tr '[:upper:]' '[:lower:]')"
+          sh scripts/release-bundle.sh archive "127.0.0.1:5000/epr@$DIGEST" "release-bundle/epr-$VERSION.oci.tar" --tls-verify=false
+          sh scripts/release-bundle.sh archive "127.0.0.1:5000/epr-ui@$UI_DIGEST" "release-bundle/epr-ui-$VERSION.oci.tar" --tls-verify=false
+          sh scripts/release-bundle.sh provenance "$image" "$DIGEST" "$VERSION" "${{ github.sha }}" "release-bundle/epr-$VERSION.provenance.json"
+          sh scripts/release-bundle.sh provenance "$image-ui" "$UI_DIGEST" "$VERSION" "${{ github.sha }}" "release-bundle/epr-ui-$VERSION.provenance.json"
       - uses: actions/upload-artifact@v7
         with:
           name: image-sbom
           path: image-sbom/*.cdx.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-bundle
+          path: release-bundle/*
           if-no-files-found: error
       # A rehearsal ends here: nothing below runs without a pushed tag.
       - name: Log in to GHCR
@@ -253,9 +285,10 @@ jobs:
           DIGEST: ${{ steps.build.outputs.digest }}
           UI_DIGEST: ${{ steps.build.outputs.ui_digest }}
           REGISTRY_AUTH_FILE: /home/runner/.docker/config.json
+          RELEASE_REGISTRY: ${{ vars.EPR_RELEASE_REGISTRY || format('ghcr.io/{0}', github.repository) }}
         run: |
           set -euo pipefail
-          image="ghcr.io/${GITHUB_REPOSITORY,,}"   # registry names are lowercase
+          image="$(printf '%s' "$RELEASE_REGISTRY" | tr '[:upper:]' '[:lower:]')"   # registry names are lowercase
           sh scripts/release-publish.sh digest 127.0.0.1:5000/epr "$DIGEST" "$image"
           sh scripts/release-publish.sh digest 127.0.0.1:5000/epr-ui "$UI_DIGEST" "$image-ui"
       - uses: actions/attest-build-provenance@v4
@@ -384,9 +417,10 @@ jobs:
           DIGEST: ${{ needs.image.outputs.digest }}
           UI_DIGEST: ${{ needs.image.outputs.ui_digest }}
           VERSION: ${{ needs.verify.outputs.version }}
+          RELEASE_REGISTRY: ${{ vars.EPR_RELEASE_REGISTRY || format('ghcr.io/{0}', github.repository) }}
         run: |
           set -euo pipefail
-          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          image="$(printf '%s' "$RELEASE_REGISTRY" | tr '[:upper:]' '[:lower:]')"
           # The UI first: whoever finds the API's new tag finds the UI's too.
           for each in "$image-ui $UI_DIGEST" "$image $DIGEST"; do
             tags="$(sh scripts/release-publish.sh promote "${each% *}" "${each#* }" "$VERSION" "$GITHUB_SHA")"   # on its own line: a failure stops here

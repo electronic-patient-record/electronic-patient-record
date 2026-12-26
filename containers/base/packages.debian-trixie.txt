@@ -1,0 +1,15 @@
+# Minimal Debian Trixie (13) shared base package list for mmdebstrap.
+# Maintainer responsibility: Electronic Patient Record project maintainers
+# (security updates tracked via Debian security archive and scheduled rebuilds).
+#
+# Usage: sh containers/base/build-mmdebstrap.sh
+#
+# Keep this list minimal: no shells, package managers, or debuggers are left
+# in the final image (build-mmdebstrap.sh strips them after unpacking).
+libc6
+libgcc-s1
+libstdc++6
+ca-certificates
+tzdata
+base-files
+netbase

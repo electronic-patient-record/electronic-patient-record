@@ -20,8 +20,11 @@ export const variables = defineEnvVars({
   EPR_THEME_COOKIE: { schema: (input) => input ?? "" },
   // Share sign-ins between UI replicas (OS-8). Both or neither: sessions are encrypted with the key
   // (32 bytes, base64) before they are written to Redis. Unset = sessions live in this process.
+  // Each also accepts a `*_FILE` path holding the value (for secret mounts; never both).
   EPR_SESSION_REDIS_URL: { schema: (input) => input ?? "" },
+  EPR_SESSION_REDIS_URL_FILE: { schema: (input) => input ?? "" },
   EPR_SESSION_ENCRYPTION_KEY: { schema: (input) => input ?? "" },
+  EPR_SESSION_ENCRYPTION_KEY_FILE: { schema: (input) => input ?? "" },
   EPR_SESSION_IDLE_SECONDS: { schema: (input) => input ?? "" },
   EPR_SESSION_ABSOLUTE_SECONDS: { schema: (input) => input ?? "" },
 });

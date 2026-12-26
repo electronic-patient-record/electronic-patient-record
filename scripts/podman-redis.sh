@@ -17,7 +17,7 @@ case "${1:-}" in
     : "${EPR_REDIS_PASSWORD:?set EPR_REDIS_PASSWORD (any value for local use)}"
     podman run -d --name "$name" -e REDIS_PASS="$EPR_REDIS_PASSWORD" -p "127.0.0.1:$port:6379" \
       --health-cmd 'redis-cli -a "$REDIS_PASS" --no-auth-warning ping | grep -q PONG' --health-interval 2s --health-retries 30 \
-      docker.io/library/redis:7-alpine \
+      "${EPR_REDIS_IMAGE:-docker.io/library/redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe}" \
       redis-server --requirepass "$EPR_REDIS_PASSWORD" --save "" --appendonly no --maxmemory 128mb --maxmemory-policy allkeys-lru >/dev/null
     until [ "$(podman inspect -f '{{.State.Health.Status}}' "$name")" = healthy ]; do sleep 1; done
     echo "Redis 7 is up on 127.0.0.1:$port"

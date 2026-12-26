@@ -47,6 +47,7 @@ NOT_GATES = {
                                              "artefact; its gate is service-load-smoke, which ci-local.sh runs",
     ("container", "set -eu"): "CI only: brings up compose.yaml with keys and checks /_health/live and a 401; locally "
                              "its ports and container names are often taken",
+    ("rescan", "sh scripts/rescan-released-images.sh"): "CI scheduled rescan of released images by digest",
 }
 
 # Gates still inline, moved a batch at a time (LC-3). This list only shrinks; it is empty now, and a new entry needs a

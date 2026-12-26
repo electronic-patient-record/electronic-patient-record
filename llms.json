@@ -144,6 +144,12 @@
           "description": "Normative rules for smoke-first gates, Clippy fingerprint sharing, pure-CPU speed-ups, Vitest Node isolation, path classification, and 3-mirror pre-push deduplication (TO)."
         },
         {
+          "title": "Containerization with Podman",
+          "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/containerization-with-podman/index.md",
+          "path": "spec/containerization-with-podman/index.md",
+          "description": "Rootless Podman, FROM scratch OCI images, supply-chain independence, secret mounts, scanning, and portable release bundles."
+        },
+        {
           "title": "Compliance",
           "url": "https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/12-compliance.md",
           "path": "spec/12-compliance.md",

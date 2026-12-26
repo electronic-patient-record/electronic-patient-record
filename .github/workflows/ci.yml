@@ -163,7 +163,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:19-alpine
+        image: docker.io/library/postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
         env:
           POSTGRES_USER: loco
           POSTGRES_PASSWORD: loco
@@ -299,6 +299,7 @@ jobs:
       - run: sh scripts/gates/docs-gates.sh
       - run: sh scripts/gates/docs-load-harness.sh
       - run: sh scripts/gates/docs-alert-rules.sh
+      - run: sh scripts/gates/docs-containers.sh
 
   # Load and benchmarks (OS-5, spec/performance-testing.md), nightly and by hand only: a release build and a
   # standard load run take about 30 minutes, too long for every push. The smoke and the benchmark runs are gates
@@ -311,7 +312,7 @@ jobs:
     timeout-minutes: 75
     services:
       postgres:
-        image: postgres:19-alpine
+        image: docker.io/library/postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
         env:
           POSTGRES_USER: loco
           POSTGRES_PASSWORD: loco
@@ -494,7 +495,7 @@ jobs:
           podman compose --profile ui up -d ui
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:3000/en-001/accessibility && break; sleep 2; done
           curl -fsS -o /dev/null http://127.0.0.1:3000/en-001/accessibility
-          test "$(podman exec electronic-patient-record_ui_1 id -u)" = 1000
+          test "$(podman exec electronic-patient-record_ui_1 /usr/local/bin/node -p 'process.getuid()')" = 1000
           podman compose --profile ui down -v
 
   fresh-clone:
@@ -514,7 +515,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:19-alpine
+        image: docker.io/library/postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
         env:
           POSTGRES_USER: loco
           POSTGRES_PASSWORD: loco
@@ -683,3 +684,14 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           RESULT: ${{ needs.ci-ok.result }}
         run: sh scripts/nightly-report.sh "$RESULT"
+
+  # Scheduled rescan of released container images by digest (spec/containerization-with-podman).
+  rescan:
+    name: Rescan released container images
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          EPR_RESCAN_IMAGES: ${{ vars.EPR_RESCAN_IMAGES }}
+        run: sh scripts/rescan-released-images.sh

@@ -1,48 +1,150 @@
 # Multi-stage container build for the Electronic Patient Record service.
 #
-# BUILD CONTEXT IS THE REPOSITORY ROOT (the root rust-toolchain.toml is read from it). The matcher,
-# `authentication-verifier` and the rest come from crates.io, so the build needs registry access:
+# BUILD CONTEXT IS THE REPOSITORY ROOT (the root rust-toolchain.toml is read from it).
+# Runtime is FROM scratch with only glibc, libgcc, CA certificates, tzdata, NSS DNS libraries,
+# RPM metadata (for Trivy OS CVE scanning and CycloneDX SBOM generation; no rpm/dnf binaries),
+# passwd/group for UID/GID 1000, /tmp, /app/electronic-patient-record (built with cargo-auditable
+# to embed .dep-v0 crate metadata for [rustbinary] scanning), and /app/packs.
+# No shell, package manager, compiler, or debugging tool is present in the runtime image.
 #
-#   podman build -f electronic-patient-record-service-with-rust/Containerfile \
-#     -t electronic-patient-record-service .
+#   podman build --format oci -f electronic-patient-record-service-with-rust/Containerfile \
+#     -t epr-api:local .
 #
+# Offline rebuild: mount a cache made by scripts/cache-container-inputs.sh at /var/cache/epr-inputs.
 # VERSION: pass `--build-arg VERSION=<x.y.z>` (the release workflow does, from the tag); the build
-# fails unless it equals the crate's `version`. The base image tag must equal `channel` in the root
-# rust-toolchain.toml; the first RUN step fails the build if they drift.
+# fails unless it equals the crate's `version`.
 
-FROM docker.io/library/rust:1.100.1-slim AS builder
+# quay.io/almalinuxorg/almalinux:10 (linux/amd64, linux/arm64, ppc64le, s390x, 386)
+FROM quay.io/almalinuxorg/almalinux:10@sha256:498b0b31dab82c3be22ac50efb8bf865adce85576495da20de8cedc48b29eec6 AS builder
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates pkg-config libssl-dev libpq-dev perl make gcc \
-    && rm -rf /var/lib/apt/lists/*
+ARG RUST_VERSION=1.100.1
+ARG RUST_SHA256_X86_64=cf0d1dc00dbccc0bc63ec0bdb3da8bafe3e969cb3fbfa36dc5e6205467a50fea
+ARG RUST_SHA256_AARCH64=480fe52727ce7372f0b2597c24e462bb3f25d1dc534a05c3e003cf7254e69153
+ARG CARGO_AUDITABLE_VERSION=0.7.8
+ARG CARGO_AUDITABLE_SHA256_X86_64=6de0005fc0d414551da45d679bca258565d521ff8ee51c9da10ceed6b957a033
+ARG CARGO_AUDITABLE_SHA256_AARCH64=3a84e9242f1309e519e7eeb941e08c7857ca62ce663913c222a73481120461a5
+
+RUN dnf -y upgrade \
+    && dnf --setopt=install_weak_deps=False --setopt=tsflags=nodocs -y install \
+        ca-certificates xz tar findutils gcc gcc-c++ make cmake perl pkgconf-pkg-config \
+    && dnf clean all
 
 COPY rust-toolchain.toml /tmp/rust-toolchain.toml
-RUN want="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' /tmp/rust-toolchain.toml)" \
-    && have="$(rustc --version | cut -d' ' -f2)" \
-    && echo "pinned toolchain ${want}, builder rustc ${have}" \
-    && test "${want}" = "${have}"
+# Download (or read from /var/cache/epr-inputs) the pinned official Rust and cargo-auditable tarballs, verifying SHA-256.
+RUN set -eu; \
+    want="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' /tmp/rust-toolchain.toml)"; \
+    test "${want}" = "${RUST_VERSION}"; \
+    arch="$(uname -m)"; \
+    case "${arch}" in \
+      x86_64)  target="x86_64-unknown-linux-gnu";  sha="${RUST_SHA256_X86_64}";  aud_target="x86_64-unknown-linux-musl";  aud_sha="${CARGO_AUDITABLE_SHA256_X86_64}" ;; \
+      aarch64) target="aarch64-unknown-linux-gnu"; sha="${RUST_SHA256_AARCH64}"; aud_target="aarch64-unknown-linux-musl"; aud_sha="${CARGO_AUDITABLE_SHA256_AARCH64}" ;; \
+      *) echo "unsupported architecture: ${arch}" >&2; exit 1 ;; \
+    esac; \
+    tarball="rust-${RUST_VERSION}-${target}.tar.xz"; \
+    if [ -f "/var/cache/epr-inputs/${tarball}" ]; then \
+      cp "/var/cache/epr-inputs/${tarball}" "/tmp/${tarball}"; \
+    else \
+      curl -fsSL "https://static.rust-lang.org/dist/${tarball}" -o "/tmp/${tarball}"; \
+    fi; \
+    echo "${sha}  /tmp/${tarball}" | sha256sum -c -; \
+    tar -xJf "/tmp/${tarball}" -C /tmp; \
+    "/tmp/rust-${RUST_VERSION}-${target}/install.sh" --prefix=/usr/local --disable-ldconfig \
+      --components=rustc,cargo,rust-std-${target}; \
+    rm -rf "/tmp/${tarball}" "/tmp/rust-${RUST_VERSION}-${target}"; \
+    aud_tarball="cargo-auditable-${CARGO_AUDITABLE_VERSION}-${aud_target}.tar.xz"; \
+    if [ -f "/var/cache/epr-inputs/${aud_tarball}" ]; then \
+      cp "/var/cache/epr-inputs/${aud_tarball}" "/tmp/${aud_tarball}"; \
+    else \
+      curl -fsSL "https://github.com/rust-secure-code/cargo-auditable/releases/download/v${CARGO_AUDITABLE_VERSION}/cargo-auditable-${aud_target}.tar.xz" -o "/tmp/${aud_tarball}"; \
+    fi; \
+    echo "${aud_sha}  /tmp/${aud_tarball}" | sha256sum -c -; \
+    tar -xJf "/tmp/${aud_tarball}" --strip-components=1 -C /usr/local/bin "cargo-auditable-${aud_target}/cargo-auditable"; \
+    chmod 0755 /usr/local/bin/cargo-auditable; \
+    rm -f "/tmp/${aud_tarball}"; \
+    have="$(rustc --version | cut -d' ' -f2)"; \
+    echo "pinned toolchain ${want}, builder rustc ${have}"; \
+    test "${want}" = "${have}"; \
+    cargo auditable --version
 
 WORKDIR /app
 COPY electronic-patient-record-service-with-rust/Cargo.toml electronic-patient-record-service-with-rust/Cargo.lock electronic-patient-record-service-with-rust/
 COPY electronic-patient-record-service-with-rust/migrations electronic-patient-record-service-with-rust/migrations
 COPY electronic-patient-record-service-with-rust/src electronic-patient-record-service-with-rust/src
-# The domain rules, a workspace member the service depends on by path.
 COPY electronic-patient-record-service-with-rust/electronic-patient-record-domain electronic-patient-record-service-with-rust/electronic-patient-record-domain
-# Cargo.toml names benches/service.rs ([[bench]]), so the manifest does not parse without it; it is not built here.
 COPY electronic-patient-record-service-with-rust/benches electronic-patient-record-service-with-rust/benches
 
 WORKDIR /app/electronic-patient-record-service-with-rust
 
 ARG VERSION=""
-RUN crate="$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)" \
-    && echo "crate version ${crate}, VERSION argument '${VERSION}'" \
-    && { [ -z "${VERSION}" ] || [ "${VERSION}" = "${crate}" ]; }
+RUN set -eu; \
+    crate="$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)"; \
+    echo "crate version ${crate}, VERSION argument '${VERSION}'"; \
+    [ -z "${VERSION}" ] || [ "${VERSION}" = "${crate}" ]
 
-# Migrations are compiled into the binary; the same binary runs them (`... db migrate`).
-RUN cargo build --release --locked --bin electronic-patient-record
+# Use vendored/cached Cargo dependencies when /var/cache/epr-inputs/cargo is mounted.
+ENV CARGO_HOME=/usr/local/cargo
+RUN set -eu; \
+    offline=""; \
+    if [ -d /var/cache/epr-inputs/cargo-vendor ] && [ -f /var/cache/epr-inputs/cargo-config.toml ]; then \
+      mkdir -p "${CARGO_HOME}"; \
+      cp /var/cache/epr-inputs/cargo-config.toml "${CARGO_HOME}/config.toml"; \
+      offline="--offline"; \
+    fi; \
+    cargo auditable build --release --locked ${offline} --bin electronic-patient-record
 
-# ---- runtime ---------------------------------------------------------------
-FROM docker.io/library/debian:13-slim
+# Assemble a minimal /rootfs from AlmaLinux 10 packages, then strip shells and package-manager binaries
+# while keeping almalinux-release and RPM metadata DB for Trivy OS CVE scanning and CycloneDX SBOMs.
+COPY packs /tmp/packs
+RUN set -eu; \
+    mkdir -p /rootfs/tmp /rootfs/app; \
+    dnf --installroot=/rootfs --releasever=10 \
+      --setopt=install_weak_deps=False --setopt=tsflags=nodocs -y install \
+      filesystem setup almalinux-release glibc glibc-minimal-langpack libgcc ca-certificates tzdata; \
+    dnf --installroot=/rootfs clean all; \
+    rm -rf /rootfs/var/cache/* /rootfs/var/log/* /rootfs/usr/share/doc /rootfs/usr/share/man /rootfs/usr/share/info; \
+    mkdir -p /rootfs/etc/pki/tls/certs; \
+    rm -f /rootfs/etc/ssl/certs/ca-certificates.crt /rootfs/etc/pki/tls/certs/ca-bundle.crt; \
+    cp /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /rootfs/etc/pki/tls/certs/ca-bundle.crt; \
+    cp /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /rootfs/etc/pki/tls/certs/ca-certificates.crt; \
+    for pkg in dnf dnf-plugins-core libdnf rpm rpm-libs bash coreutils coreutils-common coreutils-single \
+               sed grep gawk findutils curl-minimal curl libcurl-minimal wget shadow-utils util-linux \
+               util-linux-core python3 p11-kit p11-kit-trust info almalinux-repos alternatives; do \
+      if rpm --root /rootfs -q "${pkg}" >/dev/null 2>&1; then \
+        rpm --root /rootfs -e --nodeps --noscripts "${pkg}" || true; \
+      fi; \
+    done; \
+    rm -rf /rootfs/bin/sh /rootfs/usr/bin/sh /rootfs/bin/bash /rootfs/usr/bin/bash \
+           /rootfs/usr/bin/dnf* /rootfs/usr/bin/rpm* /rootfs/usr/bin/curl /rootfs/usr/bin/wget \
+           /rootfs/var/lib/dnf; \
+    printf 'hosts: files dns\n' > /rootfs/etc/nsswitch.conf; \
+    printf 'root:x:0:0:root:/root:/sbin/nologin\nepr:x:1000:1000::/nonexistent:/sbin/nologin\n' > /rootfs/etc/passwd; \
+    printf 'root:x:0:\nepr:x:1000:\n' > /rootfs/etc/group; \
+    chmod 1777 /rootfs/tmp; \
+    cp /app/electronic-patient-record-service-with-rust/target/release/electronic-patient-record \
+       /rootfs/app/electronic-patient-record; \
+    cp -r /tmp/packs /rootfs/app/packs; \
+    chown -R 1000:1000 /rootfs/app; \
+    chmod 0555 /rootfs/app/electronic-patient-record; \
+    echo "--- ldd check ---"; \
+    ldd /app/electronic-patient-record-service-with-rust/target/release/electronic-patient-record; \
+    ldd /app/electronic-patient-record-service-with-rust/target/release/electronic-patient-record \
+      | awk '/=> \// {print $3} /^\s*\// {print $1}' | sort -u | while read -r lib; do \
+        test -e "/rootfs${lib}" || { echo "missing runtime lib in /rootfs: ${lib}" >&2; exit 1; }; \
+      done; \
+    echo "--- NSS DNS check ---"; \
+    find /rootfs/usr/lib* /rootfs/lib* -maxdepth 2 -name 'libnss_dns.so*' 2>/dev/null | grep -q . \
+      || { echo "missing libnss_dns.so*" >&2; exit 1; }; \
+    find /rootfs/usr/lib* /rootfs/lib* -maxdepth 2 -name 'libnss_files.so*' 2>/dev/null | grep -q . \
+      || { echo "missing libnss_files.so*" >&2; exit 1; }; \
+    echo "--- no-shell / no-pkg-manager check ---"; \
+    for forbidden in /rootfs/bin/sh /rootfs/usr/bin/sh /rootfs/bin/bash /rootfs/usr/bin/bash \
+                     /rootfs/usr/bin/dash /rootfs/usr/bin/dnf /rootfs/usr/bin/dnf5 /rootfs/usr/bin/rpm \
+                     /rootfs/usr/bin/curl /rootfs/usr/bin/wget; do \
+      test ! -e "${forbidden}" || { echo "forbidden tool present in /rootfs: ${forbidden}" >&2; exit 1; }; \
+    done
+
+# ---- runtime (FROM scratch) ------------------------------------------------
+FROM scratch
 
 ARG VERSION=""
 ARG REVISION=""
@@ -53,29 +155,15 @@ LABEL org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.licenses="MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 OR CC-BY-SA-4.0 OR CECILL-B" \
       org.opencontainers.image.revision="${REVISION}"
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        libpq5 libssl3 ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /rootfs /
 
-RUN useradd --create-home --uid 1000 --shell /usr/sbin/nologin epr
-
-WORKDIR /app
-COPY --from=builder --chown=epr:epr \
-    /app/electronic-patient-record-service-with-rust/target/release/electronic-patient-record \
-    /app/electronic-patient-record
-# Country packs (OS-10): data the service reads at start from EPR_PACKS_DIR (default packs). None is enabled unless EPR_PACKS names it.
-COPY --chown=epr:epr packs ./packs
-RUN chown -R epr:epr /app
-
-USER epr
+USER 1000:1000
 EXPOSE 1241
 
-# No curl in the image (CQ-27): the binary's own `health` command asks the server on this machine (axa).
-HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
-    CMD ["/app/electronic-patient-record", "health"]
-
-# Production settings; requires DB_URL, and refuses to start without it. See /compose.yaml.
+# OCI format has no HEALTHCHECK instruction; compose.yaml and smoke-image.sh invoke
+# `/app/electronic-patient-record health --ready` directly.
 ENV APP_ENV=production \
-    PORT=1241
+    PORT=1241 \
+    SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 
 CMD ["/app/electronic-patient-record", "start"]

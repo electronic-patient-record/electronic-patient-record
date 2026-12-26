@@ -3,7 +3,7 @@
 # work on a registry on this machine (127.0.0.1:5000), so nothing here is public.
 #
 #   sh scripts/release-platform.sh build <api|ui> <amd64|arm64> <X.Y.Z> <commit sha> <directory>
-#       Builds this machine's platform, starts the image by its digest (smoke-image.sh, or smoke-ui-image.sh for the
+#       Builds this machine's platform as OCI, starts the image by its digest (smoke-image.sh, or smoke-ui-image.sh for the
 #       clinician UI, CQ-22), and keeps it in <directory>.
 #   sh scripts/release-platform.sh join <api|ui> <X.Y.Z> <digest file> <directory>...
 #       Puts the kept images in the registry, joins them, and writes the digest of the whole to <digest file>. It fails
@@ -38,12 +38,11 @@ case "$step" in
       *) usage ;;
     esac
     mkdir -p "$dir"
-    # `--format docker` keeps the HEALTHCHECK, which the OCI format drops. The API's build fails unless VERSION equals the
-    # crate's version (see its Containerfile); the workflow checks the UI's.
-    $podman build --format docker --platform "linux/$platform" -t "epr-release-$part:$version-$platform" \
+    # OCI image format (`--format oci`), with no HEALTHCHECK instruction; smoke scripts and compose run probes directly.
+    $podman build --format oci --platform "linux/$platform" -t "epr-release-$part:$version-$platform" \
       --build-arg "VERSION=$version" --build-arg "REVISION=$sha" \
       -f "$root/$project/Containerfile" "$root"
-    $podman push --format v2s2 --tls-verify=false --digestfile "$dir/digest" \
+    $podman push --format oci --tls-verify=false --digestfile "$dir/digest" \
       "epr-release-$part:$version-$platform" "docker://$staging:$platform"
     digest="$(cat "$dir/digest")"
     sh "$root/scripts/$smoke" "$staging@$digest" --tls-verify=false
@@ -62,7 +61,7 @@ case "$step" in
       $skopeo copy --preserve-digests --dest-tls-verify=false "dir:$dir/image" "docker://$staging:$platform"
       $podman manifest add --tls-verify=false "$whole" "docker://$staging@$digest" >/dev/null
     done
-    $podman manifest push --all --format v2s2 --tls-verify=false --digestfile "$out" "$whole" "docker://$staging:candidate"
+    $podman manifest push --all --format oci --tls-verify=false --digestfile "$out" "$whole" "docker://$staging:candidate"
     $skopeo inspect --raw --tls-verify=false "docker://$staging@$(cat "$out")" |
       python3 "$root/scripts/check-image-platforms.py" "$@"
     ;;

@@ -212,6 +212,9 @@ check "no podman push here" 0 "$(grep -c 'podman.* push' "$yml" || true)"
 check "staging is this machine" 1 "$(grep -c 'registry="${EPR_STAGING:-127.0.0.1:5000}"' "$root/scripts/release-platform.sh")"
 check "and nothing sets another" 0 "$(grep -c 'EPR_STAGING' "$yml" || true)"
 check "nothing else copies" 0 "$(grep -c 'skopeo copy' "$yml" || true)"
+check "staging uses zot, not registry:2" 0 "$(grep -c 'docker.io/library/registry:2' "$yml" || true)"
+check "image runs blocking vuln scan" yes "$(has image 'scripts/scan-image.sh')"
+check "image builds portable OCI bundle" yes "$(has image 'scripts/release-bundle.sh archive')"
 
 # --- conformance-report.sh and release-conformance-note.sh
 mkdir -p "$work/kept" "$work/none"

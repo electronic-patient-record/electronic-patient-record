@@ -45,9 +45,14 @@ x-api-environment: &api-environment
   EPR_REDIS_URL: redis://:${EPR_REDIS_PASSWORD:-${POSTGRES_PASSWORD}}@redis:6379/0
   EPR_PASETO_KEYS_URL: ${EPR_PASETO_KEYS_URL:-}
   EPR_PASETO_KEYS: ${EPR_PASETO_KEYS:-}
+  EPR_PASETO_KEYS_FILE: ${EPR_PASETO_KEYS_FILE:-}
   # Audit hash-chain key (32+ bytes of hex). Set it BEFORE the first write: rows written without one
   # are unkeyed SHA-256 and cannot be verified under a key later (a downgrade would otherwise be possible).
+  # In production, prefer secret mounts (`*_FILE`) over inline env vars.
   EPR_INTEGRITY_MAC_KEY: ${EPR_INTEGRITY_MAC_KEY:-}
+  EPR_INTEGRITY_MAC_KEY_FILE: ${EPR_INTEGRITY_MAC_KEY_FILE:-}
+  EPR_CURSOR_KEY: ${EPR_CURSOR_KEY:-}
+  EPR_CURSOR_KEY_FILE: ${EPR_CURSOR_KEY_FILE:-}
   EPR_TOKEN_ISSUER: ${EPR_TOKEN_ISSUER:-authentication-service}
   EPR_TOKEN_AUDIENCE: ${EPR_TOKEN_AUDIENCE:-electronic-patient-record}
   # The site's IANA time zone, whose calendar day a patient's age is counted on; blank means UTC, and then
@@ -88,7 +93,12 @@ x-api-build: &api-build
 
 services:
   postgres:
-    image: docker.io/library/postgres:19-alpine
+    image: ${EPR_POSTGRES_IMAGE:-docker.io/library/postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8}
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
     environment:
       POSTGRES_USER: epr
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD (any value for local use)}
@@ -105,7 +115,12 @@ services:
 
   # The cache. Not published on the host. It holds nothing that cannot be rebuilt.
   redis:
-    image: docker.io/library/redis:7-alpine
+    image: ${EPR_REDIS_IMAGE:-docker.io/library/redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe}
+    cpus: 0.5
+    mem_limit: 256m
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
     command: ["redis-server", "--requirepass", "${EPR_REDIS_PASSWORD:-${POSTGRES_PASSWORD}}", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASS\" --no-auth-warning ping | grep -q PONG"]
@@ -125,11 +140,14 @@ services:
     # Read-only root filesystem, /tmp the one writable place (CQ-27).
     read_only: true
     tmpfs:
-      - /tmp:size=16m
+      - /tmp:size=16m,noexec,nosuid,nodev
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
+    cpus: 1.0
+    mem_limit: 256m
+    pids_limit: 64
     depends_on:
       postgres:
         condition: service_healthy
@@ -144,11 +162,14 @@ services:
     # Read-only root filesystem, /tmp the one writable place (CQ-27).
     read_only: true
     tmpfs:
-      - /tmp:size=16m
+      - /tmp:size=16m,noexec,nosuid,nodev
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 128
     ports:
       - "${EPR_BIND_HOST:-127.0.0.1}:1241:1241"
     depends_on:
@@ -156,7 +177,7 @@ services:
         condition: service_completed_successfully
     healthcheck:
       # No curl in the image (CQ-27): the binary's own `health` command asks the server on this machine (axa).
-      test: ["CMD", "/app/electronic-patient-record", "health"]
+      test: ["CMD", "/app/electronic-patient-record", "health", "--ready"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -170,15 +191,20 @@ services:
     image: electronic-patient-record-ui:local
     environment:
       EPR_API_URL: http://api:1241
-    # The root filesystem is read-only; /tmp is the one writable place (CQ-27). Checked 2026-12-14: a page, the root's
-    # redirect and the health check work as UID 1000 with `--read-only --tmpfs /tmp`.
+      # Optional shared Redis session store (prefer *_FILE secret mounts in production):
+      EPR_SESSION_REDIS_URL_FILE: ${EPR_SESSION_REDIS_URL_FILE:-}
+      EPR_SESSION_ENCRYPTION_KEY_FILE: ${EPR_SESSION_ENCRYPTION_KEY_FILE:-}
+    # The root filesystem is read-only; /tmp is the one writable place (CQ-27).
     read_only: true
     tmpfs:
-      - /tmp:size=16m
+      - /tmp:size=16m,noexec,nosuid,nodev
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
+    cpus: 0.5
+    mem_limit: 256m
+    pids_limit: 128
     networks:
       default:
         # The one address the API's TRUSTED_PROXIES lists. Keep the two the same.
@@ -186,7 +212,7 @@ services:
     ports:
       - "${EPR_BIND_HOST:-127.0.0.1}:3000:3000"
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
+      test: ["CMD", "/usr/local/bin/node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -204,7 +230,12 @@ services:
   #   podman compose --profile keycloak up -d --wait postgres keycloak
   keycloak:
     profiles: ["keycloak"]
-    image: quay.io/keycloak/keycloak:26.8.3
+    image: quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
+    cpus: 1.0
+    mem_limit: 1g
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
     command: ["start-dev", "--import-realm"]
     environment:
       KC_DB: postgres

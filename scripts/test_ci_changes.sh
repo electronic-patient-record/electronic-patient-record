@@ -63,6 +63,8 @@ check "service files read by UI tests (relative_history, problem, openapi)" "rus
 check "the workflow itself" "rust=true service=true ui=true swift=true kotlin=true" .github/workflows/ci.yml
 check "a script" "rust=true service=true ui=true swift=true kotlin=true" scripts/ci-local.sh
 check "load harness runs service jobs without mobile" "rust=true service=true ui=false swift=false kotlin=false" scripts/load/scenarios.mjs
+check "container recipes and compose run service and UI without mobile" "rust=true service=true ui=true swift=false kotlin=false" \
+  containers/postgres/Containerfile compose.yaml .containerignore
 check "alert rules run rust API census without DB/FHIR/container" "rust=true service=false ui=false swift=false kotlin=false" operations/monitoring/alerts.yml
 check "an unknown file" "rust=true service=true ui=true swift=true kotlin=true" something-new.yaml
 check "a document among code (service)" "rust=true service=true ui=false swift=false kotlin=false" README.md electronic-patient-record-service-with-rust/src/app.rs

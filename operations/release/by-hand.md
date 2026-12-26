@@ -103,7 +103,8 @@ Build into a registry on your own machine, so that the image has its digest befo
 two things, and keeps it in a directory. On each machine, in a clone at the tag:
 
 ```sh
-podman run -d --name staging -p 127.0.0.1:5000:5000 docker.io/library/registry:2
+podman run -d --name staging -p 127.0.0.1:5000:5000 \
+  ghcr.io/project-zot/zot-minimal:v2.1.24-nonroot@sha256:c2fb30cdd087f5e2e670cfcbc2baf605c487f5511609ed45bb450d22d2f66a94
 platform=amd64    # on an x86-64 machine; arm64 on an ARM one
 for part in api ui; do
   sh scripts/release-platform.sh build "$part" "$platform" "$VERSION" "$SHA" "kept/$platform/$part"
@@ -133,8 +134,9 @@ release notes that the image is for that platform alone.
 
 ### 7. Publish by digest, then tag (jobs `image` and `promote`)
 
-The workflow publishes to `ghcr.io`. If GitHub's registry is down too, there is nowhere agreed to publish: no second
-registry has been chosen. Say in the advisory where the image is and give its digest; a deployer pins the digest.
+The workflow publishes to `ghcr.io` by default, or to the replaceable OCI registry named in the repository variable
+`EPR_RELEASE_REGISTRY` (for example a self-hosted `zot` instance). If the primary registry is down, keep the portable
+OCI archives and provenance files produced by `scripts/release-bundle.sh` and restore or migrate with `load-and-smoke`.
 
 ```sh
 IMAGE=ghcr.io/electronic-patient-record/electronic-patient-record

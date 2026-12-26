@@ -5,7 +5,7 @@
 //! batches until the page is full, up to a read budget, and the next page starts right after the last row it returned.
 //! Patient search is such a list: a patient's refusal of disclosure hides them from some callers.
 //!
-//! The key is `EPR_CURSOR_KEY`, at least 32 bytes as hex. Without it a random key is made for the process, so a cursor
+//! The key is `EPR_CURSOR_KEY` (or a file named by `EPR_CURSOR_KEY_FILE`), at least 32 bytes as hex. Without it a random key is made for the process, so a cursor
 //! does not outlive a restart and is refused (400) by another replica, which is safe, and the start says nothing. A
 //! cursor holds only for the caller and purpose of use it was made for ([`context`]).
 
@@ -14,6 +14,9 @@ use std::sync::LazyLock;
 
 /// The setting's name.
 pub const SETTING: &str = "EPR_CURSOR_KEY";
+
+/// The secret-file setting's name.
+pub const FILE_SETTING: &str = "EPR_CURSOR_KEY_FILE";
 
 /// Patient search: 50 a page, as before, and no more.
 pub const SEARCH_LIMITS: CursorLimits = CursorLimits {
@@ -58,14 +61,24 @@ static PROCESS_KEY: LazyLock<Option<CursorKey>> = LazyLock::new(|| {
     CursorKey::new(&bytes).ok()
 });
 
-/// The key in force: `EPR_CURSOR_KEY`, or the process's own.
+/// The key in force: `EPR_CURSOR_KEY` (or `EPR_CURSOR_KEY_FILE`), or the process's own.
 ///
 /// # Errors
 ///
-/// As [`key_from`], for a setting that is set and wrong (the start refuses it first).
+/// As [`key_from`], for a setting that is set and wrong (the start refuses it first), or when the key file cannot be read.
 pub fn key() -> Result<CursorKey, String> {
-    match crate::runtime::setting(SETTING) {
-        Some(text) => key_from(&text),
+    let source = integrity_mac::resolve_root_key(
+        crate::runtime::setting(SETTING).as_deref(),
+        crate::runtime::setting(FILE_SETTING).as_deref(),
+    );
+    if let Some(warning) = &source.warning {
+        tracing::warn!("{warning}");
+    }
+    if let Some(error) = source.error {
+        return Err(error);
+    }
+    match source.key.as_deref().filter(|s| !s.trim().is_empty()) {
+        Some(text) => key_from(text),
         None => PROCESS_KEY
             .clone()
             .ok_or_else(|| "no cursor key could be made for this process".to_string()),
@@ -148,5 +161,61 @@ mod tests {
             assert!(check_settings().is_err());
         })
         .await;
+
+        let blank = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[(SETTING, "   ")]),
+        ));
+        crate::runtime::Runtime::scope(blank, async {
+            assert!(check_settings().is_ok());
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn runtime_cursor_key_reads_from_file_and_refuses_unreadable_or_invalid() {
+        let dir = std::env::temp_dir().join(format!("epr-cursor-test-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let valid_path = dir.join("valid.key");
+        std::fs::write(&valid_path, format!("{}\n", "cd".repeat(32))).unwrap();
+        let bad_path = dir.join("bad.key");
+        std::fs::write(&bad_path, "not-hex").unwrap();
+        let missing_path = dir.join("missing.key");
+
+        let from_file = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[(FILE_SETTING, valid_path.to_str().unwrap())]),
+        ));
+        crate::runtime::Runtime::scope(from_file, async {
+            assert!(check_settings().is_ok());
+        })
+        .await;
+
+        let both = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[
+                (SETTING, "ab".repeat(32).as_str()),
+                (FILE_SETTING, valid_path.to_str().unwrap()),
+            ]),
+        ));
+        crate::runtime::Runtime::scope(both, async {
+            assert!(check_settings().is_ok());
+        })
+        .await;
+
+        let invalid_file = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[(FILE_SETTING, bad_path.to_str().unwrap())]),
+        ));
+        crate::runtime::Runtime::scope(invalid_file, async {
+            assert!(check_settings().is_err());
+        })
+        .await;
+
+        let missing_file = std::sync::Arc::new(crate::runtime::Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[(FILE_SETTING, missing_path.to_str().unwrap())]),
+        ));
+        crate::runtime::Runtime::scope(missing_file, async {
+            assert!(check_settings().is_err());
+        })
+        .await;
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

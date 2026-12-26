@@ -7,6 +7,7 @@ Changes are recorded, with what was not done or run, in the [repository changelo
 - **Changed (clinical, H-001, H-094):** built with matcher 0.12.0. Two records with one national number, one birth date and one family
   name whose given names disagree, as twins given one number have, go to a person; they were offered as an automatic link. FHIR
   `Patient/$match` grades such a pair `possible`, where it said `certain` (CQ-81, AC-4).
+- **Changed (containers, secrets):** moved `Containerfile` runtime to `FROM scratch` (AlmaLinux 10 pinned builder, Rust `1.100.1` and `cargo-auditable` `0.7.8` SHA-256 verified, `USER 1000:1000`, no shell or package manager, `ldd`/NSS DNS checks, RPM metadata retained for Trivy OS CVE scanning and CycloneDX SBOMs). Added `EPR_CURSOR_KEY_FILE` (`src/cursor.rs`) and `EPR_PASETO_KEYS_FILE` (`src/auth.rs`) secret-file support via `integrity_mac::resolve_root_key`.
 - **Changed (deps, H-043, H-046):** upgraded `axa` to `0.31.0` and `axa-test` to `0.22.0` (cooldown skipped), added irreversible migration
   `20261226000064_axa_outbox_0_6.sql` (`axa-transactional-outbox` 0.6.0), bumped `rust-version` to `1.99`, and updated `Cargo.toml`/`Cargo.lock`
   (`tokio 1.55`, `er7 0.5.4`, `tracing-subscriber 0.3.24`, and patch bumps). Database-gated tests against PostgreSQL 19 were not run in this step;

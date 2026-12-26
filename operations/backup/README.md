@@ -57,7 +57,7 @@ Use [`scripts/backup-restore-drill.sh`](../../scripts/backup-restore-drill.sh) a
 podman run --rm -d --name epr-restore-scratch \
   -p 127.0.0.1:5544:5432 \
   -e POSTGRES_USER=epr -e POSTGRES_PASSWORD=epr -e POSTGRES_DB=epr_restore \
-  docker.io/library/postgres:19
+  docker.io/library/postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
 
 # 2. Run the dump, restore, row-count parity check, and audit_events trigger check
 sh scripts/backup-restore-drill.sh \

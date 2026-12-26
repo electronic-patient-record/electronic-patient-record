@@ -36,7 +36,7 @@ trap 'clean_up; exit 130' INT TERM
 podman run -d --name "$name" -p "127.0.0.1:$port:5432" \
   -e POSTGRES_USER=loco -e POSTGRES_PASSWORD=loco -e POSTGRES_DB=epr_pq_tls \
   -e "EPR_TLS_CERT=$(cat "$work/server.pem")" -e "EPR_TLS_KEY=$(cat "$work/server.key")" \
-  docker.io/library/postgres:19-alpine sh -c '
+  "${EPR_POSTGRES_IMAGE:-docker.io/library/postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8}" sh -c '
     printf "%s\n" "$EPR_TLS_CERT" >/tmp/server.pem
     printf "%s\n" "$EPR_TLS_KEY" >/tmp/server.key
     printf "local all all trust\nhostssl all all all scram-sha-256\nhostnossl all all all reject\n" >/tmp/pg_hba.conf

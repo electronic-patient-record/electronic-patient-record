@@ -16,3 +16,5 @@
 **/mutants.out.old
 **/fuzz/corpus
 **/fuzz/artifacts
+.cache
+.try-it

@@ -383,6 +383,7 @@ else
   gate_script docs-gate-record
   gate_script docs-gates
   gate_script docs-load-harness
+  gate_script docs-containers
   if [ "$list_only" = yes ] || podman info >/dev/null 2>&1; then
     gate_script docs-alert-rules
   else

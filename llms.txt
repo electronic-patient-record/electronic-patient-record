@@ -35,6 +35,7 @@
 - [Persistence](https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/10-persistence.md): Append-only tables and audit triggers.
 - [Testing strategy](https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/11-testing-strategy.md): Gates, census tests, oracles.
 - [Test optimizations](https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/tests/optimizations/index.md): Normative rules for smoke-first gates, Clippy fingerprint sharing, pure-CPU speed-ups, Vitest Node isolation, path classification, and 3-mirror pre-push deduplication (TO).
+- [Containerization with Podman](https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/containerization-with-podman/index.md): Rootless Podman, FROM scratch OCI images, supply-chain independence, secret mounts, scanning, and portable release bundles.
 - [Compliance](https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/12-compliance.md): The regulatory position and what is not claimed.
 - [Benchmark](https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/benchmark.md): Where the repository stands against open-source EPR, EHR and FHIR systems.
 - [Closed-loop referral (draft)](https://github.com/electronic-patient-record/electronic-patient-record/blob/main/spec/interoperability/closed-loop-referral.md): The referral state model, unmatched-outcome queue and closed-loop extensions.

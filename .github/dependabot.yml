@@ -55,6 +55,14 @@ updates:
     directory: /electronic-patient-record-ui-with-svelte
     schedule:
       interval: weekly
+  - package-ecosystem: docker
+    directory: /containers/postgres
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /containers/valkey
+    schedule:
+      interval: weekly
   - package-ecosystem: gradle
     directory: /electronic-patient-record-mobile-app-with-kotlin
     schedule:

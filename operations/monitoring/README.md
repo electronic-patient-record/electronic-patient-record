@@ -33,8 +33,8 @@ alert on its exit status from the scheduler that runs it.
 With Podman, from this directory:
 
 ```sh
-podman run --rm -v "$PWD":/rules:ro -w /rules --entrypoint /bin/promtool docker.io/prom/prometheus:v3.16.0 check rules alerts.yml
-podman run --rm -v "$PWD":/rules:ro -w /rules --entrypoint /bin/promtool docker.io/prom/prometheus:v3.16.0 test rules alerts.test.yml
+podman run --rm -v "$PWD":/rules:ro -w /rules --entrypoint /bin/promtool quay.io/prometheus/prometheus:v3.16.0@sha256:9332054523223e2ddc18d8101799d54a4a8d823b030c53216f063a6c117773cd check rules alerts.yml
+podman run --rm -v "$PWD":/rules:ro -w /rules --entrypoint /bin/promtool quay.io/prometheus/prometheus:v3.16.0@sha256:9332054523223e2ddc18d8101799d54a4a8d823b030c53216f063a6c117773cd test rules alerts.test.yml
 ```
 
 Both printed `SUCCESS` on 2026-12-13, and with fourteen rules on 2026-12-23, and raising the audit rule's threshold made the second fail. The gate
@@ -45,6 +45,5 @@ does not serve.
 
 ## Not done
 
-- The promtool image is pinned by its version tag, not by digest.
 - No Alertmanager routing, no notifier, no dashboard (QI-52). Who is woken for a critical alert is the deployer's.
 - No rule has been tried against a running service's figures.
