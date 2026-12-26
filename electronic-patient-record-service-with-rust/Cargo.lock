@@ -1607,21 +1607,12 @@ dependencies = [
 
 [[package]]
 name = "hl7"
-version = "0.6.0"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a5cfa94c38a70d05216e27da727e812a9473025a7d12a937a499fdf97e9fe21"
+checksum = "5020856f660b336f4549dde32d370f6f25cc5d81ea5066fab4b26866c860c22a"
 dependencies = [
- "hl7-2",
- "hl7-3",
-]
-
-[[package]]
-name = "hl7-2"
-version = "0.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b71ea1043819cf77932b9f059d5838559015abb8f76639dd435787f7fde7871"
-dependencies = [
- "er7",
+ "hl7-core",
+ "serde-hl7",
 ]
 
 [[package]]
@@ -1631,11 +1622,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c9c4ada1d4727cd5a361d45ef5182fbc696e5add24d18ab5e7b337aa21caa45b"
 
 [[package]]
-name = "hl7-3"
-version = "0.4.1"
+name = "hl7-core"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "00cf468e88a4b4c3c398f7548490a425278969f6916d80b9a73b9999c852dd63"
+checksum = "d0254ebe7ad4cc0d67fff21959fe8ff77fb4a8d7d363e95357a224efa5443264"
 dependencies = [
+ "er7",
  "hl7-2-xml-lite-helper",
 ]
 
@@ -3052,6 +3044,36 @@ checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
+]
+
+[[package]]
+name = "serde-hl7"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b5feb34aac47c76ce7a5fcda256e93142736f693979e31ae5d25c24ce6c62fef"
+dependencies = [
+ "serde-hl7-v2",
+ "serde-hl7-v3",
+]
+
+[[package]]
+name = "serde-hl7-v2"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f0e39aff45b0614dd19e6d399d1c0defc4aef52dd18807048505d2aa9c603c26"
+dependencies = [
+ "hl7-core",
+ "serde",
+]
+
+[[package]]
+name = "serde-hl7-v3"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3f0ea21ce2ede3787ff5820d25f859227d4139c8448f378ced5bf96ed0127d8"
+dependencies = [
+ "hl7-core",
+ "serde",
 ]
 
 [[package]]
