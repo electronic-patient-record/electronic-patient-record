@@ -4,14 +4,24 @@
 
 Changes are recorded, with what was not done or run, in the [repository changelog](../CHANGELOG.md).
 
-- **Changed (clinical, H-001, H-094):** built with matcher 0.12.0. Two records with one national number, one birth date and one family
+## [0.8.0] - 2026-12-26
+
+**Synthetic data only. Not for clinical use.** Includes service, domain and clinician UI `0.8.0`. The service and domain
+build with matcher `0.12.0`. Adds irreversible migration `20261226000064_axa_outbox_0_6.sql` (64 migrations total).
+
+- **Changed (clinical, H-001, H-094):** built with matcher `0.12.0`. Two records with one national number, one birth date and one family
   name whose given names disagree, as twins given one number have, go to a person; they were offered as an automatic link. FHIR
   `Patient/$match` grades such a pair `possible`, where it said `certain` (CQ-81, AC-4).
-- **Changed (containers, secrets):** moved `Containerfile` runtime to `FROM scratch` (AlmaLinux 10 pinned builder, Rust `1.100.1` and `cargo-auditable` `0.7.8` SHA-256 verified, `USER 1000:1000`, no shell or package manager, `ldd`/NSS DNS checks, RPM metadata retained for Trivy OS CVE scanning and CycloneDX SBOMs). Added `EPR_CURSOR_KEY_FILE` (`src/cursor.rs`) and `EPR_PASETO_KEYS_FILE` (`src/auth.rs`) secret-file support via `integrity_mac::resolve_root_key`.
 - **Changed (deps, H-043, H-046):** upgraded `axa` to `0.31.0` and `axa-test` to `0.22.0` (cooldown skipped), added irreversible migration
-  `20261226000064_axa_outbox_0_6.sql` (`axa-transactional-outbox` 0.6.0), bumped `rust-version` to `1.99`, and updated `Cargo.toml`/`Cargo.lock`
-  (`tokio 1.55`, `er7 0.5.4`, `tracing-subscriber 0.3.24`, and patch bumps). Database-gated tests against PostgreSQL 19 were not run in this step;
-  `jsonwebtoken 9.3.1` (`GHSA-h395-gr6q-cpjc`) awaits upstream `authentication-verifier` and `axum-keycloak-auth` releases.
+  `20261226000064_axa_outbox_0_6.sql` (`axa-transactional-outbox` `0.6.0`), bumped `rust-version` to `1.99` (matcher stays `1.98`), and updated
+  `Cargo.toml`/`Cargo.lock` (`tokio 1.55`, `er7 0.5.4`, `tracing-subscriber 0.3.24`, and patch bumps).
+- **Changed (containers, secrets):** moved `Containerfile` runtime to `FROM scratch` (AlmaLinux 10 pinned builder, Rust `1.100.1` and
+  `cargo-auditable` `0.7.8` SHA-256 verified, `USER 1000:1000`, no shell or package manager, `ldd`/NSS DNS checks, RPM metadata retained for
+  native Trivy OS CVE scanning and CycloneDX SBOMs). Added `EPR_CURSOR_KEY_FILE` (`src/cursor.rs`) and `EPR_PASETO_KEYS_FILE` (`src/auth.rs`)
+  secret-file support via `integrity_mac::resolve_root_key`.
+- **Not done / not verified:** full PostgreSQL database test suite beyond `service-pq-tls-db.sh` (which applied all 64 migrations over TLS 1.3
+  `X25519MLKEM768`) was not re-run in this release step; `jsonwebtoken 9.3.1` (`GHSA-h395-gr6q-cpjc`) awaits upstream `authentication-verifier`
+  and `axum-keycloak-auth` releases; air-gapped RPM-mirror rebuild and cross-host OCI transfer were not run; no clinical review or live deployment.
 
 ## [0.7.0] - 2026-12-25
 

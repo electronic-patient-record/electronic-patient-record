@@ -4,8 +4,11 @@
 
 See the [repository changelog](../CHANGELOG.md) for the history of the earlier versions.
 
-- **Changed (containers, secrets):** moved `Containerfile` runtime to `FROM scratch` (AlmaLinux 10 pinned builder, Node `26.15.1` and pnpm `11.21.0` hash verified, `USER 1000:1000`, no shell or package manager, `ldd`/NSS DNS checks, RPM metadata retained for Trivy OS CVE scanning and CycloneDX SBOMs). Added `EPR_SESSION_REDIS_URL_FILE` and `EPR_SESSION_ENCRYPTION_KEY_FILE` secret-file support in `src/env.ts` and `src/lib/auth-instance.ts`.
-- **Changed (deps):** updated `vite` (`8.4.6`), `@lilydesignsystem/svelte-headless` (`0.24.0`), `@lilydesignsystem/svelte-record-editor` (`0.4.0`), and `@sveltia/i18n` (`1.6.1`). Playwright browser tests were not run in this step.
+## [0.8.0] - 2026-12-26
+
+- **Changed (containers, secrets):** moved `Containerfile` runtime to `FROM scratch` (AlmaLinux 10 pinned builder, Node `26.15.1` and pnpm `11.21.0` hash verified, `USER 1000:1000`, no shell or package manager, `ldd`/NSS DNS checks, RPM metadata retained for native Trivy OS CVE scanning and CycloneDX SBOMs). Added `EPR_SESSION_REDIS_URL_FILE` and `EPR_SESSION_ENCRYPTION_KEY_FILE` secret-file support in `src/env.ts` and `src/lib/auth-instance.ts`.
+- **Changed (deps):** updated `vite` (`8.4.6`), `@lilydesignsystem/svelte-headless` (`0.24.0`), `@lilydesignsystem/svelte-record-editor` (`0.4.0`), and `@sveltia/i18n` (`1.6.1`).
+- **Not done / not verified:** Playwright browser tests were not run in this step; translations remain machine-written and unreviewed; no clinical review or live deployment.
 
 ## [0.7.0] - 2026-12-25
 

@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-26 - Service, domain and UI 0.8.0
+
+- The [release notes](electronic-patient-record-service-with-rust/CHANGELOG.md) cover matcher `0.12.0` (twins sharing one national number with disagreeing given names go to a person, CQ-81/AC-4), `axa 0.31.0` / `axa-test 0.22.0` with migration `20261226000064_axa_outbox_0_6.sql`, Rust MSRV `1.99` for the service (matcher stays `1.98`), `FROM scratch` AlmaLinux 10 OCI images with `cargo-auditable 0.7.8` and `*_FILE` secret mounts, and updated dependencies. See [training notes](operations/release/training-0.8.0.md).
+- **Not done / not verified:** no clinical sign-off, live deployment, or Homebrew/Winget packages; `jsonwebtoken 9.3.1` (`GHSA-h395-gr6q-cpjc`) awaits upstream `authentication-verifier` and `axum-keycloak-auth` updates; air-gapped RPM-mirror container rebuild and cross-host OCI transfer were not run; Playwright browser tests and the full database-gated test suite (beyond `service-pq-tls-db.sh` applying all 64 migrations over TLS 1.3 `X25519MLKEM768`) were not re-run in this release commit.
+
 ## 2026-12-26 - Containerization with Podman (`FROM scratch` OCI images, secret mounts, scanning, portable bundles)
 
 - **Changed (containers):** replaced Debian/Node slim runtime images with `FROM scratch` OCI builds assembled from pinned `quay.io/almalinuxorg/almalinux:10@sha256:498b0b31dab82c3be22ac50efb8bf865adce85576495da20de8cedc48b29eec6` builders using SHA-256/SHA-512 verified Rust `1.100.1`, `cargo-auditable` `0.7.8` (embeds `.dep-v0` metadata for `[rustbinary]` scanning), Node `26.15.1`, and pnpm `11.21.0` tarballs (offline-capable via `/var/cache/epr-inputs`). Runtime images run as `USER 1000:1000` with no shell, package manager, compiler, or debuggers, retain `almalinux-release` and RPM metadata for native Trivy OS CVE scanning and CycloneDX SBOMs, and are verified by build-time `ldd`, NSS DNS, and forbidden-binary assertions.
