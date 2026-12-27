@@ -85,26 +85,54 @@ fn same_name(a: &str, b: &str) -> bool {
     !a.is_empty() && (a == b || transliterate(&a) == transliterate(&b))
 }
 
-/// Whether `said` is one of the given names on record or several that stand together, each of them whole. The words are walked
-/// once from each name, so a record with very many given names costs no more than reading them.
+/// Extend a Knuth-Morris-Pratt match by one word. On mismatch reuse the longest
+/// proper prefix that is also a suffix of the words already matched.
+fn extend_match(words: &[&str], fallback: &[usize], mut matched: usize, word: &str) -> usize {
+    while matched > 0 && words.get(matched) != Some(&word) {
+        matched = fallback[matched];
+    }
+    if words.get(matched) == Some(&word) {
+        // A word at this index exists, so the new length fits.
+        matched.saturating_add(1)
+    } else {
+        0
+    }
+}
+
+/// Consecutive given names, with both ends on entry boundaries. Fold and
+/// transliterate once per entry. Even overlapping matches share prior work.
 fn says_given(given: &[String], said: &str) -> bool {
-    let said = fold_name(said);
-    let said: Vec<&str> = said.split_whitespace().collect();
-    !said.is_empty()
-        && (0..given.len()).any(|start| {
-            let mut wanted = said.iter();
-            for entry in given.iter().skip(start) {
-                for word in fold_name(entry).split_whitespace() {
-                    if !wanted.next().is_some_and(|w| same_name(w, word)) {
-                        return false;
-                    }
-                }
-                if wanted.len() == 0 {
+    let said = transliterate(&fold_name(said));
+    let words: Vec<_> = said.split_whitespace().collect();
+    if words.is_empty() {
+        return false;
+    }
+    let mut fallback = vec![0, 0];
+    let mut prefix = 0;
+    for word in words.iter().skip(1) {
+        prefix = extend_match(&words, &fallback, prefix, word);
+        fallback.push(prefix);
+    }
+
+    let mut matched = 0;
+    let mut boundaries = vec![true];
+    for entry in given {
+        let name = transliterate(&fold_name(entry));
+        let mut tokens = name.split_whitespace().peekable();
+        while let Some(word) = tokens.next() {
+            matched = extend_match(&words, &fallback, matched, word);
+            let end = tokens.peek().is_none();
+            if matched == words.len() {
+                let start = boundaries.len().saturating_sub(matched);
+                if end && boundaries[start] {
                     return true;
                 }
+                matched = fallback[matched];
             }
-            false
-        })
+            boundaries.push(end);
+        }
+    }
+    false
 }
 
 /// Whether `patient` has the birth date and one name with both the family and the given name. A given name may be any one of
@@ -262,6 +290,30 @@ pub(super) async fn confirm(
 mod tests {
     use super::*;
     use electronic_patient_record_matcher::HumanName;
+
+    #[test]
+    fn repeated_prefixes_and_overlapping_whole_names() {
+        // An earlier occurrence cuts through an entry. The overlapping one is a whole name.
+        assert!(says_given(
+            &["Jo Jo".into(), "Jo".into(), "Jo".into()],
+            "Jo Jo"
+        ));
+        assert!(says_given(
+            &["A B".into(), "A".into(), "B A".into()],
+            "A B A"
+        ));
+        assert!(!says_given(&["Mary Ann".into(), "Lee".into()], "Ann Lee"));
+        assert!(!says_given(&["---".into()], "---"));
+        for n in [4096, 8192, 16384] {
+            let mut given = vec!["Zoë".to_string(); n];
+            let wanted = format!("{}Lou", "Zoe ".repeat(n / 2));
+            let start = std::time::Instant::now();
+            assert!(!says_given(&given, &wanted));
+            eprintln!("{n} repeated entries, absent suffix: {:?}", start.elapsed());
+            given.push("Lou".into());
+            assert!(says_given(&given, &wanted));
+        }
+    }
 
     fn said(family: &str, given: &str, born: &str) -> Said {
         Said {

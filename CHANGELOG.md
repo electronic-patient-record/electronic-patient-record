@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Bound comparisons for repeated middle names (RV-28)
+
+Confirmation normalises each entry once and reuses overlapping prefixes. Tests exercise whole entries, accents and long negative prefixes. **Not verified** under concurrent clinical workloads.
+
 ## 2026-12-27 - Keep missing API values explicit in the chart (RV-26)
 
 Optional guards and response types now include null and absence. Removed casts that concealed missing values and updated callers including the compare page. The allergy regression covers both cases. **Not verified** with live patient data.
