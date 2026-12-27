@@ -36,6 +36,7 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
       series: ${{ steps.v.outputs.series }}
+      image: ${{ steps.registry.outputs.image }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -47,6 +48,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: sh scripts/require-ci-ok.sh "$(git rev-parse 'HEAD^{commit}')"
+      - id: registry
+        env:
+          RELEASE_REGISTRY: ${{ vars.EPR_RELEASE_REGISTRY }}
+        run: sh scripts/release-registry.sh resolve >> "$GITHUB_OUTPUT"
       - id: v
         run: |
           set -euo pipefail
@@ -248,11 +253,11 @@ jobs:
           DIGEST: ${{ steps.build.outputs.digest }}
           UI_DIGEST: ${{ steps.build.outputs.ui_digest }}
           VERSION: ${{ needs.verify.outputs.version }}
-          RELEASE_REGISTRY: ${{ vars.EPR_RELEASE_REGISTRY || format('ghcr.io/{0}', github.repository) }}
+          RELEASE_IMAGE: ${{ needs.verify.outputs.image }}
         run: |
           set -euo pipefail
           mkdir -p release-bundle
-          image="$(printf '%s' "$RELEASE_REGISTRY" | tr '[:upper:]' '[:lower:]')"
+          image="$RELEASE_IMAGE"
           sh scripts/release-bundle.sh archive "127.0.0.1:5000/epr@$DIGEST" "release-bundle/epr-$VERSION.oci.tar" --tls-verify=false
           sh scripts/release-bundle.sh archive "127.0.0.1:5000/epr-ui@$UI_DIGEST" "release-bundle/epr-ui-$VERSION.oci.tar" --tls-verify=false
           sh scripts/release-bundle.sh provenance "$image" "$DIGEST" "$VERSION" "${{ github.sha }}" "release-bundle/epr-$VERSION.provenance.json"
@@ -268,39 +273,36 @@ jobs:
           path: release-bundle/*
           if-no-files-found: error
       # A rehearsal ends here: nothing below runs without a pushed tag.
-      - name: Log in to GHCR
+      - name: Log in to release registry
         if: github.event_name == 'push'
         env:
+          RELEASE_IMAGE: ${{ needs.verify.outputs.image }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_ACTOR: ${{ github.actor }}
-        run: |
-          set -euo pipefail
-          # One file for podman, skopeo and the attestation, which reads Docker's.
-          mkdir -p "$HOME/.docker"
-          printf '%s' "$GITHUB_TOKEN" |
-            podman login --authfile "$HOME/.docker/config.json" ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          RELEASE_USERNAME: ${{ secrets.EPR_RELEASE_USERNAME }}
+          RELEASE_PASSWORD: ${{ secrets.EPR_RELEASE_PASSWORD }}
+        run: sh scripts/release-registry.sh podman
       - name: Publish by digest, with no tag
         if: github.event_name == 'push'
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
           UI_DIGEST: ${{ steps.build.outputs.ui_digest }}
           REGISTRY_AUTH_FILE: /home/runner/.docker/config.json
-          RELEASE_REGISTRY: ${{ vars.EPR_RELEASE_REGISTRY || format('ghcr.io/{0}', github.repository) }}
+          RELEASE_IMAGE: ${{ needs.verify.outputs.image }}
         run: |
           set -euo pipefail
-          image="$(printf '%s' "$RELEASE_REGISTRY" | tr '[:upper:]' '[:lower:]')"   # registry names are lowercase
+          image="$RELEASE_IMAGE"
           sh scripts/release-publish.sh digest 127.0.0.1:5000/epr "$DIGEST" "$image"
           sh scripts/release-publish.sh digest 127.0.0.1:5000/epr-ui "$UI_DIGEST" "$image-ui"
       - uses: actions/attest-build-provenance@v4
         if: github.event_name == 'push'
         with:
-          subject-name: ghcr.io/${{ github.repository }}
+          subject-name: ${{ needs.verify.outputs.image }}
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
       - uses: actions/attest-build-provenance@v4
         if: github.event_name == 'push'
         with:
-          subject-name: ghcr.io/${{ github.repository }}-ui
+          subject-name: ${{ needs.verify.outputs.image }}-ui
           subject-digest: ${{ steps.build.outputs.ui_digest }}
           push-to-registry: true
 
@@ -407,20 +409,22 @@ jobs:
         with:
           fetch-depth: 0        # every tag as it stands now, not when the run began
           fetch-tags: true
-      - name: Log in to GHCR
+      - name: Log in to release registry
         env:
+          RELEASE_IMAGE: ${{ needs.verify.outputs.image }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_ACTOR: ${{ github.actor }}
-        run: printf '%s' "$GITHUB_TOKEN" | skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          RELEASE_USERNAME: ${{ secrets.EPR_RELEASE_USERNAME }}
+          RELEASE_PASSWORD: ${{ secrets.EPR_RELEASE_PASSWORD }}
+        run: sh scripts/release-registry.sh skopeo
       - name: Tag
         env:
           DIGEST: ${{ needs.image.outputs.digest }}
           UI_DIGEST: ${{ needs.image.outputs.ui_digest }}
           VERSION: ${{ needs.verify.outputs.version }}
-          RELEASE_REGISTRY: ${{ vars.EPR_RELEASE_REGISTRY || format('ghcr.io/{0}', github.repository) }}
+          RELEASE_IMAGE: ${{ needs.verify.outputs.image }}
         run: |
           set -euo pipefail
-          image="$(printf '%s' "$RELEASE_REGISTRY" | tr '[:upper:]' '[:lower:]')"
+          image="$RELEASE_IMAGE"
           # The UI first: whoever finds the API's new tag finds the UI's too.
           for each in "$image-ui $UI_DIGEST" "$image $DIGEST"; do
             tags="$(sh scripts/release-publish.sh promote "${each% *}" "${each#* }" "$VERSION" "$GITHUB_SHA")"   # on its own line: a failure stops here
@@ -456,9 +460,9 @@ jobs:
         run: |
           {
             echo
-            echo "Container image: \`ghcr.io/${{ github.repository }}:${{ needs.verify.outputs.version }}\` (digest \`${{ needs.image.outputs.digest }}\`)"
+            echo "Container image: \`${{ needs.verify.outputs.image }}:${{ needs.verify.outputs.version }}\` (digest \`${{ needs.image.outputs.digest }}\`)"
             echo
-            echo "Clinician UI image: \`ghcr.io/${{ github.repository }}-ui:${{ needs.verify.outputs.version }}\` (digest \`${{ needs.image.outputs.ui_digest }}\`)"
+            echo "Clinician UI image: \`${{ needs.verify.outputs.image }}-ui:${{ needs.verify.outputs.version }}\` (digest \`${{ needs.image.outputs.ui_digest }}\`)"
             echo
             sh scripts/release-conformance-note.sh conformance/conformance-report.md
           } >> release-notes.md

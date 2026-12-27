@@ -135,7 +135,9 @@ release notes that the image is for that platform alone.
 ### 7. Publish by digest, then tag (jobs `image` and `promote`)
 
 The workflow publishes to `ghcr.io` by default, or to the replaceable OCI registry named in the repository variable
-`EPR_RELEASE_REGISTRY` (for example a self-hosted `zot` instance). If the primary registry is down, keep the portable
+`EPR_RELEASE_REGISTRY` to the full untagged API image path, for example `registry.example:5443/team/epr`.
+The UI uses that path with `-ui` appended. Outside ghcr.io set the repository secrets `EPR_RELEASE_USERNAME`
+and `EPR_RELEASE_PASSWORD` for an account that can push both images and their attestations. If the primary registry is down, keep the portable
 OCI archives and provenance files produced by `scripts/release-bundle.sh` and restore or migrate with `load-and-smoke`.
 
 ```sh

@@ -17,7 +17,10 @@ Maps each requirement in [`index.md`](index.md) to its concrete implementation i
 - **Optional shared base recipe**: [`containers/base/`](../../containers/base/README.md) provides a Debian Trixie
   `mmdebstrap` recipe, explicit package list, security update ownership, and `test-base.sh`.
 - **Replaceable registry**: `.github/workflows/release.yml` uses non-root `zot-minimal:v2.1.24-nonroot` for local
-  staging (replacing `docker.io/library/registry:2`) and honours `vars.EPR_RELEASE_REGISTRY` (defaulting to `ghcr.io`).
+  staging (replacing `docker.io/library/registry:2`) and honours `vars.EPR_RELEASE_REGISTRY` (defaulting to `ghcr.io/<owner>/<repository>`).
+  Verification resolves one lower-case image path. Login uses its host, including any port. Both images use this
+  path throughout digest publication, provenance, attestation, promotion and release notes, with `-ui` for the UI.
+  Only ghcr.io receives the GitHub token. Other registries require separate credentials (RV-34).
 - **Offline input caching**: [`scripts/cache-container-inputs.sh`](../../scripts/cache-container-inputs.sh) caches
   verified tarballs, vendored Cargo crates, and pnpm store data for `/var/cache/epr-inputs` mounts.
 

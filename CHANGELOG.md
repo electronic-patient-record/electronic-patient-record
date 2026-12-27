@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Use one destination for both release images (RV-34)
+
+The release workflow resolves one API image path and derives the UI path. Credentials follow the registry host. Local tests cover both clients and default and custom hosts. **Not verified** by pushing images or creating real attestations.
+
 ## 2026-12-27 - Count invalid registration responses during load tests (RV-36)
 
 Unusable 201 responses are counted under invalid-registration. Tests cover malformed JSON and missing or blank ids after successful seeding. **Not verified** against a live faulty service.

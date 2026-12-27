@@ -120,6 +120,33 @@ check "both are joined" yes "$(has image 'for part in api ui; do')"
 check "the UI is started" yes "$(has image 'sh scripts/smoke-ui-image.sh')"
 check "the UI's layers are listed" yes "$(has image 'electronic-patient-record-ui-image 127.0.0.1:5000/epr-ui@')"
 check "both are published by digest" 2 "$(job image | grep -c 'release-publish.sh digest')"
+# RV-34. Exercise both login clients with synthetic credentials and a port.
+registry="$root/scripts/release-registry.sh"
+check "default image" "image=ghcr.io/team/epr" "$(GITHUB_REPOSITORY=Team/EPR RELEASE_REGISTRY="" sh "$registry" resolve)"
+check "custom image" "image=zot.example:5443/team/epr" "$(RELEASE_REGISTRY=Zot.Example:5443/Team/EPR sh "$registry" resolve)"
+for invalid in 'https://registry.example/epr' 'example.org/x:tag' 'repo' 'host/../image' 'host/with space'; do
+  if RELEASE_REGISTRY="$invalid" sh "$registry" resolve >/dev/null 2>&1; then check "invalid registry" rejected "$invalid"; fi
+done
+mkdir "$work/login"
+cat >"$work/login/podman" <<'STUB'
+#!/bin/sh
+printf '%s|%s' "$*" "$(cat)"
+STUB
+chmod +x "$work/login/podman"
+cp "$work/login/podman" "$work/login/skopeo"
+for client in podman skopeo; do
+  args=login
+  if [ "$client" = podman ]; then args="login --authfile $work/.docker/config.json"; fi
+  login_test() {
+    env HOME="$work" PATH="$work/login:$PATH" RELEASE_IMAGE="$1" GITHUB_ACTOR=user GITHUB_TOKEN=github RELEASE_USERNAME=robot RELEASE_PASSWORD="$2" sh "$registry" "$client"
+  }
+  check "$client default" "$args ghcr.io -u user --password-stdin|github" "$(login_test ghcr.io/o/r custom)"
+  check "$client custom" "$args zot.example:5443 -u robot --password-stdin|custom" "$(login_test zot.example:5443/o/r custom)"
+  if login_test zot.example/o/r "" >/dev/null 2>&1; then check "no credential fallback" refused accepted; fi
+done
+check "both attestations use resolved image" 2 "$(job image | grep -c 'subject-name: .*needs.verify.outputs.image')"
+check "both notes use resolved image" 2 "$(job release | grep -c 'image: .*needs.verify.outputs.image')"
+check "both logins and all publication steps use resolved image" 5 "$(grep -c 'RELEASE_IMAGE: .*needs.verify.outputs.image' "$root/.github/workflows/release.yml")"
 check "both are attested" 2 "$(job image | grep -c 'uses: actions/attest-build-provenance')"
 # shellcheck disable=SC2016 # the workflow's own words
 check "both are tagged" yes "$(has promote 'for each in "$image-ui $UI_DIGEST" "$image $DIGEST"; do')"
@@ -137,7 +164,7 @@ check "nothing is emulated" 0 "$(grep -c 'qemu' "$yml" || true)"
 check "a rehearsal can be started" 1 "$(grep -c '^  workflow_dispatch:$' "$yml")"
 guard="if: github.event_name == 'push'"
 after() { job image | grep -A1 -- "$1" | grep -qF -- "$guard" && echo yes || echo no; }
-check "logging in needs a tag" yes "$(after 'name: Log in to GHCR')"
+check "logging in needs a tag" yes "$(after 'name: Log in to release registry')"
 check "publishing needs a tag" yes "$(after 'name: Publish by digest')"
 check "attesting needs a tag, twice" 2 "$(job image | grep -A1 'uses: actions/attest-build-provenance' | grep -cF -- "$guard")"
 check "promote needs a tag" yes "$(job promote | sed -n '1,3p' | grep -qF -- "$guard" && echo yes || echo no)"
