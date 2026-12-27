@@ -5,7 +5,7 @@
   // the API lets the reader list them.
   import { Busy } from "#lib/busy.svelte.js";
   import { siteWhenText } from "./access-log.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { call } from "./api.js";
   import { ltr, TEXT } from "./i18n.js";
   import {
@@ -34,7 +34,7 @@
   let ticket = 0;
   let loaded = $state<ResultView[] | null>(null);
   let failed = $state(false);
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   let signing = $state<string | null>(null);
 
   async function load() {

@@ -4,7 +4,7 @@
   // choice and not a guess (H-097).
   import { tick } from "svelte";
   import { siteWhenText } from "./access-log.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { call } from "./api.js";
   import { Busy } from "./busy.svelte.js";
   import { TEXT } from "./i18n.js";
@@ -56,7 +56,7 @@
   let before = $state("");
   let done = $state("");
   let doneInstant = $state("");
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   // What is read back: null while the form is open. `at` is null for "Now".
   let checking = $state<{
     pick: PainPick;

@@ -2,7 +2,7 @@
   import { untrack } from "svelte";
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
-  import { handle } from "#lib/answers.js";
+  import { handle, type WriteMessage } from "#lib/answers.js";
   import {
     overdue,
     reasonProblem,
@@ -29,7 +29,7 @@
   let limit = $state(200);
   let more = $state(false);
   let zone = $state("UTC");
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   // The task whose close form is open, and what is in it.
   let closing = $state<string | null>(null);
   let outcome = $state<"done" | "cancelled">("done");

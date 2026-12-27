@@ -9,7 +9,7 @@
     lateEntryText,
     type LateSource,
   } from "./allergies.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { call } from "./api.js";
   import {
     answerWords,
@@ -44,7 +44,7 @@
 
   const busy = new Busy();
   let res = $state<AssessmentLoad | null>(null);
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   const forms = $derived(newestForms(res?.data?.forms ?? []));
   let chosen = $state("");
   const form = $derived(forms.find((f) => formKey(f) === chosen));

@@ -5,7 +5,7 @@
   // stuck and nothing is guessed. Nothing here says whether the refusal is valid or whether the person may be treated.
   // Shown only to a role that may read refusals; the API refuses one that may not record.
   import { call } from "./api.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import type {
     Kind,
@@ -78,7 +78,7 @@
   let lateSource = $state<LateSource>("downtime");
   let confirmedOn = $state("");
   let uncertain = $state(false);
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   // One key per refusal; a new one after each success (OF-1).
   let idempotencyKey = newIdempotencyKey();
 

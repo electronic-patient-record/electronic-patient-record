@@ -8,7 +8,7 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { siteWhenText } from "./access-log.js";
   import { call, mayWrite } from "./api.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import { ltr, TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
@@ -40,7 +40,7 @@
   const KNOWN: Known[] = ["yes", "no", "not-known"];
   let loaded = $state<AskedList | null>(null);
   let loadProblem = $state<string | null>(null);
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   // The patient's refusal closes the list, and this reader may still record (OQ-DR14).
   let unseen = $state(false);
 

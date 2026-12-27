@@ -4,7 +4,7 @@
   // as it is, against the version on screen (a 409 reloads). The earlier version is kept by the service.
   import { Busy } from "#lib/busy.svelte.js";
   import { call } from "./api.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { buildAmendment, type AmendForm } from "./suspicions.js";
   import { siteInput } from "./vitals.js";
   import { TEXT } from "./i18n.js";
@@ -35,7 +35,7 @@
     reason: "",
   });
   let f = $state<AmendForm>(start());
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   const id = (name: string) => `amend-${name}-${referralId}`;
 
   async function save(event: SubmitEvent) {

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   handle,
-  saidDone,
+  type WriteMessage,
   writeFailed,
   writeProblem,
 } from "../../src/lib/answers";
@@ -26,11 +26,15 @@ async function came(
       log.push(`after ${name}`);
     },
   });
-  const done = await handle({ status, body }, (m) => log.push(m), {
-    ok: outcome("saved"),
-    ...(own.conflict ? { conflict: outcome("changed") } : {}),
-    ...(own.invalid ? { invalid: outcome("own words") } : {}),
-  });
+  const done = await handle(
+    { status, body },
+    (m) => log.push(typeof m === "string" ? m : m.text),
+    {
+      ok: outcome("saved"),
+      ...(own.conflict ? { conflict: outcome("changed") } : {}),
+      ...(own.invalid ? { invalid: outcome("own words") } : {}),
+    },
+  );
   return { done, log };
 }
 
@@ -135,22 +139,27 @@ describe("what a page does with the answer to a write (CQ-32)", () => {
 describe("words that end when the next write is being filled in (CQ-78)", () => {
   it("are those of a write that was done, and never a refusal, a conflict or a doubt", async () => {
     const said = async (status: number, body: unknown, words: string) => {
-      let last = "";
+      let last: WriteMessage = "";
       const outcome = (name: string) => ({ say: `${words} ${name}` });
       await handle({ status, body }, (m) => (last = m), {
         ok: outcome("saved"),
         conflict: outcome("changed"),
         invalid: outcome("refused"),
       });
-      return [last, saidDone(last)];
+      return last;
     };
-    expect(await said(201, {}, "a")).toEqual(["a saved", true]);
-    expect(await said(200, {}, "b")).toEqual(["b saved", true]);
-    expect(await said(409, {}, "c")).toEqual(["c changed", false]);
-    expect(await said(422, {}, "d")).toEqual(["d refused", false]);
+    expect(await said(201, {}, "a")).toEqual({
+      kind: "saved",
+      text: "a saved",
+    });
+    expect(await said(200, {}, "b")).toEqual({
+      kind: "saved",
+      text: "b saved",
+    });
+    expect(await said(409, {}, "c")).toEqual("c changed");
+    expect(await said(422, {}, "d")).toEqual("d refused");
     for (const status of [0, 403, 500])
-      expect((await said(status, {}, "e"))[1]).toBe(false);
-    expect(saidDone(TEXT.saveUnknown)).toBe(false);
+      expect(typeof (await said(status, {}, "e"))).toBe("string");
   });
 
   it("are shown through one component by every page that handles a write", () => {

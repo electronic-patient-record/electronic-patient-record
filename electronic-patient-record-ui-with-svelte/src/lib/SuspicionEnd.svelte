@@ -4,7 +4,7 @@
   // A 409 means the suspicion changed: the view reloads. The service's refusals are shown as it words them.
   import { Busy } from "#lib/busy.svelte.js";
   import { call } from "./api.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import {
     EMPTY_OUTCOME,
     buildOutcome,
@@ -30,7 +30,7 @@
   const busy = new Busy();
   let f = $state<OutcomeForm>({ ...EMPTY_OUTCOME });
   let reason = $state("");
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   const id = (name: string) => `end-${name}-${referralId}`;
   const base = $derived(
     `/api/patients/${patientId}/referrals/${referralId}/suspicion/outcome`,

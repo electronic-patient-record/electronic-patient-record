@@ -4,7 +4,7 @@
   // refuses (with a ground and a reason), records the correction, or takes the one extension. Who is
   // acting is the token. The patient's words are shown as text. Nothing is sent without its reason.
   import { call } from "./api.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { siteWhenText } from "./access-log.js";
   import { loadAllergies, type StoredAllergy } from "./allergies.js";
   import { loadObservations, type StoredObservation } from "./vitals.js";
@@ -38,7 +38,7 @@
   let allergies = $state<StoredAllergy[]>([]);
   const lines = $derived(targetLines(observations, allergies, siteZone));
   const counts = $derived(openCounts(rows));
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   // The one step being filled in, on one request.
   let open = $state<{ id: string; step: StepName } | null>(null);
   let reason = $state("");

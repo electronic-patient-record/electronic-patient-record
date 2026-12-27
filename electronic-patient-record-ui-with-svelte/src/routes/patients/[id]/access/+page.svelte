@@ -3,7 +3,7 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { page } from "$app/state";
   import { call, commonProblem } from "#lib/api.js";
-  import { handle } from "#lib/answers.js";
+  import { handle, type WriteMessage } from "#lib/answers.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import PatientBanner from "#lib/PatientBanner.svelte";
   import { loadAllergies, type AllergyLoad } from "#lib/allergies.js";
@@ -56,12 +56,12 @@
   let adjustments = $state<AdjustmentLoad | null>(null);
   let refusals = $state<RefusalLoad | null>(null);
   let rels = $state<StoredRelationship[] | null>(null);
-  let relMessage = $state<string | null>(null);
+  let relMessage = $state<WriteMessage | null>(null);
   // One key per create; a new one after each success (OF-1).
   let relKey = newIdempotencyKey();
   let consentKey = newIdempotencyKey();
   let consents = $state<StoredConsent[] | null>(null);
-  let consentMessage = $state<string | null>(null);
+  let consentMessage = $state<WriteMessage | null>(null);
   let patientTicket = 0;
   let relTicket = 0;
   let consentTicket = 0;
@@ -158,7 +158,7 @@
   /** Show what a write answered, and reload the list it changed. */
   async function settle(
     res: { status: number; body: unknown },
-    set: (m: string | null) => void,
+    set: (m: WriteMessage | null) => void,
     reload: () => Promise<void>,
   ) {
     await handle(res, set, {

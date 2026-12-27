@@ -4,7 +4,7 @@
   // not sees the report form and a sentence saying the rest is not shown. Who acts is the token.
   import { Busy } from "#lib/busy.svelte.js";
   import { call } from "./api.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import {
     SOURCES,
     assertionLine,
@@ -35,7 +35,7 @@
 
   let status = $state<number | null>(null);
   let rows = $state<StoredAssertion[]>([]);
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   let form = $state(emptyReport());
   let reporting = $state(false);
   // One report: sent again after its answer was lost, it is the same sending (OF-1, H-043).

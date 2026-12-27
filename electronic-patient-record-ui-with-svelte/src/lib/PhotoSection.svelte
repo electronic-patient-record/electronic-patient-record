@@ -2,7 +2,7 @@
   // Upload or remove the patient's photo. It is its own record with its own version: neither touches the identity
   // fields being edited beside it. The page shows this anew for each patient, so nothing picked or typed for one is
   // there for the next (H-016, H-017).
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { sendBytes } from "./api.js";
   import { Busy } from "./busy.svelte.js";
   import { TEXT } from "./i18n.js";
@@ -32,7 +32,7 @@
   const busy = new Busy();
   let file = $state<File | null>(null);
   let reason = $state("");
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
 
   /** The picture without the place it was taken, the camera and the rest; or why it cannot be sent. */
   async function cleaned(f: File): Promise<Blob | string> {

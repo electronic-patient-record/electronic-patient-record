@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
-  import { handle } from "#lib/answers.js";
+  import { handle, type WriteMessage } from "#lib/answers.js";
   import {
     acknowledgeBody,
     itemHeadline,
@@ -26,7 +26,7 @@
   let limit = $state(50);
   // The service says when the list was cut short (PR-1); an older one says nothing, so a full list counts as cut.
   let more = $state(false);
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   let untimed = $state<Untimed | undefined>(undefined);
   let siteZone = $state<string | undefined>(undefined);
 

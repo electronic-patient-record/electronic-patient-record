@@ -10,7 +10,7 @@
     type LateSource,
   } from "./allergies.js";
   import { call } from "./api.js";
-  import { created, handle } from "./answers.js";
+  import { created, handle, type WriteMessage } from "./answers.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { siteWhenText } from "./access-log.js";
   import {
@@ -46,7 +46,7 @@
   let rows = $state<StoredReferral[]>([]);
   // The patient's refusal closes the list, and this reader may still record (OQ-DR14).
   let unseen = $state(false);
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   let recipient = $state("");
   let reason = $state("");
   let question = $state("");

@@ -8,7 +8,7 @@
   } from "#lib/break-glass.js";
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
-  import { handle } from "#lib/answers.js";
+  import { handle, type WriteMessage } from "#lib/answers.js";
   import { siteWhenText } from "#lib/access-log.js";
   import { TEXT } from "#lib/i18n.js";
   import Said from "#lib/Said.svelte";
@@ -23,9 +23,9 @@
   // The service says when the list was cut short; an older API says nothing, so a full list counts as cut.
   let more = $state(false);
   let siteZone = $state<string | undefined>(undefined);
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   // What the open form says, beside its button: the list can be long, and the top of the page out of sight.
-  let formMessage = $state<string | null>(null);
+  let formMessage = $state<WriteMessage | null>(null);
   let open = $state<string | null>(null);
   // Nothing is chosen for the reviewer: a verdict or an answer nobody gave must not be sent.
   let outcome = $state<"" | "appropriate" | "inappropriate">("");
@@ -94,7 +94,7 @@
     };
     // Recorded, or by someone else: the form closes, so the page says it. Anything else leaves the form open.
     const closes = res.status === 200 || res.status === 409;
-    const say = (m: string) => {
+    const say = (m: WriteMessage) => {
       if (closes) message = m;
       else formMessage = m;
     };

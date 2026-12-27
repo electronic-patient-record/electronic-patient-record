@@ -6,7 +6,7 @@
   import RuleSource from "./RuleSource.svelte";
   import { Busy } from "#lib/busy.svelte.js";
   import { call } from "./api.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import {
     EMPTY_FORM,
     buildSuspicion,
@@ -34,7 +34,7 @@
 
   const busy = new Busy();
   let f = $state<RaiseForm>({ ...EMPTY_FORM, factors: [] });
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   const chosen = $derived(pathways.find((p) => p.id === f.pathway));
   const id = (name: string) => `raise-${name}-${referralId}`;
 

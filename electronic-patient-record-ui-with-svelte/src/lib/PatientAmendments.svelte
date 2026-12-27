@@ -6,7 +6,7 @@
   // H-035). The purpose is `patient-access`. Who is asking is the token. A statement is kept as
   // written and shown as text.
   import { call } from "./api.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { siteWhenText } from "./access-log.js";
   import {
     aboutText,
@@ -47,7 +47,7 @@
   let rows = $state<AmendmentView[]>([]);
   let readings = $state<StoredObservation[] | null>(null);
   let allergies = $state<StoredAllergy[] | null>(null);
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
 
   let reading = $state("");
   let text = $state("");

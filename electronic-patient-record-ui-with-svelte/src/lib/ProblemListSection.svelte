@@ -3,7 +3,7 @@
   // current problems that nobody confirmed stand under their own heading, and an empty or partial list never reads as
   // none (H-066). A problem is recorded, changed, or marked entered in error; each change is a new version with a reason.
   import { untrack } from "svelte";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { call, mayWrite, offersBreakGlass } from "./api.js";
   import { Busy } from "./busy.svelte.js";
   import EntryHistory from "./EntryHistory.svelte";
@@ -49,7 +49,7 @@
   let loadProblem = $state<string | null>(null);
   // Emergency access could lift the refusal; the page offers it.
   let glass = $state(false);
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   // The patient's refusal closes the list, and this reader may still record (OQ-DR14).
   let unseen = $state(false);
   let form = $state(emptyProblem());

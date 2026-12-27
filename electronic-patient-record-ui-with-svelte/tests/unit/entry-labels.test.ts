@@ -1,3 +1,4 @@
+import type { WriteMessage } from "../../src/lib/answers";
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -48,7 +49,7 @@ const act = (over: Partial<LabelAct> = {}): LabelAct => ({
   ...over,
 });
 const show = (labels: string[] = []) => {
-  const say = vi.fn<(m: string | null) => void>();
+  const say = vi.fn<(m: WriteMessage | null) => void>();
   const onchange = vi.fn(async () => {});
   const view = render(EntryLabels, {
     patientId: "p1",
@@ -111,7 +112,10 @@ describe("who may see an entry (EH-8, EH-15)", () => {
         body: { act: "add", label: "SUD", basis: "clinical" },
       },
     ]);
-    expect(say).toHaveBeenLastCalledWith(STRINGS.elSaved);
+    expect(say).toHaveBeenLastCalledWith({
+      kind: "saved",
+      text: STRINGS.elSaved,
+    });
     await waitFor(() => expect(reads).toHaveLength(2));
   });
 

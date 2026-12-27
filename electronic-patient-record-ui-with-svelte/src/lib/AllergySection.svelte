@@ -4,7 +4,7 @@
   // allergies" (RC-5, in part). Shown only to a role that may read allergies. Nothing is deleted:
   // ending an allergy or marking it entered in error is a new version, and entered in error is final.
   import { call } from "./api.js";
-  import { created, handle } from "./answers.js";
+  import { created, handle, type WriteMessage } from "./answers.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import type {
     AllergyData,
@@ -49,7 +49,7 @@
   let lateWhen = $state("");
   let lateInstant = $state("");
   let lateSource = $state<LateSource>("downtime");
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   // One key per allergy; a new one after each success (OF-1).
   let idempotencyKey = newIdempotencyKey();
 

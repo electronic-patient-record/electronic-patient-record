@@ -7,7 +7,7 @@
   // people differ about one decision, the page says so and takes no side. Shown only when the API lets the reader list them.
   import { Busy } from "#lib/busy.svelte.js";
   import { call, mayWrite } from "./api.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import { TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
@@ -61,7 +61,7 @@
   let loadedAt = $state<number>(Date.now());
   let elapsedMinutes = $state<number>(0);
   let loadProblem = $state<string | null>(null);
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   // The patient's refusal closes the list, and this reader may still record (OQ-DR14).
   let unseen = $state(false);
 

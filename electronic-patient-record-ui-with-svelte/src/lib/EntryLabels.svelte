@@ -3,7 +3,7 @@
   // the forms to add one and to lift one. Read only when opened. A label can hide the entry from the person who adds it,
   // and they cannot lift it, so that is said before it is saved.
   import { onDestroy } from "svelte";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { call } from "./api.js";
   import { Busy } from "./busy.svelte.js";
   import type { EntryKind } from "./entry-history.js";
@@ -36,7 +36,7 @@
     /** The codes the list gave for this entry. */
     labels: readonly string[];
     /** Said by the section: after a change this entry may be gone from the list. */
-    say: (message: string | null) => void;
+    say: (message: WriteMessage | null) => void;
     /** Read the list again. */
     onchange: () => Promise<void>;
     siteZone?: string;

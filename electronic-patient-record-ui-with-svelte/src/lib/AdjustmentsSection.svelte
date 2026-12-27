@@ -4,7 +4,7 @@
   // history. Who acts is the token.
   import { Busy } from "#lib/busy.svelte.js";
   import { call } from "./api.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import {
     CATALOGUE,
     CATEGORIES,
@@ -54,7 +54,7 @@
   const standing = $derived(active(rows));
   const ended = $derived(rows.filter((a) => a.adjustment.status === "ended"));
 
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   let form = $state(emptyAdjustment());
   let recording = $state(false);
   // The one change being filled in, on one adjustment.

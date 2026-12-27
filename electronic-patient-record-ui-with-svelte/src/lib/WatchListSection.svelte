@@ -10,7 +10,7 @@
     type LateSource,
   } from "./allergies.js";
   import { call } from "./api.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { siteWhenText } from "./access-log.js";
   import {
     buildWatchEntry,
@@ -48,7 +48,7 @@
   let lateSource = $state<LateSource>("downtime");
   let ending = $state<string | null>(null);
   let endReason = $state("");
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
 
   let ticket = 0;
   async function load() {

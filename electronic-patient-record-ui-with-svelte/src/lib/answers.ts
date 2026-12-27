@@ -29,18 +29,8 @@ export function writeProblem(status: number, body?: unknown): string | null {
   return problem === "error" ? writeFailed(status) : TEXT[problem];
 }
 
-// The words said of a write that was done. They are about that write and stop being true of the page once the next one is
-// being filled in, so `Said.svelte` takes them away then (CQ-78). A refusal or a doubt is never among them.
-const doneWords = new Set<string>();
-
-/** Say these words of a write that was done. */
-export function done(words: string): string {
-  doneWords.add(words);
-  return words;
-}
-
-/** Whether these words were said of a write that was done. */
-export const saidDone = (words: string): boolean => doneWords.has(words);
+/** Only a confirmed success expires on edit. Plain text includes local validation and refusals. */
+export type WriteMessage = string | { kind: "saved"; text: string };
 
 /** The service can confirm a create even when it can no longer show the stored response. */
 export const created = (status: number, body: unknown): boolean =>
@@ -54,7 +44,7 @@ export const created = (status: number, body: unknown): boolean =>
  */
 export async function handle(
   res: { status: number; body?: unknown },
-  say: (message: string) => void,
+  say: (message: WriteMessage) => void,
   {
     ok,
     conflict,
@@ -73,7 +63,7 @@ export async function handle(
         : undefined;
   if (common) say(common);
   else if (outcome) {
-    say(written ? done(outcome.say) : outcome.say);
+    say(written ? { kind: "saved", text: outcome.say } : outcome.say);
     await outcome.then?.();
   } else if (res.status === 422 && reasons) say(reasons);
   else say(writeFailed(res.status));

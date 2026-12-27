@@ -7,7 +7,7 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { siteWhenText } from "./access-log.js";
   import { alreadyWritten, call } from "./api.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import { ltr, TEXT } from "./i18n.js";
   import SiteTimeInput from "./SiteTimeInput.svelte";
@@ -46,7 +46,7 @@
 
   let loaded = $state<Listed[] | null>(null);
   let loadProblem = $state<string | null>(null);
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
 
   let what = $state("");
   let to = $state("");

@@ -5,7 +5,7 @@
   // is normal unless the API computed it from a range the sender gave; a missing value says why; an
   // empty box is never sent as 0. Marking an entry entered in error and correcting a value are here: a correction is a new version with a required reason, and the old version is kept.
   import { call } from "./api.js";
-  import { handle } from "./answers.js";
+  import { handle, type WriteMessage } from "./answers.js";
   import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import { followsText } from "./pain.js";
   import PainEntry from "./PainEntry.svelte";
@@ -59,7 +59,7 @@
   // The patient's refusal closes the list, and this reader may still record (OQ-DR14).
   let unseen = $state(false);
   let notices = $state<Record<string, Notice[]>>({});
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
 
   let vital = $state<VitalKey>("heartRate");
   let value = $state("");

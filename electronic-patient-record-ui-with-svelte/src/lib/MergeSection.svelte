@@ -3,7 +3,7 @@
   // deleted or moved, so undoing it restores both records exactly. The server decides everything
   // (who may, whether they look like the same person); this page shows its reasons.
   import { page } from "$app/state";
-  import { done as sayDone, writeFailed, writeProblem } from "./answers.js";
+  import { type WriteMessage, writeFailed, writeProblem } from "./answers.js";
   import { call, errorsIn, part } from "./api.js";
   import {
     CONFLICT_CODES,
@@ -44,7 +44,7 @@
     ids: string[];
   } | null>(null);
   let looked = $state(false);
-  let message = $state<string | null>(null);
+  let message = $state<WriteMessage | null>(null);
   let busy = $state(false);
 
   async function send(
@@ -78,7 +78,7 @@
     const ids = part(res.body, "refusals_unseen", list(text));
     if (common) message = common;
     else if (res.status === 200 || res.status === 201) {
-      message = sayDone(done);
+      message = { kind: "saved", text: done };
       source = why = "";
       unseen = null;
       looked = false;
