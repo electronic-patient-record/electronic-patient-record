@@ -84,7 +84,7 @@ flowchart LR
   clinician --> apps
   ui -- signs in --> idp
   ui --> api
-  apps --> api
+  apps -. planned .-> api
   sender --> mllp
   api --> policy
   fhir --> policy
