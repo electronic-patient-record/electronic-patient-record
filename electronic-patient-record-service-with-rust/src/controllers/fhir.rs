@@ -373,38 +373,28 @@ fn with_count(uri: &axum::http::Uri) -> Result<axum::http::Uri, String> {
     let Some(query) = uri.query() else {
         return Ok(uri.clone());
     };
-    let parts: Vec<&str> = query.split('&').filter(|p| !p.is_empty()).collect();
-    let key = |p: &str| p.split_once('=').map_or(p, |(k, _)| k).to_string();
-    let counts: Vec<&str> = parts
-        .iter()
-        .copied()
-        .filter(|p| key(p) == "_count")
-        .collect();
-    let Some(count) = counts.first() else {
+    let pairs = url::form_urlencoded::parse(query.as_bytes());
+    let mut counts = pairs.clone().filter(|(k, _)| k == "_count");
+    let Some((_, count)) = counts.next() else {
         return Ok(uri.clone());
     };
-    if counts.len() > 1 || parts.iter().any(|p| key(p) == "limit") {
+    if counts.next().is_some() || pairs.clone().any(|(k, _)| k == "limit") {
         return Err("give _count once, and not beside limit".into());
     }
-    let n: u64 = count
-        .split_once('=')
-        .and_then(|(_, v)| v.parse().ok())
-        .ok_or("_count must be a whole number")?;
+    let n: u64 = count.parse().map_err(|_| "_count must be a whole number")?;
     if n == 0 {
         return Err("_count=0 (a count alone) is not supported".into());
     }
-    let n = n.min(crate::cursor::SEARCH_LIMITS.max_limit);
-    let rewritten: Vec<String> = parts
-        .iter()
-        .map(|p| {
-            if key(p) == "_count" {
-                format!("limit={n}")
-            } else {
-                (*p).to_string()
-            }
-        })
-        .collect();
-    format!("{}?{}", uri.path(), rewritten.join("&"))
+    let limit = n.min(crate::cursor::SEARCH_LIMITS.max_limit).to_string();
+    let mut rewritten = url::form_urlencoded::Serializer::new(String::new());
+    for (key, value) in pairs {
+        if key == "_count" {
+            rewritten.append_pair("limit", &limit);
+        } else {
+            rewritten.append_pair(&key, &value);
+        }
+    }
+    format!("{}?{}", uri.path(), rewritten.finish())
         .parse()
         .map_err(|_| "the query could not be read".to_string())
 }
@@ -2342,7 +2332,16 @@ mod tests {
             read("/fhir/R4/Patient?_count=500&family=S").unwrap(),
             "/fhir/R4/Patient?limit=50&family=S"
         );
+        assert_eq!(
+            read("/fhir/R4/Patient?%5Fcount=%31%30&family=A%2BB&cursor=a%3Db").unwrap(),
+            "/fhir/R4/Patient?limit=10&family=A%2BB&cursor=a%3Db"
+        );
         for bad in [
+            "/fhir/R4/Patient?_count=1&%5fcount=2",
+            "/fhir/R4/Patient?%5Fcount=1&_count=2",
+            "/fhir/R4/Patient?%5Fcount=1&%5fcount=2",
+            "/fhir/R4/Patient?_count=2&l%69mit=1",
+            "/fhir/R4/Patient?%5Fcount=0",
             "/fhir/R4/Patient?family=S&_count=0",
             "/fhir/R4/Patient?family=S&_count=ten",
             "/fhir/R4/Patient?family=S&_count=-1",

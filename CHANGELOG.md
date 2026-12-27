@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Decode FHIR page sizes before validation (RV-35)
+
+The service decodes page size keys and values once and rejects duplicate spellings or a conflicting limit. Tests cover encoded values and cursor preservation. **Not verified** through a reverse proxy.
+
 ## 2026-12-27 - Reject repeated FHIR search filters (RV-29)
 
 R4 and R5 reject repeated decoded filters before lookup. AuditEvent retains distinct date bounds. Router regressions cover both orders. **Not verified** with external FHIR clients.
