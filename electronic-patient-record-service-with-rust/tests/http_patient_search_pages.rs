@@ -204,3 +204,40 @@ async fn a_search_page_is_filled_past_who_is_hidden_and_its_next_link_is_the_cal
     })
     .await;
 }
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn repeated_fhir_filters_are_rejected_before_lookup() {
+    let url = std::env::var("DB_URL").unwrap();
+    let settings = [("DB_URL", url.as_str()), ("EPR_REQUIRE_AUTH", "false")];
+    request_with::<App, _, _>(&settings, |server, _ctx| async move {
+        for version in ["R4", "R5"] {
+            for (path, a, b) in [
+                ("Patient", "family=Lee", "f%61mily=Smith"),
+                ("AllergyIntolerance", "patient=one", "patient=two"),
+                (
+                    "Condition",
+                    "verification-status=entered-in-error",
+                    "verification-status=confirmed",
+                ),
+                ("Observation", "status=final", "status=entered-in-error"),
+            ] {
+                for query in [format!("{a}&{b}"), format!("{b}&{a}")] {
+                    let url = format!("/fhir/{version}/{path}?{query}");
+                    let response = server.get(&url).await;
+                    assert_eq!(response.status_code(), StatusCode::BAD_REQUEST, "{url}");
+                    let outcome = response.json::<Value>();
+                    assert_eq!(outcome["resourceType"], "OperationOutcome");
+                    assert!(
+                        outcome["issue"][0]["diagnostics"]
+                            .as_str()
+                            .unwrap()
+                            .contains("repeated"),
+                        "{url}: {outcome}"
+                    );
+                }
+            }
+        }
+    })
+    .await;
+}

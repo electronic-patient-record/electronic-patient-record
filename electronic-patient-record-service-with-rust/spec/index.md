@@ -165,6 +165,8 @@ record's `errors` lines translate only where one is exactly a catalogued sentenc
 or the UI's own text. No speaker has read any table. A slice is committed only with its tables for all 52 locales, never
 English with stubs.
 
+**FHIR searches (RV-29).** R4 and R5 reject repeated decoded search keys before record lookup with a 400 OperationOutcome. AuditEvent permits date bounds with distinct supported prefixes. Repeating a prefix is unsupported.
+
 **Patient matching (RV-24).** With a shared verified number and otherwise agreeing details, E and É alone receive the FHIR grade `possible` and are excluded by `onlyCertainMatches`.
 
 ## 3. Not built

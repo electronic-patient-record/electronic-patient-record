@@ -5,18 +5,17 @@
 //! body with the `fhir` crate, which reports everything it changed or dropped. A conversion that
 //! loses anything on a clinical resource fails the response: a quieter record is not served.
 
-use super::fhir::{self as r4, fhir, outcome};
+use super::fhir::{self as r4, SearchParams, fhir, outcome};
 use crate::auth::Agent;
 use crate::policy::Subject;
 use axa::prelude::*;
 use axum::{
     Extension,
-    extract::{OriginalUri, Path, Query, State},
+    extract::{OriginalUri, Path, State},
     http::{HeaderMap, HeaderName, StatusCode, header},
     response::Response,
 };
 use fhir::{convert, r4::R4, r5::R5};
-use std::collections::HashMap;
 
 const R4_BASE: &str = "/fhir/R4/";
 const R5_BASE: &str = "/fhir/R5/";
@@ -222,7 +221,7 @@ async fn search_patients(
     agent: Extension<Agent>,
     subject: Extension<Subject>,
     headers: HeaderMap,
-    params: Query<HashMap<String, String>>,
+    params: SearchParams,
 ) -> Response {
     if let Some(refused) = wrong_release(&headers) {
         return refused;
@@ -250,7 +249,7 @@ async fn search_allergies(
     agent: Extension<Agent>,
     subject: Extension<Subject>,
     headers: HeaderMap,
-    params: Query<HashMap<String, String>>,
+    params: SearchParams,
 ) -> Response {
     if let Some(refused) = wrong_release(&headers) {
         return refused;
@@ -270,7 +269,7 @@ async fn search_observations(
     agent: Extension<Agent>,
     subject: Extension<Subject>,
     headers: HeaderMap,
-    params: Query<HashMap<String, String>>,
+    params: SearchParams,
 ) -> Response {
     if let Some(refused) = wrong_release(&headers) {
         return refused;
@@ -308,7 +307,7 @@ async fn search_conditions(
     agent: Extension<Agent>,
     subject: Extension<Subject>,
     headers: HeaderMap,
-    params: Query<HashMap<String, String>>,
+    params: SearchParams,
 ) -> Response {
     if let Some(refused) = wrong_release(&headers) {
         return refused;
@@ -327,7 +326,7 @@ async fn search_flags(
     agent: Extension<Agent>,
     subject: Extension<Subject>,
     headers: HeaderMap,
-    params: Query<HashMap<String, String>>,
+    params: SearchParams,
 ) -> Response {
     if let Some(refused) = wrong_release(&headers) {
         return refused;
@@ -348,7 +347,7 @@ async fn search_device_associations(
     Extension(agent): Extension<Agent>,
     Extension(subject): Extension<Subject>,
     headers: HeaderMap,
-    Query(params): Query<HashMap<String, String>>,
+    SearchParams(params): SearchParams,
 ) -> Response {
     if let Some(refused) = wrong_release(&headers) {
         return refused;

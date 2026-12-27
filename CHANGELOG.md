@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Reject repeated FHIR search filters (RV-29)
+
+R4 and R5 reject repeated decoded filters before lookup. AuditEvent retains distinct date bounds. Router regressions cover both orders. **Not verified** with external FHIR clients.
+
 ## 2026-12-27 - Bound comparisons for repeated middle names (RV-28)
 
 Confirmation normalises each entry once and reuses overlapping prefixes. Tests exercise whole entries, accents and long negative prefixes. **Not verified** under concurrent clinical workloads.

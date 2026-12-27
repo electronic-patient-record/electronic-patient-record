@@ -34,13 +34,41 @@ use axa::prelude::*;
 use axa::problem::Problem;
 use axum::{
     Extension,
-    extract::{Path, Query, RawQuery, Request},
+    extract::{FromRequestParts, Path, RawQuery, Request},
     http::{HeaderMap, HeaderValue, StatusCode, header},
     middleware::{Next, from_fn},
     response::{IntoResponse, Response},
     routing::MethodRouter,
 };
 use std::collections::HashMap;
+
+/// Extract decoded keys before collecting them into a map, so no filter silently replaces another.
+pub(super) struct SearchParams(pub(super) HashMap<String, String>);
+
+impl<S: Send + Sync> FromRequestParts<S> for SearchParams {
+    type Rejection = Response;
+
+    async fn from_request_parts(
+        parts: &mut axum::http::request::Parts,
+        _: &S,
+    ) -> Result<Self, Self::Rejection> {
+        let mut fields = HashMap::new();
+        let query = parts.uri.query().unwrap_or_default();
+        for (name, value) in url::form_urlencoded::parse(query.as_bytes()) {
+            if fields
+                .insert(name.into_owned(), value.into_owned())
+                .is_some()
+            {
+                return Err(outcome(
+                    StatusCode::BAD_REQUEST,
+                    "not-supported",
+                    "repeated search parameters are not supported",
+                ));
+            }
+        }
+        Ok(Self(fields))
+    }
+}
 
 const FHIR_JSON: &str = "application/fhir+json; charset=utf-8";
 const BASE: &str = "/fhir/R4";
@@ -531,7 +559,7 @@ pub(super) async fn search_patients(
     Extension(subject): Extension<Subject>,
     headers: HeaderMap,
     axum::extract::OriginalUri(uri): axum::extract::OriginalUri,
-    Query(params): Query<HashMap<String, String>>,
+    SearchParams(params): SearchParams,
 ) -> Response {
     let search = match search_from(&params) {
         Ok(s) => s,
@@ -816,7 +844,12 @@ async fn update_patient(
 /// `_pretty` are ignored.
 fn audit_query_from(pairs: &[(String, String)]) -> Result<crate::audit::AuditQuery, String> {
     let mut q = crate::audit::AuditQuery::default();
+    let mut seen = std::collections::HashSet::new();
     for (key, value) in pairs {
+        let prefix = if key == "date" { value.get(..2) } else { None };
+        if !seen.insert((key, prefix)) {
+            return Err("repeated search parameters are not supported".into());
+        }
         match key.as_str() {
             "agent" => q.agent = Some(value.clone()),
             "patient" => {
@@ -1120,7 +1153,7 @@ pub(super) async fn search_allergies(
     Extension(agent): Extension<Agent>,
     Extension(subject): Extension<Subject>,
     headers: HeaderMap,
-    Query(params): Query<HashMap<String, String>>,
+    SearchParams(params): SearchParams,
 ) -> Response {
     let retracted =
         match refuse_unknown(&params, &["patient", "verification-status"]).and_then(|()| {
@@ -1279,7 +1312,7 @@ pub(super) async fn search_conditions(
     Extension(agent): Extension<Agent>,
     Extension(subject): Extension<Subject>,
     headers: HeaderMap,
-    Query(params): Query<HashMap<String, String>>,
+    SearchParams(params): SearchParams,
 ) -> Response {
     let retracted =
         match refuse_unknown(&params, &["patient", "verification-status"]).and_then(|()| {
@@ -1461,7 +1494,7 @@ pub(super) async fn search_devices(
     Extension(agent): Extension<Agent>,
     Extension(subject): Extension<Subject>,
     headers: HeaderMap,
-    Query(params): Query<HashMap<String, String>>,
+    SearchParams(params): SearchParams,
 ) -> Response {
     implants_as(&ctx, &agent, &subject, &headers, &params, device_bundle).await
 }
@@ -1605,7 +1638,7 @@ pub(super) async fn search_flags(
     Extension(agent): Extension<Agent>,
     Extension(subject): Extension<Subject>,
     headers: HeaderMap,
-    Query(params): Query<HashMap<String, String>>,
+    SearchParams(params): SearchParams,
 ) -> Response {
     if let Err(m) = refuse_unknown(&params, &["patient"]) {
         return outcome(StatusCode::BAD_REQUEST, "not-supported", &m);
@@ -1648,7 +1681,7 @@ pub(super) async fn search_observations(
     Extension(agent): Extension<Agent>,
     Extension(subject): Extension<Subject>,
     headers: HeaderMap,
-    Query(params): Query<HashMap<String, String>>,
+    SearchParams(params): SearchParams,
 ) -> Response {
     let retracted = match refuse_unknown(&params, &["patient", "status"])
         .and_then(|()| wants_retracted(&params, "status", "http://hl7.org/fhir/observation-status"))
@@ -2756,6 +2789,11 @@ mod tests {
         assert_eq!(q.from.as_deref(), Some("2026-10-01"));
         assert_eq!(q.to.as_deref(), Some("2026-11-01"));
         assert_eq!(q.before, Some(90));
+        for key in ["patient", "agent", "date"] {
+            assert!(
+                audit_query_from(&pairs(&[(key, "ge2026-10-01"), (key, "ge2026-10-02")])).is_err()
+            );
+        }
         let both = audit_query_from(&pairs(&[
             ("date", "gt2026-10-01"),
             ("date", "le2026-10-31"),
