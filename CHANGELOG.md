@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Service, domain and clinician UI 0.9.0
+
+These versions include matcher 0.13.0, the December audit fixes and the dependency updates. See the [training notes](operations/release/training-0.9.0.md). **Not verified** for clinical use. Two Dependabot alerts for jsonwebtoken remain open.
+
 ## 2026-12-27 - Update HL7, SNOMED and axa
 
 HL7 0.11.0 and the ADT reader share er7-core 0.1.1 (H-021, H-046). This supersedes the HL7 update in #41. Both service locks now use SNOMED 0.68.0 and axa 0.31.1. **Not verified** against an external sender. The two JWT alerts remain open because both authentication dependencies require version 9.

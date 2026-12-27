@@ -4,6 +4,11 @@
 
 See the [repository changelog](../CHANGELOG.md) for the history of the earlier versions.
 
+## [0.9.0] - 2026-12-27
+
+- The chart handles missing fields explicitly. Confirmed allergy and referral retries clear the submitted draft. Changing languages or editing a form keeps a refusal visible even when its text matches a success message.
+- **Not verified** in clinical use or in every locale. Translations are machine-written and unreviewed.
+
 ## [0.8.0] - 2026-12-26
 
 - **Changed (containers, secrets):** moved `Containerfile` runtime to `FROM scratch` (AlmaLinux 10 pinned builder, Node `26.15.1` and pnpm `11.21.0` hash verified, `USER 1000:1000`, no shell or package manager, `ldd`/NSS DNS checks, RPM metadata retained for native Trivy OS CVE scanning and CycloneDX SBOMs). Added `EPR_SESSION_REDIS_URL_FILE` and `EPR_SESSION_ENCRYPTION_KEY_FILE` secret-file support in `src/env.ts` and `src/lib/auth-instance.ts`.

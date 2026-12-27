@@ -4,6 +4,18 @@
 
 Changes are recorded, with what was not done or run, in the [repository changelog](../CHANGELOG.md).
 
+## [0.9.0] - 2026-12-27
+
+**Synthetic data only. Not for clinical use.** Service, domain and UI 0.9.0 use matcher 0.13.0.
+Upgrading from the previous tag v0.7.0 includes irreversible migration 64 from 0.8.0
+(`20261226000064_axa_outbox_0_6.sql`). There is no new migration after 0.8.0.
+
+- Review pairs whose apparent given-name agreement comes from transliterated Latin initials alone. Repeated middle names have bounded comparison work (H-001, H-094).
+- Reject repeated FHIR search filters and validate decoded page sizes. Keep large error responses intact when translating them.
+- Handle missing chart fields, confirmed allergy and referral retries, and translated write outcomes in the clinician UI (H-018, H-022, H-037, H-051, H-107, H-108).
+- Update axa to 0.31.1, HL7 to 0.11.0 and SNOMED to 0.68.0. The ADT parser and acknowledgements share er7-core (H-021, H-046). The outbox changes in 0.8.0 still apply (H-043).
+- **Known limits.** GHSA-h395-gr6q-cpjc remains open in the service and fuzz locks. The latest published authentication dependencies require jsonwebtoken 9. Neither clinical validation nor a live clinical deployment was performed.
+
 ## [0.8.0] - 2026-12-26
 
 **Synthetic data only. Not for clinical use.** Includes service, domain and clinician UI `0.8.0`. The service and domain
