@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Update HL7, SNOMED and axa
+
+HL7 0.11.0 and the ADT reader share er7-core 0.1.1 (H-021, H-046). This supersedes the HL7 update in #41. Both service locks now use SNOMED 0.68.0 and axa 0.31.1. **Not verified** against an external sender. The two JWT alerts remain open because both authentication dependencies require version 9.
+
 ## 2026-12-27 - Measure the chart request sequence in two phases (RV-33)
 
 A Chromium trace confirmed four initial requests and fourteen reads after identity. The new baseline records 48 opens, zero failures and 4.16 s p95 on a busy host. **Not verified** on an idle host or a newly built release binary.

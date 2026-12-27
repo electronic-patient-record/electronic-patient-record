@@ -188,9 +188,9 @@ dependencies = [
 
 [[package]]
 name = "axa"
-version = "0.31.0"
+version = "0.31.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7bd35a9ca4f1b9372595bfd532f210ef08750f16f183b388b26aa5ab86d3ecfa"
+checksum = "437784aa6ec4fc11de1fdc94431904f8f5401c21986cb1fdfff51a3dd777675d"
 dependencies = [
  "async-trait",
  "axa-api-tokens",
@@ -771,9 +771,9 @@ dependencies = [
 
 [[package]]
 name = "curve25519-dalek"
-version = "4.1.3"
+version = "4.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be"
+checksum = "00ec63202285a38b173f6a32e4d8accb41002d00329bffad4e59b9f2741dc8e2"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.2.17",
@@ -944,8 +944,9 @@ dependencies = [
  "axum",
  "electronic-patient-record-domain",
  "electronic-patient-record-matcher",
- "er7",
+ "er7-core",
  "fhir",
+ "futures-util",
  "hl7",
  "integrity-mac",
  "jiff 1.1.1",
@@ -990,9 +991,7 @@ dependencies = [
 
 [[package]]
 name = "electronic-patient-record-matcher"
-version = "0.12.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d7a4fcbed4570c70417512feec4d5ff9f973eb6a169c7562639318856c9e0beb"
+version = "0.13.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1022,10 +1021,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
-name = "er7"
-version = "0.5.4"
+name = "er7-core"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a79bba49360c33cfee20439e8322fe218e817c45d16fb36f88f63d8128c05275"
+checksum = "4431551b7a8fe7a587e503e53565e9ab17e3b0ca3ba78e4a2fcea7ed5975f4ab"
 
 [[package]]
 name = "errno"
@@ -1074,9 +1073,9 @@ dependencies = [
 
 [[package]]
 name = "fhir-core"
-version = "3.4.0"
+version = "3.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d414773a14e0357c6ae5e2718ac3918cb9a70fb9d98e8641663ac8cb85b5a8d7"
+checksum = "83bb7ce1a805cee105409716de4070527dfb462565adb38c2ac3d84fb621dc3f"
 dependencies = [
  "convert_case",
  "num-bigint 0.5.1",
@@ -1087,9 +1086,9 @@ dependencies = [
 
 [[package]]
 name = "fhir-derive-macros"
-version = "1.6.6"
+version = "1.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4b65f74ae1ba9dc5a559bb672294e8a208f46020987c46b7837ed77dd6b4c80f"
+checksum = "ff2a41fb5de3705f2e64a62b5eab42452d237a47bac02e412a0c439897bf7bdc"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1098,9 +1097,9 @@ dependencies = [
 
 [[package]]
 name = "fhir-r4"
-version = "4.3.0"
+version = "4.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a0b485f358ca3f500da483e503cd13c08841f26ec045611f1ad4fe9c7b176bfd"
+checksum = "2279c40938e2a04846b22dbfaaefe21b8ffcfcc4fde56f40ce3daae528d1addf"
 dependencies = [
  "fhir-core",
  "fhir-derive-macros",
@@ -1112,9 +1111,9 @@ dependencies = [
 
 [[package]]
 name = "fhir-r5"
-version = "4.3.0"
+version = "4.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "87416aa63b8251b7dc0489e4c5440570c45932e00994ab6a9f23f0e204f7e698"
+checksum = "2672e20fa1a8320a8a07418ae996219403f9af99d97481f09e88109aa9c95350"
 dependencies = [
  "convert_case",
  "fhir-core",
@@ -1363,36 +1362,21 @@ dependencies = [
 
 [[package]]
 name = "hl7"
-version = "0.6.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a5cfa94c38a70d05216e27da727e812a9473025a7d12a937a499fdf97e9fe21"
+checksum = "2b530e70d6dd574891062e883e741fc815fd5d5ebb4ae15fbe01e0cd8928f727"
 dependencies = [
- "hl7-2",
- "hl7-3",
+ "hl7-core",
+ "serde-hl7",
 ]
 
 [[package]]
-name = "hl7-2"
-version = "0.7.3"
+name = "hl7-core"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b71ea1043819cf77932b9f059d5838559015abb8f76639dd435787f7fde7871"
+checksum = "08dcdebfec80ebabc7fd04694fa0cbd948fc92240ea574d34a83759f4dc09755"
 dependencies = [
- "er7",
-]
-
-[[package]]
-name = "hl7-2-xml-lite-helper"
-version = "0.2.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c9c4ada1d4727cd5a361d45ef5182fbc696e5add24d18ab5e7b337aa21caa45b"
-
-[[package]]
-name = "hl7-3"
-version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "00cf468e88a4b4c3c398f7548490a425278969f6916d80b9a73b9999c852dd63"
-dependencies = [
- "hl7-2-xml-lite-helper",
+ "er7-core",
 ]
 
 [[package]]
@@ -2700,6 +2684,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde-hl7"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9da7e9dda21ca95159d099fea360e7bf79209d5588a8277b0cb121eb25f80b15"
+dependencies = [
+ "serde-hl7-v2",
+]
+
+[[package]]
+name = "serde-hl7-v2"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aef12e24a223d84eb033bc1c6e2606259488b323171067c3c7a4b3394a872b41"
+dependencies = [
+ "hl7-core",
+ "serde",
+]
+
+[[package]]
 name = "serde-querystring"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2946,9 +2949,9 @@ dependencies = [
 
 [[package]]
 name = "snomed"
-version = "0.66.1"
+version = "0.68.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8efb5b5d9addc3d1035ecb3544fdffaab037308e3a7179e67354be4e161283ac"
+checksum = "3640d64a0bda18fb1b6249d3325b2befc33acdf8921c947f9681cb45cfb13298"
 dependencies = [
  "snomed-classify",
  "snomed-core",
@@ -2962,9 +2965,9 @@ dependencies = [
 
 [[package]]
 name = "snomed-classify"
-version = "0.66.1"
+version = "0.68.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9d492e55f3b697c43c49ad3ba7e72eb5065a06e956397d873272efa2c1b6d19a"
+checksum = "e328dddc941b298ce79f87742d636ac4e200eb7d03ce94f02fcd5b0814f5fbff"
 dependencies = [
  "snomed-core",
  "snomed-owl",
@@ -2972,15 +2975,15 @@ dependencies = [
 
 [[package]]
 name = "snomed-core"
-version = "0.66.1"
+version = "0.68.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "895c973b0cb63978e1c44fbe92fd24455ab6c1c098cece7f94a9c1987c06b3d9"
+checksum = "3550fa29d9a9dc4a44f79f9fc39b8f708f60df062223425a30714675c97467c1"
 
 [[package]]
 name = "snomed-ecl"
-version = "0.66.1"
+version = "0.68.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "88a93af9f079042bfc95203c86e67da27c6ce4778f9d37e39a643c35131340ea"
+checksum = "64dfcc8ce80b125c4b2a88b4201524a509c24357c37ff9384806c8b84c9e1376"
 dependencies = [
  "snomed-core",
  "snomed-rf2",
@@ -2989,21 +2992,22 @@ dependencies = [
 
 [[package]]
 name = "snomed-fake"
-version = "0.66.1"
+version = "0.68.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "af9053c329318391d513fcccd499f50833108281c6bf28f9f614ff304f32bfa3"
+checksum = "5137071d9be2150ce2adadd13bac8482edb1efcc414b1da8390a2965c6e929c0"
 dependencies = [
  "snomed-classify",
  "snomed-core",
  "snomed-owl",
  "snomed-rf2",
+ "snomed-store",
 ]
 
 [[package]]
 name = "snomed-fhir"
-version = "0.66.1"
+version = "0.68.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "35d8b4a0ad351d5bf8be43110e7e73938b9d76fd5f0e80c39a50a63a10ac2a67"
+checksum = "ca807e5d6b9dcf653e44152ddc64cb8f6ae1267a30413f2f67ee043cc7fd1a66"
 dependencies = [
  "snomed-classify",
  "snomed-core",
@@ -3013,27 +3017,27 @@ dependencies = [
 
 [[package]]
 name = "snomed-owl"
-version = "0.66.1"
+version = "0.68.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb3470de8f9cc2606efc4cf4ecf8a6e565f3306bd331ff6fd3a7abad3afc689a"
+checksum = "f6e0afa26f8eca80325cecfc3825d1e2b270271946b9a2aaf0b26f230bdaaabe"
 dependencies = [
  "snomed-core",
 ]
 
 [[package]]
 name = "snomed-rf2"
-version = "0.66.1"
+version = "0.68.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ed1a33e59b392ac8e2501420b6bca3746f5303836ae9391c3964c6055271b8d4"
+checksum = "cde01651011ec2f65f3a1b868e5559d0a17c586124b084eea7631abf696dc5ba"
 dependencies = [
  "snomed-core",
 ]
 
 [[package]]
 name = "snomed-store"
-version = "0.66.1"
+version = "0.68.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "03a481e649016f9357c22257594edc637a1e63537997ab863eecee0497fb3b37"
+checksum = "00c812bdced08ae40fa9a80f486dc70e7b67fc12580763d6d1756ecf2d32246f"
 dependencies = [
  "snomed-core",
  "snomed-rf2",

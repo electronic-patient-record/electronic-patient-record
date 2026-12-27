@@ -12,10 +12,8 @@ updates:
       # The service does not name it. Looked at 2026-12-18.
       - dependency-name: axum-test
         update-types: ["version-update:semver-major"]
-      # er7 must be the version hl7-2 (under `hl7`) builds with, so that one parser reads a message. On 0.x a minor bump
-      # may change behaviour. Move it in the commit that moves `hl7` to a release using the newer er7, never alone. Looked at 2026-12-18:
-      # hl7-2 0.7.1, the newest, still takes er7 0.5.
-      - dependency-name: er7
+      # Move er7-core together with hl7-core so the parser used to read a message also builds its acknowledgement.
+      - dependency-name: er7-core
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: cargo
     directory: /electronic-patient-record-matcher-with-rust
