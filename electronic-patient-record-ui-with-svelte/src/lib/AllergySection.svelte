@@ -4,7 +4,7 @@
   // allergies" (RC-5, in part). Shown only to a role that may read allergies. Nothing is deleted:
   // ending an allergy or marking it entered in error is a new version, and entered in error is final.
   import { call } from "./api.js";
-  import { handle } from "./answers.js";
+  import { created, handle } from "./answers.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import type {
     AllergyData,
@@ -100,7 +100,7 @@
       undefined,
       { idempotencyKey },
     );
-    if (res.status === 201) {
+    if (created(res.status, res.body)) {
       substance = category = criticality = reaction = onset = why = "";
       late = false;
       lateWhen = lateInstant = "";

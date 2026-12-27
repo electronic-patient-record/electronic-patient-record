@@ -42,6 +42,10 @@ export function done(words: string): string {
 /** Whether these words were said of a write that was done. */
 export const saidDone = (words: string): boolean => doneWords.has(words);
 
+/** The service can confirm a create even when it can no longer show the stored response. */
+export const created = (status: number, body: unknown): boolean =>
+  status === 201 || alreadyWritten(status, body);
+
 /**
  * Say what came of a write, and run what follows from it. True when the write was done.
  *
@@ -57,10 +61,9 @@ export async function handle(
     invalid,
   }: { ok: Outcome; conflict?: Outcome; invalid?: Outcome },
 ): Promise<boolean> {
-  const again = alreadyWritten(res.status, res.body);
-  const common = again ? null : writeProblem(res.status, res.body);
+  const written = res.status === 200 || created(res.status, res.body);
+  const common = written ? null : writeProblem(res.status, res.body);
   const reasons = errorsIn(res.body);
-  const written = again || res.status === 200 || res.status === 201;
   const outcome = written
     ? ok
     : res.status === 409

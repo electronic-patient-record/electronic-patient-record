@@ -28,7 +28,7 @@ import { STRINGS } from "../../src/lib/strings";
 // OQ-DR14, H-107: a patient's refusal of disclosure closes looking and not writing. Only the network is replaced.
 let refusal: Record<string, unknown>;
 let written: { status: number; body: unknown };
-let sent: { method: string; url: string; body: unknown }[];
+let sent: { method: string; url: string; body: unknown; key: string | null }[];
 beforeEach(() => {
   refusal = { may_write: true };
   written = { status: 201, body: { id: "e1" } };
@@ -39,7 +39,12 @@ beforeEach(() => {
       const method = init?.method ?? "GET";
       if (method === "GET")
         return new Response(JSON.stringify(refusal), { status: 403 });
-      sent.push({ method, url, body: JSON.parse(String(init?.body)) });
+      sent.push({
+        method,
+        url,
+        body: JSON.parse(String(init?.body)),
+        key: new Headers(init?.headers).get("idempotency-key"),
+      });
       return new Response(JSON.stringify(written.body), {
         status: written.status,
       });
@@ -145,25 +150,63 @@ describe("a section that the patient's refusal closes", () => {
     });
   });
 
-  it("a write sent again that was already written is said to be done", async () => {
-    written = { status: 403, body: { already_written: true } };
-    render(ReferralsSection, { patientId: "p1" });
-    await fireEvent.input(
-      await screen.findByLabelText(STRINGS.referralRecipient),
-      { target: { value: "Cardiology" } },
-    );
-    await fireEvent.input(screen.getByLabelText(STRINGS.referralReason), {
-      target: { value: "chest pain" },
-    });
-    await fireEvent.input(screen.getByLabelText(STRINGS.referralQuestion), {
-      target: { value: "please assess" },
-    });
-    await fireEvent.click(
-      screen.getByRole("button", { name: STRINGS.referralSend }),
-    );
-    await screen.findByText(STRINGS.referralSent);
-    expect(document.body.textContent).not.toContain(STRINGS.forbidden);
-  });
+  it.each(["allergy", "referral"])(
+    "keeps a pending %s but starts a new entry after a confirmed retry",
+    async (kind) => {
+      const allergy = kind === "allergy";
+      if (allergy)
+        render(AllergySection, { patientId: "p1", data: null, onchange });
+      else render(ReferralsSection, { patientId: "p1" });
+      const label = allergy
+        ? STRINGS.allergySubstance
+        : STRINGS.referralRecipient;
+      const field = () => screen.getByLabelText<HTMLInputElement>(label);
+      const save = async () => {
+        const button = screen.getByRole<HTMLButtonElement>("button", {
+          name: allergy ? STRINGS.allergyAdd : STRINGS.referralSend,
+        });
+        await waitFor(() => expect(button.disabled).toBe(false));
+        await fireEvent.click(button);
+      };
+      const fill = async (value: string) => {
+        await fireEvent.input(await screen.findByLabelText(label), {
+          target: { value },
+        });
+        if (!allergy) {
+          await fireEvent.input(screen.getByLabelText(STRINGS.referralReason), {
+            target: { value: "chest pain" },
+          });
+          await fireEvent.input(
+            screen.getByLabelText(STRINGS.referralQuestion),
+            { target: { value: "please assess" } },
+          );
+        }
+      };
+      const first = allergy ? "penicillin" : "Cardiology";
+      await fill(first);
+      written = { status: 409, body: { code: "idempotency_in_progress" } };
+      await save();
+      await screen.findByText(STRINGS.saveUnknown);
+      expect(field().value).toBe(first);
+      expect(sent[0]?.key).toBeTruthy();
+
+      written = { status: 403, body: { already_written: true } };
+      await save();
+      await screen.findByText(
+        allergy ? STRINGS.allergySaved : STRINGS.referralSent,
+      );
+      expect(document.body.textContent).not.toContain(STRINGS.forbidden);
+      expect(sent[1]).toEqual(sent[0]);
+      expect(field().value).toBe("");
+
+      await fill(allergy ? "latex" : "Neurology");
+      written = { status: 201, body: { id: "e2" } };
+      await save();
+      await waitFor(() => expect(field().value).toBe(""));
+      expect(sent[2]?.key).toBeTruthy();
+      expect(sent[2]?.key).not.toBe(sent[0]?.key);
+    },
+  );
 
   it("a saved disclosure is not reported as unsaved", async () => {
     vi.stubGlobal(

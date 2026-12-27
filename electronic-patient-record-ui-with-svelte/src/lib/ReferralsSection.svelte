@@ -10,7 +10,7 @@
     type LateSource,
   } from "./allergies.js";
   import { call } from "./api.js";
-  import { handle } from "./answers.js";
+  import { created, handle } from "./answers.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import { siteWhenText } from "./access-log.js";
   import {
@@ -130,7 +130,7 @@
         undefined,
         { idempotencyKey },
       );
-      if (res.status === 201) {
+      if (created(res.status, res.body)) {
         recipient = reason = question = lateWhen = lateInstant = "";
         priority = "routine";
         late = false;

@@ -2,6 +2,11 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Confirmed allergy and referral retries (RV-25)
+
+- Allergy and referral forms clear the saved draft and use a new key after a replay confirms the write. Pending requests retain the draft and key. The next entry can be recorded without reopening the form (H-043, H-107).
+- **Not verified** with a live service or in a browser. Component tests simulate the API responses.
+
 ## 2026-12-26 - Service, domain and UI 0.8.0
 
 - The [release notes](electronic-patient-record-service-with-rust/CHANGELOG.md) cover matcher `0.12.0` (twins sharing one national number with disagreeing given names go to a person, CQ-81/AC-4), `axa 0.31.0` / `axa-test 0.22.0` with migration `20261226000064_axa_outbox_0_6.sql`, Rust MSRV `1.99` for the service (matcher stays `1.98`), `FROM scratch` AlmaLinux 10 OCI images with `cargo-auditable 0.7.8` and `*_FILE` secret mounts, and updated dependencies. See [training notes](operations/release/training-0.8.0.md).
