@@ -67,6 +67,10 @@ while IFS= read -r path; do
       l_script_docs=true ;;
     # Load harness (spec/performance-testing.md) and unsafe case pack (SM-4): service jobs in CI, no mobile runners.
     scripts/load/* | scripts/unsafe-cases/*)
+      if [ "$path" = scripts/load/chart.json ]; then
+        ui=true
+        l_ui=true
+      fi
       rust=true
       service=true
       l_service=true

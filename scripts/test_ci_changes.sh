@@ -62,6 +62,7 @@ check "service files read by UI tests (relative_history, problem, openapi)" "rus
   electronic-patient-record-service-with-rust/openapi.json
 check "the workflow itself" "rust=true service=true ui=true swift=true kotlin=true" .github/workflows/ci.yml
 check "a script" "rust=true service=true ui=true swift=true kotlin=true" scripts/ci-local.sh
+check "chart requests drive the browser and load harness" "rust=true service=true ui=true swift=false kotlin=false" scripts/load/chart.json
 check "load harness runs service jobs without mobile" "rust=true service=true ui=false swift=false kotlin=false" scripts/load/scenarios.mjs
 check "container recipes and compose run service and UI without mobile" "rust=true service=true ui=true swift=false kotlin=false" \
   containers/postgres/Containerfile compose.yaml .containerignore
@@ -92,6 +93,7 @@ check_local "per-project changelog is docs only" "docs" electronic-patient-recor
 check_local "matcher code" "matcher service" electronic-patient-record-matcher-with-rust/src/lib.rs
 check_local "matcher doc" "matcher docs" electronic-patient-record-matcher-with-rust/README.md
 check_local "UI source defers Rust census locally" "ui" electronic-patient-record-ui-with-svelte/src/lib/strings.ts
+check_local "chart requests drive the browser and load harness" "service ui docs" scripts/load/chart.json
 check_local "service code" "service" electronic-patient-record-service-with-rust/src/app.rs
 check_local "SECURITY.md runs service, ui and docs" "service ui docs" SECURITY.md
 check_local "rust-toolchain.toml runs matcher and service" "matcher service" rust-toolchain.toml

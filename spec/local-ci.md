@@ -273,7 +273,8 @@ questions: does Rust need checking, the service's binary (LC-22), the UI, the iO
 
 Files in a project's directory need that project. The UI's `src/` sets `ui` and `rust` (`service=false`), so the
 service's risk and grief censuses run in `api` without running Postgres or FHIR. `scripts/load/` sets `rust` and `service`
-(skipping mobile runners); `operations/monitoring/` sets `rust` (skipping DB, FHIR, container and mobile). Documents
+and skips mobile runners. The chart trace fixture `scripts/load/chart.json` also sets `ui` (RV-33).
+`operations/monitoring/` sets `rust` (skipping DB, FHIR, container and mobile). Documents
 need none of the five, except the ones a project's tests read (`SECURITY.md`, `governance/personal-data-inventory.csv`,
 `governance/production-readiness.md`, `governance/translation-review.md`, `operations/keycloak/`). Any file the script
 does not know, such as a workflow or an unlisted script, sets all five.
