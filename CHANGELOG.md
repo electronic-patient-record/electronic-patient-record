@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Count invalid registration responses during load tests (RV-36)
+
+Unusable 201 responses are counted under invalid-registration. Tests cover malformed JSON and missing or blank ids after successful seeding. **Not verified** against a live faulty service.
+
 ## 2026-12-27 - Reject invalid load parameters before seeding (RV-32)
 
 The CLI checks positive steps, repeat counts and window progress. Tests check exit code 2 without a request and allow zero warm-up. **Not verified** in a long soak.

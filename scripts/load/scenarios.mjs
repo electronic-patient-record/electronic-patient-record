@@ -115,8 +115,9 @@ async function register(ctx) {
     try {
       r.id = JSON.parse(r.text).id;
     } catch {
-      /* no id: the status says it failed */
+      // Invalid JSON has no usable id.
     }
+    if (typeof r.id !== "string" || !r.id.trim()) r.status = "invalid-registration";
   }
   return r;
 }

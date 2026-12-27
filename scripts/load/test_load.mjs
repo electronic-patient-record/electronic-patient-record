@@ -187,7 +187,7 @@ test("synthetic patients are distinct and look like no one", () => {
 });
 
 /** A fake service: every route answers 200 (a registration 201 with an id), except `fail` paths, which answer 500. */
-function fakeService({ fail = () => false } = {}) {
+function fakeService({ fail = () => false, registration = () => JSON.stringify({ id: crypto.randomUUID() }) } = {}) {
   const seen = [];
   const server = createServer((req, res) => {
     let body = "";
@@ -201,7 +201,7 @@ function fakeService({ fail = () => false } = {}) {
       }
       if (req.method === "POST" && req.url === "/api/patients") {
         res.statusCode = 201;
-        return res.end(JSON.stringify({ id: crypto.randomUUID() }));
+        return res.end(registration());
       }
       res.statusCode = req.method === "POST" ? 201 : 200;
       res.end("{}");
@@ -438,5 +438,23 @@ test("non-progressing steps exit 2 before contacting the service", async () => {
     assert.equal(parse(["--warmup", "0"]).warmup, 0);
   } finally {
     server.close();
+  }
+});
+
+test("a malformed registration after seeding counts as a contract failure", async () => {
+  for (const invalid of ["{", "{}", '{"id":" "}']) {
+    let count = 0;
+    const {server, base} = await fakeService({ registration: () => ++count <= 2 ? JSON.stringify({id: crypto.randomUUID()}) : invalid });
+    const out = join(mkdtempSync(join(tmpdir(), "epr-load-")), "run.json");
+    try {
+      const result = await run(base, [...QUICK, "--scenarios", "register", "--out", out]);
+      assert.equal(result.code, 1, result.out);
+      const {seeded, steps: [step]} = JSON.parse(readFileSync(out, "utf8"));
+      assert.equal(seeded, 2);
+      assert.ok(step.failures > 0);
+      assert.equal(step.statuses["invalid-registration"], step.requests);
+    } finally {
+      server.close();
+    }
   }
 });

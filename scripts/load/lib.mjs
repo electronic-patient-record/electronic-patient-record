@@ -11,7 +11,7 @@ export function quantile(sorted, q) {
 const round = (x) => (x === null ? null : Math.round(x * 100) / 100);
 
 /**
- * A step's summary from its latencies (ms) and outcomes. An outcome is an HTTP status, or "error" for a request that
+ * A step's summary from its latencies (ms) and outcomes. An outcome is an HTTP status, "invalid-registration" for an unusable 201, or "error" for a request that
  * got no answer. A status of 400 or more counts as a failure, as does "error"; `expected` lists statuses that are
  * the scenario's right answer although they are 4xx (none do yet).
  */
@@ -21,7 +21,7 @@ export function summarise({ latencies, outcomes, elapsedSeconds, expected = [] }
   let failures = 0;
   for (const o of outcomes) {
     statuses[o] = (statuses[o] ?? 0) + 1;
-    if (o === "error" || (Number(o) >= 400 && !expected.includes(Number(o)))) failures += 1;
+    if (o === "error" || o === "invalid-registration" || (Number(o) >= 400 && !expected.includes(Number(o)))) failures += 1;
   }
   const n = sorted.length;
   const mean = n ? sorted.reduce((s, x) => s + x, 0) / n : null;
