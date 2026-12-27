@@ -69,6 +69,7 @@ RUN set -eu; \
 WORKDIR /app
 COPY electronic-patient-record-matcher-with-rust/Cargo.toml electronic-patient-record-matcher-with-rust/
 COPY electronic-patient-record-matcher-with-rust/src electronic-patient-record-matcher-with-rust/src
+COPY electronic-patient-record-matcher-with-rust/benches electronic-patient-record-matcher-with-rust/benches
 COPY electronic-patient-record-service-with-rust/Cargo.toml electronic-patient-record-service-with-rust/Cargo.lock electronic-patient-record-service-with-rust/
 COPY electronic-patient-record-service-with-rust/migrations electronic-patient-record-service-with-rust/migrations
 COPY electronic-patient-record-service-with-rust/src electronic-patient-record-service-with-rust/src

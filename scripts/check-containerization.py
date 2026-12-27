@@ -56,6 +56,12 @@ def main():
     for cf in CONTAINERFILES:
         text = cf.read_text(encoding="utf-8")
         rel = cf.relative_to(ROOT)
+        if cf.parent.name == "electronic-patient-record-service-with-rust":
+            builder = text.split("WORKDIR /app/electronic-patient-record-service-with-rust", 1)[0]
+            for project in ("matcher", "service"):
+                benches = f"electronic-patient-record-{project}-with-rust/benches"
+                if f"COPY {benches} {benches}" not in builder.splitlines():
+                    errors.append(f"{rel}: missing {project} benchmarks required by Cargo")
         froms = [line.strip() for line in text.splitlines() if re.match(r"^\s*FROM\s+", line)]
         if not froms:
             errors.append(f"{rel}: no FROM instruction")

@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Include matcher benchmark sources in the API builder
+
+Cargo resolves the matcher's benchmark target before compiling the service. The builder now copies the sources and the container check covers both benchmark directories. **Not verified** by a local multi-platform image build.
+
 ## 2026-12-27 - Refresh the optional Fedora 45 base
 
 PostgreSQL and Valkey recipes now pin the verified four-platform Fedora 45 manifest. **Not verified** by building the optional images.

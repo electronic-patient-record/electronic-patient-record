@@ -10,6 +10,7 @@ Maps each requirement in [`index.md`](index.md) to its concrete implementation i
   and pnpm (`11.21.0`) tarballs:
   - [`electronic-patient-record-service-with-rust/Containerfile`](../../electronic-patient-record-service-with-rust/Containerfile)
   - [`electronic-patient-record-ui-with-svelte/Containerfile`](../../electronic-patient-record-ui-with-svelte/Containerfile)
+- **Rust build inputs.** Cargo resolves the local matcher and service manifests before compiling the API binary. The builder must include both declared benchmark directories. Only the runtime root filesystem goes into the final image.
 - **Dependency inventory**: [`governance/container-dependencies.csv`](../../governance/container-dependencies.csv)
   tracks every build stage, test service, CI helper, tool download, vulnerability scanner, signing method, IdP, and
   registry. Docker Hub-hosted `postgres:19-alpine` and `redis:7-alpine` are explicitly flagged with Fedora 45
