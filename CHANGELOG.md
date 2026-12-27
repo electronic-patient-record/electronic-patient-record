@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Preserve large error bodies during translation (RV-30)
+
+Errors larger than 1 MiB pass through intact. Streamed bodies replay buffered bytes and continue from the same stream. Middleware tests cover both sides of the limit and the exact boundary. **Not verified** through an external proxy.
+
 ## 2026-12-27 - Decode FHIR page sizes before validation (RV-35)
 
 The service decodes page size keys and values once and rejects duplicate spellings or a conflicting limit. Tests cover encoded values and cursor preservation. **Not verified** through a reverse proxy.

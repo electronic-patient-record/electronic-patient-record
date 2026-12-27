@@ -18,12 +18,13 @@
 //! own.
 
 use axum::{
-    body::{Body, to_bytes},
+    body::{Body, Bytes, HttpBody},
     extract::Request,
     http::{HeaderValue, header},
     middleware::Next,
     response::Response,
 };
+use futures_util::{StreamExt, stream};
 use serde_json::Value;
 
 /// The 52 locales the repository supports, the same list as `LOCALES` in the clinician UI.
@@ -1463,11 +1464,26 @@ pub async fn translate_mw(req: Request, next: Next) -> Response {
         return response;
     }
     let (mut parts, body) = response.into_parts();
-    let Ok(bytes) = to_bytes(body, MAX_BODY).await else {
-        // Too large or unreadable: the original body is gone, so say a plain failure.
-        parts.headers.remove(header::CONTENT_LENGTH);
-        return Response::from_parts(parts, Body::empty());
-    };
+    if usize::try_from(body.size_hint().lower()).is_ok_and(|n| n > MAX_BODY) {
+        return Response::from_parts(parts, body);
+    }
+    let mut data = body.into_data_stream();
+    let mut bytes = Vec::new();
+    while let Some(chunk) = data.next().await {
+        let chunk = match chunk {
+            Ok(chunk) => chunk,
+            Err(err) => {
+                let failed = stream::iter([Err::<Bytes, _>(err)]);
+                return Response::from_parts(parts, Body::from_stream(failed));
+            }
+        };
+        if chunk.len() > MAX_BODY.saturating_sub(bytes.len()) {
+            // Replay everything already read, including the frame crossing the limit.
+            let prefix = stream::iter([Ok(Bytes::from(bytes)), Ok(chunk)]);
+            return Response::from_parts(parts, Body::from_stream(prefix.chain(data)));
+        }
+        bytes.extend_from_slice(&chunk);
+    }
     let Ok(mut json) = serde_json::from_slice::<Value>(&bytes) else {
         return Response::from_parts(parts, Body::from(bytes));
     };
@@ -1489,7 +1505,7 @@ pub async fn translate_mw(req: Request, next: Next) -> Response {
 mod tests {
     use super::*;
     use crate::api_error::ApiError;
-    use axum::{Router, http::StatusCode, routing::get};
+    use axum::{Router, body::to_bytes, http::StatusCode, routing::get};
     use tower::ServiceExt;
 
     /// Sentences that read the same in a language as in English (a name or a header).
@@ -1635,6 +1651,70 @@ mod tests {
             )
             .route("/api/ok", get(|| async { "fine" }))
             .layer(axum::middleware::from_fn(translate_mw))
+    }
+
+    #[tokio::test]
+    async fn translation_limit_preserves_large_problems_with_or_without_a_length() {
+        for size in [MAX_BODY - 1, MAX_BODY, MAX_BODY + 1, MAX_BODY + 100] {
+            let mut original = br#"{"detail":"forbidden","code":"keep","status":403}"#.to_vec();
+            original.resize(size, b' ');
+            for known in [true, false] {
+                for lang in ["en", "fr-CA"] {
+                    let bytes = Bytes::copy_from_slice(&original);
+                    let app = Router::new()
+                        .route(
+                            "/",
+                            get(move || async move {
+                                let body = if known {
+                                    Body::from(bytes)
+                                } else {
+                                    let chunks = bytes
+                                        .chunks(4097)
+                                        .map(|part| {
+                                            Ok::<_, std::io::Error>(Bytes::copy_from_slice(part))
+                                        })
+                                        .collect::<Vec<_>>();
+                                    Body::from_stream(stream::iter(chunks))
+                                };
+                                (
+                                    StatusCode::FORBIDDEN,
+                                    [(header::CONTENT_TYPE, "application/problem+json")],
+                                    body,
+                                )
+                            }),
+                        )
+                        .layer(axum::middleware::from_fn(translate_mw));
+                    let response = app
+                        .oneshot(
+                            Request::builder()
+                                .uri("/")
+                                .header(header::ACCEPT_LANGUAGE, lang)
+                                .body(Body::empty())
+                                .unwrap(),
+                        )
+                        .await
+                        .unwrap();
+                    assert_eq!(response.status(), StatusCode::FORBIDDEN);
+                    let bytes = to_bytes(response.into_body(), MAX_BODY + 1024)
+                        .await
+                        .unwrap();
+                    if size > MAX_BODY {
+                        assert_eq!(bytes.len(), size);
+                        assert_eq!(bytes, original);
+                    }
+                    let value: Value = serde_json::from_slice(&bytes).unwrap();
+                    assert_eq!(value["code"], "keep");
+                    assert_eq!(
+                        value["detail"],
+                        if size <= MAX_BODY && lang == "fr-CA" {
+                            "interdit"
+                        } else {
+                            "forbidden"
+                        }
+                    );
+                }
+            }
+        }
     }
 
     async fn get_json(

@@ -1115,6 +1115,7 @@ dependencies = [
  "electronic-patient-record-matcher",
  "er7",
  "fhir",
+ "futures-util",
  "hl7",
  "integrity-mac",
  "jiff 1.1.1",
