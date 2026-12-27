@@ -53,7 +53,7 @@ impl<S: Send + Sync> FromRequestParts<S> for SearchParams {
         _: &S,
     ) -> Result<Self, Self::Rejection> {
         let mut fields = HashMap::new();
-        let query = parts.uri.query().unwrap_or_default();
+        let query = parts.uri.query().unwrap_or(""); // No query string means no filters.
         for (name, value) in url::form_urlencoded::parse(query.as_bytes()) {
             if fields
                 .insert(name.into_owned(), value.into_owned())
