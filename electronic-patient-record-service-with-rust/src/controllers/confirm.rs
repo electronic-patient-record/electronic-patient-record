@@ -89,7 +89,7 @@ fn same_name(a: &str, b: &str) -> bool {
 /// proper prefix that is also a suffix of the words already matched.
 fn extend_match(words: &[&str], fallback: &[usize], mut matched: usize, word: &str) -> usize {
     while matched > 0 && words.get(matched) != Some(&word) {
-        matched = fallback[matched];
+        matched = fallback.get(matched).copied().unwrap_or(0);
     }
     if words.get(matched) == Some(&word) {
         // A word at this index exists, so the new length fits.
@@ -124,10 +124,10 @@ fn says_given(given: &[String], said: &str) -> bool {
             let end = tokens.peek().is_none();
             if matched == words.len() {
                 let start = boundaries.len().checked_sub(matched);
-                if end && start.is_some_and(|i| boundaries[i]) {
+                if end && start.and_then(|i| boundaries.get(i)) == Some(&true) {
                     return true;
                 }
-                matched = fallback[matched];
+                matched = fallback.get(matched).copied().unwrap_or(0);
             }
             boundaries.push(end);
         }
