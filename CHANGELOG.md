@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Refresh the optional Fedora 45 base
+
+PostgreSQL and Valkey recipes now pin the verified four-platform Fedora 45 manifest. **Not verified** by building the optional images.
+
 ## 2026-12-27 - Service, domain and clinician UI 0.9.0
 
 These versions include matcher 0.13.0, the December audit fixes and the dependency updates. See the [training notes](operations/release/training-0.9.0.md). **Not verified** for clinical use. Two Dependabot alerts for jsonwebtoken remain open.
