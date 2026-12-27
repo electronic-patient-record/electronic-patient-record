@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Use unrounded failure rates for load budgets (RV-31)
+
+Single steps and combined repeats retain the full failure fraction. Tests cover one in 201, one in 30,000 and both sides of the mixed budget. **Not verified** against production traffic.
+
 ## 2026-12-27 - Preserve large error bodies during translation (RV-30)
 
 Errors larger than 1 MiB pass through intact. Streamed bodies replay buffered bytes and continue from the same stream. Middleware tests cover both sides of the limit and the exact boundary. **Not verified** through an external proxy.

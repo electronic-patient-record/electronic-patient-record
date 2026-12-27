@@ -12,7 +12,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkBudgets, closedLoop, compareRuns, openLoop, quantile, summarise } from "./lib.mjs";
-import { parse } from "./run.mjs";
+import { combine, parse } from "./run.mjs";
 import { adtMessage, CHART_PARTS, context, hl7Now, nationalNumber, newPatient, SCENARIOS, word } from "./scenarios.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -404,5 +404,21 @@ test("a refused seed is exit 3: numbers about refusals would mean nothing", asyn
     assert.match(r.out, /seeding: registration answered 500/);
   } finally {
     server.close();
+  }
+});
+
+test("failure budgets apply before display rounding, including across repeats", () => {
+  function step(n, bad) {
+    return summarise({ latencies: Array(n).fill(1), outcomes: Array(n).fill(200).fill(500, 0, bad), elapsedSeconds: 1 });
+  }
+  const budgets = { read: {}, mixed: { max_failure_rate: 0.01 } };
+  for (const [scenario, sample, expected] of [
+    ["read", step(201, 1), false],
+    ["mixed", step(1000, 14), false],
+    ["mixed", step(1000, 10), true],
+    ["read", combine([step(15000, 0), step(15000, 1)]), false],
+  ]) {
+    assert.equal(sample.failure_rate, sample.failures / sample.requests);
+    assert.equal(checkBudgets([{ scenario, ...sample }], budgets).passed, expected);
   }
 });

@@ -114,7 +114,7 @@ slow start or TLS. The target fails when a request fails or the kernel kills a p
 
 **Budgets** (`scripts/load/budgets.json`). From NFR-2: `chart-open` p95 ≤ 1 s, `search` and `fhir-search` p95
 ≤ 200 ms, `fhir-read` p50 ≤ 10 ms; `mixed` p95 ≤ 1 s with at most 1 percent failures; every other scenario no
-failures. A budget applies at every concurrency a run uses, since NFR-2 names no load. A failure is a 4xx or 5xx
+failures. A budget applies at every concurrency a run uses, since NFR-2 names no load. The harness divides total failures by total requests without rounding, including across repeats and windows. A failure is a 4xx or 5xx
 answer, or none. `--no-latency-budgets` checks failures only, whatever the profile.
 
 **Regression.** `--baseline <earlier run.json>` compares step by step and fails a step whose p95 grew, or whose rate

@@ -112,7 +112,7 @@ function combine(runs) {
   for (const r of runs) for (const [s, n] of Object.entries(r.statuses)) out.statuses[s] = (out.statuses[s] ?? 0) + n;
   out.failures = runs.reduce((s, r) => s + r.failures, 0);
   out.requests = runs.reduce((s, r) => s + r.requests, 0);
-  out.failure_rate = out.requests ? Math.round((out.failures / out.requests) * 10000) / 10000 : null;
+  out.failure_rate = out.requests ? out.failures / out.requests : null;
   out.p95_spread_ms = [Math.min(...runs.map((r) => r.p95_ms)), Math.max(...runs.map((r) => r.p95_ms))];
   out.repeats = runs.length;
   return out;

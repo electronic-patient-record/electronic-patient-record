@@ -36,7 +36,7 @@ export function summarise({ latencies, outcomes, elapsedSeconds, expected = [] }
     p99_ms: round(quantile(sorted, 0.99)),
     max_ms: round(sorted[n - 1] ?? null),
     failures,
-    failure_rate: n ? round(failures / n) : null,
+    failure_rate: n ? failures / n : null,
     statuses,
   };
 }
