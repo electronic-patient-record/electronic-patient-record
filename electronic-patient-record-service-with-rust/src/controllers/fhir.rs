@@ -373,12 +373,12 @@ fn with_count(uri: &axum::http::Uri) -> Result<axum::http::Uri, String> {
     let Some(query) = uri.query() else {
         return Ok(uri.clone());
     };
-    let pairs = url::form_urlencoded::parse(query.as_bytes());
-    let mut counts = pairs.clone().filter(|(k, _)| k == "_count");
+    let pairs: Vec<_> = url::form_urlencoded::parse(query.as_bytes()).collect();
+    let mut counts = pairs.iter().filter(|(k, _)| k == "_count");
     let Some((_, count)) = counts.next() else {
         return Ok(uri.clone());
     };
-    if counts.next().is_some() || pairs.clone().any(|(k, _)| k == "limit") {
+    if counts.next().is_some() || pairs.iter().any(|(k, _)| k == "limit") {
         return Err("give _count once, and not beside limit".into());
     }
     let n: u64 = count.parse().map_err(|_| "_count must be a whole number")?;
