@@ -5,6 +5,7 @@
 // The data is synthetic: names are `Load<stamp><letters>`, birth dates are spread so the duplicate check finds
 // nothing to refuse, and no identifier is real.
 
+import chart from "./chart.json" with { type: "json" };
 import { answer, open } from "../hl7/send.mjs";
 
 const JSON_HEADERS = { "content-type": "application/json" };
@@ -194,22 +195,18 @@ export function closeFeed(ctx) {
   for (const send of ctx.feed.idle.splice(0)) send.close();
 }
 
-/** The reads the chart page makes for one patient, side by side as the page does; the time is the slowest. */
-export const CHART_PARTS = [
-  "",
-  "/allergies",
-  "/observations",
-  "/results",
-  "/referrals",
-  "/adjustments",
-  "/watch-list",
-  "/death",
-];
+/** Initial chart for a current patient without photo or amendment requests. */
+export const CHART_PARTS = [...chart.initial, ...chart.afterIdentity];
 
 async function chartOpen(ctx) {
   const id = ctx.pick();
-  const parts = await Promise.all(CHART_PARTS.map((p) => ctx.get(`/api/patients/${id}${p}`)));
-  return { status: Math.max(...parts.map((p) => p.status)) };
+  const read = (part) => ctx.get(`/api/patients/${id}${part}`);
+  const groups = await Promise.all(chart.initial.map(async (part) => {
+    const response = await read(part);
+    if (part !== "" || response.status !== 200) return [response];
+    return [response, ...await Promise.all(chart.afterIdentity.map(read))];
+  }));
+  return { status: Math.max(...groups.flat().map((r) => r.status)) };
 }
 
 export const SCENARIOS = {
@@ -226,7 +223,7 @@ export const SCENARIOS = {
     op: (ctx) => ctx.get(`/api/patients?family=Load${ctx.stamp}${letters[Math.floor(Math.random() * 26)]}`),
   },
   "chart-open": {
-    what: `Open a chart: the ${CHART_PARTS.length} reads the chart page makes, side by side`,
+    what: `Open a chart: the ${CHART_PARTS.length} reads of a current chart, with section reads following identity`,
     op: chartOpen,
   },
   "fhir-read": {

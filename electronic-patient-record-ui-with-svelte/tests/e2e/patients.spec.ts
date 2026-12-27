@@ -12861,3 +12861,37 @@ test("an entry is added for a patient whom no search finds, and nothing of the r
   await expect(page.getByLabel("Family name")).toHaveValue("");
   await expect(page.locator("main form")).toHaveCount(1);
 });
+
+test("chart request trace matches the load harness", async ({ page }) => {
+  const chart: { initial: string[]; afterIdentity: string[] } = JSON.parse(
+    readFileSync(resolve("../scripts/load/chart.json"), "utf8"),
+  );
+  const prefix = `/api/proxy/api/patients/${ANN.id}`;
+  const seen: string[] = [];
+  const identity = Promise.withResolvers<void>();
+  await page.route(`**${prefix}**`, async (route) => {
+    const part = new URL(route.request().url()).pathname.slice(prefix.length);
+    seen.push(part);
+    if (part === "") {
+      await identity.promise;
+      return json(route, 200, ANN);
+    }
+    if (part === "/allergies") return json(route, 200, NOT_RECORDED);
+    return json(route, 200, {});
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  try {
+    await expect
+      .poll(() => [...seen].sort())
+      .toEqual([...chart.initial].sort());
+  } finally {
+    identity.resolve();
+  }
+  await expect
+    .poll(() => [...seen].sort())
+    .toEqual([...chart.initial, ...chart.afterIdentity].sort());
+  await page.waitForLoadState("networkidle");
+  expect([...seen].sort()).toEqual(
+    [...chart.initial, ...chart.afterIdentity].sort(),
+  );
+});

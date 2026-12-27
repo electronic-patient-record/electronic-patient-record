@@ -458,3 +458,25 @@ test("a malformed registration after seeding counts as a contract failure", asyn
     }
   }
 });
+
+test("chart sections wait only for identity and never start on refusal", async () => {
+  for (const status of [200, 403]) {
+    const identity = Promise.withResolvers();
+    const death = Promise.withResolvers();
+    const seen = [];
+    const result = SCENARIOS["chart-open"].op({ pick: () => "a", get(path) {
+      const part = path.slice("/api/patients/a".length);
+      seen.push(part);
+      if (!part) return identity.promise;
+      if (part === "/death") return death.promise;
+      return { status: 200 };
+    } });
+    assert.deepEqual([...seen].sort(), ["", "/adjustments", "/death", "/treatment-refusals"]);
+    identity.resolve({ status });
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(seen.includes("/allergies"), status === 200);
+    assert.equal(seen.length, status === 200 ? CHART_PARTS.length : 4);
+    death.resolve({status: 200});
+    assert.equal((await result).status, status);
+  }
+});

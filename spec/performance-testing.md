@@ -64,7 +64,7 @@ audited, so every scenario also measures the audit chain.
 | `register` | `POST /api/patients`: validation, the duplicate check, the write, the audit row |
 | `read` | `GET /api/patients/{id}` |
 | `search` | `GET /api/patients?family=` by prefix, at most 50 back |
-| `chart-open` | The reads the chart page makes, side by side as the page makes them: the patient, allergies, observations, results, referrals, adjustments, watch list and death status (8 requests); the time is the slowest |
+| `chart-open` | Open a current chart with no photo or amendments. Start death status, adjustments, treatment refusals and identity together. A successful identity read starts allergies and the mounted sections immediately, even if a banner request is pending. Time all reads through the last response. The [request list](../scripts/load/chart.json) is checked against a browser trace. |
 | `fhir-read` | `GET /fhir/R4/Patient/{id}` |
 | `fhir-search` | `GET /fhir/R4/Patient?family=` |
 | `compare` | `POST /api/patients/compare`: the matcher and an audit row |

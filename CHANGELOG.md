@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Measure the chart request sequence in two phases (RV-33)
+
+A Chromium trace confirmed four initial requests and fourteen reads after identity. The new baseline records 48 opens, zero failures and 4.16 s p95 on a busy host. **Not verified** on an idle host or a newly built release binary.
+
 ## 2026-12-27 - Track write success separately from translated text (RV-27)
 
 Each form carries its own saved message. Equal wording and a locale change no longer cause editing to dismiss a refusal. Tests cover the two forms and the saved label response. **Not verified** with a live service.

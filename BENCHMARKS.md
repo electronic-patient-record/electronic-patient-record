@@ -1,5 +1,23 @@
 # Benchmarks
 
+## Chart open on 27 December 2026
+
+The [browser trace test](electronic-patient-record-ui-with-svelte/tests/e2e/patients.spec.ts) checks the
+[18 requests](scripts/load/chart.json) made for a current record without a photo or amendment requests.
+Four start together. The identity response starts the other fourteen.
+
+On a heavily loaded shared laptop, two workers completed 48 opens in the 60-second smoke step, with zero
+failed opens. Median latency was 2,309 ms and p95 was 4,157 ms, above the 1,000 ms target. The smoke
+profile checked failures only. The database sampler saw 1,001 advisory-lock waits. A high number of
+concurrent builds ran on this host, so the run cannot isolate the service's own cost.
+
+The [raw run](scripts/load/results-2026-12-27/chart-smoke.json) used four synthetic patients, no warm-up
+and the local release binary built on 24 December. The recorded commit identifies the checkout at measurement
+time. The new harness was uncommitted. Reproduce the workload with
+`sh scripts/load/run-local.sh --profile smoke --warmup 0 --seconds 60 --seed-patients 4 --scenarios chart-open`.
+
+## Historical measurements with the earlier eight-request chart
+
 **One laptop run on 2026-11-15. Not a capacity claim.** Nothing here says what a deployment can carry; it says what
 this build did on one machine, with one client on the same machine. How the numbers are made, and what each one
 leaves out, is [performance testing](spec/performance-testing.md). Raw results: `scripts/load/results-2026-11-15/`.

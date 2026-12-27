@@ -1,0 +1,8 @@
+{
+  "initial": ["/death", "/adjustments", "/treatment-refusals", ""],
+  "afterIdentity": [
+    "/allergies", "/death/assertions", "/asking-now", "/decision-ability",
+    "/speakers", "/observations", "/referrals", "/watch-list", "/amendments",
+    "/problems", "/results", "/implants", "/assessments", "/disclosures"
+  ]
+}

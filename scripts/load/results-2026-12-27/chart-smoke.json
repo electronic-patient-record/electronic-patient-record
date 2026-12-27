@@ -1,0 +1,71 @@
+{
+ "statement": "One run on one machine. Not a capacity claim: it says what this build did here, once.",
+ "at": "2026-12-27T00:57:28.618Z",
+ "commit": "5509414ca507b2c645ee35ced67af75c45209288",
+ "dirty": true,
+ "base": "http://127.0.0.1:52376",
+ "note": "RV-33 chart sequence, shared host, existing local release binary built Dec 24, synthetic scratch data",
+ "host": {
+  "os": "Darwin 27.2.0",
+  "arch": "arm64",
+  "cpus": 16,
+  "cpu": "Apple M4 Max",
+  "memory_gib": 128
+ },
+ "node": "v26.15.1",
+ "settings": {
+  "what": "every scenario once, briefly: it works, and nothing fails",
+  "concurrency": [
+   2
+  ],
+  "seconds": 60,
+  "warmup": 0,
+  "repeat": 1,
+  "seedPatients": 4,
+  "latencyBudgets": false,
+  "mllp": {
+   "host": "127.0.0.1",
+   "port": 52429
+  },
+  "profile": "smoke",
+  "scenarios": [
+   "chart-open"
+  ]
+ },
+ "seeded": 4,
+ "steps": [
+  {
+   "scenario": "chart-open",
+   "concurrency": 2,
+   "requests": 48,
+   "per_second": 0.79,
+   "min_ms": 1241.17,
+   "mean_ms": 2524.94,
+   "p50_ms": 2309.22,
+   "p90_ms": 4034.93,
+   "p95_ms": 4156.53,
+   "p99_ms": 4931.81,
+   "max_ms": 4931.81,
+   "failures": 0,
+   "failure_rate": 0,
+   "statuses": {
+    "200": 48
+   }
+  }
+ ],
+ "windows": null,
+ "budgets": {
+  "checks": [
+   {
+    "scenario": "chart-open",
+    "concurrency": 2,
+    "measure": "failure_rate",
+    "limit": 0,
+    "value": 0,
+    "result": "pass"
+   }
+  ],
+  "passed": true
+ },
+ "passed": true
+}
