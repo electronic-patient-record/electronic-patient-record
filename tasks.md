@@ -2747,7 +2747,8 @@ Derived from [`spec/containerization-with-podman/index.md`](spec/containerizatio
 - [x] **CP-4** Digest pinning, resource limits, `noexec,nosuid,nodev` on `/tmp`, and `*_FILE` wiring across compose files, CI, and scripts; replace `registry:2` with non-root `zot-minimal` and `docker.io/prom/prometheus` with `quay.io/prometheus/prometheus`.
 - [x] **CP-5** Hardened smoke tests (`smoke-image.sh`, `smoke-ui-image.sh`), pinned Trivy scanning (`trivy.sh`, `scan-image.sh`, `check-vuln-scan.py`, `rescan-released-images.sh`), portable OCI bundle/provenance/SSH signing (`release-bundle.sh`), policy gate (`docs-containers.sh`), and governance inventories (`governance/container-dependencies.csv`, `governance/container-vulnerability-exceptions.csv`).
 - [ ] **CP-6** Run air-gapped rebuild with a cached AlmaLinux/Fedora RPM mirror and verify cross-host OCI bundle transfer on a second host.
-- [ ] **CP-7** Configure repository variable `EPR_RESCAN_IMAGES`, optional `EPR_RELEASE_REGISTRY` (e.g. self-hosted `zot`), and independent SSH signing key for automated release signing.
+- [ ] **CP-7** Configure repository variable `EPR_RESCAN_IMAGES` (e.g. `v0.8.0` digests `ghcr.io/electronic-patient-record/electronic-patient-record@sha256:819fa2c3cc0146c2501322f703524715252bffa40d48947290296124955a87de` and `ghcr.io/electronic-patient-record/electronic-patient-record-ui@sha256:8978ef62dd4872f7563d72bf1e512e2465b51ed8f1745685f1b11cf823f1b965`), optional `EPR_RELEASE_REGISTRY` (e.g. self-hosted `zot`), and independent SSH signing key for automated release signing.
+- [ ] **CP-8** Add `artifact-metadata: write` permission to the `image` job in `.github/workflows/release.yml` (noticed during the `v0.8.0` release run on `actions/attest-build-provenance`), and evaluate Homebrew / Winget packaging only after the repository moves beyond the M0 pre-release non-clinical scaffold.
 
 ## Review of 26 December 2026 and follow-up on 27 December (RV-24 to RV-38)
 
