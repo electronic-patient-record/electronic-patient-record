@@ -93,7 +93,7 @@ fn extend_match(words: &[&str], fallback: &[usize], mut matched: usize, word: &s
     }
     if words.get(matched) == Some(&word) {
         // A word at this index exists, so the new length fits.
-        matched.saturating_add(1)
+        matched.checked_add(1).unwrap_or(0)
     } else {
         0
     }
@@ -123,8 +123,8 @@ fn says_given(given: &[String], said: &str) -> bool {
             matched = extend_match(&words, &fallback, matched, word);
             let end = tokens.peek().is_none();
             if matched == words.len() {
-                let start = boundaries.len().saturating_sub(matched);
-                if end && boundaries[start] {
+                let start = boundaries.len().checked_sub(matched);
+                if end && start.is_some_and(|i| boundaries[i]) {
                     return true;
                 }
                 matched = fallback[matched];
