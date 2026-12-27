@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Reject invalid load parameters before seeding (RV-32)
+
+The CLI checks positive steps, repeat counts and window progress. Tests check exit code 2 without a request and allow zero warm-up. **Not verified** in a long soak.
+
 ## 2026-12-27 - Use unrounded failure rates for load budgets (RV-31)
 
 Single steps and combined repeats retain the full failure fraction. Tests cover one in 201, one in 30,000 and both sides of the mixed budget. **Not verified** against production traffic.

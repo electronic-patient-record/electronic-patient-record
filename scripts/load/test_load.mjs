@@ -422,3 +422,21 @@ test("failure budgets apply before display rounding, including across repeats", 
     assert.equal(checkBudgets([{ scenario, ...sample }], budgets).passed, expected);
   }
 });
+
+test("non-progressing steps exit 2 before contacting the service", async () => {
+  const { server, seen, base } = await fakeService();
+  try {
+    for (const args of [["--profile", "soak", "--window", "0"], ["--repeat", "0"]]) {
+      const result = await run(base, args);
+      assert.equal(result.code, 2, result.out);
+    }
+    assert.deepEqual(seen, []);
+    for (const args of [["--repeat", "1.5"], ["--seed-patients", "0"], ["--rate", "0"], ["--seconds", "0"],
+      ["--minutes", "0"], ["--rate", "1", "--window", "0.1"], ["--window", "1e-300", "--profile", "soak"]]) {
+      assert.throws(() => parse(args), undefined, args.join(" "));
+    }
+    assert.equal(parse(["--warmup", "0"]).warmup, 0);
+  } finally {
+    server.close();
+  }
+});

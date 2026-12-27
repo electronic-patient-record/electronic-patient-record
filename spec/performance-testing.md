@@ -6,6 +6,8 @@ are not. Results go in [BENCHMARKS.md](../BENCHMARKS.md); targets are [NFR-2](07
 **No number here is a capacity claim.** A run says what one build did on one machine, once. What a deployment can
 carry depends on its hardware, its database, its network and its users, none of which this repository has.
 
+The CLI rejects nonpositive durations, rates and window sizes before contacting the service. Repeat, concurrency and seed counts are positive integers. Zero warm-up is valid. An open-loop window must schedule at least one request.
+
 ## Two kinds of measurement
 
 | | Benchmarks | Load tests |

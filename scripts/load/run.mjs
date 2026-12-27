@@ -92,8 +92,25 @@ function parse(argv) {
     if (!SCENARIOS[s]) throw new Error(`unknown scenario ${s}`);
     if (SCENARIOS[s].needs && !settings[SCENARIOS[s].needs]) throw new Error(`scenario ${s} needs --${SCENARIOS[s].needs}`);
   }
-  if (settings.concurrency?.some((c) => !Number.isInteger(c) || c < 1)) throw new Error("--concurrency needs whole numbers of 1 or more");
+  if (settings.concurrency?.some((c) => !Number.isSafeInteger(c) || c < 1)) throw new Error("--concurrency needs whole numbers of 1 or more");
+  for (const key of ["seconds", "minutes", "rate", "window"]) {
+    if (settings[key] === 0) throw new Error(`--${key} must be positive`);
+  }
+  for (const [option, n] of [["repeat", settings.repeat], ["seed-patients", settings.seedPatients]]) {
+    if (n !== undefined && (!Number.isSafeInteger(n) || n < 1)) throw new Error(`--${option} needs a positive whole number`);
+  }
+  if (settings.rate) {
+    const { total, window } = timing(settings);
+    if (!Number.isSafeInteger(Math.ceil(total / window)) || !Number.isSafeInteger(Math.floor(settings.rate * total)) || settings.rate * window < 1) {
+      throw new Error("choose a rate and duration that schedule at least one request per window within safe integer limits");
+    }
+  }
   return settings;
+}
+
+function timing(settings) {
+  const total = settings.minutes === undefined ? settings.seconds : settings.minutes * 60;
+  return { total, window: Math.min(settings.window ?? total, total) };
 }
 
 const median = (xs) => {
@@ -171,11 +188,11 @@ async function main() {
   const steps = [];
   let windows = null;
   if (settings.rate) {
-    const total = (settings.minutes ?? 0) * 60 || settings.seconds || 10;
-    const window = Math.min(settings.window ?? total, total);
+    const { total, window } = timing(settings);
     windows = [];
     for (const name of settings.scenarios) {
-      for (let t = 0; t < total; t += window) {
+      for (let index = 0; index < Math.ceil(total / window); index++) {
+        const t = index * window;
         const s = await openLoop({ op: () => SCENARIOS[name].op(ctx), rate: settings.rate, seconds: Math.min(window, total - t) });
         windows.push({ scenario: name, from_s: t, ...s });
         console.error(`load: ${name} ${t}s +${window}s: p95 ${s.p95_ms} ms, ${s.failures} failed, ${s.dropped} dropped`);
