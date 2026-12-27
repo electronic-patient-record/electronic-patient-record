@@ -1477,7 +1477,11 @@ pub async fn translate_mw(req: Request, next: Next) -> Response {
                 return Response::from_parts(parts, Body::from_stream(failed));
             }
         };
-        if chunk.len() > MAX_BODY.saturating_sub(bytes.len()) {
+        if bytes
+            .len()
+            .checked_add(chunk.len())
+            .is_none_or(|n| n > MAX_BODY)
+        {
             // Replay everything already read, including the frame crossing the limit.
             let prefix = stream::iter([Ok(Bytes::from(bytes)), Ok(chunk)]);
             return Response::from_parts(parts, Body::from_stream(prefix.chain(data)));
