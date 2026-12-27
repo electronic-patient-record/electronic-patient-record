@@ -2,7 +2,9 @@
 
 ## [Unreleased]
 
-- A Latin initial alone, even when accents or transliteration equate the spellings, stays below the default automatic threshold. With a shared number E and É now require review (RV-24). **Not verified** on clinical data. Version 0.13.0 has not been published.
+## [0.13.0] - 2026-12-27
+
+- A Latin initial alone, even when accents or transliteration equate the spellings, stays below the default automatic threshold. With a shared number E and É now require review (RV-24). **Not verified** on clinical data. The matcher passed 168 tests. No clinical validation has been performed.
 
 ## [0.12.0] - 2026-12-25
 
