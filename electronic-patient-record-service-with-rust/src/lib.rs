@@ -1,8 +1,7 @@
 //! Electronic patient record service (Axum, `axa`, PostgreSQL).
 //!
-//! Scaffold (milestone M0): the app wiring, a secure-by-default PASETO guard,
-//! the append-only audit table migration and one endpoint over the matcher.
-//! The clinical record and the FHIR facade are planned in `tasks.md` and are not built yet.
+//! Pre-release scaffold (milestone M0) with an append-only audit trail.
+//! Clinical record slices and FHIR R4 and R5 facades are implemented for synthetic data only.
 
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]

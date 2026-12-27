@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Reconcile the service scope with mounted routes (RV-38)
+
+Checked R4 and R5 metadata and Patient routes, search scenarios, emergency grants and review, access logs and audit verification against source. **Not verified** by exercising every route.
+
 ## 2026-12-27 - Mark the mobile API connection as planned (RV-37)
 
 The architecture diagram shows the mobile connection as planned, consistent with the two scaffolds. **Not verified** in a rendered Mermaid preview.

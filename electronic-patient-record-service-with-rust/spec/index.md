@@ -171,14 +171,19 @@ English with stubs.
 
 **Patient matching (RV-24).** With a shared verified number and otherwise agreeing details, E and É alone receive the FHIR grade `possible` and are excluded by `onlyCertainMatches`.
 
-## 3. Not built
+## 3. Scope and remaining work
 
-FHIR `Patient`, phonetic search, any load test of search; the rest of the resource store; FHIR endpoints and the CapabilityStatement; consent beyond identity (SE-2 is built for identity only: no clinical record exists to hide, no export exists to honour consent, the national data opt-out is held locally and no national service is checked, the `research` purpose is permitted to no role so an opt-out changes nothing today, the patient and proxy roles cannot manage consent without a care-relationship lookup, no UI); break-the-glass grants (SE-3: the engine checks a grant but nothing creates,
-stores or expires one, and the privacy-officer notification is only an obligation); masking (SE-4: the engine says what to hide,
-nothing hides it); break-the-glass and encounter-derived relationships (a relationship is only what an administrator recorded); the record-level `evaluate` is called for patient identity, consent and relationship routes but by no handler for clinical content, because none exists;
-the access log for patients (SE-6); an HTTP endpoint to verify the chain (AU-2); audit of 401 responses (only 403s from the gate are audited); refusing to start in `production` without an integrity key (it only warns); adopting a key on a chain that already has unkeyed rows (they would fail verification; set the key before the first write); OpenAPI; rate limiting; CORS allow-list; the search index.
-The permission table, label lists and purpose rules are an engineer's first draft, unreviewed by a clinical safety officer or privacy
-officer. A valid token whose roles the table permits is enough for the one route there is.
+Both FHIR versions expose `GET /metadata` and Patient read and search under their version prefix.
+R4 also supports Patient creation and update. R5 is read-only. The CapabilityStatements describe each
+facade's supported operations. There is no general-purpose FHIR resource store or claim of full profile conformance.
+The [load harness](../../scripts/load/scenarios.mjs) exercises both REST and FHIR family search.
+These scenarios do not establish performance at a clinical site.
+
+`POST /api/patients/{id}/break-glass` creates a time-limited emergency grant. The review queue and count
+are under `/api/break-glass/reviews`, and `POST /api/break-glass/reviews/{id}` records the review.
+The service also implements the patient's access log and audit-chain verification.
+The permission table, label lists and purpose rules still require clinical safety and privacy review.
+See [implementation status](../../spec/14-implementation-status.md) for remaining work across the record.
 
 ## Chaos test (idea from the patient-administration-system project)
 
