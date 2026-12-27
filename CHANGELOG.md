@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Keep Latin initials out of certain patient matches (RV-24)
+
+The matcher caps initial similarity before the automatic link decision. The service builds the local 0.13.0 source. Regression tests cover both orders and FHIR certain-only searches. The matcher suite and a 61-second fuzz run passed. **Not verified** in a container or with clinical data. No crate was published.
+
 ## 2026-12-27 - Confirmed allergy and referral retries (RV-25)
 
 - Allergy and referral forms clear the saved draft and use a new key after a replay confirms the write. Pending requests retain the draft and key. The next entry can be recorded without reopening the form (H-043, H-107).

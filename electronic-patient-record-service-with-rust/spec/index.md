@@ -165,6 +165,8 @@ record's `errors` lines translate only where one is exactly a catalogued sentenc
 or the UI's own text. No speaker has read any table. A slice is committed only with its tables for all 52 locales, never
 English with stubs.
 
+**Patient matching (RV-24).** With a shared verified number and otherwise agreeing details, E and É alone receive the FHIR grade `possible` and are excluded by `onlyCertainMatches`.
+
 ## 3. Not built
 
 FHIR `Patient`, phonetic search, any load test of search; the rest of the resource store; FHIR endpoints and the CapabilityStatement; consent beyond identity (SE-2 is built for identity only: no clinical record exists to hide, no export exists to honour consent, the national data opt-out is held locally and no national service is checked, the `research` purpose is permitted to no role so an opt-out changes nothing today, the patient and proxy roles cannot manage consent without a care-relationship lookup, no UI); break-the-glass grants (SE-3: the engine checks a grant but nothing creates,

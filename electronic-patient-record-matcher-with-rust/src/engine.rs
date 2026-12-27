@@ -819,31 +819,40 @@ fn best_over<'a>(
 /// so it can reach Review and never links automatically on the name alone.
 const NICKNAME_SIMILARITY: f64 = 0.8;
 
-/// Initials (a single Latin letter) match tokens that start with the same letter (scored 0.8).
+/// A single Latin letter can confirm an initial at most, even after transliteration.
+const INITIAL_SIMILARITY: f64 = 0.8;
+
+/// A combining mark belongs to its letter, including the dot in a lowercased İ.
+fn is_latin_initial(folded: &str) -> bool {
+    let mut chars = folded.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    if !chars.all(unicode_normalization::char::is_combining_mark) {
+        return false;
+    }
+    let latin = transliterate(&first.to_string());
+    !latin.is_empty() && latin.chars().all(|ch| ch.is_ascii_alphabetic())
+}
+
+/// Initials match tokens that start with the same letter (scored 0.8).
 /// A single-character non-Latin given name (for example CJK `伟`) is a complete name and scores 1.0 against itself.
 fn given_token_sim(x: &str, y: &str) -> f64 {
     let (fx, fy) = (fold_name(x), fold_name(y));
-    let is_initial = |s: &str| {
-        let mut chars = s.chars();
-        matches!(
-            chars.next(),
-            Some(c) if chars.next().is_none() && {
-                let t = transliterate(&c.to_string());
-                !t.is_empty() && t.chars().all(|ch| ch.is_ascii_alphabetic())
-            }
-        )
-    };
-    if fx == fy && !is_initial(&fx) {
+    let initial = is_latin_initial(&fx) || is_latin_initial(&fy);
+    if fx == fy && !initial {
         return 1.0;
     }
-    if (is_initial(&fx) || is_initial(&fy)) && fx.chars().next() == fy.chars().next() {
-        return 0.8;
+    if initial && fx.chars().next() == fy.chars().next() {
+        return INITIAL_SIMILARITY;
     }
     let spelled = strsim::jaro_winkler(&fx, &fy).max(strsim::jaro_winkler(
         &transliterate(&fx),
         &transliterate(&fy),
     ));
-    if are_nicknames(&fx, &fy) {
+    if initial {
+        spelled.min(INITIAL_SIMILARITY)
+    } else if are_nicknames(&fx, &fy) {
         spelled.max(NICKNAME_SIMILARITY)
     } else {
         spelled

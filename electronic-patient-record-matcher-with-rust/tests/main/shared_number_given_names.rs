@@ -72,6 +72,32 @@ fn a_short_form_or_an_initial_alone_is_for_a_person_too() {
 }
 
 #[test]
+fn transliteration_cannot_turn_an_initial_into_a_full_given_name() {
+    for (a, b) in [
+        ("E", "É"),
+        ("A", "Á"),
+        ("Ä", "Ae"),
+        ("İ", "i"),
+        ("Q\u{301}", "Q"),
+    ] {
+        let r = compare(&numbered("Smith", &[a]), &numbered("Smith", &[b]));
+        assert_eq!(r.decision, Decision::Review, "{a} {b}: {r:?}");
+        assert!(given_below_minimum(&r), "{a} {b}: {r:?}");
+        let field = r.fields.iter().find(|f| f.field == "given_name").unwrap();
+        assert_eq!(field.similarity, Some(0.8), "{a} {b}");
+    }
+    let r = compare(&numbered("Smith", &["E"]), &numbered("Smith", &["Z"]));
+    assert_eq!(
+        r.fields
+            .iter()
+            .find(|f| f.field == "given_name")
+            .unwrap()
+            .similarity,
+        Some(0.0)
+    );
+}
+
+#[test]
 fn one_person_spelled_a_little_differently_or_married_still_agrees() {
     for (a, b) in [
         (numbered("Smith", &["Jane"]), numbered("Smith", &["Janet"])),
@@ -103,6 +129,9 @@ fn a_shared_ihi_follows_the_same_rule() {
         ..Default::default()
     })
     .unwrap();
+    let initial = engine.compare(&ihi("E"), &ihi("É"));
+    assert_eq!(initial.decision, Decision::Review);
+    assert!(given_below_minimum(&initial));
     let r = engine.compare(&ihi("Sam"), &ihi("Olive"));
     assert_eq!(r.decision, Decision::Review, "{r:?}");
     assert!(given_below_minimum(&r), "{r:?}");

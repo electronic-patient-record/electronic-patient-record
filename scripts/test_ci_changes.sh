@@ -46,7 +46,7 @@ check "nothing changed" "rust=false service=false ui=false swift=false kotlin=fa
 check "documents only" "rust=false service=false ui=false swift=false kotlin=false" tasks.md plan.md spec/16-open-questions.md governance/hazard-log/x.md \
   locales/en-us/communications/github-discussions/general.txt llms.txt
 check "the hazard log alone" "rust=false service=false ui=false swift=false kotlin=false" governance/clinical-safety/hazard-log.csv
-check "the matcher alone does not build the service" "rust=true service=false ui=false swift=false kotlin=false" electronic-patient-record-matcher-with-rust/src/lib.rs
+check "matcher source builds the service" "rust=true service=true ui=false swift=false kotlin=false" electronic-patient-record-matcher-with-rust/src/lib.rs
 check "the matcher's lock file" "rust=true service=false ui=false swift=false kotlin=false" electronic-patient-record-matcher-with-rust/Cargo.lock
 check "the first tutorial, read by the matcher's tests" "rust=true service=false ui=false swift=false kotlin=false" \
   docs/tutorials/01-match-two-records/any
@@ -68,7 +68,7 @@ check "container recipes and compose run service and UI without mobile" "rust=tr
 check "alert rules run rust API census without DB/FHIR/container" "rust=true service=false ui=false swift=false kotlin=false" operations/monitoring/alerts.yml
 check "an unknown file" "rust=true service=true ui=true swift=true kotlin=true" something-new.yaml
 check "a document among code (service)" "rust=true service=true ui=false swift=false kotlin=false" README.md electronic-patient-record-service-with-rust/src/app.rs
-check "a document among code (matcher)" "rust=true service=false ui=false swift=false kotlin=false" README.md electronic-patient-record-matcher-with-rust/src/lib.rs
+check "a document among code (matcher)" "rust=true service=true ui=false swift=false kotlin=false" README.md electronic-patient-record-matcher-with-rust/src/lib.rs
 check "the iOS app" "rust=false service=false ui=false swift=true kotlin=false" electronic-patient-record-mobile-app-with-swift/Sources/EPRCore/Banner.swift
 check "the Android app" "rust=false service=false ui=false swift=false kotlin=true" electronic-patient-record-mobile-app-with-kotlin/app/build.gradle.kts
 check "an iOS gate" "rust=false service=false ui=false swift=true kotlin=false" scripts/gates/mobile-swift-test.sh
@@ -89,7 +89,7 @@ check "the mobile contract is a document" "rust=false service=false ui=false swi
 check_local "nothing changed" ""
 check_local "documents only" "docs" tasks.md spec/local-ci.md
 check_local "per-project changelog is docs only" "docs" electronic-patient-record-service-with-rust/CHANGELOG.md
-check_local "matcher code" "matcher" electronic-patient-record-matcher-with-rust/src/lib.rs
+check_local "matcher code" "matcher service" electronic-patient-record-matcher-with-rust/src/lib.rs
 check_local "matcher doc" "matcher docs" electronic-patient-record-matcher-with-rust/README.md
 check_local "UI source defers Rust census locally" "ui" electronic-patient-record-ui-with-svelte/src/lib/strings.ts
 check_local "service code" "service" electronic-patient-record-service-with-rust/src/app.rs
@@ -113,22 +113,17 @@ else
   fails=$((fails + 1))
 fi
 
-# Why a change to the matcher alone may leave out the service's database, FHIR and image jobs (LC-22): the service takes
-# the matcher from crates.io, its image copies none of it, and no test those jobs run reads it.
+# The matcher is a path dependency (RV-24). Both the manifest and source feed the service image.
 matcher=electronic-patient-record-matcher-with-rust
 service=electronic-patient-record-service-with-rust
-uses="$(
-  grep -nE "path *=.*$matcher|^\[patch" "$service/Cargo.toml" "$service"/*/Cargo.toml || true
-  grep -nE "^COPY.*$matcher" "$service/Containerfile" || true
-  grep -rlE '#\[ignore' "$service/src" "$service/tests" "$service/electronic-patient-record-domain/src" | xargs grep -n "$matcher" || true
-)"
-if [ -z "$uses" ]; then
-  echo "ok: the service's binary, image and ignored tests do not use the matcher's directory"
-else
-  echo "FAIL: the service now uses the matcher's directory, so ci-changes.sh must set service=true for it:" >&2
-  echo "$uses" >&2
-  fails=$((fails + 1))
-fi
+for input in Cargo.toml src/engine.rs; do
+  check "the service builds matcher $input" "rust=true service=true ui=false swift=false kotlin=false" "$matcher/$input"
+  check_local "the service builds matcher $input" "matcher service" "$matcher/$input"
+done
+grep -Fq "path = \"../$matcher\"" "$service/Cargo.toml" || { echo "FAIL: service must build the local matcher" >&2; fails=$((fails + 1)); }
+for input in Cargo.toml src; do
+  grep -Fq "COPY $matcher/$input " "$service/Containerfile" || { echo "FAIL: service image lacks matcher $input" >&2; fails=$((fails + 1)); }
+done
 
 # The census: (flag, path read) for every read outside the project's directory.
 # If a service test file holds #[ignore] (DB/FHIR tests), require `service` too, not only `rust`.

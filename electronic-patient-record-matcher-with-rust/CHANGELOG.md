@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- A Latin initial alone, even when accents or transliteration equate the spellings, stays below the default automatic threshold. With a shared number E and É now require review (RV-24). **Not verified** on clinical data. Version 0.13.0 has not been published.
+
 ## [0.12.0] - 2026-12-25
 
 - **Changed decision, so a minor version:** with a shared verified number (or IHI), a given name below `min_given_for_auto` (0.85) sends the pair to `Review` with `field_below_minimum` for the given name. Before, only a given **and** a family name that both disagreed did, so `Sam` and `Olive` of one family name and one birth date were `AutoLink`, as twins given one number would be (the project's CQ-81 and AC-4). No type or function changed, and no score.

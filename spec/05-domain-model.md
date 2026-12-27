@@ -8,6 +8,8 @@
 of a multiple birth, how many were born and in what order ([multiple births](patient-identity/multiple-births.md)); and `goes_by` on a name, for somebody known by a middle name or another
 ([middle names](patient-identity/middle-names.md)). `given` is in order: the first name, then the middle names. Built; see the [matcher spec](../electronic-patient-record-matcher-with-rust/spec/index.md).
 
+A Latin initial alone cannot confirm a given name, even if removing an accent makes the spellings identical. Under a shared verified number this requires review (RV-24). The decision and field types are unchanged.
+
 ### 5.2 Clinical resources (planned)
 
 FHIR R4, one resource type per concept: Condition, AllergyIntolerance, MedicationRequest/Statement, Immunization,

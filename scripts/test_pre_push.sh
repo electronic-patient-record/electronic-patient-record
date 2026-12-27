@@ -63,8 +63,8 @@ projects() { # stdin lines for the hook
 check "documents only" "docs" "$(echo "refs/heads/main $docs refs/heads/main $base" | projects)"
 check "service changelog alone is docs only" "docs" "$(echo "refs/heads/main $svc_changelog refs/heads/main $lily" | projects)"
 check "SECURITY.md selects service, ui and docs" "service ui docs" "$(echo "refs/heads/main $sec_md refs/heads/main $svc_changelog" | projects)"
-check "matcher" "matcher docs" "$(echo "refs/heads/main $matcher refs/heads/main $docs" | projects)"
-check "matcher and ui" "matcher ui docs" "$(echo "refs/heads/main $ui refs/heads/main $docs" | projects)"
+check "matcher" "matcher service docs" "$(echo "refs/heads/main $matcher refs/heads/main $docs" | projects)"
+check "matcher and ui" "matcher service ui docs" "$(echo "refs/heads/main $ui refs/heads/main $docs" | projects)"
 check "service" "service docs" "$(echo "refs/heads/main $service refs/heads/main $ui" | projects)"
 check "the toolchain pin is both Rust projects'" "matcher service docs" \
   "$(echo "refs/heads/main $toolchain refs/heads/main $service" | projects)"
@@ -104,7 +104,7 @@ for url in https://github.invalid/r.git https://gitlab.invalid/r.git https://cod
   run_hook origin "$url" "$docs" "$matcher"
 done
 check "3-mirror push runs gates only once" "1" "$(wc -l <"$runs_log" | tr -d ' ')"
-check "default mode is --smoke with matcher docs" "--smoke|matcher docs" "$(sed -n '1p' "$runs_log")"
+check "default mode is --smoke with matcher service docs" "--smoke|matcher service docs" "$(sed -n '1p' "$runs_log")"
 
 # 2. A mirror at an older base commit requiring ui too runs only the missing delta (`ui`).
 run_hook origin https://codefloe.invalid/r.git "$matcher" "$ui"
@@ -144,7 +144,7 @@ check "EPR_CI_ALLOW_SKIP=1 invalidates stamp" "5" "$(wc -l <"$runs_log" | tr -d 
 # 5. Switching EPR_PRE_PUSH_MODE=fast invalidates a smoke stamp.
 EPR_PRE_PUSH_MODE=fast run_hook origin https://github.invalid/r.git "$docs" "$matcher"
 check "mode change invalidates stamp" "6" "$(wc -l <"$runs_log" | tr -d ' ')"
-check "fast mode passes --fast" "--fast|matcher docs" "$(sed -n '6p' "$runs_log")"
+check "fast mode passes --fast" "--fast|matcher service docs" "$(sed -n '6p' "$runs_log")"
 
 # 6. EPR_PRE_PUSH_MODE=off skips without running.
 EPR_PRE_PUSH_MODE=off run_hook origin https://github.invalid/r.git "$docs" "$matcher"

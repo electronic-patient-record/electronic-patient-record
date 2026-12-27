@@ -1,6 +1,6 @@
 [package]
 name = "electronic-patient-record-matcher"
-version = "0.12.0"
+version = "0.13.0"
 # Generated, with paths of the machine it was made on; and an editor's settings.
 exclude = ["lcov.info", ".vibe"]
 edition = "2024"
@@ -60,3 +60,6 @@ overflow-checks = true
 inherits = "test"
 debug = "none"
 incremental = false
+
+# The matcher sets its own lints at the crate roots, including when built by the service.
+[lints]

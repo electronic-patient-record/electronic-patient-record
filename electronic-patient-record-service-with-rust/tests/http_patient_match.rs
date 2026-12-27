@@ -153,6 +153,16 @@ async fn match_answers_the_stored_record_with_a_score_and_grade_links_nothing_an
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn a_wholly_different_given_name_under_one_number_is_never_a_certain_match() {
+    check_grades("Sam", &[("Sam", "certain", 1), ("Olive", "possible", 0)]).await;
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn an_initial_with_a_different_accent_is_not_certain() {
+    check_grades("E", &[("É", "possible", 0)]).await;
+}
+
+async fn check_grades(stored: &'static str, cases: &'static [(&str, &str, u64)]) {
     request_with::<App, _, _>(&settings(), |server, _ctx| async move {
         let seed = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -167,10 +177,10 @@ async fn a_wholly_different_given_name_under_one_number_is_never_a_certain_match
                 "birthDate": born,
             })
         };
-        let made = server.post("/fhir/R4/Patient").text(named("Sam").to_string()).await;
+        let made = server.post("/fhir/R4/Patient").text(named(stored).to_string()).await;
         assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
         let id = made.json::<Value>()["id"].as_str().unwrap().to_string();
-        for (given, grade, certain) in [("Sam", "certain", 1), ("Olive", "possible", 0)] {
+        for &(given, grade, certain) in cases {
             let ask = async |extra: &[Value]| {
                 let answer = server
                     .post("/fhir/R4/Patient/$match")

@@ -4,8 +4,7 @@
 # Default (no flag): prints GitHub Actions outputs:
 #   rust=true|false     the matcher, the service and everything that builds or tests them
 #   service=true|false  the service's binary: its database tests, what it writes in FHIR, and the images. Never true when
-#                       rust is false. False for the matcher alone (LC-22): the service is built from the published
-#                       matcher, and only its database-free censuses, which `rust` runs, read the matcher's files
+#                       rust is false. Includes the matcher manifest and source built by the service (RV-24).
 #   ui=true|false       the clinician UI
 #   swift=true|false    the iOS app (MP-4)
 #   kotlin=true|false   the Android app (MP-4)
@@ -137,7 +136,12 @@ while IFS= read -r path; do
       ui=true
       l_service=true
       l_ui=true ;;
-    # The matcher alone: not the service's binary (LC-22). scripts/test_ci_changes.sh fails if that stops being true.
+    # The service and its image consume the local matcher (RV-24). Its own tests and lockfile remain separate.
+    electronic-patient-record-matcher-with-rust/Cargo.toml | electronic-patient-record-matcher-with-rust/src/*)
+      rust=true
+      service=true
+      l_matcher=true
+      l_service=true ;;
     electronic-patient-record-matcher-with-rust/*.md | electronic-patient-record-matcher-with-rust/*/*.md)
       rust=true
       l_matcher=true

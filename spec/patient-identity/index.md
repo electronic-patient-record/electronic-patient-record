@@ -64,7 +64,7 @@ person. The Clinical Safety Officer, not yet named, has not reviewed it (AC-4 as
 - **Somebody known by a middle name** is not taken for somebody else where both records hold that name: each given name is compared
   with every one on the other record.
 
-The service is built with matcher 0.12.0, which has the rule. A FHIR `$match` grades such a pair `possible`, where it said `certain` (AC-4).
+The service first took this rule in matcher 0.12.0. The local matcher 0.13.0 also limits Latin initials to 0.8 after transliteration (RV-24). A FHIR `$match` grades such a pair `possible`, where it said `certain` (AC-4).
 `links::tests::twins_who_carry_one_number_never_link_by_themselves` and
 `http_patient_match::a_wholly_different_given_name_under_one_number_is_never_a_certain_match` hold it, and fail on 0.11.0. Releases of
 the service up to 0.7.0 were built without it.

@@ -263,7 +263,7 @@ questions: does Rust need checking, the service's binary (LC-22), the UI, the iO
 | Job | Runs when |
 |---|---|
 | Matcher, API, minimum Rust, cargo deny, coverage | Rust |
-| API with Postgres, FHIR validator | The service: every Rust change but one to the matcher alone |
+| API with Postgres, FHIR validator | The service, including the matcher source and manifest it builds |
 | UI, pnpm audit | UI |
 | iOS app (`mobile-swift`, on `macos-latest`) | iOS app: its directory, its gate scripts, `scripts/fetch-lily.sh` (MP-4) |
 | Android app (`mobile-kotlin`) | Android app: its directory, its gate scripts, `scripts/fetch-lily.sh` (MP-4) |
@@ -303,14 +303,10 @@ of what may pass (AD-4, 2026-12-22): `success`, or `skipped` for a job the `chan
 run is failing", names the jobs, comments on it each failed night and closes it when a night passes. The try-it gate runs the
 tutorials even when the browser tests before them fail.
 
-**The matcher alone (LC-22, 2026-12-18).** The service is built from the matcher published on crates.io, so a change in the
-matcher's directory, or to the first tutorial, which only its tests read, cannot change the service's binary, its
-database tests, the FHIR it writes or either image: those three jobs are left out. The API job still runs, because five
-of the service's database-free censuses read the matcher's files, and CodeQL, cargo deny, coverage and the minimum Rust
-run as before. `test_ci_changes.sh` fails if the service comes to depend on the directory by path, copies it into its
-image, or has an `#[ignore]`d test in a file that names it. A new matcher reaches the service by a change to the
-service's `Cargo.lock`, which runs everything the service has. From LC-1's medians that is about 21 of 42 job-minutes
-on such a push, the container build among them; not yet measured on a real one.
+**Matcher changes (LC-22, RV-24).** The API and domain build the local matcher so the initial correction reaches FHIR.
+The service image copies its manifest and source. Changes to either select the service locally and in CI, including
+database, FHIR and image jobs. The matcher's standalone lock file, tests and tutorial do not affect the service build.
+The service lock file controls its transitive dependencies.
 
 **Known inputs of the docs job (LC-20, 2026-12-10).** A project's own `CHANGELOG.md`, the generators
 (`scripts/generate-*.sh`, `scripts/generate-*.py`) and the docs gates (`scripts/gates/docs-*`) are named in a rule of

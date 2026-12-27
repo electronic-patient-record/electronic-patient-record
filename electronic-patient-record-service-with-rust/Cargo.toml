@@ -51,7 +51,7 @@ jiff = { version = "1", default-features = false, features = ["std", "serde", "t
 tracing = { version = "0.1" }
 sha2 = "0.11"
 toml = "1"
-electronic-patient-record-matcher = "0.12.0"
+electronic-patient-record-matcher = { version = "0.13.0", path = "../electronic-patient-record-matcher-with-rust" }
 # The shared service plumbing.
 axa = { version = "0.31.0", features = ["api-tokens", "cursor-pagination", "idempotency", "outbox", "postgres-sqlx", "problem", "ratelimit"] }
 
@@ -88,7 +88,7 @@ integrity-mac = "0.2.0"
 sha2 = { workspace = true }
 toml = { workspace = true }
 url = "2"
-# The matcher's `Patient` is the API identity DTO, with no adapter layer. Published crate.
+# The matcher's `Patient` is the API identity DTO, with no adapter layer.
 electronic-patient-record-matcher = { workspace = true }
 # Offline PASETO v4.public verification against the authentication service's Ed25519 keys, and
 # Keycloak (OIDC) access-token verification against a realm's published keys.
