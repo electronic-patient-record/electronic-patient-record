@@ -320,7 +320,7 @@ const OBSERVED: {
 };
 export interface ObservationList {
   observations: StoredObservation[];
-  amendment_notices?: Record<string, Notice[]>;
+  amendment_notices?: Record<string, Notice[]> | null;
 }
 export const OBSERVATIONS = object<ObservationList>({
   observations: list(object<StoredObservation>(OBSERVED)),

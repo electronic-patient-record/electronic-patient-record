@@ -56,7 +56,7 @@
       open = res.body.refusals;
       limit = res.body.limit;
       more = res.body.more ?? open.length >= limit;
-      siteZone = res.body.site_time_zone;
+      siteZone = res.body.site_time_zone ?? undefined;
       void refreshFeedCount();
     } else {
       open = null;
@@ -130,7 +130,7 @@
   {:else if health}
     {#each health.feeds as f (f.sender)}
       <div class="feed-health" data-state={f.state} data-testid="feed-health">
-        {#each healthLines(f, health.site_time_zone) as line, i (i)}
+        {#each healthLines(f, health.site_time_zone ?? undefined) as line, i (i)}
           {#if i === 0}<p><strong>{line}</strong></p>{:else}<p>{line}</p>{/if}
         {/each}
       </div>

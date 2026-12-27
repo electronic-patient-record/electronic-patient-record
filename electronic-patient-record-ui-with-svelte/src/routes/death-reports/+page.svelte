@@ -31,7 +31,7 @@
       items = res.body.items;
       limit = res.body.limit;
       more = res.body.more;
-      siteZone = res.body.site_time_zone;
+      siteZone = res.body.site_time_zone ?? undefined;
       void refreshDeathReportsCount();
     } else {
       items = null;

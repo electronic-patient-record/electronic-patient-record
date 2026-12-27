@@ -1,16 +1,7 @@
 // Tasks that rules made for a team (TL-3): the shapes `GET /api/tasks` answers, and the few rules the page applies.
 // A task is a pointer: the title is the rule's own words, and the record opens through the patient's page.
 
-import {
-  object,
-  list,
-  text,
-  count,
-  flag,
-  word,
-  maybe,
-  type Shape,
-} from "./shape.js";
+import { object, list, text, count, flag, word, maybe } from "./shape.js";
 import { read } from "./api.js";
 import { RULE_SOURCE, type RuleSource } from "./rule-source.js";
 import { calendarDay } from "./patient.js";
@@ -36,11 +27,11 @@ export interface TaskItem {
   reminders: string[];
   source: TaskSource;
   /** YYYY-MM-DD, the latest reminder sent, or null. */
-  reminded_on: string | null;
+  reminded_on?: string | null;
   /** Null when the service no longer runs that version of the rule. Absent from an older API. */
   rule_source?: RuleSource | null;
   /** A drill or test record, not a real patient (EC-10). Absent from an older API. */
-  drill?: boolean;
+  drill?: boolean | null;
 }
 
 /** The list's answer. */
@@ -123,7 +114,7 @@ const TASKS = object<TaskList>({
         ),
         id: text,
       }),
-      reminded_on: maybe(text) as Shape<string | null>,
+      reminded_on: maybe(text),
       rule_source: maybe(RULE_SOURCE),
       drill: maybe(flag),
     }),

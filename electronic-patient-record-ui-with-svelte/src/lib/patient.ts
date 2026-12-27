@@ -34,7 +34,7 @@ export interface PatientRecord {
   addresses: { postal_code?: string | null }[];
   telecom: { system: string; value: string }[];
   /** Set by a person for someone not yet identified (TT-1). Absent means false. */
-  temporary_identity?: boolean;
+  temporary_identity?: boolean | null;
 }
 
 /** A stored version, which is all a write answers with. */
@@ -44,7 +44,7 @@ export interface Saved {
   author: string;
   patient: PatientRecord;
   /** A drill or test record (EC-10): not a real patient. Absent from an older API means not a drill. */
-  drill?: boolean;
+  drill?: boolean | null;
 }
 
 /** A read of one patient: the stored version and what only a read says about it. */
@@ -54,15 +54,15 @@ export interface Stored extends Saved {
   /** The latest photo record's version, a withdrawal included: what a photo write expects (CQ-53). */
   photo_record_version?: number | null;
   /** The site's time zone, whose calendar day the age is counted on (`EPR_SITE_TIME_ZONE`); absent from an older API. */
-  site_time_zone?: string;
+  site_time_zone?: string | null;
   /** False when the operator set no zone and `site_time_zone` is only the default; absent from an older API. */
-  site_time_zone_set?: boolean;
+  site_time_zone_set?: boolean | null;
   /** Set when this record was merged away: the surviving record's id. */
   replaced_by?: string | null;
   /** The records merged into this one and still merged. */
-  replaces?: string[];
+  replaces?: string[] | null;
   /** The merges behind `replaces`, link by link (CQ-51); absent from an older API. */
-  merges?: { source: string; target: string }[];
+  merges?: { source: string; target: string }[] | null;
 }
 
 /**
@@ -169,14 +169,14 @@ export interface MatchResult {
   decision: "auto_link" | "review" | "non_match";
   fields: {
     field: string;
-    similarity: number | null;
+    similarity?: number | null;
     weight: number;
     note: string;
   }[];
-  deterministic: string | null;
+  deterministic?: string | null;
   conflicts: string[];
   /** The same reasons as codes, in the same order (matcher 0.3.0); absent from an older API. */
-  conflict_codes?: ConflictCode[];
+  conflict_codes?: ConflictCode[] | null;
 }
 
 /** An existing patient the new record may duplicate, with the matcher's explanation. */
@@ -503,12 +503,12 @@ const MATCH = {
   fields: list(
     object<MatchResult["fields"][number]>({
       field: text,
-      similarity: maybe(count) as Shape<number | null>,
+      similarity: maybe(count),
       weight: count,
       note: text,
     }),
   ),
-  deterministic: maybe(text) as Shape<string | null>,
+  deterministic: maybe(text),
   conflicts: list(text),
   conflict_codes: maybe(CONFLICT_CODES),
 };

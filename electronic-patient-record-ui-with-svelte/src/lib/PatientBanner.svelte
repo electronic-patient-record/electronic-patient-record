@@ -59,7 +59,7 @@
   const deathLine = $derived(bannerDeath(death));
   const needsLine = $derived(bannerAdjustments(adjustments));
   const allergyLine = $derived(
-    bannerAllergies(allergies, stored.site_time_zone),
+    bannerAllergies(allergies, stored.site_time_zone ?? undefined),
   );
 
   // The photo is fetched with the page's own call (so it carries the purpose of use) and shown from
@@ -99,7 +99,7 @@
   // this strip stays: whose record it is, what it must not be taken for, and allergies. Hidden from a screen reader,
   // which has the banner itself; and not shown at all on a large screen, where the banner stays.
   const strip = $derived({
-    allergies: stripAllergies(allergies, stored.site_time_zone),
+    allergies: stripAllergies(allergies, stored.site_time_zone ?? undefined),
     // A refusal stays in sight, as allergies do; so does a list that could not be read.
     refusals: refusalLine.show && refusalLine.loud ? refusalLine : null,
     flags: [
@@ -133,7 +133,7 @@
     p.identifiers.find((i) => i.system !== NATIONAL_NUMBER_SYSTEM),
   );
   const age = $derived.by(() => {
-    const a = ageOn(p.birth_date, asOf, stored.site_time_zone);
+    const a = ageOn(p.birth_date, asOf, stored.site_time_zone ?? undefined);
     if (!a) return TEXT.bannerNoBirthDate;
     if (a.months !== undefined)
       return TEXT.bannerAgeMonths.replace("{n}", String(a.months));

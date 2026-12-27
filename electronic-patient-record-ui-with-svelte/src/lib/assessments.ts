@@ -21,7 +21,7 @@ export interface Question {
   id: string;
   text: string;
   kind: "yes-no" | "choice";
-  choices?: string[];
+  choices?: string[] | null;
 }
 /** One version of a form. Empty approver and day: a draft. */
 export interface Form {
@@ -37,7 +37,7 @@ export interface StoredAnswer {
   question: string;
   text: string;
   value: Value;
-  absent_reason: string | null;
+  absent_reason?: string | null;
 }
 export interface StoredAssessment {
   id: string;
@@ -50,8 +50,8 @@ export interface StoredAssessment {
     version: number;
     title: string;
     approved: boolean;
-    approved_by: string | null;
-    approved_on: string | null;
+    approved_by?: string | null;
+    approved_on?: string | null;
     latest_version: number;
   };
   answers: StoredAnswer[];
@@ -67,7 +67,7 @@ export interface AssessmentList {
   assessments: StoredAssessment[];
 }
 
-const orNull = maybe(text) as Shape<string | null>;
+const orNull = maybe(text);
 const VALUE = either(either(flag, text), word(null)) as Shape<Value>;
 export const ASSESSMENTS = object<AssessmentList>({
   forms: list(

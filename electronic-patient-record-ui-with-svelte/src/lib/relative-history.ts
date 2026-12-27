@@ -60,14 +60,14 @@ export interface StoredRelative {
   patient_id: string;
   version: number;
   /** Security labels, as codes (EH-8). */
-  labels?: string[];
+  labels?: string[] | null;
   record: RelativeRecord;
 }
 
 export interface RelativeList {
   entries: StoredRelative[];
   completeness: "whole" | "partial" | "unstated";
-  withheld?: number;
+  withheld?: number | null;
 }
 
 /** What a record must be. */

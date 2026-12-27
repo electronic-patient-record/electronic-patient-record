@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-27 - Keep missing API values explicit in the chart (RV-26)
+
+Optional guards and response types now include null and absence. Removed casts that concealed missing values and updated callers including the compare page. The allergy regression covers both cases. **Not verified** with live patient data.
+
 ## 2026-12-27 - Keep Latin initials out of certain patient matches (RV-24)
 
 The matcher caps initial similarity before the automatic link decision. The service builds the local 0.13.0 source. Regression tests cover both orders and FHIR certain-only searches. The matcher suite and a 61-second fuzz run passed. **Not verified** in a container or with clinical data. No crate was published.

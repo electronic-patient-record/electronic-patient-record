@@ -45,7 +45,7 @@
       open = res.body.entries;
       limit = res.body.limit;
       more = res.body.more ?? open.length >= limit;
-      siteZone = res.body.site_time_zone;
+      siteZone = res.body.site_time_zone ?? undefined;
       void refreshReferralQueueCount();
     } else {
       open = null;

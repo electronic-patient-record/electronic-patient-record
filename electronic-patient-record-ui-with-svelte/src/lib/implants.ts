@@ -10,7 +10,6 @@ import {
   object,
   text,
   word,
-  type Shape,
 } from "./shape.js";
 import { ltr, TEXT } from "./i18n.js";
 
@@ -34,9 +33,9 @@ export type StoredImplant = {
   version: number;
   author: string;
   state: "stands" | "entered-in-error";
-  reason: string | null;
+  reason?: string | null;
   implant: Implant;
-  from_merged_record?: boolean;
+  from_merged_record?: boolean | null;
 };
 
 export type ImplantSummary = {
@@ -51,7 +50,7 @@ export type ImplantList = {
   summary: ImplantSummary;
 };
 
-const orNull = maybe(text) as Shape<string | null>;
+const orNull = maybe(text);
 /** An MRI status this page does not know is shown as the service gave it (`mriText`), never as safe. */
 export const IMPLANTS = object<ImplantList>({
   implants: list(

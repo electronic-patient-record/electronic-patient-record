@@ -1,6 +1,6 @@
 // The HL7 feed's health (service `feed_health.rs`, IH-8), as words for the admin screen. The state is given in words
 // and never by colour alone; no data is "unknown", never "healthy".
-import { object, list, text, count, word, maybe, type Shape } from "./shape.js";
+import { object, list, text, count, word, maybe } from "./shape.js";
 import { read } from "./api.js";
 import { siteWhenText } from "./access-log.js";
 import { TEXT } from "./i18n.js";
@@ -12,13 +12,16 @@ export type FeedHealth = {
   state: FeedState;
   window: "day" | "evening" | "weekend";
   reasons: string[];
-  since: string | null;
-  last_message_at: string | null;
+  since?: string | null;
+  last_message_at?: string | null;
   refusals_last_hour: number;
   open_refusals: number;
 };
 
-export type FeedHealthAnswer = { feeds: FeedHealth[]; site_time_zone?: string };
+export type FeedHealthAnswer = {
+  feeds: FeedHealth[];
+  site_time_zone?: string | null;
+};
 
 /** The lines that describe one feed, the state first. */
 export function healthLines(f: FeedHealth, siteZone?: string): string[] {
@@ -47,7 +50,7 @@ export function healthLines(f: FeedHealth, siteZone?: string): string[] {
   return lines;
 }
 
-const orNull = maybe(text) as Shape<string | null>;
+const orNull = maybe(text);
 const HEALTH = object<FeedHealthAnswer>({
   feeds: list(
     object<FeedHealth>({

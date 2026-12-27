@@ -43,7 +43,7 @@
       grants = res.body.grants;
       limit = res.body.limit ?? 50;
       more = res.body.more ?? grants.length >= limit;
-      siteZone = res.body.site_time_zone;
+      siteZone = res.body.site_time_zone ?? undefined;
     } else {
       grants = null;
       message = TEXT.error;

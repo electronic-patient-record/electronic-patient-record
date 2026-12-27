@@ -14,7 +14,6 @@ import {
   object,
   text,
   word,
-  type Shape,
 } from "./shape.js";
 import { ltr, TEXT } from "./i18n.js";
 
@@ -64,7 +63,7 @@ export type Answer =
       answer: "asserted";
       status: Exclude<Status, "withdrawn-in-error">;
       confirmed: boolean;
-      occurred: string | null;
+      occurred?: string | null;
       dates_differ: boolean;
       holds_contact: true;
     };
@@ -84,7 +83,7 @@ const ANSWER = either(
       "registered",
     ),
     confirmed: flag,
-    occurred: maybe(text) as Shape<string | null>,
+    occurred: maybe(text),
     dates_differ: flag,
     holds_contact: word(true),
   }),
@@ -133,7 +132,7 @@ export interface WaitingReport {
   version: number;
   reported_at: string;
   /** A drill or test record, not a real patient (EC-10). Absent from an older API. */
-  drill?: boolean;
+  drill?: boolean | null;
 }
 
 export interface DeathLoad {
@@ -288,7 +287,7 @@ export interface WaitingList {
   items: WaitingReport[];
   limit: number;
   more: boolean;
-  site_time_zone?: string;
+  site_time_zone?: string | null;
 }
 const WAITING = object<WaitingList>({
   items: list(

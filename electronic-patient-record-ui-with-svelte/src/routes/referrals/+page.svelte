@@ -41,8 +41,8 @@
       items = res.body.items;
       limit = res.body.limit;
       more = res.body.more ?? items.length >= limit;
-      untimed = res.body.untimed;
-      siteZone = res.body.site_time_zone;
+      untimed = res.body.untimed ?? undefined;
+      siteZone = res.body.site_time_zone ?? undefined;
       void refreshWorklistCount();
     } else {
       items = null;

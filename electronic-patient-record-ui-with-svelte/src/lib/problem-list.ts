@@ -43,7 +43,7 @@ export interface StoredProblem {
   patient_id: string;
   version: number;
   /** Security labels, as codes (EH-8). */
-  labels?: string[];
+  labels?: string[] | null;
   record: ProblemRecord;
 }
 
@@ -56,8 +56,8 @@ interface Causes {
 export interface ProblemList {
   entries: StoredProblem[];
   completeness: "whole" | "partial" | "unstated";
-  withheld?: number;
-  summary: { state: string; causes?: Causes };
+  withheld?: number | null;
+  summary: { state: string; causes?: Causes | null };
 }
 
 /** What a record must be. */

@@ -1,15 +1,6 @@
 // Break-the-glass grants that nobody has reviewed yet (RF-6, PI-10), as the API sends them.
 import { read } from "./api.js";
-import {
-  count,
-  flag,
-  list,
-  maybe,
-  object,
-  text,
-  word,
-  type Shape,
-} from "./shape.js";
+import { count, flag, list, maybe, object, text, word } from "./shape.js";
 
 /** One answer of a reviewer. "Not known" is an answer. */
 export type Answer = "yes" | "no" | "not-known";
@@ -39,20 +30,20 @@ export type Grant = {
     threat: "life" | "limb" | "neither" | "not-known";
     time_to_harm: "minutes" | "hours" | "days" | "not-known";
     can_be_asked: "yes" | "no" | "not-known";
-    asked_and_said: string | null;
+    asked_and_said?: string | null;
   } | null;
   granted_at: string;
   expires_at: string;
   /** Unreviewed for longer than the service's limit. Absent from an older API: not overdue. */
-  overdue?: boolean;
+  overdue?: boolean | null;
   /** A drill or test record, not a real patient (EC-10). Absent from an older API. */
-  drill?: boolean;
+  drill?: boolean | null;
 };
 export type GrantList = {
   grants: Grant[];
-  limit?: number;
-  more?: boolean;
-  site_time_zone?: string;
+  limit?: number | null;
+  more?: boolean | null;
+  site_time_zone?: string | null;
 };
 type Emergency = NonNullable<Grant["emergency"]>;
 
@@ -82,7 +73,7 @@ const GRANTS = object<GrantList>({
             "no",
             "not-known",
           ),
-          asked_and_said: maybe(text) as Shape<string | null>,
+          asked_and_said: maybe(text),
         }),
       ),
       granted_at: text,

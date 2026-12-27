@@ -104,7 +104,7 @@ export interface ConsentRecord {
   provisions: Provision[];
   period?: Period | null;
   /** For a refusal: whether the patient was told that staff who treat them can still write (DR-13). Absent: not said. */
-  writing_explained?: "yes" | "no" | "not-said";
+  writing_explained?: "yes" | "no" | "not-said" | null;
 }
 
 export interface StoredConsent {

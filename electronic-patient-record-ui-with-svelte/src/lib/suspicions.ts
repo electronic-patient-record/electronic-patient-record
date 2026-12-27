@@ -18,7 +18,6 @@ import {
   object,
   text,
   word,
-  type Shape,
 } from "./shape.js";
 import { PRIORITY, type Priority } from "./referrals.js";
 import { siteInput, typedInstant } from "./vitals.js";
@@ -43,20 +42,25 @@ export interface Plan {
   clock_start: string;
   time_zone: string;
   priority: Priority;
-  instruction: string | null;
+  instruction?: string | null;
   targets: Due[];
-  no_target_reason: string | null;
-  subtype: { scheme: string; title: string; code: string; name: string } | null;
+  no_target_reason?: string | null;
+  subtype?: {
+    scheme: string;
+    title: string;
+    code: string;
+    name: string;
+  } | null;
   /** Absent from an older API. */
-  rule_source?: RuleSource;
+  rule_source?: RuleSource | null;
 }
 
 export interface Suspicion {
   condition: string;
-  subtype?: { scheme: string; code: string };
+  subtype?: { scheme: string; code: string } | null;
   point_of_suspicion: string;
   patient_told: "told" | "not-told";
-  instruction?: string;
+  instruction?: string | null;
 }
 
 export interface StoredSuspicion {
@@ -67,19 +71,19 @@ export interface StoredSuspicion {
 
 export interface Outcome {
   kind: OutcomeKind;
-  diagnosis?: string;
-  by?: string;
+  diagnosis?: string | null;
+  by?: string | null;
   detail: string;
 }
 
 export interface SuspicionHistory {
-  current: StoredSuspicion | null;
+  current?: StoredSuspicion | null;
   open: boolean;
-  outcome: { seq: number; outcome: Outcome } | null;
+  outcome?: { seq: number; outcome: Outcome } | null;
   outcomes_in_error: unknown[];
 }
 
-const orNull = maybe(text) as Shape<string | null>;
+const orNull = maybe(text);
 const PLAN = object<Plan>({
   pathway: text,
   version: count,
@@ -102,10 +106,10 @@ const PLAN = object<Plan>({
       code: text,
       name: text,
     }),
-  ) as Shape<Plan["subtype"]>,
+  ),
   rule_source: maybe(RULE_SOURCE),
 });
-const HISTORY = object<SuspicionHistory & { pathways?: Pathway[] }>({
+const HISTORY = object<SuspicionHistory & { pathways?: Pathway[] | null }>({
   current: maybe(
     object<StoredSuspicion>({
       version: count,
@@ -123,7 +127,7 @@ const HISTORY = object<SuspicionHistory & { pathways?: Pathway[] }>({
       }),
       plan: PLAN,
     }),
-  ) as Shape<StoredSuspicion | null>,
+  ),
   open: flag,
   outcome: maybe(
     object<NonNullable<SuspicionHistory["outcome"]>>({
@@ -135,7 +139,7 @@ const HISTORY = object<SuspicionHistory & { pathways?: Pathway[] }>({
         detail: text,
       }),
     }),
-  ) as Shape<SuspicionHistory["outcome"]>,
+  ),
   outcomes_in_error: list(anything),
   pathways: maybe(
     list(
@@ -224,12 +228,12 @@ export interface Pathway {
   version: number;
   title: string;
   approved_by: string;
-  approved_on?: string;
+  approved_on?: string | null;
   /** Where it comes from (OM-1). Absent from an older API. */
-  source?: RuleAttributes;
-  priority?: Priority;
+  source?: RuleAttributes | null;
+  priority?: Priority | null;
   needs_agreement: boolean;
-  instruction?: string;
+  instruction?: string | null;
   band: { id: string; text: string; needs_result: boolean }[];
   factor: { id: string; text: string }[];
   subtypes?: {
@@ -237,7 +241,7 @@ export interface Pathway {
     title: string;
     required: boolean;
     code: { code: string; name: string }[];
-  };
+  } | null;
 }
 
 /** What the raise form holds; an empty string is "not chosen". */
@@ -445,11 +449,11 @@ export function buildAmendment(
 
 /** Where a pathway on offer comes from, with its approval; undefined when the service does not say. */
 export function pathwaySource(p: Pathway): RuleSource | undefined {
-  return (
-    p.source && {
-      ...p.source,
-      approved_by: p.approved_by.trim() || null,
-      approved_on: p.approved_on?.trim() || null,
-    }
-  );
+  return p.source
+    ? {
+        ...p.source,
+        approved_by: p.approved_by.trim() || null,
+        approved_on: p.approved_on?.trim() || null,
+      }
+    : undefined;
 }

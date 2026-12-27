@@ -59,7 +59,7 @@ export interface AmendmentView {
     extension?: string | null;
     state: State;
   };
-  notice: Notice | null;
+  notice?: Notice | null;
   due: string;
   overdue: boolean;
 }
@@ -228,7 +228,7 @@ const AMENDMENTS = object<{ amendments: AmendmentView[] }>({
         extension: maybe(text),
         state: REQUEST_STATE,
       }),
-      notice: maybe(NOTICE) as Shape<Notice | null>,
+      notice: maybe(NOTICE),
       due: text,
       overdue: flag,
     }),

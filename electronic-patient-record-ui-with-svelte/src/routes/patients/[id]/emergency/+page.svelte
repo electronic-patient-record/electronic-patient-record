@@ -183,7 +183,7 @@
       <DataAge
         lastRead={loadedAt}
         failed={againFailed}
-        zone={stored.site_time_zone}
+        zone={stored.site_time_zone ?? undefined}
         busy={busy.on}
         onagain={() => void busy.run(() => load(true))}
       />
@@ -264,7 +264,7 @@
                   {(TEXT.emHow as Record<string, string>)[x.withdrawal.how]}
                   · {x.withdrawal.noticed_by} · {siteWhenText(
                     x.withdrawal.at,
-                    stored.site_time_zone,
+                    stored.site_time_zone ?? undefined,
                   )}
                 </dd>
               {/if}

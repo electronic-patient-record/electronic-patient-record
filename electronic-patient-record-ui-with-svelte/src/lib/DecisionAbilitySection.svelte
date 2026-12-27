@@ -276,7 +276,7 @@
               · {(TEXT.daDecidesWords as Record<string, string>)[
                 r.judgement.decides
               ]}
-              · {ageText(r.age_minutes)} · {r.judgement.by}
+              · {ageText(r.age_minutes ?? null)} · {r.judgement.by}
               · {TEXT.daBecause}: {r.judgement.because}
               {#if r.from_merged_record}· {TEXT.refusalFromMerged}{/if}
               <WrittenUnseen of={r} />

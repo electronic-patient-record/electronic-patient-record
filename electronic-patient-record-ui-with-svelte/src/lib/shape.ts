@@ -24,10 +24,10 @@ export const word = <T extends string | boolean | null>(
 export const anyWord = <T extends string>(): Shape<T> => text as Shape<T>;
 
 /** Absent, or null, or of this shape. The service leaves out or nulls what is not recorded. */
-export const maybe = <T>(shape: Shape<T>): Shape<T | undefined> =>
-  ((v: unknown) => v === undefined || v === null || shape(v)) as Shape<
-    T | undefined
-  >;
+export const maybe =
+  <T>(shape: Shape<T>): Shape<T | null | undefined> =>
+  (v): v is T | null | undefined =>
+    v === undefined || v === null || shape(v);
 
 export const list = <T>(shape: Shape<T>): Shape<T[]> =>
   ((v: unknown) => Array.isArray(v) && v.every(shape)) as Shape<T[]>;

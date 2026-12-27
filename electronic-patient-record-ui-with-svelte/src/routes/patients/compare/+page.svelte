@@ -128,7 +128,7 @@
           <tr role="row">
             <td role="cell" data-label={TEXT.field}>{f.field}</td>
             <td role="cell" data-label={TEXT.similarity}>
-              {f.similarity === null
+              {f.similarity == null
                 ? TEXT.notAvailable
                 : f.similarity.toFixed(2)}
             </td>

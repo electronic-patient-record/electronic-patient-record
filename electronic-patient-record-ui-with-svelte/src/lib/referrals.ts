@@ -39,7 +39,7 @@ export interface NextEvent {
   by: "referrer" | "recipient";
   needs_note: boolean;
   /** For a missed appointment: the deployment's reasons, one of which must be given (XP-15). */
-  reasons?: { code: string; words: string }[];
+  reasons?: { code: string; words: string }[] | null;
 }
 
 export interface StoredReferral {
@@ -58,7 +58,7 @@ export interface StoredReferral {
     late_entry?: LateEntry | null;
   };
   /** What happened last. `missed` is why an appointment was missed; absent on one recorded before it was asked for. */
-  last_event?: { missed?: { code: string; words: string } | null };
+  last_event?: { missed?: { code: string; words: string } | null } | null;
   next: NextEvent[];
 }
 

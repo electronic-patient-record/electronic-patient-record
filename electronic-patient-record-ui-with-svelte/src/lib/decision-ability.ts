@@ -3,16 +3,7 @@
 // the service's source, so a change there is not shown in English on a Welsh page in silence.
 
 import { call } from "./api.js";
-import {
-  count,
-  flag,
-  list,
-  maybe,
-  object,
-  text,
-  word,
-  type Shape,
-} from "./shape.js";
+import { count, flag, list, maybe, object, text, word } from "./shape.js";
 import type { Strings } from "./i18n.js";
 
 export const GAP_KEYS = {
@@ -48,7 +39,7 @@ export interface Judgement {
   communicates: Communicates;
   decides: Decides;
   help_given: Help[];
-  help_words?: string;
+  help_words?: string | null;
   because: string;
   by: string;
 }
@@ -57,7 +48,7 @@ export interface Listed {
   version: number;
   state: "recorded" | "entered-in-error";
   judgement: Judgement;
-  age_minutes: number | null;
+  age_minutes?: number | null;
   gaps: string[];
   from_merged_record: boolean;
 }
@@ -95,7 +86,7 @@ const JUDGEMENTS = object<{ judgements: Listed[]; disputed: string[] }>({
         because: text,
         by: text,
       }),
-      age_minutes: maybe(count) as Shape<number | null>,
+      age_minutes: maybe(count),
       gaps: list(text),
       from_merged_record: flag,
     }),

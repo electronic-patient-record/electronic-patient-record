@@ -10,16 +10,7 @@ import {
   type LateSource,
 } from "./allergies.js";
 import { call, mayWrite, read } from "./api.js";
-import {
-  count,
-  flag,
-  list,
-  maybe,
-  object,
-  text,
-  word,
-  type Shape,
-} from "./shape.js";
+import { count, flag, list, maybe, object, text, word } from "./shape.js";
 import { ltr, TEXT } from "./i18n.js";
 
 /** One need whose check is overdue (`GET /api/overdue-reviews`): a pointer, with no code, note or reason. */
@@ -30,7 +21,7 @@ export interface OverdueReview {
   review_by: string;
   contact_held: boolean;
   /** A drill or test record, not a real patient (EC-10). Absent from an older API. */
-  drill?: boolean;
+  drill?: boolean | null;
 }
 
 /** The catalogue, by category. `tests/unit/adjustments.test.ts` fails if it differs from the service's. */
@@ -73,9 +64,9 @@ export interface StoredAdjustment {
   recorded_at: string;
   adjustment: {
     code: string;
-    note: string | null;
+    note?: string | null;
     status: "active" | "ended";
-    review_by: string | null;
+    review_by?: string | null;
     reason: string;
     late_entry?: LateEntry | null;
   };
@@ -85,7 +76,7 @@ export interface StoredAdjustment {
   overdue: boolean;
 }
 
-const orNull = maybe(text) as Shape<string | null>;
+const orNull = maybe(text);
 export interface AdjustmentList {
   adjustments: StoredAdjustment[];
 }

@@ -10,14 +10,14 @@ export interface Asked {
     risks: Known;
     benefits: Known;
     alternatives: Known;
-    language?: string;
-    helped_by?: string;
+    language?: string | null;
+    helped_by?: string | null;
   };
-  refused?: string;
-  accepted?: string;
+  refused?: string | null;
+  accepted?: string | null;
   told_may_change_mind: Known;
   in_private: Known;
-  with_whom?: string;
+  with_whom?: string | null;
   leaving_against_advice: boolean;
   written: Known;
   signed: Known;
@@ -39,9 +39,9 @@ export interface InForce {
   id: string;
   place: string;
   law_as_of: string;
-  lawyer?: string;
-  clinician?: string;
-  reviewed_on?: string;
+  lawyer?: string | null;
+  clinician?: string | null;
+  reviewed_on?: string | null;
   review: "unreviewed" | "lapsed" | "current";
 }
 

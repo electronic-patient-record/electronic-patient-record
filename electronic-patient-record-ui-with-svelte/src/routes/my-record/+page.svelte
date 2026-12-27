@@ -197,7 +197,7 @@
     else if (res.status === 200)
       logs[id] = {
         entries: [...prior, ...res.body.entries],
-        next: res.body.next,
+        next: res.body.next ?? null,
         message: null,
       };
     else logs[id] = { entries: prior, next: null, message: TEXT.error };
@@ -312,7 +312,7 @@
       {#if entry.relationship === "proxy"}<p>{TEXT.myRecordProxy}</p>{/if}
       <AdjustmentsSection
         patientId={entry.patient.id}
-        siteZone={entry.patient.site_time_zone}
+        siteZone={entry.patient.site_time_zone ?? undefined}
         load={needsById[entry.patient.id] ?? null}
         purpose="patient-access"
         own={entry.relationship === "self"}

@@ -2,7 +2,7 @@
 // result changed since is not signed. This file only orders and words what it says. No flag is never "normal".
 import { call } from "./api.js";
 import { ltr, TEXT } from "./i18n.js";
-import { count, list, maybe, object, text, word, type Shape } from "./shape.js";
+import { count, list, maybe, object, text, word } from "./shape.js";
 
 export type Interpretation = "normal" | "abnormal" | "critical";
 export type SignOffState =
@@ -24,26 +24,26 @@ export type StoredResult = {
   id: string;
   patient_id: string;
   version: number;
-  reason: string | null;
+  reason?: string | null;
   result: ResultRecord;
 };
 
 export type ResultView = {
   current: StoredResult;
   sign_off: SignOffState;
-  last_sign_off: {
+  last_sign_off?: {
     version: number;
     signed_by: string;
     signed_at: string;
   } | null;
-  signed_version: StoredResult | null;
+  signed_version?: StoredResult | null;
 };
 
 const STORED = object<StoredResult>({
   id: text,
   patient_id: text,
   version: count,
-  reason: maybe(text) as Shape<string | null>,
+  reason: maybe(text),
   result: object<ResultRecord>({
     test: text,
     value: maybe(text),
@@ -77,8 +77,8 @@ export const RESULTS = object<{ results: ResultView[] }>({
       ),
       last_sign_off: maybe(
         object({ version: count, signed_by: text, signed_at: text }),
-      ) as Shape<ResultView["last_sign_off"]>,
-      signed_version: maybe(STORED) as Shape<StoredResult | null>,
+      ),
+      signed_version: maybe(STORED),
     }),
   ),
 });

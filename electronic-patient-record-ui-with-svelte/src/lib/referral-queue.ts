@@ -1,15 +1,6 @@
 // The work queue for inbound referral messages that matched no referral (service `referral_unmatched.rs`,
 // PC-2, hazard H-044): the API's entries as text. The list never carries the message; one read does.
-import {
-  object,
-  list,
-  text,
-  count,
-  flag,
-  word,
-  maybe,
-  type Shape,
-} from "./shape.js";
+import { object, list, text, count, flag, word, maybe } from "./shape.js";
 import { read } from "./api.js";
 import { siteWhenText } from "./access-log.js";
 import { TEXT } from "./i18n.js";
@@ -18,7 +9,7 @@ export type Cleared = {
   cleared_by: string;
   cleared_at: string;
   how: "matched" | "dismissed";
-  referral_id: string | null;
+  referral_id?: string | null;
   reason: string;
 };
 
@@ -27,12 +18,12 @@ export type QueueEntry = {
   received_at: string;
   agent: string;
   kind: "no-id" | "unknown-id" | "refused-by-table";
-  referral_ref: string | null;
-  event: string | null;
+  referral_ref?: string | null;
+  event?: string | null;
   reasons: string[];
   note?: string | null;
   message?: string | null;
-  cleared: Cleared | null;
+  cleared?: Cleared | null;
 };
 
 export const HOWS = ["dismissed", "matched"] as const;
@@ -63,7 +54,7 @@ export function clearBody(
   return { how, reason: why };
 }
 
-const orNull = maybe(text) as Shape<string | null>;
+const orNull = maybe(text);
 const ENTRY = object<QueueEntry>({
   id: text,
   received_at: text,
@@ -82,13 +73,13 @@ const ENTRY = object<QueueEntry>({
       referral_id: orNull,
       reason: text,
     }),
-  ) as Shape<Cleared | null>,
+  ),
 });
 export type QueueList = {
   entries: QueueEntry[];
   limit: number;
-  more?: boolean;
-  site_time_zone?: string;
+  more?: boolean | null;
+  site_time_zone?: string | null;
 };
 export const loadReferralQueue = () =>
   read(

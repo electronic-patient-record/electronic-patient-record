@@ -1,14 +1,5 @@
 // The patient-visible access log (SE-6): the API's entries, turned into a sentence.
-import {
-  object,
-  list,
-  text,
-  count,
-  flag,
-  word,
-  maybe,
-  type Shape,
-} from "./shape.js";
+import { object, list, text, count, flag, word, maybe } from "./shape.js";
 import { read } from "./api.js";
 import { ltr, TEXT } from "./i18n.js";
 
@@ -16,16 +7,16 @@ export type LogEntry = {
   id: number;
   at: string;
   by: "you" | "staff";
-  roles?: string[];
-  organisations?: string[];
+  roles?: string[] | null;
+  organisations?: string[] | null;
   did: string;
   what: string;
   refused: boolean;
-  purpose: string | null;
+  purpose?: string | null;
   break_glass: boolean;
 };
 
-export type LogPage = { entries: LogEntry[]; next: number | null };
+export type LogPage = { entries: LogEntry[]; next?: number | null };
 
 // Read at each call, not at module load, so the words follow the reader's locale (`i18n.ts`).
 const did = (): Record<string, string> => TEXT.accessLogDid;
@@ -247,11 +238,11 @@ const LOG_PAGE = object<LogPage>({
       did: text,
       what: text,
       refused: flag,
-      purpose: maybe(text) as Shape<string | null>,
+      purpose: maybe(text),
       break_glass: flag,
     }),
   ),
-  next: maybe(count) as Shape<number | null>,
+  next: maybe(count),
 });
 /** One page of the patient's own access log; `query` is a filter's query string, with its question mark, or empty. */
 export const loadLogPage = (patientId: string, query: string) =>

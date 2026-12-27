@@ -14,10 +14,10 @@ export interface View {
 }
 export interface Speaker {
   role: Role;
-  name?: string;
-  paper?: Paper;
-  seen_by?: string;
-  covers?: string;
+  name?: string | null;
+  paper?: Paper | null;
+  seen_by?: string | null;
+  covers?: string | null;
   views: View[];
   late_entry?: LateEntry | null;
 }

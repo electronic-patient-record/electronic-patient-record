@@ -79,7 +79,9 @@
 
   const zone = $derived(stored?.site_time_zone ?? "UTC");
   const entryZone = $derived(
-    stored?.site_time_zone_set ? stored.site_time_zone : undefined,
+    stored?.site_time_zone_set
+      ? (stored.site_time_zone ?? undefined)
+      : undefined,
   );
 
   // An answer for another patient (CQ-6, H-016), or for a time asked before, is dropped.

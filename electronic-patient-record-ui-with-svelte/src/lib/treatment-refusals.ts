@@ -20,35 +20,35 @@ import { TEXT } from "./i18n.js";
 export interface ListedRefusal {
   id: string;
   /** The version on screen, for a change (a 409 when another came first). */
-  version?: number;
+  version?: number | null;
   from_merged_record: boolean;
   refusal: {
     treatment: string;
     state: "stands" | "doubted" | "withdrawn" | "entered-in-error";
     identity: "certain" | "uncertain";
     // What the emergency sheet shows; the banner needs none of it.
-    kind?: Kind;
-    accepts?: string;
-    circumstances?: string;
-    if_life_at_risk?: "yes" | "no" | "not-stated";
+    kind?: Kind | null;
+    accepts?: string | null;
+    circumstances?: string | null;
+    if_life_at_risk?: "yes" | "no" | "not-stated" | null;
     form?: {
       written: Known;
       signed: Known;
       witnessed: Known;
-      witnesses?: number;
+      witnesses?: number | null;
       seen: "original" | "copy" | "not-seen";
-      kept?: string;
-    };
-    made_on?: string;
-    confirmed_on?: string;
-    said_by?: SaidBy;
-    power_seen?: Known;
-    doubt?: string;
+      kept?: string | null;
+    } | null;
+    made_on?: string | null;
+    confirmed_on?: string | null;
+    said_by?: SaidBy | null;
+    power_seen?: Known | null;
+    doubt?: string | null;
     withdrawal?: {
       how: "spoken" | "written" | "conduct";
       noticed_by: string;
       at: string;
-    };
+    } | null;
     late_entry?: LateEntry | null;
   };
 }

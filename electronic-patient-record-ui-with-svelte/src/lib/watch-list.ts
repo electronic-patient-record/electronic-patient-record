@@ -3,16 +3,7 @@
 // this file holds no copy of either. An entry always has a reason.
 import { LATE_ENTRY, type LateEntry } from "./allergies.js";
 import { call, mayWrite, read } from "./api.js";
-import {
-  count,
-  list,
-  maybe,
-  object,
-  text,
-  word,
-  type Shape,
-  flag,
-} from "./shape.js";
+import { count, list, maybe, object, text, word, flag } from "./shape.js";
 
 export type WatchState = "active" | "ended" | "lapsed";
 
@@ -25,13 +16,13 @@ export interface WatchEntry {
   recorded_at: string;
   state: WatchState;
   reason: string;
-  until: string | null;
-  end_reason: string | null;
+  until?: string | null;
+  end_reason?: string | null;
   /** When the owner decided on it, if it was added later (CA-9); `since` is when it was added. */
   late_entry?: LateEntry | null;
 }
 
-const orNull = maybe(text) as Shape<string | null>;
+const orNull = maybe(text);
 const ENTRIES = object<{ entries: WatchEntry[] }>({
   entries: list(
     object<WatchEntry>({
@@ -97,9 +88,9 @@ export interface Pointer {
   version: number;
   patient_id: string;
   since: string;
-  until: string | null;
+  until?: string | null;
   /** A drill or test record, not a real patient (EC-10). Absent from an older API. */
-  drill?: boolean;
+  drill?: boolean | null;
 }
 export interface OwnWatchList {
   items: Pointer[];

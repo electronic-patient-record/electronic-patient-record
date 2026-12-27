@@ -1,14 +1,5 @@
 // The work queue for refused HL7 messages (service `feed_queue.rs`): the API's entries as text.
-import {
-  object,
-  list,
-  text,
-  count,
-  flag,
-  word,
-  maybe,
-  type Shape,
-} from "./shape.js";
+import { object, list, text, count, flag, word, maybe } from "./shape.js";
 import { read } from "./api.js";
 import { siteWhenText } from "./access-log.js";
 import { TEXT } from "./i18n.js";
@@ -24,13 +15,13 @@ export type Refusal = {
   id: string;
   received_at: string;
   agent: string;
-  peer: string | null;
+  peer?: string | null;
   event: string;
   control_id: string;
   kind: "unsupported" | "conflict";
   reasons: string[];
   message?: string | null;
-  resolution: Resolution | null;
+  resolution?: Resolution | null;
 };
 
 export const OUTCOMES = ["handled", "dismissed"] as const;
@@ -76,7 +67,7 @@ const REFUSAL = object<Refusal>({
   id: text,
   received_at: text,
   agent: text,
-  peer: maybe(text) as Shape<string | null>,
+  peer: maybe(text),
   event: text,
   control_id: text,
   kind: word<Refusal["kind"]>("unsupported", "conflict"),
@@ -89,13 +80,13 @@ const REFUSAL = object<Refusal>({
       outcome: word<Outcome>("handled", "dismissed"),
       reason: text,
     }),
-  ) as Shape<Resolution | null>,
+  ),
 });
 export type RefusalList = {
   refusals: Refusal[];
   limit: number;
-  more?: boolean;
-  site_time_zone?: string;
+  more?: boolean | null;
+  site_time_zone?: string | null;
 };
 export const loadFeedRefusals = () =>
   read(

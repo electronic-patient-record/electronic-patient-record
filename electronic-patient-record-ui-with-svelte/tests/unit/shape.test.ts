@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { loadConsents, loadRelationships } from "../../src/lib/access";
 import { loadLogPage } from "../../src/lib/access-log";
 import { loadAggregates } from "../../src/lib/aggregates";
@@ -508,8 +508,28 @@ describe("what a clinical read must be (CQ-32)", () => {
   });
 });
 
+it("keeps null and absence in the type of a checked optional value", () => {
+  const optional = maybe(text);
+  for (const value of [null, undefined, "known"] as unknown[]) {
+    expect(optional(value)).toBe(true);
+    if (optional(value)) {
+      expectTypeOf(value).toEqualTypeOf<string | null | undefined>();
+    }
+  }
+  expect(optional(false)).toBe(false);
+});
+
 describe("call with a shape", () => {
-  const shape = object<{ a: string; b?: string[] }>({
+  it("keeps a missing allergy statement distinct from a declaration of no allergies", async () => {
+    for (const statement of [null, undefined]) {
+      answer({ allergies: [], statement, summary: { state: "not-recorded" } });
+      const { data } = await loadAllergies("patient");
+      expect(data?.statement).toBe(statement);
+      expect(data?.summary.state).toBe("not-recorded");
+    }
+  });
+
+  const shape = object<{ a: string; b?: string[] | null }>({
     a: text,
     b: maybe(list(text)),
   });

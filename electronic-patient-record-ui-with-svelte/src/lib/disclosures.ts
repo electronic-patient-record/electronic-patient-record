@@ -74,7 +74,7 @@ export interface DueDisclosure {
   review_on: string;
   told: "no" | "not-yet";
   /** A drill or test record, not a real patient (EC-10). Absent from an older API. */
-  drill?: boolean;
+  drill?: boolean | null;
 }
 export interface DueList {
   items: DueDisclosure[];

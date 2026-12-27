@@ -31,9 +31,9 @@ export type WorkItem = {
   why: "reply" | "no-response" | "no-outcome" | "open-suspicion";
   recorded_at: string;
   /** When the wait counts from: when it was made, for a request typed later (CA-9). */
-  waiting_since?: string;
+  waiting_since?: string | null;
   /** A drill or test record, not a real patient (EC-10). Absent from an older API. */
-  drill?: boolean;
+  drill?: boolean | null;
 };
 
 /** "Declined · 2026-10-21 09:00 UTC": what came back and when, or what has not and since when. */
@@ -76,9 +76,9 @@ export function acknowledgeBody(i: WorkItem): { version: number } {
 export type Worklist = {
   items: WorkItem[];
   limit: number;
-  more?: boolean;
-  untimed?: Untimed;
-  site_time_zone?: string;
+  more?: boolean | null;
+  untimed?: Untimed | null;
+  site_time_zone?: string | null;
 };
 const WORKLIST = object<Worklist>({
   items: list(

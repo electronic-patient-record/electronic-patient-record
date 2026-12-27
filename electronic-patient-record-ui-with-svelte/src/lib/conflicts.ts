@@ -107,7 +107,7 @@ export function conflictText(c: ConflictCode, locale: Locale): string | null {
  */
 export function conflictList(
   english: string[],
-  codes: ConflictCode[] | undefined,
+  codes: ConflictCode[] | null | undefined,
   locale: Locale,
 ): string[] {
   if (!codes || codes.length !== english.length) return english;
@@ -120,7 +120,7 @@ export function conflictList(
  * whole rather than a partial translation.
  */
 export function notSamePersonText(
-  codes: ConflictCode[] | undefined,
+  codes: ConflictCode[] | null | undefined,
   locale: Locale,
 ): string | null {
   if (!codes || codes.length === 0) return null;

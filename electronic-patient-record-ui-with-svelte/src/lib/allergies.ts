@@ -16,7 +16,6 @@ import {
   object,
   text,
   word,
-  type Shape,
 } from "./shape.js";
 import { TEXT } from "./i18n.js";
 import { NOTICE, typedInstant, type Notice } from "./vitals.js";
@@ -91,7 +90,7 @@ export type AllergySummary =
 
 export interface AllergyData {
   allergies: StoredAllergy[];
-  statement: {
+  statement?: {
     version: number;
     author: string;
     recorded_at: string;
@@ -99,7 +98,7 @@ export interface AllergyData {
   } | null;
   summary: AllergySummary;
   /** What a reader must be told about each allergy with an amendment request (RC-4), by id. */
-  amendment_notices?: Record<string, Notice[]>;
+  amendment_notices?: Record<string, Notice[]> | null;
 }
 
 /** A late entry's two facts; both are there or the entry is not one. */
@@ -142,7 +141,7 @@ export const ALLERGIES = object<AllergyData>({
       recorded_at: text,
       no_known_allergies: flag,
     }),
-  ) as Shape<AllergyData["statement"]>,
+  ),
   summary: either(
     either(
       object<Extract<AllergySummary, { state: "active" }>>({

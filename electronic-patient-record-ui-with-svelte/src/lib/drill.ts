@@ -2,5 +2,5 @@
 import { firstSentence, TEXT } from "./i18n.js";
 
 /** The page's title, after the words that say the record is a drill. No name is put in a title. */
-export const drillTitle = (title: string, drill?: boolean): string =>
+export const drillTitle = (title: string, drill?: boolean | null): string =>
   drill ? `${firstSentence(TEXT.bannerDrill)} · ${title}` : title;

@@ -4,7 +4,7 @@
   // is an older service's: nothing is said, as on the banner.
   import { firstSentence, TEXT } from "./i18n.js";
 
-  let { drill }: { drill?: boolean } = $props();
+  let { drill }: { drill?: boolean | null } = $props();
 </script>
 
 {#if drill}

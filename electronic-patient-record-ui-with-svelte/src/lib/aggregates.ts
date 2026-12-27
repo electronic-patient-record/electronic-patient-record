@@ -2,7 +2,7 @@
 // statutory and government returns and legal requirements. The API suppresses small counts and rounds the rest
 // (`electronic-patient-record-domain/src/aggregates.rs`); this module only reads what it sends. A suppressed count is
 // `null` and is never shown as zero. No runes and no `$app/*` imports, so unit tests can use it.
-import { object, list, text, count, maybe, type Shape } from "./shape.js";
+import { object, list, text, count, maybe } from "./shape.js";
 import { read } from "./api.js";
 
 /** The purpose the page declares: the only one the role may use. */
@@ -21,8 +21,8 @@ export type MeasureName = (typeof MEASURES)[number];
 
 export interface Measure {
   name: string;
-  value: number | null;
-  reason?: string;
+  value?: number | null;
+  reason?: string | null;
 }
 
 export interface AggregateReport {
@@ -56,7 +56,7 @@ const REPORT = object<AggregateReport>({
   measures: list(
     object<Measure>({
       name: text,
-      value: maybe(count) as Shape<number | null>,
+      value: maybe(count),
       reason: maybe(text),
     }),
   ),

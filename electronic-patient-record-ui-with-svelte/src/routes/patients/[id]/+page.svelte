@@ -56,7 +56,9 @@
   let stored = $state<Stored | null>(null);
   // The zone a typed time is read in: only one the operator set. An API that does not say is treated as none (CQ-48).
   const entryZone = $derived(
-    stored?.site_time_zone_set ? stored.site_time_zone : undefined,
+    stored?.site_time_zone_set
+      ? (stored.site_time_zone ?? undefined)
+      : undefined,
   );
   // The patient the sections are for. A background look replaces `stored` whole; read through this, a section is
   // told of a change only when the patient changes, so the same patient starts no form and no list again (CQ-67).
@@ -524,7 +526,7 @@
     <AdjustmentsSection
       {entryZone}
       patientId={storedId}
-      siteZone={stored.site_time_zone}
+      siteZone={stored.site_time_zone ?? undefined}
       load={adjustments}
       onchange={reloadAdjustments}
     />
@@ -546,7 +548,7 @@
       <p role="status">
         {TEXT.glassOpened.replace(
           "{until}",
-          siteWhenText(glassUntil, stored.site_time_zone),
+          siteWhenText(glassUntil, stored.site_time_zone ?? undefined),
         )}
       </p>
     {/if}
@@ -562,7 +564,7 @@
       {entryZone}
       patientId={storedId}
       {refresh}
-      siteZone={stored.site_time_zone}
+      siteZone={stored.site_time_zone ?? undefined}
     />
     <DecisionAbilitySection {entryZone} patientId={storedId} {refresh} />
     <SpeakersSection {entryZone} patientId={storedId} {refresh} />
@@ -602,7 +604,7 @@
       <MergeSection
         patientId={storedId}
         replaces={stored.replaces ?? []}
-        merges={stored.merges}
+        merges={stored.merges ?? undefined}
         onchange={load}
       />
     {/if}
@@ -652,7 +654,7 @@
       {entryZone}
       patientId={storedId}
       {refresh}
-      siteZone={stored.site_time_zone}
+      siteZone={stored.site_time_zone ?? undefined}
     />
   {/if}
 {/if}
