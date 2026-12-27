@@ -52,6 +52,14 @@ Conventions:
 
 ---
 
+## Handoff 2026-12-27
+
+**Published and checked.** RV-24 through RV-38 are fixed on main. The 27 local smoke gates and 37 targeted PostgreSQL tests passed. The matcher 0.13.0, domain 0.9.0 and service 0.9.0 checksums were verified on crates.io. The public website was rebuilt and verified at `49195da`. Synthetic data only.
+
+**Finish the 0.9.0 release.** At handoff the latest GitHub release was v0.8.0. The [main CI run](https://github.com/electronic-patient-record/electronic-patient-record/actions/runs/52107329749) still had Rust CodeQL and the Podman image build running. A new push supersedes it. Check the newest run on main, resolve any failures, and run `scripts/require-ci-ok.sh` with the exact release SHA and GH_REPO set before signing and pushing v0.9.0. Follow the [release checklist](operations/release/checklist.md). Verify the GitHub release, conformance report, SBOMs, attestations, both architectures and startup of both images by digest. No clinical deployment target is configured.
+
+**Dependency follow-up.** HO-13 covers both open JWT alerts. HO-14 covers the incompatible FHIR and TypeScript upgrades and Dependabot's blocked Fedora registry access. The HL7 update superseded PR #41. CP-7 and CP-8 track registry, signing and distribution follow-ups. There are no Homebrew or WinGet packages here.
+
 ## Handoff 2026-12-25
 
 **Where things stand.** 0.6.0 is out, from `33d334388` (CI green): service and domain 0.6.0 on crates.io, tag `v0.6.0`, the GitHub
