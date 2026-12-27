@@ -2746,3 +2746,25 @@ Derived from [`spec/containerization-with-podman/index.md`](spec/containerizatio
 - [x] **CP-5** Hardened smoke tests (`smoke-image.sh`, `smoke-ui-image.sh`), pinned Trivy scanning (`trivy.sh`, `scan-image.sh`, `check-vuln-scan.py`, `rescan-released-images.sh`), portable OCI bundle/provenance/SSH signing (`release-bundle.sh`), policy gate (`docs-containers.sh`), and governance inventories (`governance/container-dependencies.csv`, `governance/container-vulnerability-exceptions.csv`).
 - [ ] **CP-6** Run air-gapped rebuild with a cached AlmaLinux/Fedora RPM mirror and verify cross-host OCI bundle transfer on a second host.
 - [ ] **CP-7** Configure repository variable `EPR_RESCAN_IMAGES`, optional `EPR_RELEASE_REGISTRY` (e.g. self-hosted `zot`), and independent SSH signing key for automated release signing.
+
+## Review of 26 December 2026 and follow-up on 27 December (RV-24 to RV-38)
+
+The [code audit](docs/audits/2026-12-26.md) gives reproductions and checks for RV-24 and RV-29 to RV-38.
+The follow-up found RV-25 to RV-28. Two earlier regressions are already tracked and fixed under RV-1 (confirmation
+uses treatment) and RV-6 (a version conflict preserves the draft and original version), both in `9b363e2f7`.
+
+- [ ] **RV-24 (P0, clinical, H-001, H-094) — Keep initials out of certain matches.** Under a shared number, E and É alone must go to review in both orders and stay out of FHIR certain-only results. Preserve full names and complete single-character non-Latin names.
+- [ ] **RV-25 (P0, clinical) — Start a new entry after a confirmed retry.** Allergy and referral forms must clear and rotate their key on both 201 and 403 with `already_written: true`. Keep the draft and key on an unresolved request. Test a second, different submission in the same form.
+- [ ] **RV-26 (P1) — Make the optional-field type guard truthful.** Align `shape.ts` with its acceptance of null and undefined. Check the type and runtime behaviour of callers for both, including missing data on a chart.
+- [ ] **RV-27 (P1) — Track write outcomes independently of translated text.** Replace the global `doneWords` set with explicit per-message state. Test identical success and failure wording in two forms and a locale change. Editing must clear only a success.
+- [ ] **RV-28 (P2) — Bound work in middle-name confirmation.** Avoid repeated normalisation and quadratic rescans in `confirm.rs::says_given`. Measure long repeated prefixes and preserve whole-name boundaries, order, accents and negative cases.
+- [ ] **RV-29 (P1, clinical) — Refuse unsupported repeated FHIR filters.** Test both orders of repeated patient, family and status parameters through the router. Require a 400 OperationOutcome before lookup.
+- [ ] **RV-30 (P1, clinical) — Preserve oversized problem responses during translation.** Test both sides of the 1 MiB boundary with and without a known length. Preserve the complete oversized body, status and machine-readable fields.
+- [ ] **RV-31 (P1) — Check load failures before rounding.** Fail one bad read in 201, 14 failures in 1,000 mixed requests and one in 30,000 repeated reads. Allow exactly 1% mixed failures.
+- [ ] **RV-32 (P1) — Reject non-progressing load options.** Zero window or repeat must exit 2 before seeding. Keep zero warm-up valid.
+- [ ] **RV-33 (P1) — Measure the current chart request sequence.** Compare a browser trace with the harness, including treatment refusals and allergies after identity. Keep historical figures labelled and collect a fresh baseline.
+- [ ] **RV-34 (P1) — Honour the configured registry throughout release.** Verify login, digest, provenance, attestation, tags and release notes for both images against default and custom registries.
+- [ ] **RV-35 (P2) — Decode page-size keys consistently.** Test encoded, literal and mixed duplicate spellings of FHIR `_count` before pagination.
+- [ ] **RV-36 (P2) — Check timed registration responses.** Count a malformed 201 or missing patient id after successful seeding as a contract failure.
+- [ ] **RV-37 (P2) — Correct the mobile architecture diagram.** Show the API connection as planned until both scaffolds read from the service.
+- [ ] **RV-38 (P2) — Reconcile the service specification with mounted routes.** Check the outstanding-work list against FHIR Patient, metadata, search load scenarios and emergency access creation and review.
