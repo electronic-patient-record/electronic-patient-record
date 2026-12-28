@@ -2793,7 +2793,12 @@ async fn numbers_of_two_patients_on_one_message_wait_for_a_person_in_either_orde
         format!("{nhs}^^^NHS^NH"),
         format!("{shared}^^^SHARED"),
     ] {
-        for numbers in [format!("{mine}~{theirs}"), format!("{theirs}~{mine}")] {
+        for numbers in [
+            format!("{mine}~{theirs}"),
+            format!("{theirs}~{mine}"),
+            format!("{mine}~~{theirs}"),
+            format!("~{mine}~{theirs}"),
+        ] {
             let message = adt("A31", &tag("N"), "MRN", &family, &born, &death)
                 .replace("MRN^^^LOCAL", &numbers);
             let tried = adt_feed::dry_run(&db, &message, &who).await;
@@ -2817,6 +2822,31 @@ async fn numbers_of_two_patients_on_one_message_wait_for_a_person_in_either_orde
         holding(&db, format!("urn:hl7v2:OTHER|{other}")).await.len(),
         1
     );
+
+    // AC-14: neither a number over the limit nor a second PID can silently go missing.
+    let too_many = format!("{mine}{}{other}^^^OTHER", "~".repeat(20));
+    let long =
+        adt("A31", &tag("N"), "MRN", &family, &born, &death).replace("MRN^^^LOCAL", &too_many);
+    let two = adt("A31", &tag("N"), &first, &family, &born, "")
+        + &format!("PID|2||{other}^^^OTHER||JONES^SAM||19800314|M{death}\r");
+    for (message, reason) in [
+        (long, "more than 20 PID-3 repetitions"),
+        (two, "more than one PID segment"),
+    ] {
+        let tried = adt_feed::dry_run(&db, &message, &who).await;
+        assert_eq!(tried.would, "refused", "{tried:?}");
+        let ack = send(&mut s, &message).await.unwrap();
+        assert_eq!(code(&ack), "AR", "{ack}");
+        assert!(ack.contains("kept for review by a person"), "{ack}");
+        assert!(ack.contains(reason), "{ack}");
+        assert!(ack.contains("reports a death"), "{ack}");
+        assert!(!ack.contains(&first) && !ack.contains(&other), "{ack}");
+    }
+    let b = &holding(&db, format!("urn:hl7v2:OTHER|{other}")).await[0].id;
+    for id in [&a, b] {
+        assert_eq!(patients_store::current(&db, id).await.unwrap().version, 1);
+        assert!(death_store::list(&db, id).await.unwrap().is_empty());
+    }
 
     // A second number nobody holds is added to the one patient, and both then find them, in either order.
     let new = tag("d");

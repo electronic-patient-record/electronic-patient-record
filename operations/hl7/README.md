@@ -39,6 +39,8 @@ a renewed certificate needs a restart.
 
 ## What a message does
 
+- Send one PID segment with at most 20 PID-3 repetitions. Empty slots count towards that limit and leave later numbers
+  visible. More than one PID or more than 20 slots sends the whole message to review. No patient record changes.
 - It is matched on the identifiers it carries: the sender's own number (`urn:hl7v2:<assigning authority>`), and a valid national
   health number. All of them are looked up: one patient holding any is an **update**, none is a **new patient**. Numbers held
   by more than one patient, in whatever order, are refused and kept for a person (AC-1). A number that belongs to a record
@@ -56,8 +58,8 @@ a renewed certificate needs a restart.
   HL7's explicit `""` for a part that is on record, are refused and kept for a person. **No given name is lost because a
   message leaves it out (MN-5):** a message that says only "Robert" for James Robert keeps both, the rest of it is applied, and
   the audit row says `given_name_left_out`. One that gives another given name and fewer of them than the record holds ("Bob"), or
-  another family name with only a middle name, is refused and kept for a person. As many given names as the record holds is
-  the name said in full, and corrects it. Other names, telecom and addresses are added.
+  another family name with only a middle name, is refused and kept for a person. A complete set of given names can correct
+  the name. A matching Latin middle initial preserves the full middle name (MN-6). Other names, telecom and addresses are added.
 - A repeat of what is held writes nothing (`AA`, "unchanged"). Every message, accepted or refused, writes an audit row with
   the event, the control id and the result, never the message. The control id (MSH-10) is kept only as a keyed
   fingerprint of the feed and the id (IH-3), in the audit row, the work queue, the version history and the log, because

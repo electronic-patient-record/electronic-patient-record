@@ -209,8 +209,18 @@ fn reports_a_death(date: &str, indicator: &str) -> bool {
 /// as they can be: a message that cannot be applied still says what it reported (H-046).
 #[must_use]
 pub fn says_a_death(text: &str) -> bool {
-    er7::parse(text)
-        .is_ok_and(|message| reports_a_death(&get(&message, "PID-29"), &get(&message, "PID-30")))
+    er7::parse(text).is_ok_and(|message| any_pid_reports_death(&message))
+}
+
+/// Even when multiple patient segments make the message ambiguous, flag any death for review.
+fn any_pid_reports_death(message: &er7::Message) -> bool {
+    message.segments_named("PID").any(|pid| {
+        let value = |field| {
+            pid.first_value(field, 1, &message.separators)
+                .unwrap_or_default()
+        };
+        reports_a_death(&value(29), &value(30))
+    })
 }
 
 /// When the death happened, as far as PID-29 says. A date that cannot be read is not a reason to lose
@@ -230,7 +240,7 @@ fn death_occurred(date: &str) -> Occurred {
     }
 }
 
-/// Every repetition of a field, as long as at least one of `probe` components is present.
+/// Consecutive name or telecom repetitions, while at least one probed component is present.
 fn repetitions(message: &er7::Message, field: &str, probes: &[&str]) -> Vec<usize> {
     (1..=20)
         .take_while(|n| {
@@ -312,11 +322,18 @@ pub fn patient_from_adt(text: &str) -> Result<Inbound, Rejection> {
             HANDLED_EVENTS.join(", ")
         );
         // An A03 discharge for a death lands here: the death is not left unsaid (H-046).
-        if reports_a_death(&get(&message, "PID-29"), &get(&message, "PID-30")) {
+        if any_pid_reports_death(&message) {
             why = format!("{why}; {DEATH_NOT_APPLIED}");
         }
         return Err(Rejection::Unsupported(why));
     }
+    let invalid = |reason: String| {
+        let mut problems = vec![reason];
+        if any_pid_reports_death(&message) {
+            problems.push(DEATH_NOT_APPLIED.to_string());
+        }
+        Rejection::Invalid(problems)
+    };
     let mut warnings = Vec::new();
     // The dictionary's findings are advice here, but the HL7 layer must read the message: the acknowledgement is built
     // from that reading, so a message it cannot read would be stored and still answered `AE`, telling the sender it
@@ -324,16 +341,18 @@ pub fn patient_from_adt(text: &str) -> Result<Inbound, Rejection> {
     // (version ID), which used to be read as v2.5.
     match hl7::v2::parse(text) {
         Ok(m) => warnings.extend(m.validate().iter().map(|f| withhold_values(&f.to_string()))),
-        Err(e) => {
-            let mut problems = vec![withhold_values(&format!("hl7 v2: {e}"))];
-            if reports_a_death(&get(&message, "PID-29"), &get(&message, "PID-30")) {
-                problems.push(DEATH_NOT_APPLIED.to_string());
-            }
-            return Err(Rejection::Invalid(problems));
-        }
+        Err(e) => return Err(invalid(withhold_values(&format!("hl7 v2: {e}")))),
     }
-    if message.segment_at("PID", 1).is_none() {
-        return Err(Rejection::Invalid(vec!["no PID segment".into()]));
+    let pid = message
+        .segment("PID")
+        .ok_or_else(|| invalid("no PID segment".into()))?;
+    if message.segment_at("PID", 2).is_some() {
+        return Err(invalid("more than one PID segment".into()));
+    }
+    // A gap or a truncated list could hide another patient's number (AC-14, H-021).
+    let slots = pid.field(3).map_or(0, |field| field.repetitions.len());
+    if slots > 20 {
+        return Err(invalid("more than 20 PID-3 repetitions".into()));
     }
 
     let name_part_cleared = [".1", ".2", ".3"]
@@ -352,8 +371,11 @@ pub fn patient_from_adt(text: &str) -> Result<Inbound, Rejection> {
         .collect();
 
     let mut identifiers = Vec::new();
-    for n in repetitions(&message, "PID-3", &[".1"]) {
+    for n in 1..=slots {
         let value = get(&message, &format!("PID-3[{n}].1"));
+        if value.is_empty() {
+            continue;
+        }
         let authority = get(&message, &format!("PID-3[{n}].4.1"));
         let type_code = get(&message, &format!("PID-3[{n}].5"));
         // `NH` and `NHS` are the type code and assigning authority that senders put on this number:
@@ -866,6 +888,54 @@ mod tests {
             "{:?}",
             i.warnings
         );
+    }
+
+    #[test]
+    fn empty_slots_do_not_hide_later_identifiers_and_a_long_list_is_refused() {
+        let with = |numbers: &str| ADT.replace("9434765919^^^NHS^NH~M-1^^^LOCAL", numbers);
+        for gap in ["", "\"\"", "^^^LOCAL", "  "] {
+            let text = with(&format!("~M-1^^^LOCAL~{gap}~M-2^^^OTHER"));
+            let read = patient_from_adt(&text).unwrap();
+            let values: Vec<_> = read
+                .patient
+                .identifiers
+                .iter()
+                .map(|i| i.value.as_str())
+                .collect();
+            assert_eq!(values, ["M-1", "M-2"], "{gap:?}");
+        }
+        let at_limit = format!("{}M-2^^^OTHER", "~".repeat(19));
+        let read = patient_from_adt(&with(&at_limit)).unwrap();
+        assert_eq!(read.patient.identifiers[0].value, "M-2");
+        assert_eq!(
+            patient_from_adt(&with(&format!("{at_limit}~M-3^^^OTHER"))),
+            Err(Rejection::Invalid(vec![
+                "more than 20 PID-3 repetitions".into()
+            ]))
+        );
+    }
+
+    #[test]
+    fn a_second_pid_is_refused_and_its_death_report_is_flagged() {
+        let second =
+            |tail: &str| format!("{ADT}\rPID|2||M-2^^^OTHER||JONES^SAM||19800314|M{tail}\r");
+        let reason = "more than one PID segment";
+        assert!(!says_a_death(&second("")));
+        assert_eq!(
+            patient_from_adt(&second("")),
+            Err(Rejection::Invalid(vec![reason.into()]))
+        );
+        for report in ["20261104|N", "|Y"] {
+            let text = second(&format!("{}{report}", "|".repeat(21)));
+            assert!(says_a_death(&text));
+            assert_eq!(
+                patient_from_adt(&text),
+                Err(Rejection::Invalid(vec![
+                    reason.into(),
+                    DEATH_NOT_APPLIED.into()
+                ]))
+            );
+        }
     }
 
     #[test]

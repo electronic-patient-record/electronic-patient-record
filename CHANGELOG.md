@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-28 - Check patient numbers after gaps in HL7 messages (AC-14, H-021, H-046)
+
+An empty PID-3 slot could hide a number belonging to another patient. The feed now checks later numbers and sends messages with multiple PID segments or more than 20 slots to review before changing any record. A death reported on a second PID is flagged for the reviewer. **Not done** — no earlier messages were replayed and no live hospital feed was tested.
+
 ## 2026-12-28 - Preserve full middle names on HL7 updates (MN-6, H-021)
 
 A matching Latin middle initial in PID-5.3 now keeps the recorded name. For example, James R leaves James Robert intact, including on a repeat. Other changes such as a new telephone number still apply. A single character in another script can still be a complete name. **Not done** — earlier records have not been repaired and no external hospital feed or clinical data was used.
