@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-28 - Include changed Rust files in mutation checks (QA-2)
+
+The mutation script now passes paths relative to the selected Cargo workspace. Repository-relative paths silently selected zero variants for a changed HL7 reader. A fixture covers both workspaces and the nested domain crate. **Not verified** — a full rebuild for each variant on both workspaces was not run.
+
 ## 2026-12-28 - Bypass Cargo-configured compiler wrappers in local checks (LC-29)
 
 Unsetting `RUSTC_WRAPPER` let Cargo restore the cache from its configuration. Local CI and direct coverage checks now explicitly clear it by default. The local CI opt-in still works. **Not verified** — the full LLVM coverage run and a cold workspace build were not repeated.

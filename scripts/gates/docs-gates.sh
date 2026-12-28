@@ -5,3 +5,4 @@ cd "$(dirname "$0")/../.."
 python3 scripts/check-gates.py
 sh scripts/test_check_gates.sh
 sh scripts/test_coverage_lines.sh
+sh scripts/test_mutants.sh

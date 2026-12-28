@@ -97,6 +97,10 @@ It prints a table of gate, result and seconds, keeps each gate's output in `targ
 
 It bypasses the `kache` compiler cache by default, because kache has served stale libraries and fails under load (`EPR_CI_KEEP_CACHE=1` keeps it). The runner exports an empty `RUSTC_WRAPPER` so a wrapper configured in Cargo cannot reappear when the shell variable is absent. The database gates use a scratch database (LC-4, below).
 
+The `docs-gates` checks include a throwaway repository for `scripts/mutants.sh --in-diff` (QA-2).
+Paths in the patch must start at the selected Cargo workspace, including its nested crates. Otherwise
+cargo-mutants can report zero matching changes for a modified source file.
+
 ## A scratch database per run (LC-4, built 2026-11-13)
 
 `--full` makes a database for the run, named `epr_ci_<UTC time>_<pid>_<random>_test` (the suffix is what `tests/chaos_api.rs` asks of a database it may write to). It applies `ci/postgres-init/`, runs the migrations as a gate of their own (`service-migrate`: `electronic-patient-record db migrate`), points `DB_URL` at the new database for `service-database`, and drops it when the run ends, after an interrupt too. When `DB_URL` is set it names only the server: its own database is used to create and drop the scratch database, and the run writes nothing to it. When `DB_URL` is not set, a throwaway Postgres 19 is started on a free port (`EPR_CI_PG_PORT` chooses one) and removed after, so two runs no longer meet on port 5544. The functions are in `scripts/scratch-db.sh`.

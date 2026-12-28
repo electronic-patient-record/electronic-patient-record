@@ -32,7 +32,8 @@ export CARGO_PROFILE_DEV_DEBUG=line-tables-only
 if [ -n "$diff" ]; then
   patch="$(mktemp)"
   trap 'rm -f "$patch"' EXIT
-  git diff "$diff" -- . >"$patch"
+  # cargo-mutants matches paths from the Cargo workspace, one level below the Git root.
+  git diff --relative --no-ext-diff --no-color --src-prefix=a/ --dst-prefix=b/ "$diff" -- . >"$patch"
   cargo mutants -j "$jobs" --workspace --in-diff "$patch"
 else
   # --workspace: the service's examined files include the domain crate's (electronic-patient-record-domain).
