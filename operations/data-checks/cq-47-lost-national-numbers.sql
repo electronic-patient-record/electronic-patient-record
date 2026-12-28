@@ -1,5 +1,6 @@
--- CQ-47 data check: patient versions that lost a national health number the version before held, where that
--- version held more than one. Before 2026-12-04 (H-085) an edit wrote the first national number over every one
+-- CQ-47 data check: versions that lost one of several national health numbers or removed the last one.
+-- A single number replaced by another is a possible correction and is excluded.
+-- Before 2026-12-04 (H-085) an edit wrote the first national number over every one
 -- ([X, mrn, Y] became [X, mrn, X]), blanking the field removed them all, and the HL7 feed replaced them by system
 -- ([X, Y] became [X]). Each row is a version to review, not proof of harm: a person may have removed a number on
 -- purpose. Numbers are compared as digits, so "943 476 5919" and "9434765919" are the same number.
@@ -22,6 +23,6 @@ SELECT cur.patient_id, cur.version, cur.recorded_at, cur.author, cur.reason,
        ARRAY(SELECT unnest(prev.held) EXCEPT SELECT unnest(cur.held) ORDER BY 1) AS lost
 FROM numbers cur
 JOIN numbers prev ON prev.patient_id = cur.patient_id AND prev.version = cur.version - 1
-WHERE cardinality(prev.held) > 1
+WHERE (cardinality(prev.held) > 1 OR cardinality(cur.held) = 0)
   AND NOT prev.held <@ cur.held
 ORDER BY cur.recorded_at, cur.patient_id, cur.version

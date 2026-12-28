@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-28 - Report loss of the last national number (CQ-47, DQ-51, H-085)
+
+The read-only check now flags the version that removed the last national number, even if a later edit restored it. One-for-one corrections, spacing changes and reordering stay out of the report. **Not done** — no site database was checked, no records were changed and the FHIR and JSON update rules are unchanged.
+
 ## 2026-12-28 - Preserve accented middle names on HL7 updates (MN-6, H-021)
 
 A hospital sending O for Özlem or U for Ümit could replace a recorded name with an initial. The feed now compares the base letters first, including when the accent arrives as a separate character. Matcher scores are unchanged. **Not done** — no earlier record was restored and no external hospital sender was tested.
