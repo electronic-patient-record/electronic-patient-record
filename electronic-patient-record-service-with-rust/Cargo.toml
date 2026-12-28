@@ -91,6 +91,8 @@ toml = { workspace = true }
 url = "2"
 # The matcher's `Patient` is the API identity DTO, with no adapter layer.
 electronic-patient-record-matcher = { workspace = true }
+# Compare a single HL7 initial without accents, before whole-name transliteration.
+unicode-normalization = "0.1"
 # Offline PASETO v4.public verification against the authentication service's Ed25519 keys, and
 # Keycloak (OIDC) access-token verification against a realm's published keys.
 authentication-verifier = { version = "0.10.0", default-features = false, features = ["paseto", "fetch", "keycloak"] }

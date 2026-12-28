@@ -88,7 +88,9 @@ the record. Recording every name is what helps, so the form asks for them.
   ("Bob") does wait for a person, and so does another family name with only a middle name.
 - **An initial keeps the middle name (MN-6).** On an HL7 update, a single Latin initial, optionally followed by a
   full stop, keeps the recorded word in the same middle-name position when the initials agree. Compare without case
-  or accents and count words after the first given-name component, which may itself contain spaces. Preserve the recorded spelling and grouping when
+  or accents. The initials O and Ö both keep Özlem, whether the diaeresis is part of the letter or a separate
+  combining mark. Two letters such as Oe remain a correction. Count words after the first given-name
+  component, which may itself contain spaces. Preserve the recorded spelling and grouping when
   only initials differ. A single character in another script can be a complete name. Other fields still update.
   An initial supplies no evidence for finding or linking a patient.
 - **Adding to a hidden record** takes any one recorded given name, or several that stand together (built 2026-12-25), and `goes_by`

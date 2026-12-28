@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-28 - Preserve accented middle names on HL7 updates (MN-6, H-021)
+
+A hospital sending O for Özlem or U for Ümit could replace a recorded name with an initial. The feed now compares the base letters first, including when the accent arrives as a separate character. Matcher scores are unchanged. **Not done** — no earlier record was restored and no external hospital sender was tested.
+
 ## 2026-12-28 - Explain the matcher's decision on a successful patient merge (CQ-52, H-001, H-020)
 
 The merge response includes `conflict_codes` from the comparison that decided the merge. A shared national number can give a score of 1.0 even when the years of birth disagree and a person has to decide. The matching rules are unchanged. **Not done** — the codes are not stored on links or added to historical responses. No site data was used or clinical policy decision made.

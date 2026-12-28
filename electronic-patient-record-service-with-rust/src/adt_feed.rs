@@ -381,16 +381,22 @@ fn says_as_much(held: &HumanName, sent: &HumanName) -> bool {
 /// recorded word. A single character in another script may be a complete name.
 fn middle_initial(held: &str, sent: &str) -> bool {
     use electronic_patient_record_matcher::normalize::transliterate;
+    use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 
-    let letter = sent.strip_suffix('.').unwrap_or(sent);
-    let Some(first) = held.chars().next() else {
+    // Decompose first so Ö and O with a combining diaeresis both yield O.
+    // Whole-name transliteration would expand the precomposed letter to "oe".
+    let mut letters = sent.strip_suffix('.').unwrap_or(sent).nfd();
+    let (Some(letter), Some(first)) = (letters.next(), held.nfd().next()) else {
         return false;
     };
-    let latin = transliterate(&letter.to_lowercase());
-    !latin.is_empty()
-        && (letter.chars().count() == 1 || latin.len() == 1)
-        && latin.bytes().all(|b| b.is_ascii_alphabetic())
-        && latin == transliterate(&first.to_lowercase().to_string())
+    if !letters.all(is_combining_mark) {
+        return false;
+    }
+    let latin = |c: char| transliterate(&c.to_lowercase().to_string());
+    let initial = latin(letter);
+    !initial.is_empty()
+        && initial.bytes().all(|b| b.is_ascii_alphabetic())
+        && initial == latin(first)
 }
 
 /// PID-5.3 may group several middle names in one component. Compare those
@@ -1610,10 +1616,21 @@ mod tests {
             ..Patient::default()
         };
         let held = patient(&["James", "Robert"]);
-        for sent in ["R", "r."] {
+        for (full, initial) in [
+            ("Robert", "R"),
+            ("Robert", "r."),
+            ("Özlem", "O"),
+            ("O\u{308}zlem", "Ö."),
+            ("Oliver", "O\u{308}"),
+            ("Oliver", "Ö"),
+            ("Ümit", "u"),
+            ("Änne", "A"),
+            ("Łukasz", "L"),
+        ] {
             assert_eq!(
-                merge_update(&held, &patient(&["James", sent])).unwrap(),
-                None
+                merge_update(&patient(&["James", full]), &patient(&["James", initial])).unwrap(),
+                None,
+                "{full} abbreviated to {initial}"
             );
         }
         let mut update = patient(&["James", "R"]);
@@ -1644,7 +1661,13 @@ mod tests {
         assert_eq!(out.names, patient(&["James", "Robert Alan"]).names);
         assert_eq!(merge_update(&out, &corrected).unwrap(), None);
         // A whole name in another script and a full correction are still applied.
-        for (old, new) in [("伟明", "伟"), ("Robert", "Robin"), ("R", "Robert")] {
+        for (old, new) in [
+            ("伟明", "伟"),
+            ("Robert", "Robin"),
+            ("R", "Robert"),
+            ("Özlem", "Oe"),
+            ("Özlem", "A"),
+        ] {
             let sent = patient(&["James", new]);
             let out = merge_update(&patient(&["James", old]), &sent)
                 .unwrap()
