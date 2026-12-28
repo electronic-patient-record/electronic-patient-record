@@ -56,6 +56,10 @@ On 50,000 synthetic patients, one machine, one run each, warm: a family name of 
 
 **Until matcher 0.9.0 twins whose given names differ by one letter would have been linked automatically**, on a family name, a birth date and one similar given name with no identifier and no address. Since 0.9.0 no pair is without a verified identifier that both records carry (AG-13). Nothing in the service links by itself: registration and the HL7 feed refuse a likely duplicate, a merge needs a person and a reason, and a test holds that no code acts on `AutoLink`.
 
+The source check counts each use of `AutoLink` and each direct call to either merge function by file.
+Only the HTTP controller and the existing store entry point call `merge_with_codes` (CQ-52).
+An additional call in either file must also fail the check. This text scan cannot follow a renamed import.
+
 ## What would help, in order
 
 1. ~~Compare identifiers by what they mean and not by how they were typed~~: done (AG-12, migration 45), for national numbers only.

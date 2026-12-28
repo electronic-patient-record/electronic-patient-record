@@ -310,6 +310,48 @@ fn the_matcher_would_link_no_pair_of_two_people() {
     assert!(linked.is_empty(), "{linked:?}");
 }
 
+/// Count direct calls even when the store is imported under a different name.
+fn merge_calls(code: &str) -> impl Iterator<Item = &str> {
+    code.match_indices('(').filter_map(|(i, _)| {
+        let head = code[..i].trim_end();
+        let name = head
+            .rsplit(|c: char| !c.is_alphanumeric() && c != '_')
+            .next()?;
+        if !matches!(name, "merge" | "merge_with_codes") {
+            return None;
+        }
+        let before = head.strip_suffix(name)?;
+        if before.split_whitespace().next_back() == Some("fn")
+            || head.lines().next_back()?.trim_start().starts_with("//")
+        {
+            return None;
+        }
+        Some(name)
+    })
+}
+
+#[test]
+fn the_merge_census_counts_extra_calls_in_the_same_file() {
+    let code = r"
+        /// A merge (requested by a person).
+        pub async fn merge() { merge_with_codes(); }
+        fn extra() {
+            links::merge(); store::merge(); store::unmerge();
+            store::merge_with_codes(); other::merge_with_codes ();
+        }
+    ";
+    assert_eq!(
+        merge_calls(code).collect::<Vec<_>>(),
+        [
+            "merge_with_codes",
+            "merge",
+            "merge",
+            "merge_with_codes",
+            "merge_with_codes"
+        ]
+    );
+}
+
 /// And if one were: no code of the service acts on `AutoLink`. Only a merge, which a person asks for
 /// with a reason, reads it, and only to record what the matcher said; and FHIR `Patient/$match` (ID-6,
 /// `interop/fhir_patient.rs`) reads it only to label a candidate's match grade `certain` and to answer `onlyCertainMatches`,
@@ -318,7 +360,8 @@ fn the_matcher_would_link_no_pair_of_two_people() {
 fn nothing_in_the_service_links_two_records_by_itself() {
     let mut named = Vec::new();
     let mut read = 0;
-    let mut dirs = vec![std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src")];
+    let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut dirs = vec![src.clone()];
     while let Some(dir) = dirs.pop() {
         for entry in std::fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
@@ -328,12 +371,16 @@ fn nothing_in_the_service_links_two_records_by_itself() {
                 read += 1;
                 let text = std::fs::read_to_string(&path).unwrap();
                 let code = text.split("#[cfg(test)]").next().unwrap();
-                let name = path.file_name().unwrap().to_string_lossy().into_owned();
-                if code.contains("AutoLink") {
+                let name = path
+                    .strip_prefix(&src)
+                    .unwrap()
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                for _ in code.matches("AutoLink") {
                     named.push(format!("AutoLink in {name}"));
                 }
-                if code.contains("links::merge(") || code.contains("store::merge(") {
-                    named.push(format!("merge called in {name}"));
+                for call in merge_calls(code) {
+                    named.push(format!("{call} called in {name}"));
                 }
             }
         }
@@ -343,9 +390,10 @@ fn nothing_in_the_service_links_two_records_by_itself() {
     assert_eq!(
         named,
         [
-            "AutoLink in fhir_patient.rs",
+            "AutoLink in interop/fhir_patient.rs",
             "AutoLink in links.rs",
-            "merge called in links.rs"
+            "merge_with_codes called in controllers/links.rs",
+            "merge_with_codes called in links.rs"
         ],
         "look at what links two records, and why"
     );

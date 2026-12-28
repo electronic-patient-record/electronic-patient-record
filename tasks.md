@@ -58,8 +58,9 @@ Local work after the 0.9.0 crate publication includes the middle-initial fix (MN
 PID fix (AC-14), the first recorded mutation pass (QA-2) and local cache checks (LC-29). Further local work
 covers accented initials (MN-6), conflict codes on a successful merge (CQ-52) and a read-only check for
 removal of the last national number (CQ-47). The published crates and the release candidate prepared at
-`afdf0aa70` predate these changes. All 67 targeted PostgreSQL tests passed on synthetic data, including
-the HL7 acknowledgements, merge decisions in both record orders and the read-only check.
+`afdf0aa70` predate these changes. The service's 1,056 ordinary tests and 70 targeted PostgreSQL tests
+passed on synthetic data, including the merge call census, candidate retrieval, HL7 acknowledgements,
+merge decisions in both record orders and the read-only check.
 The maintainer is handling the tag and publication. Local checks do not replace CI on the chosen commit.
 
 ## Handoff 2026-12-27
