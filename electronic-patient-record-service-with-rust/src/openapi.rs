@@ -2902,6 +2902,19 @@ fn patient_schemas() -> Value {
                 .map(|(k, v)| (k.clone(), v.clone())),
         );
     }
+    // The codes are returned only for a new merge. The link store has no historical codes.
+    let mut merged = all.get("PatientLink").cloned().unwrap_or(Value::Null);
+    crate::json::set_at(
+        &mut merged,
+        &["properties", "conflict_codes"],
+        json!({
+            "type": "array",
+            "description": "The matcher's conflict codes for this merge, empty if it found none. A review can have a score of 1.0.",
+            "items": {"type": "object", "required": ["code"], "properties": {"code": {"type": "string"}}}
+        }),
+    );
+    crate::json::push_at(&mut merged, "required", json!("conflict_codes"));
+    all.insert("MergeResponse".into(), merged);
     // A version is a StoredObservation with the reason it was written beside it.
     let mut version = all.get("StoredObservation").cloned().unwrap_or(Value::Null);
     crate::json::set_at(
@@ -3451,7 +3464,7 @@ const BODIES: &[(&str, &str, &str, &str, &str, &str)] = &[
         "/api/patients/{id}/merge",
         "LinkRequest",
         "201",
-        "PatientLink",
+        "MergeResponse",
         "",
     ),
     (
@@ -6237,6 +6250,15 @@ mod tests {
         // Absent evidence is null, not a missing key, so a null score still has its key.
         assert_eq!(keys(&value), properties("PatientLink"));
         let schema = patient_schemas();
+        let mut merged = properties("PatientLink");
+        merged.insert("conflict_codes".to_string());
+        assert_eq!(properties("MergeResponse"), merged);
+        assert!(
+            schema["MergeResponse"]["required"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("conflict_codes"))
+        );
         let mut required: Vec<_> = schema["PatientLink"]["required"]
             .as_array()
             .unwrap()

@@ -31,11 +31,19 @@ All routes except the three probes require a valid bearer token (built). Tests k
 
 `GET /api/overdue-reviews` lists every active need whose date to check has passed on the site's day, across patients, oldest date first, up to 50 (`{items: [{adjustment_id, patient_id, version, review_by, contact_held}], limit, more, accountable_role}`), and `GET /api/overdue-reviews/count` gives `{open}`. For the on-duty clinician only. Ids and dates, never a code, note or reason. [Overdue checks](reasonable-adjustments/index.md#overdue-checks-across-patients).
 
+### Patient merge decisions (CQ-52)
+
+`POST /api/patients/{id}/merge` returns 201 with the link and `conflict_codes` from the decision made inside the
+merge transaction. Each entry has the matcher's stable `code` and any fields explaining it. An empty list means
+that the matcher reported no conflicts. A review can have a score of 1.0. Use `match_decision` to distinguish it
+from an automatic link. A non-match still returns 422 with its conflict codes. Link history and unmerge responses
+omit the codes because the store retains only the score and decision.
+
+`GET /api/patient-links/clashes` (a clinical administrator; CQ-46) reads the merged groups, up to 500 a call, and lists each pair of records in one group whose verified national identifiers differ (`{clashes: [{survivor, records, conflict_codes}], groups, limit, next}`; `?after=` takes the `next` of the answer before). Ids and codes only, and it changes nothing: such a group was joined before merges refused it, and a person separates it.
+
 ### Reports of a death that wait (BV-9, OQ-BV4)
 
 `GET /api/death-reports` lists every report still at `reported`, oldest first, up to 50 (`{items: [{assertion_id, patient_id, version, reported_at}], limit, more, accountable_role, site_time_zone}`), and `GET /api/death-reports/count` gives `{open}`. For clinicians, nurses, clinical administrators and the on-duty clinician. A pointer: no reason, source, reporter or date. See [death assertions](bereavement/death-assertion.md#who-is-told-and-who-is-accountable).
-
-`GET /api/patient-links/clashes` (a clinical administrator; CQ-46) reads the merged groups, up to 500 a call, and lists each pair of records in one group whose verified national identifiers differ (`{clashes: [{survivor, records, conflict_codes}], groups, limit, next}`; `?after=` takes the `next` of the answer before). Ids and codes only, and it changes nothing: such a group was joined before merges refused it, and a person separates it.
 
 ### The referrer's worklist (PC-2, assumed: OQ-PC5)
 

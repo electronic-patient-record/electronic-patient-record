@@ -120,10 +120,18 @@ impl From<NotSamePerson> for StoreError {
 ///
 /// The reason, in words.
 pub fn judge(source: &Patient, target: &Patient) -> Result<(f64, &'static str), NotSamePerson> {
+    judge_with_codes(source, target).map(|(score, decision, _)| (score, decision))
+}
+
+/// Keep the codes from the exact comparison that decides the merge, including a person's review.
+fn judge_with_codes(
+    source: &Patient,
+    target: &Patient,
+) -> Result<(f64, &'static str, Vec<ConflictCode>), NotSamePerson> {
     let result = crate::packs::engine().compare(source, target);
     match result.decision {
         Decision::NonMatch => Err(NotSamePerson {
-            codes: result.conflict_codes.clone(),
+            codes: result.conflict_codes,
             message: match result.deterministic {
                 Some(d) => format!("these do not look like the same person ({d})"),
                 None => format!(
@@ -137,8 +145,8 @@ pub fn judge(source: &Patient, target: &Patient) -> Result<(f64, &'static str), 
                 ),
             },
         }),
-        Decision::AutoLink => Ok((result.score, "auto_link")),
-        Decision::Review => Ok((result.score, "review")),
+        Decision::AutoLink => Ok((result.score, "auto_link", result.conflict_codes)),
+        Decision::Review => Ok((result.score, "review", result.conflict_codes)),
     }
 }
 
@@ -737,6 +745,19 @@ pub async fn merge(
     author: &str,
     reason: &str,
 ) -> Result<StoredLink, StoreError> {
+    merge_with_codes(db, target_id, source_id, author, reason)
+        .await
+        .map(|(link, _)| link)
+}
+
+/// As [`merge`], returning the matcher's conflict codes for the immediate HTTP response (CQ-52).
+pub(crate) async fn merge_with_codes(
+    db: impl Into<Db<'_>>,
+    target_id: &str,
+    source_id: &str,
+    author: &str,
+    reason: &str,
+) -> Result<(StoredLink, Vec<ConflictCode>), StoreError> {
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let db = &mut *conn;
     if reason.trim().is_empty() {
@@ -766,7 +787,7 @@ pub async fn merge(
     if depth_under(&mut *db, &source.id).await? >= MAX_DEPTH {
         return Err(StoreError::BadQuery(CHAIN_TOO_LONG.into()));
     }
-    let (score, decision) = judge(
+    let (score, decision, codes) = judge_with_codes(
         &crate::death_store::for_matching(&mut *db, &source.id, &source.patient).await?,
         &crate::death_store::for_matching(&mut *db, &target.id, &target.patient).await?,
     )
@@ -792,7 +813,7 @@ pub async fn merge(
     .await
     .map_err(db_err)?
     .ok_or_else(|| StoreError::Db("insert returned no row".into()))?;
-    row_to_link(&row)
+    Ok((row_to_link(&row)?, codes))
 }
 
 /// Undo the merge of `source` into `target`: a new version of the link, status `reversed`. Nothing

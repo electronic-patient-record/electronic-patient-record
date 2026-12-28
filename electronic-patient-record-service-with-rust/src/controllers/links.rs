@@ -22,7 +22,8 @@ use axum::{
     http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
 };
-use serde::Deserialize;
+use electronic_patient_record_matcher::ConflictCode;
+use serde::{Deserialize, Serialize};
 
 /// Merge or unmerge another record with this one.
 #[derive(Debug, Deserialize)]
@@ -35,6 +36,14 @@ pub struct LinkRequest {
     /// merged away, and an unmerge every refusal recorded on the survivor since the merge; one not named stops it.
     #[serde(default)]
     pub refusals_seen: Vec<String>,
+}
+
+/// The link and the reasons for the decision at the time of this merge.
+#[derive(Serialize)]
+struct MergeResponse {
+    #[serde(flatten)]
+    link: store::StoredLink,
+    conflict_codes: Vec<ConflictCode>,
 }
 
 /// A store error as a response: a refused merge is a 422 that also carries the machine-readable `refusal` code (and
@@ -149,12 +158,16 @@ async fn change(
         }
     }
     let done = if merging {
-        store::merge(&mut *tx, target, &request.source, &agent.0, &request.reason).await
+        store::merge_with_codes(&mut *tx, target, &request.source, &agent.0, &request.reason)
+            .await
+            .map(|(link, codes)| (link, Some(codes)))
     } else {
-        store::unmerge(&mut *tx, target, &request.source, &agent.0, &request.reason).await
+        store::unmerge(&mut *tx, target, &request.source, &agent.0, &request.reason)
+            .await
+            .map(|link| (link, None))
     };
     match done {
-        Ok(link) => {
+        Ok((link, codes)) => {
             if let Err(r) = audit_resource(
                 &mut *tx,
                 agent,
@@ -183,15 +196,17 @@ async fn change(
             if let Err(r) = commit(tx).await {
                 return r.into_response();
             }
-            (
-                if merging {
-                    StatusCode::CREATED
-                } else {
-                    StatusCode::OK
-                },
-                Json(link),
-            )
-                .into_response()
+            match codes {
+                Some(conflict_codes) => (
+                    StatusCode::CREATED,
+                    Json(MergeResponse {
+                        link,
+                        conflict_codes,
+                    }),
+                )
+                    .into_response(),
+                None => Json(link).into_response(),
+            }
         }
         Err(e) => {
             let _ = tx.rollback().await;

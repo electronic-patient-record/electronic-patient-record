@@ -85,6 +85,98 @@ fn settings() -> Vec<(&'static str, &'static str)> {
     vec![("DB_URL", url), ("EPR_REQUIRE_AUTH", "false")]
 }
 
+/// CQ-52, H-001 and H-020. A shared number can still leave a conflict for a person.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn compare_and_merge_report_the_same_identity_conflicts_in_both_orders() {
+    request_with::<App, _, _>(&settings(), |server, _ctx| async move {
+        let family = tag("Identity");
+        let number = |n| json!({ "system": NATIONAL_NUMBER_SYSTEM, "value": n });
+        let x = number(national_number(3));
+        let y = number(national_number(4));
+        let one = json!({
+            "names": [{ "family": family, "given": ["Sam"] }],
+            "birth_date": "1990-05-01", "identifiers": [x]
+        });
+        let mut two = one.clone();
+        two["identifiers"] = json!([x, y]);
+        let mut year = one.clone();
+        year["birth_date"] = json!("1980");
+        let mut ids = Vec::new();
+        for patient in [&one, &two, &year, &one] {
+            let made = server
+                .post("/api/patients")
+                .json(&json!({
+                    "patient": patient, "override_reason": "test duplicate"
+                }))
+                .await;
+            assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+            ids.push(made.json::<Value>()["id"].as_str().unwrap().to_string());
+        }
+        for (other, identity, decision, codes) in [
+            (
+                1,
+                &two,
+                "non_match",
+                json!([{"code": "different_national_numbers"}]),
+            ),
+            (
+                2,
+                &year,
+                "review",
+                json!([{"code": "same_national_number_different_birth_dates"}]),
+            ),
+            (3, &one, "auto_link", json!([])),
+        ] {
+            for (a, b, source, target) in [
+                (&one, identity, &ids[0], &ids[other]),
+                (identity, &one, &ids[other], &ids[0]),
+            ] {
+                let compared = server
+                    .post("/api/patients/compare")
+                    .json(&json!({"a": a, "b": b}))
+                    .await;
+                assert_eq!(
+                    compared.status_code(),
+                    StatusCode::OK,
+                    "{}",
+                    compared.text()
+                );
+                let result = compared.json::<Value>();
+                assert_eq!(result["decision"], decision, "{result}");
+                assert_eq!(result["conflict_codes"], codes, "{result}");
+                let path = format!("/api/patients/{target}");
+                let request = json!({"source": source, "reason": "test decision"});
+                let merge = server.post(&format!("{path}/merge")).json(&request).await;
+                let refused = decision == "non_match";
+                let expected = if refused {
+                    StatusCode::UNPROCESSABLE_ENTITY
+                } else {
+                    StatusCode::CREATED
+                };
+                assert_eq!(merge.status_code(), expected, "{}", merge.text());
+                let answer = merge.json::<Value>();
+                assert_eq!(answer["conflict_codes"], codes, "{answer}");
+                let history = server.get(&format!("{path}/links")).await.json::<Value>();
+                let links = history["links"].as_array().unwrap();
+                if refused {
+                    assert!(links.is_empty(), "{history}");
+                    continue;
+                }
+                assert_eq!(answer["match_decision"], decision);
+                assert_eq!(answer["match_score"], result["score"]);
+                let stored = links.iter().find(|l| l["id"] == answer["id"]).unwrap();
+                assert_eq!(stored["match_decision"], decision);
+                assert!(stored.get("conflict_codes").is_none());
+                let undo = server.post(&format!("{path}/unmerge")).json(&request).await;
+                assert_eq!(undo.status_code(), StatusCode::OK, "{}", undo.text());
+                assert!(undo.json::<Value>().get("conflict_codes").is_none());
+            }
+        }
+    })
+    .await;
+}
+
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn stale_versions_are_409_with_the_current_version_and_bad_merges_are_422() {

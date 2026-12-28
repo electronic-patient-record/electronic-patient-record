@@ -27,6 +27,11 @@ registration's duplicate check and through a merge:
 - **Birth dates contradict on any part both carry.** 1980 against 1990-05-01 under a shared number was an automatic
   link; it is never one now, and the conflict is listed, in either order.
 
+With a shared number and contradictory years, a person can still decide to merge. The successful HTTP response
+must say `review` and include `same_national_number_different_birth_dates` from the comparison used for the merge.
+A differing set of verified numbers must return 422 and `different_national_numbers` without writing a link.
+The router tests exercise both directions against PostgreSQL.
+
 `links::tests::differing_number_sets_and_a_contradicting_birth_year_never_link_by_themselves_in_either_order` holds
 both, and fails on matcher 0.9.0.
 
