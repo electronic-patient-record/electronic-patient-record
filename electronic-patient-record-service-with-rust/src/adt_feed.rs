@@ -377,12 +377,80 @@ fn says_as_much(held: &HumanName, sent: &HumanName) -> bool {
     family && given_start_alike(held, sent)
 }
 
+/// A Latin middle initial, with an optional full stop, can repeat the start of a
+/// recorded word. A single character in another script may be a complete name.
+fn middle_initial(held: &str, sent: &str) -> bool {
+    use electronic_patient_record_matcher::normalize::transliterate;
+
+    let letter = sent.strip_suffix('.').unwrap_or(sent);
+    let Some(first) = held.chars().next() else {
+        return false;
+    };
+    let latin = transliterate(&letter.to_lowercase());
+    !latin.is_empty()
+        && (letter.chars().count() == 1 || latin.len() == 1)
+        && latin.bytes().all(|b| b.is_ascii_alphabetic())
+        && latin == transliterate(&first.to_lowercase().to_string())
+}
+
+/// PID-5.3 may group several middle names in one component. Compare those
+/// words in order, leaving the first given name (possibly compound) alone.
+/// Keep the recorded grouping if the sender has only abbreviated the name.
+fn restore_middle_names(held: &HumanName, sent: &HumanName) -> Option<HumanName> {
+    if held.given.len() < 2 || sent.given.len() < 2 {
+        return None;
+    }
+    let mut recorded = held
+        .given
+        .iter()
+        .skip(1)
+        .flat_map(|part| part.split_whitespace());
+    let mut abbreviated = false;
+    let mut same_prefix = true;
+    let mut given: Vec<_> = sent.given.first().cloned().into_iter().collect();
+    for part in sent.given.iter().skip(1) {
+        let mut words = Vec::new();
+        for word in part.split_whitespace() {
+            if let Some(full) = recorded.next() {
+                if middle_initial(full, word) && full != word {
+                    abbreviated = true;
+                    words.push(full);
+                    continue;
+                }
+                same_prefix &= same_part(full, word);
+            } else {
+                same_prefix = false;
+            }
+            words.push(word);
+        }
+        given.push(words.join(" "));
+    }
+    if !abbreviated {
+        return None;
+    }
+    if same_prefix
+        && held
+            .given
+            .first()
+            .zip(sent.given.first())
+            .is_some_and(|(h, s)| same_part(h, s))
+    {
+        given.clone_from(&held.given);
+    }
+    Some(HumanName {
+        family: sent.family.clone(),
+        given,
+    })
+}
+
 /// The record's name as the message corrects it (AC-5, H-021). A part the message leaves out is kept when the rest says
 /// it is the same name: a family name alone keeps the given names, a first given name alone keeps the middle one, and a middle
 /// name alone keeps the first (MN-5).
 /// `None` when a part is changed and another left out: whether the one on record still holds is for a person. So no given
 /// name is lost from the record because a message does not mention it.
 fn corrected_name(held: &HumanName, sent: &HumanName) -> Option<HumanName> {
+    let restored = restore_middle_names(held, sent);
+    let sent = restored.as_ref().unwrap_or(sent);
     let family_kept = match (&held.family, &sent.family) {
         (Some(h), Some(s)) => same_part(h, s),
         (_, None) => true,
@@ -1529,6 +1597,60 @@ mod tests {
         assert_eq!(out.telecom.len(), 2, "the phone stays, the email is added");
         assert_eq!(out.identifiers.len(), 3);
         assert_eq!(out.id, existing.id);
+    }
+
+    /// MN-6, H-021: a Latin middle initial leaves the full name in place.
+    #[test]
+    fn a_middle_initial_keeps_the_recorded_name() {
+        let patient = |given: &[&str]| Patient {
+            names: vec![HumanName {
+                family: Some("Smith".into()),
+                given: given.iter().map(|s| (*s).into()).collect(),
+            }],
+            ..Patient::default()
+        };
+        let held = patient(&["James", "Robert"]);
+        for sent in ["R", "r."] {
+            assert_eq!(
+                merge_update(&held, &patient(&["James", sent])).unwrap(),
+                None
+            );
+        }
+        let mut update = patient(&["James", "R"]);
+        update.telecom.push(Telecom {
+            system: "phone".into(),
+            value: "01632 960001".into(),
+        });
+        let out = merge_update(&held, &update).unwrap().unwrap();
+        assert_eq!(out.names, held.names);
+        assert_eq!(out.telecom, update.telecom);
+        assert_eq!(merge_update(&out, &update).unwrap(), None);
+
+        // PID-5.3 can hold more than one word. Keep the original grouping and spelling.
+        for held in [
+            patient(&["James", "Robert Émile"]),
+            patient(&["James", "Robert", "Émile"]),
+        ] {
+            for sent in ["R E", "Robert É.", "R"] {
+                assert_eq!(
+                    merge_update(&held, &patient(&["James", sent])).unwrap(),
+                    None,
+                    "{sent}"
+                );
+            }
+        }
+        let corrected = patient(&["James", "R Alan"]);
+        let out = merge_update(&held, &corrected).unwrap().unwrap();
+        assert_eq!(out.names, patient(&["James", "Robert Alan"]).names);
+        assert_eq!(merge_update(&out, &corrected).unwrap(), None);
+        // A whole name in another script and a full correction are still applied.
+        for (old, new) in [("伟明", "伟"), ("Robert", "Robin"), ("R", "Robert")] {
+            let sent = patient(&["James", new]);
+            let out = merge_update(&patient(&["James", old]), &sent)
+                .unwrap()
+                .unwrap();
+            assert_eq!(out.names, sent.names);
+        }
     }
 
     /// MN-5, H-021: a message never takes a given name off a record by itself.

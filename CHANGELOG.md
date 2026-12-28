@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-28 - Preserve full middle names on HL7 updates (MN-6, H-021)
+
+A matching Latin middle initial in PID-5.3 now keeps the recorded name. For example, James R leaves James Robert intact, including on a repeat. Other changes such as a new telephone number still apply. A single character in another script can still be a complete name. **Not done** — earlier records have not been repaired and no external hospital feed or clinical data was used.
+
 ## 2026-12-28 - Prepare the 0.9.0 image attestations and upgrade notes (CP-8)
 
 Only the release job that attests the images can write artifact metadata. The notes now distinguish upgrades from v0.8.0 and v0.7.0, and the checklist links to the training pages. **Not verified** by publishing images or creating attestations.

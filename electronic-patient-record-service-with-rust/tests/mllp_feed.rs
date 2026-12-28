@@ -320,6 +320,16 @@ async fn a_name_with_a_part_left_out_keeps_what_is_held_or_waits_for_a_person() 
     .await
     .unwrap();
     assert_eq!(left_out, [false, true, true, true], "the audit row says so");
+    // MN-6: a middle initial is acknowledged without shortening the stored name or writing a version.
+    for initial in ["R", "r."] {
+        let ack = send(&mut s, &message(&format!("{given}^{initial}")))
+            .await
+            .unwrap();
+        assert_eq!(code(&ack), "AA", "{ack}");
+        let now = by_mrn(&db, &mrn).await;
+        assert_eq!(now[0].version, 1);
+        assert_eq!(now[0].patient.names[0].given, [given.as_str(), "Robert"]);
+    }
     // A new patient whose sender writes "" for a middle name has none, and not one called "".
     let (mrn, family, d) = (tag("mrn"), tag("Beryl"), dob());
     let first = adt("A28", "N1", &mrn, &family, &d, "");

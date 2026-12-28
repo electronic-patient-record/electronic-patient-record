@@ -86,6 +86,11 @@ the record. Recording every name is what helps, so the form asks for them.
   out. This page first said that such a message waits for a person. That would have held back a new address or a report of death each
   time a sender who knows him as Robert writes. A message that gives another given name and fewer of them than the record holds
   ("Bob") does wait for a person, and so does another family name with only a middle name.
+- **An initial keeps the middle name (MN-6).** On an HL7 update, a single Latin initial, optionally followed by a
+  full stop, keeps the recorded word in the same middle-name position when the initials agree. Compare without case
+  or accents and count words after the first given-name component, which may itself contain spaces. Preserve the recorded spelling and grouping when
+  only initials differ. A single character in another script can be a complete name. Other fields still update.
+  An initial supplies no evidence for finding or linking a patient.
 - **Adding to a hidden record** takes any one recorded given name, or several that stand together (built 2026-12-25), and `goes_by`
   (not built). The family name, the birth date and the number must still all agree.
 - **Losing it.** A writer that does not know `goes_by` cannot drop it unnoticed: a new version that leaves it out keeps it, unless it
