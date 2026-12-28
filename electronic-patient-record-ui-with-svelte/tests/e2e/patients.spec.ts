@@ -7401,6 +7401,50 @@ test("my record downloads the access log as a CSV file under the filter that is 
   await axe(page);
 });
 
+test("a reviewed merge shows the saved result and each reason in the page's language until an edit", async ({
+  page,
+}) => {
+  await stubAllergies(page);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, { ...ANN, replaced_by: null, replaces: [] }),
+  );
+  let review = true;
+  await page.route(`**/api/proxy/api/patients/${ANN.id}/merge`, (route) =>
+    json(route, 201, {
+      match_score: 1,
+      match_decision: review ? "review" : "auto_link",
+      conflict_codes: review
+        ? [
+            { code: "same_national_number_different_birth_dates" },
+            { code: "unknown_future_reason", detail: "private detail" },
+          ]
+        : [],
+    }),
+  );
+  await page.goto("/de-001/patients/" + ANN.id);
+  const section = page.getByRole("region", { name: DE.mergeTitle });
+  const status = section.getByRole("status");
+  await section.getByLabel(DE.mergeSource).fill("other-id");
+  await section.getByLabel(DE.mergeWhy).fill("duplicate");
+  await section.getByRole("button", { name: DE.mergeDo }).click();
+  await expect(status).toContainText(DE.mergeDone);
+  await expect(status).toContainText(DE.conflicts);
+  await expect(status).toContainText(
+    "gleiche nationale Gesundheitsnummer, aber unterschiedliche Geburtsdaten",
+  );
+  await expect(status).toContainText(DE.notAvailable);
+  await expect(status).not.toContainText("private detail");
+  await expect(status).not.toContainText("unknown_future_reason");
+  await axe(page);
+
+  review = false;
+  await section.getByLabel(DE.mergeSource).fill("another-id");
+  await expect(status).toHaveCount(0);
+  await section.getByLabel(DE.mergeWhy).fill("another duplicate");
+  await section.getByRole("button", { name: DE.mergeDo }).click();
+  await expect(status).toHaveText(DE.mergeDone);
+});
+
 test("a refused merge gives its reasons in the page's language, and the API's own words when it cannot", async ({
   page,
 }) => {

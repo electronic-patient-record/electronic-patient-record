@@ -185,7 +185,21 @@ export function patientProblemList(
   });
 }
 
-/** Codes as they come: one the page does not know is kept, and its English reason is shown. */
-export const CONFLICT_CODES = list(
-  object<{ code: string }>({ code: text }),
-) as Shape<ConflictCode[]>;
+const CONFLICT_CODE = object<{ code: string }>({ code: text });
+export const CONFLICT_CODES = list(CONFLICT_CODE) as Shape<ConflictCode[]>;
+
+/** A successful merge supplies no English fallback. Keep a place for every reason. */
+export function reviewedMergeReasons(
+  codes: readonly unknown[] | null,
+  locale: Locale,
+  unavailable: string,
+): string {
+  if (!codes?.length) return unavailable;
+  return new Intl.ListFormat(locale).format(
+    codes.map((code) =>
+      CONFLICT_CODE(code)
+        ? (conflictText(code, locale) ?? unavailable)
+        : unavailable,
+    ),
+  );
+}

@@ -272,6 +272,13 @@ direct link and loses its confirmation if a refresh removes that link. The servi
 still unseen. If another arrives during review, ask again with the combined count and a fresh, unticked box.
 Send the distinct IDs together only after confirmation. Never show the IDs or the text of the refusals.
 
+**After a reviewed merge (CQ-38, CQ-52, H-001, H-020).** When the merge succeeds with `match_decision`
+set to `review`, keep the saved confirmation and include the matcher's reasons in the same status, even for
+a score of 1.0. Use the page's existing translations of `conflict_codes`. The merge response has no English
+reason list, so use the local words for "not available" for each unknown or malformed reason, or once if a
+review has no list. Keep every reason the page can translate. The notice clears on the next edit. Undo,
+automatic match decisions and older responses without a decision keep the plain success message.
+
 ## 2. Not built
 
 A shared session store is built but off by default (below); it was not exercised behind two real UI processes. Keycloak-initiated logout; the Keycloak end-to-end

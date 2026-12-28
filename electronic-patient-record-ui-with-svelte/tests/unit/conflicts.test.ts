@@ -4,6 +4,7 @@ import {
   conflictList,
   conflictText,
   notSamePersonText,
+  reviewedMergeReasons,
   patientProblemList,
   refusalText,
   type ConflictCode,
@@ -151,6 +152,35 @@ describe("conflict codes in every locale (CQ-38; translations machine-written, u
       english,
     );
     expect(conflictList([], [], "de-001")).toEqual([]);
+  });
+});
+
+describe("reasons returned with a successful reviewed merge", () => {
+  it("keeps known reasons in order around unknown or malformed ones", () => {
+    const codes = [
+      { code: "same_national_number_different_birth_dates" },
+      { code: "new_code", detail: "private" },
+      { code: "field_below_minimum", field: "family_name" },
+      null,
+      { code: "extra_given_name" },
+    ];
+    expect(reviewedMergeReasons(codes, "en-001", "not available")).toBe(
+      new Intl.ListFormat("en-001").format([
+        "same national health number but different birth dates",
+        "not available",
+        "not available",
+        "not available",
+        "one record has a given name the other lacks",
+      ]),
+    );
+  });
+
+  it("uses local words for a review with no reasons", () => {
+    for (const codes of [null, []]) {
+      expect(reviewedMergeReasons(codes, "de-001", "nicht verfügbar")).toBe(
+        "nicht verfügbar",
+      );
+    }
   });
 });
 

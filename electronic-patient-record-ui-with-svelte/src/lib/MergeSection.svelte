@@ -9,8 +9,9 @@
     CONFLICT_CODES,
     notSamePersonText,
     refusalText,
+    reviewedMergeReasons,
   } from "./conflicts.js";
-  import { list, text } from "./shape.js";
+  import { anything, list, text } from "./shape.js";
   import { DEFAULT_LOCALE } from "./locales.js";
   import { TEXT } from "./i18n.js";
   import Said from "./Said.svelte";
@@ -97,7 +98,20 @@
     const ids = part(res.body, "refusals_unseen", list(text));
     if (common) message = common;
     else if (res.status === 200 || res.status === 201) {
-      message = { kind: "saved", text: done };
+      // A shared number may score 1.0 even when the years of birth disagree.
+      const reviewed =
+        path === "merge" && part(res.body, "match_decision", text) === "review";
+      const explanation = reviewed
+        ? reviewedMergeReasons(
+            part(res.body, "conflict_codes", list(anything)),
+            page.data.locale ?? DEFAULT_LOCALE,
+            TEXT.notAvailable,
+          )
+        : null;
+      message = {
+        kind: "saved",
+        text: explanation ? `${done} ${TEXT.conflicts} — ${explanation}` : done,
+      };
       source = why = "";
       await onchange();
     } else if (res.status === 404) message = TEXT.notFound;

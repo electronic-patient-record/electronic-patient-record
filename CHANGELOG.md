@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-28 - Show the reasons alongside a reviewed merge (CQ-38, CQ-52, H-001, H-020)
+
+The saved message now includes translated reasons from the merge response, even when a shared number gives a score of 1.0. An unknown reason reads as unavailable alongside the reasons the page knows. Editing the form clears the message. **Not done** — no change to who can merge, the matching rules or link history. The translations and the clinical wording remain unreviewed.
+
 ## 2026-12-28 - Keep a treatment refusal review with the intended merge (RF-5, CQ-51, H-020, H-075)
 
 Editing a record ID or reason clears the confirmation. Undo identifies both records and drops the confirmation when a refresh removes that link. If another refusal arrives, a new tick is required for the combined list so the form no longer alternates between two incomplete lists. **Not verified** — the browser uses synthetic responses. The tick cannot establish that a clinician reviewed the refusals.
