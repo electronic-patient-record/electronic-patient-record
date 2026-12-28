@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-28 - Bypass Cargo-configured compiler wrappers in local checks (LC-29)
+
+Unsetting `RUSTC_WRAPPER` let Cargo restore the cache from its configuration. Local CI and direct coverage checks now explicitly clear it by default. The local CI opt-in still works. **Not verified** — the full LLVM coverage run and a cold workspace build were not repeated.
+
 ## 2026-12-28 - Check patient numbers after gaps in HL7 messages (AC-14, H-021, H-046)
 
 An empty PID-3 slot could hide a number belonging to another patient. The feed now checks later numbers and sends messages with multiple PID segments or more than 20 slots to review before changing any record. A death reported on a second PID is flagged for the reviewer. **Not done** — no earlier messages were replayed and no live hospital feed was tested.

@@ -95,7 +95,7 @@ Measured warm on macOS (`arm64`, 2026-12-18):
 
 It prints a table of gate, result and seconds, keeps each gate's output in `target/ci-local/`, and in `--fast` and `--full` runs every gate even after a failure (`--fail-fast` stops on first failure), so one run shows everything that is wrong. It exits 0 when all passed, 1 when a gate failed, and 2 when a gate could not run. A gate that cannot run says `SKIP` and why, and that fails the run, so nothing is skipped silently. `EPR_CI_ALLOW_SKIP=1` lets it exit 0; the table still shows the skip.
 
-It bypasses the `kache` compiler cache by default, because kache has served stale libraries and fails under load (`EPR_CI_KEEP_CACHE=1` keeps it). The database gates use a scratch database (LC-4, below).
+It bypasses the `kache` compiler cache by default, because kache has served stale libraries and fails under load (`EPR_CI_KEEP_CACHE=1` keeps it). The runner exports an empty `RUSTC_WRAPPER` so a wrapper configured in Cargo cannot reappear when the shell variable is absent. The database gates use a scratch database (LC-4, below).
 
 ## A scratch database per run (LC-4, built 2026-11-13)
 
@@ -172,7 +172,7 @@ Both Rust gates print the `cargo-llvm-cov` version, the floor and the LCOV line 
 Sum the lines hit (`LH`) and lines found (`LF`) across files in the artifact. Counting individual
 `DA` entries can give a different denominator. The tool still enforces the floor before rounding.
 The coverage builds bypass the kache Rust wrapper even when invoked directly, because its path
-remapping can count both the checkout and a second copy under `/src`.
+remapping can count both the checkout and a second copy under `/src`. Direct runs clear the wrapper when the environment names kache or leaves the choice to Cargo. An explicitly selected alternative wrapper is preserved.
 
 ## Speed spike (LC-8, run 2026-11-15)
 
@@ -452,7 +452,7 @@ The baseline (LC-1), every spike (LC-8 to LC-10) and every speed-up are unmeasur
 Measured on macOS (`arm64`) before and after `LC-26`:
 
 - **Clippy fingerprint sharing (`RCA-ENF-1` in crate roots).** Passing the 16 arithmetic, conversion and allow-attribute `-D` flags only on the CLI in `service-clippy-arithmetic.sh` and `matcher-clippy-arithmetic.sh` invalidated Cargo's fingerprint cache against `service-clippy.sh` and `matcher-clippy.sh` on every consecutive run (`11.24 s` + `13.70 s` real, `3.24 s` user CPU on the service; `43.00 s` + `0.51 s` real on the matcher). Moving those 16 lints into `#![cfg_attr(not(test), deny(...))]` in the library crate roots (`src/lib.rs`, `electronic-patient-record-domain/src/lib.rs`, matcher `src/lib.rs`) and `#![deny(...)]` in the binary entrypoints (`src/bin/main.rs`, matcher `src/main.rs`) keeps tests exempt (`RCA-SCOPE-4`) while letting both clippy gates run with `-D warnings`: warm consecutive runs dropped to **`0.41 s` + `0.41 s` real (`0.23 s` user CPU, zero crates re-checked)** on the service and **`0.24 s` + `0.21 s` real (`0.08 s` user CPU, zero crates re-checked)** on the matcher.
-- **`CC`/`CXX` environment stability in `scripts/ci-local.sh`.** Instead of unconditionally exporting `CC=/usr/bin/cc` and `CXX=/usr/bin/c++` (which triggered `cc-rs` `rerun-if-env-changed=CC` rebuilds of native dependencies whenever alternating with shell `cargo` runs), `ci-local.sh` now unsets `CC`/`CXX`/`HOST_CC`/`HOST_CXX` only when they reference `kache`, and `unset`s `RUSTC_WRAPPER`.
+- **`CC`/`CXX` environment stability in `scripts/ci-local.sh`.** Instead of unconditionally exporting `CC=/usr/bin/cc` and `CXX=/usr/bin/c++` (which triggered `cc-rs` `rerun-if-env-changed=CC` rebuilds of native dependencies whenever alternating with shell `cargo` runs), `ci-local.sh` now unsets `CC`/`CXX`/`HOST_CC`/`HOST_CXX` only when they reference `kache`, and originally unset `RUSTC_WRAPPER`. Since 2026-12-28 the runner explicitly clears it (LC-29).
 - **Policy matrix test allocations (`electronic-patient-record-domain`).** `policy::tests::invariants_hold_across_the_whole_matrix` exercises all 8,093,952 cells (150,864 allows, now pinned); hoisting `Request` construction outside the inner 4 loops, reusing one `BreakGlass` allocation, borrowing `Obligation::Mask` without cloning a `BTreeSet` per cell, and formatting diagnostic strings lazily cut the warm test from **`13.37 s` (`4.85 s` user CPU, test `11.11 s`)** to **`3.07 s` (`1.24 s` user CPU, test `1.48 s`)**.
 - **Matcher test optimization.** Adding `[profile.dev.package."*"] opt-level = 2` and `[profile.test] opt-level = 1` (`overflow-checks = true`) in `electronic-patient-record-matcher-with-rust/Cargo.toml` and checking upper-triangle pairs (`&people[i..]`) in `matching::compare_is_symmetric_over_a_grid` cut warm `matcher-test.sh` from **`53.36 s` (`22.67 s` user CPU)** to **`4.30 s` (`3.55 s` user CPU)** across all 157 tests.
 - **Pure non-DOM Vitest suites on Node.** Adding `// @vitest-environment node` to 51 more pure TypeScript unit test files (keeping `hooks-server.test.ts`, `i18n-server.test.ts` and DOM/Svelte suites on `jsdom`) cut `ui-unit.sh --coverage` from **`43.19 s` (`40.54 s` user CPU)** to **`37.56 s` (`26.55 s` user CPU)** with identical 78 passed / 1 skipped files, 882 passed / 2 skipped tests, and 99.45% line / 96.27% branch coverage.

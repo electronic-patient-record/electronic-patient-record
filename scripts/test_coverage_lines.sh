@@ -20,5 +20,8 @@ report() { sh "$root/scripts/coverage-lines.sh" 97 --workspace -- --include-igno
 report >out
 grep -Fx 'cargo-llvm-cov test' out
 grep -Fx 'LCOV lines (LH/LF) 98/100 (98.00%)' out
+# A missing variable would restore the rustc-wrapper from Cargo configuration.
+unset RUSTC_WRAPPER
+report >out
 export RESULT=1
 if report >out; then echo "a failed gate must stay failed" >&2; exit 1; fi
