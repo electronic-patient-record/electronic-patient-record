@@ -47,6 +47,24 @@
   let message = $state<WriteMessage | null>(null);
   let busy = $state(false);
 
+  function clearReview() {
+    unseen = null;
+    looked = false;
+  }
+
+  // Another reader may have undone this particular link while the chart was open.
+  $effect(() => {
+    const pending = unseen;
+    if (
+      pending?.path === "unmerge" &&
+      !links.some(
+        (link) =>
+          link.source === pending.sourceId && link.target === pending.targetId,
+      )
+    )
+      clearReview();
+  });
+
   async function send(
     path: "merge" | "unmerge",
     sourceId: string,
@@ -55,6 +73,7 @@
     targetId: string = patientId,
   ) {
     if (busy) return;
+    clearReview();
     message = null;
     if (!why.trim()) {
       message = TEXT.mergeWhy;
@@ -80,17 +99,23 @@
     else if (res.status === 200 || res.status === 201) {
       message = { kind: "saved", text: done };
       source = why = "";
-      unseen = null;
-      looked = false;
       await onchange();
     } else if (res.status === 404) message = TEXT.notFound;
     else if (
       res.status === 422 &&
       refusal === "refusals_not_seen" &&
-      ids?.length
+      ids?.length &&
+      ids.every((id) => id.trim())
     ) {
-      unseen = { path, sourceId, targetId, done, ids };
-      looked = false;
+      // The API names only the outstanding refusals. A later one must not
+      // displace those already checked for this same request.
+      unseen = {
+        path,
+        sourceId,
+        targetId,
+        done,
+        ids: [...new Set([...refusalsSeen, ...ids])],
+      };
     } else if (res.status === 422 && reasons) {
       const locale = page.data.locale ?? DEFAULT_LOCALE;
       message =
@@ -131,9 +156,21 @@
     </ul>
   {/if}
   <label for="m-source">{TEXT.mergeSource}</label>
-  <input id="m-source" bind:value={source} autocomplete="off" />
+  <input
+    id="m-source"
+    bind:value={source}
+    oninput={clearReview}
+    disabled={busy}
+    autocomplete="off"
+  />
   <label for="m-why">{TEXT.mergeWhy}</label>
-  <input id="m-why" bind:value={why} autocomplete="off" />
+  <input
+    id="m-why"
+    bind:value={why}
+    oninput={clearReview}
+    disabled={busy}
+    autocomplete="off"
+  />
   <button
     type="button"
     disabled={busy || !source.trim()}
@@ -143,6 +180,13 @@
   </button>
   {#if unseen}
     <div role="alert">
+      {#if unseen.path === "unmerge"}
+        <p>
+          {TEXT.mergeLink
+            .replace("{source}", unseen.sourceId)
+            .replace("{target}", unseen.targetId)}
+        </p>
+      {/if}
       <p>
         {(unseen.path === "merge"
           ? TEXT.mergeRefusals

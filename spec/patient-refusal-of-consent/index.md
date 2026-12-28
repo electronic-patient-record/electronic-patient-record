@@ -221,7 +221,7 @@ For the Clinical Safety Officer. None is added to the log: nothing is built.
 
 ## Order of work, proposed
 
-Tasks RF-1 to RF-12 in [tasks](../../tasks.md). **RF-3, RF-4 and RF-5 are built (the rules and the record as libraries, and the store and API with a merge that asks, 2026-11-26); nothing a clinician sees is.** The table is `treatment_refusal_versions` and the routes are `/api/patients/{id}/treatment-refusals`; a merge or an unmerge names each refusal in `refusals_seen`. **RF-1 and a named lawyer and clinician come before any code that a clinician could see.**
+Tasks RF-1 to RF-12 in [tasks](../../tasks.md). RF-3, RF-4 and RF-5 have library, store and API implementations. The synthetic-data UI also has a banner, an emergency sheet and a merge form. Clinical wording is unreviewed. The table is `treatment_refusal_versions` and the routes are `/api/patients/{id}/treatment-refusals`; a merge or an unmerge names each refusal in `refusals_seen`. On a second stop the API lists only outstanding IDs. The form requires a fresh confirmation for the combined list and clears it on a change of action, source or reason. **RF-1 and a named lawyer and clinician come before any code that a clinician could see.**
 
 ## Open questions
 

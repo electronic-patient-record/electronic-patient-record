@@ -4979,6 +4979,64 @@ test("undo is offered for each merge that exists, naming both records, and sent 
   expect(sent[0]!.body).toEqual({ source: A, reason: "two people" });
 });
 
+test("a merge confirmation cannot survive edits, another action or a removed link", async ({
+  page,
+}) => {
+  const old = "44444444-4444-4444-8444-444444444444";
+  let replaces = [old];
+  const sent: Json[] = [];
+  await stubAllergies(page);
+  await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+    json(route, 200, { ...ANN, replaced_by: null, replaces }),
+  );
+  await page.route(
+    `**/api/proxy/api/patients/${ANN.id}/{merge,unmerge}`,
+    (route) => {
+      sent.push(route.request().postDataJSON());
+      return json(route, 422, {
+        refusal: "refusals_not_seen",
+        refusals_unseen: ["private-id"],
+      });
+    },
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Merge records" });
+  const source = section.getByLabel(/^Id of the record/);
+  const reason = section.getByLabel(/^Why are these/);
+  const merge = section
+    .getByRole("button", { name: "Merge into this record" })
+    .first();
+  const alert = section.getByRole("alert");
+  const tick = alert.getByRole("checkbox");
+  await source.fill("first");
+  await reason.fill("duplicate");
+  await merge.click();
+  await tick.check();
+  await source.fill("second");
+  await expect(alert).toHaveCount(0);
+  await merge.click();
+  await tick.check();
+  await reason.fill("new reason");
+  await expect(alert).toHaveCount(0);
+  await merge.click();
+  await tick.check();
+  await section.getByRole("button", { name: "Undo this merge" }).click();
+  await expect(alert).toContainText(`${old} merged into ${ANN.id}`);
+  await expect(tick).not.toBeChecked();
+  await expect(alert).not.toContainText("private-id");
+  await tick.check();
+  replaces = [];
+  await lookAgain(page);
+  await expect(section.getByRole("listitem")).toHaveCount(0);
+  await expect(alert).toHaveCount(0);
+  expect(sent).toEqual([
+    { source: "first", reason: "duplicate" },
+    { source: "second", reason: "duplicate" },
+    { source: "second", reason: "new reason" },
+    { source: old, reason: "new reason" },
+  ]);
+});
+
 test("a merge stopped for refusals of treatment says how many, and goes on only once a clinician has looked at each", async ({
   page,
 }) => {
@@ -4996,6 +5054,13 @@ test("a merge stopped for refusals of treatment says how many, and goes on only 
         errors: ["a refusal of treatment has not been looked at"],
         refusal: "refusals_not_seen",
         refusals_unseen: ["r-1", "r-2"],
+      });
+    }
+    // A third refusal arrives during review. The API returns only what was not named.
+    if (!body.refusals_seen.includes("r-3")) {
+      return json(route, 422, {
+        refusal: "refusals_not_seen",
+        refusals_unseen: ["r-3"],
       });
     }
     return json(route, 201, { id: "l1", version: 1, status: "active" });
@@ -5019,6 +5084,10 @@ test("a merge stopped for refusals of treatment says how many, and goes on only 
   await axe(page);
   await stop.getByLabel("A clinician has looked at each of them").check();
   await again.click();
+  await expect(stop).toContainText("holds 3 refusal(s) of treatment");
+  await expect(again).toBeDisabled();
+  await stop.getByRole("checkbox").check();
+  await again.click();
   await expect(
     page.getByRole("region", { name: "Merge records" }).getByRole("status"),
   ).toHaveText("Merged.");
@@ -5026,6 +5095,11 @@ test("a merge stopped for refusals of treatment says how many, and goes on only 
     source: OLD,
     reason: "duplicate registration",
     refusals_seen: ["r-1", "r-2"],
+  });
+  expect(sent[2]).toEqual({
+    source: OLD,
+    reason: "duplicate registration",
+    refusals_seen: ["r-1", "r-2", "r-3"],
   });
 });
 
@@ -6990,6 +7064,8 @@ test("two clicks at once on merge and on close this entry send one request each"
   await page.getByLabel(/^Id of the record/).fill("some-id");
   await page.getByLabel(/Why are these the same person/).fill("same person");
   await click2(page.getByRole("button", { name: "Merge into this record" }));
+  await expect(page.getByLabel(/^Id of the record/)).toBeDisabled();
+  await expect(page.getByLabel(/^Why are these/)).toBeDisabled();
   await expect(
     page.getByRole("button", { name: "Merge into this record" }),
   ).toBeDisabled();

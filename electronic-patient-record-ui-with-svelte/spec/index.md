@@ -265,6 +265,13 @@ focusable, named region, as 1.4.10 allows a data table.
 **Not built:** any non-passing theme (point 4); forced colours are emulated in Chromium, not tried with a Windows
 contrast theme; reflow is checked on four pages, not every page. The Welsh words for the control are machine-written and not reviewed. The ratios are of the tokens; axe checks rendered text, not every border.
 
+**Review of treatment refusals on a merge or undo (RF-5, CQ-51, H-020, H-075).**
+The confirmation belongs to the action, both record IDs and the reason submitted. The form holds those fields
+still while sending. Editing either field or starting another action clears the confirmation. An undo names the
+direct link and loses its confirmation if a refresh removes that link. The service reports only the refusals
+still unseen. If another arrives during review, ask again with the combined count and a fresh, unticked box.
+Send the distinct IDs together only after confirmation. Never show the IDs or the text of the refusals.
+
 ## 2. Not built
 
 A shared session store is built but off by default (below); it was not exercised behind two real UI processes. Keycloak-initiated logout; the Keycloak end-to-end

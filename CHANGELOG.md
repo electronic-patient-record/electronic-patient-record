@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-28 - Keep a treatment refusal review with the intended merge (RF-5, CQ-51, H-020, H-075)
+
+Editing a record ID or reason clears the confirmation. Undo identifies both records and drops the confirmation when a refresh removes that link. If another refusal arrives, a new tick is required for the combined list so the form no longer alternates between two incomplete lists. **Not verified** — the browser uses synthetic responses. The tick cannot establish that a clinician reviewed the refusals.
+
 ## 2026-12-28 - Count direct calls to both merge functions (AG-8, CQ-52, H-001)
 
 The service check caught a change in the name of the function called by the merge controller. It now counts each call to either function and distinguishes the controller from the store. An extra call in either file fails the check. **Not verified** — the source scan cannot follow a renamed function import or an indirect call through a function pointer.
