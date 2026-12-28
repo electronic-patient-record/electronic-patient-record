@@ -7,8 +7,8 @@ Changes are recorded, with what was not done or run, in the [repository changelo
 ## [0.9.0] - 2026-12-27
 
 **Synthetic data only. Not for clinical use.** Service, domain and UI 0.9.0 use matcher 0.13.0.
-Upgrading from the previous tag v0.7.0 includes irreversible migration 64 from 0.8.0
-(`20261226000064_axa_outbox_0_6.sql`). There is no new migration after 0.8.0.
+There is no new migration since the previous tag v0.8.0. Upgrading from v0.7.0 also applies
+irreversible migration 64 from v0.8.0 (`20261226000064_axa_outbox_0_6.sql`).
 
 - Review pairs whose apparent given-name agreement comes from transliterated Latin initials alone. Repeated middle names have bounded comparison work (H-001, H-094).
 - Reject repeated FHIR search filters and validate decoded page sizes. Keep large error responses intact when translating them.

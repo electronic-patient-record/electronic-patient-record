@@ -148,6 +148,8 @@ check "both attestations use resolved image" 2 "$(job image | grep -c 'subject-n
 check "both notes use resolved image" 2 "$(job release | grep -c 'image: .*needs.verify.outputs.image')"
 check "both logins and all publication steps use resolved image" 5 "$(grep -c 'RELEASE_IMAGE: .*needs.verify.outputs.image' "$root/.github/workflows/release.yml")"
 check "both are attested" 2 "$(job image | grep -c 'uses: actions/attest-build-provenance')"
+check "image can write artifact metadata" yes "$(has image '^      artifact-metadata: write$')"
+check "only image can write artifact metadata" 1 "$(grep -c 'artifact-metadata: write' "$yml")"
 # shellcheck disable=SC2016 # the workflow's own words
 check "both are tagged" yes "$(has promote 'for each in "$image-ui $UI_DIGEST" "$image $DIGEST"; do')"
 check "the notes name the UI's" yes "$(has release 'needs.image.outputs.ui_digest')"

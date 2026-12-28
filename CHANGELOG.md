@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-28 - Prepare the 0.9.0 image attestations and upgrade notes (CP-8)
+
+Only the release job that attests the images can write artifact metadata. The notes now distinguish upgrades from v0.8.0 and v0.7.0, and the checklist links to the training pages. **Not verified** by publishing images or creating attestations.
+
 ## 2026-12-27 - Include matcher benchmark sources in the API builder
 
 Cargo resolves the matcher's benchmark target before compiling the service. The builder now copies the sources and the container check covers both benchmark directories. **Not verified** by a local multi-platform image build.

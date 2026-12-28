@@ -176,6 +176,7 @@ jobs:
       packages: write
       id-token: write       # provenance / attestation signing
       attestations: write
+      artifact-metadata: write
     outputs:
       digest: ${{ steps.build.outputs.digest }}
       ui_digest: ${{ steps.build.outputs.ui_digest }}
