@@ -459,6 +459,7 @@ mod tests {
             reason: "seen".into(),
         };
         let done = advance(&at(Reported, known("2026-11-01")), &step).unwrap();
+        assert_eq!(done.reason, step.reason);
         let told = answer(&[done]);
         assert!(told.holds_contact());
         assert!(matches!(

@@ -361,6 +361,9 @@ mod tests {
         assert_eq!(Hazard::raise("a", "t", 0, 2), Err(Refusal::BadRating));
         assert_eq!(Hazard::raise("a", "t", 2, 6), Err(Refusal::BadRating));
         assert_eq!(Hazard::raise("a", "  ", 2, 2), Err(Refusal::Blank("title")));
+        let title = "é".repeat(TITLE_MAX);
+        let raised = Hazard::raise("a", &format!(" {title} "), 2, 2).unwrap();
+        assert_eq!(raised.title, title);
         assert_eq!(
             Hazard::raise("a", &"x".repeat(TITLE_MAX + 1), 2, 2),
             Err(Refusal::TooLong("title"))
@@ -418,6 +421,9 @@ mod tests {
             h.apply(&cso(), retire(vec![future]), now()),
             Err(Refusal::FromTheFuture)
         );
+        let full = vec![evidence(); EVIDENCE_MAX];
+        let retired = open().apply(&cso(), retire(full.clone()), now()).unwrap();
+        assert_eq!(retired.evidence, full);
         let many = vec![evidence(); EVIDENCE_MAX + 1];
         assert_eq!(
             h.apply(&cso(), retire(many), now()),

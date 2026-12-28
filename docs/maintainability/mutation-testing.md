@@ -141,10 +141,62 @@ The 19 tests written in November hold: none of the faults that they were written
 
 `break_glass.rs`, `links.rs`, `interop/hl7_adt.rs` and `interop/redact.rs` hold 239 mutants. With the unit tests and the database
 tests about them, **52 were tried before the run was stopped for a release: 43 caught, 5 unviable, none timed out, 4 missed.**
-All four now have a test, and each test was seen to fail with its fault put in by hand. **The other 187 were not tried.**
+All four now have a test, and each test was seen to fail with its fault put in by hand. The other 187 were not tried in December’s first run. The next section covers all four files again.
 
 | Where | What the tests lacked |
 |---|---|
 | `links.rs`, `lock` | Two people who merge two records into each other at the same moment |
 | `break_glass.rs`, `check_settings` | A wrong limit for the review of emergency access stops the start |
 | `hl7_adt.rs`, `message_time` (2) | A time zone of three or five digits; one that ends in 59 minutes |
+
+## Emergency access, merging, HL7 and the remaining domain rules (2026-12-28, QA-2)
+
+The interrupted run was restarted from the full list at `996fdc93c`. The four service files now had 248 candidates.
+Permission, death, hazard and referral added 116. Of **364 candidates, 65 failed to compile and 299 ran**.
+The initial tests caught 278. Of the 21 that got through, an existing HTTP test caught one, stronger assertions
+caught 19 and one produces the same result for every input.
+
+| File | Candidates | Did not compile | Caught initially | Passed initially | Still pass |
+|---|---:|---:|---:|---:|---:|
+| `break_glass.rs` | 57 | 20 | 34 | 3 | 0 |
+| `links.rs` | 82 | 28 | 48 | 6 | 0 |
+| `interop/hl7_adt.rs` | 94 | 3 | 83 | 8 | 1 |
+| `interop/redact.rs` | 15 | 0 | 14 | 1 | 0 |
+| `death.rs` | 38 | 3 | 34 | 1 | 0 |
+| `hazard.rs` | 28 | 2 | 24 | 2 | 0 |
+| `permission.rs` | 10 | 1 | 9 | 0 | 0 |
+| `referral.rs` | 40 | 8 | 32 | 0 | 0 |
+| **Total** | **364** | **65** | **278** | **21** | **1** |
+
+### How the tests distinguished the changes
+
+- Emergency access reasons and review notes accept 500 Unicode characters after trimming. Refusing a 501-character
+  note leaves the grant unreviewed.
+- A conflict report over 501 merged groups returns a cursor at group 500. Exactly 500 remaining groups need no cursor.
+  The existing `http_treatment_refusals::separating_a_record_deeper_in_a_chain_asks_about_refusals_recorded_higher_up`
+  caught an empty list of merges. It was outside the initial selection.
+- The HL7 tests check supported sex codes, warnings for omitted fields, a national number identified by either
+  authority or type, the death flag on refused messages and both requirements for retaining a segment id in redacted text.
+- A death confirmation keeps the confirming person's reason. A hazard title and evidence list at their respective
+  limits are accepted.
+- **Equivalent change** in `birth_date`. Replacing the `n >= 8` guard with `true` still returns `None` for five or
+  seven digits because the checked month or day slice is absent. Shorter years fail earlier, four and six digits have
+  their own arms and longer inputs take the same path.
+
+### Method and limits
+
+`cargo mutants --list --json --workspace` (27.1.0) supplied the edits. A disposable copy compiled the alternative
+function bodies together and selected one edit per fresh test process. The two constant edits were selected at
+their use sites. Each group passed with no edit active. Missing defaults, unavailable type names and invalid
+let-chain expressions counted as compilation failures. This was a local experiment without an independent Cargo
+build for each edit.
+
+The first pass used module tests, the HL7 sample tests and, for surviving service changes, selected store,
+HTTP and listener tests on disposable PostgreSQL 19 databases. All 102 runnable domain changes were repeated.
+The service recheck targeted the misses. A pagination recheck timed out on a reused database. The remaining two
+cases both failed at the expected cursor assertion on fresh databases. No timeout counts as a catch.
+
+The review also found that the original reader could hide a patient number after a gap or the twentieth slot,
+or ignore a second PID (AC-14, H-021, H-046). A separate check of the changed reader lines found eight candidates.
+One needed an unavailable default and all seven runnable changes were caught. These overlap the first list and
+are excluded from the table. The release-wide run remains a manual check.

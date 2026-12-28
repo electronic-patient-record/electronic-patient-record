@@ -106,6 +106,18 @@ mod tests {
     }
 
     #[test]
+    fn a_segment_id_needs_both_the_right_length_and_the_right_characters() {
+        for id in ["JO", "JONES", "Sam", "X-1"] {
+            assert_eq!(
+                er7(&format!("MSH|^~\\&|A\r{id}|value")),
+                "MSH|^~\\&|A\r***",
+                "{id}"
+            );
+        }
+        assert_eq!(er7("MSH|^~\\&|A\rZ19|value"), "MSH|^~\\&|A\rZ19|***");
+    }
+
+    #[test]
     fn a_separator_that_is_not_ascii_is_read_as_one_character() {
         // A fuzz-found panic in the integration hub this follows: the fourth byte cut a character.
         assert_eq!(er7("MSH¦^~\\&¦A¦B\rPID¦1¦x"), "MSH¦^~\\&¦A¦B\rPID¦***¦***");

@@ -357,6 +357,49 @@ async fn every_clash(db: &PgPool) -> Vec<links::Clash> {
     }
 }
 
+/// A full page can be the last page. The extra group determines whether to offer another one.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_clash_report_has_a_cursor_only_when_another_group_remains() {
+    let db = db().await;
+    let mut tx = db.begin().await.unwrap();
+    // These survivor ids sort after every generated v4 UUID, even in a shared test database.
+    let survivor = |n: i64| format!("ffffffff-ffff-ffff-ffff-{n:012x}");
+    let limit = links::CLASH_GROUP_LIMIT;
+    let size = usize::try_from(limit).unwrap();
+    let body = serde_json::to_value(numbered(&tag("page"), None)).unwrap();
+    sqlx::query(
+        "WITH pairs AS (
+             SELECT gen_random_uuid() AS src,
+                    ('ffffffff-ffff-ffff-ffff-' || lpad(to_hex(n), 12, '0'))::uuid AS dst
+             FROM generate_series(1, $1::bigint) n
+         ), records AS (
+             INSERT INTO patient_versions (patient_id, version, author, body)
+             SELECT id, 1, 'tester', $2 FROM (SELECT src AS id FROM pairs UNION ALL SELECT dst FROM pairs) ids
+         )
+         INSERT INTO patient_link_versions
+             (link_id, version, author, reason, source_patient_id, target_patient_id, status)
+         SELECT gen_random_uuid(), 1, 'tester', 'same person', src, dst, 'active' FROM pairs",
+    )
+    .bind(limit + 1)
+    .bind(body)
+    .execute(&mut *tx)
+    .await
+    .unwrap();
+
+    let first = links::clashes(&mut tx, Some(&survivor(0))).await.unwrap();
+    assert_eq!(first.groups, size);
+    assert_eq!(first.next, Some(survivor(limit)));
+    let last = links::clashes(&mut tx, first.next.as_deref())
+        .await
+        .unwrap();
+    assert_eq!((last.groups, last.next), (1, None));
+
+    let full = links::clashes(&mut tx, Some(&survivor(1))).await.unwrap();
+    assert_eq!((full.groups, full.next), (size, None));
+    tx.rollback().await.unwrap();
+}
+
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn a_group_that_already_holds_two_national_numbers_is_found_and_left_as_it_is() {

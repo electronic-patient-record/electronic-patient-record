@@ -278,6 +278,31 @@ async fn a_grant_needs_a_reason_and_a_patient() {
 
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
+async fn a_grant_reason_and_a_review_note_take_500_characters_after_trimming() {
+    let db = db().await;
+    let (p, who, auditor) = (patient(&db).await, unique("dr"), unique("auditor"));
+    let reason = "é".repeat(500);
+    let (grant, created) = glass::open(&db, &p, &who, &format!(" {reason} "), &emergency())
+        .await
+        .unwrap();
+    assert!(created);
+    assert_eq!(grant.reason, reason);
+
+    let note = "ñ".repeat(500);
+    let review = async |text: &str| {
+        glass::review(&db, &grant.id, &auditor, Outcome::Appropriate, text, None).await
+    };
+    assert!(matches!(
+        review(&format!("{note}x")).await,
+        Err(StoreError::BadQuery(_))
+    ));
+    assert_eq!(glass::get(&db, &grant.id).await.unwrap().review, None);
+    let reviewed = review(&format!(" {note} ")).await.unwrap();
+    assert_eq!(reviewed.review.unwrap().note, note);
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
 async fn a_grant_waits_for_review_by_someone_else_and_is_reviewed_once() {
     let db = db().await;
     let (p, who, auditor) = (patient(&db).await, unique("dr"), unique("auditor"));

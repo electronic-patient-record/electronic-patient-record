@@ -215,11 +215,11 @@ pub fn says_a_death(text: &str) -> bool {
 /// Even when multiple patient segments make the message ambiguous, flag any death for review.
 fn any_pid_reports_death(message: &er7::Message) -> bool {
     message.segments_named("PID").any(|pid| {
-        let value = |field| {
-            pid.first_value(field, 1, &message.separators)
-                .unwrap_or_default()
-        };
-        reports_a_death(&value(29), &value(30))
+        let value = |field| pid.first_value(field, 1, &message.separators);
+        reports_a_death(
+            value(29).as_deref().unwrap_or(""),
+            value(30).as_deref().unwrap_or(""),
+        )
     })
 }
 
@@ -873,6 +873,44 @@ mod tests {
     }
 
     #[test]
+    fn valid_sex_codes_and_omitted_fields_do_not_warn_of_bad_values() {
+        use AdministrativeSex::{Female, Male, Other, Unknown};
+        for (code, sex) in [
+            ("M", Some(Male)),
+            ("F", Some(Female)),
+            ("O", Some(Other)),
+            ("U", Some(Unknown)),
+            ("A", Some(Unknown)),
+            ("N", Some(Unknown)),
+            ("", None),
+        ] {
+            let text = ADT.replace("19800314|F", &format!("|{code}"));
+            let read = patient_from_adt(&text).unwrap();
+            assert_eq!(read.patient.sex, sex, "{code:?}");
+            assert_eq!(read.patient.birth_date, None);
+            assert!(
+                !read
+                    .warnings
+                    .iter()
+                    .any(|w| w.starts_with("PID-7 is") || w.starts_with("PID-8 is")),
+                "{code:?}: {:?}",
+                read.warnings
+            );
+        }
+    }
+
+    #[test]
+    fn either_the_type_or_the_authority_identifies_a_national_number() {
+        for marker in ["^^^LOCAL^NH", "^^^nhs^MR"] {
+            let text = ADT.replace("^^^NHS^NH", marker);
+            let read = patient_from_adt(&text).unwrap();
+            let number = &read.patient.identifiers[0];
+            assert_eq!(number.system, NATIONAL_NUMBER_SYSTEM, "{marker}");
+            assert_eq!(number.value, "9434765919");
+        }
+    }
+
+    #[test]
     fn a_bad_date_or_sex_is_left_blank_with_a_warning_not_guessed() {
         let text = ADT.replace("19800314|F", "March|X");
         let i = patient_from_adt(&text).unwrap();
@@ -1138,6 +1176,7 @@ mod tests {
             (format!("{pipes}|Y"), none("the message gave no date")),
             (format!("{pipes}soon|Y"), none(UNREADABLE_DEATH_DATE)),
         ] {
+            assert!(says_a_death(&message(&tail)));
             assert_eq!(
                 patient_from_adt(&message(&tail)).unwrap().death,
                 Some(death)
@@ -1148,6 +1187,7 @@ mod tests {
             format!("{pipes}|N"),
             format!("{pipes}\"\"|\"\""),
         ] {
+            assert!(!says_a_death(&message(&tail)));
             assert_eq!(patient_from_adt(&message(&tail)).unwrap().death, None);
         }
         // A message that cannot be applied still says that it reported a death.

@@ -6,6 +6,13 @@ patient-matching corpus (ID-1), fuzzing (matcher, HL7 v2 parser), load (1M patie
 cases traced to the hazard log, NISTIR 7804 summative usability testing. What each gate proves and does not prove:
 [`../agents/testing.md`](../agents/testing.md).
 
+**Mutation tests (QA-2).** The [run log](../docs/maintainability/mutation-testing.md) records which changes the
+tests caught. The HL7 tests check each supported sex code, missing fields, both national number markers and malformed
+segment names. Database tests check the 500-character limits on emergency access reasons and reviews after trimming.
+For merged records, the conflict report must offer another page only when a group remains, including when the last
+page is exactly full. The domain tests check that confirming a death stores the reason for that step and that
+the hazard register accepts a title and an evidence list at their respective limits.
+
 Where the gates run, and a proposal to run more of them locally first with GitHub as the independent second check: [`local-ci.md`](local-ci.md) (LC, 2026-11-04; built through `LC-27`). Normative rules for local test efficiency, smoke tiers, cache reuse, and mirror deduplication: [`tests/optimizations/index.md`](tests/optimizations/index.md) (`TO-*`).
 
 **Risk field census (SW-1).** `tests/risk_field_census.rs` fails if a field shaped like a suicide or self-harm risk score appears in the service, migrations, matcher or UI, because NICE NG225 advises against such tools ([suicide watch](suicide-watch/index.md)). It reads names only.

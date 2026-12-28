@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-28 - Complete the first mutation pass on the selected safety rules (QA-2)
+
+Added checks for emergency access text limits, merged-record pagination, HL7 values and redaction, the reason for a death confirmation and hazard register limits. Across the eight remaining files, 298 of 299 runnable variants were caught. One date guard gives the same answer for every input. The [run log](docs/maintainability/mutation-testing.md) records the 65 compilation failures and the separate AC-14 check. **Not done** — no independent Cargo rebuild per variant or release-wide rerun.
+
 ## 2026-12-28 - Include changed Rust files in mutation checks (QA-2)
 
 The mutation script now passes paths relative to the selected Cargo workspace. Repository-relative paths silently selected zero variants for a changed HL7 reader. A fixture covers both workspaces and the nested domain crate. **Not verified** — a full rebuild for each variant on both workspaces was not run.
