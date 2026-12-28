@@ -3,6 +3,7 @@
   // deleted or moved, so undoing it restores both records exactly. The server decides everything
   // (who may, whether they look like the same person); this page shows its reasons.
   import { page } from "$app/state";
+  import { onDestroy } from "svelte";
   import { type WriteMessage, writeFailed, writeProblem } from "./answers.js";
   import { call, errorsIn, part } from "./api.js";
   import {
@@ -47,6 +48,9 @@
   let looked = $state(false);
   let message = $state<WriteMessage | null>(null);
   let busy = $state(false);
+  // A late reply must not reload a different chart or one that access checks closed.
+  let gone = false;
+  onDestroy(() => (gone = true));
 
   function clearReview() {
     unseen = null;
@@ -91,6 +95,7 @@
     } finally {
       busy = false;
     }
+    if (gone) return;
     const common = writeProblem(res.status, res.body);
     const reasons = errorsIn(res.body);
     const refusal = part(res.body, "refusal", text);

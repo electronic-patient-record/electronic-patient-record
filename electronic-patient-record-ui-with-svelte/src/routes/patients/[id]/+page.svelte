@@ -165,9 +165,11 @@
     if (!keeps("refusals", refusals, res, background)) refusals = res;
   }
 
-  async function load() {
+  async function load(cause: "reload" | "links" = "reload") {
     const forId = id;
     const ticket = ++loadTicket;
+    // A read started before this reload may still describe the previous links.
+    lookTicket++;
     void reloadDeath();
     void reloadAdjustments();
     void reloadRefusals();
@@ -185,9 +187,11 @@
       problems = [];
     }
     loading = true;
-    message = null;
-    conflict = false;
-    latest = null;
+    if (cause === "reload") {
+      message = null;
+      conflict = false;
+      latest = null;
+    }
     lastRead = null;
     lookFailed = false;
     const res = await readPatient(forId);
@@ -202,10 +206,15 @@
       stored = null;
       message = TEXT.notFound;
     } else if (res.status === 200) {
-      stored = res.body;
       lastRead = now = new Date();
-      draft = identityDraft(res.body.patient);
-      reason = "";
+      if (cause === "links" && stored) {
+        // Merging records does not discard an edit in the separate identity form.
+        updateIdentity(res.body);
+      } else {
+        stored = res.body;
+        draft = identityDraft(res.body.patient);
+        reason = "";
+      }
       allergies = null;
       void reloadAllergies();
     } else {
@@ -298,22 +307,27 @@
     }
     lastRead = now = new Date();
     lookFailed = false;
-    if (res.body.version < stored.version) return;
+    updateIdentity(res.body);
+  }
+
+  /** Accept fresh banner and link fields while keeping any draft on its original version. */
+  function updateIdentity(fresh: Stored) {
+    if (!stored || fresh.version < (latest ?? stored).version) return;
     // What a read adds to the identity: the photo, the merges, the site's zone. Assigned only when it
     // differs, so nothing re-fetches for nothing.
     const view = {
-      photo_version: res.body.photo_version,
-      photo_record_version: res.body.photo_record_version,
-      replaced_by: res.body.replaced_by,
-      replaces: res.body.replaces,
-      merges: res.body.merges,
-      site_time_zone: res.body.site_time_zone,
-      site_time_zone_set: res.body.site_time_zone_set,
+      photo_version: fresh.photo_version,
+      photo_record_version: fresh.photo_record_version,
+      replaced_by: fresh.replaced_by,
+      replaces: fresh.replaces,
+      merges: fresh.merges,
+      site_time_zone: fresh.site_time_zone,
+      site_time_zone_set: fresh.site_time_zone_set,
     };
     const viewChanged = (Object.keys(view) as (keyof typeof view)[]).some(
       (k) => JSON.stringify(view[k]) !== JSON.stringify(stored![k]),
     );
-    if (res.body.version === stored.version) {
+    if (fresh.version === stored.version) {
       if (viewChanged) {
         stored = { ...stored, ...view };
         if (latest) latest = { ...latest, ...view };
@@ -323,11 +337,11 @@
     if (dirty()) {
       // The typing is kept, and so is the version it was typed against. What the read adds is taken
       // now: a record merged away must say so and stop taking writes, typed into or not (CQ-62).
-      latest = res.body;
+      latest = fresh;
       if (viewChanged) stored = { ...stored, ...view };
     } else {
-      stored = res.body;
-      draft = identityDraft(res.body.patient);
+      stored = fresh;
+      draft = identityDraft(fresh.patient);
       latest = null;
     }
   }
@@ -605,7 +619,7 @@
         patientId={storedId}
         replaces={stored.replaces ?? []}
         merges={stored.merges ?? undefined}
-        onchange={load}
+        onchange={() => load("links")}
       />
     {/if}
     {#key storedId}

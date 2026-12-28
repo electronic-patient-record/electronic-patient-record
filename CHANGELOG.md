@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-28 - Refresh links without replacing an identity draft (CQ-59, CQ-54, H-005, H-006, H-016, H-020)
+
+A local merge or undo now keeps an unfinished identity edit, the reason and the original version. A newer identity still updates the banner. A background read begun before the refresh cannot undo the displayed link change. A merge reply arriving after the chart closes cannot reopen it. **Not verified** — the browser tests use synthetic, delayed responses. No decision was made about access denied to a single section.
+
 ## 2026-12-28 - Show the reasons alongside a reviewed merge (CQ-38, CQ-52, H-001, H-020)
 
 The saved message now includes translated reasons from the merge response, even when a shared number gives a score of 1.0. An unknown reason reads as unavailable alongside the reasons the page knows. Editing the form clears the message. **Not done** — no change to who can merge, the matching rules or link history. The translations and the clinical wording remain unreviewed.

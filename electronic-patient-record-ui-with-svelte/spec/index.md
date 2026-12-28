@@ -93,6 +93,11 @@ cross-subproject contract.
   shows what the service now allows; emergency access can be asked for again. The end is judged by the browser's clock. A
   page opened after the access was granted (a reload, another tab) does not know when it ends: when a look is refused the
   allergies or the refusals that an earlier one was given, every section reads again (RV-3), which can be a minute later.
+- **After a merge or undo (CQ-59, H-016, H-020).** Refresh the open chart including linked records and banner
+  sections. Discard any background identity read started before this refresh. Keep an unfinished identity edit,
+  its reason and the version it was based on. If the identity has changed, show the latest banner and the usual
+  conflict warning. Only an explicit reload discards the edit. A write answered after leaving the chart must
+  not reload the next chart.
 - **What a background look may change (CQ-59).** Never a newer version for an older one. At the same version, what
   only a read adds (photo, merges, merged records, the site's zone) is copied, and what is being typed is kept. A look
   sent before a photo upload or removal was answered is dropped. **A newer version seen while something is being typed

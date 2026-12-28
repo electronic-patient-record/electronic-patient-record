@@ -5944,6 +5944,112 @@ test("a look never replaces a newer version with an older one, and keeps what is
   await expect(page.getByLabel("Given name")).toHaveValue("Annie");
 });
 
+test("a local merge keeps an identity edit and an earlier background read cannot remove the new link", async ({
+  page,
+}) => {
+  const other = "22222222-2222-4222-8222-222222222222";
+  const path = `**/api/proxy/api/patients/${ANN.id}`;
+  const held: (() => Promise<void>)[] = [];
+  let reads = 0;
+  await stubAllergies(page);
+  await page.route(path, (route) => {
+    reads++;
+    if (reads === 1) return json(route, 200, ANN);
+    if (reads === 2) {
+      held.push(() => json(route, 200, ANN));
+      return;
+    }
+    return json(route, 200, {
+      ...ANN,
+      replaces: [other],
+      merges: [{ source: other, target: ANN.id }],
+    });
+  });
+  await page.route(`${path}/merge`, (route) =>
+    json(route, 201, { id: "link" }),
+  );
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const name = page.getByLabel("Given name");
+  const reason = page.getByLabel("Reason (kept in the version history)");
+  await name.fill("Annie");
+  await reason.fill("correct spelling");
+  await lookAgain(page);
+  await expect.poll(() => held.length).toBe(1);
+  const section = page.getByRole("region", { name: "Merge records" });
+  await section.getByLabel(/^Id of the record/).fill(other);
+  await section.getByLabel(/^Why are these/).fill("duplicate");
+  await section.getByRole("button", { name: "Merge into this record" }).click();
+  const link = section.getByRole("listitem");
+  await expect(link).toContainText(other);
+  const late = page.waitForResponse(path);
+  await held[0]!();
+  await (await late).finished();
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 100)));
+  await expect.soft(link).toContainText(other);
+  await expect.soft(name).toHaveValue("Annie");
+  await expect(reason).toHaveValue("correct spelling");
+});
+
+test("a late merge reply cannot reopen a chart cleared by a refusal", async ({
+  page,
+}) => {
+  const path = `**/api/proxy/api/patients/${ANN.id}`;
+  let reads = 0;
+  let held: (() => Promise<void>) | undefined;
+  await stubAllergies(page);
+  await page.route(path, (route) => {
+    reads++;
+    return reads === 2 ? json(route, 403, {}) : json(route, 200, ANN);
+  });
+  await page.route(`${path}/merge`, (route) => {
+    held = () => json(route, 201, { id: "link" });
+  });
+  await page.goto(`/en-001/patients/${ANN.id}`);
+  const section = page.getByRole("region", { name: "Merge records" });
+  await section.getByLabel(/^Id of the record/).fill("other");
+  await section.getByLabel(/^Why are these/).fill("duplicate");
+  await section.getByRole("button", { name: "Merge into this record" }).click();
+  await expect.poll(() => !!held).toBe(true);
+  await lookAgain(page);
+  await expect(section).toHaveCount(0);
+  const late = page.waitForResponse(`${path}/merge`);
+  await held!();
+  await (await late).finished();
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 100)));
+  await expect(section).toHaveCount(0);
+  expect(reads).toBe(2);
+});
+
+test("a local undo keeps the original edit version while showing a newer identity", async ({
+  page,
+}) => {
+  const other = "22222222-2222-4222-8222-222222222222";
+  const { state } = await looking(page, { ...ANN, replaces: [other] });
+  await page.route(`**/api/proxy/api/patients/${ANN.id}/unmerge`, (route) => {
+    state.answer = { ...ANN, version: 3, patient: smythe, replaces: [] };
+    return json(route, 200, { id: "link", status: "reversed" });
+  });
+  await page.getByLabel("Given name").fill("Annie");
+  await page.getByLabel(/^Why are these/).fill("two people");
+  await page.getByRole("button", { name: "Undo this merge" }).click();
+  await expect(
+    page.getByRole("heading", { name: "SMYTHE, Ann" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Undo this merge" }),
+  ).toHaveCount(0);
+  await expect(page.getByLabel("Given name")).toHaveValue("Annie");
+  await expect(
+    page.getByText(/Someone else changed this record/),
+  ).toBeVisible();
+  await expect(page.getByText("Version: 2")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Reload and discard my changes" })
+    .click();
+  await expect(page.getByLabel("Given name")).toHaveValue("Ann");
+  await expect(page.getByText("Version: 3")).toBeVisible();
+});
+
 test("a merge and a withdrawn photo seen at the same version show, and typing survives them", async ({
   page,
 }) => {
