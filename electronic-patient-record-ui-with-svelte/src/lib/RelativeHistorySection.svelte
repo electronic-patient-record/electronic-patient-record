@@ -56,6 +56,7 @@
     siteZone?: string;
   } = $props();
   let ticket = 0;
+  let visit = 0;
 
   let open = $state(false);
   let loaded = $state<RelativeList | null>(null);
@@ -74,14 +75,15 @@
   let lateSource = $state<LateSource>("downtime");
   let idempotencyKey = newIdempotencyKey();
 
-  let marking = $state<string | null>(null);
+  let marking = $state<{ id: string; version: number } | null>(null);
   let why = $state("");
 
   const pregnancy = $derived(askGestational(form.genetic, form.line));
 
   function settle() {
     form = emptyRelative();
-    changing = marking = null;
+    changing = null;
+    marking = null;
     why = lateWhen = lateInstant = "";
     late = false;
     lateSource = "downtime";
@@ -103,10 +105,24 @@
     if (res.status === 200 && res.body) {
       loaded = res.body;
       loadProblem = null;
+      if (
+        marking &&
+        !res.body.entries.some(
+          (e) =>
+            e.id === marking!.id &&
+            e.version === marking!.version &&
+            e.record.status !== "entered-in-error",
+        )
+      ) {
+        marking = null;
+        why = "";
+      }
     } else if (unseen) {
       loaded = loadProblem = null;
+      marking = null;
     } else {
       loaded = null;
+      marking = null;
       loadProblem =
         res.status === 403 || res.status === 401
           ? TEXT[commonProblem(res.status) ?? "error"]
@@ -115,6 +131,7 @@
   }
 
   function close() {
+    visit++;
     ticket++;
     open = false;
     unseen = false;
@@ -122,6 +139,11 @@
     loadProblem = message = null;
     settle();
   }
+
+  $effect(() => () => {
+    visit++;
+    ticket++;
+  });
 
   // Replacing the props for an access refresh need not change the patient.
   const forPatient = $derived(patientId);
@@ -156,20 +178,22 @@
       message = lateEntry.problem;
       return;
     }
-    await answered(
-      await call(
-        "POST",
-        `/api/patients/${patientId}/relative-history`,
-        {
-          record: {
-            ...built.record,
-            ...(lateEntry ? { late_entry: lateEntry.entry } : {}),
-          },
+    const atVisit = visit;
+    const forId = patientId;
+    const res = await call(
+      "POST",
+      `/api/patients/${forId}/relative-history`,
+      {
+        record: {
+          ...built.record,
+          ...(lateEntry ? { late_entry: lateEntry.entry } : {}),
         },
-        undefined,
-        { idempotencyKey },
-      ),
+      },
+      undefined,
+      { idempotencyKey },
     );
+    if (atVisit !== visit) return;
+    await answered(res);
   }
 
   /**
@@ -214,13 +238,19 @@
       message = TEXT.rfWhyNeeded;
       return;
     }
-    await answered(
-      await call("PUT", `/api/patients/${patientId}/relative-history/${s.id}`, {
+    const atVisit = visit;
+    const forId = patientId;
+    const res = await call(
+      "PUT",
+      `/api/patients/${forId}/relative-history/${s.id}`,
+      {
         record: built.record,
         expected_version: s.version,
         reason: why.trim(),
-      }),
+      },
     );
+    if (atVisit !== visit) return;
+    await answered(res);
   }
 </script>
 
@@ -385,12 +415,12 @@
                 onclick={() => {
                   settle();
                   message = null;
-                  marking = s.id;
+                  marking = { id: s.id, version: s.version };
                 }}
               >
                 {TEXT.rfError}
               </button>
-              {#if changing?.id === s.id || marking === s.id}
+              {#if changing?.id === s.id || (marking?.id === s.id && marking.version === s.version)}
                 <form
                   onsubmit={(e) => {
                     e.preventDefault();
