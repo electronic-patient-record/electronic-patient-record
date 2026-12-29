@@ -2087,7 +2087,8 @@ only; nothing here was taken from its code. Open questions OQ-TL1 (who approves 
   lints in their [crate roots](CHANGELOG.md#2026-12-18---eliminate-cargo-clippy-cache-ping-pong-and-speed-up-pure-cpu-tests-lc-26).
   Both release profiles check overflow. The [review gate](CHANGELOG.md#2026-12-29---check-production-rust-after-test-items-qa-17-rca-enf-5-rca-enf-7)
   now checks production items after tests and has no file exceptions.
-  The three declared fallbacks now have exact-limit and first-overflow tests. On 2026-12-29 the review list
+  The gate checks that every detected fallback cites a declared figure. The three declared fallbacks now
+  have exact-limit and first-overflow tests. On 2026-12-29 the review list
   matched ARITH-1 (fixed clock), ARITH-2 (mask count) and ARITH-3 (hidden sum). Confirmation no longer substitutes
   zero for an invalid prefix length.
   **Remaining** — check other boundary and error paths, including finite values in crates using floats. The

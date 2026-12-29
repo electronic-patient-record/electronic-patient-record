@@ -7,7 +7,8 @@ Skip test directories, benches, examples and individual test-only items (RCA-EXC
 - a checked result unwrapped: `checked_*(..).unwrap()`, `.expect`, `.unwrap_unchecked`, `.unwrap_or_default` (RCA-NONE-1);
 - a parse or lookup whose error is discarded and replaced (RCA-ENF-7), unless the statement carries `RCA-IN-3: absent only`.
 
-The list of `unwrap_or` fallbacks (RCA-NONE-3) is for review, not a failure: `--list-fallbacks` prints it.
+Detected arithmetic fallbacks need a comment citing a declared figure (RCA-NONE-3).
+`--list-fallbacks` prints the locations for manual review without enforcing the checks.
 Run from anywhere; exit 0 when clean.
 """
 
@@ -69,16 +70,39 @@ def lines_of(text, match):
     return first, text[match.start() : match.end()]
 
 
+def declared_figures():
+    path = os.path.join(ROOT, "spec", "arithmetic-figures", "index.md")
+    with open(path, encoding="utf-8") as figures:
+        return set(re.findall(r"^\|[ \t]*(ARITH-\d+)[ \t]*\|", figures.read(), re.MULTILINE))
+
+
+def fallback_citation(text, match):
+    """Find a leading citation without crossing a statement or block boundary."""
+    for line in reversed(text[:match.start()].splitlines()):
+        line = line.strip()
+        if line.startswith("//"):
+            citation = re.match(r"//\s*(ARITH-\d+)\b", line)
+            if citation:
+                return citation[1]
+        elif not line or any(mark in line for mark in ";{}"):
+            break
+    return None
+
+
 def main(argv):
     listing = "--list-fallbacks" in argv
+    figures = set() if listing else declared_figures()
     failures = []
     for path in sorted(production_sources()):
         text = production_text(path)
         rel = os.path.relpath(path, ROOT)
-        if listing:
-            for m in FALLBACKS.finditer(text):
-                line, _ = lines_of(text, m)
+        for m in FALLBACKS.finditer(text):
+            line, _ = lines_of(text, m)
+            if listing:
                 print(f"{rel}:{line}")
+            elif fallback_citation(text, m) not in figures:
+                failures.append(f"{rel}:{line}: RCA-NONE-3: cite a declared ARITH- number at the fallback")
+        if listing:
             continue
         for rule, pattern in RULES:
             for m in pattern.finditer(text):

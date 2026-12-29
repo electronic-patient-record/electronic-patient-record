@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Check the declaration cited at each detected arithmetic fallback (QA-17, RCA-NONE-3)
+
+The gate checks the nearby comment against table rows in the arithmetic spec. A mention in prose or a citation attached to an earlier statement is insufficient. `--list-fallbacks` remains available for review. **Not verified** — this is a source search. It cannot understand every Rust expression or decide whether a cited fallback is correct for that calculation.
+
 ## 2026-12-29 - Reconcile the test layout and per-app boot tasks (CQ-29, LC-15, QA-16)
 
 The backlog now describes the three integration targets, the concurrent settings test and the historical scope of the rebuild timings. **Not done** — no new timings, no change to test isolation and no claim that every settings reader has been exercised.

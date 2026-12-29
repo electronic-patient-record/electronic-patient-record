@@ -775,7 +775,10 @@ and saturation never are.
 - **RCA-ENF-5. Review grep.** CI MUST fail on `rg -w --type rust '(saturating|wrapping|overflowing)_\w+'` in
   production code (RCA-INT-4, RCA-INT-5). CI SHOULD also fail on unwrapped checked results, which no lint catches:
   `rg -U --type rust 'checked_\w+\([^;]*?\)\s*\.(unwrap|expect|unwrap_unchecked|unwrap_or_default)\b'`. Review SHOULD
-  confirm that each fallback cites its declaration (RCA-NONE-3). This search lists them:
+  confirm that each fallback cites its declaration (RCA-NONE-3). For each fallback the review script detects,
+  it checks the preceding `// ARITH-…` comment against the [declared figures](../arithmetic-figures/index.md).
+  A comment on a previous statement does not count. The script recognises common expression shapes only.
+  Reviewers still check the figure, the value and any expressions the search misses. This search lists candidates:
   `rg -U --type rust 'checked_\w+\([^;]*?\)\s*\.(unwrap_or|unwrap_or_else|map_or|map_or_else)\b'`.
 - **RCA-ENF-7. Input substitution grep.** CI SHOULD fail on a parse or lookup whose error is discarded and replaced
   (RCA-IN-2, RCA-IN-3), which no lint catches:
