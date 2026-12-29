@@ -8,7 +8,8 @@
   } from "#lib/break-glass.js";
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
-  import { handle, type WriteMessage } from "#lib/answers.js";
+  import { created, handle, type WriteMessage } from "#lib/answers.js";
+  import { newIdempotencyKey } from "#lib/idempotency.js";
   import { siteWhenText } from "#lib/access-log.js";
   import { TEXT } from "#lib/i18n.js";
   import Said from "#lib/Said.svelte";
@@ -31,26 +32,38 @@
   let outcome = $state<"" | "appropriate" | "inappropriate">("");
   let answers = $state<Partial<ReviewAnswers>>({});
   let note = $state("");
+  let idempotencyKey = newIdempotencyKey();
+  let ticket = 0;
+  let alive = true;
 
   async function load() {
+    const mine = ++ticket;
     const res = await loadUnreviewed();
+    if (!alive || mine !== ticket) return;
     if (read.keeps(res.status, grants !== null)) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       grants = null;
+      start(null);
       message = TEXT[problem];
     } else if (res.status === 200) {
       grants = res.body.grants;
       limit = res.body.limit ?? 50;
       more = res.body.more ?? grants.length >= limit;
       siteZone = res.body.site_time_zone ?? undefined;
+      if (open && !grants.some((g) => g.id === open)) start(null);
     } else {
       grants = null;
+      start(null);
       message = TEXT.error;
     }
   }
   $effect(() => {
     void load();
+    return () => {
+      alive = false;
+      ticket++;
+    };
   });
 
   /** Open the form on one grant, or close it: what was entered for another is never left in it. */
@@ -60,6 +73,7 @@
     outcome = "";
     answers = {};
     note = "";
+    idempotencyKey = newIdempotencyKey();
   }
   const questions = $derived({
     necessary: TEXT.glassNecessary,
@@ -83,17 +97,26 @@
       formMessage = TEXT.glassNoteNeeded;
       return;
     }
-    const res = await call("POST", `/api/break-glass/reviews/${open}`, {
-      outcome,
-      note: note.trim(),
-      answers: said,
-    });
+    const target = open;
+    const res = await call(
+      "POST",
+      `/api/break-glass/reviews/${target}`,
+      {
+        outcome,
+        note: note.trim(),
+        answers: said,
+      },
+      undefined,
+      { idempotencyKey },
+    );
+    if (!alive) return;
     const again = async () => {
       start(null);
       await load();
     };
     // Recorded, or by someone else: the form closes, so the page says it. Anything else leaves the form open.
-    const closes = res.status === 200 || res.status === 409;
+    const closes =
+      res.status === 200 || created(res.status, res.body) || res.status === 409;
     const say = (m: WriteMessage) => {
       if (closes) message = m;
       else formMessage = m;
@@ -154,7 +177,7 @@
           {:else}
             <p>{TEXT.glassNotAsked}</p>
           {/if}
-          <button type="button" onclick={() => start(g.id)}>
+          <button disabled={busy.on} type="button" onclick={() => start(g.id)}>
             {TEXT.glassReview}
           </button>
           {#if open === g.id}

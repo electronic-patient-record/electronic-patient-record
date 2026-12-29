@@ -33,27 +33,38 @@
   let referralId = $state("");
   let reason = $state("");
   let idempotencyKey = newIdempotencyKey();
+  let ticket = 0;
+  let alive = true;
 
   async function load() {
+    const mine = ++ticket;
     const res = await loadReferralQueue();
+    if (!alive || mine !== ticket) return;
     if (read.keeps(res.status, open !== null)) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       open = null;
+      shown = null;
       message = TEXT[problem];
     } else if (res.status === 200) {
       open = res.body.entries;
       limit = res.body.limit;
       more = res.body.more ?? open.length >= limit;
       siteZone = res.body.site_time_zone ?? undefined;
+      if (shown && !open.some((e) => e.id === shown?.id)) shown = null;
       void refreshReferralQueueCount();
     } else {
       open = null;
+      shown = null;
       message = TEXT.error;
     }
   }
   $effect(() => {
     void load();
+    return () => {
+      alive = false;
+      ticket++;
+    };
   });
 
   async function toggle(e: QueueEntry) {
@@ -66,6 +77,7 @@
       return;
     }
     const res = await loadReferralQueueEntry(e.id);
+    if (!alive) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200) {
@@ -97,6 +109,7 @@
       undefined,
       { idempotencyKey },
     );
+    if (!alive) return;
     const again = async () => {
       shown = null;
       await load();

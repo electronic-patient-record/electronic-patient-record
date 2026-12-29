@@ -13,6 +13,7 @@
     type Refusal,
   } from "#lib/feed-queue.js";
   import { refreshFeedCount } from "#lib/feed-count.svelte.js";
+  import { newIdempotencyKey } from "#lib/idempotency.js";
   import {
     healthLines,
     loadFeedHealth,
@@ -35,31 +36,42 @@
   let siteZone = $state<string | undefined>(undefined);
   let outcome = $state<Outcome>("handled");
   let reason = $state("");
+  let idempotencyKey = newIdempotencyKey();
   // The feed's health (IH-8): null until read, or when it could not be.
   let health = $state<FeedHealthAnswer | null>(null);
   let healthFailed = $state(false);
+  let listTicket = 0;
+  let healthTicket = 0;
+  let alive = true;
 
   async function loadHealth() {
+    const mine = ++healthTicket;
     const res = await loadFeedHealth();
+    if (!alive || mine !== healthTicket) return;
     healthFailed = res.status !== 200;
     health = res.status === 200 ? res.body : null;
   }
 
   async function load() {
+    const mine = ++listTicket;
     const res = await loadFeedRefusals();
+    if (!alive || mine !== listTicket) return;
     if (read.keeps(res.status, open !== null)) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       open = null;
+      shown = null;
       message = TEXT[problem];
     } else if (res.status === 200) {
       open = res.body.refusals;
       limit = res.body.limit;
       more = res.body.more ?? open.length >= limit;
       siteZone = res.body.site_time_zone ?? undefined;
+      if (shown && !open.some((r) => r.id === shown?.id)) shown = null;
       void refreshFeedCount();
     } else {
       open = null;
+      shown = null;
       message = TEXT.error;
     }
   }
@@ -68,6 +80,11 @@
   };
   $effect(() => {
     void readAgain();
+    return () => {
+      alive = false;
+      listTicket++;
+      healthTicket++;
+    };
   });
 
   async function toggle(r: Refusal) {
@@ -80,12 +97,14 @@
       return;
     }
     const res = await loadFeedRefusal(r.id);
+    if (!alive) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200) {
       shown = res.body;
       outcome = "handled";
       reason = "";
+      idempotencyKey = newIdempotencyKey();
       message = null;
     } else message = TEXT.error;
   }
@@ -106,7 +125,10 @@
       "POST",
       `/api/feed/refusals/${shown.id}/resolve`,
       body,
+      undefined,
+      { idempotencyKey },
     );
+    if (!alive) return;
     const again = async () => {
       shown = null;
       await load();
