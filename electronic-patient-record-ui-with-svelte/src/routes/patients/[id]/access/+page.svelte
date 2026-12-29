@@ -145,6 +145,8 @@
       consentMessage = null;
       subject = relStart = relEnd = relZone = relWhy = lastDay = "";
       consentWhy = "";
+      kind = "care-team";
+      basis = "parental-responsibility";
       proxyScopes = [];
       cform = emptyConsentForm();
       relKey = newIdempotencyKey();
@@ -153,7 +155,23 @@
       void loadRels();
       void loadConsents();
     });
+    return () => {
+      patientTicket++;
+    };
   });
+
+  // Even a consent belonging to a merged record was submitted from this visit.
+  // Leaving does not cancel the request, but its reply no longer belongs here.
+  async function write(
+    method: "POST" | "PUT",
+    path: string,
+    body: unknown,
+    idempotencyKey?: string,
+  ) {
+    const visit = patientTicket;
+    const res = await call(method, path, body, undefined, { idempotencyKey });
+    return visit === patientTicket ? res : null;
+  }
 
   /** Show what a write answered, and reload the list it changed. */
   async function settle(
@@ -179,7 +197,7 @@
       relMessage = TEXT.periodZoneNeeded;
       return;
     }
-    const res = await call(
+    const res = await write(
       "POST",
       `/api/patients/${id}/relationships`,
       {
@@ -193,9 +211,9 @@
         ),
         reason: relWhy.trim() || undefined,
       },
-      undefined,
-      { idempotencyKey: relKey },
+      relKey,
     );
+    if (!res) return;
     if (res.status === 201) {
       relKey = newIdempotencyKey();
       subject = relStart = relEnd = relZone = relWhy = lastDay = "";
@@ -210,11 +228,16 @@
 
   async function endRelationshipNow(r: StoredRelationship) {
     relMessage = null;
-    const res = await call("PUT", `/api/patients/${id}/relationships/${r.id}`, {
-      relationship: { ...r.relationship, status: "ended" },
-      expected_version: r.version,
-      reason: endWhy.trim() || undefined,
-    });
+    const res = await write(
+      "PUT",
+      `/api/patients/${id}/relationships/${r.id}`,
+      {
+        relationship: { ...r.relationship, status: "ended" },
+        expected_version: r.version,
+        reason: endWhy.trim() || undefined,
+      },
+    );
+    if (!res) return;
     if (res.status === 200) {
       ending = null;
       endWhy = "";
@@ -236,13 +259,13 @@
       consentMessage = TEXT.periodZoneNeeded;
       return;
     }
-    const res = await call(
+    const res = await write(
       "POST",
       `/api/patients/${id}/consents`,
       { consent: formToConsent(cform), reason: consentWhy.trim() || undefined },
-      undefined,
-      { idempotencyKey: consentKey },
+      consentKey,
     );
+    if (!res) return;
     if (res.status === 201) {
       consentKey = newIdempotencyKey();
       cform = emptyConsentForm();
@@ -255,7 +278,7 @@
   async function told(c: StoredConsent) {
     await con.run(async () => {
       consentMessage = null;
-      const res = await call(
+      const res = await write(
         "PUT",
         `/api/patients/${c.patient_id}/consents/${c.id}`,
         {
@@ -263,6 +286,7 @@
           expected_version: c.version,
         },
       );
+      if (!res) return;
       await settle(res, (m) => (consentMessage = m), loadConsents);
     });
   }
@@ -280,7 +304,7 @@
   ) {
     consentMessage = null;
     // One on a record joined to this one is changed there: that is the record it belongs to (AD-17).
-    const res = await call(
+    const res = await write(
       "PUT",
       `/api/patients/${c.patient_id}/consents/${c.id}`,
       {
@@ -289,6 +313,7 @@
         reason: changeWhy.trim() || undefined,
       },
     );
+    if (!res) return;
     if (res.status === 200) {
       changing = null;
       changeWhy = "";

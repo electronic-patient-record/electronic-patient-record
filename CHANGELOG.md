@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Keep relationship and consent replies on the originating visit (CQ-6, H-006, H-011)
+
+The access page resets the relationship kind and proxy basis when patients change. Leaving the chart ends its ability to display a write reply, clear a draft or start another list read, even on returning to the same patient. Consents on merged records still go to the owning record. **Not done** — submitted writes are not cancelled. The tests use synthetic data and provide no clinical validation.
+
 ## 2026-12-29 - Confirm the displayed result version before announcing sign-off (OR-4, H-050)
 
 A successful submission could display “Signed off” beside a newer result or a failed read. The chart now waits for a fresh list to confirm the signature on the version submitted. A late reply after leaving the chart cannot start another audited read. **Not done** — submitted signatures still reach the service. No service or inbox changes and no clinical validation. Tests use synthetic results.
