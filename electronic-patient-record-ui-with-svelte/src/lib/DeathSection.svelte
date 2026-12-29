@@ -40,12 +40,13 @@
   let reporting = $state(false);
   // One report: sent again after its answer was lost, it is the same sending (OF-1, H-043).
   let idempotencyKey = newIdempotencyKey();
-  // The one step being filled in, on one assertion.
-  let open = $state<{ id: string; to: Status } | null>(null);
+  // The one step being filled in, bound to one assertion and version (AD-24).
+  let open = $state<{ id: string; version: number; to: Status } | null>(null);
   let reason = $state("");
 
   // A late answer for the patient the page has moved away from is dropped.
   let ticket = 0;
+  let visit = 0;
   async function load() {
     const mine = ++ticket;
     const forId = patientId;
@@ -53,17 +54,30 @@
     if (mine !== ticket || forId !== patientId) return;
     status = res.status;
     rows = res.assertions;
+    if (
+      open &&
+      !rows.some((a) => a.id === open?.id && a.version === open?.version)
+    ) {
+      open = null;
+      reason = "";
+    }
   }
   $effect(() => {
     void patientId;
+    visit++;
     status = null;
     rows = [];
     open = null;
+    reason = "";
     reporting = false;
     form = emptyReport();
     idempotencyKey = newIdempotencyKey();
     message = null;
     void load();
+    return () => {
+      visit++;
+      ticket++;
+    };
   });
 
   async function report(event: SubmitEvent) {
@@ -75,13 +89,16 @@
         message = built.problem;
         return;
       }
+      const at = visit;
+      const forId = patientId;
       const res = await call(
         "POST",
-        `/api/patients/${patientId}/death/assertions`,
+        `/api/patients/${forId}/death/assertions`,
         built.body,
         undefined,
         { idempotencyKey },
       );
+      if (at !== visit) return;
       await handle(res, (m) => (message = m), {
         ok: {
           say: TEXT.deathReported,
@@ -99,7 +116,7 @@
 
   async function step(event: SubmitEvent, a: StoredAssertion) {
     event.preventDefault();
-    if (!open) return;
+    if (!open || open.id !== a.id || open.version !== a.version) return;
     const to = open.to;
     await busy.run(async () => {
       message = null;
@@ -108,11 +125,14 @@
         message = built.problem;
         return;
       }
+      const at = visit;
+      const forId = patientId;
       const res = await call(
         "PUT",
-        `/api/patients/${patientId}/death/assertions/${a.id}`,
+        `/api/patients/${forId}/death/assertions/${a.id}`,
         built.body,
       );
+      if (at !== visit) return;
       await handle(res, (m) => (message = m), {
         ok: {
           say: TEXT.deathDone,
@@ -144,7 +164,7 @@
           <strong>{assertionLine(a, siteZone)}</strong>
           <p>{TEXT.deathReasonOf} {a.assertion.reason}</p>
           <WrittenUnseen of={a} />
-          {#if open?.id === a.id}
+          {#if open?.id === a.id && open.version === a.version}
             <form onsubmit={(e) => step(e, a)}>
               <p>
                 {TEXT.deathStepTo.replace("{status}", statusText(open.to))}
@@ -167,7 +187,7 @@
               <button
                 type="button"
                 onclick={() => {
-                  open = { id: a.id, to };
+                  open = { id: a.id, version: a.version, to };
                   reason = "";
                   message = null;
                 }}

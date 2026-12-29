@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Harden `DeathSection` and `PainEntry` visit/version lifecycle with component tests (QA-15, BV-1, PN-4, CQ-6, AD-24, H-046, H-098)
+
+`DeathSection` now binds open status-step confirmations to `{ id, version, to }` (closing them if a reload removes that version) and drops late report or step replies after leaving or switching patients. `PainEntry` now guards in-flight pain score submissions with a per-visit counter incremented on patient change and unmount. Added `tests/unit/death-section.test.ts` and `tests/unit/pain-entry-component.test.ts`. **Not done / not verified** — submitted writes are not aborted on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.
+
 ## 2026-12-29 - Harden `/tasks` close lifecycle and `/patients/new` confirmed-retry handling (QA-15, TL-3, AD-24, RV-17, RV-25, H-002, H-043, H-059)
 
 `/tasks` now sends an `Idempotency-Key` when closing a task (matching `src/idempotency.rs` RV-17), binds the open close form to `{ id, version }` (closing it on team change or version change), and discards late close replies after team switches or unmount. `/patients/new` now recognizes `403` with `already_written: true` (or a `201` without a readable body) as a confirmed registration, clearing the form and duplicate list, retiring its `Idempotency-Key`, and announcing registration rather than showing a permission refusal that could prompt duplicate entry. Added `tests/unit/tasks-page.test.ts` and `tests/unit/register-page.test.ts`. **Not done / not verified** — no service code changed, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.

@@ -65,6 +65,7 @@
   } | null>(null);
   let readBack = $state<HTMLElement>();
   let idempotencyKey = newIdempotencyKey();
+  let visit = 0;
 
   function clear() {
     pick = null;
@@ -79,8 +80,12 @@
   const forPatient = $derived(patientId);
   $effect(() => {
     void forPatient;
+    visit++;
     clear();
     message = null;
+    return () => {
+      visit++;
+    };
   });
 
   async function check(event: SubmitEvent) {
@@ -121,6 +126,7 @@
     if (!sent) return;
     await busy.run(async () => {
       message = null;
+      const at = visit;
       const forId = patientId;
       const res = await call(
         "POST",
@@ -136,7 +142,7 @@
         undefined,
         { idempotencyKey },
       );
-      if (forId !== patientId) return;
+      if (at !== visit || forId !== patientId) return;
       sentNow.answered(res.status, res.body);
       await handle(res, (m) => (message = m), {
         ok: {
