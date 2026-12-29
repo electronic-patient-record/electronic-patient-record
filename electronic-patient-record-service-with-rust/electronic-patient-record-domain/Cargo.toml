@@ -2,7 +2,7 @@
 name = "electronic-patient-record-domain"
 version = "0.9.0"
 edition = "2024"
-rust-version = "1.98"
+rust-version = "1.99"
 publish = true
 authors = ["Joel Parker Henderson <joel@joelparkerhenderson.com>"]
 description = "Electronic patient record domain rules: policy, consent, referrals, pathways, observations and the rest, with no database and no web"

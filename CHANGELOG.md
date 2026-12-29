@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Update Rust MSRV to 1.99 (N-2 against stable 1.101) (QA-8)
+
+Updated `rust-version` to `1.99` across `electronic-patient-record-matcher`, `electronic-patient-record-domain` and `electronic-patient-record` (N-2 against stable Rust 1.101.0), and updated `AGENTS.md`, `docs/compatibility/index.md`, `plan.md`, `scripts/gates/rust-msrv.sh` and `.github/workflows/ci.yml`. Verified locally with `sh scripts/gates/rust-msrv.sh`. **Not done / not verified** — `rust-toolchain.toml` remains pinned at `1.100.1` and hosted CI has not run this change yet.
+
 ## 2026-12-29 - Harden `DeathSection` and `PainEntry` visit/version lifecycle with component tests (QA-15, BV-1, PN-4, CQ-6, AD-24, H-046, H-098)
 
 `DeathSection` now binds open status-step confirmations to `{ id, version, to }` (closing them if a reload removes that version) and drops late report or step replies after leaving or switching patients. `PainEntry` now guards in-flight pain score submissions with a per-visit counter incremented on patient change and unmount. Added `tests/unit/death-section.test.ts` and `tests/unit/pain-entry-component.test.ts`. **Not done / not verified** — submitted writes are not aborted on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.
