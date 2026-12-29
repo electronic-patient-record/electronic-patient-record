@@ -3,6 +3,7 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
   import { handle, type WriteMessage } from "#lib/answers.js";
+  import { newIdempotencyKey } from "#lib/idempotency.js";
   import {
     overdue,
     reasonProblem,
@@ -30,13 +31,16 @@
   let more = $state(false);
   let zone = $state("UTC");
   let message = $state<WriteMessage | null>(null);
-  // The task whose close form is open, and what is in it.
-  let closing = $state<string | null>(null);
+  // The task whose close form is open, bound to its version and key (AD-24, RV-17).
+  let closing = $state<{ id: string; version: number; key: string } | null>(
+    null,
+  );
   let outcome = $state<"done" | "cancelled">("done");
   let reason = $state("");
   let reasonError = $state<string | null>(null);
   const today = $derived(siteToday(new Date(), zone));
   let ticket = 0;
+  let visit = 0;
 
   async function load(keepMessage = false) {
     const forTeam = team;
@@ -48,6 +52,7 @@
     if (res.status === 403) {
       // The list is only for those who hold the team's role: never read as "no tasks".
       items = null;
+      closing = null;
       message = TEXT.tkNotYours.replace(
         "{team}",
         TEXT.roleNames[forTeam as keyof typeof TEXT.roleNames] ?? forTeam,
@@ -57,14 +62,26 @@
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       items = null;
+      closing = null;
       message = TEXT[problem];
     } else if (res.status === 200) {
       items = res.body.items;
       limit = res.body.limit;
       more = res.body.more;
       zone = res.body.site_time_zone;
+      if (
+        closing &&
+        !items.some(
+          (i) => i.id === closing?.id && i.version === closing?.version,
+        )
+      ) {
+        closing = null;
+        reason = "";
+        reasonError = null;
+      }
     } else {
       items = null;
+      closing = null;
       message = TEXT.error;
     }
   }
@@ -72,13 +89,24 @@
     void team;
     untrack(() => {
       // Another team's tasks are never shown, or kept, under this one's name.
+      visit++;
       items = null;
+      closing = null;
+      reason = "";
+      reasonError = null;
       void load();
     });
+    return () => {
+      visit++;
+      ticket++;
+    };
   });
 
   function open(t: TaskItem) {
-    closing = closing === t.id ? null : t.id;
+    closing =
+      closing?.id === t.id && closing.version === t.version
+        ? null
+        : { id: t.id, version: t.version, key: newIdempotencyKey() };
     outcome = "done";
     reason = "";
     reasonError = null;
@@ -86,6 +114,8 @@
 
   async function close(e: SubmitEvent, t: TaskItem) {
     e.preventDefault();
+    const target = closing;
+    if (!target || target.id !== t.id || target.version !== t.version) return;
     const why = reasonProblem(reason);
     if (why) {
       reasonError =
@@ -94,11 +124,19 @@
     }
     reasonError = null;
     await busy.run(async () => {
-      const res = await call("POST", `/api/tasks/${t.id}/close`, {
-        expected_version: t.version,
-        status: outcome,
-        reason: reason.trim(),
-      });
+      const at = visit;
+      const res = await call(
+        "POST",
+        `/api/tasks/${t.id}/close`,
+        {
+          expected_version: t.version,
+          status: outcome,
+          reason: reason.trim(),
+        },
+        undefined,
+        { idempotencyKey: target.key },
+      );
+      if (at !== visit) return;
       const again = async () => {
         closing = null;
         await load(true);
@@ -179,12 +217,13 @@
           <button
             type="button"
             disabled={busy.on}
-            aria-expanded={closing === t.id}
+            aria-expanded={closing?.id === t.id &&
+              closing.version === t.version}
             onclick={() => open(t)}
           >
             {TEXT.tkCloseLegend}
           </button>
-          {#if closing === t.id}
+          {#if closing?.id === t.id && closing.version === t.version}
             <form onsubmit={(e) => void close(e, t)}>
               <fieldset>
                 <legend>{TEXT.tkCloseLegend}</legend>

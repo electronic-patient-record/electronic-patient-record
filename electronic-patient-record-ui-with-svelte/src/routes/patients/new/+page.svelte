@@ -2,7 +2,7 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { writeFailed, writeProblem } from "#lib/answers.js";
+  import { created, writeFailed, writeProblem } from "#lib/answers.js";
   import { part, reasonsIn } from "#lib/api.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
@@ -18,7 +18,7 @@
     type PatientForm,
   } from "#lib/patient.js";
   import { conflictList, patientProblemList } from "#lib/conflicts.js";
-  import { TEXT } from "#lib/i18n.js";
+  import { ltr, TEXT } from "#lib/i18n.js";
   import { anything, flag } from "#lib/shape.js";
 
   const locale = $derived(page.data.locale ?? DEFAULT_LOCALE);
@@ -28,7 +28,11 @@
   let problems = $state<string[]>([]);
   let message = $state<string | null>(null);
   // One key for this registration: a double click or a retry stores one patient (OF-1).
-  const idempotencyKey = newIdempotencyKey();
+  let idempotencyKey = newIdempotencyKey();
+  let alive = true;
+  $effect(() => () => {
+    alive = false;
+  });
   let candidates = $state<Candidate[]>([]);
   // More records matched than the server compares; only the closest were (CQ-36).
   let candidatesCut = $state(false);
@@ -60,13 +64,26 @@
       },
       idempotencyKey,
     );
+    if (!alive) return;
+    if (res.status === 201 && res.body) {
+      await goto(localizePath(`/patients/${res.body.id}`, locale));
+      return;
+    }
+    if (created(res.status, res.body)) {
+      form = emptyForm();
+      submitted = emptyForm();
+      reason = overrideReason = "";
+      candidates = [];
+      candidatesCut = false;
+      idempotencyKey = newIdempotencyKey();
+      message = TEXT.registered.replace("{v}", ltr("1"));
+      return;
+    }
     const common = writeProblem(res.status, res.body);
     const reasons = reasonsIn(res.body);
     const alike = part(res.body, "candidates", CANDIDATES);
     if (common) {
       message = common;
-    } else if (res.status === 201 && res.body) {
-      await goto(localizePath(`/patients/${res.body.id}`, locale));
     } else if (res.status === 409 && alike) {
       candidates = alike;
       candidatesCut = part(res.body, "candidates_cut", flag) === true;
