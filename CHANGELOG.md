@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Harden `DecisionAbilitySection` and `DisclosuresSection` visit/version lifecycle (QA-15, RF-8, OM-4, CQ-6, AD-24, HO-6, H-080, H-090)
+
+`DecisionAbilitySection` and `DisclosuresSection` now reset drafts, `SentNow`, and `Idempotency-Key` when switching patients, bind open entered-in-error and told-later forms to `{ id, version }` (closing them on refresh or version change), and drop late write replies after leaving or switching patients without issuing extra audited reads. Added `tests/unit/decision-ability-section.test.ts` and `tests/unit/disclosures-section.test.ts`. **Not done / not verified** — submitted writes are not aborted on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.
+
 ## 2026-12-29 - Harden `SuspicionRaise` and `AskingNowSection` with idempotency and visit/version guards (QA-15, RS-1, RF-10, HO-6, CQ-6, AD-24, H-043, H-054, H-087)
 
 `SuspicionRaise` now sends an `Idempotency-Key`, latches `"Now"` in `SentNow` across retries, resets on patient or referral change, and drops late replies after unmount. `AskingNowSection` now resets drafts and `SentNow` on patient change, binds entered-in-error confirmation to `{ id, version }` (closing on refresh or version change), and drops late write replies after leaving. Also aligned the UI spec's suspicion point-of-suspicion time-zone note with `XP-18`. Added `tests/unit/suspicion-raise.test.ts` and `tests/unit/asking-now-section.test.ts`. **Not done / not verified** — no service code changed, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.

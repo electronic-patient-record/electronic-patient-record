@@ -36,6 +36,8 @@
     entryZone?: string;
   } = $props();
   let ticket = 0;
+  let visit = 0;
+  let forPatient: string | null = null;
 
   const KNOWN: Known[] = ["yes", "no", "not-known"];
   const COMMUNICATES: Communicates[] = [
@@ -80,8 +82,20 @@
   // "Now" as first sent under this key, kept while the answer is not known (HO-6).
   const sentNow = new SentNow();
 
-  let marking = $state<string | null>(null);
+  let marking = $state<{ id: string; version: number } | null>(null);
   let why = $state("");
+
+  function clear() {
+    about = at = atInstant = helpWords = because = by = "";
+    atNow = false;
+    conscious = communicates = decides = "";
+    help = [];
+    idempotencyKey = newIdempotencyKey();
+    sentNow.drop("at");
+    marking = null;
+    why = "";
+    message = null;
+  }
 
   async function load() {
     const forId = patientId;
@@ -94,22 +108,50 @@
       loadedAt = Date.now();
       elapsedMinutes = 0;
       loadProblem = null;
+      if (
+        marking &&
+        !res.body.judgements.some(
+          (j) =>
+            j.id === marking!.id &&
+            j.version === marking!.version &&
+            j.state !== "entered-in-error",
+        )
+      ) {
+        marking = null;
+        why = "";
+      }
     } else if (res.status === 403) {
       loaded = null;
       loadProblem = null;
+      marking = null;
+      why = "";
     } else {
       loaded = null;
       loadProblem = TEXT.daUnreadable;
+      marking = null;
+      why = "";
     }
   }
 
   $effect(() => {
-    void patientId;
+    const id = patientId;
     void refresh;
+    if (forPatient !== id) {
+      visit++;
+      forPatient = id;
+      clear();
+    }
+    marking = null;
+    why = "";
     loaded = null;
     loadProblem = null;
     unseen = false;
     void load();
+  });
+
+  $effect(() => () => {
+    visit++;
+    ticket++;
   });
 
   $effect(() => {
@@ -178,19 +220,22 @@
       because: because.trim(),
       by: by.trim(),
     };
+    const atVisit = visit;
+    const forId = patientId;
     const res = await call(
       "POST",
-      `/api/patients/${patientId}/decision-ability`,
+      `/api/patients/${forId}/decision-ability`,
       { judgement },
       undefined,
       { idempotencyKey },
     );
+    if (atVisit !== visit) return;
     sentNow.answered(res.status, res.body);
     await handle(res, (m) => (message = m), {
       ok: {
         say: TEXT.rfSaved,
         then: async () => {
-          about = at = helpWords = because = by = "";
+          about = at = atInstant = helpWords = because = by = "";
           atNow = false;
           conscious = communicates = decides = "";
           help = [];
@@ -209,11 +254,14 @@
         message = TEXT.rfWhyNeeded;
         return;
       }
+      const atVisit = visit;
+      const forId = patientId;
       const res = await call(
         "POST",
-        `/api/patients/${patientId}/decision-ability/${r.id}/entered-in-error`,
+        `/api/patients/${forId}/decision-ability/${r.id}/entered-in-error`,
         { expected_version: r.version, reason: why.trim() },
       );
+      if (atVisit !== visit) return;
       await handle(res, (m) => (message = m), {
         ok: {
           say: TEXT.rfSaved,
@@ -227,6 +275,7 @@
           say: TEXT.rfChanged,
           then: async () => {
             marking = null;
+            why = "";
             await load();
           },
         },
@@ -294,14 +343,14 @@
                 <button
                   type="button"
                   onclick={() => {
-                    marking = r.id;
+                    marking = { id: r.id, version: r.version };
                     why = "";
                     message = null;
                   }}
                 >
                   {TEXT.rfError}
                 </button>
-                {#if marking === r.id}
+                {#if marking?.id === r.id && marking.version === r.version}
                   <form onsubmit={(e) => markError(e, r)}>
                     <label for="da-why">{TEXT.rfErrorWhy}</label>
                     <input id="da-why" bind:value={why} autocomplete="off" />

@@ -34,6 +34,8 @@
     entryZone?: string;
   } = $props();
   let ticket = 0;
+  let visit = 0;
+  let forPatient: string | null = null;
 
   const BASES: Basis[] = [
     "consent",
@@ -67,11 +69,36 @@
   // "Now" as first sent under this key, kept while the answer is not known (HO-6).
   const sentNow = new SentNow();
 
-  let acting = $state<{ id: string; kind: "told" | "error" } | null>(null);
+  let acting = $state<{
+    id: string;
+    version: number;
+    kind: "told" | "error";
+  } | null>(null);
   let laterAt = $state("");
   let laterInstant = $state<string | undefined>();
   let laterNow = $state(false);
   let reason = $state("");
+
+  function clearActing() {
+    acting = null;
+    laterAt = "";
+    laterInstant = undefined;
+    laterNow = false;
+    reason = "";
+  }
+
+  function clear() {
+    what = to = why = decidedBy = at = toldAt = "";
+    atInstant = toldInstant = undefined;
+    notToldBecause = reviewOn = "";
+    basis = told = "";
+    compelled = atNow = toldNow = false;
+    idempotencyKey = newIdempotencyKey();
+    sentNow.drop("disclosed");
+    sentNow.drop("told");
+    clearActing();
+    message = null;
+  }
 
   async function load() {
     const forId = patientId;
@@ -81,21 +108,46 @@
     if (res.status === 200 && res.body) {
       loaded = res.body.disclosures;
       loadProblem = null;
+      if (
+        acting &&
+        !res.body.disclosures.some(
+          (d) =>
+            d.id === acting!.id &&
+            d.version === acting!.version &&
+            d.state !== "entered-in-error" &&
+            (acting!.kind !== "told" || d.disclosure.told !== "yes"),
+        )
+      ) {
+        clearActing();
+      }
     } else if (res.status === 403) {
       loaded = null;
       loadProblem = null;
+      clearActing();
     } else {
       loaded = null;
       loadProblem = TEXT.dcLoadFailed;
+      clearActing();
     }
   }
 
   $effect(() => {
-    void patientId;
+    const id = patientId;
     void refresh;
+    if (forPatient !== id) {
+      visit++;
+      forPatient = id;
+      clear();
+    }
+    clearActing();
     loaded = null;
     loadProblem = null;
     void load();
+  });
+
+  $effect(() => () => {
+    visit++;
+    ticket++;
   });
 
   const when = (t: string) => siteWhenText(t, siteZone ?? "UTC");
@@ -179,13 +231,16 @@
           ? { told_at: toldNow ? sentNow.at("told") : toldWhen.at }
           : { not_told_because: notToldBecause.trim(), review_on: reviewOn }),
       };
+      const atVisit = visit;
+      const forId = patientId;
       const res = await call(
         "POST",
-        `/api/patients/${patientId}/disclosures`,
+        `/api/patients/${forId}/disclosures`,
         { disclosure },
         undefined,
         { idempotencyKey },
       );
+      if (atVisit !== visit) return;
       sentNow.answered(res.status, res.body);
       // Only the treating team decides not to tell (decided 2026-12-09): the service refuses anyone else, and the
       // form says why rather than a bare "not allowed". What was typed stays, so it can be recorded as told instead.
@@ -199,6 +254,7 @@
       }
       if (await answered(res)) {
         what = to = why = decidedBy = at = toldAt = "";
+        atInstant = toldInstant = undefined;
         notToldBecause = reviewOn = "";
         basis = told = "";
         compelled = atNow = toldNow = false;
@@ -211,6 +267,8 @@
     event.preventDefault();
     await busy.run(async () => {
       message = null;
+      const atVisit = visit;
+      const forId = patientId;
       if (acting?.kind === "error") {
         if (!reason.trim()) {
           message = TEXT.rfWhyNeeded;
@@ -218,10 +276,11 @@
         }
         const res = await call(
           "POST",
-          `/api/patients/${patientId}/disclosures/${d.id}/entered-in-error`,
+          `/api/patients/${forId}/disclosures/${d.id}/entered-in-error`,
           { expected_version: d.version, reason: reason.trim() },
         );
-        if (await answered(res)) acting = null;
+        if (atVisit !== visit) return;
+        if (await answered(res)) clearActing();
         return;
       }
       if (!laterNow && !laterAt) {
@@ -235,10 +294,11 @@
       }
       const res = await call(
         "POST",
-        `/api/patients/${patientId}/disclosures/${d.id}/told`,
+        `/api/patients/${forId}/disclosures/${d.id}/told`,
         { expected_version: d.version, told_at: t.at },
       );
-      if (await answered(res)) acting = null;
+      if (atVisit !== visit) return;
+      if (await answered(res)) clearActing();
     });
   }
 </script>
@@ -271,8 +331,9 @@
                   <button
                     type="button"
                     onclick={() => {
-                      acting = { id: d.id, kind: "told" };
+                      acting = { id: d.id, version: d.version, kind: "told" };
                       laterAt = "";
+                      laterInstant = undefined;
                       laterNow = false;
                       message = null;
                     }}
@@ -283,14 +344,14 @@
                 <button
                   type="button"
                   onclick={() => {
-                    acting = { id: d.id, kind: "error" };
+                    acting = { id: d.id, version: d.version, kind: "error" };
                     reason = "";
                     message = null;
                   }}
                 >
                   {TEXT.rfError}
                 </button>
-                {#if acting?.id === d.id}
+                {#if acting?.id === d.id && acting.version === d.version}
                   <form onsubmit={(e) => step(e, d)}>
                     {#if acting.kind === "told"}
                       <SiteTimeInput
