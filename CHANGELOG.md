@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Harden `/overdue-reviews` and `/disclosure-reviews` unmount cleanup (QA-15, PX-2, OM-4, CQ-6, H-048, H-090)
+
+`/overdue-reviews` and `/disclosure-reviews` now guard list loads with request tickets and unmount cleanup so late responses are discarded, and clear prior error messages on a fresh `200`. Added `tests/unit/overdue-reviews-page.test.ts` and `tests/unit/disclosure-reviews-page.test.ts`. **Not done / not verified** — no service code changed, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.
+
 ## 2026-12-29 - Harden `RelativeHistorySection` visit/version lifecycle with component tests (QA-15, EH-3, EH-15, CQ-6, AD-24, H-067)
 
 `RelativeHistorySection` now binds open entered-in-error forms to `{ id, version }` (closing them on version change) and guards writes with a per-visit counter incremented on close, patient switch, and unmount so late replies are discarded without issuing extra audited reads. Added `tests/unit/relative-history-section.test.ts`. **Not done / not verified** — submitted writes are not aborted on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.

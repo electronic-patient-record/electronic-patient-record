@@ -16,9 +16,13 @@
   let limit = $state(50);
   let more = $state(false);
   let message = $state<string | null>(null);
+  let ticket = 0;
+  let alive = true;
 
   async function load() {
+    const mine = ++ticket;
     const res = await loadOverdueReviews();
+    if (!alive || mine !== ticket) return;
     if (read.keeps(res.status, items !== null)) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {
@@ -28,6 +32,7 @@
       items = res.body.items;
       limit = res.body.limit;
       more = res.body.more;
+      message = null;
     } else {
       items = null;
       message = TEXT.error;
@@ -35,6 +40,10 @@
   }
   $effect(() => {
     void load();
+    return () => {
+      alive = false;
+      ticket++;
+    };
   });
 </script>
 
