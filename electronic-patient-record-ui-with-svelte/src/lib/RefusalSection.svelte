@@ -90,7 +90,7 @@
       (r) => r.refusal.state === "stands" || r.refusal.state === "doubted",
     ),
   );
-  let changing = $state<string | null>(null);
+  let changing = $state<{ id: string; version: number } | null>(null);
   let action = $state<"doubt" | "withdrawal" | "error" | "stands">("doubt");
   let why = $state("");
   let how = $state<"spoken" | "written" | "conduct">("spoken");
@@ -98,9 +98,50 @@
   let heardAt = $state("");
   let heardInstant = $state("");
   let heardNow = $state(false);
+  let visit = 0;
+
+  function clear() {
+    treatment = accepts = circumstances = kept = madeOn = confirmedOn = "";
+    kind =
+      saidBy =
+      powerSeen =
+      lifeAtRisk =
+      written =
+      signed =
+      witnessed =
+      seen =
+        "";
+    uncertain = late = false;
+    lateWhen = lateInstant = "";
+    lateSource = "downtime";
+    idempotencyKey = newIdempotencyKey();
+  }
+
+  const forPatient = $derived(patientId);
+  $effect(() => {
+    void forPatient;
+    visit++;
+    clear();
+    changing = null;
+    message = null;
+    return () => {
+      visit++;
+    };
+  });
+
+  $effect(() => {
+    if (
+      changing &&
+      !open.some(
+        (r) => r.id === changing?.id && (r.version ?? 1) === changing?.version,
+      )
+    ) {
+      changing = null;
+    }
+  });
 
   function startChange(r: ListedRefusal, a: typeof action) {
-    changing = r.id;
+    changing = { id: r.id, version: r.version ?? 1 };
     action = a;
     why = a === "withdrawal" ? TEXT.rfWithdrawalWhy : "";
     noticedBy = heardAt = "";
@@ -147,11 +188,14 @@
     } else {
       next = { ...base, state: "entered-in-error" };
     }
+    const at = visit;
+    const forId = patientId;
     const res = await call(
       "PUT",
-      `/api/patients/${patientId}/treatment-refusals/${r.id}`,
+      `/api/patients/${forId}/treatment-refusals/${r.id}`,
       { refusal: next, expected_version: r.version ?? 1, reason: why.trim() },
     );
+    if (at !== visit) return;
     await handle(res, (m) => (message = m), {
       ok: {
         say: TEXT.rfSaved,
@@ -234,37 +278,21 @@
       state: "stands",
       ...(lateEntry ? { late_entry: lateEntry.entry } : {}),
     };
+    const at = visit;
+    const forId = patientId;
     const res = await call(
       "POST",
-      `/api/patients/${patientId}/treatment-refusals`,
+      `/api/patients/${forId}/treatment-refusals`,
       { refusal },
       undefined,
       { idempotencyKey },
     );
+    if (at !== visit) return;
     await handle(res, (m) => (message = m), {
       ok: {
         say: TEXT.rfSaved,
         then: async () => {
-          treatment =
-            accepts =
-            circumstances =
-            kept =
-            madeOn =
-            confirmedOn =
-              "";
-          kind =
-            saidBy =
-            powerSeen =
-            lifeAtRisk =
-            written =
-            signed =
-            witnessed =
-            seen =
-              "";
-          uncertain = late = false;
-          lateWhen = lateInstant = "";
-          lateSource = "downtime";
-          idempotencyKey = newIdempotencyKey();
+          clear();
           await onchange();
         },
       },
@@ -306,7 +334,7 @@
           <button type="button" onclick={() => startChange(r, "error")}>
             {TEXT.rfError}
           </button>
-          {#if changing === r.id}
+          {#if changing?.id === r.id && changing.version === (r.version ?? 1)}
             <form onsubmit={(e) => change(e, r)}>
               {#if action === "withdrawal"}
                 <label for="rf-how">{TEXT.rfHow}</label>

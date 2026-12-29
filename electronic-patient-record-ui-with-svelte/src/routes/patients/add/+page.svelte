@@ -59,6 +59,11 @@
   let allergies = $state<AllergyLoad | null>(null);
   let refusals = $state<RefusalLoad | null>(null);
   let adjustments = $state<AdjustmentLoad | null>(null);
+  let session = 0;
+  const reloadTicket: Record<string, number> = {};
+  $effect(() => () => {
+    session++;
+  });
 
   async function check(event: SubmitEvent) {
     event.preventDefault();
@@ -76,7 +81,9 @@
       message = TEXT.auMissing;
       return;
     }
+    const at = ++session;
     const res = await confirmPatient(typed);
+    if (at !== session) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       message = TEXT[problem];
@@ -93,6 +100,7 @@
     }
     const { id, site_time_zone, site_time_zone_set } = res.body;
     const read = await readPatient(id);
+    if (at !== session) return;
     if (read.status !== 200 && !mayWrite(read.status, read.body)) {
       message = TEXT[commonProblem(read.status, read.body) ?? "error"];
       return;
@@ -114,21 +122,28 @@
 
   /** Read again for the patient on the page; an answer that comes after they were left is dropped. */
   async function again<T>(
+    kind: string,
     load: (id: string) => Promise<T>,
     keep: (loaded: T) => void,
   ) {
     const id = matched?.id;
     if (!id) return;
+    const at = session;
+    const mine = (reloadTicket[kind] = (reloadTicket[kind] ?? 0) + 1);
     const loaded = await load(id);
-    if (matched?.id === id) keep(loaded);
+    if (at === session && mine === reloadTicket[kind] && matched?.id === id)
+      keep(loaded);
   }
-  const reloadAllergies = () => again(loadAllergies, (l) => (allergies = l));
-  const reloadRefusals = () => again(loadRefusals, (l) => (refusals = l));
+  const reloadAllergies = () =>
+    again("allergies", loadAllergies, (l) => (allergies = l));
+  const reloadRefusals = () =>
+    again("refusals", loadRefusals, (l) => (refusals = l));
   const reloadAdjustments = () =>
-    again(loadAdjustments, (l) => (adjustments = l));
+    again("adjustments", loadAdjustments, (l) => (adjustments = l));
 
   /** Nothing of the last patient is left on the page. */
   function another() {
+    session++;
     matched = allergies = refusals = adjustments = message = null;
     form = emptyForm();
   }

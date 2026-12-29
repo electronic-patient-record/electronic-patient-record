@@ -77,8 +77,19 @@
     paper === "original" || paper === "copy" || paper === "register",
   );
 
-  let marking = $state<string | null>(null);
+  let marking = $state<{ id: string; version: number } | null>(null);
   let why = $state("");
+  let visit = 0;
+
+  function clear() {
+    role = paper = "";
+    name = seenBy = covers = "";
+    views = [];
+    late = false;
+    lateWhen = lateInstant = "";
+    lateSource = "downtime";
+    idempotencyKey = newIdempotencyKey();
+  }
 
   async function load() {
     const forId = patientId;
@@ -89,14 +100,44 @@
     if (res.status === 200 && res.body) {
       loaded = res.body;
       loadProblem = null;
+      if (
+        marking &&
+        !res.body.speakers.some(
+          (s) =>
+            s.state !== "entered-in-error" &&
+            s.id === marking?.id &&
+            s.version === marking?.version,
+        )
+      ) {
+        marking = null;
+        why = "";
+      }
     } else if (res.status === 403) {
       loaded = null;
       loadProblem = null;
+      marking = null;
+      why = "";
     } else {
       loaded = null;
       loadProblem = TEXT.wsUnreadable;
+      marking = null;
+      why = "";
     }
   }
+
+  const forPatient = $derived(patientId);
+  $effect(() => {
+    void forPatient;
+    visit++;
+    clear();
+    marking = null;
+    why = "";
+    message = null;
+    return () => {
+      visit++;
+      ticket++;
+    };
+  });
 
   $effect(() => {
     void patientId;
@@ -104,6 +145,8 @@
     loaded = null;
     loadProblem = null;
     unseen = false;
+    marking = null;
+    why = "";
     void load();
   });
 
@@ -168,24 +211,21 @@
           : views.map((v) => ({ about: v.about.trim(), says: v.says })),
       ...(lateEntry ? { late_entry: lateEntry.entry } : {}),
     };
+    const at = visit;
+    const forId = patientId;
     const res = await call(
       "POST",
-      `/api/patients/${patientId}/speakers`,
+      `/api/patients/${forId}/speakers`,
       { speaker },
       undefined,
       { idempotencyKey },
     );
+    if (at !== visit) return;
     await handle(res, (m) => (message = m), {
       ok: {
         say: TEXT.rfSaved,
         then: async () => {
-          role = paper = "";
-          name = seenBy = covers = "";
-          views = [];
-          late = false;
-          lateWhen = lateInstant = "";
-          lateSource = "downtime";
-          idempotencyKey = newIdempotencyKey();
+          clear();
           await load();
         },
       },
@@ -200,16 +240,15 @@
         message = TEXT.rfWhyNeeded;
         return;
       }
-      const res = await call(
-        "PUT",
-        `/api/patients/${patientId}/speakers/${r.id}`,
-        {
-          speaker: r.speaker,
-          expected_version: r.version,
-          state: "entered-in-error",
-          reason: why.trim(),
-        },
-      );
+      const at = visit;
+      const forId = patientId;
+      const res = await call("PUT", `/api/patients/${forId}/speakers/${r.id}`, {
+        speaker: r.speaker,
+        expected_version: r.version,
+        state: "entered-in-error",
+        reason: why.trim(),
+      });
+      if (at !== visit) return;
       await handle(res, (m) => (message = m), {
         ok: {
           say: TEXT.rfSaved,
@@ -281,14 +320,14 @@
                 <button
                   type="button"
                   onclick={() => {
-                    marking = r.id;
+                    marking = { id: r.id, version: r.version };
                     why = "";
                     message = null;
                   }}
                 >
                   {TEXT.rfError}
                 </button>
-                {#if marking === r.id}
+                {#if marking?.id === r.id && marking.version === r.version}
                   <form onsubmit={(e) => markError(e, r)}>
                     <label for="ws-why">{TEXT.rfErrorWhy}</label>
                     <input id="ws-why" bind:value={why} autocomplete="off" />

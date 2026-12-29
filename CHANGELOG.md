@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Harden `RefusalSection`, `SpeakersSection`, and `/patients/add` visit/version lifecycle (QA-15, CQ-6, AD-24, RF-5, RF-7, RF-9, DR-20, H-075, H-076, H-083, H-107, H-108)
+
+`RefusalSection` and `SpeakersSection` now reset drafts and rotate `Idempotency-Key` when switching patients, bind open change/entered-in-error forms to `{ id, version }` (closing them on refresh or version change), and drop late write replies after unmount or patient switches without issuing extra audited reads. `/patients/add` now guards confirmations and section reloads with a per-session counter and per-section tickets across `"Another patient"` and unmount. Added `tests/unit/refusal-section.test.ts`, `tests/unit/speakers-section.test.ts` and a late-write test in `tests/unit/add-unseen.test.ts`. **Not done / not verified** — submitted writes are not aborted on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.
+
 ## 2026-12-29 - Harden `/patients/[id]/access` cleanup and `AssessmentsSection` visit/version lifecycle (QA-15, CQ-6, AD-24, WL-3, H-005, H-006, H-011, H-052)
 
 `/patients/[id]/access` now invalidates pending relationship and consent list tickets on unmount alongside the patient ticket and matches entry `version` and `patient_id` on open end/withdrawal forms. `AssessmentsSection` now binds entered-in-error confirmations to `{ id, version }`, clears them on refresh or version change, and drops late write replies after leaving or switching charts without starting extra audited reads. Added `tests/unit/assessments-section.test.ts` and extended `tests/unit/access-page.test.ts`. **Not done / not verified** — submitted writes are not cancelled on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.

@@ -204,4 +204,57 @@ describe("adding to a record that the reader may not see", () => {
     await screen.findByText(STRINGS.forbidden);
     expect(forms()).toBe(1);
   });
+
+  it("drops a late blind refusal reply after Another patient without starting extra audited reads", async () => {
+    let finishWrite!: (r: Response) => void;
+    let getsAfterAnother = 0;
+    let left = false;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        const method = init?.method ?? "GET";
+        if (method === "GET") {
+          if (left) getsAfterAnother++;
+          return new Response(JSON.stringify(read.body), {
+            status: read.status,
+          });
+        }
+        if (url.endsWith("/confirm"))
+          return new Response(JSON.stringify(confirmed.body), {
+            status: confirmed.status,
+          });
+        return new Promise<Response>((done) => (finishWrite = done));
+      }),
+    );
+
+    render(AddPage);
+    await check();
+    await screen.findByText(STRINGS.auMatch);
+    await fireEvent.input(await screen.findByLabelText(STRINGS.rfWhat), {
+      target: { value: "Blood" },
+    });
+    await fireEvent.change(screen.getByLabelText(STRINGS.rfKind), {
+      target: { value: "reported" },
+    });
+    await fireEvent.click(
+      screen.getAllByRole("button", { name: STRINGS.rfNotKnownRest })[0]!,
+    );
+    await press(STRINGS.rfRecord);
+    await waitFor(() => expect(finishWrite).toBeTruthy());
+
+    left = true;
+    await press(STRINGS.auAnother);
+    finishWrite(
+      new Response(
+        JSON.stringify({
+          id: "rf-1",
+          version: 1,
+          withheld: "refusal-of-disclosure",
+        }),
+        { status: 201 },
+      ),
+    );
+    await new Promise((r) => setTimeout(r, 0));
+    expect(getsAfterAnother).toBe(0);
+  });
 });
