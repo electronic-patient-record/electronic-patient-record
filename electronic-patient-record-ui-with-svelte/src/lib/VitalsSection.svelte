@@ -109,8 +109,10 @@
       return;
     }
     histories[o.id] = { status: null, versions: [] };
+    // A close and re-open creates a different pending entry, even for the same id.
+    const opening = histories[o.id];
     const res = await loadHistory(patientId, o.id);
-    if (!histories[o.id]) return;
+    if (histories[o.id] !== opening) return;
     histories[o.id] = { status: res.status, versions: res.versions ?? [] };
   }
   let showTrend = $state(false);
@@ -147,12 +149,16 @@
   // when the value did, so a look that brings the same patient starts nothing again.
   const forPatient = $derived(patientId);
   const refreshed = $derived(refresh);
+  // A return to the same patient starts a new visit. A pending write still belongs to the old one.
+  let visit = 0;
   // Another patient: everything starts again, an open correction included.
   $effect(() => {
     void forPatient;
     untrack(() => {
+      visit++;
       correcting = null;
       erroring = null;
+      errorWhy = "";
       value = low = high = why = "";
       noValue = false;
       absentReason = "";
@@ -168,6 +174,7 @@
     void refreshed;
     untrack(() => {
       status = null;
+      unseen = false;
       rows = [];
       notices = {};
       histories = {};
@@ -211,15 +218,18 @@
         message = TEXT.vitalMarkErrorReasonNeeded;
         return;
       }
+      const mine = visit;
+      const forId = patientId;
       const res = await call(
         "PUT",
-        `/api/patients/${patientId}/observations/${o.id}`,
+        `/api/patients/${forId}/observations/${o.id}`,
         {
           observation: enteredInErrorRecord(o),
           expected_version: o.version,
           reason: errorWhy.trim(),
         },
       );
+      if (mine !== visit || forId !== patientId) return;
       await handle(res, (m) => (message = m), {
         ok: {
           say: TEXT.vitalMarkedError,
@@ -291,11 +301,12 @@
     const isNew = !correcting;
     if (!atNow) sentNow.drop("at");
     else if (isNew) built.record.effective_at = sentNow.at("at");
+    const mine = visit;
     const forId = patientId;
     const res = correcting
       ? await call(
           "PUT",
-          `/api/patients/${patientId}/observations/${correcting.id}`,
+          `/api/patients/${forId}/observations/${correcting.id}`,
           {
             observation: built.record,
             expected_version: correcting.version,
@@ -310,7 +321,7 @@
           { idempotencyKey },
         );
     // An answer about the patient the page has moved away from says nothing of this one.
-    if (forId !== patientId) return;
+    if (mine !== visit || forId !== patientId) return;
     if (isNew) sentNow.answered(res.status, res.body);
     await handle(res, (m) => (message = m), {
       ok: {
