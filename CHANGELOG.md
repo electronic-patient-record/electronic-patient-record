@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Check production Rust after test items (QA-17, RCA-ENF-5, RCA-ENF-7)
+
+The arithmetic check and fallback list now resume after each test-only item. This restores checks on the FHIR capability statement and routes. The gate tests both reports against a mixed source file and checks the original line numbers. **Not done** — the checker still uses patterns for the repository's rustfmt output. Unrecognised test items stay in the review.
+
 ## 2026-12-29 - Trace the first refusal in a limit window (CQ-17, QA-17, H-039, H-049)
 
 Address lockouts and subject limits can write an audit row before authorization runs. Both now record the cleaned or generated id of the refused request. The arithmetic review script needs no file exceptions. **Not done** — no backfill of earlier audit rows, changes to limits or changes to who may use the service. The refusal tests use local routers with synthetic subjects and addresses.

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """The review greps of spec/rust-checked-arithmetic (RCA-ENF-5, RCA-ENF-7), as a gate.
 
-Production Rust only: `tests/`, `benches/`, `examples/` and everything from the first `#[cfg(test)]` of a file are skipped
-(RCA-EXC-5). Fails on:
+Skip test directories, benches, examples and individual test-only items (RCA-EXC-5). Fails on:
 
 - `saturating_*`, `wrapping_*`, `overflowing_*` (RCA-INT-4, RCA-INT-5);
 - a checked result unwrapped: `checked_*(..).unwrap()`, `.expect`, `.unwrap_unchecked`, `.unwrap_or_default` (RCA-NONE-1);
@@ -41,6 +40,15 @@ RULES = [
 FALLBACKS = re.compile(r"checked_\w+\([^;{}]*?\)\s*\.(unwrap_or|unwrap_or_else|map_or|map_or_else)\b", re.S)
 MARKER = "RCA-IN-3: absent only"
 
+# The top-level test items in this tree are rustfmt modules, helper functions and
+# array constants. Require a matching unindented terminator. Leave unfamiliar
+# shapes in the review rather than losing the production code that follows.
+TEST_ITEM = re.compile(
+    r"^#\[cfg\(test\)\]\n(?:pub(?:\(\w+\))? )?"
+    r"(?:(?:mod|(?:async )?fn) [^\n{};]*\{\n.*?^\}|const [^\n]+ = \[\n.*?^\];)$",
+    re.MULTILINE | re.DOTALL,
+)
+
 
 def production_sources():
     for base, dirs, files in os.walk(ROOT):
@@ -53,8 +61,7 @@ def production_sources():
 def production_text(path):
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    cut = text.find("#[cfg(test)]")
-    return text if cut < 0 else text[:cut]
+    return TEST_ITEM.sub(lambda item: "\n" * item[0].count("\n"), text)
 
 
 def lines_of(text, match):
