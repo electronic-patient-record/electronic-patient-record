@@ -105,10 +105,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # The action has no 1.100.1 branch; @master with an explicit toolchain.
+      # The action has no 1.101.0 branch; @master with an explicit toolchain.
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
@@ -312,10 +312,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # The action has no 1.100.1 branch; @master with an explicit toolchain.
+      # The action has no 1.101.0 branch; @master with an explicit toolchain.
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
@@ -360,10 +360,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # The action has no 1.100.1 branch; @master with an explicit toolchain.
+      # The action has no 1.101.0 branch; @master with an explicit toolchain.
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ${{ env.API }}
