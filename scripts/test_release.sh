@@ -15,19 +15,31 @@ check() { # <what> <expected> <got>
 
 # --- require-ci-ok.sh, with a gh that answers from a file
 mkdir -p "$work/bin"
-# shellcheck disable=SC2016 # the stubs expand these when they run
-printf '#!/bin/sh\n[ -n "${GH_FAILS:-}" ] && exit 1\ncat "$GH_ANSWER"\n' >"$work/bin/gh"
+cat >"$work/bin/gh" <<'SH'
+#!/bin/sh
+[ -n "${GH_FAILS:-}" ] && exit 1
+case " $* " in *" --paginate "*) ;; *) exit 2 ;; esac
+case " $* " in *" --slurp "*) ;; *) exit 2 ;; esac
+cat "$GH_ANSWER"
+SH
 # shellcheck disable=SC2016
 printf '#!/bin/sh\necho "$*" >>"$SKOPEO_LOG"\n' >"$work/bin/skopeo"
 chmod +x "$work/bin/gh" "$work/bin/skopeo"
 one() { # <status> <conclusion> <started> [app] [name]
   c="\"$2\""
   [ "$2" = null ] && c=null
-  printf '{"name":"%s","status":"%s","conclusion":%s,"started_at":"%s","app":{"slug":"%s"}}' \
-    "${5:-ci-ok}" "$1" "$c" "$3" "${4:-github-actions}"
+  started="\"$3\""
+  [ "$3" = null ] && started=null
+  printf '{"name":"%s","status":"%s","conclusion":%s,"started_at":%s,"app":{"slug":"%s"}}' \
+    "${5:-ci-ok}" "$1" "$c" "$started" "${4:-github-actions}"
 }
-ci() { # <expected exit> <what> <check runs>
-  printf '{"check_runs":[%s]}' "$3" >"$work/answer.json"
+ci() { # <expected exit> <what> <check runs> [second page] [reported count]
+  python3 - "$3" "${4:-}" "${5:-}" >"$work/answer.json" <<'PY'
+import json, sys
+pages = [json.loads("[" + runs + "]") for runs in sys.argv[1:3] if runs] or [[]]
+count = int(sys.argv[3]) if sys.argv[3] else sum(map(len, pages))
+print(json.dumps([{"total_count": count, "check_runs": page} for page in pages]))
+PY
   code=0
   env PATH="$work/bin:$PATH" GH_REPO=o/r GH_ANSWER="$work/answer.json" sh "$root/scripts/require-ci-ok.sh" abc \
     >/dev/null 2>&1 || code=$?
@@ -43,6 +55,15 @@ ci 1 "ci skipped" "$(one completed skipped $old)"
 ci 1 "ci still running" "$(one in_progress null $old)"
 ci 1 "a newer failure" "$(one completed success $old),$(one completed failure $new)"
 ci 0 "a newer success" "$(one completed success $new),$(one completed failure $old)"
+ci 1 "queued without a start" "$(one completed success $old),$(one queued null null)"
+ci 1 "unreadable start" "$(one completed success $old),$(one completed success invalid)"
+ci 1 "tied success and failure" "$(one completed success $new),$(one completed failure $new)"
+ci 1 "same instant in different offsets" "$(one completed success $new),$(one completed failure 2026-01-01T23:00:00-01:00)"
+ci 0 "tied successes" "$(one completed success $new),$(one completed success $new)"
+ci 1 "a later page has a newer failure" "$(one completed success $old)" "$(one completed failure $new)"
+ci 0 "a later page has a newer success" "$(one completed failure $old)" "$(one completed success $new)"
+ci 1 "an incomplete response" "$(one completed success $old)" "" 2
+ci 0 "another app has no start" "$(one completed success $old),$(one queued null null other-app)"
 ci 1 "another app's ci-ok" "$(one completed success $old other-app)"
 ci 1 "another check" "$(one completed success $old github-actions lint)"
 code=0

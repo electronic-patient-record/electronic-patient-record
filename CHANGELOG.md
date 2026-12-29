@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Reject ambiguous CI results before a release (CQ-57)
+
+An earlier success could hide a queued check with no start time or a failed run with the same timestamp. Release verification now reads every page, checks the reported count and compares timestamps as instants. All runs tied for latest must pass. **Not verified** — the checks use a local stub for GitHub. No workflow was run, no project tag was created and nothing was published.
+
 ## 2026-12-29 - Check all three arithmetic fallbacks at the first overflow (QA-17)
 
 The test clock reaches each timestamp limit and can move back into range after a failed step. The mask count now has a separate sum so synthetic lengths can reach the first overflow. The review list includes this sum alongside the test clock and hidden-cell total. **Not done** — no change to how access decisions are ranked, no clinical approval of the draft rules, and no complete review of floating-point arithmetic.

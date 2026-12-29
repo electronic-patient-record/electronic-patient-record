@@ -16,7 +16,10 @@ locally first with GitHub as a second, independent witness, and what that does a
 The pre-commit hook must select the same checks for a matching path anywhere in the staged list, including
 when the list exceeds a pipe buffer and the shell has `pipefail` enabled. A failed check blocks the commit.
 
-**Releases (CQ-57).** A tag `vX.Y.Z` stops unless the newest `ci-ok` check on that commit succeeded. There are two images, the API and
+**Releases (CQ-57).** A tag `vX.Y.Z` stops unless the newest GitHub Actions `ci-ok` check on that commit succeeded.
+`scripts/require-ci-ok.sh` reads every page. An incomplete list or a matching run without a usable start time
+stops the release because the newest run cannot be established. All matching runs tied at the latest instant
+must have completed successfully. Other apps and other check names do not count. There are two images, the API and
 the clinician UI (CQ-22, `…/electronic-patient-record-ui`), and all that follows is done for both. **Each platform is built and
 started on a machine of its own (LC-28):** `scripts/release-platform.sh build` puts the image in a registry on that runner, starts
 it by its digest with a throwaway PostgreSQL and asks whether it is live and refuses a request with no token

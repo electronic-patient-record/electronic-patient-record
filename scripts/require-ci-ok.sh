@@ -6,12 +6,32 @@
 set -eu
 sha="${1:?usage: require-ci-ok.sh <commit sha>}"
 : "${GH_REPO:?set GH_REPO (owner/name)}"
-answer="$(gh api "repos/$GH_REPO/commits/$sha/check-runs?check_name=ci-ok&filter=all&per_page=100")"
+answer="$(gh api --paginate --slurp "repos/$GH_REPO/commits/$sha/check-runs?check_name=ci-ok&filter=all&per_page=100")"
 newest="$(printf '%s' "$answer" | python3 -c '
 import json, sys
-runs = [r for r in json.load(sys.stdin)["check_runs"] if r["name"] == "ci-ok" and r["app"]["slug"] == "github-actions"]
-last = max(runs, key=lambda r: r.get("started_at") or "", default=None)
-print("none" if last is None else last["status"] + " " + (last.get("conclusion") or "-"))
+from datetime import datetime
+
+pages = json.load(sys.stdin)
+runs = [run for page in pages for run in page["check_runs"]]
+if any(page["total_count"] != len(runs) for page in pages):
+    sys.exit("require-ci-ok: incomplete or changing check list")
+latest = None
+results = set()
+for run in runs:
+    if run["name"] != "ci-ok" or (run.get("app") or {}).get("slug") != "github-actions":
+        continue
+    try:
+        start = datetime.fromisoformat((run.get("started_at") or "").replace("Z", "+00:00"))
+        if start.tzinfo is None:
+            raise ValueError
+    except ValueError:
+        sys.exit("require-ci-ok: cannot order ci-ok runs without a valid start time")
+    if latest is None or start > latest:
+        latest = start
+        results.clear()
+    if start == latest:
+        results.add(run["status"] + " " + (run.get("conclusion") or "-"))
+print(", ".join(sorted(results)) or "none")
 ')"
 if [ "$newest" != "completed success" ]; then
   echo "require-ci-ok: ci-ok on $sha is '$newest', not 'completed success': no release" >&2
