@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Check the shared layout from server data to rendered warnings (QA-15, H-101, H-051, CQ-73)
+
+Tests now render the shared layout, check the environment notice in English and Welsh, follow the English link target and exercise both choices when a language change would lose a draft. The spec records the existing trimming of surrounding whitespace in the environment name. **Not done** — no production behaviour changed, no translation was reviewed and these tests use simulated navigation.
+
 ## 2026-12-29 - Hide previous chart lists while emergency access is rechecked (RV-3, OR-4, H-005, H-050, H-107, H-108)
 
 On an access change, the patient chart removes prior lists and write offers before awaiting new decisions. Open relative history refreshes and a closed history stays closed. An outstanding result sign-off choice cannot carry over to a newly displayed version. **Not done** — this does not change how soon the page learns of expiry or alter service permissions. The delayed-response tests use synthetic records and do not establish clinical validity.

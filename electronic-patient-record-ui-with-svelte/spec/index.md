@@ -58,12 +58,13 @@ cross-subproject contract.
   refusal; no session cookie and no `Set-Cookie` without `Secure` in any environment but `local`; the command for a developer's machine in `operations/keycloak/README.md` sets both, and
   `compose.yaml` sets neither. A change in what sets a cookie could alter who is signed in, so hazard H-025 is reviewed in the same commit.
   **Which system this is (H-101, built 2026-12-13; SAFER System Management 2.2).** Every page starts with a notice, heavier
-  than the others (a thick dashed border), unless `EPR_ENVIRONMENT` is exactly `production`. A name of up to 32 lowercase
+  than the others (a thick dashed border), unless `EPR_ENVIRONMENT` is `production` after trimming surrounding whitespace. A name of up to 32 lowercase
   letters, digits and hyphens is shown as "Not the live system: {name}. Do not use it for real patients." An unset or
   malformed value shows "This system does not say whether it is live or for testing…", never a guess, so a missing setting
   cannot pass for live and deployer text is never shown unchecked. The words are in the reader's language and, when that
-  differs, in English too. A live deployment must set `production`. Tests: `tests/unit/environment.test.ts` and the first
-  smoke test, which failed with the notice removed. Not built: a colour or watermark across the whole screen, and the
+  differs, in English too. A live deployment must set `production`. The unit tests in `environment.test.ts` and
+  `layout.test.ts` check the setting and the rendered notice, including the English text on a translated page.
+  The first smoke test also checks the notice. Not built: a colour or watermark across the whole screen, and the
   training overlay's own marking ([training overlay](../../spec/training-overlay/index.md)).
   **Client address (OS-2, H-049).** The proxy sends the API `X-Forwarded-For` with one entry, the browser's address as
   SvelteKit's `getClientAddress()` gives it (the socket's, or, when adapter-node's `ADDRESS_HEADER` and `XFF_DEPTH` are set

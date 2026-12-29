@@ -2171,7 +2171,10 @@ with criterion 0.8.2 (the latest); coverage used `cargo-llvm-cov`.
   [UI unit coverage](electronic-patient-record-ui-with-svelte/spec/index.md#unit-coverage-ad-45) now includes all 174 TypeScript and
   Svelte sources. The first complete local run (2026-12-29) covered 5,016/9,104 lines (55.10%),
   including 59/103 lines across the ten previously omitted application TypeScript files. The largest
-  gaps were the access page, My record, layout, emergency access and vital signs.
+  gaps were the access page, My record, layout, emergency access and vital signs. After the chart
+  and layout regressions, all 1,059 tests passed locally with temporary Redis and line coverage
+  reached 5,302/9,139 (58.02%). The largest gaps are now the access page, My record, emergency
+  access, assessments and refusals. Browser runs are separate.
   **Remaining** — measure the service and domain together on a fresh database with kache bypassed,
   verify the figures in CI, cover more UI behaviour and measure both mobile apps.
   Keep reachable lines in the denominator and exclude test files and inline test items. Record any gaps
