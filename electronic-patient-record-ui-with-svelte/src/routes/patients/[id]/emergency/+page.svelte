@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Busy } from "#lib/busy.svelte.js";
   import DataAge from "#lib/DataAge.svelte";
-  import { noAnswer, wouldLose } from "#lib/data-age.js";
+  import { noAnswer, staleLists, wouldLose } from "#lib/data-age.js";
   import NationalNumbers from "#lib/NationalNumbers.svelte";
   import ImplantsGlance from "#lib/ImplantsGlance.svelte";
   import PrintNote from "#lib/PrintNote.svelte";
@@ -14,11 +14,11 @@
   import { untrack } from "svelte";
   import { page } from "$app/state";
   import { siteWhenText } from "#lib/access-log.js";
-  import { commonProblem } from "#lib/api.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import {
     NATIONAL_NUMBER_SYSTEM,
     nationalNumbers,
+    patientReadProblem,
     readPatient,
     type Stored,
   } from "#lib/patient.js";
@@ -56,36 +56,31 @@
     againFailed = false;
   }
 
-  // Read again, the sheet stays as it is until the answer is there, and after it when there is none: a lost
-  // connection must not take a refusal off the screen.
+  // Keep a refusal through a lost connection, but act on a denial immediately.
   async function load(again = false) {
     const forId = id ?? "";
     const mine = ++ticket;
     if (!again) clear();
-    const [p, r, i] = await Promise.all([
-      readPatient(forId),
-      loadRefusals(forId),
-      loadImplants(forId),
-    ]);
+    const pending = Promise.all([loadRefusals(forId), loadImplants(forId)]);
+    const p = await readPatient(forId);
     if (mine !== ticket) return;
-    if (
-      again &&
-      (noAnswer(p.status) || wouldLose([refusals, implants], [r, i]))
-    ) {
+    if (p.status !== 200 && (!again || !noAnswer(p.status))) {
+      clear();
+      message = TEXT[patientReadProblem(p.status, p.body)];
+      return;
+    }
+    const lists = await pending;
+    if (mine !== ticket) return;
+    const before = [refusals, implants] as const;
+    if (again && (noAnswer(p.status) || wouldLose(before, lists))) {
+      [refusals, implants] = staleLists(before, lists);
       againFailed = true;
       return;
     }
     clear();
-    const common = commonProblem(p.status);
-    if (common) message = TEXT[common];
-    else if (p.status === 404) message = TEXT.notFound;
-    else if (p.status !== 200) message = TEXT.error;
-    else {
-      stored = p.body;
-      loadedAt = new Date();
-    }
-    refusals = r;
-    implants = i;
+    stored = p.body;
+    loadedAt = new Date();
+    [refusals, implants] = lists;
   }
 
   $effect(() => {

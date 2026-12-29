@@ -26,17 +26,34 @@ export const noAnswer = (status: number): boolean =>
 
 /**
  * Whether a page read again would lose something it shows: a part that was answered before and is not now. Then the
- * page keeps all of what it has and says it may be old. A part that had no answer before either does not hold the
- * others back.
+ * page keeps the permitted parts of its previous snapshot and says it may be old.
+ * A part that had no answer before either does not hold the others back.
  */
 export const wouldLose = (
-  before: ({ status: number } | null)[],
+  before: readonly ({ status: number } | null)[],
   after: { status: number }[],
 ): boolean =>
   after.some((a, i) => {
     const was = before[i];
     return noAnswer(a.status) && !!was && !noAnswer(was.status);
   });
+
+/**
+ * A partial refresh cannot describe a new snapshot. Keep the previous lists, except
+ * where the new answer explicitly denies access or says the list is gone (H-005).
+ * The two tuples have the same list type at each index. An initial read may still
+ * be in flight, in which case there is no earlier answer for that slot.
+ */
+export function staleLists<T extends { status: number }[]>(
+  before: { readonly [K in keyof T]: T[K] | null },
+  after: [...T],
+): T {
+  return after.map((answer, i) =>
+    answer.status === 200 || noAnswer(answer.status)
+      ? (before[i] ?? answer)
+      : answer,
+  ) as T;
+}
 
 /** The age notice for a record last read at `lastRead`, or null when nothing was read yet. */
 export function dataAge(

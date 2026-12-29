@@ -4,7 +4,7 @@
 // The edit form shows only some fields. An edit therefore starts from the record as it was read and
 // changes only the fields the person changed (`patchToPatient`): a PUT replaces the whole record, so
 // anything dropped would be deleted from the next version.
-import { call, read, type ApiResult } from "./api.js";
+import { call, commonProblem, read, type ApiResult } from "./api.js";
 import { CONFLICT_CODES, type ConflictCode } from "./conflicts.js";
 import { ltr } from "./i18n.js";
 import {
@@ -110,6 +110,11 @@ const PATIENT = object<Stored>({
     ),
   ),
 });
+
+/** The message for an unsuccessful patient read on a sheet or the past-time page. */
+export function patientReadProblem(status: number, body: unknown) {
+  return commonProblem(status, body) ?? (status === 404 ? "notFound" : "error");
+}
 
 /** One patient, as every page reads it. */
 export const readPatient = (

@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Honour access decisions during incomplete sheet refreshes (EC-12, H-005, H-016, H-068, H-076, H-092)
+
+On the summary, emergency sheet and past-time page, a refusal or missing patient now clears the display without waiting for other lists or issuing another patient read. When one request fails temporarily, the page removes any newly denied list and keeps the rest of the permitted snapshot with its original time and a warning. **Not done** — no change to when readers request a refresh, no offline storage and no clinical validation. Tests use synthetic records.
+
 ## 2026-12-29 - Bind access changes to the selected version (AD-24, H-006, H-011)
 
 A refreshed consent or relationship could inherit the previous version's open confirmation and reason. The form now closes if the selected version is gone. A failed list reload removes the old rows and actions. Unrelated drafts survive a successful reload. **Not done** — the service's version and permission checks are unchanged. The tests use synthetic records and do not establish clinical validity.

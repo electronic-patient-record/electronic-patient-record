@@ -1,11 +1,10 @@
 <script lang="ts">
   import { Busy } from "#lib/busy.svelte.js";
   import DataAge from "#lib/DataAge.svelte";
-  import { noAnswer, wouldLose } from "#lib/data-age.js";
+  import { noAnswer, staleLists, wouldLose } from "#lib/data-age.js";
   import PrintNote from "#lib/PrintNote.svelte";
   import { untrack } from "svelte";
   import { page } from "$app/state";
-  import { commonProblem } from "#lib/api.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import { siteWhenText } from "#lib/access-log.js";
   import {
@@ -21,7 +20,11 @@
   import ProblemsGlance from "#lib/ProblemsGlance.svelte";
   import { loadProblems, type ProblemLoad } from "#lib/problem-list.js";
   import PatientBanner from "#lib/PatientBanner.svelte";
-  import { readPatient, type Stored } from "#lib/patient.js";
+  import {
+    patientReadProblem,
+    readPatient,
+    type Stored,
+  } from "#lib/patient.js";
   import { latestReadings, sectionsFor } from "#lib/summary.js";
   import { drillTitle } from "#lib/drill.js";
   import { TEXT } from "#lib/i18n.js";
@@ -80,12 +83,16 @@
     problems = p;
   }
 
-  // Read again, everything stays on screen until every answer is there, and after it when one that was shown has none
-  // now: a lost connection must not take an allergy off the page.
+  // A refusal for the record takes effect even if another request has stalled.
   async function readAgain() {
     const forId = id ?? "";
     const mine = ++ticket;
-    const [res, all] = await Promise.all([readPatient(forId), lists(forId)]);
+    const pending = lists(forId);
+    const res = await readPatient(forId);
+    if (mine !== ticket) return;
+    if (res.status !== 200 && !noAnswer(res.status))
+      return unavailable(res.status, res.body);
+    const all = await pending;
     if (mine !== ticket) return;
     const before = [
       allergies,
@@ -95,22 +102,19 @@
       refusals,
       implants,
       problems,
-    ];
+    ] as const;
     if (noAnswer(res.status) || wouldLose(before, all)) {
+      show(staleLists(before, all));
       againFailed = true;
       return;
     }
-    // Access has ended, or the record is not there: the page says which, and shows nothing of it.
-    if (res.status !== 200) return load();
     stored = res.body;
     show(all);
     lastRead = new Date();
     againFailed = false;
   }
 
-  async function load() {
-    const forId = id ?? "";
-    const mine = ++ticket;
+  function clear() {
     stored = null;
     lastRead = null;
     againFailed = false;
@@ -122,20 +126,27 @@
     implants = null;
     problems = null;
     message = null;
+    loading = false;
+  }
+
+  function unavailable(status: number, body: unknown) {
+    clear();
+    message = TEXT[patientReadProblem(status, body)];
+  }
+
+  async function load() {
+    const forId = id ?? "";
+    const mine = ++ticket;
+    clear();
     loading = true;
     const res = await readPatient(forId);
     if (mine !== ticket) return;
     loading = false;
-    const common = commonProblem(res.status, res.body);
-    if (common) message = TEXT[common];
-    else if (res.status === 404) message = TEXT.notFound;
-    else if (res.status !== 200) message = TEXT.error;
-    else {
-      stored = res.body;
-      lastRead = new Date();
-      const all = await lists(forId);
-      if (mine === ticket) show(all);
-    }
+    if (res.status !== 200) return unavailable(res.status, res.body);
+    stored = res.body;
+    lastRead = new Date();
+    const all = await lists(forId);
+    if (mine === ticket) show(all);
   }
 
   $effect(() => {

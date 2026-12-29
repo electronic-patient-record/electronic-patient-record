@@ -12,7 +12,6 @@
     loadAdjustments,
     type AdjustmentLoad,
   } from "#lib/adjustments.js";
-  import { commonProblem } from "#lib/api.js";
   import {
     leftOutText,
     loadAdjustmentsAt,
@@ -26,7 +25,7 @@
   } from "#lib/as-at.js";
   import { Busy } from "#lib/busy.svelte.js";
   import DataAge from "#lib/DataAge.svelte";
-  import { noAnswer, wouldLose } from "#lib/data-age.js";
+  import { noAnswer, staleLists, wouldLose } from "#lib/data-age.js";
   import { loadDeath, type DeathLoad } from "#lib/death.js";
   import { drillTitle } from "#lib/drill.js";
   import { TEXT } from "#lib/i18n.js";
@@ -34,7 +33,11 @@
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import PastList from "#lib/PastList.svelte";
   import PatientBanner from "#lib/PatientBanner.svelte";
-  import { readPatient, type Stored } from "#lib/patient.js";
+  import {
+    patientReadProblem,
+    readPatient,
+    type Stored,
+  } from "#lib/patient.js";
   import { detailText, problemText } from "#lib/problem-list.js";
   import { referralFullLine } from "#lib/referrals.js";
   import { relativeLine, withheldText } from "#lib/relative-history.js";
@@ -126,45 +129,46 @@
     ] = all;
   }
 
-  // Today's banner and, when a time was asked for, its lists: what was stored then does not change, but which entries
-  // have changed since does. All of it stays on screen until every answer is there, and after it when one that was shown
-  // has none now. Relatives are read again only if they were opened (H-067).
+  // Refresh the banner and the requested time together, including relatives
+  // only if the reader opened them. A patient denial clears both immediately.
   async function readAgain() {
     const forId = id;
-    const mine = patientTicket;
+    const mine = ++patientTicket;
     const minePast = ticket;
     const at = asked;
-    const relativesShown = pastRelatives !== null;
-    const [res, now, past, relatives] = await Promise.all([
-      readPatient(forId),
+    const pending = Promise.all([
       todays(forId),
       at ? pastLists(forId, at) : null,
-      at && relativesShown ? loadRelativesAt(forId, at) : null,
+      at && pastRelatives ? loadRelativesAt(forId, at) : null,
     ]);
+    const res = await readPatient(forId);
+    if (mine !== patientTicket) return;
+    if (res.status !== 200 && !noAnswer(res.status))
+      return unavailable(res.status, res.body);
+    const [now, past, relatives] = await pending;
     if (mine !== patientTicket || minePast !== ticket) return;
+    const current = [allergies, death, adjustments, refusals] as const;
+    const previous = [
+      pastAllergies,
+      pastRefusals,
+      pastImplants,
+      pastNeeds,
+      pastProblems,
+      pastVitals,
+      pastReferrals,
+    ] as const;
     if (
       noAnswer(res.status) ||
-      wouldLose([allergies, death, adjustments, refusals], now) ||
-      (past &&
-        wouldLose(
-          [
-            pastAllergies,
-            pastRefusals,
-            pastImplants,
-            pastNeeds,
-            pastProblems,
-            pastVitals,
-            pastReferrals,
-          ],
-          past,
-        )) ||
+      wouldLose(current, now) ||
+      (past && wouldLose(previous, past)) ||
       (relatives && wouldLose([pastRelatives], [relatives]))
     ) {
+      [allergies, death, adjustments, refusals] = staleLists(current, now);
+      if (past) showPast(staleLists(previous, past));
+      if (relatives) [pastRelatives] = staleLists([pastRelatives], [relatives]);
       againFailed = true;
       return;
     }
-    // Access has ended, or the record is not there: the page says which, and shows nothing of it.
-    if (res.status !== 200) return load();
     stored = res.body;
     [allergies, death, adjustments, refusals] = now;
     if (past) showPast(past);
@@ -173,26 +177,27 @@
     againFailed = false;
   }
 
-  async function load() {
-    const forId = id;
-    const mine = ++patientTicket;
+  function clearPage() {
     clear();
     lastRead = null;
     againFailed = false;
     stored = allergies = death = adjustments = refusals = null;
     wall = instant = "";
+  }
+
+  function unavailable(status: number, body: unknown) {
+    clearPage();
+    message = TEXT[patientReadProblem(status, body)];
+  }
+
+  async function load() {
+    const forId = id;
+    const mine = ++patientTicket;
+    clearPage();
     message = TEXT.loading;
     const res = await readPatient(forId);
     if (mine !== patientTicket) return;
-    const common = commonProblem(res.status, res.body);
-    if (res.status !== 200) {
-      message = common
-        ? TEXT[common]
-        : res.status === 404
-          ? TEXT.notFound
-          : TEXT.error;
-      return;
-    }
+    if (res.status !== 200) return unavailable(res.status, res.body);
     message = null;
     stored = res.body;
     lastRead = new Date();

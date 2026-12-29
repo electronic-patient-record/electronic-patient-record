@@ -244,6 +244,75 @@ describe("the record at a past time (EH-15, H-068)", () => {
     expect(screen.getByText(STRINGS.asWarning)).toBeTruthy();
   });
 
+  it("drops the past and today's banner on a denied record even when a list fails", async () => {
+    render(AsAtPage);
+    await ask();
+    await screen.findByText(/asthma/);
+    const patient = "/api/proxy/api/patients/p1";
+    answers[patient] = { status: 403, body: {} };
+    answers.implants = { status: 503, body: {} };
+    await fireEvent.click(
+      screen.getByRole("button", { name: STRINGS.dataReadAgain }),
+    );
+    await screen.findByText(STRINGS.forbidden);
+    expect(document.body.textContent).not.toMatch(/asthma|RIVERS/);
+    expect(
+      vi.mocked(fetch).mock.calls.filter(([url]) => url === patient),
+    ).toHaveLength(2);
+  });
+
+  it("removes a denied historical list while keeping a failed list at its previous time", async () => {
+    answers.implants!.body = implants([implanted("test", {})]);
+    render(AsAtPage);
+    await ask();
+    await screen.findByText(/asthma/);
+    await screen.findByText(/nerve stimulator/);
+    answers.problems = { status: 403, body: {} };
+    answers.implants = { status: 503, body: {} };
+    await fireEvent.click(
+      screen.getByRole("button", { name: STRINGS.dataReadAgain }),
+    );
+    await screen.findByText(/the latest check failed/);
+    expect(document.body.textContent).not.toContain("asthma");
+    expect(document.body.textContent).toContain("nerve stimulator");
+    expect(asked).toHaveLength(14);
+  });
+
+  it("clears a denied open relative history on an incomplete refresh", async () => {
+    answers["relative-history"]!.body = problems([
+      entry(
+        "r",
+        {
+          genetic: "full-sibling",
+          member: 1,
+          environment: "childhood",
+          condition: "example family condition",
+          presence: "present",
+          source: "patient",
+          status: "recorded",
+        },
+        false,
+      ),
+    ]);
+    render(AsAtPage);
+    await ask();
+    await fireEvent.click(
+      await screen.findByRole("button", { name: STRINGS.rhOpen }),
+    );
+    await screen.findByText(/example family condition/);
+    answers["relative-history"] = { status: 403, body: {} };
+    answers.problems = { status: 503, body: {} };
+    await fireEvent.click(
+      screen.getByRole("button", { name: STRINGS.dataReadAgain }),
+    );
+    await screen.findByText(/the latest check failed/);
+    expect(document.body.textContent).not.toContain("example family condition");
+    expect(document.body.textContent).toContain("asthma");
+    expect(
+      asked.filter((url) => url.includes("relative-history")),
+    ).toHaveLength(2);
+  });
+
   it("heads every list with its time, says what has changed since, and what it leaves out", async () => {
     render(AsAtPage);
     await ask();
