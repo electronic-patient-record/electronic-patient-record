@@ -1,7 +1,7 @@
 # Tasks: Electronic Patient Record
 
 Derived from [plan.md](plan.md) (research 2026-10-20). Spec: [spec/index.md](spec/index.md).
-**As of 2026-10-20 no box is ticked: no code exists.**
+See [implementation status](spec/14-implementation-status.md) for the current counts and links to the project specs.
 
 IDs are grouped by prefix so they do not collide with the numbered build-out in
 `spec/13-tasks.md`. Promote an item there (as `T-n`) when it is scheduled.
@@ -2158,36 +2158,19 @@ with criterion 0.8.2 (the latest); coverage used `cargo-llvm-cov`.
   late reminder's decision. The `service-bench` gate runs both. **Not done:** no quiet-machine measurement (one run at a
   load average of 37); checking 50 rules takes about 15 times as long as 10, since the duplicate check (TL-14) compares
   every pair; fine at tens of rules read once, to revisit if a site file grows to hundreds.
-- [x] **QA-14 (S) — Coverage with cargo-llvm-cov (cargo-tarpaulin 2026-11-17 to 2026-11-29).** **Moved back to `cargo llvm-cov` 2026-11-29:** both gates run `cargo llvm-cov --locked --lcov --output-path lcov.info --fail-under-lines N` (matcher 95: 98.98 measured; service 50, `--workspace --lib`: 55.74 measured), CI installs `cargo-llvm-cov` with the `llvm-tools` component. The text below records the tarpaulin period. **Done 2026-11-17:** `coverage-matcher` and `coverage-service` run
-  `cargo tarpaulin --engine llvm` in their own target directory, and CI installs `cargo-tarpaulin` in place of
-  `cargo-llvm-cov` and `llvm-tools`. Floors re-set with the reason in each script: the matcher 95 (97.52 measured on CI), the
-  service 36 (37.71 measured; 50 under llvm-cov). The service's figure is lower because tarpaulin leaves the tests' own
-  lines out; with `--include-tests` it is 55.90, in line with llvm-cov's 53.44 on CI. CI's figures match this machine's
-  (the service's exactly). **Not done:** no branch coverage (tarpaulin has none on the LLVM engine).
-- [ ] **QA-15 (L, in progress) — Raise honest source-line coverage above 95%.** Requested 2026-11-19. Coverage must
-  measure production source, not count test code or remove reachable code from the denominator. The matcher already
-  meets the target (97.52% under the existing tarpaulin gate). The service's database-free tarpaulin baseline after
-  TL-13 was 37.53% (6,070/16,173); it omits the extensive database and HTTP suites, so it is not a repository-wide
-  measure. A full LLVM run exposed and fixed two suite-isolation defects in commit `1278d0a`: the dependency endpoint's
-  process-wide five-second cache could cross test applications, and an audit-leak assertion could mistake digits in a
-  random UUID for a disclosed clinical value. The three readiness tests and the suspicion HTTP test pass after those
-  fixes. **Measurement WIP:** `kache` reused linked coverage binaries with two source-path spellings, so preliminary
-  figures were rejected rather than reported as coverage; the 14.9 GiB generated LLVM target was cleaned to force a
-  complete uncached relink. Five MLLP TLS cases cannot run under LLVM instrumentation because instrumented `ring`
-  rejects the generated EC keys; they pass in the normal suite and must remain there. An isolated PostgreSQL 18
-  container was started for the clean rerun, but host PostgreSQL clients then stopped returning while other coverage
-  builds were active, so no authoritative post-fix percentage was produced. **Next:** rerun from the clean target with
-  `RUSTC_WRAPPER` and `CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER` unset, all database tests on a fresh database, the five
-  TLS cases excluded from instrumentation only; canonicalise duplicate paths if any remain, exclude `tests/` and
-  inline `#[cfg(test)]` items, rank uncovered product lines, then add behaviour-focused tests until every project is
-  above 95%. Raise the committed CI floors only after the same commands pass locally and on CI. **Not done / not
-  verified:** the service and UI are not yet proved above 95%; no coverage-increasing test has landed yet; branch
-  coverage remains outside QA-14's LLVM-engine measure. **2026-11-21 measurement:** the complete service run (all tests, ignored ones included, fresh database) gave 95.12 percent of lines (23,787 of 25,008) and, after more tests the same day, 95.79 (23,976 of 25,029), counting inline test code; the rest is mostly error branches that need an injected fault; the matcher is 98.43 (tarpaulin) and the UI `src/lib` lines 97.63 (see CHANGELOG). Largest remaining service gaps: `app.rs`, `mllp.rs`, `adt_feed.rs`, `audit.rs`, `controllers/fhir.rs`, `controllers/feed.rs`. **Earlier note:** **Stopped 2026-11-20 at the maintainer's request:** the
-  worktree and the absent `target/llvm-cov-target` confirmed the uncached rebuild still has a clean start;
-  `pg_isready` accepted `127.0.0.1:5543`, but bounded `psql` queries still did not return. A fresh isolated PostgreSQL
-  18 container was started for another attempt, then removed before any coverage command ran. No source, test or
-  coverage result changed in this final attempt.
-  **2026-11-24 measurement (two passes, private target dir, TLS and Java-validator cases skipped):** service 95.75 percent of lines (25,647 of 26,786), so the service is above the 95 percent target; the matcher was 97.5 or more. The 1,139 lines left are mostly branches that need a failed write or a failed audit (`fhir.rs` 65, `adt_feed.rs` 53, `app.rs` 48, `audit.rs` 44, `mllp.rs` 39 and TLS handshake paths). Added this round: a sweep of every route with the pool closed (found and fixed five routes that answered 500 instead of 503), a sweep with an unknown purpose, the real `start` command, and settings-error tests. **Not done:** the UI and the mobile apps were not measured here; the CI floors were not raised; 100 percent is not reached or promised.
+- [x] **QA-14 (S) — Rust coverage gates.** Both Rust projects use [cargo-llvm-cov](CHANGELOG.md#2026-11-29---coverage-moves-from-cargo-tarpaulin-to-cargo-llvm-cov-qa-14).
+  The [line floors](spec/local-ci.md) are 97% for the matcher, 96% for the service with a database and 57% for
+  the service unit tests alone. The gates do not measure branch coverage.
+- [ ] **QA-15 (L, in progress) — Raise production source-line coverage above 95% in every project.**
+  The [Rust coverage reports](CHANGELOG.md#2026-12-25---show-rust-coverage-denominators-ad-45) include test code.
+  They now reject invalid file totals and repeated paths and rank the largest file gaps (2026-12-29).
+  [UI coverage](CHANGELOG.md#2026-12-25---separate-library-component-and-route-coverage-ad-45) distinguishes
+  library, component and route code.
+  **Remaining** — establish production-only figures for each project, including both mobile apps. Keep reachable
+  lines in the denominator, exclude test files and inline test items, and check for remapped source duplicates.
+  Use a fresh database for the service and bypass kache. Record any gaps from the TLS and Java validator cases
+  and keep their ordinary tests. Target uncovered behaviour, including failed writes and audit failures.
+  Raise floors only after the same commands pass locally and on CI.
 
 ## Dependency 2026-11-17 — picomatch ReDoS, no fix
 

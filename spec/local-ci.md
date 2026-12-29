@@ -178,6 +178,10 @@ measures the unit tests. They SKIP without `cargo-llvm-cov` (`cargo-tarpaulin` f
 Both Rust gates print the `cargo-llvm-cov` version, the floor and the LCOV line totals (AD-45).
 Sum the lines hit (`LH`) and lines found (`LF`) across files in the artifact. Counting individual
 `DA` entries can give a different denominator. The tool still enforces the floor before rounding.
+Each source file must occur once after resolving path aliases, with one pair of nonnegative counts,
+`LH <= LF` and a complete record. Reject an empty denominator. Show the five files with the most
+uncovered lines (`LF - LH`, ties by path) so that QA-15 can prioritise tests. These figures include
+test lines whenever LLVM includes them. They cannot establish production-only coverage.
 The coverage builds bypass the kache Rust wrapper even when invoked directly, because its path
 remapping can count both the checkout and a second copy under `/src`. Direct runs clear the wrapper when the environment names kache or leaves the choice to Cargo. An explicitly selected alternative wrapper is preserved.
 

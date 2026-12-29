@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Check Rust coverage file by file (QA-15, AD-45)
+
+The LCOV report rejects missing or impossible file totals and repeated source paths, including aliases that resolve to the same file. It lists up to five files with the most missed lines. LLVM still enforces the existing floors. **Not verified** — no new service coverage measurement or production-only percentage. Distinct source trees with remapped paths may still require manual review.
+
 ## 2026-12-29 - Keep pre-commit checks on long staged lists
 
 An early path match could give the list writer a broken pipe. With `pipefail` enabled the hook then skipped the required check. The regression test puts a UI path first, adds 50,000 other paths and verifies a failed lint blocks the commit. **Not verified** — the large-list test uses stub commands and does not stage 50,001 files in a real repository.
