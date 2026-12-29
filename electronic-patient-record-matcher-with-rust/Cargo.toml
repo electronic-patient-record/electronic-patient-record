@@ -4,7 +4,7 @@ version = "0.13.0"
 # Generated, with paths of the machine it was made on; and an editor's settings.
 exclude = ["lcov.info", ".vibe"]
 edition = "2024"
-rust-version = "1.98"
+rust-version = "1.99"
 authors = ["Joel Parker Henderson <joel@joelparkerhenderson.com>"]
 repository = "https://github.com/electronic-patient-record/electronic-patient-record"
 homepage = "https://electronic-patient-record.github.io"

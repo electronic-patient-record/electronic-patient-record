@@ -14,7 +14,7 @@
 ## Looks the same and behaves differently
 
 - The service and domain crates now build against matcher `0.12.0` (previously `0.11.0`). Twins sharing a national number whose given names disagree now require manual human review.
-- `axa 0.31.0` adds irreversible migration `20261226000064_axa_outbox_0_6.sql`: outbox `owed` indexing normalizes null tenant names, the 24-hour hold counts elapsed hours across daylight-saving changes, and lease guards check `clock_timestamp()`. Service MSRV is now Rust `1.99` (matcher remains `1.98`).
+- `axa 0.31.0` adds irreversible migration `20261226000064_axa_outbox_0_6.sql`: outbox `owed` indexing normalizes null tenant names, the 24-hour hold counts elapsed hours across daylight-saving changes, and lease guards check `clock_timestamp()`. Service MSRV is now Rust `1.99` (matcher remains `1.99`).
 - The API binary is built with `cargo-auditable 0.7.8` so Trivy scans compiled-in crates directly inside the container image.
 
 ## Known defects and limits

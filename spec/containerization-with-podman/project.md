@@ -6,7 +6,7 @@ Maps each requirement in [`index.md`](index.md) to its concrete implementation i
 
 - **Runtime images**: Both production images are built `FROM scratch` in multi-stage Containerfiles using pinned
   `quay.io/almalinuxorg/almalinux:10@sha256:498b0b31dab82c3be22ac50efb8bf865adce85576495da20de8cedc48b29eec6`
-  builders with SHA-256/SHA-512 verified official Rust (`1.100.1`), `cargo-auditable` (`0.7.8`), Node (`26.15.1`),
+  builders with SHA-256/SHA-512 verified official Rust (`1.101.0`), `cargo-auditable` (`0.7.8`), Node (`26.15.1`),
   and pnpm (`11.21.0`) tarballs:
   - [`electronic-patient-record-service-with-rust/Containerfile`](../../electronic-patient-record-service-with-rust/Containerfile)
   - [`electronic-patient-record-ui-with-svelte/Containerfile`](../../electronic-patient-record-ui-with-svelte/Containerfile)
