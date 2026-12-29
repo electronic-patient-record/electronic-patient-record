@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Harden `MergeSection` patient-switch lifecycle and add component tests (QA-15, ID-5, RF-5, CQ-6, H-020)
+
+`MergeSection` now resets its source, reason, pending unseen-refusal confirmation, and status message when switching patients and drops late merge/unmerge replies without calling `onchange`. Added `tests/unit/merge-section.test.ts` covering required reason validation, 404/422 unseen-refusal confirmation on merge and unmerge, reviewed-merge conflict reasons, link-disappearance clearing, and patient-switch/unmount isolation. **Not done / not verified** — submitted merges are not aborted on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.
+
 ## 2026-12-29 - Harden `ReferralsSection` and `AmendmentsSection` visit/version lifecycle (QA-15, CA-3, RC-4, CQ-6, AD-24, H-035, H-044)
 
 `ReferralsSection` now resets drafts and rotates `Idempotency-Key` when switching patients, binds open step forms to `{ id, version }` (closing them on refresh or version change), and drops late write replies after leaving without extra audited reads. `AmendmentsSection` now binds open decision forms to `{ id, version }` (closing them on refresh, conflict, or version change) and drops late write replies after leaving or switching patients. Added `tests/unit/referrals-section.test.ts` and `tests/unit/amendments-section.test.ts`. **Not done / not verified** — submitted writes are not aborted on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.

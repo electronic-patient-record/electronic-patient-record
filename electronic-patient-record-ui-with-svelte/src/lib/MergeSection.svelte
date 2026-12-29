@@ -50,12 +50,29 @@
   let busy = $state(false);
   // A late reply must not reload a different chart or one that access checks closed.
   let gone = false;
-  onDestroy(() => (gone = true));
+  let visit = 0;
+  let forPatient: string | null = null;
+  onDestroy(() => {
+    gone = true;
+    visit++;
+  });
 
   function clearReview() {
     unseen = null;
     looked = false;
   }
+
+  $effect(() => {
+    const id = patientId;
+    if (forPatient !== id) {
+      visit++;
+      forPatient = id;
+      source = "";
+      why = "";
+      clearReview();
+      message = null;
+    }
+  });
 
   // Another reader may have undone this particular link while the chart was open.
   $effect(() => {
@@ -85,6 +102,7 @@
       return;
     }
     busy = true;
+    const atVisit = visit;
     let res;
     try {
       res = await call("POST", `/api/patients/${targetId}/${path}`, {
@@ -95,7 +113,7 @@
     } finally {
       busy = false;
     }
-    if (gone) return;
+    if (gone || atVisit !== visit) return;
     const common = writeProblem(res.status, res.body);
     const reasons = errorsIn(res.body);
     const refusal = part(res.body, "refusal", text);
