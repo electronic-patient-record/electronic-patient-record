@@ -54,16 +54,19 @@ Conventions:
 
 ## Handoff 2026-12-29
 
-**Release boundary.** Work is local on `main`. The maintainer will choose the release commit, tag
-and publish v0.9.0. No push, tag, release or image publication was made in this batch. The earlier
-candidate `afdf0aa70` predates these changes. Hosted CI on the chosen revision remains unverified.
+**Branch state.** `main` is pushed and synced across GitHub, GitLab, and Codefloe through `ce2be566d`
+plus this handoff update. No tag, release, or image publication was made; the maintainer will choose
+the v0.9.0 release commit. Hosted CI on the pushed revision remains to be checked. Three uncommitted
+UI dependency files (`electronic-patient-record-ui-with-svelte/{package.json,pnpm-lock.yaml,pnpm-workspace.yaml}`,
+bumping `typescript` to `7.1.2`) were left untouched in the working tree.
 
-**Completed locally.**
-- Local CI & Rust MSRV: verified a working Java runtime (`java -version`) in `scripts/ci-local.sh`
-  and `scripts/preflight.sh` and added macOS Homebrew/Android Studio JDK fallback to
-  `scripts/gates/mobile-kotlin-{test,build}.sh` (`e736349cf`); updated Rust MSRV to `1.99`
-  (N-2 against stable `1.101.0`) across matcher, domain, and service (`5b2266d85`, verified via
-  `RUSTC_WRAPPER="" sh scripts/gates/rust-msrv.sh`).
+**Completed.**
+- Local CI & Rust toolchain/MSRV: verified a working Java runtime (`java -version`) in
+  `scripts/ci-local.sh` and `scripts/preflight.sh` and added macOS Homebrew/Android Studio JDK
+  fallback to `scripts/gates/mobile-kotlin-{test,build}.sh` (`e736349cf`); updated Rust MSRV to
+  `1.99` (N-2 against stable `1.101.0`) across matcher, domain, and service (`5b2266d85`, verified
+  via `RUSTC_WRAPPER="" sh scripts/gates/rust-msrv.sh`) and merged `origin/main`'s Rust `1.101.0`
+  toolchain/container pins (`16cd8d21c`, `f7bbfcaec`).
 - UI lifecycle & idempotency hardening + component tests (`QA-15`, `CQ-6`, `CQ-54`, `AD-24`,
   `RV-17`, `RV-25`, `HO-6`):
   - `/my-record`, `PatientAmendments`, `PatientRefusals`, `PatientDisclosures` (`3772d95d7`):
@@ -78,36 +81,42 @@ candidate `afdf0aa70` predates these changes. Hosted CI on the chosen revision r
     `/patients` search (`a24166b1`), `ImplantsSection` & `AdjustmentsSection` (`03eba7d8`),
     `/patients/compare` & `WatchListSection` (`664f2dc0`), `ReferralsSection` &
     `AmendmentsSection` (`f9385e1d`), `MergeSection` (`d04d3c14`), `/referrals` &
-    `/watch-list` (`f9aa1695`), and `/death-reports` (`f4431998`). Merged `origin/main`
-    (`16cd8d21c`, `f7bbfcaec`, Rust `1.101.0` toolchain / MSRV `1.99`) and pushed up to
-    `832518af7` before the three latest worklist commits.
+    `/watch-list` (`f9aa1695`), `/death-reports` (`f4431998`), `RelativeHistorySection`
+    (`556480a4`), and `/overdue-reviews` & `/disclosure-reviews` (`ce2be566`).
 - Earlier in the day: chart vital-sign, access-refresh, result sign-off, access page, and
   summary/emergency/as-at sheet refresh hardening (`7a8fe6c5f`, `190f3933b`, `8db14722c`,
   `2cfd524ba`). Hazard controls were updated; clinical review and translation review remain open.
 
 **Local checks.**
-- UI unit tests & coverage (`sh scripts/gates/ui-unit.sh --coverage --maxWorkers=4`): `130` test
-  files passed, `1` live-Redis file skipped (`1,182` passed, `3` skipped). Production line
-  coverage rose from **63.16% (`5,808/9,196`)** to **89.26% (`8,726/9,776`)** across 174 files
-  (branches **74.32%**, statements **86.02%**, functions **84.91%**). `prettier --check` and
+- UI unit tests & coverage (`sh scripts/gates/ui-unit.sh --coverage --maxWorkers=4`): `133` test
+  files passed, `1` live-Redis file skipped (`1,191` passed, `3` skipped). Production line
+  coverage rose from **63.16% (`5,808/9,196`)** to **90.37% (`8,867/9,812`)** across 174 files
+  (branches **75.19%**, statements **87.22%**, functions **86.07%**; Library TypeScript **99.52%**,
+  Svelte components **88.14%**, Svelte routes **88.40%**). `prettier --check` and
   `pnpm run check:tests` passed.
 - Rust MSRV (`RUSTC_WRAPPER="" sh scripts/gates/rust-msrv.sh`), `mobile-swift-test`,
   `mobile-kotlin-test` (without `JAVA_HOME`), `docs-links`, `docs-status`, `docs-gates`,
   `docs-preflight`, `docs-ci-changes`, `docs-hazard-log`, and `check-private-identifiers.py --all`
   all passed.
-- **Not verified in this batch:** `eslint` and `svelte-check` could not run while an uncommitted
+- **Not verified in this batch:** `eslint` and `svelte-check` could not run while the uncommitted
   `typescript` `7.1.2` change (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`) is present
-  in the working tree. Live service, Keycloak, Playwright browser, database, and hosted CI suites
-  were not re-run.
+  in the working tree. Live service, Keycloak, Playwright browser, database, Rust `1.101.0`
+  post-merge compile/test, and hosted CI suites were not re-run.
 
-**Next QA-15 UI gaps.** The five largest remaining uncovered UI files are:
-1. `src/lib/VitalsSection.svelte` (86 uncovered lines)
-2. `src/routes/patients/[id]/+page.svelte` (63 uncovered lines)
-3. `src/routes/+layout.svelte` (49 uncovered lines)
-4. `src/lib/RelativeHistorySection.svelte` (47 uncovered lines)
-5. `src/routes/overdue-reviews/+page.svelte` (47 uncovered lines)
-Both mobile coverage figures and hosted verification of Rust and UI measurements remain open.
-Keep coverage floors unchanged until verified locally and in CI.
+**Remaining work (`QA-15` and next backlog).**
+1. **UI coverage toward >95% (`QA-15`):** the five largest remaining uncovered UI files are:
+   - `src/lib/VitalsSection.svelte` (86 uncovered lines)
+   - `src/routes/patients/[id]/+page.svelte` (63 uncovered lines)
+   - `src/routes/+layout.svelte` (49 uncovered lines)
+   - `src/lib/PatientAmendments.svelte` (37 uncovered lines)
+   - `src/routes/aggregates/+page.svelte` (33 uncovered lines)
+2. **TypeScript 7.1.2 working-tree change:** resolve or revert the uncommitted
+   `electronic-patient-record-ui-with-svelte/{package.json,pnpm-lock.yaml,pnpm-workspace.yaml}`
+   change so `pnpm run lint` (`eslint`) and `pnpm run check` (`svelte-check`) run cleanly again.
+3. **CI & coverage floors:** verify hosted CI (Rust `1.101.0` + MSRV `1.99`, UI lint/check/unit/e2e,
+   and mobile coverage figures) before raising any coverage floors.
+4. **Release & governance gates (external/human):** v0.9.0 tag/release selection, Clinical Safety
+   Officer review of open hazards, and native-speaker review of machine-written translations.
 
 ## Handoff 2026-12-28
 
