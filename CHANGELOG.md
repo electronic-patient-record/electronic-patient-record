@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Harden `SuspicionView` and `/patients` search cleanup with component tests (QA-15, RS-1, ID-3, CQ-6, CQ-49, RV-20, H-002, H-054)
+
+`SuspicionView` now invalidates its in-flight load ticket on unmount as well as referral switches, and `/patients` search now guards `searchNow` and `moreNow` with request tickets and an unmount cleanup flag so late replies are discarded. Added `tests/unit/suspicion-view.test.ts` and `tests/unit/patients-search-page.test.ts`. **Not done / not verified** — no service code changed, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.
+
 ## 2026-12-29 - Harden `DecisionAbilitySection` and `DisclosuresSection` visit/version lifecycle (QA-15, RF-8, OM-4, CQ-6, AD-24, HO-6, H-080, H-090)
 
 `DecisionAbilitySection` and `DisclosuresSection` now reset drafts, `SentNow`, and `Idempotency-Key` when switching patients, bind open entered-in-error and told-later forms to `{ id, version }` (closing them on refresh or version change), and drop late write replies after leaving or switching patients without issuing extra audited reads. Added `tests/unit/decision-ability-section.test.ts` and `tests/unit/disclosures-section.test.ts`. **Not done / not verified** — submitted writes are not aborted on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.

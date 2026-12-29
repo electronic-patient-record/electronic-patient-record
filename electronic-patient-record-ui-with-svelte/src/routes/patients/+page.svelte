@@ -26,6 +26,12 @@
   let message = $state<string | null>(null);
 
   const busy = new Busy();
+  let ticket = 0;
+  let alive = true;
+  $effect(() => () => {
+    alive = false;
+    ticket++;
+  });
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
@@ -41,7 +47,9 @@
       message = TEXT.searchNothing;
       return;
     }
+    const mine = ++ticket;
     const res = await searchPatients(`/api/patients?${query}`);
+    if (!alive || mine !== ticket) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       found = null;
@@ -69,7 +77,9 @@
   // The next page is added below the ones shown. A failure leaves them, and says so.
   async function moreNow() {
     if (!next || !found) return;
+    const mine = ++ticket;
     const res = await searchPatients(next);
+    if (!alive || mine !== ticket || !found) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) message = TEXT[problem];
     else if (res.status === 200) {

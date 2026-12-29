@@ -42,6 +42,9 @@
     void loadSuspicion(p, r).then((loaded) => {
       if (mine === ticket) res = loaded;
     });
+    return () => {
+      ticket++;
+    };
   });
 </script>
 
