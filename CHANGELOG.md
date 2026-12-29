@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Require usable name evidence for patient confirmation (DR-20, TT-1, QA-17)
+
+Temporary identities, including a surviving record after a merge, cannot be confirmed. Blank entries, placeholders and Latin initials interrupt a given-name sequence. An impossible prefix length or missing boundary now ends comparison. **Clinical impact** — a patient with a genuine one-letter Latin name or a name on the placeholder list may need another way to establish identity. **Not verified** — no clinical or language review. The matcher's placeholder vocabulary is English only.
+
 ## 2026-12-29 - Require the full list of number holders before confirming a patient or applying a feed update (DR-20, AD-7)
 
 With more than 50 records a later match or a different merge destination could go unseen. Confirmation now answers `no_match` without an ID. The feed keeps a message for review when more than 50 merged records carry its numbers. Each lookup checks merge destinations together. **Clinical impact** — this can delay a legitimate entry or update while staff verify the identity. **Not verified** — synthetic records only, no live feed or clinical review.

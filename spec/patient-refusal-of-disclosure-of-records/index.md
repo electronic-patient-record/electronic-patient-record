@@ -101,6 +101,9 @@ patient without being shown who it is, so the patient says it (DR-20). Built fir
 4. Case and accents do not count (`Zoë` and `Zoe` agree). The given name may be any one of those on record, or several that stand
    together, because [many people go by a middle name](../patient-identity/middle-names.md) (since 2026-12-25, MN-3). Nothing else
    is forgiven: no short form, no initial, no likely match, no score.
+   A blank, a placeholder such as `UNK-001` or a Latin initial is not evidence. An unusable given-name entry
+   breaks a sequence. A single character in another script can be a complete name. A temporary identity cannot
+   supply confirmation details or be the destination of a match through a merge. Staff must verify identity first.
 5. A match is in the patient's own access log. A no match is in the audit trail with no patient and nothing that was typed.
 6. The answer is the same whether or not the patient refuses, so it does not say that they do.
 

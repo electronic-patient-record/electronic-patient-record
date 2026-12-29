@@ -12,6 +12,7 @@ The declarations that [`../rust-checked-arithmetic/index.md`](../rust-checked-ar
 
 | Figure | Failure | Result |
 |---|---|---|
+| A given-name comparison (`controllers::confirm::says_given`) | a match length or entry boundary cannot be computed | no match, with no partial comparison reused |
 | A task or amendment due time (`clock::add_days`, `Request::due`) | the date is out of the calendar's range | `None`; `overdue` is `None` too, shown as unknown, never as "not overdue" |
 | A suspicion pathway's target due day (`pathways::plan`) | the date is out of range | no plan (`None`) |
 | An anonymous aggregate (`aggregates_store::counts`, `aggregates::show`) | a negative database count or a rounded value outside `u64` | a store error naming the measure for a negative count, or a null value with a reason for failed rounding |

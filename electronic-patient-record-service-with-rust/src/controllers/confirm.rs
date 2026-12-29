@@ -34,7 +34,7 @@ use axum::{
 };
 use electronic_patient_record_matcher::{
     Identifier, Patient,
-    normalize::{fold_name, transliterate},
+    normalize::{fold_name, is_placeholder_name, transliterate},
 };
 use serde::Deserialize;
 use std::collections::BTreeSet;
@@ -81,67 +81,117 @@ impl Unmatched {
     }
 }
 
-/// Whether two spellings are one name: without regard to case or to how a letter with an accent is written (`Zoë` and
-/// `Zoe`, `Müller` and `Mueller`). A name with no letters is no name.
+/// A single Latin letter is an initial, including a letter such as Ö that
+/// expands to two letters when transliterated. Other scripts can have one-letter names.
+fn latin_initial(word: &str) -> bool {
+    let mut chars = word.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    chars.all(unicode_normalization::char::is_combining_mark)
+        && transliterate(&first.to_string())
+            .chars()
+            .all(|c| c.is_ascii_alphabetic())
+}
+
+/// Check each part before transliteration, so an initial such as Ö cannot
+/// supply "Oe" in a longer answer. Keep compounds such as O’Neill together.
+fn name_evidence(raw: &str) -> Option<String> {
+    let mut name = String::new();
+    for part in raw.split_whitespace() {
+        let folded = fold_name(part);
+        if folded.split_whitespace().all(latin_initial) {
+            return None;
+        }
+        let word = transliterate(&folded);
+        if is_placeholder_name(&word) {
+            return None;
+        }
+        if !name.is_empty() {
+            name.push(' ');
+        }
+        name.push_str(&word);
+    }
+    (!name.is_empty()).then_some(name)
+}
+
+/// Case and accents do not matter. Two missing names never agree.
 fn same_name(a: &str, b: &str) -> bool {
-    let (a, b) = (fold_name(a), fold_name(b));
-    !a.is_empty() && (a == b || transliterate(&a) == transliterate(&b))
+    matches!((name_evidence(a), name_evidence(b)), (Some(a), Some(b)) if a == b)
+}
+
+/// A proper prefix must be shorter. A missing or invalid link stops the comparison.
+fn shorter(fallback: &[usize], matched: usize) -> Option<usize> {
+    fallback
+        .get(matched)
+        .copied()
+        .filter(|&next| next < matched)
 }
 
 /// Extend a Knuth-Morris-Pratt match by one word. On mismatch reuse the longest
 /// proper prefix that is also a suffix of the words already matched.
-fn extend_match(words: &[&str], fallback: &[usize], mut matched: usize, word: &str) -> usize {
-    while matched > 0 && words.get(matched) != Some(&word) {
-        matched = fallback.get(matched).copied().unwrap_or(0);
+fn extend_match(
+    words: &[&str],
+    fallback: &[usize],
+    mut matched: usize,
+    word: &str,
+) -> Option<usize> {
+    while matched > 0 && *words.get(matched)? != word {
+        matched = shorter(fallback, matched)?;
     }
-    if words.get(matched) == Some(&word) {
-        // A word at this index exists, so the new length fits.
-        matched.checked_add(1).unwrap_or(0)
+    if *words.get(matched)? == word {
+        matched.checked_add(1)
     } else {
-        0
+        Some(0)
     }
 }
 
-/// Consecutive given names, with both ends on entry boundaries. Fold and
-/// transliterate once per entry. Even overlapping matches share prior work.
+/// Consecutive given names with both ends on entry boundaries.
 fn says_given(given: &[String], said: &str) -> bool {
-    let said = transliterate(&fold_name(said));
+    given_match(given, said).is_some()
+}
+
+/// Return the starting word of a whole-entry match. Even overlapping matches
+/// share prior work. An impossible index ends the comparison without a match.
+fn given_match(given: &[String], said: &str) -> Option<usize> {
+    let said = name_evidence(said)?;
     let words: Vec<_> = said.split_whitespace().collect();
-    if words.is_empty() {
-        return false;
-    }
     let mut fallback = vec![0, 0];
     let mut prefix = 0;
     for word in words.iter().skip(1) {
-        prefix = extend_match(&words, &fallback, prefix, word);
+        prefix = extend_match(&words, &fallback, prefix, word)?;
         fallback.push(prefix);
     }
 
     let mut matched = 0;
     let mut boundaries = vec![true];
     for entry in given {
-        let name = transliterate(&fold_name(entry));
+        let Some(name) = name_evidence(entry) else {
+            matched = 0;
+            continue;
+        };
         let mut tokens = name.split_whitespace().peekable();
         while let Some(word) = tokens.next() {
-            matched = extend_match(&words, &fallback, matched, word);
+            matched = extend_match(&words, &fallback, matched, word)?;
             let end = tokens.peek().is_none();
             if matched == words.len() {
-                let start = boundaries.len().checked_sub(matched);
-                if end && start.and_then(|i| boundaries.get(i)) == Some(&true) {
-                    return true;
+                let start = boundaries.len().checked_sub(matched)?;
+                if end && *boundaries.get(start)? {
+                    return Some(start);
                 }
-                matched = fallback.get(matched).copied().unwrap_or(0);
+                matched = shorter(&fallback, matched)?;
             }
             boundaries.push(end);
         }
     }
-    false
+    None
 }
 
 /// Whether `patient` has the birth date and one name with both the family and the given name. A given name may be any one of
 /// those recorded, since many people go by a middle name (MN-3), or several that stand together, or all of them.
 fn agrees(patient: &Patient, said: &Said) -> bool {
-    patient.birth_date.as_deref() == Some(said.birth_date.trim())
+    !patient.temporary_identity
+        && patient.birth_date.as_deref() == Some(said.birth_date.trim())
         && patient.names.iter().any(|name| {
             name.family
                 .as_deref()
@@ -213,14 +263,28 @@ async fn confirm_service(
                 .map(|s| s.id.clone())
                 .collect();
             let mut conn = pool.acquire().await.map_err(|_| ApiError::internal())?;
-            let mut destinations = links::merged_into_many(&mut conn, &ids)
+            let destinations = links::merged_into_many(&mut conn, &ids)
                 .await
                 .map_err(|e| ApiError::from(&e))?;
             let agreeing = ids
                 .into_iter()
-                .map(|id| destinations.remove(&id).unwrap_or(id))
+                .map(|id| destinations.get(&id).cloned().unwrap_or(id))
                 .collect();
-            the_one(agreeing, !held.is_empty())
+            let candidate = the_one(agreeing, !held.is_empty());
+            // An old record's details cannot establish a temporary survivor's identity.
+            match candidate {
+                Ok(id) if !destinations.is_empty() => {
+                    let survivor = store::current(&mut *conn, &id)
+                        .await
+                        .map_err(|e| ApiError::from(&e))?;
+                    if survivor.patient.temporary_identity || survivor.drill {
+                        Err(Unmatched::Differs)
+                    } else {
+                        Ok(id)
+                    }
+                }
+                other => other,
+            }
         }
     };
     let found = match candidate {
@@ -314,8 +378,8 @@ mod tests {
             "Jo Jo"
         ));
         assert!(says_given(
-            &["A B".into(), "A".into(), "B A".into()],
-            "A B A"
+            &["Ada Bea".into(), "Ada".into(), "Bea Ada".into()],
+            "Ada Bea Ada"
         ));
         assert!(!says_given(&["Mary Ann".into(), "Lee".into()], "Ann Lee"));
         assert!(!says_given(&["---".into()], "---"));
@@ -337,6 +401,64 @@ mod tests {
             birth_date: born.into(),
             identifier: "s|1".into(),
         }
+    }
+
+    #[test]
+    fn temporary_names_placeholders_and_gaps_cannot_confirm_a_patient() {
+        let mut patient = Patient {
+            names: vec![HumanName {
+                family: Some("Maple".into()),
+                given: vec!["Jo".into()],
+            }],
+            birth_date: Some("1980-03-14".into()),
+            temporary_identity: true,
+            ..Default::default()
+        };
+        let told = said("Maple", "Jo", "1980-03-14");
+        assert!(!agrees(&patient, &told));
+        patient.temporary_identity = false;
+        assert!(agrees(&patient, &told));
+        for missing in [
+            "",
+            "---",
+            "UNK-001",
+            "UNKNOWN",
+            "Anonymous",
+            "O.",
+            "Ö",
+            "İ",
+            "A B",
+        ] {
+            assert!(!same_name(missing, missing), "{missing}");
+            let given = ["Jo".into(), missing.into(), "Mae".into(), "Lou".into()];
+            assert!(!says_given(&given, missing), "{missing}");
+            assert!(!says_given(&given, "Jo Mae"), "{missing}");
+            assert!(
+                !says_given(&given, &format!("Jo {missing} Mae")),
+                "{missing}"
+            );
+            assert!(says_given(&given, "Jo"));
+            assert!(says_given(&given, "Mae Lou"));
+        }
+        assert!(!says_given(&["Jo".into(), "Oe".into()], "Jo Ö"));
+        assert!(!says_given(&["Jo Ö".into()], "Jo Oe"));
+        assert!(!says_given(&["Jo UNKNOWN".into()], "Jo UNKNOWN"));
+        assert!(!says_given(&["Oe".into()], "Ö"));
+        assert!(!says_given(&["Ö".into()], "Oe"));
+        assert!(says_given(&["伟".into()], "伟"));
+        assert!(same_name("李", "李"));
+        assert!(same_name("O’Neill", "O'Neill"));
+        assert!(same_name("Doe", "Doe"));
+    }
+
+    #[test]
+    fn a_missing_or_non_decreasing_prefix_is_never_a_restart() {
+        let words = ["Jo", "Mae"];
+        assert_eq!(extend_match(&words, &[0, 0], 1, "Jo"), Some(1));
+        assert_eq!(extend_match(&words, &[0, 0], 1, "Lou"), Some(0));
+        assert_eq!(extend_match(&words, &[0], 1, "Jo"), None);
+        assert_eq!(extend_match(&words, &[0, 1], 1, "Jo"), None);
+        assert_eq!(extend_match(&words, &[0, 0], usize::MAX, "Jo"), None);
     }
 
     #[test]

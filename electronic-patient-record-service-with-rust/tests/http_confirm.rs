@@ -11,6 +11,7 @@ use authentication_verifier::test_idp::{AUDIENCE, REALM, TestIdp};
 use axa_test::prelude::request_with;
 use axum::http::{HeaderName, HeaderValue, StatusCode};
 use electronic_patient_record::app::App;
+use electronic_patient_record::patients_store;
 use electronic_patient_record::pool::Pool;
 use serde_json::{Value, json};
 
@@ -198,6 +199,17 @@ async fn only_whoever_treats_the_patient_is_told_that_all_the_parts_agree() {
         by_old["identifier"] = json!(format!("{HOSPITAL}|{old_number}"));
         assert_eq!(confirm(&treats, &by_old).await, matched);
         assert_eq!(confirm(&stranger, &by_old).await, no_match);
+
+        // Even an exact match on a former record cannot confirm a temporary survivor.
+        let db = ctx.pool();
+        let mut survivor = patients_store::current(&db, &id).await.unwrap();
+        survivor.patient.temporary_identity = true;
+        let temporary = patients_store::update(&db, &id, survivor.version, "test", None, &survivor.patient).await.unwrap();
+        assert_eq!(confirm(&treats, &by_old).await, no_match);
+        assert_eq!(confirm(&treats, &right).await, no_match);
+        survivor.patient.temporary_identity = false;
+        patients_store::update(&db, &id, temporary.version, "test", Some("identity verified"), &survivor.patient).await.unwrap();
+        assert_eq!(confirm(&treats, &by_old).await, matched);
     })
     .await;
 }
