@@ -580,7 +580,11 @@ an exception is theirs to approve and is recorded here. The worktree `.claude/wo
   **Remaining** — A03/A40, PV1 and visits, ORU R01, SIU, broader FHIR mapping, other character sets, queue replay,
   notification and visibility outside admin pages. Verify the original requirement to queue an unknown patient
   without losing the message. Run a representative corpus and a real sender conformance check (H-021, H-023).
-- [ ] **OR-4 (L) — Results inbox and closed loop.** **Shape (PC-5, 2026-12-19):** [one link and one set of status words](spec/order-entry/index.md#one-shape-for-orders-referrals-and-medicines-pc-5), no shared code yet. **First slice landed 2026-11-09 (WL-1, H-050):** results as append-only versions with a version-named sign-off, through `/api/patients/{id}/results`, filed by a clinician by hand; see the service spec. **On the record page 2026-12-18:** a section lists them, those waiting for a signature first, critical before abnormal, shows what was signed beside a later change, and signs a version off with two presses. **Not built:** everything below, but for abnormal first on one patient's page. Routing to the ordering
+- [ ] **OR-4 (L) — Results inbox and closed loop.** **Shape (PC-5, 2026-12-19):** [one link and one set of status words](spec/order-entry/index.md#one-shape-for-orders-referrals-and-medicines-pc-5), no shared code yet. **First slice landed 2026-11-09 (WL-1, H-050):** results as append-only versions with a version-named sign-off, through `/api/patients/{id}/results`, filed by a clinician by hand; see the service spec. **On the record page 2026-12-18:** a section lists them, those waiting for a signature first, critical before abnormal, shows what was signed beside a later change, and signs a version off with two presses.
+  **On 2026-12-29** the chart began checking the current result and signature versions before
+  announcing success. Changing access clears the choice and message. Leaving the chart prevents a
+  late answer from requesting another list.
+  **Not built:** everything below, but for abnormal first on one patient's page. Routing to the ordering
   clinician or the team. Abnormal results first. Bulk acknowledge of normal
   results. An unacknowledged abnormal result escalates after a configured
   time (SAFER guide: test results).
@@ -2172,9 +2176,9 @@ with criterion 0.8.2 (the latest); coverage used `cargo-llvm-cov`.
   Svelte sources. The first complete local run (2026-12-29) covered 5,016/9,104 lines (55.10%),
   including 59/103 lines across the ten previously omitted application TypeScript files. The largest
   gaps were the access page, My record, layout, emergency access and vital signs. After the chart
-  and layout regressions, all 1,059 tests passed locally with temporary Redis and line coverage
-  reached 5,302/9,139 (58.02%). The largest gaps are now the access page, My record, emergency
-  access, assessments and refusals. Browser runs are separate.
+  and layout regressions, including the result version check, all 1,070 tests passed locally with
+  temporary Redis and line coverage reached 5,337/9,161 (58.26%). The largest gaps are now the
+  access page, My record, emergency access, assessments and refusals. Browser runs are separate.
   The service and domain covered 35,528/36,867 mapped production lines (96.37%) on a fresh
   PostgreSQL 19 database with kache bypassed (2026-12-29). The service covered 30,557/31,858
   (95.92%) and the domain 4,971/5,009 (99.24%). The largest gaps were the FHIR controller

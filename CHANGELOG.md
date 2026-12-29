@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Confirm the displayed result version before announcing sign-off (OR-4, H-050)
+
+A successful submission could display “Signed off” beside a newer result or a failed read. The chart now waits for a fresh list to confirm the signature on the version submitted. A late reply after leaving the chart cannot start another audited read. **Not done** — submitted signatures still reach the service. No service or inbox changes and no clinical validation. Tests use synthetic results.
+
 ## 2026-12-29 - Account for Rust standard library lines in local coverage (QA-15, AD-45)
 
 LLVM attributed six lines to the active compiler's thread-local implementation. The reporter now lists those sources separately and keeps them in the inclusive total of 55,723/57,390 lines (97.10%). The service and domain covered 35,528/36,867 mapped production lines (96.37%) on a fresh database. LLVM supplied no line mappings for either crate's `src/lib.rs` or the service's `src/interop/mod.rs`. Floors are unchanged. **Not verified** — hosted CI and mobile coverage. The seven Java validator tests passed separately outside the coverage run.

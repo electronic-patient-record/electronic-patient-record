@@ -37,19 +37,32 @@
   let message = $state<WriteMessage | null>(null);
   let signing = $state<string | null>(null);
 
+  const patient = $derived(patientId);
+  const access = $derived(refresh);
+  // Leaving a chart ends the visit, even if the same patient is opened again.
+  let visit = 0;
+  $effect(() => {
+    void patient;
+    return () => {
+      visit++;
+    };
+  });
+
   async function load() {
-    const forId = patientId;
+    const forId = patient;
     const mine = ++ticket;
     const res = await loadResults(forId);
-    if (forId !== patientId || mine !== ticket) return;
+    if (forId !== patient || mine !== ticket) return;
     loaded = res.data;
     failed = !res.data && res.status !== 403;
+    return mine;
   }
   $effect(() => {
-    void patientId;
-    void refresh;
+    void patient;
+    void access;
     loaded = null;
     failed = false;
+    message = null;
     // A refresh can return a different version under the same result id.
     signing = null;
     void load();
@@ -60,16 +73,36 @@
   async function sign(r: ResultView) {
     await busy.run(async () => {
       message = null;
-      const again = async () => {
-        signing = null;
-        await load();
-      };
+      const chart = visit;
+      const from = ticket;
+      const { id, version } = r.current;
       const res = await call(
         "POST",
-        `/api/patients/${patientId}/results/${r.current.id}/sign-off`,
-        { version: r.current.version },
+        `/api/patients/${patient}/results/${id}/sign-off`,
+        { version },
       );
-      await handle(res, (m) => (message = m), {
+      if (chart !== visit) return;
+      // The patient may still be open with different access. Reconcile the list,
+      // but never carry an earlier message into that view.
+      let saved: WriteMessage | null = null;
+      const say = (m: WriteMessage) => {
+        if (from !== ticket) return;
+        if (typeof m === "string") message = m;
+        else saved = m;
+      };
+      const again = async () => {
+        signing = null;
+        const read = await load();
+        if (!saved || read !== ticket || chart !== visit) return;
+        const row = loaded?.find((item) => item.current.id === id);
+        if (
+          row?.current.version === version &&
+          row.sign_off === "signed" &&
+          row.last_sign_off?.version === version
+        )
+          message = saved;
+      };
+      await handle(res, say, {
         ok: { say: TEXT.resSaved, then: again },
         conflict: { say: TEXT.rfChanged, then: again },
       });
@@ -129,6 +162,7 @@
       <p>
         <button
           type="button"
+          disabled={busy.on}
           onclick={() => {
             signing = r.current.id;
             message = null;
