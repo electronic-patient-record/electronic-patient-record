@@ -2090,7 +2090,8 @@ only; nothing here was taken from its code. Open questions OQ-TL1 (who approves 
   The gate checks that every detected fallback cites a declared figure. The three declared fallbacks now
   have exact-limit and first-overflow tests. On 2026-12-29 the review list
   matched ARITH-1 (fixed clock), ARITH-2 (mask count) and ARITH-3 (hidden sum). Confirmation no longer substitutes
-  zero for an invalid prefix length.
+  zero for an invalid prefix length. The request histogram rejects negative and non-finite durations and
+  leaves counts, buckets and the sum unchanged if any update fails.
   **Remaining** — check other boundary and error paths, including finite values in crates using floats. The
   arithmetic lints exclude tests and benchmarks. Keep both production lint gates and the review gate green.
 - [ ] **QA-16 (L) — Boot tests from given settings without changing the process environment (TST-11).**

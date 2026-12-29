@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Reject invalid request durations without changing the histogram (QA-17, CQ-17)
+
+A negative or non-finite duration no longer creates a series. A failed count, sum or bucket update leaves all three unchanged. The existing failure response still names the metric and persists until restart. **Not verified** — the boundary tests use synthetic histograms. No running process was driven to counter exhaustion.
+
 ## 2026-12-29 - Count each local date once in home blood pressure averages (OM-10, H-091)
 
 A clock change across midnight could make two dates count as four. Version 2 of `nice-ng136-home-blood-pressure` withholds the average in that case and drops every reading on the earliest usable reading's local date. The response and audit record identify the new version. Calculators remain off by default. **Not done** — no previous results were recomputed and the synthetic tests do not establish clinical validity.

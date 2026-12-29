@@ -17,17 +17,19 @@
     clippy::string_slice
 )]
 
-/// A count that no longer fits `u64`. It is an error, never a held or wrapped value: a Prometheus counter that
-/// wrapped would read as a reset, and one held at the top would read as a count that stopped. The figure is named
-/// and no value is shown (RCA-P-4, RCA-ERR-2). Not reachable in practice: it takes `2^64` events.
+/// A count that no longer fits `u64` or a duration that cannot be recorded.
+/// The figure is named and no value is shown (RCA-P-4, RCA-ERR-2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Overflow {
-    /// The metric whose count no longer fits.
+    /// The metric that cannot be updated.
     pub figure: &'static str,
 }
 
 impl std::fmt::Display for Overflow {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if self.figure == HISTOGRAM_FIGURE {
+            return write!(f, "{}: invalid duration or histogram overflow", self.figure);
+        }
         write!(f, "{}: the count no longer fits", self.figure)
     }
 }
@@ -41,7 +43,7 @@ fn record(overflow: Overflow) {
     if OVERFLOWED.set(overflow.figure).is_ok() {
         tracing::error!(
             figure = overflow.figure,
-            "a metric count no longer fits: /metrics now answers 500"
+            "a metric could not be updated: /metrics now answers 500"
         );
     }
 }
@@ -302,7 +304,7 @@ const MAX_SERIES: usize = 1000;
 /// The route label for a request that matched no route.
 const UNMATCHED: &str = "unmatched";
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 struct Histogram {
     /// Observations at or under each bound, not yet cumulative.
     buckets: [u64; BUCKETS.len()],
@@ -323,6 +325,11 @@ fn observe_in(
     status: u16,
     seconds: f64,
 ) -> Result<(), Overflow> {
+    if !seconds.is_finite() || seconds < 0.0_f64 {
+        return Err(Overflow {
+            figure: HISTOGRAM_FIGURE,
+        });
+    }
     let key = (method.to_string(), route.to_string(), status);
     let key = if series.contains_key(&key) || series.len() < MAX_SERIES {
         key
@@ -330,7 +337,9 @@ fn observe_in(
         (method.to_string(), "overflow".to_string(), status)
     };
     let h = series.entry(key).or_default();
-    inc(&mut h.count, HISTOGRAM_FIGURE)?;
+    // Keep the count and sum local until the last fallible update (the bucket) succeeds.
+    let mut count = h.count;
+    inc(&mut count, HISTOGRAM_FIGURE)?;
     // RCA-FLT-2: a sum that is not a finite number is not shown as one.
     #[expect(
         clippy::float_arithmetic,
@@ -342,7 +351,6 @@ fn observe_in(
             figure: HISTOGRAM_FIGURE,
         });
     }
-    h.sum = sum;
     if let Some(slot) = BUCKETS
         .iter()
         .position(|b| seconds <= *b)
@@ -350,10 +358,13 @@ fn observe_in(
     {
         inc(slot, HISTOGRAM_FIGURE)?;
     }
+    h.count = count;
+    h.sum = sum;
     Ok(())
 }
 
 /// Record one request. `route` is the matched route template, never the raw path.
+/// A negative or non-finite duration invalidates the metric until restart, as does an overflow.
 pub fn observe(method: &str, route: &str, status: u16, seconds: f64) {
     let mut guard = REQUESTS.lock().unwrap_or_else(|e| e.into_inner());
     if let Err(overflow) = observe_in(&mut guard, method, route, status, seconds) {
@@ -730,6 +741,54 @@ mod tests {
             render_of(&[("x_total", "An x.", &c)]).unwrap(),
             "# HELP x_total An x.\n# TYPE x_total counter\nx_total 2\n"
         );
+    }
+
+    #[test]
+    fn invalid_durations_cannot_create_or_change_a_series() {
+        let mut series = Series::new();
+        let overflow = Overflow {
+            figure: HISTOGRAM_FIGURE,
+        };
+        assert!(overflow.to_string().contains("invalid duration"));
+        let error = Err(overflow);
+        for seconds in [-1.0_f64, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert_eq!(observe_in(&mut series, "GET", "/x", 200, seconds), error);
+            assert!(series.is_empty());
+        }
+        observe_in(&mut series, "GET", "/x", 200, 0.0).unwrap();
+        observe_in(&mut series, "GET", "/x", 200, f64::MAX).unwrap();
+        let before = series.clone();
+        for seconds in [f64::MAX, -1.0_f64, f64::NAN] {
+            assert_eq!(observe_in(&mut series, "GET", "/x", 200, seconds), error);
+            assert_eq!(series, before);
+        }
+    }
+
+    #[test]
+    fn a_full_count_or_bucket_rejects_the_whole_observation() {
+        let mut series = Series::new();
+        let key = ("GET".to_owned(), "/x".to_owned(), 200);
+        let mut h = Histogram {
+            count: u64::MAX - 1,
+            ..Default::default()
+        };
+        h.buckets[0] = u64::MAX - 1;
+        series.insert(key.clone(), h);
+        observe_in(&mut series, "GET", "/x", 200, 0.001).unwrap();
+        assert_eq!(series[&key].count, u64::MAX);
+        assert_eq!(series[&key].buckets[0], u64::MAX);
+        // Exercise the bucket check independently of the total count.
+        for count in [u64::MAX, 1] {
+            series.get_mut(&key).unwrap().count = count;
+            let before = series.clone();
+            assert_eq!(
+                observe_in(&mut series, "GET", "/x", 200, 0.001),
+                Err(Overflow {
+                    figure: HISTOGRAM_FIGURE
+                })
+            );
+            assert_eq!(series, before);
+        }
     }
 
     #[test]
