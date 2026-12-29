@@ -25,6 +25,8 @@
     refresh = null,
   }: { patientId: string; refresh?: string | null } = $props();
   let ticket = 0;
+  let visit = 0;
+  let forPatient: string | null = null;
 
   const MRI: MriSafety[] = ["safe", "conditional", "unsafe", "not-known"];
 
@@ -45,9 +47,29 @@
   let source = $state("");
   let idempotencyKey = newIdempotencyKey();
 
-  let acting = $state<{ id: string; kind: "remove" | "error" } | null>(null);
+  let acting = $state<{
+    id: string;
+    version: number;
+    kind: "remove" | "error";
+  } | null>(null);
   let removedOn = $state("");
   let why = $state("");
+
+  function clearActing() {
+    acting = null;
+    removedOn = "";
+    why = "";
+  }
+
+  function clear() {
+    device = udi = site = implantedOn = notKnownBecause = "";
+    conditions = source = "";
+    mri = "";
+    dayKnown = true;
+    idempotencyKey = newIdempotencyKey();
+    clearActing();
+    message = null;
+  }
 
   async function load() {
     const forId = patientId;
@@ -58,22 +80,47 @@
     if (res.data) {
       loaded = res.data;
       loadProblem = null;
+      if (
+        acting &&
+        !res.data.implants.some(
+          (s) =>
+            s.id === acting!.id &&
+            s.version === acting!.version &&
+            s.state !== "entered-in-error" &&
+            (acting!.kind !== "remove" || !s.implant.removed_on),
+        )
+      ) {
+        clearActing();
+      }
     } else if (res.status === 403) {
       loaded = null;
       loadProblem = null;
+      clearActing();
     } else {
       loaded = null;
       loadProblem = TEXT.implantsLoadFailed;
+      clearActing();
     }
   }
 
   $effect(() => {
-    void patientId;
+    const id = patientId;
     void refresh;
+    if (forPatient !== id) {
+      visit++;
+      forPatient = id;
+      clear();
+    }
+    clearActing();
     loaded = null;
     loadProblem = null;
     unseen = false;
     void load();
+  });
+
+  $effect(() => () => {
+    visit++;
+    ticket++;
   });
 
   /** The service's answer to a write, as the message to show; true when it was saved. */
@@ -128,13 +175,16 @@
         ...(mri === "conditional" ? { mri_conditions: conditions.trim() } : {}),
         source: source.trim(),
       };
+      const atVisit = visit;
+      const forId = patientId;
       const res = await call(
         "POST",
-        `/api/patients/${patientId}/implants`,
+        `/api/patients/${forId}/implants`,
         { implant },
         undefined,
         { idempotencyKey },
       );
+      if (atVisit !== visit) return;
       if (await answered(res)) {
         device = udi = site = implantedOn = notKnownBecause = "";
         conditions = source = "";
@@ -149,6 +199,8 @@
     event.preventDefault();
     await busy.run(async () => {
       message = null;
+      const atVisit = visit;
+      const forId = patientId;
       const error = acting?.kind === "error";
       if (error && !why.trim()) {
         message = TEXT.rfWhyNeeded;
@@ -160,7 +212,7 @@
       }
       const res = await call(
         "PUT",
-        `/api/patients/${patientId}/implants/${s.id}`,
+        `/api/patients/${forId}/implants/${s.id}`,
         error
           ? {
               implant: s.implant,
@@ -173,9 +225,9 @@
               expected_version: s.version,
             },
       );
+      if (atVisit !== visit) return;
       if (await answered(res)) {
-        acting = null;
-        why = removedOn = "";
+        clearActing();
       }
     });
   }
@@ -211,7 +263,7 @@
                   <button
                     type="button"
                     onclick={() => {
-                      acting = { id: s.id, kind: "remove" };
+                      acting = { id: s.id, version: s.version, kind: "remove" };
                       removedOn = "";
                       message = null;
                     }}
@@ -222,14 +274,14 @@
                 <button
                   type="button"
                   onclick={() => {
-                    acting = { id: s.id, kind: "error" };
+                    acting = { id: s.id, version: s.version, kind: "error" };
                     why = "";
                     message = null;
                   }}
                 >
                   {TEXT.rfError}
                 </button>
-                {#if acting?.id === s.id}
+                {#if acting?.id === s.id && acting.version === s.version}
                   <form onsubmit={(e) => change(e, s)}>
                     {#if acting.kind === "remove"}
                       <label for="im-removed">{TEXT.implantRemovedOn}</label>

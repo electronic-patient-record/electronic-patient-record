@@ -57,19 +57,42 @@
   let message = $state<WriteMessage | null>(null);
   let form = $state(emptyAdjustment());
   let recording = $state(false);
-  // The one change being filled in, on one adjustment.
-  let open = $state<{ id: string; action: "review" | "end" } | null>(null);
+  // The one change being filled in, on one adjustment (bound to id + version, AD-24).
+  let open = $state<{
+    id: string;
+    version: number;
+    action: "review" | "end";
+  } | null>(null);
   let reason = $state("");
   let reviewBy = $state("");
+  let visit = 0;
 
   // The page may hand the same patient again in a new object (a background look): only another patient counts (CQ-67).
   const forPatient = $derived(patientId);
   $effect(() => {
     void forPatient;
+    visit++;
     open = null;
+    reason = "";
+    reviewBy = "";
     recording = false;
     form = emptyAdjustment();
     message = null;
+  });
+
+  $effect(() => {
+    if (
+      open &&
+      !standing.some((a) => a.id === open!.id && a.version === open!.version)
+    ) {
+      open = null;
+      reason = "";
+      reviewBy = "";
+    }
+  });
+
+  $effect(() => () => {
+    visit++;
   });
 
   async function record(event: SubmitEvent) {
@@ -81,12 +104,15 @@
         message = built.problem;
         return;
       }
+      const atVisit = visit;
+      const forId = patientId;
       const res = await call(
         "POST",
-        `/api/patients/${patientId}/adjustments`,
+        `/api/patients/${forId}/adjustments`,
         built.body,
         purpose,
       );
+      if (atVisit !== visit) return;
       await handle(res, (m) => (message = m), {
         ok: {
           say: TEXT.adjustmentSaved,
@@ -112,27 +138,38 @@
         message = built.problem;
         return;
       }
+      const atVisit = visit;
+      const forId = patientId;
       const res = await call(
         "PUT",
-        `/api/patients/${patientId}/adjustments/${a.id}`,
+        `/api/patients/${forId}/adjustments/${a.id}`,
         built.body,
         purpose,
       );
+      if (atVisit !== visit) return;
       await handle(res, (m) => (message = m), {
         ok: {
           say: TEXT.adjustmentSaved,
           then: async () => {
             open = null;
+            reason = "";
+            reviewBy = "";
             await onchange();
           },
         },
-        conflict: { say: TEXT.adjustmentConflict },
+        conflict: {
+          say: TEXT.adjustmentConflict,
+          then: async () => {
+            open = null;
+            await onchange();
+          },
+        },
       });
     });
   }
 
-  function start(id: string, action: "review" | "end") {
-    open = { id, action };
+  function start(id: string, version: number, action: "review" | "end") {
+    open = { id, version, action };
     reason = "";
     reviewBy = "";
     message = null;
@@ -167,7 +204,7 @@
           <p>{TEXT.adjustmentReasonOf} {a.adjustment.reason}</p>
           {#if readOnly}
             <!-- A proxy reads; a change is the patient's or a member of staff's. -->
-          {:else if open?.id === a.id}
+          {:else if open?.id === a.id && open.version === a.version}
             <form onsubmit={(e) => change(e, a)}>
               {#if open.action === "review"}
                 <label for="adjustment-next-{a.id}">
@@ -195,10 +232,13 @@
               </button>
             </form>
           {:else}
-            <button type="button" onclick={() => start(a.id, "review")}>
+            <button
+              type="button"
+              onclick={() => start(a.id, a.version, "review")}
+            >
               {TEXT.adjustmentReview}
             </button>
-            <button type="button" onclick={() => start(a.id, "end")}>
+            <button type="button" onclick={() => start(a.id, a.version, "end")}>
               {TEXT.adjustmentEnd}
             </button>
           {/if}
