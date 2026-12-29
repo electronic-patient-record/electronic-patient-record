@@ -45,7 +45,8 @@ a renewed certificate needs a restart.
   health number. All of them are looked up: one patient holding any is an **update**, none is a **new patient**. Numbers held
   by more than one patient, in whatever order, are refused and kept for a person (AC-1). A number that belongs to a record
   merged into another registers nobody and changes nobody: the message is kept for a person, unless it also names the
-  record that remains (AD-7).
+  record that remains (AD-7). All merged records found by the numbers must lead to that record. More than 50
+  merged records means the message waits for a person, even if the first 50 all lead to the same patient.
 - A new patient that the matcher thinks may already exist is **refused** and kept for a person (`AR`), not created. A person decides.
 - A word sent where there is no hospital number is nobody's number: `UNKNOWN`, `N/A`, `none`, `pending` and the like, zeros
   only, or a sign. It is passed over with a warning and not kept, so two people sent with it are two records (2026-12-25,

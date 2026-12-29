@@ -2102,6 +2102,94 @@ async fn a_message_that_can_never_be_stored_is_kept_once_and_holds_nothing_up() 
 
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
+async fn every_merged_holder_must_lead_to_the_named_record() {
+    use electronic_patient_record::adt_feed::{self, FeedIdentity};
+    let db = db().await;
+    let who = FeedIdentity {
+        agent: FEED_AGENT.into(),
+        peer: None,
+        peer_certificate: None,
+        kept_answer: KeptAnswer::Reject,
+        processing_id: None,
+        rules: Default::default(),
+    };
+    let (mrn, old, family, birth) = (tag("mrn"), tag("old"), tag("Maple"), dob());
+    let register = adt("A28", &tag("G"), &mrn, &family, &birth, "");
+    let ack = adt_feed::process(&db, &register, &who, "R", "20261117090000")
+        .await
+        .unwrap();
+    assert_eq!(code(&ack), "AA", "{ack}");
+    let survivor = by_mrn(&db, &mrn).await[0].clone();
+    let mut body = serde_json::to_value(&survivor.patient).unwrap();
+    body["identifiers"][0]["value"] = serde_json::json!(old);
+    let mut ids: Vec<_> = (0..51).map(|_| uuid::Uuid::new_v4().to_string()).collect();
+    ids.sort();
+    let merged = async |sources: &[String], target: &str| {
+        sqlx::query(
+            "INSERT INTO patient_versions (patient_id, version, author, body)
+                     SELECT unnest($1::uuid[]), 1, 'test', $2",
+        )
+        .bind(sources)
+        .bind(&body)
+        .execute(&db)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO patient_link_versions
+                     (link_id,version,author,reason,source_patient_id,target_patient_id,status)
+                     SELECT gen_random_uuid(),1,'test','same person',source,$2::uuid,'active'
+                     FROM unnest($1::uuid[]) AS source",
+        )
+        .bind(sources)
+        .bind(target)
+        .execute(&db)
+        .await
+        .unwrap();
+    };
+    let update = |control: &str, phone: &str| {
+        adt(
+            "A08",
+            control,
+            &mrn,
+            &family,
+            &birth,
+            &format!("|||||{phone}"),
+        )
+        .replace("^^^LOCAL||", &format!("^^^LOCAL~{old}^^^LOCAL||"))
+    };
+    merged(&ids[..50], &survivor.id).await;
+    let first = update(&tag("G"), "01632960008");
+    let ack = adt_feed::process(&db, &first, &who, "U", "20261117090100")
+        .await
+        .unwrap();
+    assert_eq!(code(&ack), "AA", "{ack}");
+    let before = by_mrn(&db, &mrn).await[0].version;
+    assert_eq!(before, 2);
+
+    // The last record shares the old number but was merged into a different person.
+    let other = uuid::Uuid::new_v4().to_string();
+    sqlx::query(
+        "INSERT INTO patient_versions (patient_id, version, author, body)
+                 VALUES ($1::uuid, 1, 'test', $2)",
+    )
+    .bind(&other)
+    .bind(serde_json::json!({"names":[{"family":"Other"}]}))
+    .execute(&db)
+    .await
+    .unwrap();
+    merged(&ids[50..], &other).await;
+    let control = tag("G");
+    let second = update(&control, "01632960009");
+    let ack = adt_feed::process(&db, &second, &who, "V", "20261117090200")
+        .await
+        .unwrap();
+    assert_eq!(code(&ack), "AR", "{ack}");
+    assert_eq!(kept(&db, &control).await.len(), 1);
+    assert_eq!(by_mrn(&db, &mrn).await[0].version, before);
+}
+
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
 async fn the_number_of_a_record_merged_away_registers_nobody_and_waits_for_a_person() {
     // AD-7: the two records differ so much by now that the matcher would not call the message a possible duplicate.
     use electronic_patient_record::links;

@@ -60,6 +60,8 @@ enum Unmatched {
     Nobody,
     /// Somebody does, and the name or the birth date is another.
     Differs,
+    /// The number is on too many records to check them all.
+    TooManyHolders,
     /// More than one record agrees.
     Several,
     /// One record agrees, and the caller does not treat that patient now.
@@ -72,6 +74,7 @@ impl Unmatched {
         match self {
             Unmatched::Nobody => "nobody",
             Unmatched::Differs => "differs",
+            Unmatched::TooManyHolders => "too_many_holders",
             Unmatched::Several => "several",
             Unmatched::NotTreating => "not_treating",
         }
@@ -197,18 +200,30 @@ async fn confirm_service(
             "give the family name, the given name, the birth date as YYYY-MM-DD and a number as system|value",
         ));
     };
-    let held = store::holders_with_merged(&pool, &[&number])
+    let held = store::decision_holders(&pool, &[&number], store::HolderGroup::All)
         .await
         .map_err(|e| ApiError::from(&e))?;
-    // A record merged into another stands for the one that survives, where the entries go.
-    let mut agreeing = BTreeSet::new();
-    for one in held.iter().filter(|s| agrees(&s.patient, said)) {
-        let into = links::merged_into(&pool, &one.id)
-            .await
-            .map_err(|e| ApiError::from(&e))?;
-        agreeing.insert(into.unwrap_or_else(|| one.id.clone()));
-    }
-    let found = match the_one(agreeing, !held.is_empty()) {
+    let candidate = match held {
+        store::Holders::TooMany => Err(Unmatched::TooManyHolders),
+        store::Holders::Complete(held) => {
+            // A record merged into another stands for the one that survives, where the entries go.
+            let ids: Vec<_> = held
+                .iter()
+                .filter(|s| agrees(&s.patient, said))
+                .map(|s| s.id.clone())
+                .collect();
+            let mut conn = pool.acquire().await.map_err(|_| ApiError::internal())?;
+            let mut destinations = links::merged_into_many(&mut conn, &ids)
+                .await
+                .map_err(|e| ApiError::from(&e))?;
+            let agreeing = ids
+                .into_iter()
+                .map(|id| destinations.remove(&id).unwrap_or(id))
+                .collect();
+            the_one(agreeing, !held.is_empty())
+        }
+    };
+    let found = match candidate {
         Ok(one) if treats(&pool, agent, subject, purpose, &one).await? => Ok(one),
         Ok(_) => Err(Unmatched::NotTreating),
         Err(why) => Err(why),

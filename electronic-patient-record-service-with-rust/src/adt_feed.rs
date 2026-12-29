@@ -636,30 +636,42 @@ async fn find(
         .acquire()
         .await
         .map_err(|e| temporary(&StoreError::Db(e.to_string())))?;
-    let mut found = store::holders(&mut *conn, &carried)
-        .await
-        .map_err(|e| temporary(&e))?;
+    let too_many = || {
+        Refusal::Conflict(vec![
+            "too many records carry the identifiers on this message: a person must sort this out"
+                .into(),
+        ])
+    };
+    let store::Holders::Complete(mut found) =
+        store::decision_holders(&mut *conn, &carried, store::HolderGroup::Live)
+            .await
+            .map_err(|e| temporary(&e))?
+    else {
+        return Err(too_many());
+    };
     if found.len() > 1 {
         return Err(Refusal::Conflict(vec![format!(
             "{} patients carry the identifiers on this message: a person must sort this out",
             found.len()
         )]));
     }
-    let named = found.first().map(|s| s.id.clone());
-    let mut merged_in = Vec::new();
-    for id in store::merged_away_holders(&mut *conn, &carried)
-        .await
-        .map_err(|e| temporary(&e))?
-    {
-        let survivor = crate::links::merged_into(&mut *conn, &id)
+    let store::Holders::Complete(merged) =
+        store::decision_holders(&mut *conn, &carried, store::HolderGroup::Merged)
             .await
-            .map_err(|e| temporary(&e))?;
-        if survivor.is_none() || survivor != named {
+            .map_err(|e| temporary(&e))?
+    else {
+        return Err(too_many());
+    };
+    let ids: Vec<_> = merged.iter().map(|s| s.id.clone()).collect();
+    let destinations = crate::links::merged_into_many(&mut conn, &ids)
+        .await
+        .map_err(|e| temporary(&e))?;
+    let named = found.first().map(|s| &s.id);
+    let mut merged_in = Vec::new();
+    for away in merged {
+        if named.is_none() || destinations.get(&away.id) != named {
             return Err(Refusal::Conflict(vec![MERGED_AWAY.into()]));
         }
-        let away = store::current(&mut *conn, &id)
-            .await
-            .map_err(|e| temporary(&e))?;
         merged_in.extend(away.patient.identifiers);
     }
     Ok(found.pop().map(|s| (s, merged_in)))

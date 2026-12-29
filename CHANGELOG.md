@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Require the full list of number holders before confirming a patient or applying a feed update (DR-20, AD-7)
+
+With more than 50 records a later match or a different merge destination could go unseen. Confirmation now answers `no_match` without an ID. The feed keeps a message for review when more than 50 merged records carry its numbers. Each lookup checks merge destinations together. **Clinical impact** — this can delay a legitimate entry or update while staff verify the identity. **Not verified** — synthetic records only, no live feed or clinical review.
+
 ## 2026-12-29 - Check Rust coverage file by file (QA-15, AD-45)
 
 The LCOV report rejects missing or impossible file totals and repeated source paths, including aliases that resolve to the same file. It lists up to five files with the most missed lines. LLVM still enforces the existing floors. **Not verified** — no new service coverage measurement or production-only percentage. Distinct source trees with remapped paths may still require manual review.

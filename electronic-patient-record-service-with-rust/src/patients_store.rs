@@ -515,8 +515,46 @@ pub async fn candidates_in(
     Ok((found, cut))
 }
 
-/// Every current real patient who holds any of `identifiers` ([`identifier_key`]), each once, in one look, at most
-/// [`SEARCH_LIMIT`]; records merged away are left out, as in [`search`]. None for no identifiers.
+/// How many records can be checked before an identity decision needs human review.
+const HOLDER_LIMIT: i64 = 50;
+
+/// A partial list must never look like a unique patient or a set of consistent merges.
+pub(crate) enum Holders {
+    /// All real records in the requested group, each once.
+    Complete(Vec<Stored>),
+    /// More than [`HOLDER_LIMIT`] records hold the numbers. No partial list is returned.
+    TooMany,
+}
+
+/// Which real records to check for the numbers.
+pub(crate) enum HolderGroup {
+    /// Records that have not been merged away.
+    Live,
+    /// Records that have been merged into others.
+    Merged,
+    /// Both kinds of record, including numbers held only on an old record.
+    All,
+}
+
+/// Look one record beyond the limit. Identity decisions need the complete group.
+pub(crate) async fn decision_holders(
+    db: impl Into<Db<'_>>,
+    identifiers: &[&electronic_patient_record_matcher::Identifier],
+    group: HolderGroup,
+) -> Result<Holders, StoreError> {
+    let rows = holding(db, identifiers, group, COLUMNS, HOLDER_LIMIT + 1).await?;
+    if i64::try_from(rows.len()).is_ok_and(|n| n <= HOLDER_LIMIT) {
+        rows.iter()
+            .map(row_to_stored)
+            .collect::<Result<_, _>>()
+            .map(Holders::Complete)
+    } else {
+        Ok(Holders::TooMany)
+    }
+}
+
+/// Current real patients who hold any of `identifiers` ([`identifier_key`]), excluding records merged away.
+/// Returns at most [`SEARCH_LIMIT`] records. A page cannot establish a unique identity.
 ///
 /// # Errors
 ///
@@ -525,10 +563,14 @@ pub async fn holders(
     db: impl Into<Db<'_>>,
     identifiers: &[&electronic_patient_record_matcher::Identifier],
 ) -> Result<Vec<Stored>, StoreError> {
-    holding(db, identifiers, NOT_MERGED_AWAY).await
+    holding(db, identifiers, HolderGroup::Live, COLUMNS, SEARCH_LIMIT)
+        .await?
+        .iter()
+        .map(row_to_stored)
+        .collect()
 }
 
-/// [`holders`], with the records merged away too: a patient may still give the number that only the old record holds.
+/// [`holders`], with the records merged away too. The same page limit applies.
 ///
 /// # Errors
 ///
@@ -537,34 +579,14 @@ pub async fn holders_with_merged(
     db: impl Into<Db<'_>>,
     identifiers: &[&electronic_patient_record_matcher::Identifier],
 ) -> Result<Vec<Stored>, StoreError> {
-    holding(db, identifiers, "true").await
-}
-
-/// The current real patients who hold any of `identifiers` and meet `also`, a condition in SQL written here.
-async fn holding(
-    db: impl Into<Db<'_>>,
-    identifiers: &[&electronic_patient_record_matcher::Identifier],
-    also: &'static str,
-) -> Result<Vec<Stored>, StoreError> {
-    let mut conn = db.into().acquire().await.map_err(db_err)?;
-    let db = &mut *conn;
-    let keys: Vec<String> = identifiers
+    holding(db, identifiers, HolderGroup::All, COLUMNS, SEARCH_LIMIT)
+        .await?
         .iter()
-        .map(|i| identifier_key(&i.system, &i.value))
-        .collect();
-    let rows = sqlx::query(AssertSqlSafe(format!(
-        "SELECT {COLUMNS} FROM patient_current
-                 WHERE id_keys && $1::text[] AND drill = false AND {also}
-                 ORDER BY patient_id LIMIT {SEARCH_LIMIT}"
-    )))
-    .bind(keys)
-    .fetch_all(&mut *db)
-    .await
-    .map_err(db_err)?;
-    rows.iter().map(row_to_stored).collect()
+        .map(row_to_stored)
+        .collect()
 }
 
-/// The ids of the real records **merged away** that hold any of `identifiers`: the ones [`holders`] leaves out.
+/// The ids of up to [`SEARCH_LIMIT`] real records merged away that hold any of `identifiers`.
 ///
 /// # Errors
 ///
@@ -573,18 +595,46 @@ pub async fn merged_away_holders(
     db: impl Into<Db<'_>>,
     identifiers: &[&electronic_patient_record_matcher::Identifier],
 ) -> Result<Vec<String>, StoreError> {
+    holding(
+        db,
+        identifiers,
+        HolderGroup::Merged,
+        "patient_id::text AS id",
+        SEARCH_LIMIT,
+    )
+    .await?
+    .iter()
+    .map(|row| row.try_get("id").map_err(db_err))
+    .collect()
+}
+
+/// One bounded lookup. The group and columns are chosen here, with no request text in the SQL.
+async fn holding(
+    db: impl Into<Db<'_>>,
+    identifiers: &[&electronic_patient_record_matcher::Identifier],
+    group: HolderGroup,
+    columns: &'static str,
+    limit: i64,
+) -> Result<Vec<PgRow>, StoreError> {
+    let also = match group {
+        HolderGroup::Live => NOT_MERGED_AWAY,
+        HolderGroup::Merged => &format!("NOT ({NOT_MERGED_AWAY})"),
+        HolderGroup::All => "true",
+    };
     let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let db = &mut *conn;
     let keys: Vec<String> = identifiers
         .iter()
         .map(|i| identifier_key(&i.system, &i.value))
         .collect();
-    sqlx::query_scalar(AssertSqlSafe(format!(
-        "SELECT patient_id::text FROM patient_current
-                 WHERE id_keys && $1::text[] AND drill = false AND NOT ({NOT_MERGED_AWAY})
-                 ORDER BY patient_id LIMIT {SEARCH_LIMIT}"
+    sqlx::query(AssertSqlSafe(format!(
+        "SELECT {columns} FROM patient_current
+                 WHERE id_keys && $1::text[] AND drill = false AND {also}
+                 ORDER BY patient_id LIMIT $2"
     )))
     .bind(keys)
-    .fetch_all(&mut *conn)
+    .bind(limit)
+    .fetch_all(&mut *db)
     .await
     .map_err(db_err)
 }

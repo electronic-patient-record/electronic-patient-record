@@ -201,3 +201,59 @@ async fn only_whoever_treats_the_patient_is_told_that_all_the_parts_agree() {
     })
     .await;
 }
+
+/// A record beyond the lookup limit might also agree. A partial page cannot identify the patient.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn confirmation_needs_the_whole_list_of_number_holders() {
+    let url = std::env::var("DB_URL").unwrap();
+    let settings = [("DB_URL", url.as_str()), ("EPR_REQUIRE_AUTH", "false")];
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        let db = ctx.pool();
+        let number = uuid::Uuid::new_v4().to_string();
+        let born = dob();
+        let body = json!({
+            "names": [{"family": "Maple", "given": ["Jo"]}], "birth_date": born,
+            "identifiers": [{"system": HOSPITAL, "value": number}]
+        });
+        let said = json!({"family": "Maple", "given": "Jo", "birth_date": born,
+            "identifier": format!("{HOSPITAL}|{number}")});
+        let mut ids: Vec<_> = (0..53).map(|_| uuid::Uuid::new_v4().to_string()).collect();
+        ids.sort();
+        let insert = async |ids: &[String], body: Value, drill: bool| {
+            sqlx::query("INSERT INTO patient_versions (patient_id, version, author, body, drill)
+                         SELECT unnest($1::uuid[]), 1, 'confirmation-test', $2, $3")
+                .bind(ids).bind(body).bind(drill).execute(&db).await.unwrap();
+        };
+        let mut other = body.clone();
+        other["names"][0]["family"] = json!("Beech");
+        insert(&ids[..1], body.clone(), false).await;
+        insert(&ids[1..50], other.clone(), false).await;
+        insert(&ids[52..], body.clone(), true).await;
+        let confirm = async || {
+            let reply = server.post("/api/patients/confirm").json(&said).await;
+            assert_eq!(reply.status_code(), StatusCode::OK, "{}", reply.text());
+            reply.json::<Value>()
+        };
+        assert_eq!(confirm().await["id"], ids[0], "50 real holders and a drill");
+        let before: i64 = sqlx::query_scalar("SELECT max(id) FROM audit_events")
+            .fetch_one(&db).await.unwrap();
+        // Even a nonmatching extra holder means we do not have the whole list.
+        insert(&ids[50..51], other, false).await;
+        assert_eq!(confirm().await, json!({"result":"no_match"}));
+        insert(&ids[51..52], body, false).await;
+        assert_eq!(confirm().await, json!({"result":"no_match"}));
+        let rows: Vec<(Option<String>, Value)> = sqlx::query_as(
+            "SELECT patient_ref, detail FROM audit_events WHERE id > $1 AND detail->>'operation' = 'Patient/$confirm'")
+            .bind(before).fetch_all(&db).await.unwrap();
+        assert_eq!(rows.len(), 2);
+        for (patient, detail) in rows {
+            assert_eq!(patient, None);
+            assert_eq!(detail["why"], "too_many_holders");
+            let detail = detail.to_string();
+            for value in [&number, &born, &ids[0], &ids[51]] {
+                assert!(!detail.contains(value));
+            }
+        }
+    }).await;
+}

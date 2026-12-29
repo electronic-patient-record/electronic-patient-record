@@ -93,6 +93,9 @@ patient without being shown who it is, so the patient says it (DR-20). Built fir
    them. All four are needed.
 2. The service answers **match** or **no match**. A match needs all four to agree with exactly one record, and the writer to
    have a care relationship with that patient now, without which no clinical entry could be written anyway.
+   The lookup checks up to 50 real records holding the number, including records merged into another.
+   If there is a 51st holder the answer is **no match**. A partial list cannot establish uniqueness.
+   The audit records the reason `too_many_holders` with no patient reference or supplied details.
 3. **No match says nothing more**: not which part differed, that a record exists, that two do, or that the writer is not on
    the patient's team. It is not "this patient has no record".
 4. Case and accents do not count (`Zoë` and `Zoe` agree). The given name may be any one of those on record, or several that stand
