@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Reconcile the test layout and per-app boot tasks (CQ-29, LC-15, QA-16)
+
+The backlog now describes the three integration targets, the concurrent settings test and the historical scope of the rebuild timings. **Not done** — no new timings, no change to test isolation and no claim that every settings reader has been exercised.
+
 ## 2026-12-29 - Count ignored Rust tests within the reported totals (CQ-29)
 
 The generated status now shows how many of the source test attributes are ignored by default. The service total includes database tests and the separate FHIR validator tests. A fixture checks both crates, domain tests and stale output. The generator also stops before writing if the hazard counts fail or the generation markers are ambiguous. **Not verified** — these counts do not show which tests ran or whether macros generate additional cases.

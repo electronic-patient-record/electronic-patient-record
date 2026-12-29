@@ -208,9 +208,9 @@ not re-measured after that change.
 **Rebuild after an edit (measured 2026-11-17, one run, load average about 90 from other work on the machine).** After a
 one-file change to a controller: the service library alone rebuilt in 109 s; the library and every test program in
 240 s, wall clock, of which 83 build units took about 3,560 s of CPU between them, about 44 s for each of the ~80
-integration test programs (each file in `tests/` is its own program, built and linked against the library). The domain
+integration test programs (at the time each file in `tests/` was built and linked separately). The domain
 crate split (2026-11-17, [architecture](08-architecture.md)) spares the rules' share of the library; the test programs
-are most of the cost, and folding them into one program is task LC-15. Not measured on a quiet machine.
+accounted for most of that run's cost. See the later LC-15 measurements below. This was a busy machine.
 
 **cargo-nextest: adopted.** It runs the same tests: 117 in the matcher, 553 in the service with the same 182 database
 tests left out, and neither project has doc tests, which nextest does not run (`cargo test --doc` follows it anyway).
@@ -464,7 +464,13 @@ internal URL, account or tenant id, or personal token. A secret scanner (gitleak
 
 The baseline (LC-1), every spike (LC-8 to LC-10) and every speed-up are unmeasured. Service-container support in `act`, Forgejo and Woodpecker, hosted-runner prices, the licence terms of running CodeQL locally and the effect of arm64 against x86-64 on our tests were not checked.
 
-**Test programs folded, and what it saved (measured 2026-11-24).** The service's integration tests were 44 programs and are now 2 (`suite`, and `fhir_validator` because it needs Java). After a one-line edit to `src/lib.rs`, rebuilding every test program with the compile-cache wrapper off took 26.3 s wall and 86.8 s CPU, against 28.7 s and 121.3 s with 16 programs earlier the same day (measured at 3 programs; `mllp_feed` has joined the suite since). So the wall-clock saving from the last 13 programs was about 9%, and the CPU saving about 28%: the link is not the whole cost, and the library itself, rebuilt for every test, is most of it. The 273 s figure from 2026-11-23 was a different measurement (a cold rebuild) and is not comparable. Not measured: a cold rebuild of the folded layout, or the effect on `cargo test` startup of one larger program.
+**Service test programs (LC-15, 2026-12-29).** The [manifest](../electronic-patient-record-service-with-rust/Cargo.toml)
+lists three integration targets. `main` shares a process across the ordinary tests, including the feed and login tests.
+`metrics` checks the behaviour before authentication is initialised, so it runs separately. `fhir_validator` needs Java
+and its own gate. The [target census](../electronic-patient-record-service-with-rust/tests/test_targets.rs) checks every
+test file has exactly one home. The following measurements predate this layout.
+
+**Test programs folded, and what it saved (measured 2026-11-24).** The service went from 44 test programs to two at that time (`suite` and `fhir_validator`). After a one-line edit to `src/lib.rs`, rebuilding every test program with the compile-cache wrapper off took 26.3 s wall and 86.8 s CPU, against 28.7 s and 121.3 s with 16 programs earlier the same day (measured at 3 programs; `mllp_feed` has joined the suite since). So the wall-clock saving from the last 13 programs was about 9%, and the CPU saving about 28%: the link is not the whole cost, and the library itself, rebuilt for every test, is most of it. The 273 s figure from 2026-11-23 was a different measurement (a cold rebuild) and is not comparable. Not measured: a cold rebuild of the folded layout, or the effect on `cargo test` startup of one larger program.
 
 ## Fingerprint sharing and pure-CPU test speed-ups (LC-26, built 2026-12-18)
 

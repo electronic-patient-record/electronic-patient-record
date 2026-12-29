@@ -963,7 +963,8 @@ hazard-log row (AS-1) in the same commit. Keep each entry to description, accept
   UI guide, both Compose files, crate changelogs and release workflow. The service changelog supplies the release notes.
   Corrected the public paths, database URL and Redis instructions. See the repository changelog for what was not run.
 - [ ] **CQ-29 (S) — Status generator and tasks hygiene.** The [generator](CHANGELOG.md#2026-10-21---the-status-page-counts-every-task-prefix-cq-29-in-part)
-  counts CQ and rejects unknown prefixes. Checked and shortened ID-3, ID-4, SE-2, OR-3 and QA-17 on 2026-12-29.
+  counts CQ and rejects unknown prefixes. The [status tests](scripts/test_generate_status.sh) check ignored counts
+  and invalid inputs. Reconciled ID-3, ID-4, SE-2, OR-3, QA-17, QA-16, LC-15 and CQ-57 on 2026-12-29.
   **Remaining** — check other long histories against the changelog before trimming. Preserve acceptance criteria
   and unfinished work, link the evidence and run `sh scripts/generate-status.sh --check`.
 
@@ -1681,7 +1682,13 @@ Ranked in plan.md §26. Nothing here is built; no tool was installed or run. Eac
 - [ ] **LC-19 (S) — Decide whether `ci-local.sh --fast` runs the browser tests.** It does not, and `main` was red from 2026-12-02 to 2026-12-03 on 16 browser tests nobody saw; adding them slows the pre-push hook by a minute or two. The maintainer decides. **Acceptance:** the gate added, or the reason it is not written in `spec/local-ci.md`, with how CI is looked at after a push. **Not started.**
 - [ ] **LC-14 (M) — The API image without a cold release build on every push.** It takes 679 s of a code push's ~10 min (LC-8). Options: a dependency layer (cargo-chef or a stub `main`) cached in a registry, or the binary built on the runner with `rust-cache` and copied into the image. **Acceptance:** the image's binary is still built from the commit in a pinned toolchain, `release.yml` unchanged or its change explained, and the CI job's time measured before and after.
 - [x] **LC-16 (M) — A domain crate.** **Done 2026-11-17 (the maintainer asked for it):** `electronic-patient-record-service-with-rust/electronic-patient-record-domain`, a workspace member with 26 modules of rules (policy, role views, consent, permission, privacy, proxy, referral, pathways, suspicion, the PAS mapping, observations, results, adjustments, amendments, death, dates, assessments, the watch list, hazard rules, link tokens, clock, site, ids, page, packs, gate) and no database, web or runtime dependency; the service re-exports each under its old path; `valid_birth_date` and the referral `Priority` moved into it; shared dependency versions in `[workspace.dependencies]`; the gates, the image, the census tests (which now walk both crates) and the docs follow. **Not done:** `interop`, `audit`, `metrics` and the store-side halves stay in the service; no check that the domain crate never gains a database or web dependency beyond `AGENTS.md`'s rule; not published.
-- [ ] **LC-15 (M) — One integration test program.** **Partly done 2026-11-17:** `tests/main.rs` holds 40 of the 79 files as modules (the files stay where they are, so every path to them holds), with `autotests = false` and the other 39 as `[[test]]` entries: the 30 that set the auth settings in the process environment, those with process-wide state (metrics, lockout, rate limit, the MLLP feed, the outbox), those with helper submodules, and those a script or document runs by name. `tests/test_targets.rs` fails when a file is in neither list. 84 test programs became 45; the same tests run (587 passed and 194 database tests left out without a database, one more than before: the census). **Not done:** the 39 (the auth tests need an injectable configuration, not the environment, to share a process); the rebuild after an edit was not measured again. Each of the service's ~80 files in `tests/` is its own program, rebuilt and linked against the library after every edit: about 44 s each, most of an edit's 240 s and 3,560 CPU-seconds (measured 2026-11-17, `spec/local-ci.md`). Fold them into `tests/integration/main.rs` with one module per file, as the Cargo book and matklad's "Delete Cargo Integration Tests" advise. **Acceptance:** the same tests pass (same count, same ignored database tests), the census tests that read `tests/` still find every file, the rebuild after a one-file edit is measured before and after on the same machine.
+- [ ] **LC-15 (M) — One integration test program.** As of 2026-12-29 [tests/main.rs](electronic-patient-record-service-with-rust/tests/main.rs)
+  includes 140 top-level Rust test and support files. The [manifest](electronic-patient-record-service-with-rust/Cargo.toml)
+  also lists `metrics` (needs a process before auth initialisation) and `fhir_validator` (needs Java and its own gate).
+  [The census](electronic-patient-record-service-with-rust/tests/test_targets.rs) checks every test file is included exactly once.
+  The [measurements](spec/local-ci.md) cover intermediate layouts.
+  **Remaining** — preserve the test and ignored counts and census when consolidating further. Measure rebuilds
+  before and after the same one-file edit on the same machine. Keep the two isolation requirements in force.
 - [ ] **LC-9 (S) — `act` spike.** Run the matcher, docs and hazard-log jobs with `act` against the Podman socket; try the `api-db` job with its `services: postgres`. **Acceptance:** what ran, what failed and why, written in `spec/local-ci.md`; adopt only if the database job runs. **Started 2026-12-19, no job finished:** [what failed and why](spec/local-ci.md#act-under-podman-started-not-finished-lc-9-2026-12-19).
 - [ ] **LC-10 (M, after OQ-LC2) — Forgejo spike.** Forgejo and a Forgejo Runner under rootless Podman, a push mirror to or from GitHub, `ci.yml` ported to `.forgejo/workflows` for three jobs. **Acceptance:** a comparison of time, differences met and what the runner can reach on the host; a recommendation to adopt or drop.
 - [ ] **LC-11 (S) — If GitHub is down.** Document how to build and publish a release by hand (what `release.yml` does, step by step), add a second remote of the source, and say who may do it. **Acceptance:** a runbook in `operations/`, and a dry run of the build steps recorded. **Part done 2026-12-11:** [`operations/release/by-hand.md`](operations/release/by-hand.md) follows `release.yml` job by job, says who may do it (the maintainer only), where the source is (GitLab, CodeFloe) and that a hand-made image has no provenance attestation. Dry run recorded on the page: versions, notes, tags, `require-ci-ok`, `cargo deny` and two of three SBOMs ran. **Later the same day:** the image built here for arm64 with the release's arguments, pushed to a local registry, passed `smoke-image.sh` by digest, and its SBOM passed `check-image-sbom.py`. **Still open:** the conformance report, the amd64 build, the publish by digest and the tags have not been run by hand (no `skopeo` here); no second registry is chosen for when `ghcr.io` is down; the tag `v0.2.0` is not signed (CQ-69).
@@ -2085,30 +2092,16 @@ only; nothing here was taken from its code. Open questions OQ-TL1 (who approves 
   zero for an invalid prefix length.
   **Remaining** — check other boundary and error paths, including finite values in crates using floats. The
   arithmetic lints exclude tests and benchmarks. Keep both production lint gates and the review gate green.
-- [ ] **QA-16 (L) — Boot tests from given settings, with no process environment (axa 0.21, TST-11).** Opened 2026-11-21.
-  `App` implements `TestApp::boot_test_with(lookup)`, and the 32 test files that call `std::env::set_var` (126 calls, one
-  process per file today, each with an `unsafe` block) pass their settings to `axa_test::request_with` instead, so the
-  files can share one test program (LC-15) and run in parallel. **Needs first:** the 23 `std::env::var` reads in `src/`
-  (audit keys, auth, rate limit, outbox, lockout, referral timeouts and the rest) read through one lookup carried in the
-  context, and the existing `from_lookup` constructors (`feed_health`, `mllp`) are the pattern. **Acceptance:** no test
-  sets process environment; a setting a test names reaches every reader (a test that names one and sees it ignored fails);
-  `boot_test_with` refusing a service that reads the process environment stays true. **Not started.**
-  **Finding 2026-11-22 (read the code, changed none):** the 23 reads are the smaller part. Eleven settings land in
-  process-wide `OnceLock`s that the first boot fills and later boots cannot change: `auth` (verifier, Keycloak,
-  `REQUIRE_AUTH`, token pool), `audit` (the chain and the server address), `referral_timeouts`, `tasks_store`
-  (site rules), `feed_health` and `adt_feed`. A lookup passed to `boot_test_with` would be ignored by every boot after
-  the first in a program, which is exactly the failure the acceptance forbids, and it is why 43 `[[test]]` entries
-  exist. So the work has three stages, each its own commit: (1) route every read through one `Settings` lookup
-  (mechanical, no behaviour change); (2) move each `OnceLock` into the app's context or a shared store keyed by it,
-  which changes the signatures of the auth and audit calls made from middleware that holds no context (the real
-  cost); (3) implement `boot_test_with` and move the 32 test files over. Stage 1 alone does not make one test
-  program possible.
-  **Stage 2 progress 2026-11-23:** in `Runtime` now: the audit chain and server address, `referral_timeouts`, the site
-  task rules (`tasks_store::rules()` returns `Rules`, the site's or the catalogue, not a `&'static`), the listener's
-  feed identity and the feed health feed (`Running::start` and `feed_health::run_loop` take the runtime, since a
-  spawned task has no task-local). **Still process-wide:** `auth` (verifier, Keycloak, `REQUIRE_AUTH`, token pool), and
-  the domain crate's `site::ZONE`, `site::HOLIDAYS` and `permission::REQUIRED`: the domain has no `Runtime`, so each
-  needs the value passed in or a trait. `tests/http_feed_health.rs` is still its own `[[test]]`.
+- [ ] **QA-16 (L) — Boot tests from given settings without changing the process environment (TST-11).**
+  [App::boot_test_with](electronic-patient-record-service-with-rust/src/app.rs) passes the supplied lookup to both
+  the framework and the [per-app runtime](electronic-patient-record-service-with-rust/src/runtime.rs).
+  The [conversion](CHANGELOG.md#2026-11-24---no-test-calls-set_var-the-services-test-programs-go-from-44-to-3-qa-16-stage-3)
+  removed process environment writes. No `set_var` or `remove_var` calls were found in service tests or either
+  crate's source on 2026-12-29. [The concurrent boot test](electronic-patient-record-service-with-rust/tests/runtime_boot.rs)
+  verifies that one app serves metrics while the other returns 404. See LC-15 for the remaining test programs.
+  **Remaining** — verify every settings reader honours the injected lookup, including code outside the request
+  scope. A test must fail when a named setting is ignored or a service falls back to process settings.
+  Retain the framework's refusal for an app that does not implement isolated boot.
 
 ## Dependency 2026-11-17 — axa 0.19
 
