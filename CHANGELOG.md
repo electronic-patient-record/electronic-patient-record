@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Separate unfinished tasks from historical status notes (CQ-29)
+
+Reconciled the registration, duplicate, consent, HL7 and checked arithmetic tasks with their changelogs and current specs. Corrected the service spec's account of FHIR Patient paging and when the total is present. **Not done** — other long task entries still need review. No task was closed by this edit and the one-million-patient search target remains unmeasured.
+
 ## 2026-12-29 - Reconcile the setup notes with the service and test stack (CQ-28)
 
 The Compose notes list all public paths and explain the explicit test database URL and the UI's optional Redis test. The service spec now distinguishes the UI session store from the unused API Redis setting. The release workflow reads the service changelog, which has a 0.9.0 entry. **Not done** — this was a documentation review only. Compose settings are unchanged. I did not start the stack or publish a release.
