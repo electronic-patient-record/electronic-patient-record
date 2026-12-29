@@ -52,6 +52,41 @@ Conventions:
 
 ---
 
+## Handoff 2026-12-29
+
+**Release boundary.** Work is local on `main`. The maintainer will choose the release commit, tag
+and publish v0.9.0. No push, tag, release or image publication was made in this batch. The earlier
+candidate `afdf0aa70` predates these changes. Hosted CI on the chosen revision remains unverified.
+
+**Completed locally.** The chart now drops late vital sign responses, clears old access decisions
+and confirms the displayed result version before announcing sign-off. The access page keeps each
+relationship or consent reply with its own visit (`7a8fe6c5f`), binds pending changes and reasons
+to the selected version (`190f3933b`) and renews create keys after confirmed retries (`2cfd524ba`).
+On the summary, emergency sheet and past-time page, a denied patient read clears the page
+without waiting for the lists. A denied list is removed even if another list fails
+(`8db14722c`). Leaving a page does not cancel a submitted write.
+The hazard controls changed. Clinical review and translation review remain open.
+
+**Local checks.** All 1,104 UI tests passed with temporary Redis. Production line coverage
+rose from 58.26% to 63.16% (5,808/9,196 lines across 174 files). Reproduce with
+`sh scripts/gates/ui-unit.sh --coverage --maxWorkers=4` and `EPR_TEST_REDIS_URL` pointing to a
+disposable local Redis instance. UI lint, Svelte checks, test types and hazard checks passed.
+The 18 selected Playwright checks in `patients.spec.ts` passed in light and dark themes
+against a simulated API. They covered access changes, repeated clicks, refreshes and printing.
+The UI tests used synthetic data. The live service, Keycloak and clinical workflows were not
+validated in this batch.
+
+**Resume QA-15 with My record.** The largest remaining UI gap was
+[`/my-record`](electronic-patient-record-ui-with-svelte/src/routes/my-record/+page.svelte)
+with 219 uncovered lines. Start with delayed responses in a component test. Check that an
+older allergy or adjustment reply cannot restore data after a newer refusal, and that a late
+access-log page or CSV download cannot outlive removal of a record from a successful
+`GET /api/me/patients` response. Include leaving and regaining access to the same record.
+These cases still need verification. Keep access-log reads on demand (CQ-54, H-005, H-013).
+Next gaps include assessments and treatment refusals. Both mobile coverage figures and hosted
+verification of the Rust and UI measurements remain open. Keep coverage floors unchanged
+until verified locally and in CI.
+
 ## Handoff 2026-12-28
 
 Local work after the 0.9.0 crate publication includes the middle-initial fix (MN-6), the HL7 identifier and second
@@ -2181,8 +2216,10 @@ with criterion 0.8.2 (the latest); coverage used `cargo-llvm-cov`.
   including 59/103 lines across the ten previously omitted application TypeScript files. The largest
   gaps were the access page, My record, layout, emergency access and vital signs. After the chart
   and layout regressions, including the result version check, all 1,070 tests passed locally with
-  temporary Redis and line coverage reached 5,337/9,161 (58.26%). The largest gaps are now the
-  access page, My record, emergency access, assessments and refusals. Browser runs are separate.
+  temporary Redis and line coverage reached 5,337/9,161 (58.26%). After testing the access forms
+  and mixed refresh responses, all 1,104 tests passed and coverage reached 5,808/9,196 (63.16%).
+  The largest gaps are now My record (219 lines), assessments (135), treatment refusals (125),
+  speakers (124) and tasks (120). Browser runs are separate.
   The service and domain covered 35,528/36,867 mapped production lines (96.37%) on a fresh
   PostgreSQL 19 database with kache bypassed (2026-12-29). The service covered 30,557/31,858
   (95.92%) and the domain 4,971/5,009 (99.24%). The largest gaps were the FHIR controller
