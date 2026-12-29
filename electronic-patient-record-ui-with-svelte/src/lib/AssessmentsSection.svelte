@@ -56,28 +56,50 @@
   let lateSource = $state<LateSource>("downtime");
   // One key per assessment, so that a lost answer and a second press do not record it twice (OF-1).
   let idempotencyKey = newIdempotencyKey();
-  let marking = $state<string | null>(null);
+  let marking = $state<{ id: string; version: number } | null>(null);
   let why = $state("");
 
   let ticket = 0;
+  let visit = 0;
   async function load() {
     const mine = ++ticket;
     const forId = patientId;
     const loaded = await loadAssessments(forId);
-    if (mine === ticket && forId === patientId) res = loaded;
+    if (mine !== ticket || forId !== patientId) return;
+    res = loaded;
+    if (
+      marking &&
+      !loaded.data?.assessments.some(
+        (a) =>
+          !a.entered_in_error &&
+          a.id === marking?.id &&
+          a.version === marking?.version,
+      )
+    ) {
+      marking = null;
+      why = "";
+    }
   }
   // Another patient: nothing typed for the one before may be sent for this one.
   const forPatient = $derived(patientId);
   $effect(() => {
     void forPatient;
+    visit++;
     clear();
     marking = null;
+    why = "";
     message = null;
+    return () => {
+      visit++;
+      ticket++;
+    };
   });
   $effect(() => {
     void patientId;
     void refresh;
     res = null;
+    marking = null;
+    why = "";
     void load();
   });
 
@@ -116,13 +138,16 @@
     }
     await busy.run(async () => {
       message = null;
+      const at = visit;
+      const forId = patientId;
       const r = await call(
         "POST",
-        `/api/patients/${patientId}/assessments`,
+        `/api/patients/${forId}/assessments`,
         built.body,
         undefined,
         { idempotencyKey },
       );
+      if (at !== visit) return;
       await handle(r, (m) => (message = m), {
         ok: {
           say: TEXT.assessSaved,
@@ -143,11 +168,14 @@
     }
     await busy.run(async () => {
       message = null;
+      const at = visit;
+      const forId = patientId;
       const r = await call(
         "POST",
-        `/api/patients/${patientId}/assessments/${a.id}/entered-in-error`,
+        `/api/patients/${forId}/assessments/${a.id}/entered-in-error`,
         { expected_version: a.version, reason: why.trim() },
       );
+      if (at !== visit) return;
       const then = async () => {
         marking = null;
         why = "";
@@ -239,7 +267,7 @@
                 </p>
               {/if}
               {@render answers(a)}
-              {#if marking === a.id}
+              {#if marking?.id === a.id && marking.version === a.version}
                 <form onsubmit={(e) => mark(e, a)} novalidate>
                   <p>{TEXT.assessMarkNote}</p>
                   <label for="assess-why-{a.id}">{TEXT.rfErrorWhy}</label>
@@ -261,7 +289,7 @@
                   type="button"
                   disabled={busy.on}
                   onclick={() => {
-                    marking = a.id;
+                    marking = { id: a.id, version: a.version };
                     why = "";
                     message = null;
                   }}

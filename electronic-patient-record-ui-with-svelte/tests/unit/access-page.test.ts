@@ -204,6 +204,28 @@ it("does not issue an audited list read after leaving the page", async () => {
   expect(reads).toHaveLength(count);
 });
 
+it("drops in-flight list reads when leaving the access page for the same patient", async () => {
+  let resolveRels!: (r: Response) => void;
+  let resolveConsents!: (r: Response) => void;
+  vi.stubGlobal("fetch", (url: string) => {
+    if (url.endsWith("/relationships"))
+      return new Promise<Response>((done) => (resolveRels = done));
+    if (url.endsWith("/consents"))
+      return new Promise<Response>((done) => (resolveConsents = done));
+    return Promise.resolve(response(404));
+  });
+  const view = render(Access);
+  await waitFor(() => {
+    expect(resolveRels).toBeTruthy();
+    expect(resolveConsents).toBeTruthy();
+  });
+  view.unmount();
+  resolveRels(response(200, { relationships: [relationship(1)] }));
+  resolveConsents(response(200, { consents: [consent(1)] }));
+  await new Promise((done) => setTimeout(done, 0));
+  expect(screen.queryByRole("button", { name: STRINGS.relEnd_ })).toBeNull();
+});
+
 it.each([
   [STRINGS.relEnd_, "r-end-why", "r-subject"],
   [STRINGS.consentWithdraw, "c-change-why", "c-why"],

@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Harden `/patients/[id]/access` cleanup and `AssessmentsSection` visit/version lifecycle (QA-15, CQ-6, AD-24, WL-3, H-005, H-006, H-011, H-052)
+
+`/patients/[id]/access` now invalidates pending relationship and consent list tickets on unmount alongside the patient ticket and matches entry `version` and `patient_id` on open end/withdrawal forms. `AssessmentsSection` now binds entered-in-error confirmations to `{ id, version }`, clears them on refresh or version change, and drops late write replies after leaving or switching charts without starting extra audited reads. Added `tests/unit/assessments-section.test.ts` and extended `tests/unit/access-page.test.ts`. **Not done / not verified** — submitted writes are not cancelled on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.
+
 ## 2026-12-29 - Discard stale `/my-record` reads, prune removed records and guard CSV downloads (QA-15, CQ-54, RC-4, H-005, H-006, H-011, H-013, H-016, H-035)
 
 On `/my-record`, per-record allergy, adjustment, amendment, refusal and disclosure reads now carry request tickets and check active record membership so an older `200` cannot overwrite a newer `403` refusal while `GET /api/me/patients` stays `200`. Removing a record from `/api/me/patients` prunes its cached sections, access-log entries and filters, isolates access-log busy state per record, and cancels in-flight log pages and CSV downloads so regaining access later starts clean with the access log still on demand. `PatientAmendments` now binds disagreement drafts to `{ id, version }` and drops late write replies after unmount or record removal. Added `tests/unit/my-record-page.test.ts`. **Not done / not verified** — no service permissions changed, submitted amendment writes are not aborted on the server, tests use simulated responses, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.

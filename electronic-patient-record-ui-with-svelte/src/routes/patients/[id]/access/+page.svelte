@@ -178,6 +178,8 @@
     });
     return () => {
       patientTicket++;
+      relTicket++;
+      consentTicket++;
     };
   });
 
@@ -410,7 +412,7 @@
             {#if r.relationship.kind === "proxy"}
               · {describeProxy(r.relationship.proxy, r.relationship.period)}
             {/if}
-            {#if ending?.id === r.id}
+            {#if ending?.id === r.id && ending.patient_id === r.patient_id && ending.version === r.version}
               <form
                 aria-label={TEXT.relEnd_}
                 onsubmit={(e) => {
@@ -530,7 +532,7 @@
                 {TEXT.consentToldNow}
               </button>
             {/if}
-            {#if changing?.entry.id === c.id}
+            {#if changing?.entry.id === c.id && changing.entry.patient_id === c.patient_id && changing.entry.version === c.version}
               {const to = $derived(changing.to)}
               {const name = $derived(
                 to === "inactive" ? TEXT.consentWithdraw : TEXT.consentMistake,
