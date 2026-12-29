@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Reconcile the SQL census after combining holder queries (QA-9)
+
+The exact count in the patient store fell from seven to six. The shared lookup selects fixed column lists and fixed merge conditions, and binds the identifier keys and the limit. The census still requires an exact count for every file. **Not verified** — this review covered the changed query and its callers. The census alone cannot detect a change inside an existing query.
+
 ## 2026-12-29 - Reject ambiguous CI results before a release (CQ-57)
 
 An earlier success could hide a queued check with no start time or a failed run with the same timestamp. Release verification now reads every page, checks the reported count and compares timestamps as instants. All runs tied for latest must pass. **Not verified** — the checks use a local stub for GitHub. No workflow was run, no project tag was created and nothing was published.

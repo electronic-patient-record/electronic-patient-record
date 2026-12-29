@@ -1,7 +1,7 @@
 # Built SQL: what reaches a query's text (ASVS V1)
 
 The service talks to PostgreSQL through `sqlx`. Almost every query is a fixed string, and every value from a request is
-**bound** as a parameter (`$1`, `$2`, …), never written into the text. In 142 places, across 31 files, the query text
+**bound** as a parameter (`$1`, `$2`, …), never written into the text. In 141 places, across 31 files, the query text
 itself is built with `format!` and handed to `sqlx` wrapped in `AssertSqlSafe`, which says "a person has checked
 that this text is safe". This page records that check.
 
@@ -23,7 +23,14 @@ Every value written into a built query's text was listed mechanically (the named
 | Fixed SELECTs: `select(at)`, `select(true)` | `break_glass.rs`, `feed_queue.rs`, `referral_unmatched.rs` | Built from the constants above and a boolean |
 | An archived partition's name: `partition` | `audit.rs` | Read from the service's own anchors, and refused unless `plain_name` accepts it |
 
-**Read since:** 2026-12-23, `archived_digest` in `audit.rs` (AD-19): the partition name only, which `plain_name` has accepted; the
+**Read since 2026-12-12**
+
+On 2026-12-29 the two holder queries in `patients_store.rs` became one. The six remaining calls in that file
+include `holding`, whose callers select either `COLUMNS` or the fixed ID projection `patient_id::text AS id`.
+`HolderGroup` selects `true`, `NOT_MERGED_AWAY` or its negation. The query binds the identifier keys as
+`$1` and the row limit as `$2`, including the extra row used to detect an incomplete group.
+
+2026-12-23, `archived_digest` in `audit.rs` (AD-19): the partition name only, which `plain_name` has accepted; the
 id is bound; and the feed's lookup of merged-away numbers in `patients_store.rs` (AD-7): fixed clauses only. 2026-12-18, `holders` in `patients_store.rs` (AC-1): the column list, `NOT_MERGED_AWAY` and `SEARCH_LIMIT`; the
 identifiers are bound.
 
