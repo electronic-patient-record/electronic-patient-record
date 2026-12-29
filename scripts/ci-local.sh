@@ -281,8 +281,23 @@ fi
 # The mobile apps (spec/mobile-apps, MP-4): tests here, builds in --full. Each needs its platform's tools, so a machine
 # without them says SKIP and why. The iOS app needs Xcode (macOS); the Android app a JDK and the Android SDK.
 have_xcode() { command -v xcodebuild >/dev/null 2>&1 && xcodebuild -version >/dev/null 2>&1; }
+have_java() {
+  if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ] && "$JAVA_HOME/bin/java" -version >/dev/null 2>&1; then
+    return 0
+  fi
+  command -v java >/dev/null 2>&1 && java -version >/dev/null 2>&1
+}
+have_android_java() {
+  have_java && return 0
+  for jdk in /opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home /opt/homebrew/opt/openjdk /usr/local/opt/openjdk "/Applications/Android Studio.app/Contents/jbr/Contents/Home"; do
+    if [ -x "$jdk/bin/java" ] && "$jdk/bin/java" -version >/dev/null 2>&1; then
+      return 0
+    fi
+  done
+  return 1
+}
 have_android() {
-  command -v java >/dev/null 2>&1 || return 1
+  have_android_java || return 1
   [ -n "${ANDROID_HOME:-}" ] && [ -d "$ANDROID_HOME" ] && return 0
   [ -d "$HOME/Library/Android/sdk" ] || [ -d "$HOME/Android/Sdk" ]
 }
@@ -480,10 +495,10 @@ else
       skip coverage-service "cargo-llvm-cov is not installed (cargo install cargo-llvm-cov --locked)"
     fi
 
-    if [ "$list_only" = yes ] || command -v java >/dev/null 2>&1; then
+    if [ "$list_only" = yes ] || have_java; then
       gate_script fhir-validator
     else
-      skip fhir-validator "no java on PATH"
+      skip fhir-validator "no working java runtime on PATH"
     fi
 
     if [ "$list_only" = yes ] || podman info >/dev/null 2>&1; then

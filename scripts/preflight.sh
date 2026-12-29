@@ -76,7 +76,7 @@ else
   version="$(sed -n 's/^VERSION=//p' "$root/scripts/fhir-validator.sh")"
   jar="$root/.cache/fhir-validator/$version/validator_cli.jar"
 fi
-if command -v java >/dev/null 2>&1 && [ ! -f "$jar" ]; then
+if command -v java >/dev/null 2>&1 && java -version >/dev/null 2>&1 && [ ! -f "$jar" ]; then
   problem "the FHIR validator jar is not here ($jar), and the fhir-validator gate would download 200 MB mid-run" \
     "sh scripts/fhir-validator.sh   (fetches it once and checks its SHA-256)"
 fi

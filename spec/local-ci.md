@@ -400,10 +400,17 @@ A check whose tool is missing (no `podman`, no `java`) passes, because that gate
 where Podman has no VM, the three VM checks do not run. Redis is not checked: no local gate uses it.
 
 `scripts/test_preflight.sh` breaks each condition on purpose, with a listener it starts holding a port and faked VM
-readings, and expects exit 3 and the named fix; a good machine must pass and two problems must both be reported. It is
+readings, and expects exit 3 and the named fix; a good machine must pass, a macOS-style `java` stub that fails `-version`
+must not require the validator jar, and two problems must both be reported. It is
 the `docs-preflight` gate and a step of CI's docs job. Run against a preflight whose clock check never fired, it failed
 twice. With port 4183 really taken, `--full` stopped in 1 s with the message and exit 3. The whole preflight takes about
 1 s on this machine.
+
+Java availability checks in `scripts/ci-local.sh` and `scripts/preflight.sh` run `java -version` rather than relying on
+`command -v java` alone (on macOS `/usr/bin/java` is an OS stub that exits non-zero when no JDK is active on `PATH`).
+When `JAVA_HOME` is unset and `java -version` fails, `mobile-kotlin-test.sh`, `mobile-kotlin-build.sh` and `have_android`
+also check the standard macOS Homebrew (`openjdk`) and Android Studio (`jbr`) JDK locations, matching the existing
+`ANDROID_HOME` fallback.
 
 **Not done:** the thresholds (30 s, 16,000 MB, 20 GB) are judgements from the failures seen, not measured limits. The
 VM checks were tried only on macOS with `applehv`. A remote `DB_URL` is not checked; the database gates find it.

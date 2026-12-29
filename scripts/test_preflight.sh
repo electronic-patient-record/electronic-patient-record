@@ -80,6 +80,17 @@ case "$result" in
   *) echo "FAIL: every problem is reported: got: $result" >&2; fails=$((fails + 1)) ;;
 esac
 
+mkdir -p "$work/stub-bin"
+printf '#!/bin/sh\nexit 1\n' >"$work/stub-bin/java"
+chmod +x "$work/stub-bin/java"
+result="$(env PATH="$work/stub-bin:$PATH" PW_PORT="$free" EPR_PREFLIGHT_JAR="$work/missing.jar" \
+  EPR_PREFLIGHT_PODMAN=1 EPR_PREFLIGHT_VM_TIME="$(date -u +%s)" EPR_PREFLIGHT_VM_MEMORY_MB=32000 \
+  EPR_PREFLIGHT_VM_DISK_FREE_GB=100 sh "$root/scripts/preflight.sh" 2>&1)" && code=0 || code=$?
+case "$code $result" in
+  "0 preflight: ok") echo "ok: a stub java failing -version does not require the validator jar" ;;
+  *) echo "FAIL: stub java check: got: $code $result" >&2; fails=$((fails + 1)) ;;
+esac
+
 if [ "$fails" -ne 0 ]; then
   echo "$fails check(s) failed" >&2
   exit 1

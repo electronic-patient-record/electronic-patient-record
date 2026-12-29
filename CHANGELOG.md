@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Verify a working Java runtime in local CI and locate macOS JDKs (LC-2, LC-12, MP-4)
+
+On macOS `/usr/bin/java` is an OS stub that satisfies `command -v java` even when no JDK is active on `PATH`, causing `mobile-kotlin-test` to fail in non-interactive shells instead of using an installed Homebrew or Android Studio JDK (or skipping cleanly when no JDK is installed). `scripts/ci-local.sh` and `scripts/preflight.sh` now check `java -version`, and `mobile-kotlin-test.sh` and `mobile-kotlin-build.sh` fall back to standard macOS Homebrew (`openjdk`) and Android Studio (`jbr`) JDK locations when `JAVA_HOME` is unset and `java -version` fails. **Not verified** — Linux hosts without a JDK and hosted CI were not re-run for this change.
+
 ## 2026-12-29 - Retire access form keys after confirmed retries (RV-25, H-043)
 
 A retry that returned `403` with `already_written: true` showed success but kept the previous entry and request key. The relationship and consent forms now reset the submitted fields and replace that key as they do after a 201. An unresolved response or a plain refusal keeps the draft and key. **Not verified** — the retry tests use a simulated service. No service behaviour changed or clinical validation took place.
