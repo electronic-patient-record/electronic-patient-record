@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Harden `/death-reports` unmount cleanup with component tests (QA-15, BV-9, CQ-6, H-046)
+
+`/death-reports` now guards `load()` with a request ticket and unmount cleanup so late responses are discarded without triggering stale count refreshes, and clears prior error messages on a fresh `200`. Added `tests/unit/death-reports-page.test.ts`. **Not done / not verified** — no service code changed, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.
+
 ## 2026-12-29 - Harden `/referrals` and `/watch-list` unmount cleanup with component tests (QA-15, PC-2, WL-6, CQ-6, H-044, H-055)
 
 `/referrals` and `/watch-list` now guard list loads with request tickets and unmount cleanup so late responses (and late `/referrals` acknowledgements) are discarded without firing extra reloads or count fetches. Added `tests/unit/referrals-worklist-page.test.ts` and `tests/unit/watch-list-page.test.ts`. **Not done / not verified** — submitted acknowledgements are not aborted on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.

@@ -19,9 +19,13 @@
   let more = $state(false);
   let message = $state<string | null>(null);
   let siteZone = $state<string | undefined>(undefined);
+  let ticket = 0;
+  let alive = true;
 
   async function load() {
+    const mine = ++ticket;
     const res = await loadWaitingReports();
+    if (!alive || mine !== ticket) return;
     if (read.keeps(res.status, items !== null)) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {
@@ -32,6 +36,7 @@
       limit = res.body.limit;
       more = res.body.more;
       siteZone = res.body.site_time_zone ?? undefined;
+      message = null;
       void refreshDeathReportsCount();
     } else {
       items = null;
@@ -40,6 +45,10 @@
   }
   $effect(() => {
     void load();
+    return () => {
+      alive = false;
+      ticket++;
+    };
   });
 </script>
 
