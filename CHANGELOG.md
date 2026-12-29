@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Check all three arithmetic fallbacks at the first overflow (QA-17)
+
+The test clock reaches each timestamp limit and can move back into range after a failed step. The mask count now has a separate sum so synthetic lengths can reach the first overflow. The review list includes this sum alongside the test clock and hidden-cell total. **Not done** — no change to how access decisions are ranked, no clinical approval of the draft rules, and no complete review of floating-point arithmetic.
+
 ## 2026-12-29 - Require usable name evidence for patient confirmation (DR-20, TT-1, QA-17)
 
 Temporary identities, including a surviving record after a merge, cannot be confirmed. Blank entries, placeholders and Latin initials interrupt a given-name sequence. An impossible prefix length or missing boundary now ends comparison. **Clinical impact** — a patient with a genuine one-letter Latin name or a name on the placeholder list may need another way to establish identity. **Not verified** — no clinical or language review. The matcher's placeholder vocabulary is English only.

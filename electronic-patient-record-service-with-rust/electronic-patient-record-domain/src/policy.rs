@@ -1072,18 +1072,22 @@ pub fn evaluate(request: &Request) -> Decision {
     })
 }
 
+/// Sum mask sizes separately so the boundary is testable without allocating the sets.
+fn masked_count(mut sizes: impl Iterator<Item = usize>) -> usize {
+    // ARITH-2: a count too large for usize hides more than any representable count, so it sorts last.
+    sizes
+        .try_fold(0_usize, |acc, size| acc.checked_add(size))
+        .unwrap_or(usize::MAX)
+}
+
 /// How many labels the `Mask` obligations hide, and whether break-the-glass was needed. [`evaluate`] uses it to prefer,
 /// among a subject's roles that allow the access, the decision that hides least, and among those one that needs no
 /// break-the-glass.
 fn masked(obligations: &[Obligation]) -> (usize, bool) {
-    // ARITH-2: a count too large for usize hides more than any other decision, so it sorts last.
-    let hidden = obligations
-        .iter()
-        .try_fold(0_usize, |acc, o| match o {
-            Obligation::Mask(labels) => acc.checked_add(labels.len()),
-            _ => Some(acc),
-        })
-        .unwrap_or(usize::MAX);
+    let hidden = masked_count(obligations.iter().filter_map(|o| match o {
+        Obligation::Mask(labels) => Some(labels.len()),
+        _ => None,
+    }));
     let glass = obligations
         .iter()
         .any(|o| matches!(o, Obligation::BreakTheGlass(_)));
@@ -1179,6 +1183,25 @@ fn evaluate_role(role: Role, r: &Request) -> Decision {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mask_counts_reach_the_limit_and_rank_overflow_last() {
+        let max = usize::MAX;
+        assert_eq!(masked_count([max - 2, 1].into_iter()), max - 1);
+        assert_eq!(masked_count([max - 1, 1].into_iter()), max);
+        assert_eq!(masked_count([max - 1, 2].into_iter()), max, "ARITH-2");
+        assert_eq!(masked_count([max, 1, 1].into_iter()), max);
+        assert_eq!(masked(&[]), (0, false));
+        let mut obligations = vec![
+            Obligation::Audit,
+            Obligation::Mask([Label::Restricted, Label::Hiv].into()),
+            Obligation::NotifyPrivacyOfficer,
+            Obligation::Mask([Label::Psychiatry].into()),
+        ];
+        assert_eq!(masked(&obligations), (3, false));
+        obligations.push(Obligation::BreakTheGlass("emergency".into()));
+        assert_eq!(masked(&obligations), (3, true));
+    }
 
     #[test]
     fn only_the_clinical_administrator_lists_disclosures_to_look_at_again() {

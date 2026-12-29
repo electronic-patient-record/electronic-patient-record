@@ -272,6 +272,21 @@ mod tests {
     }
 
     #[test]
+    fn a_fixed_clock_can_step_away_from_either_limit_after_overflow() {
+        for (edge, direction) in [(Timestamp::MIN, -1), (Timestamp::MAX, 1)] {
+            let step = SignedDuration::from_nanos(direction);
+            let inside = edge.checked_sub(step).unwrap();
+            let clock = FixedClock::new(inside);
+            clock.advance(step);
+            assert_eq!(clock.now(), edge);
+            clock.advance(step);
+            assert_eq!(clock.now(), edge, "ARITH-1");
+            clock.advance(-step);
+            assert_eq!(clock.now(), inside);
+        }
+    }
+
+    #[test]
     fn a_time_is_in_the_future_after_five_minutes_of_grace() {
         let now: Timestamp = "2026-11-04T09:00:00Z".parse().unwrap();
         let after = |s: i64| now + SignedDuration::from_secs(s);

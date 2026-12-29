@@ -8,6 +8,12 @@ The declarations that [`../rust-checked-arithmetic/index.md`](../rust-checked-ar
 | ARITH-2 | Labels hidden by a decision's `Mask` obligations (`policy.rs`, `masked`) | `usize`, a count | the sum overflows `usize` | `usize::MAX` | the count only ranks decisions, preferring the one that hides least; a count too large to hold hides more than any other |
 | ARITH-3 | Sum of hidden small-cell counts (`privacy.rs`, `suppress`) | `u64`, a count of people | the sum overflows `u64` | `u64::MAX` | the loop stops hiding more cells once the hidden sum reaches `k`; a sum too large for `u64` is certainly at least `k` |
 
+## Boundary checks
+
+- ARITH-1 reaches both timestamp limits exactly. One nanosecond farther leaves the clock at the limit. A step back into range still works.
+- ARITH-2 adds the sizes of mask sets. Test the count separately with synthetic lengths so the exact maximum and the first overflowing sum can both be reached without allocating large sets. Other obligations add nothing. The break-glass tie-break is independent of the count.
+- ARITH-3 exercises a hidden sum of exactly `u64::MAX` and the next integer. Both meet the suppression threshold. Only the representable total can be returned.
+
 ## Figures that return unknown, not a fallback
 
 | Figure | Failure | Result |
