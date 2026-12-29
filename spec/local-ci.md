@@ -468,7 +468,14 @@ The baseline (LC-1), every spike (LC-8 to LC-10) and every speed-up are unmeasur
 lists three integration targets. `main` shares a process across the ordinary tests, including the feed and login tests.
 `metrics` checks the behaviour before authentication is initialised, so it runs separately. `fhir_validator` needs Java
 and its own gate. The [target census](../electronic-patient-record-service-with-rust/tests/test_targets.rs) checks every
-test file has exactly one home. The following measurements predate this layout.
+test file has exactly one home.
+
+**Queue isolation (AD-43, LC-24).** An audit-refusal test can leave an accepted export in the shared queue.
+The two workers testing a single claim need a migrated database of their own. The test must still prove that
+exactly one worker gets the job, and that only the current, unexpired claim can complete or fail it.
+Running the two tests together must give the same result as running them separately.
+
+The following measurements predate this layout.
 
 **Test programs folded, and what it saved (measured 2026-11-24).** The service went from 44 test programs to two at that time (`suite` and `fhir_validator`). After a one-line edit to `src/lib.rs`, rebuilding every test program with the compile-cache wrapper off took 26.3 s wall and 86.8 s CPU, against 28.7 s and 121.3 s with 16 programs earlier the same day (measured at 3 programs; `mllp_feed` has joined the suite since). So the wall-clock saving from the last 13 programs was about 9%, and the CPU saving about 28%: the link is not the whole cost, and the library itself, rebuilt for every test, is most of it. The 273 s figure from 2026-11-23 was a different measurement (a cold rebuild) and is not comparable. Not measured: a cold rebuild of the folded layout, or the effect on `cargo test` startup of one larger program.
 

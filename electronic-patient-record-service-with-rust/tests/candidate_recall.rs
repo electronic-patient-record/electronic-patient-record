@@ -10,52 +10,11 @@
 //!   cargo test --test main candidate_recall:: -- --ignored --test-threads=1 --nocapture
 //! ```
 
+use crate::scratch::Scratch;
 use electronic_patient_record::patients_store::{self, CANDIDATE_LIMIT};
 use electronic_patient_record_matcher::{
     Decision, HumanName, Identifier, MatchingEngine, NATIONAL_NUMBER_SYSTEM, Patient,
 };
-use sqlx::{AssertSqlSafe, PgPool};
-
-struct Scratch {
-    db: PgPool,
-    admin: PgPool,
-    name: String,
-}
-
-impl Scratch {
-    async fn new() -> Self {
-        let url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
-        let (base, _) = url.rsplit_once('/').expect("a database URL");
-        let nanos = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
-        let name = format!("epr_scratch_{}_{}", std::process::id(), nanos);
-        let admin = PgPool::connect(&url).await.expect("connect admin");
-        sqlx::raw_sql(AssertSqlSafe(format!("CREATE DATABASE {name}")))
-            .execute(&admin)
-            .await
-            .expect("create scratch db");
-        let db = PgPool::connect(&format!("{base}/{name}"))
-            .await
-            .expect("connect scratch");
-        electronic_patient_record::MIGRATOR
-            .run(&db)
-            .await
-            .expect("migrate");
-        Self { db, admin, name }
-    }
-
-    async fn finish(self) {
-        self.db.close().await;
-        let _ = sqlx::raw_sql(AssertSqlSafe(format!(
-            "DROP DATABASE IF EXISTS {} WITH (FORCE)",
-            self.name
-        )))
-        .execute(&self.admin)
-        .await;
-    }
-}
 
 fn person(family: &str, given: &str, birth: Option<&str>, number: Option<&str>) -> Patient {
     Patient {

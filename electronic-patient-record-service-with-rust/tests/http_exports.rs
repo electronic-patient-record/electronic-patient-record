@@ -211,10 +211,10 @@ async fn an_export_is_queued_sealed_fetched_by_its_asker_alone_expires_and_each_
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn only_the_current_unexpired_export_claim_can_publish_or_fail() {
-    let db = sqlx::PgPool::connect(&std::env::var("DB_URL").unwrap())
-        .await
-        .unwrap();
-    electronic_patient_record::MIGRATOR.run(&db).await.unwrap();
+    // An audit-refusal test can queue an unrelated export on the shared database.
+    // Compete for exactly one job even when those tests run in the same half of the suite.
+    let scratch = crate::scratch::Scratch::new().await;
+    let db = scratch.db.clone();
     let ask = async || {
         exports::request(&db, "audit", "csv", &json!([]), &[], "test", "audit")
             .await
@@ -277,4 +277,5 @@ async fn only_the_current_unexpired_export_claim_can_publish_or_fail() {
         .unwrap();
         assert_eq!(events, [state]);
     }
+    scratch.finish().await;
 }

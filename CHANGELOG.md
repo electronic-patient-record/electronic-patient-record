@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Isolate the competing export workers in the database suite (AD-43, LC-24)
+
+The audit-refusal test queues a legitimate export. With both tests in the same half of the suite, two workers could then take two jobs. The claim test now shares the candidate-recall fixture for creating a separate migrated database and still requires exactly one claim. **Not changed** — production queue behaviour, expiry and audit logic are untouched. No production worker was exercised.
+
 ## 2026-12-29 - Check the declaration cited at each detected arithmetic fallback (QA-17, RCA-NONE-3)
 
 The gate checks the nearby comment against table rows in the arithmetic spec. A mention in prose or a citation attached to an earlier statement is insufficient. `--list-fallbacks` remains available for review. **Not verified** — this is a source search. It cannot understand every Rust expression or decide whether a cited fallback is correct for that calculation.
