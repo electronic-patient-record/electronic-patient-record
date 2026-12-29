@@ -39,8 +39,10 @@
   const lines = $derived(targetLines(observations, allergies, siteZone));
   const counts = $derived(openCounts(rows));
   let message = $state<WriteMessage | null>(null);
-  // The one step being filled in, on one request.
-  let open = $state<{ id: string; step: StepName } | null>(null);
+  // The one step being filled in, on one request (bound to id + version, AD-24).
+  let open = $state<{ id: string; version: number; step: StepName } | null>(
+    null,
+  );
   let reason = $state("");
   let ground = $state<Ground | "">("");
   let version = $state("");
@@ -54,6 +56,16 @@
 
   // A late answer for the patient the page has moved away from is dropped.
   let ticket = 0;
+  let visit = 0;
+  let forPatient: string | null = null;
+
+  function clearOpen() {
+    open = null;
+    reason = "";
+    ground = "";
+    version = "";
+  }
+
   async function load() {
     const mine = ++ticket;
     const forId = patientId;
@@ -61,6 +73,17 @@
     if (mine !== ticket || forId !== patientId) return;
     status = res.status;
     rows = res.amendments ?? [];
+    if (
+      open &&
+      !rows.some(
+        (a) =>
+          a.id === open!.id &&
+          a.version === open!.version &&
+          stepsFor(a).includes(open!.step),
+      )
+    ) {
+      clearOpen();
+    }
     if (rows.length === 0) {
       observations = [];
       allergies = [];
@@ -78,18 +101,27 @@
     allergies = alg.data?.allergies ?? [];
   }
   $effect(() => {
-    void patientId;
+    const id = patientId;
     void refresh;
+    if (forPatient !== id) {
+      visit++;
+      forPatient = id;
+      message = null;
+    }
     status = null;
     rows = [];
     observations = [];
     allergies = [];
-    open = null;
+    clearOpen();
     void load();
+  });
+  $effect(() => () => {
+    visit++;
+    ticket++;
   });
 
   function start(a: AmendmentView, step: StepName) {
-    open = { id: a.id, step };
+    open = { id: a.id, version: a.version, step };
     reason = "";
     ground = "";
     version = "";
@@ -107,20 +139,29 @@
         message = built.problem;
         return;
       }
+      const atVisit = visit;
+      const forId = patientId;
       const res = await call(
         "PUT",
-        `/api/patients/${patientId}/amendments/${a.id}`,
+        `/api/patients/${forId}/amendments/${a.id}`,
         built.body,
       );
+      if (atVisit !== visit) return;
       await handle(res, (m) => (message = m), {
         ok: {
           say: TEXT.amendDone,
           then: async () => {
-            open = null;
+            clearOpen();
             await load();
           },
         },
-        conflict: { say: TEXT.amendConflict },
+        conflict: {
+          say: TEXT.amendConflict,
+          then: async () => {
+            clearOpen();
+            await load();
+          },
+        },
       });
     });
   }
@@ -168,7 +209,7 @@
               {TEXT.amendExtended}
               {a.request.extension}
             </p>{/if}
-          {#if open?.id === a.id}
+          {#if open?.id === a.id && open.version === a.version}
             <form onsubmit={(e) => send(e, a)}>
               <p>{label[open.step]}</p>
               {#if open.step === "deny"}

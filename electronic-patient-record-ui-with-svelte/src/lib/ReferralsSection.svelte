@@ -58,14 +58,31 @@
   let lateSource = $state<LateSource>("downtime");
   // One key per referral form; a new one after each success (OF-1).
   let idempotencyKey = newIdempotencyKey();
-  // The one step being filled in, on one referral.
-  let open = $state<{ id: string; next: NextEvent } | null>(null);
+  // The one step being filled in, on one referral (bound to id + version, AD-24).
+  let open = $state<{ id: string; version: number; next: NextEvent } | null>(
+    null,
+  );
   let note = $state("");
   // Why an appointment was missed: nothing is chosen for the person who records it.
   let why = $state("");
 
   // A late answer for the patient the page has moved away from is dropped.
   let ticket = 0;
+  let visit = 0;
+  let forPatient: string | null = null;
+
+  function clear() {
+    recipient = reason = question = lateWhen = lateInstant = "";
+    priority = "routine";
+    late = false;
+    lateSource = "downtime";
+    idempotencyKey = newIdempotencyKey();
+    open = null;
+    note = "";
+    why = "";
+    message = null;
+  }
+
   async function load() {
     const mine = ++ticket;
     const forId = patientId;
@@ -74,15 +91,39 @@
     status = res.status;
     unseen = res.may_write === true;
     rows = res.referrals ?? [];
+    if (
+      open &&
+      !rows.some(
+        (r) =>
+          r.id === open!.id &&
+          r.version === open!.version &&
+          r.next.some((n) => n.event === open!.next.event),
+      )
+    ) {
+      open = null;
+      note = "";
+      why = "";
+    }
   }
   $effect(() => {
-    void patientId;
+    const id = patientId;
     void refresh;
+    if (forPatient !== id) {
+      visit++;
+      forPatient = id;
+      clear();
+    }
     status = null;
     unseen = false;
     rows = [];
     open = null;
+    note = "";
+    why = "";
     void load();
+  });
+  $effect(() => () => {
+    visit++;
+    ticket++;
   });
 
   async function settle(res: { status: number; body: unknown }, ok: string) {
@@ -116,9 +157,11 @@
     }
     await busy.run(async () => {
       message = null;
+      const atVisit = visit;
+      const forId = patientId;
       const res = await call(
         "POST",
-        `/api/patients/${patientId}/referrals`,
+        `/api/patients/${forId}/referrals`,
         {
           referral: {
             recipient: recipient.trim(),
@@ -131,6 +174,7 @@
         undefined,
         { idempotencyKey },
       );
+      if (atVisit !== visit) return;
       if (created(res.status, res.body)) {
         recipient = reason = question = lateWhen = lateInstant = "";
         priority = "routine";
@@ -147,16 +191,19 @@
     note = "";
     why = "";
     // A step with no note and no reason is sent at once; one that needs either opens its field first.
-    if (next.needs_note || next.reasons?.length) open = { id: r.id, next };
+    if (next.needs_note || next.reasons?.length)
+      open = { id: r.id, version: r.version, next };
     else void step(r, next);
   }
 
   async function step(r: StoredReferral, next: NextEvent) {
     await busy.run(async () => {
       message = null;
+      const atVisit = visit;
+      const forId = patientId;
       const res = await call(
         "POST",
-        `/api/patients/${patientId}/referrals/${r.id}/events`,
+        `/api/patients/${forId}/referrals/${r.id}/events`,
         {
           event: next.event,
           expected_version: r.version,
@@ -164,6 +211,7 @@
           reason: next.reasons?.length ? why : undefined,
         },
       );
+      if (atVisit !== visit) return;
       await settle(res, TEXT.referralStepDone);
     });
   }
@@ -225,7 +273,7 @@
                 ({TEXT.referralBy.replace("{by}", TEXT.referralRoles[n.by])})
               </button>
             {/each}
-            {#if open && open.id === r.id}
+            {#if open && open.id === r.id && open.version === r.version}
               <form
                 onsubmit={(e) => {
                   e.preventDefault();
