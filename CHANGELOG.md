@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Retire access form keys after confirmed retries (RV-25, H-043)
+
+A retry that returned `403` with `already_written: true` showed success but kept the previous entry and request key. The relationship and consent forms now reset the submitted fields and replace that key as they do after a 201. An unresolved response or a plain refusal keeps the draft and key. **Not verified** — the retry tests use a simulated service. No service behaviour changed or clinical validation took place.
+
 ## 2026-12-29 - Honour access decisions during incomplete sheet refreshes (EC-12, H-005, H-016, H-068, H-076, H-092)
 
 On the summary, emergency sheet and past-time page, a refusal or missing patient now clears the display without waiting for other lists or issuing another patient read. When one request fails temporarily, the page removes any newly denied list and keeps the rest of the permitted snapshot with its original time and a warning. **Not done** — no change to when readers request a refresh, no offline storage and no clinical validation. Tests use synthetic records.

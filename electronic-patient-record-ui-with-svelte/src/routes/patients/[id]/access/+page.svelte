@@ -3,7 +3,7 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { page } from "$app/state";
   import { call, commonProblem } from "#lib/api.js";
-  import { handle, type WriteMessage } from "#lib/answers.js";
+  import { created, handle, type WriteMessage } from "#lib/answers.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import PatientBanner from "#lib/PatientBanner.svelte";
   import { loadAllergies, type AllergyLoad } from "#lib/allergies.js";
@@ -235,7 +235,7 @@
       relKey,
     );
     if (!res) return;
-    if (res.status === 201) {
+    if (created(res.status, res.body)) {
       relKey = newIdempotencyKey();
       subject = relStart = relEnd = relZone = relWhy = lastDay = "";
       proxyScopes = [];
@@ -287,7 +287,7 @@
       consentKey,
     );
     if (!res) return;
-    if (res.status === 201) {
+    if (created(res.status, res.body)) {
       consentKey = newIdempotencyKey();
       cform = emptyConsentForm();
       consentWhy = "";

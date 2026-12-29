@@ -281,3 +281,63 @@ it.each([
     expect(screen.queryByRole("button", { name: action })).toBeNull();
   },
 );
+
+function key(index: number) {
+  return new Headers(writes[index].init.headers).get("idempotency-key");
+}
+
+it.each([
+  ["relationship", "r-subject"],
+  ["consent", "c-why"],
+] as const)(
+  "keeps the %s draft on failure and retires its key when the service confirms a retry",
+  async (_, field) => {
+    await open();
+    const fillDraft = async (name: string) => {
+      await fill(field, name);
+      if (field === "c-why") await select("c-told", "yes");
+    };
+    await fillDraft("first");
+    await submit(field);
+    await finish(503);
+    expect(screen.getByText(STRINGS.saveUnknown)).toBeTruthy();
+    expect(input(field).value).toBe("first");
+    expect(key(0)).toBeTruthy();
+    await submit(field);
+    await finish(403);
+    expect(screen.getByText(STRINGS.forbidden)).toBeTruthy();
+    expect(input(field).value).toBe("first");
+    expect(key(1)).toBe(key(0));
+    await submit(field);
+    expect(key(2)).toBe(key(0));
+    expect(writes[2].init.body).toBe(writes[0].init.body);
+    await finish(403, { already_written: true });
+    expect(screen.getByText(STRINGS.accessSaved)).toBeTruthy();
+    expect(input(field).value).toBe("");
+    if (field === "c-why") expect(input("c-told").value).toBe("");
+    await fillDraft("second");
+    await submit(field);
+    expect(key(3)).toBeTruthy();
+    expect(key(3)).not.toBe(key(0));
+    expect(writes[3].init.body).not.toBe(writes[0].init.body);
+    await finish(201);
+    expect(input(field).value).toBe("");
+  },
+);
+
+it("retains a separate consent retry while a relationship is created", async () => {
+  await open();
+  await select("c-told", "no");
+  await fill("c-why", "my reason");
+  await submit("c-why");
+  await finish(503);
+  await fill("r-subject", "reader");
+  await submit("r-subject");
+  await finish(201);
+  expect(input("c-why").value).toBe("my reason");
+  await submit("c-why");
+  expect(key(0)).not.toBe(key(1));
+  expect(key(0)).toBe(key(2));
+  expect(writes[2].init.body).toBe(writes[0].init.body);
+  await finish(201);
+});
