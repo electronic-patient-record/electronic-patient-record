@@ -22,9 +22,13 @@
   let more = $state(false);
   let limit = $state(200);
   let message = $state<string | null>(null);
+  let ticket = 0;
+  let alive = true;
 
   async function load() {
+    const mine = ++ticket;
     const res = await loadOwnWatchList();
+    if (!alive || mine !== ticket) return;
     if (read.keeps(res.status, items !== null)) return;
     const problem = commonProblem(res.status, res.body);
     if (!problem && res.status === 200) {
@@ -33,6 +37,7 @@
       limit = res.body.limit;
       lapsed = res.body.lapsed;
       lapsedMore = res.body.lapsed_more;
+      message = null;
     } else {
       items = null;
       lapsed = [];
@@ -41,6 +46,10 @@
   }
   $effect(() => {
     void load();
+    return () => {
+      alive = false;
+      ticket++;
+    };
   });
 </script>
 

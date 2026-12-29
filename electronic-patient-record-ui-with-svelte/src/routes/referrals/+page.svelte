@@ -29,13 +29,18 @@
   let message = $state<WriteMessage | null>(null);
   let untimed = $state<Untimed | undefined>(undefined);
   let siteZone = $state<string | undefined>(undefined);
+  let ticket = 0;
+  let alive = true;
 
   async function load() {
+    const mine = ++ticket;
     const res = await loadWorklist();
+    if (!alive || mine !== ticket) return;
     if (read.keeps(res.status, items !== null)) return;
     const problem = commonProblem(res.status, res.body);
     if (problem) {
       items = null;
+      untimed = undefined;
       message = TEXT[problem];
     } else if (res.status === 200) {
       items = res.body.items;
@@ -46,11 +51,16 @@
       void refreshWorklistCount();
     } else {
       items = null;
+      untimed = undefined;
       message = TEXT.error;
     }
   }
   $effect(() => {
     void load();
+    return () => {
+      alive = false;
+      ticket++;
+    };
   });
 
   async function acknowledge(i: WorkItem) {
@@ -60,6 +70,7 @@
         `/api/referrals/${i.referral_id}/acknowledge`,
         acknowledgeBody(i),
       );
+      if (!alive) return;
       await handle(res, (m) => (message = m), {
         ok: { say: TEXT.wlSeen, then: load },
         // A newer answer arrived, or it was already seen. Reload to show what is true now.

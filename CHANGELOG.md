@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Harden `/referrals` and `/watch-list` unmount cleanup with component tests (QA-15, PC-2, WL-6, CQ-6, H-044, H-055)
+
+`/referrals` and `/watch-list` now guard list loads with request tickets and unmount cleanup so late responses (and late `/referrals` acknowledgements) are discarded without firing extra reloads or count fetches. Added `tests/unit/referrals-worklist-page.test.ts` and `tests/unit/watch-list-page.test.ts`. **Not done / not verified** — submitted acknowledgements are not aborted on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.
+
 ## 2026-12-29 - Harden `MergeSection` patient-switch lifecycle and add component tests (QA-15, ID-5, RF-5, CQ-6, H-020)
 
 `MergeSection` now resets its source, reason, pending unseen-refusal confirmation, and status message when switching patients and drops late merge/unmerge replies without calling `onchange`. Added `tests/unit/merge-section.test.ts` covering required reason validation, 404/422 unseen-refusal confirmation on merge and unmerge, reviewed-merge conflict reasons, link-disappearance clearing, and patient-switch/unmount isolation. **Not done / not verified** — submitted merges are not aborted on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.
