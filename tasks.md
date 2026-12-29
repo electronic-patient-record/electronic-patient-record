@@ -73,16 +73,18 @@ candidate `afdf0aa70` predates these changes. Hosted CI on the chosen revision r
   - `/patients/[id]/access` cleanup & `AssessmentsSection` (`20d8ae3fb`), `RefusalSection`,
     `SpeakersSection` & `/patients/add` (`ad96cc5a2`), `/tasks` & `/patients/new` (`99a9b3257`),
     `DeathSection` & `PainEntry` (`024efdcea`), `/admin/break-glass`, `/admin/feed` &
-    `/admin/referral-queue` (`e0ddcdef`), and `SuspicionRaise` & `AskingNowSection` (`8f019722`).
+    `/admin/referral-queue` (`e0ddcdef`), `SuspicionRaise` & `AskingNowSection` (`8f019722`),
+    `DecisionAbilitySection` & `DisclosuresSection` (`9c5eca02`), and `SuspicionView` &
+    `/patients` search (`a24166b1`).
 - Earlier in the day: chart vital-sign, access-refresh, result sign-off, access page, and
   summary/emergency/as-at sheet refresh hardening (`7a8fe6c5f`, `190f3933b`, `8db14722c`,
   `2cfd524ba`). Hazard controls were updated; clinical review and translation review remain open.
 
 **Local checks.**
-- UI unit tests & coverage (`sh scripts/gates/ui-unit.sh --coverage --maxWorkers=4`): `116` test
-  files passed, `1` live-Redis file skipped (`1,136` passed, `3` skipped). Production line
-  coverage rose from **63.16% (`5,808/9,196`)** to **78.82% (`7,493/9,507`)** across 174 files
-  (branches **66.92%**, statements **74.68%**, functions **73.33%**). `prettier --check` and
+- UI unit tests & coverage (`sh scripts/gates/ui-unit.sh --coverage --maxWorkers=4`): `120` test
+  files passed, `1` live-Redis file skipped (`1,152` passed, `3` skipped). Production line
+  coverage rose from **63.16% (`5,808/9,196`)** to **83.01% (`7,962/9,592`)** across 174 files
+  (branches **69.65%**, statements **79.28%**, functions **78.52%**). `prettier --check` and
   `pnpm run check:tests` passed.
 - Rust MSRV (`RUSTC_WRAPPER="" sh scripts/gates/rust-msrv.sh`), `mobile-swift-test`,
   `mobile-kotlin-test` (without `JAVA_HOME`), `docs-links`, `docs-status`, `docs-gates`,
@@ -94,11 +96,11 @@ candidate `afdf0aa70` predates these changes. Hosted CI on the chosen revision r
   were not re-run.
 
 **Next QA-15 UI gaps.** The five largest remaining uncovered UI files are:
-1. `src/lib/DecisionAbilitySection.svelte` (91 uncovered lines)
-2. `src/lib/SuspicionView.svelte` (90 uncovered lines)
-3. `src/lib/VitalsSection.svelte` (86 uncovered lines)
-4. `src/routes/patients/+page.svelte` (85 uncovered lines)
-5. `src/lib/DisclosuresSection.svelte` (80 uncovered lines)
+1. `src/lib/VitalsSection.svelte` (86 uncovered lines)
+2. `src/lib/ImplantsSection.svelte` (78 uncovered lines)
+3. `src/lib/AdjustmentsSection.svelte` (76 uncovered lines)
+4. `src/routes/patients/compare/+page.svelte` (73 uncovered lines)
+5. `src/lib/WatchListSection.svelte` (69 uncovered lines)
 Both mobile coverage figures and hosted verification of Rust and UI measurements remain open.
 Keep coverage floors unchanged until verified locally and in CI.
 
