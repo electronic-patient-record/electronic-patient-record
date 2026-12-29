@@ -29,6 +29,9 @@ Targets, not measurements. Nothing here has been measured yet. Where the field s
   `epr_rate_limited_total`, so a flood cannot become a flood of audit writes. A limit is a refusal a clinician could
   meet, so the defaults sit far above clinical use (a test counts a minute of five requests a second and a compare
   every two seconds, and neither trips; the window is fixed, so every minute counts alike) and the hazard is H-039.
+  **Tracing refusals (CQ-17).** The first refusal in a window, for either a subject limit or an address lockout,
+  carries the refused request's cleaned or generated id in `detail.request_id`. This id helps join the row to a log
+  line. A caller can supply or repeat an id, so it proves neither identity nor uniqueness.
   **Lockout by client address (OS-2, since 2026-11-09).** Off unless `LOCKOUT_CLIENT_ADDRESS_AFTER_COUNT` is set. When
   it is, a client address that has been answered that many `401`s in a fixed 15-minute window is refused every
   request (but `/_health/live`, `/_health/ready` and `/_health/startup`) until the window ends: 429 with `Retry-After`, as a problem

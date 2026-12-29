@@ -41,13 +41,6 @@ RULES = [
 FALLBACKS = re.compile(r"checked_\w+\([^;{}]*?\)\s*\.(unwrap_or|unwrap_or_else|map_or|map_or_else)\b", re.S)
 MARKER = "RCA-IN-3: absent only"
 
-# Known debt (QA-17): hits that exist today, as file -> (rule, how many, why it is still there). A new hit anywhere fails;
-# a count that goes down must be lowered here, so the list only shrinks.
-SERVICE = "electronic-patient-record-service-with-rust/"
-KNOWN = {
-    SERVICE + "src/authz.rs": ("RCA-ENF-7", 1, "an unreadable request-id header becomes empty, then a new id; to review"),
-}
-
 
 def production_sources():
     for base, dirs, files in os.walk(ROOT):
@@ -89,20 +82,6 @@ def main(argv):
                 if rule == "RCA-ENF-7" and MARKER in statement:
                     continue
                 failures.append(f"{rel}:{line}: {rule}: {' '.join(snippet.split())[:110]}")
-    seen = {}
-    fresh = []
-    for f in failures:
-        path, _, rest = f.partition(":")
-        rule = rest.split(": ")[1]
-        known = KNOWN.get(path)
-        seen[path] = seen.get(path, 0) + 1
-        if known and known[0] == rule and seen[path] <= known[1]:
-            continue
-        fresh.append(f)
-    for path, (_, count, _) in KNOWN.items():
-        if not listing and seen.get(path, 0) < count:
-            fresh.append(f"{path}: fewer known hits than listed ({seen.get(path, 0)} < {count}): lower KNOWN in this script")
-    failures = fresh
     for f in failures:
         print(f)
     if failures:

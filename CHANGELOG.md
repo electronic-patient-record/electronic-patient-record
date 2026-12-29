@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Trace the first refusal in a limit window (CQ-17, QA-17, H-039, H-049)
+
+Address lockouts and subject limits can write an audit row before authorization runs. Both now record the cleaned or generated id of the refused request. The arithmetic review script needs no file exceptions. **Not done** — no backfill of earlier audit rows, changes to limits or changes to who may use the service. The refusal tests use local routers with synthetic subjects and addresses.
+
 ## 2026-12-29 - Round aggregate counts through the upper limit (QA-17, AR-1, H-093)
 
 The count just below `u64::MAX` now rounds up to the nearest five. The store rejects a negative count with the measure's name. **Not verified** — both cases are synthetic boundaries outside the range of PostgreSQL `count(*)`. The threshold and the risk of comparing reports still need privacy review (OQ-AR1).

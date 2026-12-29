@@ -77,8 +77,7 @@ pub fn check(
 const REQUEST_ID_HEADER: &str = "x-request-id";
 
 /// The caller's `x-request-id` kept to letters, digits, `_`, `-` and `@` (at most 255), or a fresh
-/// UUID when nothing is left. The same cleaning as Loco's was request-id middleware, so its
-/// answer to the caller is the id we audit under.
+/// UUID when nothing is left. The request header and audit rows use the same id.
 #[must_use]
 pub fn clean_request_id(supplied: Option<&str>) -> String {
     supplied
@@ -92,8 +91,8 @@ pub fn clean_request_id(supplied: Option<&str>) -> String {
         .unwrap_or_else(|| uuid::Uuid::new_v4().to_string())
 }
 
-/// Outermost middleware: settle the request id before anything else runs and put it back in the
-/// request header, so the audit rows written in [`authorize_mw`] and loco's response header agree.
+/// Set the header and audit id together. Lockout and rate limiting can both write an audit
+/// row before [`authorize_mw`] runs.
 pub async fn request_id_mw(mut req: Request, next: Next) -> Response {
     let id = clean_request_id(
         req.headers()
@@ -103,7 +102,7 @@ pub async fn request_id_mw(mut req: Request, next: Next) -> Response {
     if let Ok(value) = axum::http::HeaderValue::from_str(&id) {
         req.headers_mut().insert(REQUEST_ID_HEADER, value);
     }
-    next.run(req).await
+    audit::REQUEST_ID.scope(id, next.run(req)).await
 }
 
 /// Whether a request target holds a NUL byte, raw or percent-encoded.
@@ -136,12 +135,6 @@ pub async fn authorize_mw(State(authz): State<Authz>, req: Request, next: Next) 
             roles: s.roles.iter().map(|r| r.as_str().to_string()).collect(),
             organisations: s.organisations.iter().cloned().collect(),
         });
-    let request_id = req
-        .headers()
-        .get(REQUEST_ID_HEADER)
-        .and_then(|v| v.to_str().ok())
-        .unwrap_or("")
-        .to_string();
     // The permission basis (WL-4): exactly one of the words, or a 400, so nothing typed reaches the trail.
     let permission = match req.headers().get(crate::permission::HEADER) {
         None => None,
@@ -162,17 +155,14 @@ pub async fn authorize_mw(State(authz): State<Authz>, req: Request, next: Next) 
         interaction: routes::lookup(req.method(), req.uri().path())
             .and_then(|(_, need)| routes::interaction(req.method(), need.action)),
     };
-    audit::REQUEST_ID
+    audit::GLASS
         .scope(
-            request_id,
-            audit::GLASS.scope(
-                std::sync::Mutex::new(None),
-                audit::ACTOR.scope(
-                    actor,
-                    crate::written_unseen::UNSEEN.scope(
-                        std::sync::atomic::AtomicBool::new(false),
-                        audit::ORIGIN.scope(origin, authorize_inner(authz, req, next)),
-                    ),
+            std::sync::Mutex::new(None),
+            audit::ACTOR.scope(
+                actor,
+                crate::written_unseen::UNSEEN.scope(
+                    std::sync::atomic::AtomicBool::new(false),
+                    audit::ORIGIN.scope(origin, authorize_inner(authz, req, next)),
                 ),
             ),
         )
@@ -262,6 +252,39 @@ mod tests {
         for none in [None, Some(""), Some(";;;")] {
             let made = clean_request_id(none);
             assert_eq!(made.len(), 36, "a fresh UUID: {made}");
+        }
+    }
+
+    #[tokio::test]
+    async fn an_early_handler_sees_the_same_fresh_id_as_the_header_only_during_the_request() {
+        use axum::{Router, body::Body, http::HeaderValue, middleware, routing::get};
+        use tower::ServiceExt;
+
+        let app = Router::new()
+            .route(
+                "/",
+                get(|req: Request| async move {
+                    let id = audit::REQUEST_ID.with(Clone::clone);
+                    assert_eq!(req.headers()[REQUEST_ID_HEADER], id);
+                    assert!(uuid::Uuid::parse_str(&id).is_ok());
+                    id
+                }),
+            )
+            .layer(middleware::from_fn(request_id_mw));
+        let mut ids = std::collections::HashSet::new();
+        for supplied in [
+            None,
+            Some(HeaderValue::from_bytes(&[0xff]).unwrap()),
+            Some(HeaderValue::from_static(";;;")),
+        ] {
+            let mut req = Request::new(Body::empty());
+            if let Some(value) = supplied {
+                req.headers_mut().insert(REQUEST_ID_HEADER, value);
+            }
+            let answer = app.clone().oneshot(req).await.unwrap();
+            let id = axum::body::to_bytes(answer.into_body(), 255).await.unwrap();
+            assert!(ids.insert(id), "each request gets a fresh id");
+            assert!(audit::REQUEST_ID.try_with(|_| ()).is_err());
         }
     }
 

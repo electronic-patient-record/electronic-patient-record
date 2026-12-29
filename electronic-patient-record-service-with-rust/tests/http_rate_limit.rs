@@ -14,6 +14,7 @@ use axum::http::{Method, Request, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::routing::{get, post};
 use electronic_patient_record::auth::Agent;
+use electronic_patient_record::authz::request_id_mw;
 use electronic_patient_record::metrics;
 use electronic_patient_record::rate_limit::{self, Limiters, Limits};
 use sqlx::{PgPool, Row};
@@ -177,25 +178,31 @@ async fn the_first_refusal_in_a_window_is_one_audit_row() {
             .unwrap()
             .as_nanos()
     );
-    let app = app(db.clone(), 1, 1);
-    for _ in 0..4 {
-        app.clone()
-            .oneshot(request(Method::GET, "/api/things", Some(&subject)))
-            .await
-            .unwrap();
+    let app = app(db.clone(), 1, 1).layer(middleware::from_fn(request_id_mw));
+    for (id, expected) in [
+        ("allowed", StatusCode::OK),
+        ("first;refusal", StatusCode::TOO_MANY_REQUESTS),
+        ("later-2", StatusCode::TOO_MANY_REQUESTS),
+        ("later-3", StatusCode::TOO_MANY_REQUESTS),
+    ] {
+        let mut req = request(Method::GET, "/api/things", Some(&subject));
+        req.headers_mut()
+            .insert("x-request-id", id.parse().unwrap());
+        assert_eq!(app.clone().oneshot(req).await.unwrap().status(), expected);
     }
-    let rows: i64 = sqlx::query(
-        "SELECT count(*) AS n FROM audit_events
+    let rows = sqlx::query(
+        "SELECT detail->>'request_id' AS request_id FROM audit_events
              WHERE agent = $1 AND resource_ref = 'rate-limit' AND outcome = 4",
     )
     .bind(subject)
-    .fetch_optional(&db)
+    .fetch_all(&db)
     .await
-    .unwrap()
-    .unwrap()
-    .try_get("n")
     .unwrap();
-    assert_eq!(rows, 1, "three refusals, one audit row");
+    assert_eq!(rows.len(), 1, "three refusals, one audit row");
+    assert_eq!(
+        rows[0].get::<Option<String>, _>("request_id").as_deref(),
+        Some("firstrefusal")
+    );
 }
 
 #[tokio::test]

@@ -15,6 +15,7 @@ use axum::body::Body;
 use axum::http::{HeaderMap, Request, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::routing::get;
+use electronic_patient_record::authz::request_id_mw;
 use electronic_patient_record::lockout;
 use electronic_patient_record::metrics;
 use sqlx::{PgPool, Row};
@@ -179,27 +180,30 @@ async fn the_first_refusal_of_an_address_in_a_window_is_one_audit_row() {
         .unwrap()
         .as_nanos();
     let address = format!("10.{}.{}.{}", (n >> 16) % 256, (n >> 8) % 256, n % 256);
-    let app = app(db.clone(), Some(1));
+    let app = app(db.clone(), Some(1)).layer(middleware::from_fn(request_id_mw));
     assert_eq!(
         status(&app, "/api/things", &address, "bad").await,
         StatusCode::UNAUTHORIZED
     );
-    for _ in 0..3 {
-        assert_eq!(
-            status(&app, "/api/things", &address, "good").await,
-            StatusCode::TOO_MANY_REQUESTS
-        );
+    for id in ["lock;out-1", "later-2", "later-3"] {
+        let mut req = request("/api/things", &address, "good");
+        req.headers_mut()
+            .insert("x-request-id", id.parse().unwrap());
+        let refused = app.clone().oneshot(req).await.unwrap();
+        assert_eq!(refused.status(), StatusCode::TOO_MANY_REQUESTS);
     }
-    let rows: i64 = sqlx::query(
-        "SELECT count(*) AS n FROM audit_events
+    let rows = sqlx::query(
+        "SELECT detail->>'request_id' AS request_id FROM audit_events
              WHERE network_address = $1 AND resource_ref = 'lockout' AND outcome = 4
                AND agent = 'anonymous' AND detail->>'denied' = 'lockout'",
     )
     .bind(&address)
-    .fetch_one(&db)
+    .fetch_all(&db)
     .await
-    .unwrap()
-    .try_get("n")
     .unwrap();
-    assert_eq!(rows, 1, "three refusals, one audit row");
+    assert_eq!(rows.len(), 1, "three refusals, one audit row");
+    assert_eq!(
+        rows[0].get::<Option<String>, _>("request_id").as_deref(),
+        Some("lockout-1")
+    );
 }
