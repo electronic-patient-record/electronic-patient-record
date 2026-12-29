@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Report mapped Rust production lines separately (QA-15, AD-45)
+
+The matcher and service gates still enforce LLVM's inclusive floors. They also count distinct mapped source lines, exclude test targets and recognised inline test items, reject remapped or repeated sources and list files without line mappings. The local matcher gate measured 993/999 production lines (99.40%) and 1,182/1,201 inclusive lines (98.42%). LLVM supplied no line mappings for `src/lib.rs` or `src/patient.rs`. **Not verified** — no fresh service coverage figure or hosted CI result. Unmapped code remains unmeasured and the floors are unchanged.
+
 ## 2026-12-29 - Reject invalid request durations without changing the histogram (QA-17, CQ-17)
 
 A negative or non-finite duration no longer creates a series. A failed count, sum or bucket update leaves all three unchanged. The existing failure response still names the metric and persists until restart. **Not verified** — the boundary tests use synthetic histograms. No running process was driven to counter exhaustion.

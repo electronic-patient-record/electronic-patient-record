@@ -16,6 +16,8 @@ import os
 import re
 import sys
 
+from rust_source import TEST_ITEM
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # `.claude` holds agent worktrees (other checkouts of this repository) and settings: never this tree's code.
 SKIP_DIRS = {"target", "node_modules", ".git", ".claude", "tests", "benches", "examples", "fuzz", "locales"}
@@ -40,15 +42,6 @@ RULES = [
 ]
 FALLBACKS = re.compile(r"checked_\w+\([^;{}]*?\)\s*\.(unwrap_or|unwrap_or_else|map_or|map_or_else)\b", re.S)
 MARKER = "RCA-IN-3: absent only"
-
-# The top-level test items in this tree are rustfmt modules, helper functions and
-# array constants. Require a matching unindented terminator. Leave unfamiliar
-# shapes in the review rather than losing the production code that follows.
-TEST_ITEM = re.compile(
-    r"^#\[cfg\(test\)\]\n(?:pub(?:\(\w+\))? )?"
-    r"(?:(?:mod|(?:async )?fn) [^\n{};]*\{\n.*?^\}|const [^\n]+ = \[\n.*?^\];)$",
-    re.MULTILINE | re.DOTALL,
-)
 
 
 def production_sources():

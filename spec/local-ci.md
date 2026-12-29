@@ -190,8 +190,31 @@ Each source file must occur once after resolving path aliases, with one pair of 
 `LH <= LF` and a complete record. Reject an empty denominator. Show the five files with the most
 uncovered lines (`LF - LH`, ties by path) so that QA-15 can prioritise tests. These figures include
 test lines whenever LLVM includes them. They cannot establish production-only coverage.
+
+**Production source lines (QA-15).** Both gates also report the physical Rust lines that LLVM
+maps with `DA` in the crate's `src/` and the service's domain crate. Count each mapped line once
+and count it as hit when its execution count is positive. Include zero-hit lines and keep production
+items after test modules. Exclude test targets, benchmarks, examples, fuzz targets and only the
+top-level `#[cfg(test)]` items recognised by the checked-arithmetic gate. Reject repeated lines,
+out-of-range lines, unfamiliar test items, missing line data, a crate with no mapped production
+lines and sources outside the checkout (including remapped copies). List source files without line
+mappings so that omissions are visible.
+Report the five largest production gaps separately. This measures mapped lines only. Uninstrumented
+code cannot be assessed from LCOV. The existing inclusive LLVM floors and totals still apply.
+
 The coverage builds bypass the kache Rust wrapper even when invoked directly, because its path
 remapping can count both the checkout and a second copy under `/src`. Direct runs clear the wrapper when the environment names kache or leaves the choice to Cargo. An explicitly selected alternative wrapper is preserved.
+
+When Homebrew supplies the same Rust version as the repository pin but lacks `llvm-profdata`,
+`cargo llvm-cov` can run all tests and then fail to merge profiles. If the pinned rustup toolchain
+has `llvm-tools-preview` installed, select its matching utilities for the gate from the repository root.
+
+```sh
+compiler=$(rustup which rustc)
+llvm_tools="$("$compiler" --print sysroot)/lib/rustlib/$("$compiler" --print host-tuple)/bin"
+export LLVM_COV="$llvm_tools/llvm-cov" LLVM_PROFDATA="$llvm_tools/llvm-profdata"
+sh scripts/gates/coverage-matcher.sh
+```
 
 ## Speed spike (LC-8, run 2026-11-15)
 

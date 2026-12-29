@@ -2160,13 +2160,17 @@ with criterion 0.8.2 (the latest); coverage used `cargo-llvm-cov`.
   the service unit tests alone. The gates do not measure branch coverage.
 - [ ] **QA-15 (L, in progress) — Raise production source-line coverage above 95% in every project.**
   The [Rust coverage reports](CHANGELOG.md#2026-12-25---show-rust-coverage-denominators-ad-45) include test code.
-  They now reject invalid file totals and repeated paths and rank the largest file gaps (2026-12-29).
+  The [Rust gates](spec/local-ci.md) also report mapped production lines, reject repeated or remapped
+  sources, name files without line mappings and rank the largest gaps (2026-12-29). The matcher reached
+  993/999 mapped production lines (99.40%) locally. LLVM supplied no mappings for `lib.rs` or `patient.rs`.
+  The six uncovered lines include checked arithmetic and string boundary guards.
   [UI coverage](CHANGELOG.md#2026-12-25---separate-library-component-and-route-coverage-ad-45) distinguishes
   library, component and route code.
-  **Remaining** — establish production-only figures for each project, including both mobile apps. Keep reachable
-  lines in the denominator, exclude test files and inline test items, and check for remapped source duplicates.
-  Use a fresh database for the service and bypass kache. Record any gaps from the TLS and Java validator cases
-  and keep their ordinary tests. Target uncovered behaviour, including failed writes and audit failures.
+  **Remaining** — measure the service and domain together on a fresh database with kache bypassed,
+  verify the figures in CI and establish production-only figures for the UI and both mobile apps.
+  Keep reachable lines in the denominator and exclude test files and inline test items. Record any gaps
+  from the TLS and Java validator cases and keep their ordinary tests. Target uncovered behaviour,
+  including failed writes and audit failures.
   Raise floors only after the same commands pass locally and on CI.
 
 ## Dependency 2026-11-17 — picomatch ReDoS, no fix

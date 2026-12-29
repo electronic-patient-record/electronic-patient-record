@@ -14,6 +14,7 @@ class ArithmeticGate(unittest.TestCase):
             scripts = Path(root, "scripts")
             scripts.mkdir()
             gate = shutil.copy(Path(__file__).with_name("check-checked-arithmetic.py"), scripts)
+            shutil.copy(Path(__file__).with_name("rust_source.py"), scripts)
             figures = Path(root, "spec", "arithmetic-figures")
             figures.mkdir(parents=True)
             (figures / "index.md").write_text(
