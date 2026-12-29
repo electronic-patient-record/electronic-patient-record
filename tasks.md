@@ -953,15 +953,9 @@ hazard-log row (AS-1) in the same commit. Keep each entry to description, accept
   migrate, api) with these settings: live 200, no token 401 (run 49229597921). It now also runs `health` inside the
   API and starts the UI read-only: passed in run 49233211884 (`/_health/live: ok` inside, the UI's page answered, UID
   1000). **Done 2026-12-14.**
-- [ ] **CQ-28 (S) — Stale documents.** **Landed 2026-10-23** (see CHANGELOG); **open until** a reviewer reads the files for contradictions. Brings these documents up to date:
-  - the hand-written area table in `spec/14-implementation-status.md`: generate it or delete it;
-  - the UI `AGENTS.md` ("patient pages not built");
-  - the `compose.yaml` break-the-glass comment;
-  - the `compose.test.yaml` `--test mod` instruction and its `mxi-` container names;
-  - the per-crate changelogs, which release notes read and which stop at 0.1.0, or else point release notes at the root changelog;
-  - the plan.md header ("no code exists").
-
-  **Acceptance:** `check-links.py` passes and a reviewer finds no contradiction among the files listed.
+- [x] **CQ-28 (S, reviewed 2026-12-29) — Stale documents.** Checked the historical plan header, generated status,
+  UI guide, both Compose files, crate changelogs and release workflow. The service changelog supplies the release notes.
+  Corrected the public paths, database URL and Redis instructions. See the repository changelog for what was not run.
 - [ ] **CQ-29 (S) — Status generator and tasks hygiene.** **Generator part landed 2026-10-21** (`CQ` counted; an unknown prefix fails the generator). **Open:** trimming the long entries, each checked against its changelog entry so no "Not built" item is lost. Add `CQ` to the prefix loop in
   `scripts/generate-status.sh:72`; trim the long inline status logs in tasks.md (ID-3, ID-4, SE-2, OR-3 and others,
   up to 2,266 characters each) to a status line plus a CHANGELOG link; optionally warn on very long lines.

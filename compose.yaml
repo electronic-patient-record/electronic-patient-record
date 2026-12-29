@@ -2,14 +2,14 @@
 #
 #   POSTGRES_PASSWORD=change-me EPR_PASETO_KEYS_URL=https://auth.example.com/.well-known/paseto-keys \
 #     podman compose up -d --build --wait
-#   curl -fsS http://localhost:1241/_health/live
+#   curl -fsS http://127.0.0.1:1241/_health/live
 #   podman compose down -v                     # stop and delete the database volume
 #
-# SAFE BY DEFAULT: login enforcement is ON. Every route except /_health/live, /_health/ready and /_health/startup
-# demands a valid PASETO v4.public bearer token, so the API needs the public keys of whatever
-# issues your tokens (EPR_PASETO_KEYS_URL, or EPR_PASETO_KEYS inline). With neither set the
-# service REFUSES TO START, which is the safe failure. It also refuses to start in `production`
-# with login off.
+# This stack enforces login. The public paths are /_health/live, /_health/ready, /_health/startup,
+# /_dependencies and /metrics. Metrics answer 404 unless enabled in the API.
+# For the other routes this stack uses PASETO v4.public bearer tokens. Set EPR_PASETO_KEYS_URL,
+# EPR_PASETO_KEYS inline or EPR_PASETO_KEYS_FILE pointing to a file mounted in the container.
+# The API refuses to start in production with login off or without a configured verifier.
 #
 # Set EPR_SITE_TIME_ZONE too (for example Europe/London, or UTC): without it the clinician UI refuses
 # typed times, and a timed record can only be dated "Now".
@@ -113,7 +113,7 @@ services:
       retries: 30
       start_period: 5s
 
-  # The cache. Not published on the host. It holds nothing that cannot be rebuilt.
+  # Redis stays on the private network. The API has no Redis cache. Shared UI sessions require separate settings.
   redis:
     image: ${EPR_REDIS_IMAGE:-docker.io/library/redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe}
     cpus: 0.5

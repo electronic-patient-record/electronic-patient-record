@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Reconcile the setup notes with the service and test stack (CQ-28)
+
+The Compose notes list all public paths and explain the explicit test database URL and the UI's optional Redis test. The service spec now distinguishes the UI session store from the unused API Redis setting. The release workflow reads the service changelog, which has a 0.9.0 entry. **Not done** — this was a documentation review only. Compose settings are unchanged. I did not start the stack or publish a release.
+
 ## 2026-12-29 - Withhold a table total that would reveal a small group (PA-7, QA-17, H-093)
 
 The PA-7 helper now withholds totals from 1 through `k - 1`, while a true zero remains visible. The comparison with earlier reports checks increases and decreases. An invalid budget window or a renewal that runs past the time limit gives no allowance and leaves the budget unchanged. **Not done** — PA-7 is tested on synthetic tables only. No report calls it yet. AR-1 retains its separate rule, and storage of previous tables and budgets remains open.

@@ -1,20 +1,21 @@
-# Postgres (and Redis) for this service's DB-gated test suite.
+# PostgreSQL for the service tests and Redis for the optional UI session tests.
 #
 # From this crate's directory:
 #
 #   podman compose -f compose.test.yaml up -d --wait
-#   DB_URL=postgres://loco:loco@localhost:5432/electronic_patient_record_test \
+#   DB_URL=postgres://loco:loco@127.0.0.1:5432/electronic_patient_record_test \
 #     cargo test -- --ignored --test-threads=1
 #
 # Ports 5432 and 6379 are often taken: override them (and use the same port in DB_URL):
 #
 #   TEST_DB_PORT=5543 TEST_REDIS_PORT=6390 podman compose -f compose.test.yaml up -d --wait
-#   DB_URL=postgres://loco:loco@localhost:5543/electronic_patient_record_test cargo test -- --ignored --test-threads=1
+#   DB_URL=postgres://loco:loco@127.0.0.1:5543/electronic_patient_record_test cargo test -- --ignored --test-threads=1
 #
 #   podman compose -f compose.test.yaml down -v
 #
-# Redis is started with Postgres, on 127.0.0.1:6379 with the password `loco` (override the port with
-# TEST_REDIS_PORT). No code reads it, and the service no longer has a cache provider; it can go.
+# With the stack running, the UI's optional Redis tests use the published Redis port (default 6379).
+# For the 6390 override above, run this from electronic-patient-record-ui-with-svelte
+#   EPR_TEST_REDIS_URL=redis://:loco@127.0.0.1:6390/0 pnpm exec vitest run session-redis-live
 #
 # The file is plain Compose spec.
 #
@@ -36,8 +37,7 @@ services:
     environment:
       POSTGRES_USER: loco
       POSTGRES_PASSWORD: loco
-      # Matches the test default in `src/app.rs`, so a bare `cargo test -- --ignored`
-      # finds its database.
+      # Set DB_URL explicitly as above. The database tests require it.
       POSTGRES_DB: electronic_patient_record_test
     ports:
       # Override to run two services' databases side by side:
@@ -45,9 +45,7 @@ services:
       # Loopback only (CQ-27): the password is in this file, so the database is never reachable from the network.
       - "127.0.0.1:${TEST_DB_PORT:-5432}:5432"
     volumes:
-      # One shared init script rather than a copy per service; it enables
-      # the extensions in template1, so every database created later
-      # inherits them.
+      # The shared init script currently requires no extensions.
       - ../ci/postgres-init:/docker-entrypoint-initdb.d:ro,z
     tmpfs:
       # PGDATA lives under /var/lib/postgresql in the 18 and later images
@@ -65,8 +63,7 @@ services:
       retries: 30
       start_period: 5s
 
-  # The production cache provider, for running the service against Redis locally. Throwaway: nothing is
-  # saved to disk. Bound to the loopback address only.
+  # Throwaway Redis, bound to loopback with persistence disabled.
   redis:
     image: ${EPR_REDIS_IMAGE:-docker.io/library/redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe}
     cpus: 0.5
