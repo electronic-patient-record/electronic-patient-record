@@ -36,7 +36,12 @@
   const forPatient = $derived(patientId);
   $effect(() => {
     void forPatient;
+    shown = null;
+    problem = false;
     untrack(() => void load());
+    return () => {
+      ticket++;
+    };
   });
 
   const when = (t: string) => siteWhenText(t, siteZone);

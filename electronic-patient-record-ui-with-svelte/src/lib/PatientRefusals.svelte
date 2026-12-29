@@ -31,7 +31,12 @@
   const forPatient = $derived(patientId);
   $effect(() => {
     void forPatient;
+    refusals = [];
+    problem = false;
     untrack(() => void load());
+    return () => {
+      ticket++;
+    };
   });
 </script>
 

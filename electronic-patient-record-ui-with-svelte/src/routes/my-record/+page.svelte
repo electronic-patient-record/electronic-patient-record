@@ -46,6 +46,12 @@
   let sent = 0;
   let decided = 0;
   let cleared = 0;
+  const allergyTicket: Record<string, number> = {};
+  const needsTicket: Record<string, number> = {};
+  const logTicket: Record<string, number> = {};
+  const linkEpoch: Record<string, number> = {};
+  const hasRecord = (id: string) =>
+    records?.some((r) => r.patient.id === id) ?? false;
 
   /**
    * Whether a look's answer about one part is left out, because there is none and an earlier one is on screen (AD-1).
@@ -66,12 +72,41 @@
   /** `before`: when the page was last read, for a background look; left out for a read that somebody asked for. */
   async function loadNeeds(id: string, before?: Date | null) {
     const epoch = cleared;
+    const link = linkEpoch[id] ?? 0;
+    const mine = (needsTicket[id] = (needsTicket[id] ?? 0) + 1);
     const needs = await loadAdjustments(id, {
       purpose: "patient-access",
       background: before !== undefined,
     });
-    if (epoch === cleared && !keeps(needsById[id], needs, before))
-      needsById[id] = needs;
+    if (
+      epoch !== cleared ||
+      link !== (linkEpoch[id] ?? 0) ||
+      mine !== needsTicket[id] ||
+      !hasRecord(id)
+    )
+      return;
+    if (!keeps(needsById[id], needs, before)) needsById[id] = needs;
+  }
+
+  async function loadAllergiesFor(
+    id: string,
+    refresh: boolean,
+    before?: Date | null,
+  ) {
+    const epoch = cleared;
+    const link = linkEpoch[id] ?? 0;
+    const mine = (allergyTicket[id] = (allergyTicket[id] ?? 0) + 1);
+    const l = await loadAllergies(id, "patient-access", {
+      background: refresh,
+    });
+    if (
+      epoch !== cleared ||
+      link !== (linkEpoch[id] ?? 0) ||
+      mine !== allergyTicket[id] ||
+      !hasRecord(id)
+    )
+      return;
+    if (!keeps(allergyById[id], l, before)) allergyById[id] = l;
   }
 
   // EC-12: the page shows when the record was last read and says so when a later look failed. It
@@ -102,6 +137,7 @@
       logs = {};
       applied = {};
       editing = {};
+      logBusies = {};
       lookFailed = false;
       const problem = commonProblem(res.status, res.body);
       message = problem ? TEXT[problem] : TEXT.error;
@@ -118,18 +154,31 @@
       const before = refresh ? lastRead : undefined;
       lastRead = now = new Date();
       lookFailed = false;
+      const active = new Set(res.body.records.map((r) => r.patient.id));
+      for (const id of new Set([
+        ...Object.keys(allergyById),
+        ...Object.keys(needsById),
+        ...Object.keys(logs),
+        ...Object.keys(applied),
+        ...Object.keys(editing),
+        ...Object.keys(logBusies),
+      ])) {
+        if (active.has(id)) continue;
+        delete allergyById[id];
+        delete needsById[id];
+        delete logs[id];
+        delete applied[id];
+        delete editing[id];
+        delete logBusies[id];
+        allergyTicket[id] = (allergyTicket[id] ?? 0) + 1;
+        needsTicket[id] = (needsTicket[id] ?? 0) + 1;
+        logTicket[id] = (logTicket[id] ?? 0) + 1;
+        linkEpoch[id] = (linkEpoch[id] ?? 0) + 1;
+      }
       records = res.body.records;
-      for (const e of res.body.records) void loadNeeds(e.patient.id, before);
-      // One allergy call per record, under the patient-access purpose.
-      const epoch = cleared;
-      for (const r of res.body.records) {
-        void loadAllergies(r.patient.id, "patient-access", {
-          background: refresh,
-        }).then((l) => {
-          if (epoch !== cleared) return;
-          if (!keeps(allergyById[r.patient.id], l, before))
-            allergyById[r.patient.id] = l;
-        });
+      for (const e of res.body.records) {
+        void loadNeeds(e.patient.id, before);
+        void loadAllergiesFor(e.patient.id, refresh, before);
       }
     } else message = TEXT.error;
   }
@@ -143,6 +192,8 @@
     const timer = setInterval(() => void load(true), 60_000);
     const tick = setInterval(() => (now = new Date()), 15_000);
     return () => {
+      cleared++;
+      decided = ++sent;
       document.removeEventListener("visibilitychange", onVisible);
       clearInterval(timer);
       clearInterval(tick);
@@ -159,7 +210,8 @@
   // The filter the shown entries were read under, and the one being edited.
   let applied = $state<Record<string, LogFilter>>({});
   let editing = $state<Record<string, LogFilter>>({});
-  const logBusy = new Busy();
+  let logBusies = $state<Record<string, Busy>>({});
+  const busyFor = (id: string) => (logBusies[id] ??= new Busy());
   // The filter form's words, in the reader's locale (machine-written; English where missing).
   const F = $derived(logFormStrings(locale));
   // The patient's own days: the zone of the browser they are reading in.
@@ -170,7 +222,7 @@
     before?: number,
     filter: LogFilter = applied[id] ?? NO_FILTER,
   ) {
-    await logBusy.run(() => loadLogNow(id, before, filter));
+    await busyFor(id).run(() => loadLogNow(id, before, filter));
   }
 
   async function loadLogNow(
@@ -188,7 +240,17 @@
       };
       return;
     }
+    const epoch = cleared;
+    const link = linkEpoch[id] ?? 0;
+    const mine = (logTicket[id] = (logTicket[id] ?? 0) + 1);
     const res = await loadLogPage(id, q);
+    if (
+      epoch !== cleared ||
+      link !== (linkEpoch[id] ?? 0) ||
+      mine !== logTicket[id] ||
+      !hasRecord(id)
+    )
+      return;
     if (res.status === 200) applied[id] = { ...filter };
     const problem = commonProblem(res.status, res.body);
     const prior = before === undefined ? [] : (logs[id]?.entries ?? []);
@@ -205,7 +267,9 @@
 
   // The log as a file, under the filter that is showing (not one still being edited).
   async function downloadLog(id: string) {
-    await logBusy.run(async () => {
+    await busyFor(id).run(async () => {
+      const epoch = cleared;
+      const link = linkEpoch[id] ?? 0;
       const q = logCsvQuery(applied[id] ?? NO_FILTER, zone);
       const res =
         q === null
@@ -214,6 +278,8 @@
               `/api/me/patients/${id}/access-log${q}`,
               "patient-access",
             );
+      if (epoch !== cleared || link !== (linkEpoch[id] ?? 0) || !hasRecord(id))
+        return;
       if (!res || !res.body) {
         const problem = res ? commonProblem(res.status, res.body) : null;
         logs[id] = {
@@ -294,6 +360,7 @@
 {#if records}
   {#each records as entry (entry.patient.id)}
     {const log = $derived(logs[entry.patient.id])}
+    {const logBusy = $derived(logBusies[entry.patient.id]?.on ?? false)}
     <section aria-labelledby="rec-{entry.patient.id}">
       <h2 id="rec-{entry.patient.id}">
         {[
@@ -345,7 +412,7 @@
       {#if !log}
         <button
           type="button"
-          disabled={logBusy.on}
+          disabled={logBusy}
           onclick={() => loadLog(entry.patient.id)}
         >
           {TEXT.accessLogShow}
@@ -396,10 +463,10 @@
                 <option value={code}>{F.purposes[code]}</option>
               {/each}
             </select>
-            <button type="submit" disabled={logBusy.on}>{F.apply}</button>
+            <button type="submit" disabled={logBusy}>{F.apply}</button>
             <button
               type="button"
-              disabled={logBusy.on}
+              disabled={logBusy}
               onclick={() => {
                 editing[entry.patient.id] = { ...NO_FILTER };
                 void loadLog(entry.patient.id, undefined, NO_FILTER);
@@ -409,7 +476,7 @@
             </button>
             <button
               type="button"
-              disabled={logBusy.on}
+              disabled={logBusy}
               onclick={() => void downloadLog(entry.patient.id)}
             >
               {F.download}
@@ -435,7 +502,7 @@
           {#if log.next !== null}
             <button
               type="button"
-              disabled={logBusy.on}
+              disabled={logBusy}
               onclick={() => loadLog(entry.patient.id, log.next ?? undefined)}
             >
               {TEXT.accessLogMore}

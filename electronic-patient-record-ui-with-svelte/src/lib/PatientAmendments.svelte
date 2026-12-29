@@ -53,8 +53,10 @@
   let text = $state("");
   // One request: sent again after its answer was lost, it is the same sending (OF-1, H-043).
   let idempotencyKey = newIdempotencyKey();
-  let stating = $state<string | null>(null);
+  let stating = $state<{ id: string; version: number } | null>(null);
   let statement = $state("");
+  let ticket = 0;
+  let visit = 0;
 
   const standing = $derived(
     (readings ?? []).filter((o) => o.status !== "entered-in-error"),
@@ -67,22 +69,46 @@
   );
 
   async function load() {
+    const forId = patientId;
+    const mine = ++ticket;
     const [a, o, g] = await Promise.all([
-      loadAmendments(patientId, { purpose: PURPOSE }),
-      loadObservations(patientId, { purpose: PURPOSE }),
-      loadAllergies(patientId, PURPOSE),
+      loadAmendments(forId, { purpose: PURPOSE }),
+      loadObservations(forId, { purpose: PURPOSE }),
+      loadAllergies(forId, PURPOSE),
     ]);
+    if (forId !== patientId || mine !== ticket) return;
     status = a.status;
     rows = a.amendments ?? [];
     readings = o.observations;
     allergies = g.data?.allergies ?? null;
+    if (
+      stating &&
+      !rows.some((r) => r.id === stating?.id && r.version === stating?.version)
+    ) {
+      stating = null;
+      statement = "";
+    }
   }
   // The page may hand the same patient again in a new object (a background look): only another patient counts (CQ-67).
   const forPatient = $derived(patientId);
   $effect(() => {
     void forPatient;
+    visit++;
+    status = null;
+    rows = [];
+    readings = null;
+    allergies = null;
+    reading = "";
+    text = "";
+    stating = null;
+    statement = "";
+    message = null;
     idempotencyKey = newIdempotencyKey();
     untrack(() => void load());
+    return () => {
+      visit++;
+      ticket++;
+    };
   });
 
   async function ask(event: SubmitEvent) {
@@ -103,13 +129,16 @@
         message = built.problem;
         return;
       }
+      const at = visit;
+      const forId = patientId;
       const res = await call(
         "POST",
-        `/api/patients/${patientId}/amendments`,
+        `/api/patients/${forId}/amendments`,
         built.body,
         PURPOSE,
         { idempotencyKey },
       );
+      if (at !== visit) return;
       await handle(res, (m) => (message = m), {
         ok: {
           say: TEXT.askSent,
@@ -131,12 +160,15 @@
   ) {
     await busy.run(async () => {
       message = null;
+      const at = visit;
+      const forId = patientId;
       const res = await call(
         "PUT",
-        `/api/patients/${patientId}/amendments/${a.id}`,
+        `/api/patients/${forId}/amendments/${a.id}`,
         body,
         PURPOSE,
       );
+      if (at !== visit) return;
       await handle(res, (m) => (message = m), {
         ok: {
           say: done,
@@ -237,7 +269,7 @@
               >
                 {TEXT.askWithdraw}
               </button>
-            {:else if stating === a.id}
+            {:else if stating?.id === a.id && stating.version === a.version}
               <form onsubmit={(e) => disagree(e, a)}>
                 <label for="ask-s-{a.id}">{TEXT.askDisagreeLabel}</label>
                 <textarea id="ask-s-{a.id}" bind:value={statement}></textarea>
@@ -252,7 +284,7 @@
               <button
                 type="button"
                 onclick={() => (
-                  (stating = a.id),
+                  (stating = { id: a.id, version: a.version }),
                   (statement = ""),
                   (message = null)
                 )}
