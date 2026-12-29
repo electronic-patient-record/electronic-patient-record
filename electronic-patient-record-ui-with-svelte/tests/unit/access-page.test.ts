@@ -203,3 +203,81 @@ it("does not issue an audited list read after leaving the page", async () => {
   await finish(200);
   expect(reads).toHaveLength(count);
 });
+
+it.each([
+  [STRINGS.relEnd_, "r-end-why", "r-subject"],
+  [STRINGS.consentWithdraw, "c-change-why", "c-why"],
+  [STRINGS.consentMistake, "c-change-why", "c-why"],
+] as const)(
+  "requires a fresh choice for %s after a version conflict",
+  async (action, reason, draft) => {
+    await open();
+    await fill(draft, "unrelated draft");
+    await click(action);
+    await fill(reason, "old reason");
+    await submit(reason);
+    expect(JSON.parse(String(writes[0].init.body))).toMatchObject({
+      expected_version: 1,
+      reason: "old reason",
+    });
+    version = 2;
+    await finish(409);
+    expect(screen.getByText(STRINGS.accessChanged)).toBeTruthy();
+    expect(input(reason)).toBeNull();
+    expect(input(draft).value).toBe("unrelated draft");
+    await click(action);
+    expect(input(reason).value).toBe("");
+    await fill(reason, "new reason");
+    await submit(reason);
+    expect(JSON.parse(String(writes[1].init.body))).toMatchObject({
+      expected_version: 2,
+      reason: "new reason",
+    });
+    await finish(200);
+    expect(input(reason)).toBeNull();
+    expect(screen.getByText(STRINGS.accessSaved)).toBeTruthy();
+  },
+);
+
+it("closes a pending withdrawal when recording an explanation changes the consent", async () => {
+  await open();
+  await click(STRINGS.consentWithdraw);
+  await fill("c-change-why", "for the old version");
+  await click(STRINGS.consentToldNow);
+  expect(JSON.parse(String(writes[0].init.body))).toMatchObject({
+    expected_version: 1,
+    consent: { writing_explained: "yes" },
+  });
+  version = 2;
+  await finish(200);
+  expect(input("c-change-why")).toBeNull();
+});
+
+it("keeps an unrelated pending reason when the same entry is still current", async () => {
+  await open();
+  await click(STRINGS.relEnd_);
+  await fill("r-end-why", "keep this");
+  await fill("r-subject", "new reader");
+  await submit("r-subject");
+  await finish(201);
+  expect(input("r-end-why").value).toBe("keep this");
+  expect(input("r-subject").value).toBe("");
+});
+
+it.each([
+  [STRINGS.relEnd_, "r-end-why", "r-subject"],
+  [STRINGS.consentMistake, "c-change-why", "c-why"],
+] as const)(
+  "removes %s and its previous list when a reload finds no record",
+  async (action, reason, draft) => {
+    await open();
+    await click(action);
+    await submit(reason);
+    listStatus = 404;
+    await finish(409);
+    expect(screen.getByText(STRINGS.notFound)).toBeTruthy();
+    expect(input(reason)).toBeNull();
+    expect(input(draft)).toBeNull();
+    expect(screen.queryByRole("button", { name: action })).toBeNull();
+  },
+);

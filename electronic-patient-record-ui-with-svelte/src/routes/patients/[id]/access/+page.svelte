@@ -78,10 +78,19 @@
   let cform = $state(emptyConsentForm());
   let consentWhy = $state("");
   // The entry about to be ended or changed, and the reason for that and for nothing else (AD-24).
-  let ending = $state<string | null>(null);
+  type Entry = Pick<StoredRelationship, "id" | "patient_id" | "version">;
+  function stillListed(list: Entry[] | null, chosen: Entry) {
+    return list?.some(
+      (item) =>
+        item.id === chosen.id &&
+        item.patient_id === chosen.patient_id &&
+        item.version === chosen.version,
+    );
+  }
+  let ending = $state<Entry | null>(null);
   let endWhy = $state("");
   let changing = $state<{
-    id: string;
+    entry: Entry;
     to: "inactive" | "entered-in-error";
   } | null>(null);
   let changeWhy = $state("");
@@ -106,13 +115,19 @@
     const mine = ++relTicket;
     const res = await loadRelationships(forId);
     if (forId !== id || mine !== relTicket) return;
-    const problem = commonProblem(res.status, res.body);
-    if (problem) {
-      rels = null;
-      relMessage = TEXT[problem];
-    } else if (res.status === 200) {
-      rels = res.body.relationships;
-    } else relMessage = res.status === 404 ? TEXT.notFound : TEXT.error;
+    rels = res.status === 200 ? res.body.relationships : null;
+    if (ending && !stillListed(rels, ending)) {
+      ending = null;
+      endWhy = "";
+    }
+    if (!rels) {
+      const problem = commonProblem(res.status, res.body);
+      relMessage = problem
+        ? TEXT[problem]
+        : res.status === 404
+          ? TEXT.notFound
+          : TEXT.error;
+    }
   }
 
   async function loadConsents() {
@@ -120,13 +135,19 @@
     const mine = ++consentTicket;
     const res = await readConsents(forId);
     if (forId !== id || mine !== consentTicket) return;
-    const problem = commonProblem(res.status, res.body);
-    if (problem) {
-      consents = null;
-      consentMessage = TEXT[problem];
-    } else if (res.status === 200) {
-      consents = res.body.consents;
-    } else consentMessage = res.status === 404 ? TEXT.notFound : TEXT.error;
+    consents = res.status === 200 ? res.body.consents : null;
+    if (changing && !stillListed(consents, changing.entry)) {
+      changing = null;
+      changeWhy = "";
+    }
+    if (!consents) {
+      const problem = commonProblem(res.status, res.body);
+      consentMessage = problem
+        ? TEXT[problem]
+        : res.status === 404
+          ? TEXT.notFound
+          : TEXT.error;
+    }
   }
 
   $effect(() => {
@@ -389,7 +410,7 @@
             {#if r.relationship.kind === "proxy"}
               · {describeProxy(r.relationship.proxy, r.relationship.period)}
             {/if}
-            {#if ending === r.id}
+            {#if ending?.id === r.id}
               <form
                 aria-label={TEXT.relEnd_}
                 onsubmit={(e) => {
@@ -414,7 +435,7 @@
                 disabled={rel.on}
                 type="button"
                 onclick={() => {
-                  ending = r.id;
+                  ending = r;
                   endWhy = "";
                 }}
               >
@@ -509,7 +530,7 @@
                 {TEXT.consentToldNow}
               </button>
             {/if}
-            {#if changing?.id === c.id}
+            {#if changing?.entry.id === c.id}
               {const to = $derived(changing.to)}
               {const name = $derived(
                 to === "inactive" ? TEXT.consentWithdraw : TEXT.consentMistake,
@@ -539,7 +560,7 @@
                   disabled={con.on}
                   type="button"
                   onclick={() => {
-                    changing = { id: c.id, to: "inactive" };
+                    changing = { entry: c, to: "inactive" };
                     changeWhy = "";
                   }}
                 >
@@ -551,7 +572,7 @@
                   disabled={con.on}
                   type="button"
                   onclick={() => {
-                    changing = { id: c.id, to: "entered-in-error" };
+                    changing = { entry: c, to: "entered-in-error" };
                     changeWhy = "";
                   }}
                 >

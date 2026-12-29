@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Bind access changes to the selected version (AD-24, H-006, H-011)
+
+A refreshed consent or relationship could inherit the previous version's open confirmation and reason. The form now closes if the selected version is gone. A failed list reload removes the old rows and actions. Unrelated drafts survive a successful reload. **Not done** — the service's version and permission checks are unchanged. The tests use synthetic records and do not establish clinical validity.
+
 ## 2026-12-29 - Keep relationship and consent replies on the originating visit (CQ-6, H-006, H-011)
 
 The access page resets the relationship kind and proxy basis when patients change. Leaving the chart ends its ability to display a write reply, clear a draft or start another list read, even on returning to the same patient. Consents on merged records still go to the owning record. **Not done** — submitted writes are not cancelled. The tests use synthetic data and provide no clinical validation.
