@@ -1,6 +1,6 @@
 //! The privacy rule for aggregates (PA-7): what a count table may show, and how many tables one caller may ask
-//! for. Pure, like the matcher: the caller passes the counts and the budget state. Nothing in the service
-//! produces an aggregate yet; OR-7, TR-10, IO-7 and IO-14 are the intended callers.
+//! for. The caller passes the counts and budget state. No report uses PA-7 yet. The whole-service
+//! counts in AR-1 have a separate rule in [`crate::aggregates`].
 //!
 //! **Small cells.** A count from 1 to `k - 1` identifies too few people and is hidden. A zero is shown: it says
 //! nobody, which discloses no one. `k` is at least [`MIN_K`]; a smaller value is raised to it.
@@ -8,8 +8,7 @@
 //! **Secondary suppression.** When a table also publishes its total, hiding exactly one cell lets a reader get
 //! it back by subtraction. So when one cell is hidden, the smallest cell still shown is hidden with it, and a
 //! reader can then recover only the sum of the two, which is at least `k`... unless that is also small, in which
-//! case the loop repeats. The total is never hidden: a table with a hidden total and hidden cells would show
-//! nothing useful.
+//! case the loop repeats. If the entire group is small, even the total would reveal a suppressed count.
 //!
 //! **What this does not prevent.** *Differencing*: two tables over populations that differ by a few people
 //! (this month and last month, or "all" and "all but one clinic") give those few people's count by
@@ -44,8 +43,8 @@ pub struct Row {
 ///
 /// Rows with `1..k` are hidden; if exactly one is hidden, or the hidden rows sum to less than `k`, the
 /// smallest shown row is hidden too, until the hidden sum is at least `k` or nothing is left to hide.
-/// The total is returned unchanged (`None` when `publish_total` is false: then no secondary suppression is
-/// needed, because nothing can be subtracted from).
+/// The total is `None` when it is small, overflows or was not requested. Without a requested total
+/// no secondary suppression is needed, because nothing can be subtracted from.
 #[must_use]
 pub fn suppress(counts: &[(String, u64)], k: u64, publish_total: bool) -> (Vec<Row>, Option<u64>) {
     let k = k.max(MIN_K);
@@ -96,7 +95,8 @@ pub fn suppress(counts: &[(String, u64)], k: u64, publish_total: bool) -> (Vec<R
                 .iter()
                 .try_fold(0_u64, |acc, (_, n)| acc.checked_add(*n))
         })
-        .flatten();
+        .flatten()
+        .filter(|n| !(1..k).contains(n));
     (rows, total)
 }
 
@@ -125,8 +125,8 @@ pub fn contains(outer: &Filter, inner: &Filter) -> bool {
 }
 
 /// Whether answering a new table would, by subtraction from an earlier one, reveal the count of fewer than `k`
-/// people. Two tables on the same measure over nested populations differ by the people in the ring between
-/// them; if that is 1 to `k-1`, each table is safe alone and the pair is not. Returns the index in `past` of
+/// people. Check nested or identical filters in both directions because the underlying counts may have
+/// changed between reports. A difference of 1 to `k-1` is small. Returns the index in `past` of
 /// the first table that makes it so. Only **nested** populations on one measure are seen: overlapping ones, a
 /// different measure that is a function of this one, and queries by two colluding callers are not.
 #[must_use]
@@ -139,17 +139,9 @@ pub fn would_difference(
 ) -> Option<usize> {
     let k = k.max(MIN_K);
     past.iter().position(|p| {
-        if p.measure != measure {
-            return false;
-        }
-        let ring = if contains(&p.filter, filter) {
-            p.total.checked_sub(total)
-        } else if contains(filter, &p.filter) {
-            total.checked_sub(p.total)
-        } else {
-            None
-        };
-        ring.is_some_and(|n| (1..k).contains(&n))
+        p.measure == measure
+            && (contains(&p.filter, filter) || contains(filter, &p.filter))
+            && (1..k).contains(&p.total.abs_diff(total))
     })
 }
 
@@ -197,16 +189,21 @@ impl Budget {
     /// Ask for one table at `now`. A refused request is not counted, and a new window starts when the old
     /// one has ended.
     ///
-    /// `None` when a time or a count does not fit: no answer is guessed, so no table is produced on it (RCA-P-3).
+    /// A nonpositive window or an end that does not fit gives `None` without consuming a table or
+    /// advancing the window (RCA-P-3).
     pub fn ask(&mut self, now: i64) -> Option<Allowance> {
-        if now >= self.started.checked_add(self.window)? {
+        if self.window <= 0 {
+            return None;
+        }
+        let mut retry_at = self.started.checked_add(self.window)?;
+        if now >= retry_at {
+            // Validate the new window before consuming any of its allowance.
+            retry_at = now.checked_add(self.window)?;
             self.started = now;
             self.used = 0;
         }
         if self.used >= self.limit {
-            return Some(Allowance::Refused {
-                retry_at: self.started.checked_add(self.window)?,
-            });
+            return Some(Allowance::Refused { retry_at });
         }
         self.used = self.used.checked_add(1)?;
         Some(Allowance::Allowed {
@@ -294,13 +291,60 @@ mod tests {
     fn a_table_with_nothing_left_to_hide_stops() {
         let (rows, total) = suppress(&table(&[1, 0, 0]), 5, true);
         assert_eq!(shown(&rows), vec![None, Some(0), Some(0)]);
-        assert_eq!(total, Some(1));
+        assert_eq!(total, None, "the total would disclose the only hidden cell");
     }
 
     #[test]
-    fn the_total_is_never_hidden() {
-        let (_, total) = suppress(&table(&[1]), 5, true);
-        assert_eq!(total, Some(1));
+    fn a_requested_total_obeys_the_same_threshold_as_a_cell() {
+        for k in [1, MIN_K, 11] {
+            for a in 0..=12 {
+                for b in 0..=12 {
+                    let (_, total) = suppress(&table(&[a, b]), k, true);
+                    let sum = a + b;
+                    let safe = sum == 0 || sum >= k.max(MIN_K);
+                    assert_eq!(total, safe.then_some(sum), "k={k}, cells={a},{b}");
+                }
+            }
+        }
+        assert_eq!(suppress(&table(&[1]), MIN_K, true).1, None);
+        assert_eq!(suppress(&[], MIN_K, true).1, Some(0));
+    }
+
+    #[test]
+    fn a_hidden_sum_can_reach_or_exceed_the_limit_without_inventing_a_total() {
+        let k = u64::MAX;
+        let (rows, total) = suppress(&table(&[k - 1, 1]), k, true);
+        assert_eq!(shown(&rows), [None, None]);
+        assert_eq!(total, Some(k));
+        let (rows, total) = suppress(&table(&[k - 1, 2]), k, true);
+        assert_eq!(shown(&rows), [None, None]);
+        assert_eq!(total, None, "first unrepresentable total");
+        let (rows, total) = suppress(&table(&[k - 1, 2, k]), k, true);
+        assert_eq!(shown(&rows), [None, None, Some(k)], "ARITH-3");
+        assert_eq!(total, None);
+    }
+
+    #[test]
+    fn invalid_windows_and_overflow_at_renewal_leave_the_budget_unchanged() {
+        for window in [i64::MIN, -1, 0, 1, 60] {
+            let mut b = Budget::new(2, window, 0);
+            b.used = 1;
+            let before = b.clone();
+            let now = if window <= 0 { 0 } else { i64::MAX };
+            assert_eq!(b.ask(now), None, "window {window}");
+            assert_eq!(b, before);
+        }
+        let mut b = Budget::new(u32::MAX, 1, 0);
+        assert_eq!(
+            b.ask(i64::MAX - 1),
+            Some(Allowance::Allowed { left: u32::MAX - 1 })
+        );
+        b.used = u32::MAX - 1;
+        assert_eq!(b.ask(i64::MAX - 1), Some(Allowance::Allowed { left: 0 }));
+        assert_eq!(
+            b.ask(i64::MAX - 1),
+            Some(Allowance::Refused { retry_at: i64::MAX })
+        );
     }
 
     #[test]
@@ -388,6 +432,29 @@ mod tests {
             None,
             "k people"
         );
+    }
+
+    #[test]
+    fn a_refresh_can_add_or_remove_a_small_group() {
+        let all = Filter::new();
+        let clinic = filter(&[("clinic", &["a"])]);
+        for old in [0, 12, u64::MAX - 5] {
+            let history = vec![
+                past("other", all.clone(), old),
+                past("visits", all.clone(), old),
+            ];
+            for new in [old + 1, old + 4] {
+                for population in [&all, &clinic] {
+                    assert_eq!(
+                        would_difference(&history, "visits", population, new, 5),
+                        Some(1)
+                    );
+                    let reverse = vec![past("visits", population.clone(), new)];
+                    assert_eq!(would_difference(&reverse, "visits", &all, old, 5), Some(0));
+                }
+            }
+            assert_eq!(would_difference(&history, "visits", &all, old + 5, 5), None);
+        }
     }
 
     #[test]

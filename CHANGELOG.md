@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Withhold a table total that would reveal a small group (PA-7, QA-17, H-093)
+
+The PA-7 helper now withholds totals from 1 through `k - 1`, while a true zero remains visible. The comparison with earlier reports checks increases and decreases. An invalid budget window or a renewal that runs past the time limit gives no allowance and leaves the budget unchanged. **Not done** — PA-7 is tested on synthetic tables only. No report calls it yet. AR-1 retains its separate rule, and storage of previous tables and budgets remains open.
+
 ## 2026-12-29 - Check production Rust after test items (QA-17, RCA-ENF-5, RCA-ENF-7)
 
 The arithmetic check and fallback list now resume after each test-only item. This restores checks on the FHIR capability statement and routes. The gate tests both reports against a mixed source file and checks the original line numbers. **Not done** — the checker still uses patterns for the repository's rustfmt output. Unrecognised test items stay in the review.
