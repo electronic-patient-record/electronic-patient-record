@@ -93,6 +93,8 @@
   $effect(() => {
     void patientId;
     void refresh;
+    loaded = null;
+    loadProblem = null;
     void load();
   });
 

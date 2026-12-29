@@ -93,6 +93,14 @@ cross-subproject contract.
   shows what the service now allows; emergency access can be asked for again. The end is judged by the browser's clock. A
   page opened after the access was granted (a reload, another tab) does not know when it ends: when a look is refused the
   allergies or the refusals that an earlier one was given, every section reads again (RV-3), which can be a minute later.
+  When the access refresh starts, independently loaded chart sections hide the prior list and any form
+  offered by its `may_write` decision immediately. This includes an open relative history. The sections
+  wait for their own new answer before showing rows or offering an action again. A prior answer that
+  arrives last cannot restore either. A closed relative history stays closed and sends no request.
+  The refresh signal comes from a change in emergency access. An ordinary background update of the
+  same patient does not trigger it (H-005, H-107, H-108). A refresh also closes an open result
+  sign-off confirmation. The reader must select the displayed result again before confirming, even
+  when the service returns a new version under the same result id (OR-4, H-050).
 - **After a merge or undo (CQ-59, H-016, H-020).** Refresh the open chart including linked records and banner
   sections. Discard any background identity read started before this refresh. Keep an unfinished identity edit,
   its reason and the version it was based on. If the identity has changed, show the latest banner and the usual

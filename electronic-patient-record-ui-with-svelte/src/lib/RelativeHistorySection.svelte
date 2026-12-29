@@ -123,16 +123,22 @@
     settle();
   }
 
+  // Replacing the props for an access refresh need not change the patient.
+  const forPatient = $derived(patientId);
   // Another patient: closed, with nothing of the last one left on the page.
   $effect(() => {
-    void patientId;
+    void forPatient;
     untrack(close);
   });
   // Emergency access was opened or ended: an open list is read again.
   $effect(() => {
     void refresh;
     untrack(() => {
-      if (open) void load();
+      if (!open) return;
+      loaded = null;
+      loadProblem = null;
+      unseen = false;
+      void load();
     });
   });
 

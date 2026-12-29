@@ -101,6 +101,9 @@
   $effect(() => {
     void patientId;
     void refresh;
+    loaded = null;
+    loadProblem = null;
+    unseen = false;
     void load();
   });
 

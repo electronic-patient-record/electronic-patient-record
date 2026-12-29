@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Hide previous chart lists while emergency access is rechecked (RV-3, OR-4, H-005, H-050, H-107, H-108)
+
+On an access change, the patient chart removes prior lists and write offers before awaiting new decisions. Open relative history refreshes and a closed history stays closed. An outstanding result sign-off choice cannot carry over to a newly displayed version. **Not done** — this does not change how soon the page learns of expiry or alter service permissions. The delayed-response tests use synthetic records and do not establish clinical validity.
+
 ## 2026-12-29 - Keep late vital sign responses with the chart that requested them (RC-6, H-034, H-107, H-108)
 
 Reopening a history no longer lets a late answer replace a newer refusal or version list. An earlier visit's write result cannot announce a change, reload a different chart or clear a later draft after switching patients. The vital signs form now waits for the current read decision before offering a write on a refusal. Synthetic component tests exercise these response orders. **Not done** — submitted writes are not cancelled and no clinical validation was performed.

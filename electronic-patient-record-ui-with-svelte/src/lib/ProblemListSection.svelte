@@ -84,13 +84,13 @@
     glass = res.status === 403 && offersBreakGlass(res.body);
   }
 
+  // Replacing the props for an access refresh need not change the patient.
+  const forPatient = $derived(patientId);
   // Another patient: nothing of the last one is left on the page.
   $effect(() => {
-    void patientId;
+    void forPatient;
     untrack(() => {
-      loaded = null;
-      unseen = false;
-      loadProblem = message = null;
+      message = null;
       settle();
     });
   });
@@ -98,6 +98,10 @@
   $effect(() => {
     void patientId;
     void refresh;
+    loaded = null;
+    unseen = false;
+    loadProblem = null;
+    glass = false;
     untrack(() => void load());
   });
 

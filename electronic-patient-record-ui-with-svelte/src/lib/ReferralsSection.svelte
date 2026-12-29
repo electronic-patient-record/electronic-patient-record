@@ -79,6 +79,7 @@
     void patientId;
     void refresh;
     status = null;
+    unseen = false;
     rows = [];
     open = null;
     void load();

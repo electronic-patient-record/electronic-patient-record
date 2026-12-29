@@ -48,6 +48,10 @@
   $effect(() => {
     void patientId;
     void refresh;
+    loaded = null;
+    failed = false;
+    // A refresh can return a different version under the same result id.
+    signing = null;
     void load();
   });
 
