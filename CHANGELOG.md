@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Round aggregate counts through the upper limit (QA-17, AR-1, H-093)
+
+The count just below `u64::MAX` now rounds up to the nearest five. The store rejects a negative count with the measure's name. **Not verified** — both cases are synthetic boundaries outside the range of PostgreSQL `count(*)`. The threshold and the risk of comparing reports still need privacy review (OQ-AR1).
+
 ## 2026-12-28 - Refresh links without replacing an identity draft (CQ-59, CQ-54, H-005, H-006, H-016, H-020)
 
 A local merge or undo now keeps an unfinished identity edit, the reason and the original version. A newer identity still updates the banner. A background read begun before the refresh cannot undo the displayed link change. A merge reply arriving after the chart closes cannot reopen it. **Not verified** — the browser tests use synthetic, delayed responses. No decision was made about access denied to a single section.

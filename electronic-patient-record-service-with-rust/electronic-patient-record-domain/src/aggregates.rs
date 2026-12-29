@@ -3,8 +3,8 @@
 //!
 //! A count is the only thing shown, and a small count is not: a count from 1 up to [`SUPPRESS_BELOW`] less one is
 //! suppressed (shown as `null` with a reason, never as zero), because a small number can point at a person. Every count
-//! shown is rounded to the nearest [`ROUND_TO`], so two reports a day apart cannot be subtracted to find one person. A
-//! true zero is shown as zero: nothing happened, and nothing about a person is told by it.
+//! shown is rounded to the nearest [`ROUND_TO`]. This limits precision but comparisons between reports can still
+//! reveal information. A true zero is shown as zero.
 //!
 //! **The threshold and the rounding are an engineer's first draft, not a privacy officer's decision** (OQ-AR1). Rules
 //! differ by jurisdiction and by the use of the figures; a deployment must have them reviewed before any return is made.
@@ -32,6 +32,18 @@ pub struct Shown {
 /// The reason a suppressed count gives.
 pub const SUPPRESSED: &str = "suppressed: a small number could identify a person";
 
+/// Choose the closer multiple, rounding a tie upwards. Only add the distance to the chosen multiple
+/// so a representable result near `u64::MAX` never needs an out-of-range intermediate value.
+fn nearest_multiple(count: u64, step: u64) -> Option<u64> {
+    let down = count.checked_rem(step)?;
+    let up = step.checked_sub(down)?;
+    if down < up {
+        count.checked_sub(down)
+    } else {
+        count.checked_add(up)
+    }
+}
+
 /// Show one count: zero as zero, a small count suppressed, any other rounded to the nearest [`ROUND_TO`].
 #[must_use]
 pub fn show(name: &'static str, count: u64) -> Shown {
@@ -49,19 +61,13 @@ pub fn show(name: &'static str, count: u64) -> Shown {
             reason: Some(SUPPRESSED),
         };
     }
-    let half = ROUND_TO.checked_div(2).unwrap_or(0);
-    // At the very top of the range, where adding half would overflow, the count is rounded down instead.
-    let rounded = count
-        .checked_add(half)
-        .unwrap_or(count)
-        .checked_div(ROUND_TO)
-        .and_then(|n| n.checked_mul(ROUND_TO))
-        .unwrap_or(count);
-    // 11 and 12 show as 10. A true 10 is suppressed, so a shown 10 means 11 or 12 and tells nothing suppression hid.
+    let value = nearest_multiple(count, ROUND_TO);
     Shown {
         name,
-        value: Some(rounded),
-        reason: None,
+        value,
+        reason: value
+            .is_none()
+            .then_some("unavailable: count could not be rounded"),
     }
 }
 
@@ -243,6 +249,26 @@ mod tests {
             assert_eq!(v % ROUND_TO, 0, "{n}");
             assert!(v.abs_diff(n) <= ROUND_TO / 2, "{n} shown as {v}");
         }
+    }
+
+    #[test]
+    fn rounding_stays_nearest_at_the_top_of_the_count_range() {
+        // Use wider arithmetic as an independent reference at the SQL and domain limits.
+        for top in [i64::MAX.unsigned_abs(), u64::MAX] {
+            for n in top - 100..=top {
+                let expected = (u128::from(n) + 2) / 5 * 5;
+                let shown = show("x", n);
+                assert_eq!(shown.value.map(u128::from), Some(expected), "{n}");
+                assert_eq!(shown.reason, None, "{n}");
+            }
+        }
+    }
+
+    #[test]
+    fn invalid_or_unrepresentable_rounding_has_no_fallback() {
+        assert_eq!(nearest_multiple(19, 0), None);
+        assert_eq!(nearest_multiple(19, 2), Some(20));
+        assert_eq!(nearest_multiple(u64::MAX, 2), None);
     }
 
     #[test]

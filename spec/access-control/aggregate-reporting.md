@@ -65,8 +65,12 @@ small cells that identify people.
 
 - **Zero is shown as zero**: nothing happened, and that tells nothing about a person.
 - **1 to 10 are suppressed**: `value` is `null` with a `reason`, never zero, since absent evidence is never zero.
-- **11 and more are rounded to the nearest 5**, so two reports a day apart cannot be subtracted to find one person.
-  11 and 12 show as 10; a true 10 is suppressed, so a shown 10 tells nothing suppression hid.
+- **11 and more are rounded to the nearest 5** across the full range of unsigned 64-bit counts. 11 and 12 show as 10.
+  The largest count and the two below it all show as the largest count, which is a multiple of 5. Rounding reduces
+  precision but cannot rule out identification by comparing reports.
+
+A negative database count fails the report with the measure's name. Only a measured zero may produce zero. If a
+rounded result cannot be represented, the measure is null with a reason. The exact count is never a fallback.
 
 **A total and its parts (RD-4).** `show_parts` in the same file shows a total beside the parts it is made of. When a
 part is suppressed and the suppressed parts together count fewer than 11, the smallest part still shown is hidden too

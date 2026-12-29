@@ -48,7 +48,7 @@ pub const MEASURES: [(&str, &str); 6] = [
 ///
 /// # Errors
 ///
-/// A [`StoreError`] when the database cannot be read.
+/// A [`StoreError`] when a measure cannot be read or returns a negative count.
 pub async fn counts(db: impl Into<Db<'_>>) -> Result<Vec<(&'static str, u64)>, StoreError> {
     let mut conn = db
         .into()
@@ -62,7 +62,32 @@ pub async fn counts(db: impl Into<Db<'_>>) -> Result<Vec<(&'static str, u64)>, S
             .await
             .map_err(|e| db_err("aggregates", e))?;
         let n: i64 = row.try_get("n").map_err(|e| db_err("aggregates", e))?;
-        out.push((name, u64::try_from(n).unwrap_or(0)));
+        out.push((name, nonnegative_count(name, n)?));
     }
     Ok(out)
+}
+
+/// Only a measured zero may appear as zero in the report.
+fn nonnegative_count(name: &str, n: i64) -> Result<u64, StoreError> {
+    u64::try_from(n).map_err(|_| db_err("aggregates", format!("negative count for {name}")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_negative_count_cannot_be_reported_as_zero() {
+        for n in [i64::MIN, -1] {
+            assert!(matches!(
+                nonnegative_count("patients-on-record", n),
+                Err(StoreError::Db(message)) if message == "aggregates: negative count for patients-on-record"
+            ));
+        }
+        assert_eq!(nonnegative_count("x", 0).unwrap(), 0);
+        assert_eq!(
+            nonnegative_count("x", i64::MAX).unwrap(),
+            i64::MAX.unsigned_abs()
+        );
+    }
 }
