@@ -22,7 +22,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | Front-end version | 0.9.0 | `version` in the front-end `package.json` |
 | Migrations | 64 | files named `*.sql` in `migrations` |
 | Route registrations | 174 | `.add(` calls in `src/controllers/*.rs` |
-| Service tests | 1466 total, including 399 ignored by default | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
+| Service tests | 1467 total, including 399 ignored by default | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
 | Matcher tests | 168 total, including 0 ignored by default | the same patterns in the matcher |
 | Front-end unit tests (vitest) | 720 | `it(` / `test(` lines in `tests/unit` |
 | Front-end end-to-end tests (Playwright) | 233 | `test(` lines in `tests/e2e` |

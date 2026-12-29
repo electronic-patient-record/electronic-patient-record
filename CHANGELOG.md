@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Count each local date once in home blood pressure averages (OM-10, H-091)
+
+A clock change across midnight could make two dates count as four. Version 2 of `nice-ng136-home-blood-pressure` withholds the average in that case and drops every reading on the earliest usable reading's local date. The response and audit record identify the new version. Calculators remain off by default. **Not done** — no previous results were recomputed and the synthetic tests do not establish clinical validity.
+
 ## 2026-12-29 - Distinguish past matcher behaviour from current identity controls (AS-1, CQ-60, TT-1)
 
 Corrected the matcher version references in H-001 and H-047 and linked the service regression for a lone combining mark. H-001 now records that a merge requires a person. **Not done** — no change to likelihood, severity, review status or sign-off. No clinical assessment of the thresholds or the outstanding decision about differing identifier sets.

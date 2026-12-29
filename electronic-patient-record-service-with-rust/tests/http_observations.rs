@@ -926,7 +926,7 @@ async fn an_average_names_its_readings_and_refuses_one_it_cannot_use() {
         let r = ask(&ids).await;
         assert_eq!(r.status_code(), StatusCode::OK, "{}", r.text());
         let body = r.json::<Value>();
-        assert_eq!(body["rule"], "nice-ng136-home-blood-pressure@1");
+        assert_eq!(body["rule"], "nice-ng136-home-blood-pressure@2");
         assert_eq!(body["not_checked"], json!(["where-taken", "how-taken"]));
         let (s, d) = (&body["averages"][0], &body["averages"][1]);
         assert_eq!((&s["code"], &s["value"], &s["days"], &s["no_value"]), (&json!("8480-6"), &json!(136.0), &json!(4), &Value::Null));
@@ -980,6 +980,7 @@ async fn an_average_names_its_readings_and_refuses_one_it_cannot_use() {
         assert_eq!(rows.len(), 3);
         for row in rows {
             let d = row.get::<String, _>("d");
+            assert_eq!(serde_json::from_str::<Value>(&d).unwrap()["average"], "nice-ng136-home-blood-pressure@2");
             assert!(d.contains("\"readings\"") && !d.contains("130") && !d.contains("137") && !d.contains("141"), "{d}");
         }
     })

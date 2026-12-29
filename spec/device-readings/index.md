@@ -34,7 +34,10 @@ value, such as the average of a week of home blood pressure readings, carries ev
 2. **The rule and its version** (`id@version`), with where it comes from (OM-1's source attributes). A change to what a
    rule counts is a new version.
 3. **No value with a reason** when the readings fall on too few days (`too-few-days`), never a smaller average.
-4. **Days are the site's local days**, so a reading late in the evening falls on the day the patient lived it.
+4. **Days are distinct local dates in the site's zone.** Version 2 of `nice-ng136-home-blood-pressure` counts
+   each date once, even when a clock change crosses midnight and an earlier date appears again. The first day
+   is the date of the earliest usable reading by instant. Every reading on that date is discarded. The input
+   order does not change the answer. Version 1 counted consecutive runs of dates and could overcount days.
 
 The first rule is NICE NG136's home blood pressure monitoring: readings on at least 4 days, the first day's discarded,
 the mean of the rest ([NICE NG136, recommendations](https://www.nice.org.uk/guidance/NG136/chapter/Recommendations),

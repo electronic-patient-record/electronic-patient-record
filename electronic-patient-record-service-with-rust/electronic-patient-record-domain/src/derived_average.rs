@@ -55,7 +55,7 @@ impl AverageRule {
 pub fn nice_home_blood_pressure() -> AverageRule {
     AverageRule {
         id: "nice-ng136-home-blood-pressure",
-        version: "1",
+        version: "2",
         codes: &["8480-6", "8462-4"],
         min_days: 4,
         drop_first_day: true,
@@ -142,13 +142,15 @@ pub fn average(rule: &AverageRule, readings: &[Reading], zone: &TimeZone) -> Der
     }
     timed.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.id.cmp(&b.1.id)));
     let day = |at: jiff::Timestamp| at.to_zoned_datetime(zone.clone()).date();
-    let mut days: Vec<jiff::civil::Date> = timed.iter().map(|t| day(t.0)).collect();
-    days.dedup();
-    let first = days.first().copied();
+    // A clock change can repeat a date after another one has already begun.
+    let mut days = std::collections::BTreeSet::new();
+    let first = timed.first().map(|t| day(t.0));
     let mut used = Vec::new();
     let mut values = Vec::new();
     for (at, r, v) in &timed {
-        if rule.drop_first_day && Some(day(*at)) == first {
+        let date = day(*at);
+        days.insert(date);
+        if rule.drop_first_day && Some(date) == first {
             dropped.push((r.id.clone(), Dropped::FirstDay));
         } else {
             used.push(r.id.clone());
@@ -208,7 +210,7 @@ mod tests {
     fn the_rule_says_where_it_comes_from() {
         let rule = nice_home_blood_pressure();
         assert_eq!(rule.source.check(), Ok(()));
-        assert_eq!(rule.named(), "nice-ng136-home-blood-pressure@1");
+        assert_eq!(rule.named(), "nice-ng136-home-blood-pressure@2");
         assert_eq!(super::rule(rule.id), Some(rule.clone()));
         assert_eq!(super::rule("nice"), None, "no rule is guessed");
         for code in rule.codes {
@@ -283,6 +285,54 @@ mod tests {
                 .contains(&("garbled".into(), Dropped::TimeNotReadable))
         );
         assert!(d.dropped.contains(&("noise".into(), Dropped::NotFinite)));
+    }
+
+    #[test]
+    fn a_clock_change_across_midnight_cannot_supply_extra_days() {
+        // St John's clock went from 00:01 on 1 November back to 23:01 on 31 October.
+        let zone = TimeZone::get("America/St_Johns").unwrap();
+        let rule = nice_home_blood_pressure();
+        let mut readings = vec![
+            r("a", Some(180.0), "2009-11-01T02:29:00Z"),
+            r("b", Some(110.0), "2009-11-01T02:30:00Z"),
+            r("c", Some(190.0), "2009-11-01T02:36:00Z"),
+            r("d", Some(120.0), "2009-11-01T03:36:00Z"),
+        ];
+        let short = average(&rule, &readings, &zone);
+        assert_eq!(short.days, 2);
+        assert_eq!(short.value, None);
+        assert_eq!(short.no_value, Some(NoValue::TooFewDays));
+        assert_eq!(short.used, ["b", "d"]);
+        assert_eq!(
+            short.dropped,
+            [
+                ("a".into(), Dropped::FirstDay),
+                ("c".into(), Dropped::FirstDay)
+            ]
+        );
+
+        readings.push(r("e", Some(130.0), "2009-11-02T12:00:00Z"));
+        readings.push(r("f", Some(140.0), "2009-11-03T12:00:00Z"));
+        let enough = average(&rule, &readings, &zone);
+        assert_eq!(enough.days, 4);
+        assert_eq!(enough.used, ["b", "d", "e", "f"]);
+        assert_eq!(enough.value, Some(125.0));
+        readings.reverse();
+        assert_eq!(average(&rule, &readings, &zone), enough);
+
+        // When the earliest instant is just after midnight, the local calendar
+        // date that reappears later still belongs to that same first day.
+        readings.pop();
+        let later_start = average(&rule, &readings, &zone);
+        assert_eq!(later_start.days, 4);
+        assert_eq!(later_start.used, ["c", "e", "f"]);
+        assert_eq!(
+            later_start.dropped,
+            [
+                ("b".into(), Dropped::FirstDay),
+                ("d".into(), Dropped::FirstDay)
+            ]
+        );
     }
 
     #[test]
