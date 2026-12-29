@@ -31,7 +31,7 @@ made by hand: `git tag -s vX.Y.Z`.
 
 ## What you need
 
-A machine you trust, with: Rust 1.100.1 (`rust-toolchain.toml` pins it), Node 26 and pnpm 11, Podman with a machine of
+A machine you trust, with: Rust 1.101.0 (`rust-toolchain.toml` pins it), Node 26 and pnpm 11, Podman with a machine of
 about 16 GB or more (the API image needs it), `skopeo`, `cargo-deny`, `cargo-cyclonedx`, Python 3, a JDK 25 for the
 FHIR validator, and a clean clone at the tag. Set these once:
 

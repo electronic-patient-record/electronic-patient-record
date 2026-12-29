@@ -10,7 +10,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 out="${EPR_INPUTS_DIR:-$root/.cache/epr-inputs}"
 arch="${1:-$(uname -m)}"
 
-RUST_VERSION=1.100.1
+RUST_VERSION=1.101.0
 RUST_SHA256_X86_64=cf0d1dc00dbccc0bc63ec0bdb3da8bafe3e969cb3fbfa36dc5e6205467a50fea
 RUST_SHA256_AARCH64=480fe52727ce7372f0b2597c24e462bb3f25d1dc534a05c3e003cf7254e69153
 CARGO_AUDITABLE_VERSION=0.7.8
