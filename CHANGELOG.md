@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Harden `SuspicionRaise` and `AskingNowSection` with idempotency and visit/version guards (QA-15, RS-1, RF-10, HO-6, CQ-6, AD-24, H-043, H-054, H-087)
+
+`SuspicionRaise` now sends an `Idempotency-Key`, latches `"Now"` in `SentNow` across retries, resets on patient or referral change, and drops late replies after unmount. `AskingNowSection` now resets drafts and `SentNow` on patient change, binds entered-in-error confirmation to `{ id, version }` (closing on refresh or version change), and drops late write replies after leaving. Also aligned the UI spec's suspicion point-of-suspicion time-zone note with `XP-18`. Added `tests/unit/suspicion-raise.test.ts` and `tests/unit/asking-now-section.test.ts`. **Not done / not verified** — no service code changed, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.
+
 ## 2026-12-29 - Harden admin review, feed, and referral-queue pages with component tests (QA-15, EC-11, IH-8, PC-2, H-043, H-044, H-046, H-079)
 
 `/admin/break-glass` and `/admin/feed` now send an `Idempotency-Key` when submitting a review or resolving a refused HL7 message (`/admin/break-glass` also closes the form on `403 already_written` and disables switching grants while submitting). All three admin queues (`/admin/break-glass`, `/admin/feed`, `/admin/referral-queue`) now guard list/detail reads with request tickets, close open entries removed by a reload, and discard late write replies after unmount without issuing extra reads. Added `tests/unit/admin-break-glass.test.ts`, `tests/unit/admin-feed.test.ts`, and `tests/unit/admin-referral-queue.test.ts`. **Not done / not verified** — no service code changed, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.

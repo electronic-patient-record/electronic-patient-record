@@ -67,8 +67,35 @@
   // "Now" as first sent under this key, kept while the answer is not known (HO-6).
   const sentNow = new SentNow();
 
-  let marking = $state<string | null>(null);
+  let marking = $state<{ id: string; version: number } | null>(null);
   let why = $state("");
+  let visit = 0;
+
+  function clear() {
+    offered =
+      language =
+      helpedBy =
+      refused =
+      accepted =
+      withWhom =
+      at =
+      atInstant =
+      by =
+        "";
+    atNow = false;
+    risks =
+      benefits =
+      alternatives =
+      mayChange =
+      inPrivate =
+      written =
+      signed =
+      witnessed =
+        "";
+    leaving = false;
+    sentNow.drop("at");
+    idempotencyKey = newIdempotencyKey();
+  }
 
   async function load() {
     const forId = patientId;
@@ -79,14 +106,44 @@
     if (res.status === 200 && res.body) {
       loaded = res.body;
       loadProblem = null;
+      if (
+        marking &&
+        !res.body.records.some(
+          (r) =>
+            r.state !== "entered-in-error" &&
+            r.id === marking?.id &&
+            r.version === marking?.version,
+        )
+      ) {
+        marking = null;
+        why = "";
+      }
     } else if (res.status === 403) {
       loaded = null;
       loadProblem = null;
+      marking = null;
+      why = "";
     } else {
       loaded = null;
       loadProblem = TEXT.anUnreadable;
+      marking = null;
+      why = "";
     }
   }
+
+  const forPatient = $derived(patientId);
+  $effect(() => {
+    void forPatient;
+    visit++;
+    clear();
+    marking = null;
+    why = "";
+    message = null;
+    return () => {
+      visit++;
+      ticket++;
+    };
+  });
 
   $effect(() => {
     void patientId;
@@ -94,6 +151,8 @@
     loaded = null;
     loadProblem = null;
     unseen = false;
+    marking = null;
+    why = "";
     void load();
   });
 
@@ -167,39 +226,22 @@
       at: atNow ? sentNow.at("at") : when.at,
       by: by.trim(),
     };
+    const atVisit = visit;
+    const forId = patientId;
     const res = await call(
       "POST",
-      `/api/patients/${patientId}/asking-now`,
+      `/api/patients/${forId}/asking-now`,
       { asked },
       undefined,
       { idempotencyKey },
     );
+    if (atVisit !== visit) return;
     sentNow.answered(res.status, res.body);
     await handle(res, (m) => (message = m), {
       ok: {
         say: TEXT.rfSaved,
         then: async () => {
-          offered =
-            language =
-            helpedBy =
-            refused =
-            accepted =
-            withWhom =
-            at =
-            by =
-              "";
-          atNow = false;
-          risks =
-            benefits =
-            alternatives =
-            mayChange =
-            inPrivate =
-            written =
-            signed =
-            witnessed =
-              "";
-          leaving = false;
-          idempotencyKey = newIdempotencyKey();
+          clear();
           await load();
         },
       },
@@ -214,11 +256,14 @@
         message = TEXT.rfWhyNeeded;
         return;
       }
+      const atVisit = visit;
+      const forId = patientId;
       const res = await call(
         "POST",
-        `/api/patients/${patientId}/asking-now/${r.id}/entered-in-error`,
+        `/api/patients/${forId}/asking-now/${r.id}/entered-in-error`,
         { expected_version: r.version, reason: why.trim() },
       );
+      if (atVisit !== visit) return;
       await handle(res, (m) => (message = m), {
         ok: {
           say: TEXT.rfSaved,
@@ -316,14 +361,14 @@
                 <button
                   type="button"
                   onclick={() => {
-                    marking = r.id;
+                    marking = { id: r.id, version: r.version };
                     why = "";
                     message = null;
                   }}
                 >
                   {TEXT.rfError}
                 </button>
-                {#if marking === r.id}
+                {#if marking?.id === r.id && marking.version === r.version}
                   <form onsubmit={(e) => markError(e, r)}>
                     <label for="an-why">{TEXT.rfErrorWhy}</label>
                     <input id="an-why" bind:value={why} autocomplete="off" />

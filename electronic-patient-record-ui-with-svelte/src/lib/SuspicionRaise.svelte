@@ -7,6 +7,7 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { call } from "./api.js";
   import { handle, type WriteMessage } from "./answers.js";
+  import { newIdempotencyKey, SentNow } from "./idempotency.js";
   import {
     EMPTY_FORM,
     buildSuspicion,
@@ -33,13 +34,34 @@
   } = $props();
 
   const busy = new Busy();
+  const sentNow = new SentNow();
   let f = $state<RaiseForm>({ ...EMPTY_FORM, factors: [] });
   let message = $state<WriteMessage | null>(null);
+  let idempotencyKey = newIdempotencyKey();
+  let visit = 0;
   const chosen = $derived(pathways.find((p) => p.id === f.pathway));
   const id = (name: string) => `raise-${name}-${referralId}`;
 
+  function clear() {
+    f = { ...EMPTY_FORM, factors: [] };
+    sentNow.drop("point");
+    idempotencyKey = newIdempotencyKey();
+  }
+
+  const targetKey = $derived(`${patientId}:${referralId}`);
+  $effect(() => {
+    void targetKey;
+    visit++;
+    clear();
+    message = null;
+    return () => {
+      visit++;
+    };
+  });
+
   async function send(event: SubmitEvent) {
     event.preventDefault();
+    if (!f.pointNow) sentNow.drop("point");
     const built = buildSuspicion(f, pathways, entryZone);
     if (built.problems.length > 0) {
       message = TEXT.raiseMissing.replace(
@@ -49,15 +71,32 @@
       if (built.time) message += ` ${built.time}`;
       return;
     }
+    const body =
+      f.pointNow && built.body
+        ? { ...built.body, point_of_suspicion: sentNow.at("point") }
+        : built.body;
     await busy.run(async () => {
       message = null;
+      const at = visit;
+      const forPatient = patientId;
+      const forReferral = referralId;
       const res = await call(
         "POST",
-        `/api/patients/${patientId}/referrals/${referralId}/suspicion`,
-        built.body,
+        `/api/patients/${forPatient}/referrals/${forReferral}/suspicion`,
+        body,
+        undefined,
+        { idempotencyKey },
       );
+      if (at !== visit) return;
+      sentNow.answered(res.status, res.body);
       await handle(res, (m) => (message = m), {
-        ok: { say: TEXT.raiseDone, then: done },
+        ok: {
+          say: TEXT.raiseDone,
+          then: () => {
+            clear();
+            done();
+          },
+        },
         conflict: { say: TEXT.referralChanged, then: done },
       });
     });
