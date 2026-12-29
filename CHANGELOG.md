@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Harden `/patients/compare` and `WatchListSection` visit/version lifecycle (QA-15, ID-2, WL-6, CQ-6, AD-24, H-001, H-055)
+
+`/patients/compare` now guards in-flight comparisons with request tickets and unmount cleanup so late replies are discarded. `WatchListSection` now resets drafts when switching patients, binds open end forms to `{ id, version }` (closing them on refresh, conflict, or version change), and drops late write replies after leaving without extra audited reads. Added `tests/unit/compare-page.test.ts` and `tests/unit/watch-list-section.test.ts`. **Not done / not verified** — submitted writes are not aborted on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.
+
 ## 2026-12-29 - Harden `ImplantsSection` and `AdjustmentsSection` visit/version lifecycle (QA-15, OM-8, PA-6, CQ-6, AD-24, H-048, H-092)
 
 `ImplantsSection` now resets drafts and rotates `Idempotency-Key` when switching patients, binds open removal and entered-in-error forms to `{ id, version }` (closing them on refresh or version change), and drops late write replies after leaving without extra audited reads. `AdjustmentsSection` now binds open review/end forms to `{ id, version }` (closing them on version change or conflict) and guards writes against patient switches and unmount. Added `tests/unit/implants-section.test.ts` and `tests/unit/adjustments-section.test.ts`. **Not done / not verified** — submitted writes are not aborted on the server, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.

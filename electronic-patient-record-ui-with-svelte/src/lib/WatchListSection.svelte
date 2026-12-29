@@ -46,23 +46,62 @@
   let lateWhen = $state("");
   let lateInstant = $state("");
   let lateSource = $state<LateSource>("downtime");
-  let ending = $state<string | null>(null);
+  let ending = $state<{ id: string; version: number } | null>(null);
   let endReason = $state("");
   let message = $state<WriteMessage | null>(null);
 
   let ticket = 0;
+  let visit = 0;
+  let forPatient: string | null = null;
+
+  function clear() {
+    reason = until = lateWhen = lateInstant = "";
+    late = false;
+    lateSource = "downtime";
+    ending = null;
+    endReason = "";
+    message = null;
+  }
+
   async function load() {
     const mine = ++ticket;
     const forId = patientId;
     const loaded = await loadWatchList(forId);
-    if (mine === ticket && forId === patientId) res = loaded;
+    if (mine === ticket && forId === patientId) {
+      res = loaded;
+      if (
+        ending &&
+        !(
+          loaded.status === 200 &&
+          loaded.entries?.some(
+            (e) =>
+              e.id === ending!.id &&
+              e.version === ending!.version &&
+              (e.state === "active" || e.state === "lapsed"),
+          )
+        )
+      ) {
+        ending = null;
+        endReason = "";
+      }
+    }
   }
   $effect(() => {
-    void patientId;
+    const id = patientId;
     void refresh;
+    if (forPatient !== id) {
+      visit++;
+      forPatient = id;
+      clear();
+    }
     res = null;
     ending = null;
+    endReason = "";
     void load();
+  });
+  $effect(() => () => {
+    visit++;
+    ticket++;
   });
 
   async function add(event: SubmitEvent) {
@@ -81,11 +120,14 @@
     }
     await busy.run(async () => {
       message = null;
+      const atVisit = visit;
+      const forId = patientId;
       const r = await call(
         "POST",
-        `/api/patients/${patientId}/watch-list`,
+        `/api/patients/${forId}/watch-list`,
         built.body,
       );
+      if (atVisit !== visit) return;
       await handle(r, (m) => (message = m), {
         ok: {
           say: TEXT.watchAdded,
@@ -109,11 +151,13 @@
     }
     await busy.run(async () => {
       message = null;
-      const r = await call(
-        "PUT",
-        `/api/patients/${patientId}/watch-list/${e.id}`,
-        { expected_version: e.version, end_reason: endReason.trim() },
-      );
+      const atVisit = visit;
+      const forId = patientId;
+      const r = await call("PUT", `/api/patients/${forId}/watch-list/${e.id}`, {
+        expected_version: e.version,
+        end_reason: endReason.trim(),
+      });
+      if (atVisit !== visit) return;
       if (r.status === 404) {
         message = TEXT.watchNotOwner;
         return;
@@ -127,7 +171,14 @@
             await load();
           },
         },
-        conflict: { say: TEXT.referralChanged, then: load },
+        conflict: {
+          say: TEXT.referralChanged,
+          then: async () => {
+            ending = null;
+            endReason = "";
+            await load();
+          },
+        },
       });
     });
   }
@@ -168,7 +219,7 @@
               <p>{TEXT.watchEndReason}: {e.end_reason}</p>
             {/if}
             {#if e.state === "active" || e.state === "lapsed"}
-              {#if ending === e.id}
+              {#if ending?.id === e.id && ending.version === e.version}
                 <form onsubmit={(ev) => end(e, ev)} novalidate>
                   <label for="watch-end-{e.id}">{TEXT.watchEndLabel}</label>
                   <input
@@ -186,7 +237,7 @@
                   type="button"
                   disabled={busy.on}
                   onclick={() => {
-                    ending = e.id;
+                    ending = { id: e.id, version: e.version };
                     endReason = "";
                     message = null;
                   }}

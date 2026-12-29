@@ -21,6 +21,12 @@
   });
 
   const busy = new Busy();
+  let ticket = 0;
+  let alive = true;
+  $effect(() => () => {
+    alive = false;
+    ticket++;
+  });
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
@@ -31,7 +37,9 @@
     failed = false;
     signInRequired = false;
     forbidden = false;
+    const mine = ++ticket;
     const res = await comparePatients(patient(a), patient(b));
+    if (!alive || mine !== ticket) return;
     if (res.status === 401) {
       signInRequired = true;
       result = null;
