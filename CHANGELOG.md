@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Include UI hooks, layouts and server routes in coverage (QA-15, AD-45)
+
+Vitest measured 5,016/9,104 production lines across 174 TypeScript and Svelte files (55.10% rounded). The ten newly counted application TypeScript files accounted for 59/103. The report checks every file and reconciles the counts with Vitest before identifying the largest gaps. Existing group floors are unchanged. **Not measured** — browser coverage and mobile coverage. Three optional UI tests were skipped locally.
+
 ## 2026-12-29 - Report mapped Rust production lines separately (QA-15, AD-45)
 
 The matcher and service gates still enforce LLVM's inclusive floors. They also count distinct mapped source lines, exclude test targets and recognised inline test items, reject remapped or repeated sources and list files without line mappings. The local matcher gate measured 993/999 production lines (99.40%) and 1,182/1,201 inclusive lines (98.42%). LLVM supplied no line mappings for `src/lib.rs` or `src/patient.rs`. **Not verified** — no fresh service coverage figure or hosted CI result. Unmapped code remains unmeasured and the floors are unchanged.

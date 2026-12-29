@@ -52,7 +52,8 @@ export default defineConfig({
     globals: true,
     coverage: {
       provider: "v8",
-      include: ["src/lib/**/*.ts", "src/**/*.svelte"],
+      include: ["src/**/*.ts", "src/**/*.svelte"],
+      exclude: ["src/**/*.d.ts"],
       reporter: ["text-summary", "lcov", "json-summary"],
       // Keep the existing TypeScript floors independent of the component and route figures (AD-45).
       thresholds: {

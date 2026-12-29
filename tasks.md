@@ -2164,10 +2164,12 @@ with criterion 0.8.2 (the latest); coverage used `cargo-llvm-cov`.
   sources, name files without line mappings and rank the largest gaps (2026-12-29). The matcher reached
   993/999 mapped production lines (99.40%) locally. LLVM supplied no mappings for `lib.rs` or `patient.rs`.
   The six uncovered lines include checked arithmetic and string boundary guards.
-  [UI coverage](CHANGELOG.md#2026-12-25---separate-library-component-and-route-coverage-ad-45) distinguishes
-  library, component and route code.
+  [UI unit coverage](electronic-patient-record-ui-with-svelte/spec/index.md#unit-coverage-ad-45) now includes all 174 TypeScript and
+  Svelte sources. The first complete local run (2026-12-29) covered 5,016/9,104 lines (55.10%),
+  including 59/103 lines across the ten previously omitted application TypeScript files. The largest
+  gaps were the access page, My record, layout, emergency access and vital signs.
   **Remaining** — measure the service and domain together on a fresh database with kache bypassed,
-  verify the figures in CI and establish production-only figures for the UI and both mobile apps.
+  verify the figures in CI, cover more UI behaviour and measure both mobile apps.
   Keep reachable lines in the denominator and exclude test files and inline test items. Record any gaps
   from the TLS and Java validator cases and keep their ordinary tests. Target uncovered behaviour,
   including failed writes and audit failures.

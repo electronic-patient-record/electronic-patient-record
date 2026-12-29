@@ -382,6 +382,12 @@ into (CQ-51). A merge the API refuses as not the same person shows "These do not
 
 ## Unit coverage (AD-45)
 
-The UI unit gate with `--coverage` reports library TypeScript, Svelte components and Svelte routes separately.
-Every Svelte source file must appear, including files that no unit test loads. The library retains its own
-98% line and 94% branch floors. The initial line floors are 50% for library components and 25% for routes. The Svelte figures describe Vitest only. Browser tests do not contribute.
+The UI unit gate with `--coverage` reports all production TypeScript and Svelte lines under `src/` (QA-15).
+Count each source once, including files that no unit test loads. Exclude declarations (`*.d.ts`), test targets
+outside `src/` and generated output. Report library TypeScript separately from application TypeScript (hooks,
+environment definitions, layouts and server routes). Keep Svelte components and Svelte routes separate too.
+Show the combined totals and the five largest gaps by missed lines, breaking ties by path.
+
+Reject missing, remapped or unexpected file rows, invalid counts and any disagreement with the report totals.
+The library retains its own 98% line and 94% branch floors. The line floors remain 50% for library components
+and 25% for Svelte routes. This is Vitest coverage only. Browser tests do not contribute.
