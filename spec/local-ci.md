@@ -13,6 +13,9 @@ locally first with GitHub as a second, independent witness, and what that does a
 | 2 | Fifteen jobs behind one required check, `ci-ok`; a clean x86-64 Linux machine each time | GitHub Actions on `ubuntu-latest` | `.github/workflows/ci.yml` |
 | 3 | The release build on a version tag (see "Releases" below) | GitHub Actions | `.github/workflows/release.yml` |
 
+The pre-commit hook must select the same checks for a matching path anywhere in the staged list, including
+when the list exceeds a pipe buffer and the shell has `pipefail` enabled. A failed check blocks the commit.
+
 **Releases (CQ-57).** A tag `vX.Y.Z` stops unless the newest `ci-ok` check on that commit succeeded. There are two images, the API and
 the clinician UI (CQ-22, `…/electronic-patient-record-ui`), and all that follows is done for both. **Each platform is built and
 started on a machine of its own (LC-28):** `scripts/release-platform.sh build` puts the image in a registry on that runner, starts

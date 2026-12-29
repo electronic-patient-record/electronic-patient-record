@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Keep pre-commit checks on long staged lists
+
+An early path match could give the list writer a broken pipe. With `pipefail` enabled the hook then skipped the required check. The regression test puts a UI path first, adds 50,000 other paths and verifies a failed lint blocks the commit. **Not verified** — the large-list test uses stub commands and does not stage 50,001 files in a real repository.
+
 ## 2026-12-29 - Separate unfinished tasks from historical status notes (CQ-29)
 
 Reconciled the registration, duplicate, consent, HL7 and checked arithmetic tasks with their changelogs and current specs. Corrected the service spec's account of FHIR Patient paging and when the total is present. **Not done** — other long task entries still need review. No task was closed by this edit and the one-million-patient search target remains unmeasured.
