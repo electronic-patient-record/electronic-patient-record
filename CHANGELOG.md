@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Distinguish past matcher behaviour from current identity controls (AS-1, CQ-60, TT-1)
+
+Corrected the matcher version references in H-001 and H-047 and linked the service regression for a lone combining mark. H-001 now records that a merge requires a person. **Not done** — no change to likelihood, severity, review status or sign-off. No clinical assessment of the thresholds or the outstanding decision about differing identifier sets.
+
 ## 2026-12-29 - Isolate the competing export workers in the database suite (AD-43, LC-24)
 
 The audit-refusal test queues a legitimate export. With both tests in the same half of the suite, two workers could then take two jobs. The claim test now shares the candidate-recall fixture for creating a separate migrated database and still requires exactly one claim. **Not changed** — production queue behaviour, expiry and audit logic are untouched. No production worker was exercised.
