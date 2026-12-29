@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Account for Rust standard library lines in local coverage (QA-15, AD-45)
+
+LLVM attributed six lines to the active compiler's thread-local implementation. The reporter now lists those sources separately and keeps them in the inclusive total of 55,723/57,390 lines (97.10%). The service and domain covered 35,528/36,867 mapped production lines (96.37%) on a fresh database. LLVM supplied no line mappings for either crate's `src/lib.rs` or the service's `src/interop/mod.rs`. Floors are unchanged. **Not verified** — hosted CI and mobile coverage. The seven Java validator tests passed separately outside the coverage run.
+
 ## 2026-12-29 - Check the shared layout from server data to rendered warnings (QA-15, H-101, H-051, CQ-73)
 
 Tests now render the shared layout, check the environment notice in English and Welsh, follow the English link target and exercise both choices when a language change would lose a draft. The spec records the existing trimming of surrounding whitespace in the environment name. **Not done** — no production behaviour changed, no translation was reviewed and these tests use simulated navigation.

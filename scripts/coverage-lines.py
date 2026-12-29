@@ -2,8 +2,11 @@
 """Validate LLVM's per-file LCOV totals before reporting coverage and gaps."""
 
 import argparse
+from functools import cache
+import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 from rust_source import TEST_ITEM
@@ -11,8 +14,23 @@ from rust_source import TEST_ITEM
 CRATES = (Path("."), Path("electronic-patient-record-domain"))
 
 
-def is_production(path):
+@cache
+def rust_library():
+    """Use the active compiler's source tree, never a suffix from an LCOV path."""
+    compiler = os.environ.get("RUSTC") or "rustc"
+    sysroot = Path(subprocess.check_output([compiler, "--print", "sysroot"], text=True).strip())
+    if not sysroot.is_absolute():
+        raise ValueError("invalid Rust sysroot")
+    return (sysroot / "lib/rustlib/src/rust/library").resolve()
+
+
+def is_production(source, root):
     """Classify known Rust targets without dropping unfamiliar sources."""
+    if not source.is_relative_to(root):
+        if source.suffix == ".rs" and source.is_relative_to(rust_library()):
+            return False
+        raise ValueError(f"source outside workspace: {source}")
+    path = source.relative_to(root)
     for crate in CRATES:
         if path.is_relative_to(crate / "src"):
             return True
@@ -53,8 +71,6 @@ def read_totals(lines, production=None):
             source = Path(value).resolve()
             if source in files:
                 raise ValueError(f"repeated source at line {number}")
-            if production is not None and not source.is_relative_to(root):
-                raise ValueError(f"source outside workspace at line {number}: {source}")
         elif field == "DA" and production is not None:
             match = re.fullmatch(r"([0-9]+),([0-9]+)(?:,[^,]+)?", value)
             if source is None or not match or not int(match[1]):
@@ -71,10 +87,11 @@ def read_totals(lines, production=None):
             if source is None or len(counts) != 2 or counts["LH"] > counts["LF"]:
                 raise ValueError(f"invalid file totals at line {number}")
             files[source] = (counts["LH"], counts["LF"])
-            if production is not None and is_production(source.relative_to(root)):
+            if production is not None:
+                include = is_production(source, root)
                 if counts["LF"] and not mapped:
                     raise ValueError(f"missing DA for {source}")
-                if mapped:
+                if include and mapped:
                     production[source] = production_totals(source, mapped)
             source = None
             counts.clear()
@@ -109,12 +126,17 @@ if __name__ == "__main__":
     parser.add_argument("--production", action="store_true", help="also count mapped Rust production lines")
     production = {} if parser.parse_args().production else None
     try:
-        report(read_totals(sys.stdin, production))
+        files = read_totals(sys.stdin, production)
+        report(files)
         if production is not None:
+            root = Path.cwd()
+            for path in sorted(files):
+                if not path.is_relative_to(root):
+                    print(f"Rust library (inclusive only): {path.relative_to(rust_library())}")
             report(production, "Production source lines (DA)", "Uncovered production lines")
             for crate in CRATES:
                 for path in sorted((crate / "src").rglob("*.rs")):
                     if path.resolve() not in production:
                         print(f"No mapped lines: {path}")
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(f"Invalid LCOV line totals: {error}")

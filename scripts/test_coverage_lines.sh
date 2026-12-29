@@ -94,6 +94,22 @@ grep -Fx 'Uncovered production lines: 1 src/lib.rs' out
 grep -Fx 'Uncovered production lines: 1 electronic-patient-record-domain/src/lib.rs' out
 grep -Fx 'No mapped lines: src/types.rs' out
 
+# Rust can attribute thread-local code to std in the compiler's own sysroot.
+cat >test-rustc <<'EOF'
+#!/bin/sh
+set -eu
+test "$*" = "--print sysroot"
+echo /example/toolchain
+EOF
+chmod +x test-rustc
+export RUSTC="$work/test-rustc"
+std=/example/toolchain/lib/rustlib/src/rust/library/std/src/sys/thread_local/native/mod.rs
+printf 'SF:%s\nDA:7,2\nLH:1\nLF:1\nend_of_record\n' "$std" >>fixture
+production >out
+grep -Fx 'LCOV lines (LH/LF) 5/7 (71.43%)' out
+grep -Fx 'Production source lines (DA) 1/3 (33.33%)' out
+grep -Fx 'Rust library (inclusive only): std/src/sys/thread_local/native/mod.rs' out
+
 reject_production() {
   printf '%b' "$1" >fixture
   if production >out 2>err; then echo "accepted invalid source lines: $1" >&2; exit 1; fi
@@ -102,6 +118,13 @@ reject_production() {
 }
 record='SF:src/lib.rs\nDA:1,0\nLF:1\nLH:0\nend_of_record\n'
 reject_production "$record" 'no production lines for .*electronic-patient-record-domain/src'
+reject_production "SF:$std\nLF:1\nLH:2\nend_of_record\n" 'invalid file totals'
+reject_production "SF:$std\nLF:1\nLH:1\nend_of_record\n" 'missing DA'
+reject_production "SF:tests/setup.rs\nLF:1\nLH:1\nend_of_record\n" 'missing DA'
+reject_production "SF:$std\nDA:7,1\nLF:1\nLH:1\nend_of_record\nSF:$std\n" 'repeated source'
+reject_production "SF:${std%.rs}.txt\nLF:1\nLH:1\nend_of_record\n" 'outside'
+reject_production "SF:/remapped$std\nLF:1\nLH:1\nend_of_record\n" 'outside'
+reject_production "SF:/example/toolchain/src/lib.rs\nLF:1\nLH:1\nend_of_record\n" 'outside'
 reject_production "${record}SF:other/src/lib.rs\nDA:1,1\nLF:1\nLH:1\nend_of_record\n" 'unknown source'
 reject_production "${record}SF:/src/src/lib.rs\nDA:1,1\nLF:1\nLH:1\nend_of_record\n" 'outside'
 reject_production 'SF:src/lib.rs\nLF:1\nLH:0\nend_of_record\n' 'missing DA'

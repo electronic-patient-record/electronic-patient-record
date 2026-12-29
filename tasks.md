@@ -2175,8 +2175,12 @@ with criterion 0.8.2 (the latest); coverage used `cargo-llvm-cov`.
   and layout regressions, all 1,059 tests passed locally with temporary Redis and line coverage
   reached 5,302/9,139 (58.02%). The largest gaps are now the access page, My record, emergency
   access, assessments and refusals. Browser runs are separate.
-  **Remaining** — measure the service and domain together on a fresh database with kache bypassed,
-  verify the figures in CI, cover more UI behaviour and measure both mobile apps.
+  The service and domain covered 35,528/36,867 mapped production lines (96.37%) on a fresh
+  PostgreSQL 19 database with kache bypassed (2026-12-29). The service covered 30,557/31,858
+  (95.92%) and the domain 4,971/5,009 (99.24%). The largest gaps were the FHIR controller
+  (94 lines), ADT feed (47) and patient store (38). The run included the TLS tests. The seven
+  Java validator tests passed separately and contributed no coverage data.
+  **Remaining** — verify the figures in CI, cover more UI behaviour and measure both mobile apps.
   Keep reachable lines in the denominator and exclude test files and inline test items. Record any gaps
   from the TLS and Java validator cases and keep their ordinary tests. Target uncovered behaviour,
   including failed writes and audit failures.

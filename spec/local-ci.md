@@ -197,8 +197,13 @@ and count it as hit when its execution count is positive. Include zero-hit lines
 items after test modules. Exclude test targets, benchmarks, examples, fuzz targets and only the
 top-level `#[cfg(test)]` items recognised by the checked-arithmetic gate. Reject repeated lines,
 out-of-range lines, unfamiliar test items, missing line data, a crate with no mapped production
-lines and sources outside the checkout (including remapped copies). List source files without line
-mappings so that omissions are visible.
+lines and sources outside the checkout (including remapped copies). LLVM can attribute expanded code
+to the Rust standard library. Only external Rust sources under the active compiler's
+`$(rustc --print sysroot)/lib/rustlib/src/rust/library/` qualify for that exception. Validate those
+records, retain them in the inclusive totals and list them separately from application code.
+In production reporting mode every record with a positive `LF` must contain line data, including
+records for the Rust library and test targets.
+List project files without line mappings so that omissions are visible.
 Report the five largest production gaps separately. This measures mapped lines only. Uninstrumented
 code cannot be assessed from LCOV. The existing inclusive LLVM floors and totals still apply.
 
