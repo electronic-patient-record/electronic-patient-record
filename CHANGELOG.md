@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-29 - Count ignored Rust tests within the reported totals (CQ-29)
+
+The generated status now shows how many of the source test attributes are ignored by default. The service total includes database tests and the separate FHIR validator tests. A fixture checks both crates, domain tests and stale output. The generator also stops before writing if the hazard counts fail or the generation markers are ambiguous. **Not verified** — these counts do not show which tests ran or whether macros generate additional cases.
+
 ## 2026-12-29 - Reconcile the SQL census after combining holder queries (QA-9)
 
 The exact count in the patient store fell from seven to six. The shared lookup selects fixed column lists and fixed merge conditions, and binds the identifier keys and the limit. The census still requires an exact count for every file. **Not verified** — this review covered the changed query and its callers. The census alone cannot detect a change inside an existing query.

@@ -42,7 +42,15 @@ generate() {
   vitest=$(count_ts '^[[:space:]]*(it|test)(\.each)?[(`]' "$UI/tests/unit")
   playwright=$(count_ts '^[[:space:]]*test(\.each)?\(' "$UI/tests/e2e")
   locales=$(awk '/^export const LOCALES = \[/{f=1;next} f&&/\] as const/{exit} f&&/"/{n++} END{print n+0}' "$UI/src/lib/locales.ts")
-  set -- $(python3 scripts/check-hazard-log.py --counts .)
+  counts=$(python3 scripts/check-hazard-log.py --counts .)
+  if ! printf '%s\n' "$counts" | awk 'NF != 4 || NR != 1 { exit 1 }
+    { for (i = 1; i <= NF; i++) if ($i !~ /^[0-9]+$/) exit 1 }'; then
+    echo "expected four hazard counts" >&2
+    exit 2
+  fi
+  read -r hazards open reviewed named <<EOF
+$counts
+EOF
   ui_version=$(sed -n 's/^  "version": *"\([^"]*\)".*/\1/p' "$UI/package.json" | sed -n 1p)
 
   echo "$START"
@@ -58,11 +66,11 @@ generate() {
   echo "| Front-end version | $ui_version | \`version\` in the front-end \`package.json\` |"
   echo "| Migrations | $migrations | files named \`*.sql\` in \`migrations\` |"
   echo "| Route registrations | $routes | \`.add(\` calls in \`src/controllers/*.rs\` |"
-  echo "| Service tests | $svc_tests, plus $svc_ignored \`#[ignore]\`d (database gated) | \`#[test]\` and \`#[tokio::test]\` lines; \`#[ignore]\` lines |"
-  echo "| Matcher tests | $mat_tests, plus $mat_ignored \`#[ignore]\`d | the same patterns in the matcher |"
+  echo "| Service tests | $svc_tests total, including $svc_ignored ignored by default | \`#[test]\` and \`#[tokio::test]\` lines; \`#[ignore]\` lines |"
+  echo "| Matcher tests | $mat_tests total, including $mat_ignored ignored by default | the same patterns in the matcher |"
   echo "| Front-end unit tests (vitest) | $vitest | \`it(\` / \`test(\` lines in \`tests/unit\` |"
   echo "| Front-end end-to-end tests (Playwright) | $playwright | \`test(\` lines in \`tests/e2e\` |"
-  echo "| Hazards | $1, of which $2 open and $3 accepted or closed; $4 name a test | \`scripts/check-hazard-log.py --counts\` |"
+  echo "| Hazards | $hazards, of which $open open and $reviewed accepted or closed. $named name a test | \`scripts/check-hazard-log.py --counts\` |"
   echo "| Locales | $locales | entries of \`LOCALES\` in \`src/lib/locales.ts\` |"
   echo
   echo "**Task boxes in [\`tasks.md\`](../tasks.md)** (ticked / open, by prefix):"
@@ -105,7 +113,14 @@ splice() { # <status file> <block file> -> stdout
     !skip { print }' "$1"
 }
 
-grep -qF "$START" "$STATUS" && grep -qF "$END" "$STATUS" || { echo "markers missing in $STATUS" >&2; exit 2; }
+if ! awk -v s="$START" -v e="$END" '
+  $0 == s { first = NR; starts++ }
+  $0 == e { last = NR; ends++ }
+  END { exit !(starts == 1 && ends == 1 && first < last) }
+' "$STATUS"; then
+  echo "expected one ordered pair of generation markers in $STATUS" >&2
+  exit 2
+fi
 # Every prefix used by a task box must be counted, or its boxes silently go missing from the totals.
 unknown=$(grep -oE '^- \[[ x]\] \*\*[A-Z]+-[0-9]' "$TASKS" | sed -E 's/.*\*\*([A-Z]+)-.*/\1/' | sort -u |
   grep -vxF -e "$(echo "$PREFIXES" | tr ' ' '\n')" || true)

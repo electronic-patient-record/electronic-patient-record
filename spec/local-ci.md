@@ -43,6 +43,11 @@ the attested digest, and a failure after it leaves tags with no GitHub release.
 Measured 2026-11-04 (one run and the last 200 statuses; the 30-day table is task LC-1): about 40 job-minutes and 11 to 16 minutes by the clock per push; 143 success, 14 failure, 39 cancelled. The repository is public, so
 standard hosted minutes are free; the cost is waiting.
 
+**Test counts (CQ-29).** In the [implementation status](14-implementation-status.md), the Rust totals include
+tests ignored by default. The service total includes the domain, the PostgreSQL tests and the separate FHIR
+validator tests. The generator counts test attributes in source. It does not establish that those tests ran.
+A failed or malformed hazard count and missing, duplicated or reversed generation markers must leave the previous page intact.
+
 ## Baseline, measured 2026-11-04 (LC-1)
 
 `python3 scripts/ci-baseline.py --runs 200 --job-runs 40` (reads with `gh`; changes nothing). 197 completed runs on `main`, 2026-10-23 to 2026-11-04 (11.9 days, **16.5 runs a day**).
