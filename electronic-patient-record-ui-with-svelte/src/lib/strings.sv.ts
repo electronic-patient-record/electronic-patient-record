@@ -272,6 +272,8 @@ export const SV: Strings = {
   stayFailed:
     "Det gick inte: servern svarade inte. Det du har skrivit finns kvar. Försök igen.",
   signIn: "Logga in",
+  signInUnavailable:
+    "Det går inte att logga in just nu. Försök igen om en stund.",
   searchTitle: "Hitta en patient",
   searchHint:
     "Ange minst ett av efternamn, födelsedatum eller nationellt hälsonummer. Efternamnet matchar början av namnet.",

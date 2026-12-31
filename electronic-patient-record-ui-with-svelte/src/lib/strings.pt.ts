@@ -273,6 +273,8 @@ export const PT: Strings = {
   stayFailed:
     "Não funcionou: o servidor não respondeu. O que escreveu continua aqui. Tente novamente.",
   signIn: "Entrar",
+  signInUnavailable:
+    "Não é possível entrar no momento. Tente novamente em instantes.",
   searchTitle: "Encontrar um paciente",
   searchHint:
     "Insira pelo menos um destes: sobrenome, data de nascimento ou número nacional de saúde. O sobrenome corresponde ao início do nome.",

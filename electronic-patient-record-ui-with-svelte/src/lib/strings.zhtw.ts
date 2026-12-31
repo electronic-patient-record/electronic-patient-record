@@ -244,6 +244,7 @@ export const ZH_TW: Strings = {
   staySignedIn: "保持登入",
   stayFailed: "未成功：伺服器沒有回應。您輸入的內容仍在此處。請重試。",
   signIn: "登入",
+  signInUnavailable: "目前無法登入。請稍後再試。",
   searchTitle: "查詢患者",
   searchHint:
     "請至少輸入姓氏、出生日期或國家健康號碼之一。姓氏匹配姓名的開頭部分。",

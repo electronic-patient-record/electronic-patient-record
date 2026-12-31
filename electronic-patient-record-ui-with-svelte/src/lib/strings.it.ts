@@ -271,6 +271,7 @@ export const IT: Strings = {
   stayFailed:
     "Non ha funzionato: il server non ha risposto. Ciò che ha scritto è ancora qui. Riprovi.",
   signIn: "Accedi",
+  signInUnavailable: "Al momento non è possibile accedere. Riprovi tra poco.",
   searchTitle: "Trova un paziente",
   searchHint:
     "Inserisci almeno uno tra cognome, data di nascita o numero sanitario nazionale. Il cognome corrisponde all'inizio del nome.",

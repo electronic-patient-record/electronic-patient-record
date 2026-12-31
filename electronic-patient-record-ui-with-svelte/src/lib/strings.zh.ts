@@ -258,6 +258,7 @@ export const ZH: Strings = {
   staySignedIn: "保持登录",
   stayFailed: "未成功：服务器没有响应。您输入的内容仍在此处。请重试。",
   signIn: "登录",
+  signInUnavailable: "目前无法登录。请稍后再试。",
   searchTitle: "查找患者",
   searchHint:
     "请至少输入姓氏、出生日期或国家健康号码之一。姓氏匹配姓名的开头部分。",

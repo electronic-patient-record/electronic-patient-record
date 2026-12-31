@@ -273,6 +273,7 @@ export const KO: Strings = {
   stayFailed:
     "실패했습니다. 서버가 응답하지 않았습니다. 입력한 내용은 그대로 있습니다. 다시 시도하십시오.",
   signIn: "로그인",
+  signInUnavailable: "지금은 로그인할 수 없습니다. 잠시 후 다시 시도하세요.",
   searchTitle: "환자 찾기",
   searchHint:
     "성, 생년월일, 국민건강번호 중 하나 이상을 입력하십시오. 성은 이름의 앞부분과 일치합니다.",

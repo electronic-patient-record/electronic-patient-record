@@ -271,6 +271,8 @@ export const SW: Strings = {
   stayFailed:
     "Haikufanikiwa: seva haikujibu. Ulichoandika bado kipo hapa. Jaribu tena.",
   signIn: "Ingia",
+  signInUnavailable:
+    "Kuingia hakupatikani kwa sasa. Jaribu tena baada ya muda mfupi.",
   searchTitle: "Tafuta mgonjwa",
   searchHint:
     "Weka angalau moja kati ya jina la ukoo, tarehe ya kuzaliwa au nambari ya taifa ya afya. Jina la ukoo hulinganishwa na mwanzo wa jina.",

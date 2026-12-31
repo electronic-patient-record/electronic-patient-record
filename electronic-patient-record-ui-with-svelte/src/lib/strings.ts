@@ -254,6 +254,7 @@ export const STRINGS = {
   stayFailed:
     "That did not work: the server did not answer. What you typed is still here. Try again.",
   signIn: "Sign in",
+  signInUnavailable: "Sign-in is not available just now. Try again shortly.",
   searchTitle: "Find a patient",
   searchHint:
     "Enter at least one of family name, birth date or national health number. The family name matches the start of the name.",

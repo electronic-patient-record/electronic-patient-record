@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-31 - A failed sign-in says why in the log (RV-61)
+
+A failed sign-in now logs the class of the error and its cause, without tokens. A session store failure answers 503, sign-in is not available, and no longer blames the identity provider.
+
+**Not done / not verified** — the callback still answers 400 and gives the browser no reason. The new message is machine translated and unreviewed. Not run with a real identity provider or Redis.
+
 ## 2026-12-31 - A form that closes because somebody else changed the entry says why (RV-62)
 
 Adaptations and needs, refusals of treatment, team tasks, emergency access reviews, refused feed messages and unmatched referral replies now say why an open form closed, and keep any saved or not-known message beside it.

@@ -276,6 +276,8 @@ export const FR: Strings = {
   stayFailed:
     "Cela n’a pas fonctionné : le serveur n’a pas répondu. Ce que vous avez saisi est toujours là. Réessayez.",
   signIn: "Se connecter",
+  signInUnavailable:
+    "La connexion n’est pas disponible pour le moment. Réessayez dans quelques instants.",
   searchTitle: "Rechercher un patient",
   searchHint:
     "Saisissez au moins l'un des éléments suivants : nom de famille, date de naissance ou numéro national de santé. Le nom de famille correspond au début du nom.",

@@ -30,7 +30,11 @@ cross-subproject contract.
   empty, `.`, `..`, `%` or backslash segment. The browser holds no token.
 - **Sign-in (SE-9)**: with `EPR_OIDC_ISSUER` set, `/auth/login` starts the authorization code flow with PKCE (S256, state, nonce)
   against the Keycloak realm; `/auth/callback` checks the state and the ID token's issuer, audience and nonce, and creates a
-  session with a fresh random id; `/auth/logout` (POST, same-origin only) ends it here and at Keycloak. The browser holds only the
+  session with a fresh random id; `/auth/logout` (POST, same-origin only) ends it here and at Keycloak. **A failed sign-in
+  says why in the log (RV-61)**, as one line: the class of the error and of its causes, the UI's own words, and an OAuth or
+  system error code of the expected shape; never the message of any other error, which may quote a token. A session store
+  that does not answer, or is full, makes `/auth/login` answer 503 "Sign-in is not available just now", not 502 "The
+  identity provider is not reachable"; `/auth/callback` still tells the browser no reason (400). The browser holds only the
   `httpOnly`, `SameSite=Lax` cookie `epr_session` (`__Host-epr_session` over HTTPS); tokens stay in the server's in-memory store
   (`src/lib/session.ts`). The proxy adds `Authorization: Bearer`, refreshes within 30 s of expiry, and answers 401 when there is no
   live session. Idle limit 900 s and absolute limit 28800 s (`EPR_SESSION_IDLE_SECONDS`, `EPR_SESSION_ABSOLUTE_SECONDS`). A

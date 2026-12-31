@@ -270,6 +270,8 @@ export const DA: Strings = {
   stayFailed:
     "Det lykkedes ikke: Serveren svarede ikke. Det, du har skrevet, er her stadig. Prøv igen.",
   signIn: "Log ind",
+  signInUnavailable:
+    "Det er ikke muligt at logge ind lige nu. Prøv igen om lidt.",
   searchTitle: "Find en patient",
   searchHint:
     "Indtast mindst ét af efternavn, fødselsdato eller nationalt sundhedsnummer. Efternavnet matcher begyndelsen af navnet.",

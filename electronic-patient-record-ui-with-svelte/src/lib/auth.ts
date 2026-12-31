@@ -32,6 +32,45 @@ export class AuthError extends Error {
 /** The provider could not be reached or answered badly: the session is kept and the caller may retry. */
 export class AuthUnavailableError extends Error {}
 
+/** The session store did not answer, or is full: not the identity provider's failure (RV-61). */
+export class SessionStoreError extends AuthUnavailableError {}
+
+async function inStore<T>(work: () => Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (e) {
+    throw new SessionStoreError("the session store did not answer or is full", {
+      cause: e,
+    });
+  }
+}
+
+/** The shapes of an OAuth error code and of a system one: what may be copied into the log. */
+const PROVIDER_CODE = /^[a-z_]{1,64}$/;
+const SYSTEM_CODE = /^[A-Z0-9_]{1,64}$/;
+
+/**
+ * Why a sign-in failed, for the log (RV-61): the class of the error and of what caused it, this file's own words, and the
+ * codes. Never the message of anything else: a parse error quotes what it was given, which may be a token.
+ */
+export function failureSummary(failure: unknown): string {
+  const parts: string[] = [];
+  for (let e = failure; e instanceof Error && parts.length < 5; e = e.cause) {
+    if (e instanceof AuthError) {
+      const code = e.code && PROVIDER_CODE.test(e.code) ? ` (${e.code})` : "";
+      parts.push(`AuthError: ${e.message}${code}`);
+    } else if (e instanceof SessionStoreError) {
+      parts.push(`SessionStoreError: ${e.message}`);
+    } else {
+      // A timeout or an abort is a DOMException, told apart by its name.
+      const kind = e instanceof DOMException ? e.name : e.constructor.name;
+      const code = "code" in e && typeof e.code === "string" ? e.code : "";
+      parts.push(SYSTEM_CODE.test(code) ? `${kind} [${code}]` : kind);
+    }
+  }
+  return parts.join("; caused by ") || typeof failure;
+}
+
 /** Refresh the access token when it has less than this long to live. */
 export const REFRESH_MARGIN_SECONDS = 30;
 const TIMEOUT_MS = 10_000;
@@ -85,12 +124,14 @@ export class Auth {
     const verifier = randomToken(48);
     const state = randomToken();
     const nonce = randomToken();
-    const loginId = await this.store.beginLogin({
-      state,
-      nonce,
-      verifier,
-      returnTo: safeReturnTo(returnTo),
-    });
+    const loginId = await inStore(() =>
+      this.store.beginLogin({
+        state,
+        nonce,
+        verifier,
+        returnTo: safeReturnTo(returnTo),
+      }),
+    );
     const url = authorizeUrl(this.config, endpoints, {
       state,
       nonce,
@@ -104,10 +145,13 @@ export class Auth {
     loginId: string | undefined,
     params: { code: string | null; state: string | null; error: string | null },
   ): Promise<{ session: Session; returnTo: string }> {
-    const attempt = await this.store.takeLogin(loginId); // single use, even on failure
+    const attempt = await inStore(() => this.store.takeLogin(loginId)); // single use, even on failure
     if (!attempt) throw new AuthError("no sign-in in progress");
     if (params.error)
-      throw new AuthError("the identity provider refused the sign-in");
+      throw new AuthError(
+        "the identity provider refused the sign-in",
+        params.error,
+      );
     if (!params.code || !params.state || params.state !== attempt.state)
       throw new AuthError("state mismatch");
 
@@ -126,14 +170,16 @@ export class Auth {
     });
     if (problem) throw new AuthError(problem);
 
-    const session = await this.store.create({
-      accessToken: token.access_token,
-      refreshToken: token.refresh_token ?? null,
-      idToken: token.id_token ?? null,
-      accessExpiresAt: this.now() + token.expires_in,
-      subject: String(claims!.sub),
-      name: typeof claims!.name === "string" ? claims!.name : null,
-    });
+    const session = await inStore(() =>
+      this.store.create({
+        accessToken: token.access_token,
+        refreshToken: token.refresh_token ?? null,
+        idToken: token.id_token ?? null,
+        accessExpiresAt: this.now() + token.expires_in,
+        subject: String(claims!.sub),
+        name: typeof claims!.name === "string" ? claims!.name : null,
+      }),
+    );
     return { session, returnTo: attempt.returnTo };
   }
 
@@ -143,11 +189,7 @@ export class Auth {
 
   /** The session as stored now; reading it for a refresh is not activity. */
   private async stored(id: string): Promise<Session | null> {
-    try {
-      return await this.store.get(id, { activity: false });
-    } catch (e) {
-      throw new AuthUnavailableError("session store unavailable", { cause: e });
-    }
+    return inStore(() => this.store.get(id, { activity: false }));
   }
 
   /**

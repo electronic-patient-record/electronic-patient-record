@@ -275,6 +275,8 @@ export const DE: Strings = {
   stayFailed:
     "Das hat nicht geklappt: Der Server hat nicht geantwortet. Ihre Eingaben sind noch da. Versuchen Sie es erneut.",
   signIn: "Anmelden",
+  signInUnavailable:
+    "Die Anmeldung ist gerade nicht möglich. Versuchen Sie es in Kürze noch einmal.",
   searchTitle: "Patientin oder Patienten finden",
   searchHint:
     "Geben Sie mindestens eines von Familienname, Geburtsdatum oder nationaler Gesundheitsnummer ein. Der Familienname passt auf den Anfang des Namens.",

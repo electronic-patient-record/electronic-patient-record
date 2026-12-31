@@ -274,6 +274,8 @@ export const ES: Strings = {
   stayFailed:
     "No ha funcionado: el servidor no respondió. Lo que ha escrito sigue aquí. Inténtelo de nuevo.",
   signIn: "Iniciar sesión",
+  signInUnavailable:
+    "No se puede iniciar sesión en este momento. Inténtelo de nuevo en unos instantes.",
   searchTitle: "Buscar a un paciente",
   searchHint:
     "Introduzca al menos uno de estos datos: apellidos, fecha de nacimiento o número nacional de salud. Los apellidos coinciden con el inicio del nombre.",

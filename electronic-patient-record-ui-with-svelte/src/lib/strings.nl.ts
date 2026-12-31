@@ -274,6 +274,8 @@ export const NL: Strings = {
   stayFailed:
     "Dat is niet gelukt: de server gaf geen antwoord. Wat u hebt getypt, staat er nog. Probeer het opnieuw.",
   signIn: "Inloggen",
+  signInUnavailable:
+    "Aanmelden is nu niet mogelijk. Probeer het zo meteen opnieuw.",
   searchTitle: "Zoek een patiënt",
   searchHint:
     "Voer ten minste één van achternaam, geboortedatum of nationaal gezondheidsnummer in. De achternaam komt overeen met het begin van de naam.",

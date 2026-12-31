@@ -272,6 +272,7 @@ export const VI: Strings = {
   stayFailed:
     "Không thực hiện được: máy chủ không trả lời. Nội dung quý vị đã nhập vẫn còn ở đây. Hãy thử lại.",
   signIn: "Đăng nhập",
+  signInUnavailable: "Hiện chưa thể đăng nhập. Vui lòng thử lại sau ít phút.",
   searchTitle: "Tìm một bệnh nhân",
   searchHint:
     "Hãy nhập ít nhất một trong họ, ngày sinh hoặc mã số y tế quốc gia. Họ khớp với phần đầu của tên.",

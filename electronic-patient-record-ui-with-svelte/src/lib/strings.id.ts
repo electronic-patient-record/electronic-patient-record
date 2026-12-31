@@ -277,6 +277,7 @@ export const ID: Strings = {
   stayFailed:
     "Tidak berhasil: server tidak menjawab. Yang Anda ketik masih ada di sini. Coba lagi.",
   signIn: "Masuk",
+  signInUnavailable: "Masuk sedang tidak tersedia. Coba lagi sebentar lagi.",
   searchTitle: "Cari pasien",
   searchHint:
     "Masukkan setidaknya satu dari nama keluarga, tanggal lahir, atau nomor kesehatan nasional. Nama keluarga dicocokkan dengan awal nama.",

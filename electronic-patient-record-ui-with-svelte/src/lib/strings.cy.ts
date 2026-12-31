@@ -287,6 +287,8 @@ export const CY: Strings = {
   stayFailed:
     "Ni weithiodd hynny: ni atebodd y gweinydd. Mae'r hyn a deipiwyd gennych yma o hyd. Rhowch gynnig arall arni.",
   signIn: "Mewngofnodi",
+  signInUnavailable:
+    "Nid yw mewngofnodi ar gael ar hyn o bryd. Rhowch gynnig arall arni cyn hir.",
   searchTitle: "Dod o hyd i glaf",
   searchHint:
     "Rhowch o leiaf un o'r canlynol: cyfenw, dyddiad geni neu rif iechyd cenedlaethol. Mae'r cyfenw yn cyfateb i ddechrau'r enw.",

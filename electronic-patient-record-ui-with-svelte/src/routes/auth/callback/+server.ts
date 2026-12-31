@@ -6,6 +6,7 @@ import {
   LOGIN_COOKIE,
   SESSION_COOKIE,
 } from "#lib/auth-instance.js";
+import { failureSummary } from "#lib/auth.js";
 import { localizePath } from "#lib/locales.js";
 import { forwardedProto } from "#lib/forwarded-proto.js";
 import { insecureCookieAllowed } from "#lib/insecure-cookie.js";
@@ -32,7 +33,8 @@ export const GET: RequestHandler = async ({ url, cookies, request }) => {
       state: url.searchParams.get("state"),
       error: url.searchParams.get("error"),
     });
-  } catch {
+  } catch (e) {
+    console.error(`sign-in failed: ${failureSummary(e)}`);
     // The reason is deliberately not shown: it could help an attacker.
     error(400, "Sign-in failed. Close this window and try again.");
   }
