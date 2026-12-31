@@ -137,11 +137,11 @@
 
   async function statementNow(noneKnown: boolean) {
     message = null;
+    // No reason: the "why" box belongs to the form that adds an allergy (AD-61).
     await done(
       await call("PUT", `/api/patients/${patientId}/allergy-statement`, {
         none_known: noneKnown,
         expected_version: data?.statement?.version ?? 0,
-        reason: why.trim() || undefined,
       }),
     );
   }

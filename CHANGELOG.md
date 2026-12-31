@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-31 - "No known allergies" sends no reason from the add form (AD-61, H-018)
+
+Stating or withdrawing "no known allergies" no longer sends the text typed in the why box of the form that adds an allergy.
+
+**Not done / not verified** — the statement has no reason box of its own, so it is now always sent without one. Hazard row H-018 is not reviewed by a Clinical Safety Officer.
+
 ## 2026-12-31 - "Now" is kept until an answer settles the key (AD-60, H-087)
 
 After a lost answer, a 401, a plain 403, a 404, a 429 or a reused-key refusal no longer releases the minute first sent as "Now".
