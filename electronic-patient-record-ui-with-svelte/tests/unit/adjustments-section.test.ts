@@ -190,6 +190,36 @@ describe("AdjustmentsSection (PA-6, CQ-6, AD-24, H-048)", () => {
     expect(onchange).toHaveBeenCalledTimes(3);
   });
 
+  it("says nothing about somebody else when the list only could not be read, or the patient changes (RV-62)", async () => {
+    const load = (status: number, version: number) => ({
+      status,
+      adjustments:
+        status === 200
+          ? [storedAdjustment({ id: "adj-1", version })]
+          : ([] as StoredAdjustment[]),
+    });
+    const onchange = vi.fn();
+    const { rerender } = render(AdjustmentsSection, {
+      patientId: "p-1",
+      load: load(200, 1),
+      onchange,
+    });
+    const open = () =>
+      fireEvent.click(
+        screen.getByRole("button", { name: TEXT.adjustmentReview }),
+      );
+    await open();
+    await rerender({ patientId: "p-1", load: load(500, 1), onchange });
+    expect(screen.queryByText(TEXT.rfChanged)).toBeNull();
+    await rerender({ patientId: "p-1", load: load(200, 1), onchange });
+    await open();
+    await rerender({ patientId: "p-2", load: load(200, 2), onchange });
+    expect(
+      screen.queryByRole("button", { name: TEXT.adjustmentConfirmReview }),
+    ).toBeNull();
+    expect(screen.queryByText(TEXT.rfChanged)).toBeNull();
+  });
+
   it("closes version-bound change form when version bumps and drops late writes after patient switch (CQ-6, AD-24)", async () => {
     const onchange = vi.fn();
     const putDeferred = deferred<Response>();
@@ -222,6 +252,8 @@ describe("AdjustmentsSection (PA-6, CQ-6, AD-24, H-048)", () => {
     expect(
       screen.queryByRole("button", { name: TEXT.adjustmentConfirmReview }),
     ).toBeNull();
+    // RV-62: and the page says why, since what was typed has gone with it.
+    expect(screen.getByText(TEXT.rfChanged)).toBeTruthy();
 
     // Start a write on p-1, switch to p-2 before reply -> late reply must not call onchange.
     await fireEvent.click(

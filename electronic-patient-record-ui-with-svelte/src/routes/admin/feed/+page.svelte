@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
-  import { handle, type WriteMessage } from "#lib/answers.js";
+  import { closedBecause, handle, type WriteMessage } from "#lib/answers.js";
   import {
     headline,
     OUTCOMES,
@@ -67,7 +67,10 @@
       limit = res.body.limit;
       more = res.body.more ?? open.length >= limit;
       siteZone = res.body.site_time_zone ?? undefined;
-      if (shown && !open.some((r) => r.id === shown?.id)) shown = null;
+      if (shown && !open.some((r) => r.id === shown?.id)) {
+        shown = null;
+        message = closedBecause(message, TEXT.feedAlready);
+      }
       void refreshFeedCount();
     } else {
       open = null;

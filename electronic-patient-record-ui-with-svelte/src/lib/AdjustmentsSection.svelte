@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   // What a person needs in order to use care (PA-6, H-048): record one, check it with them, end it. The
   // service decides who may and refuses what it must; this says so in words. An ended need stays in the
   // history. Who acts is the token.
   import { Busy } from "#lib/busy.svelte.js";
   import { call } from "./api.js";
-  import { handle, type WriteMessage } from "./answers.js";
+  import { closedBecause, handle, type WriteMessage } from "./answers.js";
   import {
     CATALOGUE,
     CATEGORIES,
@@ -88,6 +89,12 @@
       open = null;
       reason = "";
       reviewBy = "";
+      // A list that could not be read says so itself: that is not somebody else's change (RV-62).
+      if (load?.status === 200)
+        message = closedBecause(
+          untrack(() => message),
+          TEXT.rfChanged,
+        );
     }
   });
 

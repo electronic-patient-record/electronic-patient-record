@@ -8,7 +8,12 @@
   } from "#lib/break-glass.js";
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
-  import { handle, written, type WriteMessage } from "#lib/answers.js";
+  import {
+    closedBecause,
+    handle,
+    written,
+    type WriteMessage,
+  } from "#lib/answers.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import { siteWhenText } from "#lib/access-log.js";
   import { TEXT } from "#lib/i18n.js";
@@ -51,7 +56,10 @@
       limit = res.body.limit ?? 50;
       more = res.body.more ?? grants.length >= limit;
       siteZone = res.body.site_time_zone ?? undefined;
-      if (open && !grants.some((g) => g.id === open)) start(null);
+      if (open && !grants.some((g) => g.id === open)) {
+        start(null);
+        message = closedBecause(message, TEXT.glassAlready);
+      }
     } else {
       grants = null;
       start(null);

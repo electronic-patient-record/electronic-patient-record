@@ -47,6 +47,21 @@ export const written = (status: number, body: unknown): boolean =>
   (status === 200 && readable(body)) || created(status, body);
 
 /**
+ * What to say when a reload takes away a form that was open, because somebody else changed the entry it was on (RV-62).
+ * Beside the word that a write was done, or that it is not known whether it was, and never instead of it: losing
+ * either would have it sent again.
+ */
+export function closedBecause(
+  now: WriteMessage | null,
+  changed: string,
+): string {
+  if (now && typeof now !== "string") return `${now.text} ${changed}`;
+  if (now === TEXT.saveUnknown || now === TEXT.keyReused)
+    return `${now} ${changed}`;
+  return changed;
+}
+
+/**
  * Say what came of a write, and run what follows from it. True when the write was done.
  *
  * A conflict (409) is said only when the page has words for it. The service's own reasons are shown for a 422 and for

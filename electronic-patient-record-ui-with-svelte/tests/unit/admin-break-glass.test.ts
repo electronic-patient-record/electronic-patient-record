@@ -149,6 +149,24 @@ describe("/admin/break-glass review page (QA-15, EC-11, H-079, H-043)", () => {
     ).toBeTruthy();
   });
 
+  it("says why the form closed when somebody else reviewed it and the list is read again (RV-62)", async () => {
+    render(BreakGlassAdmin);
+    await screen.findByText(STRINGS.glassOverdue);
+    await fireEvent.click(
+      screen.getByRole("button", { name: STRINGS.glassReview }),
+    );
+    await fireEvent.input(screen.getByLabelText(STRINGS.glassNote), {
+      target: { value: "half written" },
+    });
+    listResponse = () =>
+      json(200, { grants: [], limit: 50, more: false, site_time_zone: "UTC" });
+    await fireEvent.click(
+      screen.getByRole("button", { name: STRINGS.dataReadAgain }),
+    );
+    expect(await screen.findByText(STRINGS.glassAlready)).toBeTruthy();
+    expect(screen.queryByLabelText(STRINGS.glassNote)).toBeNull();
+  });
+
   it("sends Idempotency-Key across retries, closes on confirmed retry or 409, and drops post-unmount writes", async () => {
     const view = render(BreakGlassAdmin);
     await screen.findByText(STRINGS.glassOverdue);

@@ -2,7 +2,7 @@
   import { untrack } from "svelte";
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
-  import { handle, type WriteMessage } from "#lib/answers.js";
+  import { closedBecause, handle, type WriteMessage } from "#lib/answers.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import {
     overdue,
@@ -78,6 +78,7 @@
         closing = null;
         reason = "";
         reasonError = null;
+        message = closedBecause(message, TEXT.tkChanged);
       }
     } else {
       items = null;

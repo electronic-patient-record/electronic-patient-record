@@ -95,6 +95,20 @@ describe("/admin/referral-queue page (QA-15, PC-2, H-044, H-043)", () => {
     expect(screen.queryByText("Clinic letter attached")).toBeNull();
   });
 
+  it("says why the form closed when somebody else dealt with the entry and the list is read again (RV-62)", async () => {
+    render(ReferralQueueAdmin);
+    await fireEvent.click(
+      await screen.findByRole("button", { name: STRINGS.rqShow }),
+    );
+    await screen.findByRole("button", { name: STRINGS.rqClear });
+    listResponse = () => json(200, { entries: [], limit: 50, more: false });
+    await fireEvent.click(
+      screen.getByRole("button", { name: STRINGS.dataReadAgain }),
+    );
+    expect(await screen.findByText(STRINGS.rqAlready)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: STRINGS.rqClear })).toBeNull();
+  });
+
   it("validates hand-match referral id and reason, retries with Idempotency-Key, and drops post-unmount clears", async () => {
     const view = render(ReferralQueueAdmin);
     await screen.findByText(/No referral matches REF-99/);

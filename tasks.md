@@ -2926,7 +2926,7 @@ RV-54. Hazard ids are the ones a task touches; no hazard row is changed until it
 - [ ] **RV-59 (P2, S, clinical) — A critical range cannot contradict the reference range.** Also compare each critical bound with the opposite reference bound.
 - [ ] **RV-60 (P2, S, clinical) — Refuse a birth date in the future.** Allow one day for time zones.
 - [ ] **RV-61 (P2, S) — Log why a sign-in failed.** Log the error class without tokens, and do not blame the identity provider for a session store failure.
-- [ ] **RV-62 (P2, S) — Say why an open form closed.** Show the "changed" message when someone else changes the entry.
+- [x] **RV-62 (P2, S) — Say why an open form closed.** Show the "changed" message when someone else changes the entry. **Done 2026-12-31.** The changed message is shown where a form can close without the reader writing. **Not verified** live; other sections are unchanged after the reader's own writes.
 - [x] **RV-63 (P2, S, H-050) — Confirm a signature when the reload fails.** Say it was signed and that the list could not be refreshed. **Done 2026-12-31.** The page says the sign-off was recorded when the reload fails. **Not verified** live; the translations are unreviewed.
 - [ ] **RV-64 (P2, S) — Renamed files count in the CI and hook path filters.** Use `git diff --no-renames`.
 - [ ] **RV-65 (P2, S) — A failed classifier fails CI.** `pipefail`, and `ci-ok` requires each `changes` output.

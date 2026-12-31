@@ -181,6 +181,8 @@ describe("RefusalSection (QA-15, RF-5, RF-7, CQ-6, AD-24, H-075, H-076)", () => 
     expect(
       screen.queryByRole("button", { name: STRINGS.rfSaveChange }),
     ).toBeNull();
+    // RV-62: and the page says why, since what was typed has gone with it.
+    expect(screen.getByText(STRINGS.rfChanged)).toBeTruthy();
 
     // Resolve non-withdrawal doubt -> "It stands after all".
     await fireEvent.click(

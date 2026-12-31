@@ -128,6 +128,8 @@ describe("/tasks page (QA-15, TL-3, AD-24, RV-17, H-059)", () => {
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: STRINGS.tkSave })).toBeNull(),
     );
+    // RV-62: and the page says why, since what was typed has gone with it.
+    expect(screen.getByText(STRINGS.tkChanged)).toBeTruthy();
 
     // Open on v2, fail with 503 (keeps key), retry and receive 403 already_written (RV-17) -> confirms closed.
     await fireEvent.click(

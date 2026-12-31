@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  closedBecause,
   created,
   handle,
   type WriteMessage,
@@ -61,6 +62,18 @@ describe("what a page does with the answer to a write (CQ-32)", () => {
     expect(created(201, null)).toBe(false);
     expect(created(201, {})).toBe(true);
     expect(created(403, { already_written: true })).toBe(true);
+  });
+
+  it("adds why a form closed to the word that a write was done, or may have been (RV-62)", () => {
+    expect(closedBecause(null, "Changed.")).toBe("Changed.");
+    expect(closedBecause("Say why.", "Changed.")).toBe("Changed.");
+    expect(closedBecause({ kind: "saved", text: "Saved." }, "Changed.")).toBe(
+      "Saved. Changed.",
+    );
+    expect(closedBecause(TEXT.saveUnknown, "Changed.")).toBe(
+      `${TEXT.saveUnknown} Changed.`,
+    );
+    expect(closedBecause("Changed.", "Changed.")).toBe("Changed.");
   });
 
   it("says who changed it first when the page has words for that, and a failed request when not", async () => {

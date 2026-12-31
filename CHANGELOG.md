@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-31 - A form that closes because somebody else changed the entry says why (RV-62)
+
+Adaptations and needs, refusals of treatment, team tasks, emergency access reviews, refused feed messages and unmatched referral replies now say why an open form closed, and keep any saved or not-known message beside it.
+
+**Not done / not verified** — other sections still say nothing when a reload after the reader's own write closes a form on another entry. Not run against a live service; hazard row H-048 is not reviewed by a Clinical Safety Officer.
+
 ## 2026-12-31 - A sign-off is confirmed when the list cannot be read again (RV-63, H-050)
 
 When a result was signed off and the list that follows could not be read, the page now says that the sign-off was recorded and to read the list again before relying on it.

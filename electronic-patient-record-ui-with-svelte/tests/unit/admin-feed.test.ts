@@ -120,6 +120,22 @@ describe("/admin/feed page (QA-15, IH-8, H-046, H-043)", () => {
     expect(screen.queryByText(/PID\|1\|\|9434765919/)).toBeNull();
   });
 
+  it("says why the form closed when somebody else dealt with the entry and the list is read again (RV-62)", async () => {
+    render(FeedAdmin);
+    await fireEvent.click(
+      await screen.findByRole("button", { name: STRINGS.feedShow }),
+    );
+    await screen.findByRole("button", { name: STRINGS.feedClose });
+    listResponse = () => json(200, { refusals: [], limit: 50, more: false });
+    await fireEvent.click(
+      screen.getByRole("button", { name: STRINGS.dataReadAgain }),
+    );
+    expect(await screen.findByText(STRINGS.feedAlready)).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: STRINGS.feedClose }),
+    ).toBeNull();
+  });
+
   it("validates blank reason, sends Idempotency-Key on resolve, handles 409, and drops post-unmount resolves", async () => {
     const view = render(FeedAdmin);
     await screen.findByText(/Missing family name/);

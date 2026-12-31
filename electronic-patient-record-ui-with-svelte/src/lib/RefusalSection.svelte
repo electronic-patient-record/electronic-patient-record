@@ -1,11 +1,12 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { Busy } from "#lib/busy.svelte.js";
   // Record a refusal of treatment (RF-7, "recording one"; UNREVIEWED wording). It starts with the person's own words; every
   // yes-or-no allows "not known", and one button marks each question not yet answered as not known, so a form is never
   // stuck and nothing is guessed. Nothing here says whether the refusal is valid or whether the person may be treated.
   // Shown only to a role that may read refusals; the API refuses one that may not record.
   import { call } from "./api.js";
-  import { handle, type WriteMessage } from "./answers.js";
+  import { closedBecause, handle, type WriteMessage } from "./answers.js";
   import { newIdempotencyKey } from "./idempotency.js";
   import type {
     Kind,
@@ -137,6 +138,12 @@
       )
     ) {
       changing = null;
+      // No list is not somebody else's change (RV-62).
+      if (data)
+        message = closedBecause(
+          untrack(() => message),
+          TEXT.rfChanged,
+        );
     }
   });
 
