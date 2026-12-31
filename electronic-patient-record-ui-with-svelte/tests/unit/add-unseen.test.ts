@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AddPage from "../../src/routes/patients/add/+page.svelte";
 import { setDefaultPurpose } from "../../src/lib/api";
 import { STRINGS } from "../../src/lib/strings";
+import { repliesHandled } from "./late.js";
 
 // DR-20, H-107, H-108: adding to the record of a patient whom no search finds. Only the network is replaced.
 vi.mock("$app/state", () => ({
@@ -242,8 +243,13 @@ describe("adding to a record that the reader may not see", () => {
     await press(STRINGS.rfRecord);
     await waitFor(() => expect(finishWrite).toBeTruthy());
 
-    left = true;
     await press(STRINGS.auAnother);
+    // The same patient again, so that the page has someone whose lists a late reply could read once more.
+    await check();
+    await screen.findByText(STRINGS.auMatch);
+    await screen.findByLabelText(STRINGS.rfWhat);
+    await repliesHandled();
+    left = true;
     finishWrite(
       new Response(
         JSON.stringify({
@@ -254,7 +260,7 @@ describe("adding to a record that the reader may not see", () => {
         { status: 201 },
       ),
     );
-    await new Promise((r) => setTimeout(r, 0));
+    await repliesHandled();
     expect(getsAfterAnother).toBe(0);
   });
 });

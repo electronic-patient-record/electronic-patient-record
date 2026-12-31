@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { firstSentence, TEXT } from "#lib/i18n.js";
 import ReferralsPage from "../../src/routes/referrals/+page.svelte";
+import { repliesHandled } from "./late.js";
 
 vi.mock("$app/state", () => ({
   page: {
@@ -165,8 +166,7 @@ describe("/referrals worklist page (PC-2, PC-3, RS-3, CQ-6, H-044)", () => {
     unmount();
 
     ackDeferred.resolve(json(200, { acknowledged: true }));
-    await Promise.resolve();
-    await Promise.resolve();
+    await repliesHandled();
     expect(worklistGets).toBe(beforeUnmount);
   });
 });

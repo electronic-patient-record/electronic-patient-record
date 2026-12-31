@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { TEXT } from "#lib/i18n.js";
 import RelativeHistorySection from "#lib/RelativeHistorySection.svelte";
+import { repliesHandled } from "./late.js";
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -225,8 +226,7 @@ describe("RelativeHistorySection (EH-3, CQ-6, AD-24, H-067)", () => {
     // Close the section before POST resolves -> late reply must not fire load().
     await fireEvent.click(screen.getByRole("button", { name: TEXT.rhOpen }));
     postDeferred.resolve(json(201, { id: "rh-late", version: 1 }));
-    await Promise.resolve();
-    await Promise.resolve();
+    await repliesHandled();
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(screen.queryByText(TEXT.rfSaved)).toBeNull();
     unmount();

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/svelte";
 import { TEXT } from "#lib/i18n.js";
 import SuspicionView from "#lib/SuspicionView.svelte";
+import { repliesHandled } from "./late.js";
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -256,8 +257,7 @@ describe("SuspicionView (RS-1..7, CQ-6, H-054)", () => {
         outcomes_in_error: [],
       }),
     );
-    await Promise.resolve();
-    await Promise.resolve();
+    await repliesHandled();
     expect(screen.queryByText(/Stale condition/)).toBeNull();
     unmount();
   });

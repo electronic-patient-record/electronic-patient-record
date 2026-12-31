@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { TEXT } from "#lib/i18n.js";
 import PatientsPage from "../../src/routes/patients/+page.svelte";
+import { repliesHandled, watched } from "./late.js";
+import { searchPatients } from "#lib/patient.js";
 
 vi.mock("$app/state", () => ({
   page: {
@@ -11,6 +13,11 @@ vi.mock("$app/state", () => ({
     url: new URL("http://x/en-001/patients"),
   },
 }));
+
+vi.mock("#lib/patient.js", async (original) => {
+  const actual = await original<typeof import("#lib/patient.js")>();
+  return { ...actual, searchPatients: vi.fn(actual.searchPatients) };
+});
 
 function json(
   status: number,
@@ -191,23 +198,53 @@ describe("/patients search page (ID-3, CQ-49, RV-20, H-002)", () => {
     expect(await screen.findByText(TEXT.noResults)).toBeTruthy();
   });
 
+  type Found = Awaited<ReturnType<typeof searchPatients>>;
+  const answer = (looked: () => void, next?: string): Found =>
+    watched(
+      {
+        status: 200,
+        body: { results: [storedPatient("p-9", "Late", "Z")] },
+        next,
+      } as unknown as Found,
+      looked,
+    );
+
   it("drops late search replies after unmount", async () => {
-    const pending = deferred<Response>();
-    fetchMock.mockReturnValueOnce(pending.promise);
+    const pending = deferred<Found>();
+    vi.mocked(searchPatients).mockReturnValueOnce(pending.promise);
 
     const { unmount } = render(PatientsPage);
     await fireEvent.input(screen.getByLabelText(TEXT.family), {
       target: { value: "Late" },
     });
     await fireEvent.click(screen.getByRole("button", { name: TEXT.search }));
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
 
     unmount();
-    pending.resolve(
-      json(200, { results: [storedPatient("p-9", "Late", "Z")] }),
+    const looked = vi.fn();
+    pending.resolve(answer(looked));
+    await repliesHandled();
+    expect(looked).not.toHaveBeenCalled();
+  });
+
+  it("drops a late next page after unmount", async () => {
+    const pending = deferred<Found>();
+    vi.mocked(searchPatients)
+      .mockResolvedValueOnce(answer(() => {}, "/api/patients?after=1"))
+      .mockReturnValueOnce(pending.promise);
+
+    const { unmount } = render(PatientsPage);
+    await fireEvent.input(screen.getByLabelText(TEXT.family), {
+      target: { value: "Late" },
+    });
+    await fireEvent.click(screen.getByRole("button", { name: TEXT.search }));
+    await fireEvent.click(
+      await screen.findByRole("button", { name: TEXT.searchMore }),
     );
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(screen.queryByText(/Late, Z/)).toBeNull();
+
+    unmount();
+    const looked = vi.fn();
+    pending.resolve(answer(looked));
+    await repliesHandled();
+    expect(looked).not.toHaveBeenCalled();
   });
 });

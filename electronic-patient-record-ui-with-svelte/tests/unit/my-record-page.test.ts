@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+import { repliesHandled } from "./late.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import MyRecord from "../../src/routes/my-record/+page.svelte";
 import { STRINGS } from "../../src/lib/strings";
@@ -580,13 +581,18 @@ describe("/my-record page (QA-15, CQ-54, H-005, H-013, H-016)", () => {
     });
     const pendingWithdraw = deferred<Response>();
     askResponse = pendingWithdraw.promise;
+    // The reload after the confirmed retry has to end first, or the button does nothing and nothing is sent.
+    await waitFor(() =>
+      expect((withdrawBtn as HTMLButtonElement).disabled).toBe(false),
+    );
     await fireEvent.click(withdrawBtn);
+    await waitFor(() => expect(writes).toHaveLength(3));
     const getCountBeforeUnmount = requested.filter(
       (r) => r.method === "GET",
     ).length;
     view.unmount();
     pendingWithdraw.resolve(json(200, {}));
-    await settle();
+    await repliesHandled();
     expect(requested.filter((r) => r.method === "GET").length).toBe(
       getCountBeforeUnmount,
     );

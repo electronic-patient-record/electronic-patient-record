@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { TEXT } from "#lib/i18n.js";
 import MergeSection from "#lib/MergeSection.svelte";
+import { repliesHandled } from "./late.js";
 
 vi.mock("$app/state", () => ({
   page: {
@@ -196,8 +197,7 @@ describe("MergeSection (ID-5, RF-5, CQ-38, CQ-6, H-020)", () => {
     ).toBe("");
 
     postDeferred.resolve(json(200, { merged: true }));
-    await Promise.resolve();
-    await Promise.resolve();
+    await repliesHandled();
     expect(onchange).not.toHaveBeenCalled();
     unmount();
   });

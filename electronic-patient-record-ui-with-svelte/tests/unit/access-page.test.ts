@@ -3,6 +3,22 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page } from "$app/state";
 import Access from "../../src/routes/patients/[id]/access/+page.svelte";
 import { STRINGS } from "../../src/lib/strings";
+import { loadConsents, loadRelationships } from "#lib/access.js";
+import { readPatient } from "#lib/patient.js";
+import { repliesHandled, watched } from "./late.js";
+
+vi.mock("#lib/access.js", async (original) => {
+  const actual = await original<typeof import("#lib/access.js")>();
+  return {
+    ...actual,
+    loadRelationships: vi.fn(actual.loadRelationships),
+    loadConsents: vi.fn(actual.loadConsents),
+  };
+});
+vi.mock("#lib/patient.js", async (original) => {
+  const actual = await original<typeof import("#lib/patient.js")>();
+  return { ...actual, readPatient: vi.fn(actual.readPatient) };
+});
 
 // CQ-6. Keep the same page mounted across a change of patient.
 vi.mock("$app/state", async () => {
@@ -204,26 +220,30 @@ it("does not issue an audited list read after leaving the page", async () => {
   expect(reads).toHaveLength(count);
 });
 
-it("drops in-flight list reads when leaving the access page for the same patient", async () => {
-  let resolveRels!: (r: Response) => void;
-  let resolveConsents!: (r: Response) => void;
-  vi.stubGlobal("fetch", (url: string) => {
-    if (url.endsWith("/relationships"))
-      return new Promise<Response>((done) => (resolveRels = done));
-    if (url.endsWith("/consents"))
-      return new Promise<Response>((done) => (resolveConsents = done));
-    return Promise.resolve(response(404));
-  });
+it("drops in-flight reads when leaving the access page for the same patient", async () => {
+  const later = <T>() => {
+    let resolve!: (value: T) => void;
+    const promise = new Promise<T>((done) => (resolve = done));
+    return { promise, resolve };
+  };
+  const person = later<Awaited<ReturnType<typeof readPatient>>>();
+  const links = later<Awaited<ReturnType<typeof loadRelationships>>>();
+  const permits = later<Awaited<ReturnType<typeof loadConsents>>>();
+  vi.mocked(readPatient).mockReturnValueOnce(person.promise);
+  vi.mocked(loadRelationships).mockReturnValueOnce(links.promise);
+  vi.mocked(loadConsents).mockReturnValueOnce(permits.promise);
   const view = render(Access);
-  await waitFor(() => {
-    expect(resolveRels).toBeTruthy();
-    expect(resolveConsents).toBeTruthy();
-  });
+  await waitFor(() => expect(loadConsents).toHaveBeenCalled());
   view.unmount();
-  resolveRels(response(200, { relationships: [relationship(1)] }));
-  resolveConsents(response(200, { consents: [consent(1)] }));
-  await new Promise((done) => setTimeout(done, 0));
-  expect(screen.queryByRole("button", { name: STRINGS.relEnd_ })).toBeNull();
+  // A page that has gone does not look at what comes back: the words on it could not show either way.
+  const looked = [vi.fn(), vi.fn(), vi.fn()];
+  const late = <T>(at: number) =>
+    watched({ status: 404, body: null }, looked[at]!) as unknown as T;
+  person.resolve(late(0));
+  links.resolve(late(1));
+  permits.resolve(late(2));
+  await repliesHandled();
+  for (const reply of looked) expect(reply).not.toHaveBeenCalled();
 });
 
 it.each([

@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { TEXT } from "#lib/i18n.js";
 import ComparePage from "../../src/routes/patients/compare/+page.svelte";
+import { repliesHandled, watched } from "./late.js";
+import { comparePatients } from "#lib/patient.js";
 
 vi.mock("$app/state", () => ({
   page: {
@@ -11,6 +13,11 @@ vi.mock("$app/state", () => ({
     url: new URL("http://x/en-001/patients/compare"),
   },
 }));
+
+vi.mock("#lib/patient.js", async (original) => {
+  const actual = await original<typeof import("#lib/patient.js")>();
+  return { ...actual, comparePatients: vi.fn(actual.comparePatients) };
+});
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -104,24 +111,20 @@ describe("/patients/compare page (ID-2, CQ-6, H-001)", () => {
   });
 
   it("drops late comparison replies after unmount", async () => {
-    const pending = deferred<Response>();
-    fetchMock.mockReturnValueOnce(pending.promise);
+    type Compared = Awaited<ReturnType<typeof comparePatients>>;
+    const pending = deferred<Compared>();
+    vi.mocked(comparePatients).mockReturnValueOnce(pending.promise);
 
     const { unmount } = render(ComparePage);
     await fireEvent.click(screen.getByRole("button", { name: TEXT.compare }));
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(comparePatients).toHaveBeenCalled());
 
     unmount();
+    const looked = vi.fn();
     pending.resolve(
-      json(200, {
-        decision: "non_match",
-        score: 0.1,
-        conflicts: [],
-        fields: [],
-      }),
+      watched({ status: 200, body: null } as unknown as Compared, looked),
     );
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(screen.queryByText(/0\.10/)).toBeNull();
+    await repliesHandled();
+    expect(looked).not.toHaveBeenCalled();
   });
 });

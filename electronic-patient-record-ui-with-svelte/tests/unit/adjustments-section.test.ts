@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { TEXT } from "#lib/i18n.js";
 import AdjustmentsSection from "#lib/AdjustmentsSection.svelte";
 import type { AdjustmentLoad, StoredAdjustment } from "#lib/adjustments.js";
+import { repliesHandled } from "./late.js";
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -240,8 +241,7 @@ describe("AdjustmentsSection (PA-6, CQ-6, AD-24, H-048)", () => {
       onchange,
     });
     putDeferred.resolve(json(200, { id: "adj-1", version: 3 }));
-    await Promise.resolve();
-    await Promise.resolve();
+    await repliesHandled();
     expect(onchange).not.toHaveBeenCalled();
     unmount();
   });

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/svelte";
 import { firstSentence, TEXT } from "#lib/i18n.js";
 import DeathReportsPage from "../../src/routes/death-reports/+page.svelte";
+import { repliesHandled } from "./late.js";
 
 vi.mock("$app/state", () => ({
   page: {
@@ -97,8 +98,7 @@ describe("/death-reports page (BV-9, CQ-6, H-046)", () => {
     pending.resolve(
       json(200, { items: [], limit: 50, more: false, site_time_zone: "UTC" }),
     );
-    await Promise.resolve();
-    await Promise.resolve();
+    await repliesHandled();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(TEXT.drNone)).toBeNull();
   });

@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/svelte";
 import { firstSentence, TEXT } from "#lib/i18n.js";
 import WatchListPage from "../../src/routes/watch-list/+page.svelte";
+import { repliesHandled } from "./late.js";
+import { ListRead } from "#lib/list-read.svelte.js";
 
 vi.mock("$app/state", () => ({
   page: {
@@ -115,6 +117,7 @@ describe("/watch-list page (WL-6, CQ-6, H-055)", () => {
 
     const pending = deferred<Response>();
     fetchMock.mockReturnValueOnce(pending.promise);
+    const keeps = vi.spyOn(ListRead.prototype, "keeps");
     const second = render(WatchListPage);
     second.unmount();
 
@@ -127,8 +130,9 @@ describe("/watch-list page (WL-6, CQ-6, H-055)", () => {
         lapsed_more: false,
       }),
     );
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(screen.queryByText(TEXT.myWatchNone)).toBeNull();
+    await repliesHandled();
+    // Not the words: a page that has gone can show none. The first thing it does with a reply it takes is this.
+    expect(keeps).not.toHaveBeenCalled();
+    keeps.mockRestore();
   });
 });

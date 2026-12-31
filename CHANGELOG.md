@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-31 - Late-reply tests fail when their guard is deleted (RV-45)
+
+Each late-reply test named in the audit now fails when a guard it covers is removed: they wait until the late reply has been handled.
+
+**Not done / not verified** — 53 late-reply guards in sections and pages still have no late-reply test.
+
 ## 2026-12-31 - A write whose answer cannot be read is not called saved (RV-72, H-002)
 
 A 200 or 201 with no readable body is no longer taken as done. The page says that it is not known whether it was saved, keeps the form and its key, and keeps a "Now" that it has sent.

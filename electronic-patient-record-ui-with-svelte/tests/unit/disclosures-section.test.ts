@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { TEXT } from "#lib/i18n.js";
 import DisclosuresSection from "#lib/DisclosuresSection.svelte";
+import { repliesHandled } from "./late.js";
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -285,8 +286,7 @@ describe("DisclosuresSection (OM-4, CQ-6, AD-24, HO-6, H-090)", () => {
     ).toBe("");
 
     postDeferred.resolve(json(201, { id: "dc-late", version: 1 }));
-    await Promise.resolve();
-    await Promise.resolve();
+    await repliesHandled();
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(screen.queryByText(TEXT.rfSaved)).toBeNull();
 
