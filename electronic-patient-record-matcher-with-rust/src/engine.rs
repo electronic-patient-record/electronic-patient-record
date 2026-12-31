@@ -819,27 +819,26 @@ fn best_over<'a>(
 /// so it can reach Review and never links automatically on the name alone.
 const NICKNAME_SIMILARITY: f64 = 0.8;
 
-/// A single Latin letter can confirm an initial at most, even after transliteration.
+/// Initials can confirm that two names start alike at most, however they are written or transliterated.
 const INITIAL_SIMILARITY: f64 = 0.8;
 
-/// A combining mark belongs to its letter, including the dot in a lowercased İ.
-fn is_latin_initial(folded: &str) -> bool {
-    let mut chars = folded.chars();
-    let Some(first) = chars.next() else {
-        return false;
-    };
-    if !chars.all(unicode_normalization::char::is_combining_mark) {
-        return false;
-    }
-    let latin = transliterate(&first.to_string());
-    !latin.is_empty() && latin.chars().all(|ch| ch.is_ascii_alphabetic())
+/// Whether a folded name is nothing but initials: every word of it is one letter (`J.`, `J.P.` and `J-P`, which
+/// fold to `j` and `j p`), with the marks that belong to it, including the dot in a lowercased İ. Only a letter of
+/// a script with capitals can be an initial: one Chinese or Korean character is a whole name.
+fn is_initials(folded: &str) -> bool {
+    !folded.is_empty()
+        && folded.split(' ').all(|word| {
+            let mut chars = word.chars();
+            chars.next().is_some_and(char::is_lowercase)
+                && chars.all(unicode_normalization::char::is_combining_mark)
+        })
 }
 
 /// Initials match tokens that start with the same letter (scored 0.8).
 /// A single-character non-Latin given name (for example CJK `伟`) is a complete name and scores 1.0 against itself.
 fn given_token_sim(x: &str, y: &str) -> f64 {
     let (fx, fy) = (fold_name(x), fold_name(y));
-    let initial = is_latin_initial(&fx) || is_latin_initial(&fy);
+    let initial = is_initials(&fx) || is_initials(&fy);
     if fx == fy && !initial {
         return 1.0;
     }

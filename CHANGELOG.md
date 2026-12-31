@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-31 - Every initial is an initial (RV-42, H-001, H-094)
+
+`J.P.` against `J.P.` under one shared number was an automatic link with a given-name score of 1.0, and so were `Ə.`, `Ŋ` and `Ɔ.`. A name whose every word is one letter of a script with capitals is now capped at 0.8, so such a pair goes to a person. The service builds this matcher from the repository; no release has it yet. **Not done / not verified** — letters with nothing between them (`JP`) are still a name; how many more pairs go to a person was not measured; no clinician has reviewed the rule.
+
 ## 2026-12-31 - An outage no longer hides a patient's own record (RV-41, H-005)
 
 When the consent or relationship lookup failed, `GET /api/me/patients` answered 200 with the record left out, and `/my-record` could then say that no record is linked to the sign-in. Only a refusal (403) leaves a record out now; any other failure fails the request. **Not done / not verified** — one failing lookup (consent) is tested, not the others; the UI was not driven against the failure; hazard row H-005 is not reviewed by a Clinical Safety Officer.

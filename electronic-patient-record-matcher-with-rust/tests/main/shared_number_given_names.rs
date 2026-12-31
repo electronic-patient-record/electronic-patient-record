@@ -176,3 +176,29 @@ fn without_a_number_the_middle_name_is_what_finds_the_duplicate() {
     let missed = compare(&plain(&["Emma"]), &plain(&["Louise"]));
     assert_eq!(missed.decision, Decision::NonMatch, "{missed:?}");
 }
+
+/// RV-42, H-001: several initials written together, and a single letter of any script with capitals, are initials.
+/// Two records that hold nothing more of the given name go to a person.
+#[test]
+fn every_initial_is_an_initial() {
+    for (a, b) in [
+        ("J.", "J."),
+        ("J.P.", "J.P."),
+        ("J-P", "J.P."),
+        ("J. P.", "J.P."),
+        ("Ə.", "Ə."),
+        ("Ŋ", "Ŋ"),
+        ("Ɔ.", "Ɔ."),
+        ("Ж.", "Ж."),
+        ("Ω", "Ω"),
+    ] {
+        let r = compare(&numbered("Smith", &[a]), &numbered("Smith", &[b]));
+        assert_eq!(r.decision, Decision::Review, "{a} {b}: {r:?}");
+        assert!(given_below_minimum(&r), "{a} {b}: {r:?}");
+    }
+    // One character of a script without capitals is a whole name, and short names are names.
+    for name in ["伟", "Jo", "Al"] {
+        let r = compare(&numbered("Smith", &[name]), &numbered("Smith", &[name]));
+        assert_eq!(r.decision, Decision::AutoLink, "{name}: {r:?}");
+    }
+}
