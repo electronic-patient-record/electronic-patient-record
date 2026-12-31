@@ -53,6 +53,16 @@ body {
   margin: 0 auto;
   padding: 0 1rem 2rem;
 }
+/* A long word in a heading wraps instead of pushing the page sideways at 320 px, as German compounds did (RV-44,
+   WCAG 1.4.10). */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: anywhere;
+}
 a {
   color: var(--accent);
   /* A target at least 24 px high (WCAG 2.5.8). On inline text, padding above and below moves nothing. */

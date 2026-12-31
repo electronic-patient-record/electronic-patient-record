@@ -11141,6 +11141,37 @@ p { margin-block-end: 2em !important; }`;
 test.describe("zoom and text spacing", () => {
   test.use({ bypassCSP: true });
 
+  // RV-44: one long German heading pushed the whole record sideways, with the fonts of some machines only. Wider text
+  // spacing (WCAG 1.4.12) makes it do so on every machine.
+  test("at 320 px wide a long heading wraps and the German record does not scroll sideways (RV-44)", async ({
+    page,
+  }) => {
+    await stubAllergies(page);
+    await page.route(`**/api/proxy/api/patients/${ANN.id}`, (route) =>
+      json(route, 200, ANN),
+    );
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(`/de-001/patients/${ANN.id}`);
+    await expect(
+      page.getByRole("heading", { name: DE.resTitle, exact: true }),
+    ).toBeVisible();
+    await page.addStyleTag({ content: SPACING });
+    const out = await page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      return {
+        headings: [...document.querySelectorAll("h1, h2, h3")]
+          .filter((e) => {
+            const range = document.createRange();
+            range.selectNodeContents(e);
+            return range.getBoundingClientRect().right > width + 1;
+          })
+          .map((e) => e.textContent?.trim()),
+        sideways: Math.max(0, document.documentElement.scrollWidth - width - 1),
+      };
+    });
+    expect(out).toEqual({ headings: [], sideways: 0 });
+  });
+
   test("at 320 px wide no page scrolls sideways, and with WCAG text spacing nothing is cut off", async ({
     page,
   }) => {

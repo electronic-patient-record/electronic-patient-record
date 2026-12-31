@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-31 - Long headings wrap at 320 px (RV-44, WCAG 1.4.10, H-070)
+
+The German record page scrolled sideways at 320 px because "Untersuchungsergebnisse" could not wrap, with the fonts of some machines only; main was red in CI for it. Headings now wrap anywhere, and a browser test with wider text spacing fails without that on any machine. **Not done / not verified** — only the German record is tested this way, not the other languages; no phone was used; hazard row H-070 is not reviewed by a Clinical Safety Officer.
+
 ## 2026-12-31 - The registration page no longer announces a registration it could not read (RV-39, CQ-44, H-002, H-043)
 
 Since 29 December `/patients/new` showed "Registered. Version 1." for any 201, readable or not, cleared the form and dropped the `Idempotency-Key`. It now says that it is not known whether the patient was saved, and keeps the form and the key, so that sending again gets the kept answer with the record. A confirmed retry (`403` with `already_written`) is still reported as registered. **Not done / not verified** — not run against a live service; the registration message does not go away when the next patient is typed; other forms still take an unreadable 200 or 201 as saved (RV-72). Hazard rows H-002 and H-043 are not reviewed by a Clinical Safety Officer.

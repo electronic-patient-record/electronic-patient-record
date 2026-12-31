@@ -294,6 +294,9 @@ test holds that every banner text still differs from what is behind it in forced
 for, and that axe passes in both. Not held: the browser's own setting (the test sets the root element's size), other
 pages than the chart, and what a larger text size does to the banner's share of a large window (H-070).
 
+**A long word in a heading wraps (RV-44, 2026-12-31).** Headings use `overflow-wrap: anywhere`: the German record page
+scrolled sideways at 320 px with some fonts. A browser test forces wider text so that it fails on any machine.
+
 **Checked 2026-11-17: zoom and text spacing (point 7).** A browser test at 320 CSS px wide (400 % zoom of 1280 px, WCAG
 1.4.10) finds that no page scrolls sideways (home, a patient chart, privacy, path to production), and with WCAG 1.4.12's
 text spacing applied that the banner, the allergy line, the warning and the header lose nothing. It found the header
