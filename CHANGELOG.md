@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-31 - A write whose answer cannot be read is not called saved (RV-72, H-002)
+
+A 200 or 201 with no readable body is no longer taken as done. The page says that it is not known whether it was saved, keeps the form and its key, and keeps a "Now" that it has sent.
+
+**Not done / not verified** — a JSON object without the expected id still counts as read where a write has no shape. Not run against a live service; hazard row H-002 is not reviewed by a Clinical Safety Officer.
+
 ## 2026-12-31 - Every initial is an initial (RV-42, H-001, H-094)
 
 `J.P.` against `J.P.` under one shared number was an automatic link with a given-name score of 1.0, and so were `Ə.`, `Ŋ` and `Ɔ.`. A name whose every word is one letter of a script with capitals is now capped at 0.8, so such a pair goes to a person. The service builds this matcher from the repository; no release has it yet. **Not done / not verified** — letters with nothing between them (`JP`) are still a name; how many more pairs go to a person was not measured; no clinician has reviewed the rule.

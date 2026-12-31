@@ -18,7 +18,7 @@ it("editing dismisses only the saved message across forms and locales", async ()
     section.append(input);
     let message: WriteMessage | null = null;
     const outcome = { say: words };
-    await handle({ status }, (m) => (message = m), {
+    await handle({ status, body: {} }, (m) => (message = m), {
       ok: outcome,
       invalid: outcome,
     });

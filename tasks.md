@@ -2936,7 +2936,7 @@ RV-54. Hazard ids are the ones a task touches; no hazard row is changed until it
 - [ ] **RV-69 (P2, S) — Security, reliability and compatibility pages.** Public paths, backup procedure, alert rule count and image scanning.
 - [ ] **RV-70 (P2, S) — The small ones.** The list is in the audit's finding 32.
 - [ ] **RV-71 (medium and low) — The two points withheld on 31 December.** Areas and severities are in the audit. The maintainer has the detail.
-- [ ] **RV-72 (P2, S, clinical, H-002) — Other forms say saved for an answer they could not read.** Found by reading while fixing RV-39, not run: `handle` in `src/lib/answers.ts` takes a 200 or 201 with no readable body as saved, where the UI specification says it is not known.
+- [x] **RV-72 (P2, S, clinical, H-002) — Other forms say saved for an answer they could not read.** Found by reading while fixing RV-39, not run: `handle` in `src/lib/answers.ts` takes a 200 or 201 with no readable body as saved, where the UI specification says it is not known. **Done 2026-12-31.** An unreadable 200 or 201 is treated as not known. **Not verified** against a live service.
 
 The findings of [25 December, part 2](docs/audits/2026-12-25.md) had no task lines until 31 December. AD-65 (coverage) is
 tracked as QA-15.

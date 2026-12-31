@@ -15,8 +15,13 @@ describe('"Now" for a keyed create (HO-6)', () => {
       vi.setSystemTime(Date.now() + 120_000);
       expect(now.at("at")).toBe("2026-12-05T10:00:00Z");
     }
+    for (const said of [200, 201]) {
+      now.answered(said, null);
+      vi.setSystemTime(Date.now() + 120_000);
+      expect(now.at("at"), `unreadable ${said}`).toBe("2026-12-05T10:00:00Z");
+    }
     for (const said of [201, 400, 403, 409, 422]) {
-      now.answered(said, undefined);
+      now.answered(said, {});
       const minute = new Date(Math.floor(Date.now() / 60_000) * 60_000)
         .toISOString()
         .replace(".000Z", "Z");

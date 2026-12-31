@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  created,
   handle,
   type WriteMessage,
   writeFailed,
@@ -47,6 +48,19 @@ describe("what a page does with the answer to a write (CQ-32)", () => {
         done: true,
         log: ["saved", "after saved"],
       });
+  });
+
+  it("does not call a 200 or 201 done when no answer can be read in it (RV-72)", async () => {
+    // Empty, HTML and cut off all reach a page as a body of null; a bare value is no answer either.
+    for (const status of [200, 201])
+      for (const body of [null, undefined, "", "<html>", 0, true])
+        expect(
+          await came(status, body, { conflict: true, invalid: true }),
+          `${status} ${JSON.stringify(body)}`,
+        ).toEqual({ done: false, log: [TEXT.saveUnknown] });
+    expect(created(201, null)).toBe(false);
+    expect(created(201, {})).toBe(true);
+    expect(created(403, { already_written: true })).toBe(true);
   });
 
   it("says who changed it first when the page has words for that, and a failed request when not", async () => {

@@ -347,6 +347,44 @@ it.each([
   },
 );
 
+it.each([
+  ["relationship", "r-subject"],
+  ["consent", "c-why"],
+] as const)(
+  "does not say a %s was saved when the 201 cannot be read (RV-72)",
+  async (_, field) => {
+    await open();
+    await fill(field, "first");
+    if (field === "c-why") await select("c-told", "yes");
+    await submit(field);
+    await finish(201, null);
+    expect(screen.getByText(STRINGS.saveUnknown)).toBeTruthy();
+    expect(screen.queryByText(STRINGS.accessSaved)).toBeNull();
+    expect(input(field).value).toBe("first");
+    await submit(field);
+    expect(key(1)).toBe(key(0));
+    await finish(201);
+    expect(input(field).value).toBe("");
+  },
+);
+
+it.each([
+  [STRINGS.relEnd_, "r-end-why"],
+  [STRINGS.consentWithdraw, "c-change-why"],
+] as const)(
+  "keeps the %s form when the 200 cannot be read (RV-72)",
+  async (action, reason) => {
+    await open();
+    await click(action);
+    await fill(reason, "why");
+    await submit(reason);
+    await finish(200, null);
+    expect(screen.getByText(STRINGS.saveUnknown)).toBeTruthy();
+    expect(screen.queryByText(STRINGS.accessSaved)).toBeNull();
+    expect(input(reason).value).toBe("why");
+  },
+);
+
 it("retains a separate consent retry while a relationship is created", async () => {
   await open();
   await select("c-told", "no");

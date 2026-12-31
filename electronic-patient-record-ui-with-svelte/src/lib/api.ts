@@ -183,6 +183,10 @@ export const mayWrite = (status: number, body: unknown): boolean =>
 export const writtenUnseen = (entry: unknown): boolean =>
   field(entry, "written_unseen") === true;
 
+/** Whether the answer to a write came with a body that could be read: a 2xx without one says nothing of what was done. */
+export const readable = (body: unknown): boolean =>
+  typeof body === "object" && body !== null;
+
 /** Whether a 403 to a write sent again says that it was already written: done, and not shown again. */
 export const alreadyWritten = (status: number, body: unknown): boolean =>
   status === 403 && field(body, "already_written") === true;

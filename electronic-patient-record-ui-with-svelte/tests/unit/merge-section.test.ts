@@ -117,6 +117,30 @@ describe("MergeSection (ID-5, RF-5, CQ-38, CQ-6, H-020)", () => {
     expect(onchange).toHaveBeenCalledTimes(2);
   });
 
+  it("does not say a merge was done when the 200 cannot be read (RV-72)", async () => {
+    const onchange = vi.fn();
+    fetchMock.mockResolvedValue(new Response("<html>", { status: 200 }));
+    render(MergeSection, {
+      patientId: "p-1",
+      replaces: [],
+      merges: [],
+      onchange,
+    });
+    await fireEvent.input(screen.getByLabelText(TEXT.mergeSource), {
+      target: { value: "p-2" },
+    });
+    await fireEvent.input(screen.getByLabelText(TEXT.mergeWhy), {
+      target: { value: "Same person" },
+    });
+    await fireEvent.click(screen.getByRole("button", { name: TEXT.mergeDo }));
+    expect(await screen.findByText(TEXT.saveUnknown)).toBeTruthy();
+    expect(screen.queryByText(TEXT.mergeDone)).toBeNull();
+    expect(
+      (screen.getByLabelText(TEXT.mergeSource) as HTMLInputElement).value,
+    ).toBe("p-2");
+    expect(onchange).not.toHaveBeenCalled();
+  });
+
   it("clears pending unmerge confirmation when link disappears, resets on patient switch, and drops late replies (CQ-6)", async () => {
     const onchange = vi.fn();
     const postDeferred = deferred<Response>();

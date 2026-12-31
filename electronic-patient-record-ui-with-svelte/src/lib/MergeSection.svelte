@@ -5,7 +5,7 @@
   import { page } from "$app/state";
   import { onDestroy } from "svelte";
   import { type WriteMessage, writeFailed, writeProblem } from "./answers.js";
-  import { call, errorsIn, part } from "./api.js";
+  import { call, errorsIn, part, readable } from "./api.js";
   import {
     CONFLICT_CODES,
     notSamePersonText,
@@ -120,7 +120,7 @@
     // Refusals of treatment that the answer does not name are never shown as none to look at (CQ-32).
     const ids = part(res.body, "refusals_unseen", list(text));
     if (common) message = common;
-    else if (res.status === 200 || res.status === 201) {
+    else if ((res.status === 200 || res.status === 201) && readable(res.body)) {
       // A shared number may score 1.0 even when the years of birth disagree.
       const reviewed =
         path === "merge" && part(res.body, "match_decision", text) === "review";

@@ -3,7 +3,7 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { page } from "$app/state";
   import { call, commonProblem } from "#lib/api.js";
-  import { created, handle, type WriteMessage } from "#lib/answers.js";
+  import { created, handle, written, type WriteMessage } from "#lib/answers.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import PatientBanner from "#lib/PatientBanner.svelte";
   import { loadAllergies, type AllergyLoad } from "#lib/allergies.js";
@@ -261,7 +261,7 @@
       },
     );
     if (!res) return;
-    if (res.status === 200) {
+    if (written(res.status, res.body)) {
       ending = null;
       endWhy = "";
     }
@@ -337,7 +337,7 @@
       },
     );
     if (!res) return;
-    if (res.status === 200) {
+    if (written(res.status, res.body)) {
       changing = null;
       changeWhy = "";
     }

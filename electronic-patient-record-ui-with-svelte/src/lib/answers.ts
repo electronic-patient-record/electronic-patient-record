@@ -1,7 +1,13 @@
 // What a page does with the answer to a write (CQ-32). The same chain of statuses was written out in every section, so one
 // that forgot a step (a limit, a key used before) said the wrong thing. A page gives only what is its own: what to say
 // and do when the write was done, and when someone else had changed the record first.
-import { alreadyWritten, commonProblem, errorsIn, stillRuns } from "./api.js";
+import {
+  alreadyWritten,
+  commonProblem,
+  errorsIn,
+  readable,
+  stillRuns,
+} from "./api.js";
 import { TEXT } from "./i18n.js";
 
 export interface Outcome {
@@ -34,7 +40,11 @@ export type WriteMessage = string | { kind: "saved"; text: string };
 
 /** The service can confirm a create even when it can no longer show the stored response. */
 export const created = (status: number, body: unknown): boolean =>
-  status === 201 || alreadyWritten(status, body);
+  (status === 201 && readable(body)) || alreadyWritten(status, body);
+
+/** Whether a write was done: a 200 or 201 that can be read, or the service's word that it was (CQ-44, RV-72). */
+export const written = (status: number, body: unknown): boolean =>
+  (status === 200 && readable(body)) || created(status, body);
 
 /**
  * Say what came of a write, and run what follows from it. True when the write was done.
@@ -51,10 +61,10 @@ export async function handle(
     invalid,
   }: { ok: Outcome; conflict?: Outcome; invalid?: Outcome },
 ): Promise<boolean> {
-  const written = res.status === 200 || created(res.status, res.body);
-  const common = written ? null : writeProblem(res.status, res.body);
+  const done = written(res.status, res.body);
+  const common = done ? null : writeProblem(res.status, res.body);
   const reasons = errorsIn(res.body);
-  const outcome = written
+  const outcome = done
     ? ok
     : res.status === 409
       ? conflict
@@ -63,9 +73,9 @@ export async function handle(
         : undefined;
   if (common) say(common);
   else if (outcome) {
-    say(written ? { kind: "saved", text: outcome.say } : outcome.say);
+    say(done ? { kind: "saved", text: outcome.say } : outcome.say);
     await outcome.then?.();
   } else if (res.status === 422 && reasons) say(reasons);
   else say(writeFailed(res.status));
-  return written;
+  return done;
 }

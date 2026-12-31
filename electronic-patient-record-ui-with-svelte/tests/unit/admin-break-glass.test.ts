@@ -122,6 +122,33 @@ describe("/admin/break-glass review page (QA-15, EC-11, H-079, H-043)", () => {
     expect(writes).toHaveLength(0);
   });
 
+  it("does not say a review was recorded when the 200 cannot be read (RV-72)", async () => {
+    render(BreakGlassAdmin);
+    await screen.findByText(STRINGS.glassOverdue);
+    await fireEvent.click(
+      screen.getByRole("button", { name: STRINGS.glassReview }),
+    );
+    await fireEvent.change(screen.getByLabelText(STRINGS.glassOutcome), {
+      target: { value: "appropriate" },
+    });
+    const radios = screen.getAllByRole("radio");
+    await fireEvent.click(radios[0]!);
+    await fireEvent.click(radios[3]!);
+    await fireEvent.click(radios[6]!);
+    await fireEvent.input(screen.getByLabelText(STRINGS.glassNote), {
+      target: { value: "Verified with ward" },
+    });
+    writeResponse = () => new Response("", { status: 200 });
+    await fireEvent.click(
+      screen.getByRole("button", { name: STRINGS.glassRecord }),
+    );
+    await screen.findByText(STRINGS.saveUnknown);
+    expect(screen.queryByText(STRINGS.glassReviewed)).toBeNull();
+    expect(
+      screen.getByRole("button", { name: STRINGS.glassRecord }),
+    ).toBeTruthy();
+  });
+
   it("sends Idempotency-Key across retries, closes on confirmed retry or 409, and drops post-unmount writes", async () => {
     const view = render(BreakGlassAdmin);
     await screen.findByText(STRINGS.glassOverdue);

@@ -8,7 +8,7 @@
   } from "#lib/break-glass.js";
   import { Busy } from "#lib/busy.svelte.js";
   import { call, commonProblem } from "#lib/api.js";
-  import { created, handle, type WriteMessage } from "#lib/answers.js";
+  import { handle, written, type WriteMessage } from "#lib/answers.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import { siteWhenText } from "#lib/access-log.js";
   import { TEXT } from "#lib/i18n.js";
@@ -115,8 +115,7 @@
       await load();
     };
     // Recorded, or by someone else: the form closes, so the page says it. Anything else leaves the form open.
-    const closes =
-      res.status === 200 || created(res.status, res.body) || res.status === 409;
+    const closes = written(res.status, res.body) || res.status === 409;
     const say = (m: WriteMessage) => {
       if (closes) message = m;
       else formMessage = m;

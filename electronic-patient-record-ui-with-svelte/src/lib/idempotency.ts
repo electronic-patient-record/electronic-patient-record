@@ -1,7 +1,7 @@
 // A key for one create (OF-1). The API runs a create sent with the same key and the same body once, so a
 // double click or a retry after a timeout cannot store a record twice. A form makes a key when it opens and
 // a new one after each success; a refused request releases its key, so a corrected form can reuse it.
-import { stillRuns } from "./api.js";
+import { readable, stillRuns } from "./api.js";
 import { thisMinute } from "./vitals.js";
 
 export function newIdempotencyKey(): string {
@@ -27,11 +27,12 @@ export class SentNow {
   }
 
   /**
-   * Called with every answer. A lost answer (0) or a failure (5xx), after which the record may or may not be stored,
-   * keeps the instants; a success or a refusal lets them go.
+   * Called with every answer. A lost answer (0), a failure (5xx) or a success that cannot be read (RV-72), after which
+   * the record may or may not be stored, keeps the instants; a success or a refusal lets them go.
    */
   answered(status: number, body: unknown): void {
-    if (status > 0 && status < 500 && !stillRuns(status, body))
+    const unread = status >= 200 && status < 300 && !readable(body);
+    if (status > 0 && status < 500 && !unread && !stillRuns(status, body))
       this.#held.clear();
   }
 
