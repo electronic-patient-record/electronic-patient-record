@@ -2948,7 +2948,7 @@ tracked as QA-15.
 - [x] **AD-50 (Medium) — A second entry can be saved after a confirmed repeat.** **Done 2026-12-27** under RV-25, and 2026-12-29 for the access forms. `access-page.test.ts` and the RV-25 tests.
 - [ ] **AD-51 (Medium) — Monthly audit maintenance must not hold up audited requests.** Commit new partitions first, count before locking, set a `lock_timeout`.
 - [ ] **AD-52 (Medium, H-023) — A failed feed health check is unknown, not healthy.** Set the gauge to 0 on an error.
-- [ ] **AD-53 (Medium) — The emergency sheet prints at once.** Wait about two seconds, then print with "not known".
+- [x] **AD-53 (Medium) — The emergency sheet prints at once.** Wait about two seconds, then print with "not known". **Done 2026-12-31.** Print no longer waits longer than about two seconds. **Not verified** with a real print dialog.
 - [ ] **AD-54 (Medium) — Correct a declined refusal on the surviving chart.** As AD-39 did for disclosures.
 - [ ] **AD-55 (Medium, H-086) — The restore runbook matches the script and the service.** Retired MAC keys, the option name, the table and the field.
 - [ ] **AD-56 (Medium) — The daily audit check raises its alarm.** `OnFailure=` belongs under `[Unit]`.

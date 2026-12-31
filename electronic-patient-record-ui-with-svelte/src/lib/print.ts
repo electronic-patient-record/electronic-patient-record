@@ -44,6 +44,30 @@ export async function recordPrint(
   return { kind: "not-recorded", at };
 }
 
+/** How long a press of Print waits to hear that the print was recorded (AD-53). */
+export const PRINT_WAIT_MS = 2000;
+
+/**
+ * `recordPrint`, but no longer waited for than PRINT_WAIT_MS: then "not known". The request goes on, so the print may
+ * still be recorded.
+ */
+export async function recordWithinWait(
+  patientId: string,
+  page: PrintPage,
+  version: number | null,
+): Promise<PrintState> {
+  const at = new Date().toISOString();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<PrintState>((resolve) => {
+    timer = setTimeout(() => resolve({ kind: "unknown", at }), PRINT_WAIT_MS);
+  });
+  try {
+    return await Promise.race([recordPrint(patientId, page, version), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** The words the paper's line is made from, in the reader's language. */
 export interface PrintWords {
   printRecorded: string;

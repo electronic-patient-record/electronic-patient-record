@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-31 - The emergency sheet prints after about two seconds (AD-53, H-089)
+
+The Print button waits at most about two seconds to hear that the print was recorded, then prints saying that it is not known. A second press does nothing meanwhile, and nothing is printed if the reader has moved to another patient or page.
+
+**Not done / not verified** — nothing on screen says that it is waiting. Tested with a stubbed print, not a real print dialog. Hazard row H-089 is not reviewed by a Clinical Safety Officer.
+
 ## 2026-12-31 - "No known allergies" sends no reason from the add form (AD-61, H-018)
 
 Stating or withdrawing "no known allergies" no longer sends the text typed in the why box of the form that adds an allergy.
