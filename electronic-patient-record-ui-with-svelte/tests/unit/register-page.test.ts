@@ -184,4 +184,43 @@ describe("/patients/new registration page (QA-15, RV-25, H-002, H-043)", () => {
       expect(keys[1]).toBe(keys[0]);
     },
   );
+
+  // RV-40, H-002: what is registered is what is on the screen. "Register anyway" answers the list that was shown; once
+  // the details change, they are checked again first.
+  it("checks corrected details before registering anyway, and never sends the earlier ones (RV-40)", async () => {
+    const duplicate = () => json(409, { candidates: [{ restricted: true }] });
+    const sent = (i: number) =>
+      JSON.parse(String(writes[i]!.init.body)) as {
+        patient: { names: { family: string }[] };
+        override_reason?: string;
+      };
+    const press = (name: string) =>
+      fireEvent.click(screen.getByRole("button", { name }));
+
+    reply = duplicate;
+    render(RegisterPage);
+    const family = screen.getByLabelText(STRINGS.family) as HTMLInputElement;
+    await fireEvent.input(family, { target: { value: "Smtih" } });
+    await press(STRINGS.register);
+    await screen.findByText(STRINGS.duplicateTitle);
+    await fireEvent.input(screen.getByLabelText(STRINGS.overrideReason), {
+      target: { value: "Twin sibling" },
+    });
+
+    await fireEvent.input(family, { target: { value: "Smith" } });
+    await press(STRINGS.registerAnyway);
+    await waitFor(() => expect(writes).toHaveLength(2));
+    expect(sent(1).patient.names[0]!.family).toBe("Smith");
+    expect(sent(1).override_reason).toBeUndefined();
+
+    // The corrected details have their own list; now the override answers it.
+    await screen.findByText(STRINGS.duplicateTitle);
+    reply = () => json(201, SAVED("p-twin"));
+    await press(STRINGS.registerAnyway);
+    await waitFor(() =>
+      expect(gotoMock).toHaveBeenCalledWith("/en-001/patients/p-twin"),
+    );
+    expect(sent(2).patient.names[0]!.family).toBe("Smith");
+    expect(sent(2).override_reason).toBe("Twin sibling");
+  });
 });

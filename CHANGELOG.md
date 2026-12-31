@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-31 - "Register anyway" registers what is on the screen (RV-40, H-002)
+
+After the possible duplicates were shown, "Register anyway" sent the details as first submitted, so a name or birth date corrected since then was not registered. It now sends what is on the screen: if the details changed, they are checked for duplicates again first, and a new list, if any, is answered by pressing the button once more. **Not done / not verified** — no browser test or live service; the list shown does not say that it is for the earlier details until the button is pressed; hazard row H-002 is not reviewed by a Clinical Safety Officer.
+
 ## 2026-12-31 - Long headings wrap at 320 px (RV-44, WCAG 1.4.10, H-070)
 
 The German record page scrolled sideways at 320 px because "Untersuchungsergebnisse" could not wrap, with the fonts of some machines only; main was red in CI for it. Headings now wrap anywhere, and a browser test with wider text spacing fails without that on any machine. **Not done / not verified** — only the German record is tested this way, not the other languages; no phone was used; hazard row H-070 is not reviewed by a Clinical Safety Officer.

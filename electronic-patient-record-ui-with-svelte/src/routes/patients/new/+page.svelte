@@ -44,9 +44,15 @@
     await busy.run(() => registerNow(override));
   }
 
-  async function registerNow(override: boolean) {
+  async function registerNow(anyway: boolean) {
     message = null;
     problems = [];
+    // "Register anyway" answers the list that was shown, for the details it was shown for. If they have been changed
+    // since, what is on the screen is checked first, and that check has its own list (RV-40).
+    const override =
+      anyway &&
+      JSON.stringify(formToPatient(form)) ===
+        JSON.stringify(formToPatient(submitted));
     if (override && !overrideReason.trim()) {
       message = TEXT.overrideNeeded;
       return;
@@ -58,7 +64,7 @@
     }
     const res = await registerPatient(
       {
-        patient: formToPatient(override ? submitted : form),
+        patient: formToPatient(form),
         reason: reason.trim() || undefined,
         override_reason: override ? overrideReason.trim() : undefined,
       },
