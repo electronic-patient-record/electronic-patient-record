@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-31 - The registration page no longer announces a registration it could not read (RV-39, CQ-44, H-002, H-043)
+
+Since 29 December `/patients/new` showed "Registered. Version 1." for any 201, readable or not, cleared the form and dropped the `Idempotency-Key`. It now says that it is not known whether the patient was saved, and keeps the form and the key, so that sending again gets the kept answer with the record. A confirmed retry (`403` with `already_written`) is still reported as registered. **Not done / not verified** — not run against a live service; the registration message does not go away when the next patient is typed; other forms still take an unreadable 200 or 201 as saved (RV-72). Hazard rows H-002 and H-043 are not reviewed by a Clinical Safety Officer.
+
 ## 2026-12-29 - Harden `/overdue-reviews` and `/disclosure-reviews` unmount cleanup (QA-15, PX-2, OM-4, CQ-6, H-048, H-090)
 
 `/overdue-reviews` and `/disclosure-reviews` now guard list loads with request tickets and unmount cleanup so late responses are discarded, and clear prior error messages on a fresh `200`. Added `tests/unit/overdue-reviews-page.test.ts` and `tests/unit/disclosure-reviews-page.test.ts`. **Not done / not verified** — no service code changed, tests use synthetic data, and `eslint` and `svelte-check` could not run while an uncommitted `typescript` 7.1.2 change is present in the working tree.

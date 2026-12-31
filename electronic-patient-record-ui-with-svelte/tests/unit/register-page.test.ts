@@ -146,4 +146,42 @@ describe("/patients/new registration page (QA-15, RV-25, H-002, H-043)", () => {
     expect(key2).toBeTruthy();
     expect(key2).not.toBe(key1);
   });
+
+  // RV-39, CQ-44: a 201 that cannot be read is not a registration anyone can be told about.
+  it.each([
+    ["empty", ""],
+    ["an HTML page", "<html>gateway</html>"],
+    ["without an id", '{"version":1}'],
+    ["cut off", '{"id":"p-'],
+  ])(
+    "says it is not known, and keeps the form and key, for a 201 that is %s (RV-39)",
+    async (_, body) => {
+      render(RegisterPage);
+      const family = screen.getByLabelText(STRINGS.family) as HTMLInputElement;
+      await fireEvent.input(family, { target: { value: "Patel" } });
+
+      reply = () => new Response(body, { status: 201 });
+      await fireEvent.click(
+        screen.getByRole("button", { name: STRINGS.register }),
+      );
+      await screen.findByText(STRINGS.saveUnknown);
+      expect(screen.queryByText("Registered. Version 1.")).toBeNull();
+      expect(family.value).toBe("Patel");
+      expect(gotoMock).not.toHaveBeenCalled();
+
+      // The same key again: the service gives its kept answer, with the record.
+      reply = () => json(201, SAVED("p-kept"));
+      await fireEvent.click(
+        screen.getByRole("button", { name: STRINGS.register }),
+      );
+      await waitFor(() =>
+        expect(gotoMock).toHaveBeenCalledWith("/en-001/patients/p-kept"),
+      );
+      const keys = writes.map((w) =>
+        new Headers(w.init.headers).get("idempotency-key"),
+      );
+      expect(keys[0]).toBeTruthy();
+      expect(keys[1]).toBe(keys[0]);
+    },
+  );
 });

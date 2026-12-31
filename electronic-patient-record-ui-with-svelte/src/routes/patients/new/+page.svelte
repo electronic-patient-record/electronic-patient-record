@@ -2,8 +2,8 @@
   import { Busy } from "#lib/busy.svelte.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { created, writeFailed, writeProblem } from "#lib/answers.js";
-  import { part, reasonsIn } from "#lib/api.js";
+  import { writeFailed, writeProblem } from "#lib/answers.js";
+  import { alreadyWritten, part, reasonsIn } from "#lib/api.js";
   import { newIdempotencyKey } from "#lib/idempotency.js";
   import { DEFAULT_LOCALE, localizePath } from "#lib/locales.js";
   import PatientFields from "#lib/PatientFields.svelte";
@@ -69,7 +69,9 @@
       await goto(localizePath(`/patients/${res.body.id}`, locale));
       return;
     }
-    if (created(res.status, res.body)) {
+    // Only the service's own word that it was written counts here. A 201 that cannot be read gives no record to show,
+    // so it is "not known" below, and the form and its key stay (CQ-44, RV-39).
+    if (alreadyWritten(res.status, res.body)) {
       form = emptyForm();
       submitted = emptyForm();
       reason = overrideReason = "";
