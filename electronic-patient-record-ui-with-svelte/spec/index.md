@@ -384,7 +384,11 @@ into (CQ-51). A merge the API refuses as not the same person shows "These do not
 
 While a sign-off is pending, the reader cannot start another one. A success message waits for the
 new list. Show it only if the same result and version are still current, the service marks that
-version signed and the last signature names it. A change of access clears the message. If access
+version signed and the last signature names it. **When the service took the signature and the new
+list cannot be read (no answer, a fault or a list the page cannot read), say that the sign-off was
+recorded and that the list could not be read again** (`RV-63`, `H-050`), beside "The results could
+not be read". The words are not those of a confirmed success, and a 403 to the new list, which ends
+access, says nothing. A change of access clears the message. If access
 changes during submission, a success or conflict still reloads the same patient's results, without
 carrying the previous message into the new view. After leaving a chart, a late answer cannot announce
 a signature or start another read, even on a return to the same patient. These checks do not cancel

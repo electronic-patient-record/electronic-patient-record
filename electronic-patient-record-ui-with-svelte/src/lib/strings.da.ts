@@ -1959,6 +1959,8 @@ export const DA: Strings = {
   resSign: "Godkend",
   resConfirm: "Jeg har læst dette svar: godkend det",
   resSaved: "Godkendt.",
+  resSignedNotRead:
+    "Din godkendelse er registreret, men listen kunne ikke læses igen. Læs den igen, før du stoler på den.",
   summaryElsewhereNote:
     "Systemet kan indeholde disse, og denne oversigt viser dem ikke. Nogle kan være registreret for denne patient. Se i patientens journal, som heller ikke viser dem alle, og spørg det ansvarlige team, før du regner med, at der ingen er.",
   summaryElsewhereItems: {

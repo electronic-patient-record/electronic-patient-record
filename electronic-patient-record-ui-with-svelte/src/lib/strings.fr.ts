@@ -2002,6 +2002,8 @@ export const FR: Strings = {
   resSign: "Valider",
   resConfirm: "J'ai lu ce résultat : le valider",
   resSaved: "Validé.",
+  resSignedNotRead:
+    "Votre validation a été enregistrée, mais la liste n’a pas pu être relue. Relisez-la avant de vous y fier.",
   summaryElsewhereNote:
     "Ce système peut contenir ces informations et ce résumé ne les montre pas. Certaines sont peut-être enregistrées pour ce patient. Regardez dans le dossier du patient, qui ne les montre pas toutes non plus, et interrogez l'équipe responsable avant de conclure qu'il n'y en a pas.",
   summaryElsewhereItems: {

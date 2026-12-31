@@ -2927,7 +2927,7 @@ RV-54. Hazard ids are the ones a task touches; no hazard row is changed until it
 - [ ] **RV-60 (P2, S, clinical) — Refuse a birth date in the future.** Allow one day for time zones.
 - [ ] **RV-61 (P2, S) — Log why a sign-in failed.** Log the error class without tokens, and do not blame the identity provider for a session store failure.
 - [ ] **RV-62 (P2, S) — Say why an open form closed.** Show the "changed" message when someone else changes the entry.
-- [ ] **RV-63 (P2, S, H-050) — Confirm a signature when the reload fails.** Say it was signed and that the list could not be refreshed.
+- [x] **RV-63 (P2, S, H-050) — Confirm a signature when the reload fails.** Say it was signed and that the list could not be refreshed. **Done 2026-12-31.** The page says the sign-off was recorded when the reload fails. **Not verified** live; the translations are unreviewed.
 - [ ] **RV-64 (P2, S) — Renamed files count in the CI and hook path filters.** Use `git diff --no-renames`.
 - [ ] **RV-65 (P2, S) — A failed classifier fails CI.** `pipefail`, and `ci-ok` requires each `changes` output.
 - [ ] **RV-66 (P2, S) — The release by hand scans its images.** Add the scan step.

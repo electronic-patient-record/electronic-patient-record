@@ -1812,6 +1812,8 @@ export const ZH_TW: Strings = {
   resSign: "簽署",
   resConfirm: "我已閱讀此結果：簽署",
   resSaved: "已簽署。",
+  resSignedNotRead:
+    "您的簽署已記錄，但無法重新讀取清單。請在依賴該清單之前重新讀取。",
   summaryElsewhereNote:
     "本系統可以保存這些資訊，但此摘要不顯示它們。其中一些可能已為該病患記錄。請查看病患紀錄（那裡也不會顯示全部），並在認定沒有之前詢問負責的團隊。",
   summaryElsewhereItems: {

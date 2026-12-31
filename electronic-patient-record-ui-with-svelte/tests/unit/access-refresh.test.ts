@@ -229,6 +229,30 @@ it.each([
   expect(screen.queryByText(STRINGS.resSaved)).toBeNull();
 });
 
+it.each([
+  ["answers 500", () => Promise.resolve(reply({}, 500))],
+  ["gets no answer", () => Promise.reject(new TypeError("offline"))],
+  ["cannot be read", () => Promise.resolve(reply({ nothing: true }))],
+] as const)(
+  "says the result was signed off when the list that follows %s (RV-63)",
+  async (_, after) => {
+    const { fetch, finish } = await submit();
+    fetch.mockImplementationOnce(after);
+    await finish();
+    await screen.findByText(STRINGS.resSignedNotRead);
+    expect(screen.getByText(STRINGS.resLoadFailed)).toBeTruthy();
+    expect(screen.queryByText(STRINGS.resSaved)).toBeNull();
+  },
+);
+
+it("says nothing of the signature when access has ended by the time of the list (RV-63)", async () => {
+  const { fetch, finish } = await submit();
+  fetch.mockResolvedValueOnce(reply({}, 403));
+  await finish();
+  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(screen.queryByText(STRINGS.resSignedNotRead)).toBeNull();
+});
+
 it("ignores a confirming list superseded by a new access decision", async () => {
   const { fetch, finish, rerender } = await submit();
   let read!: (response: Response) => void;

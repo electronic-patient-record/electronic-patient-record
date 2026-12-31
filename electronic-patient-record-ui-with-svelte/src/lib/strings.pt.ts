@@ -1979,6 +1979,8 @@ export const PT: Strings = {
   resSign: "Assinar",
   resConfirm: "Li este resultado: assinar",
   resSaved: "Assinado.",
+  resSignedNotRead:
+    "A sua assinatura foi registrada, mas não foi possível ler a lista novamente. Leia-a novamente antes de confiar nela.",
   summaryElsewhereNote:
     "Este sistema pode conter estes dados e este resumo não os mostra. Alguns podem estar registados para este paciente. Veja o registo do paciente, que também não os mostra todos, e pergunte à equipa responsável antes de concluir que não há nenhum.",
   summaryElsewhereItems: {

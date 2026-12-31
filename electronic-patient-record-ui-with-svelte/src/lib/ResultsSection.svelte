@@ -94,6 +94,11 @@
         signing = null;
         const read = await load();
         if (!saved || read !== ticket || chart !== visit) return;
+        // The service took the signature, and the list that would show it could not be read: say both (RV-63).
+        if (failed) {
+          message = TEXT.resSignedNotRead;
+          return;
+        }
         const row = loaded?.find((item) => item.current.id === id);
         if (
           row?.current.version === version &&

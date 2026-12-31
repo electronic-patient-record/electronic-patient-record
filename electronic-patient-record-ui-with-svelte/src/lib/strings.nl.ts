@@ -1988,6 +1988,8 @@ export const NL: Strings = {
   resSign: "Aftekenen",
   resConfirm: "Ik heb deze uitslag gelezen: aftekenen",
   resSaved: "Afgetekend.",
+  resSignedNotRead:
+    "Uw aftekening is vastgelegd, maar de lijst kon niet opnieuw worden gelezen. Lees de lijst opnieuw voordat u erop vertrouwt.",
   summaryElsewhereNote:
     "Dit systeem kan deze gegevens bevatten en deze samenvatting toont ze niet. Sommige kunnen voor deze patiënt zijn vastgelegd. Kijk in het dossier van de patiënt, dat ze ook niet allemaal toont, en vraag het verantwoordelijke team voordat u ervan uitgaat dat er geen zijn.",
   summaryElsewhereItems: {

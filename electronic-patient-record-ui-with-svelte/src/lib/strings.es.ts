@@ -1989,6 +1989,8 @@ export const ES: Strings = {
   resSign: "Firmar",
   resConfirm: "He leído este resultado: firmarlo",
   resSaved: "Firmado.",
+  resSignedNotRead:
+    "Su firma quedó registrada, pero no se pudo volver a leer la lista. Léala de nuevo antes de fiarse de ella.",
   summaryElsewhereNote:
     "Este sistema puede contener estos datos y este resumen no los muestra. Puede que algunos estén registrados para este paciente. Mire en la historia del paciente, que tampoco los muestra todos, y pregunte al equipo responsable antes de confiar en que no hay ninguno.",
   summaryElsewhereItems: {

@@ -1919,6 +1919,8 @@ export const KO: Strings = {
   resSign: "서명",
   resConfirm: "이 결과를 읽었습니다: 서명",
   resSaved: "서명했습니다.",
+  resSignedNotRead:
+    "서명은 기록되었지만 목록을 다시 읽지 못했습니다. 목록을 믿기 전에 다시 읽으십시오.",
   summaryElsewhereNote:
     "이 시스템은 이 정보를 보관할 수 있지만 이 요약에는 표시되지 않습니다. 이 환자에 대해 일부가 기록되어 있을 수 있습니다. 환자 기록을 확인하고(거기에도 모두 표시되지는 않습니다), 없다고 판단하기 전에 담당 팀에 문의하세요.",
   summaryElsewhereItems: {

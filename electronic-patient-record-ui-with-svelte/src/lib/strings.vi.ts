@@ -1958,6 +1958,8 @@ export const VI: Strings = {
   resSign: "Ký duyệt",
   resConfirm: "Tôi đã đọc kết quả này: ký duyệt",
   resSaved: "Đã ký duyệt.",
+  resSignedNotRead:
+    "Đã ghi nhận chữ ký duyệt của bạn, nhưng không đọc lại được danh sách. Hãy đọc lại danh sách trước khi dựa vào đó.",
   summaryElsewhereNote:
     "Hệ thống này có thể lưu những thông tin này và bản tóm tắt này không hiển thị chúng. Một số có thể đã được ghi cho bệnh nhân này. Hãy xem hồ sơ bệnh nhân, nơi cũng không hiển thị tất cả, và hỏi nhóm phụ trách trước khi cho rằng không có.",
   summaryElsewhereItems: {

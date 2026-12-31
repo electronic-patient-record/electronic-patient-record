@@ -1968,6 +1968,8 @@ export const SW: Strings = {
   resSign: "Idhinisha",
   resConfirm: "Nimesoma matokeo haya: yaidhinishe",
   resSaved: "Yameidhinishwa.",
+  resSignedNotRead:
+    "Uidhinishaji wako umerekodiwa, lakini orodha haikuweza kusomwa tena. Isome tena kabla ya kuitegemea.",
   summaryElsewhereNote:
     "Mfumo huu unaweza kuhifadhi haya na muhtasari huu hauyaonyeshi. Baadhi yanaweza kuwa yamerekodiwa kwa mgonjwa huyu. Angalia kwenye rekodi ya mgonjwa, ambayo pia haionyeshi yote, na uulize timu inayohusika kabla ya kuamini kwamba hakuna.",
   summaryElsewhereItems: {

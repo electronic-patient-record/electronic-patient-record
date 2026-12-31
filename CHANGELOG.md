@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-31 - A sign-off is confirmed when the list cannot be read again (RV-63, H-050)
+
+When a result was signed off and the list that follows could not be read, the page now says that the sign-off was recorded and to read the list again before relying on it.
+
+**Not done / not verified** — the new message is machine translated and unreviewed. Not run against a live service; hazard row H-050 is not reviewed by a Clinical Safety Officer.
+
 ## 2026-12-31 - Late-reply tests fail when their guard is deleted (RV-45)
 
 Each late-reply test named in the audit now fails when a guard it covers is removed: they wait until the late reply has been handled.

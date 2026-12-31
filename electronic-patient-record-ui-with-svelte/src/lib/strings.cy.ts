@@ -1997,6 +1997,8 @@ export const CY: Strings = {
   resSign: "Llofnodi",
   resConfirm: "Rwyf wedi darllen y canlyniad hwn: llofnodi",
   resSaved: "Wedi'i lofnodi.",
+  resSignedNotRead:
+    "Cofnodwyd eich llofnod, ond nid oedd modd darllen y rhestr eto. Darllenwch hi eto cyn dibynnu arni.",
   summaryElsewhereNote:
     "Gall y system hon gadw'r rhain ac nid yw'r crynodeb hwn yn eu dangos. Gall rhai fod wedi'u cofnodi ar gyfer y claf hwn. Edrychwch ar gofnod y claf, nad yw'n dangos pob un ohonynt chwaith, a gofynnwch i'r tîm cyfrifol cyn dibynnu nad oes rhai.",
   summaryElsewhereItems: {

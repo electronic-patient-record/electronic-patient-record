@@ -1826,6 +1826,8 @@ export const ZH: Strings = {
   resSign: "签署",
   resConfirm: "我已阅读此结果：签署",
   resSaved: "已签署。",
+  resSignedNotRead:
+    "您的签署已记录，但无法重新读取列表。请在依赖该列表之前重新读取。",
   summaryElsewhereNote:
     "本系统可以保存这些信息，但此摘要不显示它们。其中一些可能已为该患者记录。请查看患者记录（那里也不会显示全部），并在认定没有之前询问负责的团队。",
   summaryElsewhereItems: {

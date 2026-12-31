@@ -1936,6 +1936,8 @@ export const JA: Strings = {
   resSign: "署名する",
   resConfirm: "この結果を読みました：署名する",
   resSaved: "署名しました。",
+  resSignedNotRead:
+    "署名は記録されましたが、一覧を読み直せませんでした。一覧を当てにする前に、もう一度読み込んでください。",
   summaryElsewhereNote:
     "このシステムはこれらを保持できますが、この要約には表示されません。この患者について記録されているものがあるかもしれません。患者の記録を確認し（そこにもすべては表示されません）、ないと判断する前に担当チームに確認してください。",
   summaryElsewhereItems: {

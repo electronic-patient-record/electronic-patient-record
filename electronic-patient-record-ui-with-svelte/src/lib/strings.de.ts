@@ -2033,6 +2033,8 @@ export const DE: Strings = {
   resSign: "Abzeichnen",
   resConfirm: "Ich habe dieses Ergebnis gelesen: abzeichnen",
   resSaved: "Abgezeichnet.",
+  resSignedNotRead:
+    "Ihre Abzeichnung wurde gespeichert, aber die Liste konnte nicht erneut gelesen werden. Lesen Sie sie erneut, bevor Sie sich darauf verlassen.",
   summaryElsewhereNote:
     "Dieses System kann diese Angaben enthalten, und diese Übersicht zeigt sie nicht. Einige können zu dieser Person erfasst sein. Sehen Sie in der Patientenakte nach, die ebenfalls nicht alle zeigt, und fragen Sie das zuständige Team, bevor Sie davon ausgehen, dass es keine gibt.",
   summaryElsewhereItems: {

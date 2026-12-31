@@ -1997,6 +1997,8 @@ export const IT: Strings = {
   resSign: "Firma",
   resConfirm: "Ho letto questo risultato: firmarlo",
   resSaved: "Firmato.",
+  resSignedNotRead:
+    "La sua firma è stata registrata, ma non è stato possibile rileggere l’elenco. Lo rilegga prima di farvi affidamento.",
   summaryElsewhereNote:
     "Questo sistema può contenere questi dati e questo riepilogo non li mostra. Alcuni possono essere registrati per questo paziente. Guardi nella cartella del paziente, che a sua volta non li mostra tutti, e chieda al team responsabile prima di concludere che non ce ne siano.",
   summaryElsewhereItems: {

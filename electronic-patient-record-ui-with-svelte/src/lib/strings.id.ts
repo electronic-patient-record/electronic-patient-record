@@ -1976,6 +1976,8 @@ export const ID: Strings = {
   resSign: "Sahkan",
   resConfirm: "Saya telah membaca hasil ini: sahkan",
   resSaved: "Disahkan.",
+  resSignedNotRead:
+    "Pengesahan Anda sudah tercatat, tetapi daftar tidak dapat dibaca ulang. Baca ulang daftar itu sebelum mengandalkannya.",
   summaryElsewhereNote:
     "Sistem ini dapat menyimpan hal-hal ini dan ringkasan ini tidak menampilkannya. Sebagian mungkin tercatat untuk pasien ini. Lihat rekam pasien, yang juga tidak menampilkan semuanya, dan tanyakan kepada tim yang bertanggung jawab sebelum menganggap tidak ada.",
   summaryElsewhereItems: {

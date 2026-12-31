@@ -1960,6 +1960,8 @@ export const SV: Strings = {
   resSign: "Signera",
   resConfirm: "Jag har läst detta svar: signera det",
   resSaved: "Signerat.",
+  resSignedNotRead:
+    "Din signering har registrerats, men listan kunde inte läsas igen. Läs den igen innan du förlitar dig på den.",
   summaryElsewhereNote:
     "Systemet kan innehålla dessa uppgifter och denna sammanfattning visar dem inte. Vissa kan vara registrerade för denna patient. Titta i patientens journal, som inte heller visar alla, och fråga det ansvariga teamet innan du utgår från att det inte finns några.",
   summaryElsewhereItems: {

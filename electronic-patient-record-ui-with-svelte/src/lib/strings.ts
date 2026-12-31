@@ -1923,6 +1923,8 @@ export const STRINGS = {
   resSign: "Sign off",
   resConfirm: "I have read this result: sign it off",
   resSaved: "Signed off.",
+  resSignedNotRead:
+    "Your sign-off was recorded, but the list could not be read again. Read it again before you rely on it.",
   summaryElsewhereNote:
     "This system can hold these and this summary does not show them. Some may be recorded for this patient. Look on the patient's record, which does not show all of these either, and ask the team responsible before you rely on there being none.",
   summaryElsewhereItems: {
