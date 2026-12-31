@@ -29,7 +29,7 @@ IDs are grouped by prefix so they do not collide with the numbered build-out in
 | `LC-` | Local CI/CD: more of the checking on the author's machine, less waiting on GitHub (research 2026-11-04) | LC-1 first; the rest in plan.md §26.8 order |
 | `MP-` | Native mobile apps: iOS (Swift, SwiftUI) and Android (Kotlin, Jetpack Compose), both on Lily Design System (user request 2026-11-23) | MP-1 first; the rest in plan.md §39 order |
 
-`HO-` is work left at a handoff. `NA-` is the newcomer's path and adoption for production (2026-12-10, [spec](spec/newcomers.md)). `PQ-` is post-quantum cryptography (SE-12), in the order of [its page](spec/post-quantum-cryptography/project.md#order-of-work).
+`AD-` is a finding of the audits of 25 December 2026. `HO-` is work left at a handoff. `NA-` is the newcomer's path and adoption for production (2026-12-10, [spec](spec/newcomers.md)). `PQ-` is post-quantum cryptography (SE-12), in the order of [its page](spec/post-quantum-cryptography/project.md#order-of-work).
 
 Sizes: S ≈ one business day, M ≈ a few business days, L ≈ a business week or
 more.
@@ -2896,3 +2896,67 @@ uses treatment) and RV-6 (a version conflict preserves the draft and original ve
 - **Confirmation.** Seven debug runs of `repeated_prefixes_and_overlapping_whole_names` took median times of 13.6, 282.7 and 532.5 ms for an absent suffix after 4,096, 8,192 and 16,384 repeated entries. The machine was under heavy load. The timing spread was too large to infer a growth rate from this run.
 - **Clinician UI.** The production build and type checks passed. Vitest passed 1,030 tests with three skipped. Chromium confirmed the chart sequence in both themes. The [new chart measurement](BENCHMARKS.md) exceeded the latency target.
 - **Automation.** All 24 harness tests passed. The release tests used stub clients for both registry choices. No crate, image or release was published.
+
+## Audit of 31 December 2026 (RV-39 to RV-72, and AD-46 to AD-64)
+
+The [code audit](docs/audits/2026-12-31.md) gives the reproductions, and for each P0 and P1 the test that must fail first.
+RV-39 to RV-53 are its findings 1 to 15 and RV-55 to RV-70 its findings 17 to 32. Its finding 16 is the AD tasks below and
+RV-54. Hazard ids are the ones a task touches; no hazard row is changed until its fix lands.
+
+- [ ] **RV-39 (P0, S, clinical, H-002, H-043) — Never announce a registration that cannot be read.** A 201 with no readable body must say that it is not known whether it was saved, and keep the form and its key. **Acceptance:** an empty, HTML, id-less and cut-off body; the same key on resend.
+- [ ] **RV-40 (P0, S, clinical, H-002) — Register what is on the screen.** After the possible duplicates are shown, a changed form must not send the earlier copy. **Acceptance:** correct the name, press Register anyway: the corrected name is sent, or nothing.
+- [ ] **RV-41 (P0, S, clinical, H-005) — A failed lookup must not hide a patient's own record.** `GET /api/me/patients` leaves a record out on a refusal only; any other error fails the request. **Acceptance:** a failing consent lookup gives a 5xx and no list.
+- [ ] **RV-42 (P1, S, clinical, H-001, H-094) — Treat every initial as an initial.** `J.P.`, `Ə.`, `Ŋ` and `Ɔ.` under one shared number must go to a person in both orders.
+- [ ] **RV-43 (P1, M, clinical, H-001) — Numbered newborn names and contradicting sex.** `Twin 1` and `Twin 2` must go to a person with a stated conflict. Whether opposite recorded sex should too is for the Clinical Safety Officer.
+- [ ] **RV-44 (P1, S) — Headings wrap at 320 px.** The German record page must not scroll sideways, with any font.
+- [ ] **RV-45 (P1, S) — Make the late-reply tests able to fail.** Each test must go red with its guard deleted. For pages, assert on a later request, not on text that an unmounted page cannot show.
+- [ ] **RV-46 (P1, M, clinical, H-021) — The HL7 feed keeps a disagreeing person for a person.** A message with other names and no birth date, or another given name with no support from birth date or sex, writes no version.
+- [ ] **RV-47 (P1, M, clinical, H-033) — Refuse the FHIR elements the record cannot hold, nested ones too.** `use: old`, ended periods, address lines, `meta.security` and the drill tag get a 422 that names the path.
+- [ ] **RV-48 (P1, S, clinical, H-043) — One key, one write, when roles change.** Key on the token subject; keep the roles and scopes beside the answer and refuse the replay if they have narrowed.
+- [ ] **RV-49 (P1, S) — Load PASETO keys after start, and say when there are none.** Use a reloading verifier; `/_dependencies` shows the key set as degraded with no usable key.
+- [ ] **RV-50 (P1, S) — A compose hardening check that can fail.** Parse `compose.yaml` and check each service. The mutations in the audit must exit 1.
+- [ ] **RV-51 (P1, S) — Image scanning does what it says.** Pass the known-exploited list to the scan and fail when it is missing; a scheduled rescan with no images fails (CP-7).
+- [ ] **RV-52 (P1, S) — A compose UI that can sign in, or says it cannot.** Pass the OIDC and public address settings to the `ui` service.
+- [ ] **RV-53 (P1, S) — Correct the hazard residuals and the MLLP warning.** The text of H-002, H-012, H-016 and H-021, never their status; the start-up line follows the TLS settings.
+- [ ] **RV-54 (P1, S) — No audit finding without a task.** A check that every finding id in `docs/audits/` is named in `tasks.md`.
+- [ ] **RV-55 (P2, S) — Settle the TypeScript 7 working-tree change.** It breaks `lint` and `check`. Keep `typescript` 6 and add `@typescript/native`, or drop it. The maintainer's uncommitted files.
+- [ ] **RV-56 (P2, S) — A mistyped EPR_REQUIRE_AUTH stops the start.** An unrecognised value is an error, not the environment's default.
+- [ ] **RV-57 (P2, S) — Say when $match cut its list.** No `total` for a truncated list, and a warning.
+- [ ] **RV-58 (P2, S, H-002) — Refuse comma-separated FHIR search values.** 400 `not-supported` before any lookup.
+- [ ] **RV-59 (P2, S, clinical) — A critical range cannot contradict the reference range.** Also compare each critical bound with the opposite reference bound.
+- [ ] **RV-60 (P2, S, clinical) — Refuse a birth date in the future.** Allow one day for time zones.
+- [ ] **RV-61 (P2, S) — Log why a sign-in failed.** Log the error class without tokens, and do not blame the identity provider for a session store failure.
+- [ ] **RV-62 (P2, S) — Say why an open form closed.** Show the "changed" message when someone else changes the entry.
+- [ ] **RV-63 (P2, S, H-050) — Confirm a signature when the reload fails.** Say it was signed and that the list could not be refreshed.
+- [ ] **RV-64 (P2, S) — Renamed files count in the CI and hook path filters.** Use `git diff --no-renames`.
+- [ ] **RV-65 (P2, S) — A failed classifier fails CI.** `pipefail`, and `ci-ok` requires each `changes` output.
+- [ ] **RV-66 (P2, S) — The release by hand scans its images.** Add the scan step.
+- [ ] **RV-67 (P2, S) — A skipped gate is not "passed".** Name the skipped gates in the closing line.
+- [ ] **RV-68 (P2, S) — README and Redis claims.** Dash the outbox line; say the API has no cache; remove unused compose settings.
+- [ ] **RV-69 (P2, S) — Security, reliability and compatibility pages.** Public paths, backup procedure, alert rule count and image scanning.
+- [ ] **RV-70 (P2, S) — The small ones.** The list is in the audit's finding 32.
+- [ ] **RV-71 (medium and low) — The two points withheld on 31 December.** Areas and severities are in the audit. The maintainer has the detail.
+- [ ] **RV-72 (P2, S, clinical, H-002) — Other forms say saved for an answer they could not read.** Found by reading while fixing RV-39, not run: `handle` in `src/lib/answers.ts` takes a 200 or 201 with no readable body as saved, where the UI specification says it is not known.
+
+The findings of [25 December, part 2](docs/audits/2026-12-25.md) had no task lines until 31 December. AD-65 (coverage) is
+tracked as QA-15.
+
+- [x] **AD-46 (High, clinical) — A change is sent under the version the user saw.** **Done 2026-12-29** under QA-15 (`ad96cc5a2`, `03eba7d8a`): open forms bind to id and version. `refusal-section.test.ts` covers the refusal form. **Not verified** for adjustments beyond reading.
+- [ ] **AD-47 (medium, privacy) — UI, sessions.** Withheld; the maintainer has the detail.
+- [ ] **AD-48 (Medium) — Count timed-out and crashed requests in the alerts.** Record outside the outer stack.
+- [ ] **AD-49 (Medium, clinical, H-080) — Two people who type the same words still disagree.** Compare the signed-in author as well as the words.
+- [x] **AD-50 (Medium) — A second entry can be saved after a confirmed repeat.** **Done 2026-12-27** under RV-25, and 2026-12-29 for the access forms. `access-page.test.ts` and the RV-25 tests.
+- [ ] **AD-51 (Medium) — Monthly audit maintenance must not hold up audited requests.** Commit new partitions first, count before locking, set a `lock_timeout`.
+- [ ] **AD-52 (Medium, H-023) — A failed feed health check is unknown, not healthy.** Set the gauge to 0 on an error.
+- [ ] **AD-53 (Medium) — The emergency sheet prints at once.** Wait about two seconds, then print with "not known".
+- [ ] **AD-54 (Medium) — Correct a declined refusal on the surviving chart.** As AD-39 did for disclosures.
+- [ ] **AD-55 (Medium, H-086) — The restore runbook matches the script and the service.** Retired MAC keys, the option name, the table and the field.
+- [ ] **AD-56 (Medium) — The daily audit check raises its alarm.** `OnFailure=` belongs under `[Unit]`.
+- [ ] **AD-57 (Medium) — Two worklists stop querying once for each row.** Overdue reviews and reports of death.
+- [ ] **AD-58 (Medium) — An expired export cannot be downloaded.** Check `expires_at` in the download query.
+- [ ] **AD-59 (Low) — Limit export attempts.** Fail after three, renew the claim, check the criteria when asked.
+- [ ] **AD-60 (Low) — "Now" stays held after a lost answer then a 429 or 401.** Release only on an answer that settles the key.
+- [ ] **AD-61 (Low) — "No known allergies" sends its own reason, or none.** Not the reason typed for adding an allergy.
+- [ ] **AD-62 (Low) — Decide whether disclosures entered in error are counted.** Leave them out of the aggregate, or write down the choice.
+- [ ] **AD-63 (Low) — Ask only for the photo version.** Do not load the photo to learn it.
+- [ ] **AD-64 (Low) — A backup drill that did not restore is a skip.** Run it where PostgreSQL 19 is.
