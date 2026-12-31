@@ -53,6 +53,61 @@ describe('"Now" for a keyed create (HO-6)', () => {
     expect(body().told).not.toBe(first.told);
   });
 
+  it("lets a minute whose outcome is unknown go only on an answer that settles the key (AD-60)", () => {
+    vi.useFakeTimers();
+    const sentAt = "2026-12-31T10:00:00Z";
+    // Answered before the service looks at the key (or after it, saying that the key holds another request): none says
+    // whether the first sending was stored.
+    for (const [status, body] of [
+      [401, {}],
+      [403, {}],
+      [404, {}],
+      [429, {}],
+      [422, { code: "idempotency_key_reused" }],
+    ] as const) {
+      vi.setSystemTime(new Date("2026-12-31T10:00:20Z"));
+      const now = new SentNow();
+      now.at("at");
+      now.answered(0, undefined);
+      vi.advanceTimersByTime(60_000);
+      now.answered(status, body);
+      expect(now.at("at"), `lost, then ${status}`).toBe(sentAt);
+    }
+    // These come from behind the key: it was answered for, or nothing is stored under it.
+    for (const [status, body] of [
+      [201, {}],
+      [400, {}],
+      [403, { already_written: true }],
+      [409, {}],
+      [422, {}],
+    ] as const) {
+      vi.setSystemTime(new Date("2026-12-31T10:00:20Z"));
+      const now = new SentNow();
+      now.at("at");
+      now.answered(0, undefined);
+      vi.advanceTimersByTime(60_000);
+      now.answered(status, body);
+      expect(now.at("at"), `lost, then ${status}`).toBe("2026-12-31T10:01:00Z");
+    }
+  });
+
+  it("lets the minute go on a refusal when no answer was ever lost, and a new form starts clean (AD-60)", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-31T10:00:20Z"));
+    const now = new SentNow();
+    now.at("at");
+    now.answered(429, {});
+    vi.advanceTimersByTime(60_000);
+    expect(now.at("at")).toBe("2026-12-31T10:01:00Z");
+    // The form is left, its instants dropped and its key replaced: what was not known went with them.
+    now.answered(0, undefined);
+    now.drop("at");
+    now.at("at");
+    now.answered(401, {});
+    vi.advanceTimersByTime(60_000);
+    expect(now.at("at")).toBe("2026-12-31T10:02:00Z");
+  });
+
   it("keeps each field's own minute, and a field unticked starts again", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-05T10:00:00Z"));

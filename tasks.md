@@ -2955,7 +2955,7 @@ tracked as QA-15.
 - [ ] **AD-57 (Medium) — Two worklists stop querying once for each row.** Overdue reviews and reports of death.
 - [ ] **AD-58 (Medium) — An expired export cannot be downloaded.** Check `expires_at` in the download query.
 - [ ] **AD-59 (Low) — Limit export attempts.** Fail after three, renew the claim, check the criteria when asked.
-- [ ] **AD-60 (Low) — "Now" stays held after a lost answer then a 429 or 401.** Release only on an answer that settles the key.
+- [x] **AD-60 (Low) — "Now" stays held after a lost answer then a 429 or 401.** Release only on an answer that settles the key. **Done 2026-12-31.** Only an answer that settles the key releases "Now" once the outcome is unknown. **Not verified** against the service.
 - [ ] **AD-61 (Low) — "No known allergies" sends its own reason, or none.** Not the reason typed for adding an allergy.
 - [ ] **AD-62 (Low) — Decide whether disclosures entered in error are counted.** Leave them out of the aggregate, or write down the choice.
 - [ ] **AD-63 (Low) — Ask only for the photo version.** Do not load the photo to learn it.

@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-31 - "Now" is kept until an answer settles the key (AD-60, H-087)
+
+After a lost answer, a 401, a plain 403, a 404, a 429 or a reused-key refusal no longer releases the minute first sent as "Now".
+
+**Not done / not verified** — which answers come from behind the key was read from the service code, not tested against it. A 400, 409 or 422 from elsewhere would still release it. Hazard row H-087 is not reviewed by a Clinical Safety Officer.
+
 ## 2026-12-31 - A failed sign-in says why in the log (RV-61)
 
 A failed sign-in now logs the class of the error and its cause, without tokens. A session store failure answers 503, sign-in is not available, and no longer blames the identity provider.
