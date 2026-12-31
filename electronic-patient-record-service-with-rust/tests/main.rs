@@ -163,6 +163,8 @@ mod http_idempotency_roles;
 mod http_implants;
 #[path = "http_lockout.rs"]
 mod http_lockout;
+#[path = "http_my_record_outage.rs"]
+mod http_my_record_outage;
 #[path = "http_observations.rs"]
 mod http_observations;
 #[path = "http_overdue_reviews.rs"]

@@ -23,6 +23,7 @@ use axa::extract::{Path, Query};
 use axa::prelude::*;
 use axum::{
     Extension,
+    http::StatusCode,
     response::{IntoResponse, Response},
 };
 
@@ -40,8 +41,7 @@ async fn patients_of_caller(
     };
     let mut records = Vec::new();
     for (id, kind) in &linked {
-        // A refusal here is audited by `authorize`; the patient is simply left out.
-        if authorize(
+        match authorize(
             &ctx.pool(),
             &agent,
             &subject,
@@ -51,9 +51,12 @@ async fn patients_of_caller(
             Some(id),
         )
         .await
-        .is_err()
         {
-            continue;
+            Ok(()) => {}
+            // A refusal here is audited by `authorize`; the patient is simply left out.
+            Err(e) if e.status() == StatusCode::FORBIDDEN => continue,
+            // Anything else is not a refusal. A failed lookup must not look like having no record (RV-41).
+            Err(e) => return e.into_response(),
         }
         match patients::current(&ctx.pool(), id).await {
             Ok(stored) => {

@@ -5,6 +5,8 @@ use sqlx::{AssertSqlSafe, PgPool};
 /// One test owns every row, including any work a competing worker could take.
 pub(crate) struct Scratch {
     pub(crate) db: PgPool,
+    /// The same database, for an app booted against it.
+    pub(crate) url: String,
     admin: PgPool,
     name: String,
 }
@@ -21,6 +23,12 @@ impl Scratch {
             .execute(&admin)
             .await
             .expect("create scratch db");
+        let (server, query) = url.split_once('?').unwrap_or((&url, ""));
+        let (server, _) = server.rsplit_once('/').expect("a database URL");
+        let mut scratch_url = format!("{server}/{name}");
+        if !query.is_empty() {
+            scratch_url = format!("{scratch_url}?{query}");
+        }
         let db = PgPool::connect_with(options.database(&name))
             .await
             .expect("connect scratch");
@@ -28,7 +36,12 @@ impl Scratch {
             .run(&db)
             .await
             .expect("migrate");
-        Self { db, admin, name }
+        Self {
+            db,
+            url: scratch_url,
+            admin,
+            name,
+        }
     }
 
     pub(crate) async fn finish(self) {

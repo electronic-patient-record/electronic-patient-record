@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2026-12-31 - An outage no longer hides a patient's own record (RV-41, H-005)
+
+When the consent or relationship lookup failed, `GET /api/me/patients` answered 200 with the record left out, and `/my-record` could then say that no record is linked to the sign-in. Only a refusal (403) leaves a record out now; any other failure fails the request. **Not done / not verified** — one failing lookup (consent) is tested, not the others; the UI was not driven against the failure; hazard row H-005 is not reviewed by a Clinical Safety Officer.
+
 ## 2026-12-31 - "Register anyway" registers what is on the screen (RV-40, H-002)
 
 After the possible duplicates were shown, "Register anyway" sent the details as first submitted, so a name or birth date corrected since then was not registered. It now sends what is on the screen: if the details changed, they are checked for duplicates again first, and a new list, if any, is answered by pressing the button once more. **Not done / not verified** — no browser test or live service; the list shown does not say that it is for the earlier details until the button is pressed; hazard row H-002 is not reviewed by a Clinical Safety Officer.
