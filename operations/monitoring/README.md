@@ -14,7 +14,7 @@ a starting point for the deployer; none was measured or reviewed. The service se
 
 - **EprDown**, **EprNotScraped** (critical): the service does not answer, or nothing called `epr` is watched. The scrape job
   must have the name `epr`. When the service stops, its figures go, and every other alert about it falls silent or clears.
-- **EprServerErrors** (critical): more than 5 percent of requests are answered with a server error.
+- **EprServerErrors** (critical): more than 5 percent of requests are answered with a server error, or not answered (499).
 - **EprAuditAppendFailing** (critical): an audit row failed to be written, so an access may be unrecorded.
 - **EprUnauditedRefusals** (warning): refusals that could not be audited (authentication failures, the service down).
 - **EprFeedCritical**, **EprFeedWarning**, **EprFeedHealthUnknown**: the HL7 feed's own judgement of its health

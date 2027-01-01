@@ -30,9 +30,10 @@ one that was firing, such as a critical feed, has cleared without being fixed.
 
 ## EprServerErrors
 
-**Critical, held 5 minutes.** More than 5 percent of requests were answered with a server error (a status of 500 or more).
+**Critical, held 5 minutes.** More than 5 percent of requests were answered with a server error (a status of 500 or more) or not answered at all (counted
+as 499: the time limit passed, or the caller went away first).
 
-1. Find where: `sum by (route, status) (rate(epr_http_request_duration_seconds_count{status=~"5.."}[5m]))`.
+1. Find where: `sum by (route, status) (rate(epr_http_request_duration_seconds_count{status=~"5..|499"}[5m]))`.
 2. 503 on every route usually means the database. 500 on one route is usually a fault in it: read the log.
 3. Tell staff that what they typed may not have been saved, and to check it. A write that failed stored nothing.
 4. If it began with a release, go back ([bad release](../release/bad-release.md)).

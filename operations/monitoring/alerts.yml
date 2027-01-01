@@ -27,13 +27,13 @@ groups:
           summary: "Nothing named epr is being watched"
           description: "Prometheus has no target with the job name epr, so no alert here can fire."
       - alert: EprServerErrors
-        expr: sum(rate(epr_http_request_duration_seconds_count{status=~"5.."}[5m])) / sum(rate(epr_http_request_duration_seconds_count[5m])) > 0.05
+        expr: sum(rate(epr_http_request_duration_seconds_count{status=~"5..|499"}[5m])) / sum(rate(epr_http_request_duration_seconds_count[5m])) > 0.05
         for: 5m
         labels:
           severity: critical
         annotations:
           summary: "More than 5 percent of requests fail"
-          description: "{{ $value | humanizePercentage }} of requests were answered with a server error. What was typed may not have been saved."
+          description: "{{ $value | humanizePercentage }} of requests were answered with a server error or not answered. What was typed may not have been saved."
 
   - name: epr-audit
     rules:

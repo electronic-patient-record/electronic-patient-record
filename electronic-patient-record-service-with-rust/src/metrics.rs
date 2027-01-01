@@ -381,14 +381,46 @@ pub async fn duration_mw(request: Request, next: Next) -> Response {
         .extensions()
         .get::<MatchedPath>()
         .map_or_else(|| UNMATCHED.to_string(), |m| m.as_str().to_string());
+    let mut timed = Timed {
+        method,
+        route,
+        started,
+        status: None,
+    };
     let response = next.run(request).await;
-    observe(
-        &method,
-        &route,
-        response.status().as_u16(),
-        started.elapsed().as_secs_f64(),
-    );
+    timed.status = Some(response.status().as_u16());
     response
+}
+
+/// The status a request is counted under when it was dropped before it answered: the time limit passed, or the caller
+/// went away. The two look the same from inside the limit.
+const NOT_ANSWERED: u16 = 499;
+
+/// Records a request when it ends, however it ends (AD-48): `axa`'s time limit drops the request and its panic handler
+/// catches one that unwinds, and both are outside this layer.
+struct Timed {
+    method: String,
+    route: String,
+    started: Instant,
+    status: Option<u16>,
+}
+
+impl Drop for Timed {
+    fn drop(&mut self) {
+        let status = self.status.unwrap_or_else(|| {
+            if std::thread::panicking() {
+                500
+            } else {
+                NOT_ANSWERED
+            }
+        });
+        observe(
+            &self.method,
+            &self.route,
+            status,
+            self.started.elapsed().as_secs_f64(),
+        );
+    }
 }
 
 /// A Prometheus label value with backslash, double quote and newline escaped.
@@ -859,6 +891,40 @@ mod tests {
         sorted.sort_unstable();
         sorted.dedup();
         assert_eq!(sorted.len(), names.len());
+    }
+
+    /// AD-48: a request past its time limit is dropped, and one that panics unwinds. Both are still counted.
+    #[tokio::test]
+    async fn a_request_that_is_dropped_or_panics_is_still_counted() {
+        use axum::{Router, body::Body, middleware::from_fn, routing::get};
+        use tower::ServiceExt;
+
+        async fn boom() -> &'static str {
+            panic!("a handler fault")
+        }
+        let router = Router::new()
+            .route("/api/ad48/hang", get(std::future::pending::<()>))
+            .route("/api/ad48/boom", get(boom))
+            .layer(from_fn(duration_mw));
+        let ask = |uri: &str| {
+            router
+                .clone()
+                .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+        };
+        let hung =
+            tokio::time::timeout(std::time::Duration::from_millis(20), ask("/api/ad48/hang")).await;
+        assert!(hung.is_err(), "the request was dropped at its limit");
+        assert!(
+            tokio::spawn(ask("/api/ad48/boom")).await.is_err(),
+            "the handler panicked"
+        );
+        let text = render().unwrap();
+        for (route, status) in [("/api/ad48/hang", 499_u16), ("/api/ad48/boom", 500_u16)] {
+            let line = format!(
+                "epr_http_request_duration_seconds_count{{method=\"GET\",route=\"{route}\",status=\"{status}\"}} 1"
+            );
+            assert!(text.contains(&line), "{line}");
+        }
     }
 
     #[tokio::test]

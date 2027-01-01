@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - Requests that time out or crash are counted (AD-48)
+
+The request timer sits inside the time limit and the panic handler, so a route that hung or panicked left nothing in the figures that the server-error and slow-request alerts read. It now records when a request is dropped (status 499) or unwinds (500), and the server-error alert includes 499. **Not done / not verified** — a caller that hangs up before the answer is counted as 499 too, as the two look the same from there. Not tried on the running service or a real Prometheus.
+
 ## 2027-01-01 - The small findings of the 31 December audit (RV-70, H-012)
 
 An access-log refusal whose audit row failed is now counted. `POST /api/patients/compare` answers 503, not 500, when the database is down. The HL7 reader no longer stops at an empty first name or telephone repetition, which left a message with no name. A comment said 409 where a stale `If-Match` answers 412. The spec names four domain modules that nothing calls. **Not done / not verified** — no real sender has been tried, the four modules are neither wired in nor removed, and the access-log refusal is tested with login off only, as with login on the policy refuses first.

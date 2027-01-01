@@ -146,6 +146,22 @@ tests:
               summary: "Nothing named epr is being watched"
               description: "Prometheus has no target with the job name epr, so no alert here can fire."
 
+  # AD-48: one request in ten is never answered (dropped at the time limit, or the caller gone).
+  - interval: 1m
+    input_series:
+      - series: 'epr_http_request_duration_seconds_count{method="GET",route="/x",status="200"}'
+        values: '0+54x30'
+      - series: 'epr_http_request_duration_seconds_count{method="GET",route="/x",status="499"}'
+        values: '0+6x30'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: EprServerErrors
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "More than 5 percent of requests fail"
+              description: "10% of requests were answered with a server error or not answered. What was typed may not have been saved."
+
   # One request in ten fails from the start; in the second series set, one in fifty.
   - interval: 1m
     input_series:
@@ -163,7 +179,7 @@ tests:
           - exp_labels: {severity: critical}
             exp_annotations:
               summary: "More than 5 percent of requests fail"
-              description: "10% of requests were answered with a server error. What was typed may not have been saved."
+              description: "10% of requests were answered with a server error or not answered. What was typed may not have been saved."
   - interval: 1m
     input_series:
       - series: 'epr_http_request_duration_seconds_count{method="GET",route="/x",status="200"}'
