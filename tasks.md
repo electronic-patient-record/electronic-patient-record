@@ -2940,7 +2940,7 @@ RV-54. Hazard ids are the ones a task touches; no hazard row is changed until it
 - [x] **RV-53 (P1, S) — Correct the hazard residuals and the MLLP warning.** The text of H-002, H-012, H-016 and H-021, never their status; the start-up line follows the TLS settings. **Done 2027-01-01.** The TLS settings test requires each of the three start-up cases; the residuals are corrected and no status is changed. **Not verified** by a Clinical Safety Officer.
 - [x] **RV-54 (P1, S) — No audit finding without a task.** A check that every finding id in `docs/audits/` is named in `tasks.md`. **Done 2027-01-01.** The check failed on three audits before their lines were added.
 - [ ] **RV-55 (P2, S) — Settle the TypeScript 7 working-tree change.** It breaks `lint` and `check`. Keep `typescript` 6 and add `@typescript/native`, or drop it. The maintainer's uncommitted files.
-- [ ] **RV-56 (P2, S) — A mistyped EPR_REQUIRE_AUTH stops the start.** An unrecognised value is an error, not the environment's default.
+- [x] **RV-56 (P2, S) — A mistyped EPR_REQUIRE_AUTH stops the start.** An unrecognised value is an error, not the environment's default. **Done 2027-01-01.** `auth_is_on_by_default` requires an error for a mistyped word and reads a blank one as unset.
 - [ ] **RV-57 (P2, S) — Say when $match cut its list.** No `total` for a truncated list, and a warning.
 - [ ] **RV-58 (P2, S, H-002) — Refuse comma-separated FHIR search values.** 400 `not-supported` before any lookup.
 - [ ] **RV-59 (P2, S, clinical) — A critical range cannot contradict the reference range.** Also compare each critical bound with the opposite reference bound.

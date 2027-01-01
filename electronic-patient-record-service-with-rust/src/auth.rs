@@ -118,14 +118,20 @@ fn env_or(name: &str, default: &str) -> String {
         .unwrap_or_else(|| default.to_string())
 }
 
-/// Resolve whether enforcement is on. An explicit `false` in the environment
-/// wins, then the config value; anything else is on.
-#[must_use]
-pub fn resolve_require_auth(config: Option<bool>, env: Option<&str>) -> bool {
+/// Resolve whether enforcement is on: the environment's word wins, then the config value; with neither, it is on. A
+/// blank value counts as unset.
+///
+/// # Errors
+///
+/// A word that is neither yes nor no (RV-56): a mistyped `true` must not leave login off.
+pub fn resolve_require_auth(config: Option<bool>, env: Option<&str>) -> Result<bool, String> {
     match env.map(|v| v.trim().to_ascii_lowercase()).as_deref() {
-        Some("false" | "0" | "no" | "off") => false,
-        Some("true" | "1" | "yes" | "on") => true,
-        _ => config.unwrap_or(true),
+        Some("false" | "0" | "no" | "off") => Ok(false),
+        Some("true" | "1" | "yes" | "on") => Ok(true),
+        None | Some("") => Ok(config.unwrap_or(true)),
+        Some(other) => Err(format!(
+            "EPR_REQUIRE_AUTH {other:?} must be true or false (or 1/0, yes/no, on/off); refusing to start"
+        )),
     }
 }
 
@@ -236,7 +242,7 @@ pub async fn init(production: bool, config_require_auth: Option<bool>) -> Result
     let require = resolve_require_auth(
         config_require_auth,
         crate::runtime::setting("EPR_REQUIRE_AUTH").as_deref(),
-    );
+    )?;
     let url = crate::runtime::setting("EPR_PASETO_KEYS_URL").filter(|s| !s.trim().is_empty());
     let inline = resolve_paseto_keys(
         crate::runtime::setting("EPR_PASETO_KEYS").as_deref(),
@@ -538,11 +544,18 @@ mod tests {
 
     #[test]
     fn auth_is_on_by_default() {
-        assert!(resolve_require_auth(None, None));
-        assert!(!resolve_require_auth(Some(false), None));
-        assert!(!resolve_require_auth(Some(true), Some("false")));
-        assert!(resolve_require_auth(Some(false), Some("true")));
-        assert!(resolve_require_auth(None, Some("garbage")));
+        let on = |config, env| resolve_require_auth(config, env).unwrap();
+        assert!(on(None, None));
+        assert!(!on(Some(false), None));
+        assert!(!on(Some(true), Some("false")));
+        assert!(on(Some(false), Some("true")));
+        // Compose passes an unset ${VAR:-} as a blank value: that is unset.
+        assert!(!on(Some(false), Some("  ")));
+        // RV-56: a mistyped word is not read as the default, which in development is no login.
+        for typo in ["ture", "flase", "enabled"] {
+            let e = resolve_require_auth(Some(false), Some(typo)).unwrap_err();
+            assert!(e.contains(typo), "{e}");
+        }
     }
 
     #[test]

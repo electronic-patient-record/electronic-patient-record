@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A mistyped EPR_REQUIRE_AUTH stops the start (RV-56)
+
+`EPR_REQUIRE_AUTH=ture` was read as unset, which in development, test and container-dev means no login, and nothing said so. Any word that is neither yes nor no now stops the service. A blank value still counts as unset, as compose passes one. **Not done / not verified** — a deployment that relied on another word being ignored will now fail to start. Other yes-or-no settings were not looked at.
+
 ## 2027-01-01 - The MLLP warning and four hazard residuals say what is true (RV-53, H-002, H-012, H-016, H-021)
 
 The start logged that the MLLP port had no authentication or encryption even with mutual TLS on. It now says what the port lacks, and logs no warning when senders must hold a certificate. The residuals of H-002, H-012 and H-016 still said that there was no merge, no HL7 listener and no photo. The text is corrected; no status is changed. **Not done / not verified** — the log lines were not read from a running service, and no Clinical Safety Officer has reviewed the new text.
