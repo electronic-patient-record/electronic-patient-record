@@ -60,6 +60,8 @@ fn row_to_stored(row: &PgRow) -> Result<StoredDecline, StoreError> {
 }
 
 /// Record that the refusal of `consent_id` was declined, at version 1, under the pack whose version is `pack_version`.
+/// The consent may be held on a record merged into `patient_id`; the decline is then written on that record, so that it
+/// stays with the refusal if the merge is reversed (AD-54).
 ///
 /// # Errors
 ///
@@ -74,8 +76,22 @@ pub async fn create(
     declined: &Declined,
 ) -> Result<StoredDecline, StoreError> {
     let mut conn = db.into().acquire().await.map_err(db_err)?;
-    let patient = patients_store::current(&mut *conn, patient_id).await?;
-    let consent = crate::consents_store::current(&mut *conn, &patient.id, consent_id).await?;
+    let mut tx = conn.begin().await.map_err(db_err)?;
+    // Keep a reversal from changing which records belong to the chart during this write.
+    crate::links::lock(&mut *tx).await?;
+    let patient = patients_store::current(&mut *tx, patient_id).await?;
+    let mut found = None;
+    for record in crate::links::linked_ids(&mut *tx, &patient.id).await? {
+        match crate::consents_store::current(&mut *tx, &record, consent_id).await {
+            Ok(consent) => {
+                found = Some((record, consent));
+                break;
+            }
+            Err(StoreError::NotFound) => {}
+            Err(e) => return Err(e),
+        }
+    }
+    let (holder, consent) = found.ok_or(StoreError::NotFound)?;
     if consent.consent.status != crate::consent::Status::Active
         || crate::consent::refusals(&consent.consent).is_none()
     {
@@ -88,17 +104,19 @@ pub async fn create(
                    (decline_id, version, patient_id, consent_id, author, state, ground, pack_version, body)
                  VALUES (gen_random_uuid(), 1, $1::uuid, $2::uuid, $3, 'recorded', $4, $5, $6) RETURNING {COLUMNS}"
     )))
-    .bind(patient.id)
+    .bind(holder)
     .bind(consent.id)
     .bind(author)
     .bind(declined.ground.as_str())
     .bind(pack_version)
     .bind(serde_json::to_value(declined).map_err(db_err)?)
-    .fetch_optional(&mut *conn)
+    .fetch_optional(&mut *tx)
     .await
     .map_err(db_err)?
     .ok_or_else(|| StoreError::Db("insert returned no row".into()))?;
-    row_to_stored(&row)
+    let stored = row_to_stored(&row)?;
+    tx.commit().await.map_err(db_err)?;
+    Ok(stored)
 }
 
 /// The declines on a patient record and on every record merged into it, current versions, newest first.
@@ -130,7 +148,7 @@ pub async fn list_with_merged(
     Ok(all)
 }
 
-/// The current version of one decline on one patient record.
+/// The current version of one decline on this chart, including its merged records.
 ///
 /// # Errors
 ///
@@ -145,12 +163,13 @@ pub async fn current(
     else {
         return Err(StoreError::NotFound);
     };
+    let linked = crate::links::linked_ids(&mut *conn, &patient_id).await?;
     let row = sqlx::query(AssertSqlSafe(format!(
         "SELECT {COLUMNS} FROM declined_refusal_current
-                 WHERE decline_id = $1::uuid AND patient_id = $2::uuid"
+                 WHERE decline_id = $1::uuid AND patient_id = ANY($2::uuid[])"
     )))
     .bind(decline_id)
-    .bind(patient_id)
+    .bind(linked)
     .fetch_optional(&mut *conn)
     .await
     .map_err(db_err)?
@@ -182,6 +201,8 @@ pub async fn mark_entered_in_error(
     let mut conn = db.into().acquire().await.map_err(db_err)?;
     let mut tx = conn.begin().await.map_err(db_err)?;
     let db = &mut *tx;
+    // Keep a reversal from changing which records belong to the chart during this write.
+    crate::links::lock(&mut *db).await?;
     let now = current(&mut *db, patient_id, decline_id).await?;
     if now.version != expected_version {
         return Err(StoreError::Conflict {

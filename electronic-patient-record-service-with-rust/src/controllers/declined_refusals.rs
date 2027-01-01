@@ -117,6 +117,8 @@ pub(super) async fn create(
     .await
     {
         Ok(stored) => {
+            // The open chart's log holds the write; a record merged into it is named beside it (AD-54).
+            let opened = patient.to_ascii_lowercase();
             if let Err(r) = audit_resource(
                 &mut *tx,
                 &agent,
@@ -125,9 +127,9 @@ pub(super) async fn create(
                     outcome: 0,
                     purpose,
                     resource: "DeclinedRefusal",
-                    patient_id: Some(&stored.patient_id),
+                    patient_id: Some(&opened),
                 },
-                detail(&stored),
+                super::common::with_records(detail(&stored), &opened, [stored.patient_id.as_str()]),
             )
             .await
             {
@@ -252,6 +254,8 @@ pub(super) async fn entered_in_error(
     .await
     {
         Ok(stored) => {
+            // The open chart's log holds the write; a record merged into it is named beside it (AD-54).
+            let opened = patient.to_ascii_lowercase();
             if let Err(r) = audit_resource(
                 &mut *tx,
                 &agent,
@@ -260,9 +264,9 @@ pub(super) async fn entered_in_error(
                     outcome: 0,
                     purpose,
                     resource: "DeclinedRefusal",
-                    patient_id: Some(&stored.patient_id),
+                    patient_id: Some(&opened),
                 },
-                detail(&stored),
+                super::common::with_records(detail(&stored), &opened, [stored.patient_id.as_str()]),
             )
             .await
             {

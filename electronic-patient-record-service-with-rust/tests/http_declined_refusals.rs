@@ -185,6 +185,55 @@ async fn where_the_pack_allows_it_an_active_refusal_is_declined_named_by_the_pac
     .await;
 }
 
+/// AD-54: the surviving chart shows a refusal held on a record merged into it, so it must be able to decline that
+/// refusal and to mark the decline, with both records named in the audit row; a reversed merge takes the right away.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn the_surviving_chart_declines_and_corrects_what_a_merged_record_holds() {
+    let settings = vec![
+        ("DB_URL", db_url()),
+        ("EPR_REQUIRE_AUTH", "false"),
+        ("EPR_DISCLOSURE_RULES_FILE", pack("considered")),
+    ];
+    request_with::<App, _, _>(&settings, |server, ctx| async move {
+        use electronic_patient_record::links;
+        let (source, refusal, _) = setup(&server).await;
+        let (survivor, _, _) = setup(&server).await;
+        let db = ctx.pool();
+        let mut tx = db.begin().await.unwrap();
+        links::merge(&mut *tx, &survivor, &source, "admin", "same person").await.unwrap();
+        tx.commit().await.unwrap();
+
+        let list = format!("/api/patients/{survivor}/declined-refusals");
+        let made = server.post(&list).json(&json!({ "consent_id": refusal, "declined": declined() })).await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let made = made.json::<Value>();
+        assert_eq!(made["patient_id"], source.as_str(), "the decline stays with the refusal");
+        let eie = format!("{list}/{}/entered-in-error", made["id"].as_str().unwrap());
+        let done = server.post(&eie).json(&json!({ "expected_version": 1, "reason": "wrong entry" })).await;
+        assert_eq!(done.status_code(), StatusCode::OK, "{}", done.text());
+        assert_eq!(done.json::<Value>()["patient_id"], source.as_str());
+
+        let rows = sqlx::query("SELECT detail::text AS d FROM audit_events_all WHERE patient_ref = $1 AND resource_ref = 'DeclinedRefusal' AND outcome = 0")
+            .bind(format!("Patient/{survivor}"))
+            .fetch_all(&db)
+            .await
+            .unwrap();
+        assert_eq!(rows.len(), 2, "both writes are in the open chart's log");
+        for row in rows {
+            let detail = row.get::<String, _>("d");
+            assert!(detail.contains(&source), "{detail}");
+        }
+
+        let mut tx = db.begin().await.unwrap();
+        links::unmerge(&mut *tx, &survivor, &source, "admin", "different people").await.unwrap();
+        tx.commit().await.unwrap();
+        let r = server.post(&eie).json(&json!({ "expected_version": 2, "reason": "again" })).await;
+        assert_eq!(r.status_code(), StatusCode::NOT_FOUND, "{}", r.text());
+    })
+    .await;
+}
+
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn the_administrator_declines_and_the_patient_reads_their_own() {

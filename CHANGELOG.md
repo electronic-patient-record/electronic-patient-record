@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A declined refusal can be corrected on the surviving chart (AD-54, H-082)
+
+After a merge the surviving chart listed the declined refusals of the merged record but answered 404 when asked to mark one entered in error, or to decline a refusal held on the merged record. Both now work, under the merge lock; the entry stays on the record that holds the refusal, and the audit row is the open chart's and names that record. **Not done / not verified** — no screen uses this yet; the race between a merge reversal and a write is closed by the lock but has no test of its own.
+
 ## 2027-01-01 - A feed health check that fails no longer leaves "healthy" behind (AD-52, H-023)
 
 A check that could not read the database returned before it set the gauge, so the last "healthy" stayed and a sender that then stopped raised no feed alert. The gauge is now 0 (unknown), which the existing alert raises after 30 minutes. **Not done / not verified** — tried with a database that does not answer, not with one that answers some queries and not others, and not with a real Prometheus.
