@@ -119,6 +119,11 @@ the paths that need no token, and the number of alert rules (RV-69); and the bac
 verification fields and integrity key settings, each of which `compose.yaml` passes (AD-55); and that a systemd unit on an `operations/` page keeps `OnFailure=`
 under `[Unit]`, where the daily audit check must have one (AD-56). It checks those and no others.
 
+The same gate fails on an audit finding that `tasks.md` does not name (RV-54, `scripts/check-audit-tasks.py`). So a new
+report in `docs/audits/` and its task lines go in together. An id (`AD-5`) is named by writing it out: a range names its
+two ends only. A report that numbers its findings is taken up by a section of `tasks.md` that links it and says
+"finding 3" or "findings 1 to 15". The check reads names, not whether a task is a good one or done.
+
 The `docs-gates` checks include a throwaway repository for `scripts/mutants.sh --in-diff` (QA-2).
 Paths in the patch must start at the selected Cargo workspace, including its nested crates. Otherwise
 cargo-mutants can report zero matching changes for a modified source file.

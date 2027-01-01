@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - An audit finding without a task fails the docs gate (RV-54)
+
+Every finding id in `docs/audits/` must be named in `tasks.md`. The ids that were missing are now listed.
+
+**Not done / not verified** — it checks that a finding is named, not that it has a good task or is done.
+
 ## 2027-01-01 - A backup drill that did not restore is a skip (AD-64)
 
 Without PostgreSQL 19 the drill runs in the pinned `postgres:19` image under Podman. With neither it exits 77, which the local runner shows as SKIP.

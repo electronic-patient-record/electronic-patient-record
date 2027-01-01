@@ -2824,6 +2824,25 @@ What a buyer asks, ranked in plan.md §44. [Spec](spec/adoption/index.md). Six w
 - [x] **NA-10 (M) — DTAC answers, the project's half.** Download the form of 2026-02-24 and draft the answers the software can support (technical assurance, interoperability, accessibility), leaving the deployer's (clinical safety sign-off, data protection) marked as theirs. **Acceptance:** the draft names the form's version and date; nothing is answered "yes" without evidence. **Done 2026-12-13:** [`spec/adoption/dtac-answers.md`](spec/adoption/dtac-answers.md), against form 2.0 of 24 February 2026 (read from a third-party copy, hash recorded; NHS sites refused or did not resolve). Every assessed question answered or marked the deployer's; four "Yes" answers, each with a file. Unreviewed.
 - [ ] **NA-11 (S) — OpenSSF Best Practices badge, passing level.** Answer the criteria at bestpractices.dev with reasons, fix what is cheap, and list what is not met. With QI-15 (Scorecard). **Acceptance:** the entry is public and the README links to it, with a line that it says nothing about clinical safety.
 
+## Audit of 22 December 2026 (AD-1 to AD-38)
+
+The [code audit](docs/audits/2026-12-22.md) wrote no tasks; these lines were added on 2027-01-01 (RV-54). Its findings
+were fixed on 22 and 23 December. CHANGELOG.md says for each fix what was not done or not verified.
+
+- [x] **AD-38 — rusty_paseto 0.10.2 (RUSTSEC-2026-0714).** Done 2026-12-22.
+- [x] **AD-3, AD-4, AD-5, AD-30 — CI answers that can be trusted, and a refused problem list says what is true.** Done 2026-12-22 and 2026-12-23.
+- [x] **AD-1, AD-21 — An open chart keeps safety information when a look fails, and stops showing what emergency access opened when it ends.** Done 2026-12-23.
+- [x] **AD-2, AD-20, AD-37 — Sessions: one shared token refresh, and a failed "Stay signed in" keeps the page.** Done 2026-12-23.
+- [x] **AD-22, AD-23, AD-24 — The access page shows the whole banner and asks its own reasons; the first reads carry the purpose.** Done 2026-12-23.
+- [x] **AD-8, AD-9, AD-27, AD-28 — One rule for "today", at the site.** Done 2026-12-23.
+- [x] **AD-25, AD-26 — A final result is replaced only by an amendment; one blood sample entered twice is one collection.** Done 2026-12-23.
+- [x] **AD-29 — One family name written two ways matches fully.** Done 2026-12-23 in the matcher, 2026-12-25 in the service.
+- [x] **AD-6, AD-7, AD-10, AD-11, AD-32, AD-33 — The HL7 feed keeps what it cannot store, and trusts neither a far-off time nor a merged number.** Done 2026-12-23.
+- [x] **AD-13, AD-14, AD-17 — What a refusal of disclosure closes, and listing the refusals that came with a merged record.** Done 2026-12-23.
+- [x] **AD-15, AD-16, AD-18, AD-19 — The audit trail names the opened chart and each try, and an archived checkpoint is not called tampering.** Done 2026-12-23.
+- [x] **AD-12, AD-31, AD-35 — Indexed current views, an alert when the service is down, and coverage floors.** Done 2026-12-23.
+- [x] **AD-34, AD-36 — The small ones, and the repository settings.** Done 2026-12-23.
+
 ## Review 2026-12-24 — the changes made on 23 December (RV)
 
 Four readings of the code that was merged on 23 December, each of one area, by programs that ran nothing; every finding was then traced again before it was changed. A finding about what is disclosed is listed here when its fix is.
@@ -2868,6 +2887,7 @@ Derived from [`spec/containerization-with-podman/index.md`](spec/containerizatio
 ## Review of 26 December 2026 and follow-up on 27 December (RV-24 to RV-38)
 
 The [code audit](docs/audits/2026-12-26.md) gives reproductions and checks for RV-24 and RV-29 to RV-38.
+RV-24 is its finding 1 and RV-29 to RV-38 are its findings 2 to 11.
 The follow-up found RV-25 to RV-28. Two earlier regressions are already tracked and fixed under RV-1 (confirmation
 uses treatment) and RV-6 (a version conflict preserves the draft and original version), both in `9b363e2f7`.
 
@@ -2918,7 +2938,7 @@ RV-54. Hazard ids are the ones a task touches; no hazard row is changed until it
 - [x] **RV-51 (P1, S) — Image scanning does what it says.** Pass the known-exploited list to the scan and fail when it is missing; a scheduled rescan with no images fails (CP-7). **Done 2027-01-01.** A local run with the real list blocked a listed vulnerability. **Not verified** in a release or nightly run.
 - [x] **RV-52 (P1, S) — A compose UI that can sign in, or says it cannot.** Pass the OIDC and public address settings to the `ui` service. **Done 2027-01-01.** `podman compose config` shows the values on both services. **Not verified** by signing in.
 - [ ] **RV-53 (P1, S) — Correct the hazard residuals and the MLLP warning.** The text of H-002, H-012, H-016 and H-021, never their status; the start-up line follows the TLS settings.
-- [ ] **RV-54 (P1, S) — No audit finding without a task.** A check that every finding id in `docs/audits/` is named in `tasks.md`.
+- [x] **RV-54 (P1, S) — No audit finding without a task.** A check that every finding id in `docs/audits/` is named in `tasks.md`. **Done 2027-01-01.** The check failed on three audits before their lines were added.
 - [ ] **RV-55 (P2, S) — Settle the TypeScript 7 working-tree change.** It breaks `lint` and `check`. Keep `typescript` 6 and add `@typescript/native`, or drop it. The maintainer's uncommitted files.
 - [ ] **RV-56 (P2, S) — A mistyped EPR_REQUIRE_AUTH stops the start.** An unrecognised value is an error, not the environment's default.
 - [ ] **RV-57 (P2, S) — Say when $match cut its list.** No `total` for a truncated list, and a warning.
@@ -2941,6 +2961,7 @@ RV-54. Hazard ids are the ones a task touches; no hazard row is changed until it
 The findings of [25 December, part 2](docs/audits/2026-12-25.md) had no task lines until 31 December. AD-65 (coverage) is
 tracked as QA-15.
 
+- [x] **AD-40, AD-41, AD-42, AD-43, AD-44 (25 December, part 1) — The held minute, the silence alarm, rolling totals, abandoned exports and the review page's queries.** Done 2026-12-25; CHANGELOG.md says what was not verified.
 - [x] **AD-46 (High, clinical) — A change is sent under the version the user saw.** **Done 2026-12-29** under QA-15 (`ad96cc5a2`, `03eba7d8a`): open forms bind to id and version. `refusal-section.test.ts` covers the refusal form. **Not verified** for adjustments beyond reading.
 - [ ] **AD-47 (medium, privacy) — UI, sessions.** Withheld; the maintainer has the detail.
 - [ ] **AD-48 (Medium) — Count timed-out and crashed requests in the alerts.** Record outside the outer stack.
