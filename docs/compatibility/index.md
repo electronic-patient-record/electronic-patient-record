@@ -22,7 +22,8 @@ Version compatibility is the second pressure. Hospitals run browsers and operati
 - **Co-existence in practice.** The guide records that ports 5432 and 6379 are often taken and gives override variables; `localhost` can resolve to IPv6 where another project listens, so tests use `127.0.0.1`; the UI test port is overridable (`PW_PORT`). These are developer-machine cases, not hospital cases.
 - **Dependency coupling.** `axum-test` follows `axa` and must not be bumped alone (`AGENTS.md`); `cargo-deny` and Dependabot are in CI (NFR-11).
 - **UI environment.** Browser support list is not stated in the specs I read; mobile viewability is proposed (NFR-4) and nothing is built. A stateless UI tier depends on `EPR_SESSION_REDIS_URL` (OS-8, built, not run behind two replicas).
-- **Not built:** a deprecation policy for the `Accepts-version` values, a published support matrix, rolling-upgrade tests (old and new service replicas against one schema), a migration compatibility check, container image scanning (CQ-23, CQ-27).
+- **Not built:** a deprecation policy for the `Accepts-version` values, a published support matrix, rolling-upgrade tests (old and new service replicas against one schema), a migration compatibility check.
+- **Image scanning is built.** The release workflow scans both images with a pinned Trivy before publishing them (`scripts/scan-image.sh`). The scheduled rescan of released images fails until the repository variable `EPR_RESCAN_IMAGES` names them (CP-7).
 
 ## Measures
 

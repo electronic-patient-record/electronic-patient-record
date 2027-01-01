@@ -18,11 +18,11 @@ For this project, three terms matter. Availability is whether clinicians can rea
 ## What the project says today
 
 - NFR-3 (`spec/07-non-functional-requirements.md`): 99.9 per cent availability, stateless app tier, PostgreSQL replication, RPO at most 5 minutes, RTO at most 4 hours, restoration within 72 hours. The spec says plainly that nothing is measured.
-- **No backup procedure exists** (`governance/retention-schedule.md`, `governance/production-readiness.md`, `governance/data-flow.md`). AS-7 (backup, restore, recovery, with a CI restore job that verifies the audit hash chain) is unticked in `tasks.md`.
+- A backup and restore runbook exists (`operations/backup/README.md`), with a drill script (`scripts/backup-restore-drill.sh`). Nothing here provisions or schedules backups, and no restore has been witnessed on a deployment (`governance/production-readiness.md`). AS-7 (backup, restore, recovery, with a CI restore job that verifies the audit hash chain) is unticked in `tasks.md`.
 - Built fault handling: a write whose audit row cannot be written is refused, in one transaction (`spec/audit/index.md`; `tests/http_audit_refusal.rs` and `http_audit_refusal_roles.rs` over 18 write routes, using a trigger, not a real storage failure). Version conflicts are answered as conflicts, not corruption (`spec/10-persistence.md`). `idempotency_keys` make a retried create safe for 24 hours (OF-1, hazard H-043 open). A transactional outbox exists but delivers nowhere yet (OS-3).
 - Background jobs run on one replica via a lock (PR-4, built; not tried with two real processes).
 - Known limits: the audit chain takes one global advisory lock, so audited requests serialise (CQ-18; 166 to 194 audited writes a second in `BENCHMARKS.md`, a first number, not proof). The request limit is per process (OS-2). The UI's stateless tier needs `EPR_SESSION_REDIS_URL` (OS-8, not run behind two replicas). Probes are `/_health/live`, `/_health/ready`, `/_health/startup`.
-- Alert rules exist, each with a test (`operations/monitoring/alerts.yml`, 11 rules), a draft runbook for each (`operations/monitoring/runbook.md`), a draft downtime procedure nobody has practised (`operations/downtime/README.md`), but no on-call (`governance/production-readiness.md`; SAFER Contingency Planning in `spec/clinical-safety/safer-guides.md`). Load and chaos tests (AS-6) are not built. A seeded chaos test sends hostile input to every route (no 5xx), which tests robustness to input, not to infrastructure faults.
+- Alert rules exist (`operations/monitoring/alerts.yml`, 14 rules), with `promtool` tests for all but `EprFeedRefusals`, a draft runbook for each (`operations/monitoring/runbook.md`), a draft downtime procedure nobody has practised (`operations/downtime/README.md`), but no on-call (`governance/production-readiness.md`; SAFER Contingency Planning in `spec/clinical-safety/safer-guides.md`). Load and chaos tests (AS-6) are not built. A seeded chaos test sends hostile input to every route (no 5xx), which tests robustness to input, not to infrastructure faults.
 - Hazard H-039 covers a rate limit refusing a clinician; the hazard log has no accepted or closed entries.
 
 ## Measures
@@ -48,8 +48,8 @@ For this project, three terms matter. Availability is whether clinicians can rea
 
 ## Gaps and risks
 
-- No backup, restore or recovery procedure, so NFR-3's RPO and RTO are untestable. This is the largest gap.
-- No monitoring or alerting is in place; the first signal of a failure is a user.
+- No backup is provisioned and no restore has been witnessed, so NFR-3's RPO and RTO are untested. This is the largest gap.
+- Nothing here deploys the monitoring or the alert rules, and there is no on-call; without a deployer's own, the first signal of a failure is a user.
 - Hazard-relevant: an outage leaves a clinician without allergy data. Logged as H-102 (open, 2026-12-13); the draft procedure does not reduce it, only the downtime snapshot (CA-7) would.
 - Replica behaviour is untried: per-process limits, jobs and sessions.
 - MLLP (HL7 v2) has no authentication or encryption, and a partner feed failing is only partly visible (refusal queue has no owner named).
@@ -57,7 +57,7 @@ For this project, three terms matter. Availability is whether clinicians can rea
 
 ## Ideas
 
-1. Build AS-7 first: a scripted PostgreSQL base backup plus WAL archive, a CI job that restores into a scratch database and runs the audit verify route, and a runbook. Record the first RTO honestly.
+1. Finish AS-7 first: a scripted PostgreSQL base backup plus WAL archive, and a CI job that restores into a scratch database and runs the audit verify route. Record the first RTO honestly.
 2. Add a "downtime mode" read-only summary export (allergies, current medicines) per EC-11 outage access, with a hazard row.
 3. Add a quarterly restore drill checklist to `governance/production-readiness.md` with a named person and a dated record.
 4. Ship alert rules for audit-append failures, readiness failing and rate-limit surges alongside `/metrics` (OS-6).

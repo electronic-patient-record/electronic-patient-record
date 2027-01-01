@@ -318,6 +318,7 @@ if [ "$mode" = "--smoke" ]; then
   gate docs-private-identifiers "$root" "python3 scripts/check-private-identifiers.py --all"
   gate_script docs-locale-sitemaps
   gate docs-gates "$root" "python3 scripts/check-gates.py"
+  gate_script docs-claims
   if [ "$script_docs" = true ]; then
     gate_script docs-hooks
     gate_script docs-preflight
@@ -403,6 +404,7 @@ else
   gate_script docs-gates
   gate_script docs-load-harness
   gate_script docs-containers
+  gate_script docs-claims
   if [ "$list_only" = yes ] || podman info >/dev/null 2>&1; then
     gate_script docs-alert-rules
   else

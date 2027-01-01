@@ -2933,7 +2933,7 @@ RV-54. Hazard ids are the ones a task touches; no hazard row is changed until it
 - [x] **RV-66 (P2, S) — The release by hand scans its images.** Add the scan step. **Done 2027-01-01.** The release test failed before the page changed. **Not verified** by a release.
 - [x] **RV-67 (P2, S) — A skipped gate is not "passed".** Name the skipped gates in the closing line. **Done 2027-01-01.** Six new checks failed before the change.
 - [x] **RV-68 (P2, S) — README and Redis claims.** Dash the outbox line; say the API has no cache; remove unused compose settings. **Done 2027-01-01.** Three mutations failed before the change. **Not verified** by starting the stack.
-- [ ] **RV-69 (P2, S) — Security, reliability and compatibility pages.** Public paths, backup procedure, alert rule count and image scanning.
+- [x] **RV-69 (P2, S) — Security, reliability and compatibility pages.** Public paths, backup procedure, alert rule count and image scanning. **Done 2027-01-01.** The gate failed with five problems before the page edits.
 - [ ] **RV-70 (P2, S) — The small ones.** The list is in the audit's finding 32.
 - [ ] **RV-71 (medium and low) — The two points withheld on 31 December.** Areas and severities are in the audit. The maintainer has the detail.
 - [x] **RV-72 (P2, S, clinical, H-002) — Other forms say saved for an answer they could not read.** Found by reading while fixing RV-39, not run: `handle` in `src/lib/answers.ts` takes a 200 or 201 with no readable body as saved, where the UI specification says it is not known. **Done 2026-12-31.** An unreadable 200 or 201 is treated as not known. **Not verified** against a live service.

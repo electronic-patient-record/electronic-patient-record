@@ -25,7 +25,7 @@
 
 ## Where the data rests
 
-PostgreSQL 19 (clinical record, audit chain, idempotency keys, outbox). Redis is in `compose.yaml`; the service keeps nothing there (it has no cache), and it is only for the UI's shared sessions when a deployment turns them on. Patient photos are stored in the database. Backups: none exist (see the [retention schedule](retention-schedule.md)).
+PostgreSQL 19 (clinical record, audit chain, idempotency keys, outbox). Redis is in `compose.yaml`; the service keeps nothing there (it has no cache), and it is only for the UI's shared sessions when a deployment turns them on. Patient photos are stored in the database. Backups: none are provisioned here, and the retention of a deployment's backups is not set (see the [retention schedule](retention-schedule.md)).
 
 ## Threats per flow (STRIDE, QA-10, DRAFT)
 
@@ -44,7 +44,7 @@ One short entry per row above. S spoofing, T tampering, R repudiation, I informa
 | Out: probes and `/_dependencies` | I which dependency is down, as labels; D probe load | Labels only | Public by design; whether the labels help an attacker was not assessed |
 | Out: the transactional outbox | T a changed payload; I a payload sent to the wrong recipient | Nothing is delivered yet: the only sink is a log line | The recipient, its authentication and its payload filtering are undesigned |
 | Out: the log | I personal data in a log line; R a log that can be edited | A line records outcomes and job results | What a log may contain is checked by `tests/http_log_privacy.rs` for the routes it calls; retention and access are drafted, unreviewed, in [log retention](log-retention.md) |
-| At rest: PostgreSQL | I a stolen disk or backup; T a changed row; D loss of the only copy | Append-only tables; audit triggers | No backups exist; encryption at rest is a deployment matter not checked here; patient photos sit in the database |
+| At rest: PostgreSQL | I a stolen disk or backup; T a changed row; D loss of the only copy | Append-only tables; audit triggers | No backups are provisioned here; encryption at rest is a deployment matter not checked here; patient photos sit in the database |
 
 Not done: a ranking by likelihood and impact, a data flow diagram, and a review by a security engineer. The [hazard log](clinical-safety/hazard-log.csv) is the place for a gap that could harm a patient; this table is not.
 

@@ -302,6 +302,7 @@ jobs:
       - run: sh scripts/gates/docs-load-harness.sh
       - run: sh scripts/gates/docs-alert-rules.sh
       - run: sh scripts/gates/docs-containers.sh
+      - run: sh scripts/gates/docs-claims.sh
 
   # Load and benchmarks (OS-5, spec/performance-testing.md), nightly and by hand only: a release build and a
   # standard load run take about 30 minutes, too long for every push. The smoke and the benchmark runs are gates

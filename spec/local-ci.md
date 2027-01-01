@@ -109,6 +109,9 @@ It prints a table of gate, result and seconds, keeps each gate's output in `targ
 
 It bypasses the `kache` compiler cache by default, because kache has served stale libraries and fails under load (`EPR_CI_KEEP_CACHE=1` keeps it). The runner exports an empty `RUSTC_WRAPPER` so a wrapper configured in Cargo cannot reappear when the shell variable is absent. The database gates use a scratch database (LC-4, below).
 
+The `docs-claims` gate reads facts that documents state and the code settles, and fails on a page that says otherwise:
+the paths that need no token, and the number of alert rules (RV-69). It checks those and no others.
+
 The `docs-gates` checks include a throwaway repository for `scripts/mutants.sh --in-diff` (QA-2).
 Paths in the patch must start at the selected Cargo workspace, including its nested crates. Otherwise
 cargo-mutants can report zero matching changes for a modified source file.

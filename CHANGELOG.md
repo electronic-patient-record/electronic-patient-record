@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - The security, reliability and compatibility pages agree with the code (RV-69)
+
+They list every public path, the backup runbook, the alert rules and image scanning. A `docs-claims` gate checks the paths and the rule count.
+
+**Not done / not verified** — `EprFeedRefusals` has no `promtool` test, and the gate checks those facts only. No security reviewer has read the pages.
+
 ## 2027-01-01 - The README and compose file no longer claim a cache or a working outbox (RV-68)
 
 The outbox line is dashed, settings nothing reads are gone, and the containerization check fails on one.
