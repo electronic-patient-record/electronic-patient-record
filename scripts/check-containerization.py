@@ -11,8 +11,12 @@ Checks:
 5. `governance/container-dependencies.csv` exists and lists key supply-chain components.
 6. `governance/container-vulnerability-exceptions.csv` has required header and valid non-expired rows.
 7. `scripts/gates/container-api.sh` and `container-ui.sh` invoke smoke and scan scripts.
-8. Compose files enforce read_only, cap_drop ALL, no-new-privileges, cpus, mem_limit, pids_limit,
-   and bind local ports to 127.0.0.1.
+8. Every service of every compose file, parsed (RV-50):
+   - has cpus, mem_limit, pids_limit and no-new-privileges, publishes ports on a loopback address only, and is not
+     privileged, adds no capability, shares no host namespace and mounts no container engine socket;
+   - and, unless it is a named third-party image (THIRD_PARTY), also has a read-only root, cap_drop ALL, a
+     noexec,nosuid,nodev /tmp and no root user. A new service is held to this until it is named.
+   compose.dev.yaml is checked as compose.yaml with its overlay applied. Needs PyYAML.
 """
 
 import csv
@@ -21,6 +25,12 @@ import os
 import re
 import sys
 from pathlib import Path
+
+try:
+    import yaml
+except ImportError:
+    sys.exit("check-containerization: needs PyYAML to read the compose files (pip install pyyaml, or apt install "
+             "python3-yaml)")
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -47,6 +57,110 @@ DIGEST_FILES = [
 EXT_IMAGE_RE = re.compile(
     r"(?:docker\.io|quay\.io|ghcr\.io|registry\.fedoraproject\.org)/[A-Za-z0-9._/\-]+:[A-Za-z0-9._\-]+(@sha256:[0-9a-f]{64})?"
 )
+
+
+# Each compose file, and the files laid over it (the last is what is checked).
+COMPOSE_STACKS = [
+    ("compose.yaml",),
+    ("compose.yaml", "compose.dev.yaml"),
+    ("electronic-patient-record-service-with-rust/compose.test.yaml",),
+]
+# Images this repository does not build: they write to their own root and keep some capabilities. Every other
+# service is one of ours and gets the full hardening.
+THIRD_PARTY = {"postgres", "redis", "keycloak"}
+# The services of compose.yaml that must be there, so a rename cannot move one out of sight.
+APP_SERVICES = ("migrate", "api", "ui")
+API_SECRET_FILES = ("EPR_PASETO_KEYS_FILE", "EPR_INTEGRITY_MAC_KEY_FILE", "EPR_CURSOR_KEY_FILE")
+LOOPBACK = ("127.0.0.1", "[::1]")
+INTERPOLATION = re.compile(r"\$\{[A-Za-z_][A-Za-z0-9_]*(?::?-([^{}$]*))?\}")
+
+
+def overlay(base, over):
+    """A service with an overlay applied, as compose does for the keys these files use."""
+    merged = dict(base)
+    for key, value in over.items():
+        if isinstance(value, list) and isinstance(merged.get(key), list):
+            merged[key] = merged[key] + value
+        elif isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = {**merged[key], **value}
+        else:
+            merged[key] = value
+    return merged
+
+
+def loopback_only(port):
+    if isinstance(port, dict):
+        return str(port.get("host_ip", "")) in ("127.0.0.1", "::1")
+    # A default is what an operator who sets nothing gets; a variable without one leaves no address.
+    text = INTERPOLATION.sub(lambda m: m.group(1) or "", str(port))
+    return "$" not in text and any(text.startswith(f"{address}:") for address in LOOPBACK)
+
+
+def service_problems(name, service):
+    """What is wrong with one service, as short statements."""
+    problems = []
+    for key in ("cpus", "mem_limit", "pids_limit"):
+        if not service.get(key):
+            problems.append(f"no {key}")
+    security = [str(option) for option in service.get("security_opt") or []]
+    if "no-new-privileges:true" not in security:
+        problems.append("security_opt must have no-new-privileges:true")
+    for option in security:
+        if "unconfined" in option or option.replace("=", ":") in ("label:disable", "no-new-privileges:false"):
+            problems.append(f"security_opt {option} takes a protection away")
+    if service.get("privileged") not in (None, False):
+        problems.append("privileged")
+    for key in ("cap_add", "devices", "extends"):
+        if service.get(key):
+            problems.append(f"{key} is not allowed")
+    for key in ("network_mode", "pid", "ipc", "userns_mode", "uts"):
+        if str(service.get(key, "")).startswith("host"):
+            problems.append(f"{key}: host")
+    for volume in service.get("volumes") or []:
+        if re.search(r"(docker|podman)\.sock", str(volume)):
+            problems.append("mounts a container engine socket")
+    for port in service.get("ports") or []:
+        if not loopback_only(port):
+            problems.append(f"port {port} is not bound to a loopback address")
+
+    if name in THIRD_PARTY:
+        return problems
+    if service.get("read_only") is not True:
+        problems.append("read_only must be true")
+    if "ALL" not in (service.get("cap_drop") or []):
+        problems.append("cap_drop must have ALL")
+    tmpfs = service.get("tmpfs") or []
+    tmpfs = [tmpfs] if isinstance(tmpfs, str) else tmpfs
+    if not any(str(mount).split(":")[0] == "/tmp" for mount in tmpfs):
+        problems.append("no tmpfs at /tmp")
+    for mount in tmpfs:
+        options = str(mount).partition(":")[2].split(",")
+        if not {"noexec", "nosuid", "nodev"} <= set(options):
+            problems.append(f"tmpfs {mount} must be noexec,nosuid,nodev")
+    if str(service.get("user", "")).split(":")[0] in ("0", "root"):
+        problems.append("runs as root")
+    return problems
+
+
+def compose_problems():
+    problems = []
+    for stack in COMPOSE_STACKS:
+        label = " + ".join(stack)
+        services = {}
+        for name in stack:
+            doc = yaml.safe_load((ROOT / name).read_text(encoding="utf-8"))
+            if "include" in doc:
+                problems.append(f"{name}: include is not checked, so it is not allowed")
+            for service, body in doc["services"].items():
+                services[service] = overlay(services.get(service, {}), body)
+        for service, body in services.items():
+            problems.extend(f"{label}: {service}: {p}" for p in service_problems(service, body))
+        if stack == ("compose.yaml",):
+            problems.extend(f"{label}: no service named {name}" for name in APP_SERVICES if name not in services)
+            environment = services.get("api", {}).get("environment") or {}
+            problems.extend(f"{label}: api: missing required setting {key}"
+                            for key in API_SECRET_FILES if key not in environment)
+    return problems
 
 
 def main():
@@ -137,11 +251,8 @@ def main():
                     elif (exp - today).days > 190:
                         errors.append(f"exceptions row {idx}: expiry exceeds 190 days")
 
-    # 5. Compose hardening
-    compose = (ROOT / "compose.yaml").read_text(encoding="utf-8")
-    for token in ("noexec,nosuid,nodev", "cpus:", "mem_limit:", "pids_limit:", "EPR_PASETO_KEYS_FILE", "EPR_INTEGRITY_MAC_KEY_FILE", "EPR_CURSOR_KEY_FILE"):
-        if token not in compose:
-            errors.append(f"compose.yaml: missing required setting '{token}'")
+    # 5. Compose hardening, service by service
+    errors.extend(compose_problems())
 
     # 6. Gates invoke smoke and scan
     api_gate = (ROOT / "scripts/gates/container-api.sh").read_text(encoding="utf-8")

@@ -34,6 +34,12 @@ Maps each requirement in [`index.md`](index.md) to its concrete implementation i
   and absence of forbidden binaries (`/bin/sh`, `bash`, `dash`, `dnf5`, `rpm`, `curl`, `wget`).
 - `compose.yaml` enforces `read_only: true`, `/tmp:size=16m,noexec,nosuid,nodev`, `cap_drop: [ALL]`,
   `no-new-privileges:true`, `cpus`, `mem_limit`, `pids_limit`, and loopback port binding (`127.0.0.1`).
+- `scripts/check-containerization.py` parses every compose file (needs PyYAML) and checks each service, with the
+  development overlay applied to `compose.yaml` (RV-50). All services need the limits, `no-new-privileges` and
+  loopback ports, and may not be privileged, add a capability, share a host namespace or mount an engine socket.
+  `postgres`, `redis` and `keycloak` are third-party images and need no more. Every other service, a new one
+  included, also needs the read-only root, `cap_drop: [ALL]`, the hardened `/tmp` and a non-root user.
+  `scripts/test_containerization.sh` weakens one setting at a time and expects a failure.
 - Secret mounts (`*_FILE`) are supported across API and UI (`DB_URL_FILE`, `EPR_INTEGRITY_MAC_KEY_FILE`,
   `EPR_EXPORT_KEY_FILE`, `EPR_MLLP_TLS_*_FILE`, `EPR_CURSOR_KEY_FILE`, `EPR_PASETO_KEYS_FILE`,
   `EPR_SESSION_REDIS_URL_FILE`, `EPR_SESSION_ENCRYPTION_KEY_FILE`).

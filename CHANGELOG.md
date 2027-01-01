@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - The compose hardening check reads each service (RV-50)
+
+It now parses every compose file and checks limits, privileges, ports and settings service by service. It used to pass with the hardening removed.
+
+**Not done / not verified** — it needs PyYAML, and only CI can show that the docs job has it.
+
 ## 2027-01-01 - A FHIR Patient write names what it would lose inside an element (RV-47, H-033)
 
 Only top-level elements were checked, so an old identifier with an ended period was stored as a current one, address lines and `meta.security` were dropped in silence, and an exported drill record could be posted as an ordinary patient. A create or update is now refused 422 `not-supported` with each path. The drill tag is taken back only on a drill record's own update.
