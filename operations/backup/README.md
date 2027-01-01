@@ -15,7 +15,7 @@
 1. **PostgreSQL cluster** (base backups + WAL archive, or logical `pg_dump --format=custom` for a drill).
 2. **External secrets in the deployment secret store** (never stored inside the database or container image):
    - `EPR_INTEGRITY_MAC_KEY`, or the file `EPR_INTEGRITY_MAC_KEY_FILE` names (required to verify existing audit chain MACs after restore; losing it prevents verifying historical audit anchors);
-   - `EPR_INTEGRITY_MAC_KEYS_RETIRED`, if set (the older keys, `id:hex` separated by commas). **Do not change the integrity key.** The service gives every key the same id (it does not read `EPR_INTEGRITY_MAC_KEY_ID`), so after a change the rows written under the old key read as broken, even with it listed here (found by reading `src/audit.rs`; a key change has not been tried);
+   - `EPR_INTEGRITY_MAC_KEYS_RETIRED`, if set (the older keys, `id:hex` separated by commas). Restore `EPR_INTEGRITY_MAC_KEY_ID` too, if set. **To change the integrity key,** give the new one an id that no earlier key had (`EPR_INTEGRITY_MAC_KEY_ID=k2`; with none set the id is `k1`) and list the old one here under its old id (`k1:…`). A new key under an old id makes that key's rows read as broken; the service logs an error that says so (tested in the library, not rehearsed on a deployment);
    - `EPR_CURSOR_KEY` (rotating on restore is safe — active pagination cursors return `400` and callers re-query);
    - Keycloak realm export / IdP configuration and client secrets;
    - TLS certificates / trust bundles for database, API, UI, and MLLP ingress.

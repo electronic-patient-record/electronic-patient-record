@@ -279,6 +279,30 @@ fn preimage(prev: Option<&str>, recorded_at: &str, e: &Event) -> Vec<u8> {
 /// `EPR_INTEGRITY_MAC_KEY_ID` and `EPR_INTEGRITY_MAC_KEYS_RETIRED` (derived by the crate).
 const KEY_CONFIG: KeyConfig = KeyConfig::new("electronic-patient-record", "EPR");
 
+/// What is wrong with the key's id, if anything: a character the stored form cannot hold, or the id of a retired key
+/// that is a different key, whose rows would then be checked against the new one and read as broken.
+fn key_id_problem(key: Option<&str>, id: Option<&str>, retired: Option<&str>) -> Option<String> {
+    let key = key.map(str::trim).filter(|k| !k.is_empty())?;
+    let name = KEY_CONFIG.key_id_env();
+    let id = id.map(str::trim).filter(|i| !i.is_empty());
+    if id.is_some_and(|i| i.contains([':', '.'])) {
+        return Some(format!(
+            "{name} must not contain ':' or '.'; k1 is used instead"
+        ));
+    }
+    let active = id.unwrap_or("k1");
+    retired?
+        .split(',')
+        .filter_map(|pair| pair.split_once(':'))
+        .any(|(i, k)| i.trim() == active && !k.trim().eq_ignore_ascii_case(key))
+        .then(|| {
+            format!(
+                "{} holds another key under the id of the current one ({active}): the rows it wrote will read as broken. Give the current key a new id in {name}",
+                KEY_CONFIG.retired_keys_env()
+            )
+        })
+}
+
 /// The running service's chain, configured from its settings (see the private `KEY_CONFIG`). A key file that
 /// cannot be read leaves the chain unkeyed and logs why; it never falls back to a stale inline key.
 pub fn chain() -> std::sync::Arc<Chain> {
@@ -296,7 +320,19 @@ pub fn chain() -> std::sync::Arc<Chain> {
             tracing::error!("{e}");
         }
         let retired = settings.get(&KEY_CONFIG.retired_keys_env());
-        let chain = Chain::new(KeySet::load(&KEY_CONFIG, source.key.as_deref(), retired.as_deref()));
+        let id = settings.get(&KEY_CONFIG.key_id_env());
+        if let Some(problem) =
+            key_id_problem(source.key.as_deref(), id.as_deref(), retired.as_deref())
+        {
+            tracing::error!("{problem}");
+        }
+        let chain = Chain::new(KeySet::load_with_domains(
+            &KEY_CONFIG,
+            source.key.as_deref(),
+            retired.as_deref(),
+            id.as_deref(),
+            &[],
+        ));
         if !chain.keyed() {
             tracing::warn!(
                 "audit chain is UNKEYED (no usable {}): it detects accidents, not someone who can write SQL",
@@ -1592,6 +1628,67 @@ pub async fn verify_archive(db: &PgPool, chain: &Chain, batch: i64) -> Result<Ve
 
 #[cfg(test)]
 mod tests {
+    /// 32 bytes of hex that are not a pattern, built here so no key-shaped text is in the source.
+    fn test_key(of: &str) -> String {
+        hex(&Sha256::digest(of.as_bytes()))
+    }
+
+    /// RV-73: after a change of key, the rows the old key wrote still verify, and new ones carry the new id.
+    #[tokio::test]
+    async fn a_changed_key_takes_its_own_id_so_that_older_rows_still_verify() {
+        use crate::runtime::{Runtime, Settings};
+        let (old, new) = (test_key("old"), test_key("new"));
+        let retired = format!("k1:{old}");
+        let event = Event::new(Action::Read, "user-1");
+        let at = "2027-01-01T00:00:00.000000Z";
+        let under = async |pairs: &[(&str, &str)], check: &dyn Fn(&Chain) -> Option<String>| {
+            let runtime = std::sync::Arc::new(Runtime::with_settings(Settings::from_pairs(pairs)));
+            Runtime::scope(runtime, async { check(&chain()) }).await
+        };
+        let written = under(&[("EPR_INTEGRITY_MAC_KEY", &old)], &|c| {
+            Some(c.digest(None, at, &event))
+        })
+        .await
+        .unwrap();
+        let next = under(
+            &[
+                ("EPR_INTEGRITY_MAC_KEY", &new),
+                ("EPR_INTEGRITY_MAC_KEY_ID", "k2"),
+                ("EPR_INTEGRITY_MAC_KEYS_RETIRED", &retired),
+            ],
+            &|c| {
+                assert!(c.matches(&written, None, at, &event), "an older row");
+                Some(c.digest(None, at, &event))
+            },
+        )
+        .await
+        .unwrap();
+        assert!(next.contains(".k2:"), "{next}");
+    }
+
+    /// RV-73: a key that reuses the id of a retired one is said, not left for the chain check to call tampering.
+    #[test]
+    fn a_new_key_under_a_retired_keys_id_is_a_problem_that_is_named() {
+        let (old, new) = (test_key("old"), test_key("new"));
+        let retired = format!("k1:{old}");
+        let problem =
+            |id: Option<&str>, retired: &str| key_id_problem(Some(&new), id, Some(retired));
+        assert!(
+            problem(None, &retired)
+                .unwrap()
+                .contains("EPR_INTEGRITY_MAC_KEY_ID")
+        );
+        assert!(problem(Some("k1"), &retired).is_some());
+        assert!(problem(Some("k.2"), &retired).unwrap().contains("must not"));
+        assert_eq!(problem(Some("k2"), &retired), None);
+        assert_eq!(problem(None, &format!("k1:{new}")), None, "the same key");
+        assert_eq!(
+            key_id_problem(None, None, Some(&retired)),
+            None,
+            "no key is set"
+        );
+    }
+
     #[test]
     fn a_break_is_looked_for_again_only_when_rows_were_archived_meanwhile() {
         let broken = Verdict::Broken {

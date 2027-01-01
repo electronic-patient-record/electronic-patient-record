@@ -59,6 +59,7 @@ x-api-environment: &api-environment
   EPR_INTEGRITY_MAC_KEY: ${EPR_INTEGRITY_MAC_KEY:-}
   EPR_INTEGRITY_MAC_KEY_FILE: ${EPR_INTEGRITY_MAC_KEY_FILE:-}
   # Keys the chain was written with before (id:hex, comma-separated), so that their rows can still be checked.
+  EPR_INTEGRITY_MAC_KEY_ID: ${EPR_INTEGRITY_MAC_KEY_ID:-}
   EPR_INTEGRITY_MAC_KEYS_RETIRED: ${EPR_INTEGRITY_MAC_KEYS_RETIRED:-}
   EPR_CURSOR_KEY: ${EPR_CURSOR_KEY:-}
   EPR_CURSOR_KEY_FILE: ${EPR_CURSOR_KEY_FILE:-}

@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - The audit integrity key can be changed (RV-73, H-042)
+
+The service never read `EPR_INTEGRITY_MAC_KEY_ID`, so every key had the id `k1` and a new key pushed the old one out of the retired list: every row written before the change read as tampered with. The id is now read and passed by `compose.yaml`, and a retired key under the current id is logged as an error. **For a deployment that has already changed its key without an id:** its rows under both keys are named `k1`, so only one of the two sets can be verified at a time. **Not done / not verified** — no key change was rehearsed on a running deployment with rows in the database; the test uses the chain alone. Fingerprints of HL7 control ids change with the key, as before.
+
 ## 2027-01-01 - Audit maintenance no longer holds up audited requests (AD-51, H-042)
 
 One transaction made the new month's partition, which locks the trail, and then counted and archived a month of rows, so no audit row could be written meanwhile, and a failing archive undid the new partitions too. The partitions are now committed first, each old partition moves in its own transaction, and no step waits more than 5 seconds for a lock. **Not done / not verified** — an audit write can still wait up to those 5 seconds, or for as long as the move itself takes once it has the lock; neither was measured on a large partition. The order of counting and locking was read, not tested.
