@@ -26,6 +26,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 command -v cargo-mutants >/dev/null 2>&1 || { echo "mutants: cargo install cargo-mutants" >&2; exit 69; }
+command -v cargo-nextest >/dev/null 2>&1 || { echo "mutants: cargo install --locked cargo-nextest" >&2; exit 69; }
 cd "$crate"
 # Line tables only: each job builds its own copy of the crate, and full debug info is most of the disk it takes.
 export CARGO_PROFILE_DEV_DEBUG=line-tables-only

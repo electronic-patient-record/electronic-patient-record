@@ -31,6 +31,7 @@ grep '^+++ ' "$2" | LC_ALL=C sort
 EOF
 chmod +x bin/cargo
 ln -s cargo bin/cargo-mutants
+ln -s cargo bin/cargo-nextest
 export PATH="$work/bin:$PATH"
 sh scripts/mutants.sh matcher --in-diff "$base" >actual
 echo '+++ b/src/lib.rs' >expected

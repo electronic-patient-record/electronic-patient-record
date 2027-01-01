@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - Mutation tests run with cargo-nextest
+
+`scripts/mutants.sh` and a hand-typed `cargo mutants` run the tests with cargo-nextest, which kills a test that a mutant makes hang, even one that ignores `SIGTERM`. Install `cargo-nextest` to run them. **Not done / not verified** — no full mutation run: a sample of each crate only. Nextest runs no documentation tests.
+
 ## 2027-01-01 - Release 0.10.0 with matcher 0.14.0
 
 Service, domain and clinician UI 0.10.0, matcher 0.14.0. Upgrade notes are in the service changelog, trainers' notes in `operations/release/training-0.10.0.md`. 0.9.0 was published on crates.io and never tagged, so there is no v0.9.0 image. **Not done / not verified** — no clinical review, no Clinical Safety Officer, no live deployment; the trainers' notes were written from the changelog.
