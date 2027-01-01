@@ -2978,6 +2978,6 @@ tracked as QA-15.
 - [x] **AD-59 (Low) — Limit export attempts.** Fail after three, renew the claim, check the criteria when asked. **Done 2027-01-01.** The bad-date and three-attempts tests failed first. **Not verified** with a build long enough to need renewal.
 - [x] **AD-60 (Low) — "Now" stays held after a lost answer then a 429 or 401.** Release only on an answer that settles the key. **Done 2026-12-31.** Only an answer that settles the key releases "Now" once the outcome is unknown. **Not verified** against the service.
 - [x] **AD-61 (Low) — "No known allergies" sends its own reason, or none.** Not the reason typed for adding an allergy. **Done 2026-12-31.** The statement is sent with no reason. **Not verified** against a live service.
-- [ ] **AD-62 (Low) — Decide whether disclosures entered in error are counted.** Leave them out of the aggregate, or write down the choice.
+- [x] **AD-62 (Low) — Decide whether disclosures entered in error are counted.** Leave them out of the aggregate, or write down the choice. **Done 2027-01-01.** Decided by the agent, for the maintainer to overturn: left out, not kept. `a_disclosure_recorded_by_mistake_is_not_counted` failed first (2 for 1).
 - [ ] **AD-63 (Low) — Ask only for the photo version.** Do not load the photo to learn it.
 - [x] **AD-64 (Low) — A backup drill that did not restore is a skip.** Run it where PostgreSQL 19 is. **Done 2027-01-01.** The restore passed on an installed PostgreSQL 19 and in the container.

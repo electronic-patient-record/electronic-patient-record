@@ -39,6 +39,8 @@ pub const MEASURES: [(&str, &str); 6] = [
         "disclosures-outside-last-12-months",
         "SELECT count(*)::bigint AS n FROM disclosure_versions d \
          WHERE version = 1 AND recorded_at >= now() - interval '12 months' \
+         AND NOT EXISTS (SELECT 1 FROM disclosure_versions e \
+                         WHERE e.disclosure_id = d.disclosure_id AND e.state = 'entered-in-error') \
          AND NOT EXISTS (SELECT 1 FROM patient_versions p \
                          WHERE p.patient_id = d.patient_id AND p.version = 1 AND p.drill)",
     ),

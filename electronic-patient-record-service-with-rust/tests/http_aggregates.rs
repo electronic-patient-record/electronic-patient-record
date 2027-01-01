@@ -212,3 +212,51 @@ async fn the_aggregate_reporter_reads_anonymous_counts_and_nothing_else() {
         "{detail}"
     );
 }
+
+/// AD-62: a disclosure marked entered in error did not happen, and is not counted.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn a_disclosure_recorded_by_mistake_is_not_counted() {
+    use electronic_patient_record::{aggregates_store, patients_store};
+    let scratch = crate::scratch::Scratch::new().await;
+    let db = scratch.db.clone();
+    let person = Patient {
+        names: vec![HumanName {
+            family: Some("Zzaggregate".into()),
+            given: vec![],
+        }],
+        ..Default::default()
+    };
+    let patient = patients_store::create(&db, "t", None, &person)
+        .await
+        .unwrap()
+        .id;
+    let write = async |id: &str, version: i32, state: &str, reason: Option<&str>| {
+        sqlx::query(
+            "INSERT INTO disclosure_versions (disclosure_id, version, patient_id, author, reason, state, basis, told, body)
+             VALUES ($1::uuid, $2, $3::uuid, 't', $4, $5, 'law', 'not-yet', '{}')",
+        )
+        .bind(id)
+        .bind(version)
+        .bind(&patient)
+        .bind(reason)
+        .bind(state)
+        .execute(&db)
+        .await
+        .unwrap();
+    };
+    let (kept, mistake) = (
+        "0d620000-0000-4000-8000-000000000001",
+        "0d620000-0000-4000-8000-000000000002",
+    );
+    write(kept, 1, "recorded", None).await;
+    write(mistake, 1, "recorded", None).await;
+    write(mistake, 2, "entered-in-error", Some("wrong patient")).await;
+    let counts = aggregates_store::counts(&db).await.unwrap();
+    let outside = counts
+        .iter()
+        .find(|(name, _)| *name == "disclosures-outside-last-12-months")
+        .unwrap();
+    assert_eq!(outside.1, 1);
+    scratch.finish().await;
+}

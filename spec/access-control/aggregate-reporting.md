@@ -50,7 +50,7 @@ The measures, each one whole-service count (`aggregates_store.rs`):
 | `audited-requests-last-30-days` | Audit rows in the last 30 days, including archived rows as for the refused count (AD-42) |
 | `refused-requests-last-30-days` | Audit rows with a refused outcome in the last 30 days |
 | `break-glass-grants-last-12-months` | Emergency access grants in the last 12 months |
-| `disclosures-outside-last-12-months` | Disclosures outside the organisation first recorded in the last 12 months |
+| `disclosures-outside-last-12-months` | Disclosures outside the organisation first recorded in the last 12 months; one since marked entered in error is not counted (AD-62) |
 
 A drill or test record (EC-10) is not a patient: neither it, nor an emergency grant on it, nor a disclosure from it is
 counted. The two counts of requests are of the service's use, so requests made in a drill are in them. Until 2026-12-18

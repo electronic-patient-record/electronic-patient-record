@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A disclosure entered in error is not counted (AD-62)
+
+The anonymous aggregate of disclosures outside the organisation counted ones since marked as recorded by mistake. It now leaves them out, as entries marked entered in error count for nothing elsewhere in the record; the specification did not say which was meant. **Not done / not verified** — a total published before this change may be higher than the same period counted now.
+
 ## 2027-01-01 - Two worklists no longer query once per row (AD-57)
 
 The overdue adjustment checks ran four statements for each row and the reports of death one, so a full page made hundreds. Each now makes the same number for one row as for six, which the new test counts from the statement log. **Not done / not verified** — time was not measured before or after, and a page of 50 rows or more was not tried.
