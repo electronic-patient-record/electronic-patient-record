@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - The offline release check is tied to the archive; key withdrawal is tested (RV-71)
+
+The two points withheld from the 31 December audit. `release-bundle.sh load-and-smoke` checked the signature against a digest but did not check that the archive was the image of that digest; it now does, every blob included, and `archive` refuses to make one that is not. No release signing key exists yet, so no published release depended on it. A PASETO key taken out of the published set is dropped at the next fetch (already so since RV-49, now tested), and the runbook says when a restart is still needed. **Not done / not verified** — tried with test archives and one single-platform Podman archive, not with `skopeo` or a real release; a `podman save` archive can differ in digest from the registry image and is then refused; the leaked-key runbook was not rehearsed.
+
 ## 2027-01-01 - The audit integrity key can be changed (RV-73, H-042)
 
 The service never read `EPR_INTEGRITY_MAC_KEY_ID`, so every key had the id `k1` and a new key pushed the old one out of the retired list: every row written before the change read as tampered with. The id is now read and passed by `compose.yaml`, and a retired key under the current id is logged as an error. **For a deployment that has already changed its key without an id:** its rows under both keys are named `k1`, so only one of the two sets can be verified at a time. **Not done / not verified** — no key change was rehearsed on a running deployment with rows in the database; the test uses the chain alone. Fingerprints of HL7 control ids change with the key, as before.

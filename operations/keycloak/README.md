@@ -111,3 +111,14 @@ Ports, names and the database are set by `EPR_PG_*` and `EPR_REDIS_*` (see the s
 - **Not tested against a Keycloak that has been upgraded, clustered, put behind TLS or brokered to Entra ID.** The development
   realm was exercised only on Keycloak 26.3.0, `start-dev`, one node.
 - Production hardening of Keycloak itself (TLS, hostname, secrets, backups, realm export policy) is a deployer's job.
+
+## A PASETO signing key has leaked
+
+1. Publish a new key at the key service, and take the leaked one out of the set.
+2. Every API replica fetches the set again within 5 minutes and stops accepting the leaked key.
+3. **Restart every replica** instead of waiting if the leaked key was the only one, or the set published is empty: an
+   emptied set is not taken, so the keys held stay trusted.
+4. With keys given inline (`EPR_PASETO_KEYS` or `EPR_PASETO_KEYS_FILE`), change them there and restart every replica.
+
+Then find in the audit trail what was done with tokens signed by that key. This has not been rehearsed on a deployment.
+

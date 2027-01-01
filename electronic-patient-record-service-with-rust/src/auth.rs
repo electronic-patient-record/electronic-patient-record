@@ -518,6 +518,44 @@ mod tests {
         url
     }
 
+    /// RV-71: a key taken out of the published set is no longer trusted after the next fetch. An emptied set is not taken,
+    /// so the last key goes only with a restart.
+    #[tokio::test]
+    async fn a_key_withdrawn_at_the_key_service_is_dropped_at_the_next_fetch() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/keys", listener.local_addr().unwrap());
+        tokio::spawn(async move {
+            // The Ed25519 base point and its negation: two well-formed public keys.
+            let first = format!("WGZm{}ZmY", "ZmZm".repeat(9));
+            let second = "WGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZuY";
+            let key = |kid: &str, x: &str| serde_json::json!({ "kty": "OKP", "crv": "Ed25519", "use": "sig", "kid": kid, "x": x });
+            let both = vec![key("a", &first), key("b", second)];
+            for keys in [both, vec![key("b", second)], vec![]] {
+                let (mut stream, _) = listener.accept().await.unwrap();
+                let mut request = [0_u8; 2048];
+                let _ = stream.read(&mut request).await;
+                let body = serde_json::json!({ "keys": keys }).to_string();
+                let answer = format!(
+                    "HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                let _ = stream.write_all(answer.as_bytes()).await;
+            }
+        });
+        let holder = ReloadableVerifier::new(empty_verifier());
+        reload(&holder, &url, "i", "a").await.unwrap();
+        assert_eq!(holder.current().key_count(), 2);
+        reload(&holder, &url, "i", "a").await.unwrap();
+        assert_eq!(holder.current().key_count(), 1, "the withdrawn key is gone");
+        assert!(reload(&holder, &url, "i", "a").await.is_err());
+        assert_eq!(
+            holder.current().key_count(),
+            1,
+            "an emptied set is not taken"
+        );
+    }
+
     #[tokio::test]
     async fn keys_that_could_not_be_fetched_at_start_are_fetched_later() {
         let url = key_service(1).await;

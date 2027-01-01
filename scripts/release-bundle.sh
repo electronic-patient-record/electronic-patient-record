@@ -27,6 +27,59 @@ check_digest() {
   esac
 }
 
+# The signature is over a digest, so an offline archive must hold the image of that digest and no other, with every
+# blob matching its name (RV-71).
+check_archive() { # <archive.oci.tar> <digest>
+  python3 -I - "$1" "$2" <<'PY'
+import hashlib
+import json
+import sys
+import tarfile
+
+archive, expected = sys.argv[1:]
+
+
+def refuse(why):
+    sys.exit(f"release-bundle: {archive} is not loaded: {why}")
+
+
+with tarfile.open(archive) as tar:
+    files = {}
+    for member in tar.getmembers():
+        name = member.name.removeprefix("./")
+        if member.isdir():
+            continue
+        if not member.isfile() or name in files:
+            refuse(f"it holds a link or the same name twice ({name})")
+        files[name] = member
+
+    def read(name):
+        if name not in files:
+            refuse(f"{name} is missing")
+        return tar.extractfile(files[name]).read()
+
+    def blob(descriptor):
+        algorithm, _, hexed = str(descriptor.get("digest", "")).partition(":")
+        if algorithm != "sha256" or not hexed.isalnum():
+            refuse("it names a blob by something other than sha256")
+        data = read(f"blobs/sha256/{hexed}")
+        if hashlib.sha256(data).hexdigest() != hexed:
+            refuse(f"a blob does not match its digest (sha256:{hexed})")
+        return data
+
+    top = json.loads(read("index.json")).get("manifests", [])
+    if len(top) != 1 or top[0].get("digest") != expected:
+        refuse(f"it is not the image of the signed digest {expected}")
+    pending = [top[0]]
+    while pending:
+        document = json.loads(blob(pending.pop()))
+        pending.extend(document.get("manifests", []))
+        for part in [document.get("config"), *document.get("layers", [])]:
+            if part:
+                blob(part)
+PY
+}
+
 cmd="${1:-}"
 [ -n "$cmd" ] || usage
 shift
@@ -51,6 +104,10 @@ case "$cmd" in
     else
       $podman save --format oci-archive -o "$out" "$ref"
     fi
+    # A bundle that could not be loaded is not published: the archive keeps the digest it was asked for by.
+    case "$ref" in
+      *@sha256:*) check_archive "$out" "${ref##*@}" ;;
+    esac
     echo "release-bundle: archived $ref to $out"
     ;;
 
@@ -144,6 +201,8 @@ PY
     part="$1" archive="$2" digest="$3" allowed="$4" signer="$5" payload="$6" sig="$7"
     prov="${8:-}"
     sh "$0" verify "$digest" "$allowed" "$signer" "$payload" "$sig" "$prov"
+    # The signature is over a digest, so the archive must be the one with that digest, every blob as named (RV-71).
+    check_archive "$archive" "$digest"
     loaded_line="$($podman load -i "$archive")"
     loaded_ref="$(printf '%s\n' "$loaded_line" | sed -n 's/^Loaded image: //p; s/^Loaded image(s): //p' | head -n 1)"
     [ -n "$loaded_ref" ] || {

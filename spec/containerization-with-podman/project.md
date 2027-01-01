@@ -52,6 +52,9 @@ Maps each requirement in [`index.md`](index.md) to its concrete implementation i
 
 ## Verification, scanning, signing, and portable bundles
 
+- **An offline archive is loaded only if it is the signed one (RV-71).** `release-bundle.sh load-and-smoke` checks the
+  signature and provenance against the digest, and then that the OCI archive holds the image of that digest and no other,
+  with every blob matching its own digest, before `podman load`.
 - **Smoke tests**: `scripts/smoke-image.sh` (TLS 1.3 `X25519MLKEM768` Postgres, persistent volume restart, Podman
   secret mounts, `Config.Env` leak check, `health --ready`, `401`, graceful stop) and `scripts/smoke-ui-image.sh`
   (UID:GID `1000:1000`, health probe, ephemeral HTTPS peer DNS/TLS check, graceful stop).

@@ -204,5 +204,79 @@ check "verify fails for mismatched digest" 1 \
 check "verify fails for wrong signer" 255 \
   sh "$root/scripts/release-bundle.sh" verify "$digest" "$work/allowed_signers" other@example.invalid "$work/payload" "$work/payload.sig" "$work/prov.json"
 
+# --- load-and-smoke loads only the archive of the signed digest (RV-71) ---
+make_archive() { # <out.oci.tar> <label> [corrupt]: an OCI archive of one image; prints the manifest's digest.
+  python3 - "$@" <<'PY'
+import hashlib, io, json, sys, tarfile
+
+out, label = sys.argv[1:3]
+corrupt = len(sys.argv) > 3 and sys.argv[3] == "corrupt"
+nested = len(sys.argv) > 3 and sys.argv[3].startswith("multi")
+broken_child = len(sys.argv) > 3 and sys.argv[3] == "multi-corrupt"
+config = json.dumps({"label": label}).encode()
+layer = ("layer " + label).encode()
+def desc(data):
+    return {"digest": "sha256:" + hashlib.sha256(data).hexdigest(), "size": len(data)}
+manifest = json.dumps({"schemaVersion": 2, "config": desc(config), "layers": [desc(layer)]}).encode()
+named = manifest
+if nested:  # a multi-platform image: the signed digest is the inner index's.
+    named = json.dumps({"schemaVersion": 2, "manifests": [desc(manifest)]}).encode()
+index = json.dumps({"schemaVersion": 2, "manifests": [desc(named)]}).encode()
+members = {"index.json": index, "oci-layout": b'{"imageLayoutVersion":"1.0.0"}'}
+for data in (config, layer, manifest, named):
+    members["blobs/sha256/" + hashlib.sha256(data).hexdigest()] = data
+if corrupt:
+    members["blobs/sha256/" + hashlib.sha256(layer).hexdigest()] = b"something else"
+if broken_child:
+    members["blobs/sha256/" + hashlib.sha256(manifest).hexdigest()] = b"{}"
+with tarfile.open(out, "w") as tar:
+    for name, data in members.items():
+        info = tarfile.TarInfo(name)
+        info.size = len(data)
+        tar.addfile(info, io.BytesIO(data))
+print(desc(named)["digest"])
+PY
+}
+cat >"$work/fake-podman" <<'SH'
+#!/bin/sh
+echo "$*" >>"$PODMAN_LOG"
+exit 9
+SH
+chmod +x "$work/fake-podman"
+signed="$(make_archive "$work/good.oci.tar" good)"
+make_archive "$work/other.oci.tar" other >/dev/null
+make_archive "$work/corrupt.oci.tar" good corrupt >/dev/null
+sh "$root/scripts/release-bundle.sh" sign "$signed" "$work/release_key" test@example.invalid "$work/lp" "$work/lp.sig" >/dev/null
+
+load() { # <archive>
+  : >"$work/podman.log"
+  env PODMAN="$work/fake-podman" PODMAN_LOG="$work/podman.log" sh "$root/scripts/release-bundle.sh" load-and-smoke \
+    api "$1" "$signed" "$work/allowed_signers" test@example.invalid "$work/lp" "$work/lp.sig"
+}
+not_loaded() { # <archive>: refused, and podman was never asked to load it.
+  ! load "$1" && ! grep -q '^load' "$work/podman.log"
+}
+reaches_load() { # the signed archive gets as far as podman (the stub then fails).
+  ! load "$1" && grep -q '^load' "$work/podman.log"
+}
+check "an archive of another image is not loaded" 0 not_loaded "$work/other.oci.tar"
+check "an archive with a changed blob is not loaded" 0 not_loaded "$work/corrupt.oci.tar"
+check "the signed archive is loaded" 0 reaches_load "$work/good.oci.tar"
+signed="$(make_archive "$work/multi.oci.tar" many multi)"
+make_archive "$work/multi-bad.oci.tar" many multi-corrupt >/dev/null
+sh "$root/scripts/release-bundle.sh" sign "$signed" "$work/release_key" test@example.invalid "$work/lp" "$work/lp.sig" >/dev/null
+check "a signed multi-platform archive is loaded" 0 reaches_load "$work/multi.oci.tar"
+check "a changed platform manifest is not loaded" 0 not_loaded "$work/multi-bad.oci.tar"
+
+# An archive step that wrote something other than the image asked for fails there, not at the site that loads it.
+printf '#!/bin/sh\nfor a in "$@"; do case "$a" in oci-archive:*) cp "$FAKE_ARCHIVE" "${a#oci-archive:}" ;; esac; done\n' >"$work/fake-skopeo"
+chmod +x "$work/fake-skopeo"
+archive() { # <what the copy writes>
+  env SKOPEO="$work/fake-skopeo" FAKE_ARCHIVE="$1" sh "$root/scripts/release-bundle.sh" archive \
+    "example.invalid/epr@$signed" "$work/out/epr.oci.tar"
+}
+check "an archive of the image asked for is made" 0 archive "$work/multi.oci.tar"
+check "an archive of another image is refused when made" 1 archive "$work/other.oci.tar"
+
 [ "$fails" -eq 0 ] || { echo "$fails containerization test(s) failed" >&2; exit 1; }
 echo "containerization tests passed"
