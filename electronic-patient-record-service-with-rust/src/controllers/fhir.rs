@@ -55,6 +55,14 @@ impl<S: Send + Sync> FromRequestParts<S> for SearchParams {
         let mut fields = HashMap::new();
         let query = parts.uri.query().unwrap_or(""); // No query string means no filters.
         for (name, value) in url::form_urlencoded::parse(query.as_bytes()) {
+            // A comma means "or" in FHIR (RV-58). Searched as one value it finds nobody, and reads as no such record.
+            if value.contains(',') {
+                return Err(outcome(
+                    StatusCode::BAD_REQUEST,
+                    "not-supported",
+                    "a search value with a comma (FHIR \"or\") is not supported: search for each value",
+                ));
+            }
             if fields
                 .insert(name.into_owned(), value.into_owned())
                 .is_some()

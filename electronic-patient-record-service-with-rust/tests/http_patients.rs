@@ -297,6 +297,19 @@ async fn fhir_refusals_are_operation_outcomes_and_never_carry_candidates() {
             assert_eq!(body["resourceType"], "OperationOutcome", "{url}");
             assert!(body.to_string().contains("not supported"), "{url}: {body}");
         }
+        // RV-58, H-002: in FHIR a comma means "or". It is refused, not searched for as part of one name, which finds
+        // nobody and reads as no such patient.
+        for url in [
+            format!("/fhir/R4/Patient?family={family},Other"),
+            format!("/fhir/R4/Patient?family={family}%2COther"),
+            format!("/fhir/R5/Patient?family={family},Other"),
+            format!("/fhir/R4/AllergyIntolerance?patient={id},{id}"),
+        ] {
+            let refused = server.get(&url).await;
+            assert_eq!(refused.status_code(), StatusCode::BAD_REQUEST, "{url}: {}", refused.text());
+            let body: serde_json::Value = refused.json();
+            assert_eq!(body["issue"][0]["code"], "not-supported", "{url}: {body}");
+        }
         let counted = server
             .get(&format!("/fhir/R4/Patient?family={family}&_count=5"))
             .await;

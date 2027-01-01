@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A comma in a FHIR search is refused (RV-58, H-002)
+
+In FHIR `family=Smith,Jones` means either name. It was searched for as one name, so the answer was `total: 0`, which a caller would read as no such patient and might register them again. Any R4 or R5 search value with a comma is now a 400 `not-supported`. **Not done / not verified** — "or" is still not supported, and a value with a literal comma written `\,` is refused too.
+
 ## 2027-01-01 - $match says when its list was cut (RV-57, H-002)
 
 With `count=1` and two possible matches the answer said `total: 1`, and a cut candidate search was not told either. A cut list now has no `total` and carries an `OperationOutcome` with an `incomplete` warning. **Not done / not verified** — matches hidden by a refusal are still neither counted nor mentioned, so that the answer does not reveal them. No FHIR client has been tried with the warning.
