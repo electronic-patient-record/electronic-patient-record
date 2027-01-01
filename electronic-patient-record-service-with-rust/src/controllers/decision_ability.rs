@@ -198,16 +198,17 @@ pub(super) async fn list(
 /// The decisions, in the words of their newest judgement, on which the latest views of two people differ. One entered in
 /// error counts for nothing.
 fn disputed(found: &[store::StoredJudgement]) -> Vec<String> {
-    let standing: Vec<Judgement> = found
-        .iter()
-        .filter(|s| s.state == JudgementState::Recorded)
-        .map(|s| s.judgement.clone())
-        .collect();
+    let recorded = || found.iter().filter(|s| s.state == JudgementState::Recorded);
+    let standing: Vec<Judgement> = recorded().map(|s| s.judgement.clone()).collect();
     let mut out: Vec<String> = Vec::new();
     for j in &standing {
-        let about = decision_ability::about_this(&standing, &j.about);
-        if decision_ability::disputed(&about)
-            && let Some(newest) = about.first()
+        // With who recorded each, as the same words from two accounts are two people (AD-49).
+        let signed: Vec<(&str, &Judgement)> = recorded()
+            .filter(|s| decision_ability::same_decision(&s.judgement.about, &j.about))
+            .map(|s| (s.author.as_str(), &s.judgement))
+            .collect();
+        if decision_ability::disputed(&signed)
+            && let Some(newest) = decision_ability::about_this(&standing, &j.about).first()
             && !out.contains(&newest.about)
         {
             out.push(newest.about.clone());
@@ -318,5 +319,41 @@ async fn refused(
     match e {
         StoreError::BadQuery(m) => invalid(std::slice::from_ref(m)),
         other => store_failure(other),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn stored(author: &str, at: &str, decides: &str) -> store::StoredJudgement {
+        let judgement = serde_json::from_value(serde_json::json!({
+            "about": "whether to accept blood", "at": at, "conscious": "yes", "communicates": "speaks",
+            "decides": decides, "because": "explained the risks back", "by": "Ward nurse"
+        }))
+        .unwrap();
+        store::StoredJudgement {
+            id: at.into(),
+            patient_id: "p".into(),
+            version: 1,
+            author: author.into(),
+            state: JudgementState::Recorded,
+            reason: None,
+            judgement,
+        }
+    }
+
+    /// AD-49: two accounts that type the same words are two people, so their disagreement is listed.
+    #[test]
+    fn two_authors_with_one_description_are_two_people() {
+        let can = stored("nurse-1", "2026-11-26T10:00:00Z", "can");
+        let cannot = stored("nurse-2", "2026-11-26T10:30:00Z", "cannot");
+        assert_eq!(disputed(&[can, cannot]), ["whether to accept blood"]);
+        let first = stored("nurse-1", "2026-11-26T10:00:00Z", "can");
+        let changed = stored("nurse-1", "2026-11-26T10:30:00Z", "cannot");
+        assert!(
+            disputed(&[first, changed]).is_empty(),
+            "one person who changed their view"
+        );
     }
 }

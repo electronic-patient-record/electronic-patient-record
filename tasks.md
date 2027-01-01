@@ -2965,7 +2965,7 @@ tracked as QA-15.
 - [x] **AD-46 (High, clinical) — A change is sent under the version the user saw.** **Done 2026-12-29** under QA-15 (`ad96cc5a2`, `03eba7d8a`): open forms bind to id and version. `refusal-section.test.ts` covers the refusal form. **Not verified** for adjustments beyond reading.
 - [ ] **AD-47 (medium, privacy) — UI, sessions.** Withheld; the maintainer has the detail.
 - [x] **AD-48 (Medium) — Count timed-out and crashed requests in the alerts.** Record outside the outer stack. **Done 2027-01-01.** `a_request_that_is_dropped_or_panics_is_still_counted` failed first. **Not verified** on a running service.
-- [ ] **AD-49 (Medium, clinical, H-080) — Two people who type the same words still disagree.** Compare the signed-in author as well as the words.
+- [x] **AD-49 (Medium, clinical, H-080) — Two people who type the same words still disagree.** Compare the signed-in author as well as the words. **Done 2027-01-01.** `two_authors_with_one_description_are_two_people` failed first. Clinical: it changes what is listed as disputed, so the Clinical Safety Officer should see it.
 - [x] **AD-50 (Medium) — A second entry can be saved after a confirmed repeat.** **Done 2026-12-27** under RV-25, and 2026-12-29 for the access forms. `access-page.test.ts` and the RV-25 tests.
 - [ ] **AD-51 (Medium) — Monthly audit maintenance must not hold up audited requests.** Commit new partitions first, count before locking, set a `lock_timeout`.
 - [ ] **AD-52 (Medium, H-023) — A failed feed health check is unknown, not healthy.** Set the gauge to 0 on an error.

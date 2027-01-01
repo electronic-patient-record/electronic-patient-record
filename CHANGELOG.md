@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A disagreement about whether a patient can decide is no longer hidden by matching words (AD-49, H-080)
+
+The service took "who judged" as words alone, so two people who both typed "Ward nurse" counted as one person who changed their mind, and "can" followed by "cannot" was not listed as disputed. One person is now one signed-in author with the same words. **For the Clinical Safety Officer:** this changes what is listed as disputed, in the direction of listing more; one person who words their own name differently the second time is now also more likely to show as two. **Not done / not verified** — with login off every judgement has one author, so the words alone still decide there. Not tried with real accounts.
+
 ## 2027-01-01 - Requests that time out or crash are counted (AD-48)
 
 The request timer sits inside the time limit and the panic handler, so a route that hung or panicked left nothing in the figures that the server-error and slow-request alerts read. It now records when a request is dropped (status 499) or unwinds (500), and the server-error alert includes 499. **Not done / not verified** — a caller that hangs up before the answer is counted as 499 too, as the two look the same from there. Not tried on the running service or a real Prometheus.

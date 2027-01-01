@@ -217,7 +217,8 @@ pub fn age_minutes(j: &Judgement, now: jiff::Timestamp) -> Option<i64> {
 }
 
 /// The same decision, by its words: trimmed, case and inner spacing ignored. Two decisions said differently are two.
-fn same_decision(a: &str, b: &str) -> bool {
+#[must_use]
+pub fn same_decision(a: &str, b: &str) -> bool {
     let norm = |s: &str| {
         s.split_whitespace()
             .map(str::to_lowercase)
@@ -239,22 +240,28 @@ pub fn about_this<'a>(all: &'a [Judgement], about: &str) -> Vec<&'a Judgement> {
 }
 
 /// Whether the latest judgements of two or more people about one decision disagree on whether the person can decide.
+/// Each judgement comes with the signed-in author who recorded it. It is one person's only when the author and the words
+/// of who judged both agree (AD-49): two people may type the same words, and a dispute too many is the safer mistake.
 /// "Not known" disagrees with neither. Older judgements by the same person do not count: a person who changed their view
 /// is not in dispute with themselves. Two by one person at one time are both their latest, since nothing says which came
 /// second: neither is dropped, so a disagreement with someone else is shown whichever was meant.
 #[must_use]
-pub fn disputed(about: &[&Judgement]) -> bool {
-    let mut latest: Vec<(&str, jiff::Timestamp, Vec<Decides>)> = Vec::new();
-    for j in about {
+pub fn disputed(about: &[(&str, &Judgement)]) -> bool {
+    let mut latest: Vec<((&str, &str), jiff::Timestamp, Vec<Decides>)> = Vec::new();
+    for &(author, j) in about {
         let Some(at) = crate::clock::parse_rfc3339(&j.at) else {
             continue;
         };
         let by = j.by.trim();
-        match latest.iter_mut().find(|(b, ..)| b.eq_ignore_ascii_case(by)) {
-            Some(entry) if entry.1 < at => *entry = (by, at, vec![j.decides]),
+        let person = (author, by);
+        match latest
+            .iter_mut()
+            .find(|((a, b), ..)| *a == author && b.eq_ignore_ascii_case(by))
+        {
+            Some(entry) if entry.1 < at => *entry = (person, at, vec![j.decides]),
             Some(entry) if entry.1 == at => entry.2.push(j.decides),
             Some(_) => {}
-            None => latest.push((by, at, vec![j.decides])),
+            None => latest.push((person, at, vec![j.decides])),
         }
     }
     latest.iter().any(|(can, _, said)| {
@@ -271,6 +278,11 @@ mod tests {
 
     fn now() -> jiff::Timestamp {
         crate::clock::parse_rfc3339("2026-11-26T12:00:00Z").unwrap()
+    }
+
+    /// The judgements as one signed-in account recorded them, so only the words tell the judges apart.
+    fn one_account<'a>(judgements: &[&'a Judgement]) -> Vec<(&'static str, &'a Judgement)> {
+        judgements.iter().map(|j| ("account", *j)).collect()
     }
 
     fn judged(at: &str, by: &str, decides: Decides) -> Judgement {
@@ -300,7 +312,7 @@ mod tests {
         let found = about_this(&all, "Whether to accept  BLOOD ");
         assert_eq!(found, vec![&morning, &night]);
         // One person who changed their view is not a dispute.
-        assert!(!disputed(&found));
+        assert!(!disputed(&one_account(&found)));
         // The morning judgement is three hours old at noon: a screen shows it so, and it is never renewed here.
         assert_eq!(age_minutes(&morning, now()), Some(180));
         // Another decision is another list.
@@ -353,12 +365,21 @@ mod tests {
     fn two_people_who_disagree_are_a_dispute_and_not_known_is_no_side() {
         let a = judged("2026-11-26T09:00:00Z", "Dr A", Decides::Can);
         let b = judged("2026-11-26T10:00:00Z", "Dr B", Decides::Cannot);
-        assert!(disputed(&[&a, &b]));
+        assert!(disputed(&one_account(&[&a, &b])));
         // Dr B later agrees: their latest view counts, so it is no longer disputed.
         let b_later = judged("2026-11-26T11:00:00Z", "dr b", Decides::Can);
-        assert!(!disputed(&[&a, &b, &b_later]));
+        assert!(!disputed(&one_account(&[&a, &b, &b_later])));
         let unsure = judged("2026-11-26T11:30:00Z", "Dr D", Decides::NotKnown);
-        assert!(!disputed(&[&a, &unsure]));
+        assert!(!disputed(&one_account(&[&a, &unsure])));
+    }
+
+    /// AD-49: the same words from two accounts are two people.
+    #[test]
+    fn one_description_from_two_accounts_is_two_people() {
+        let can = judged("2026-11-26T10:00:00Z", "Ward nurse", Decides::Can);
+        let cannot = judged("2026-11-26T10:30:00Z", "Ward nurse", Decides::Cannot);
+        assert!(disputed(&[("nurse-1", &can), ("nurse-2", &cannot)]));
+        assert!(!disputed(&[("nurse-1", &can), ("nurse-1", &cannot)]));
     }
 
     #[test]
@@ -426,8 +447,11 @@ mod tests {
         let a = judged("2026-11-26T09:00:00Z", "Dr A", Decides::Can);
         let b = judged("2026-11-26T10:00:00Z", "Dr B", Decides::Cannot);
         let b_later = judged("2026-11-26T11:00:00Z", "Dr B", Decides::Can);
-        assert!(!disputed(&[&b_later, &b, &a]), "newest first, as listed");
-        assert!(!disputed(&[&b, &a, &b_later]));
+        assert!(
+            !disputed(&one_account(&[&b_later, &b, &a])),
+            "newest first, as listed"
+        );
+        assert!(!disputed(&one_account(&[&b, &a, &b_later])));
     }
 
     #[test]
@@ -436,11 +460,11 @@ mod tests {
         let cannot = judged("2026-11-26T10:00:00Z", "Dr B", Decides::Cannot);
         let can = judged("2026-11-26T10:00:00Z", "dr b ", Decides::Can);
         // Nothing says which Dr B wrote second, so the disagreement with Dr A is shown in either order.
-        assert!(disputed(&[&cannot, &can, &a]));
-        assert!(disputed(&[&can, &cannot, &a]));
+        assert!(disputed(&one_account(&[&cannot, &can, &a])));
+        assert!(disputed(&one_account(&[&can, &cannot, &a])));
         // With nobody else, it is not a dispute between two people.
-        assert!(!disputed(&[&cannot, &can]));
-        assert!(!disputed(&[&can, &cannot]));
+        assert!(!disputed(&one_account(&[&cannot, &can])));
+        assert!(!disputed(&one_account(&[&can, &cannot])));
     }
 
     #[test]
