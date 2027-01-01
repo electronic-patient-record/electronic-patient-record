@@ -116,6 +116,35 @@ pub async fn current(
     row.as_ref().map(row_to_photo).transpose()
 }
 
+/// The current photo record's version and whether it holds an image (a withdrawal holds none), or `None` if there never
+/// was one. The image is not read (AD-63).
+///
+/// # Errors
+///
+/// [`StoreError::NotFound`] when the patient does not exist.
+pub async fn current_version(
+    db: impl Into<Db<'_>>,
+    patient_id: &str,
+) -> Result<Option<(i32, bool)>, StoreError> {
+    let mut conn = db.into().acquire().await.map_err(db_err)?;
+    let db = &mut *conn;
+    let patient = patients_store::current(&mut *db, patient_id).await?;
+    let row = sqlx::query(
+        "SELECT version, bytes IS NOT NULL AS held FROM patient_photo_current WHERE patient_id = $1::uuid",
+    )
+    .bind(patient.id)
+    .fetch_optional(&mut *db)
+    .await
+    .map_err(db_err)?;
+    row.map(|r| {
+        Ok((
+            r.try_get("version").map_err(db_err)?,
+            r.try_get("held").map_err(db_err)?,
+        ))
+    })
+    .transpose()
+}
+
 /// Append a photo version. `expected_version` is the photo version the caller last saw (0 for
 /// none); anything else is a [`StoreError::Conflict`]. `bytes` of `None` withdraws the photo.
 ///

@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - Reading a patient no longer loads the photo (AD-63)
+
+Every read of a patient, which an open chart repeats each minute, loaded the whole photo (up to 512 KiB) to learn its version. It now asks for the version and whether an image is held. **Not done / not verified** — the time or memory saved was not measured; the test sees the statement, not the bytes moved, and covers the patient read and not `/api/me/patients`.
+
 ## 2027-01-01 - A disclosure entered in error is not counted (AD-62)
 
 The anonymous aggregate of disclosures outside the organisation counted ones since marked as recorded by mistake. It now leaves them out, as entries marked entered in error count for nothing elsewhere in the record; the specification did not say which was meant. **Not done / not verified** — a total published before this change may be higher than the same period counted now.

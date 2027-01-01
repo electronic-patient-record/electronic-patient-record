@@ -424,12 +424,12 @@ pub(super) async fn read_service(
             // there. A failed lookup fails the read: a banner must not quietly lose its photo.
             // The latest photo record's own version is given too, a withdrawal included, so that the
             // next write can say what it last saw (CQ-53).
-            let photo = match crate::photos_store::current(&ctx.pool(), &stored.id).await {
+            let photo = match crate::photos_store::current_version(&ctx.pool(), &stored.id).await {
                 Ok(p) => p,
                 Err(e) => return Err(ApiError::from(&e)),
             };
-            let photo_record_version = photo.as_ref().map(|p| p.version);
-            let photo_version = photo.filter(|p| p.bytes.is_some()).map(|p| p.version);
+            let photo_record_version = photo.map(|(version, _)| version);
+            let photo_version = photo.and_then(|(version, held)| held.then_some(version));
             // Merge status (ID-5): a record merged away says where it went; a surviving record
             // says what was merged into it. A failed lookup fails the read.
             let replaced_by = match links::merged_into(&ctx.pool(), &stored.id).await {

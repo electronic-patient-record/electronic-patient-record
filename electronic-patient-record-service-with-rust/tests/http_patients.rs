@@ -108,6 +108,67 @@ async fn a_photo_can_be_added_again_after_a_withdrawal_with_the_version_the_read
     .await;
 }
 
+/// The log, kept in memory: sqlx writes each statement it runs.
+#[derive(Clone, Default)]
+struct Statements(std::sync::Arc<std::sync::Mutex<Vec<u8>>>);
+
+impl std::io::Write for Statements {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0.lock().unwrap().extend_from_slice(buf);
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+/// AD-63: a read asks which version the photo is at, and does not load the photo to learn it.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn reading_a_patient_does_not_load_the_photo() {
+    let log = Statements::default();
+    let writer = log.clone();
+    let subscriber = tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::TRACE)
+        .with_writer(move || writer.clone())
+        .with_ansi(false)
+        .finish();
+    let _guard = tracing::subscriber::set_default(subscriber);
+    request_with::<App, _, _>(&settings(), |server, _ctx| async move {
+        let png: &[u8] = &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
+        let body = serde_json::json!({ "patient": patient(&tag("version"), &dob()) });
+        let made = server.post("/api/patients").json(&body).await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let id = made.json::<serde_json::Value>()["id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let put = server
+            .put(&format!("/api/patients/{id}/photo?expected_version=0"))
+            .bytes(png.to_vec().into())
+            .await;
+        assert_eq!(put.status_code(), StatusCode::OK, "{}", put.text());
+        log.0.lock().unwrap().clear();
+        let read = server.get(&format!("/api/patients/{id}")).await;
+        assert_eq!(read.json::<serde_json::Value>()["photo_version"], 1);
+        let text = String::from_utf8_lossy(&log.0.lock().unwrap()).into_owned();
+        let photo: Vec<&str> = text
+            .lines()
+            .filter(|l| l.contains("patient_photo_current"))
+            .collect();
+        assert!(
+            !photo.is_empty(),
+            "the photo question was not seen in the log"
+        );
+        assert!(
+            !photo.iter().any(|l| l.contains("content_type, bytes")),
+            "a read loaded the photo"
+        );
+    })
+    .await;
+}
+
 #[tokio::test]
 #[ignore = "needs Postgres: set DB_URL"]
 async fn a_likely_duplicate_is_409_with_candidates_and_an_override_needs_a_reason() {

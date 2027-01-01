@@ -61,8 +61,8 @@ async fn patients_of_caller(
         match patients::current(&ctx.pool(), id).await {
             Ok(stored) => {
                 let photo_version =
-                    match crate::photos_store::current(&ctx.pool(), &stored.id).await {
-                        Ok(p) => p.filter(|p| p.bytes.is_some()).map(|p| p.version),
+                    match crate::photos_store::current_version(&ctx.pool(), &stored.id).await {
+                        Ok(p) => p.and_then(|(version, held)| held.then_some(version)),
                         Err(e) => return store_failure(&e),
                     };
                 // One row for each record, naming its patient, so that a proxy's reading is in that patient's own log.
