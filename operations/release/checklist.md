@@ -53,5 +53,5 @@ the changelog alone.
 
 ## Not done
 
-Training notes exist for [0.7.0](training-0.7.0.md), [0.8.0](training-0.8.0.md) and [0.9.0](training-0.9.0.md).
+Training notes exist for [0.7.0](training-0.7.0.md), [0.8.0](training-0.8.0.md), [0.9.0](training-0.9.0.md) and [0.10.0](training-0.10.0.md).
 There is no trainer to send them to and no teaching copy kept up to date. Nothing checks that a trainers' page was written.

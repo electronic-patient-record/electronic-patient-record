@@ -4,6 +4,30 @@
 
 Changes are recorded, with what was not done or run, in the [repository changelog](../CHANGELOG.md).
 
+## [0.10.0] - 2027-01-01
+
+**Synthetic data only. Not for clinical use.** Service, domain and UI 0.10.0 use matcher 0.14.0.
+
+**Before you upgrade.**
+
+- Two migrations, 65 (`20270101000065_idempotency_authority.sql`) and 66 (`20270101000066_export_attempts.sql`), with no way back. A retry that crosses the upgrade can write twice (H-043).
+- A value of `EPR_REQUIRE_AUTH` that is neither yes nor no now stops the start.
+- `EPR_INTEGRITY_MAC_KEY_ID` is now read. A deployment that changed its audit key without it can verify only the rows from before or after the change (H-042).
+- Writes that are now refused: a birth date in the future, a critical bound inside the reference range, and a FHIR Patient element that would have been dropped. A FHIR search value with a comma is a 400.
+- An HL7 message that may name somebody else is kept for a person and not applied.
+
+**Changes for safety.**
+
+- Initials of any script, and newborns numbered or lettered apart, go to a person (H-001, H-094).
+- "Register anyway" registers what is on the screen; an outage no longer hides a patient's own record; an unreadable answer is not called saved (H-002, H-005).
+- A disagreement about whether a patient can decide is listed even when the words match (H-080). A refused entry can be corrected after a merge (H-082).
+- Keys not fetched at start are fetched later. The browser keeps nothing of a record after sign-out (H-025). The offline image check confirms that the archive is the signed image.
+- Further corrections to audit maintenance, exports, worklists, alerts, CI, backup and container checks are in the [repository changelog](../CHANGELOG.md), with what each was not checked against.
+
+Hazard rows changed; none was reviewed or accepted by a Clinical Safety Officer.
+
+**Known limits.** GHSA-h395-gr6q-cpjc remains open in the service and fuzz locks. No clinical validation or live clinical deployment.
+
 ## [0.9.0] - 2026-12-27
 
 **Synthetic data only. Not for clinical use.** Service, domain and UI 0.9.0 use matcher 0.13.0.

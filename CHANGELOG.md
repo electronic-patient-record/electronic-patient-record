@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - Release 0.10.0 with matcher 0.14.0
+
+Service, domain and clinician UI 0.10.0, matcher 0.14.0. Upgrade notes are in the service changelog, trainers' notes in `operations/release/training-0.10.0.md`. 0.9.0 was published on crates.io and never tagged, so there is no v0.9.0 image. **Not done / not verified** — no clinical review, no Clinical Safety Officer, no live deployment; the trainers' notes were written from the changelog.
+
 ## 2027-01-01 - TypeScript 7 sits beside TypeScript 6 in the clinician UI (RV-55)
 
 `typescript` stays at 6, which the linter and the checks need; TypeScript 7 is installed as `@typescript/native`, and `typescript-eslint` is 8.79.0. `check:tests` names the TypeScript 6 compiler, because both packages ship a `tsc`. **Not done / not verified** — nothing runs TypeScript 7 yet.

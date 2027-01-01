@@ -4,6 +4,12 @@
 
 See the [repository changelog](../CHANGELOG.md) for the history of the earlier versions.
 
+## [0.10.0] - 2027-01-01
+
+- Sign-out leaves nothing of a record in the browser (H-025). "Register anyway" sends what is on the screen. A write whose answer cannot be read is not called saved. A form closed by somebody else's change says why. The emergency sheet prints after about two seconds at most.
+- TypeScript 7 is installed beside TypeScript 6 as `@typescript/native`.
+- **Not verified** in clinical use or in every locale. Translations are machine-written and unreviewed.
+
 ## [0.9.0] - 2026-12-27
 
 - The chart handles missing fields explicitly. Confirmed allergy and referral retries clear the submitted draft. Changing languages or editing a form keeps a refusal visible even when its text matches a success message.
