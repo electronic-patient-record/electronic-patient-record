@@ -22,12 +22,12 @@
     "check:tests": "node node_modules/typescript/bin/tsc -p tsconfig.tests.json"
   },
   "dependencies": {
-    "@lilydesignsystem/svelte-headless": "^0.24.0",
-    "@lilydesignsystem/svelte-picker-bar": "^0.13.0",
+    "@lilydesignsystem/svelte-headless": "^0.27.1",
+    "@lilydesignsystem/svelte-picker-bar": "^0.13.1",
     "@lilydesignsystem/svelte-record-editor": "^0.4.0",
     "@lilydesignsystem/svelte-theme-picker": "^0.7.0",
-    "@lilydesignsystem/themes": "^0.16.0",
-    "@sveltia/i18n": "^1.6.1",
+    "@lilydesignsystem/themes": "^0.18.0",
+    "@sveltia/i18n": "^1.7.0",
     "redis": "6.4.0"
   },
   "devDependencies": {
