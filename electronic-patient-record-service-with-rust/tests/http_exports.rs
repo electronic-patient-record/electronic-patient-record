@@ -157,12 +157,24 @@ async fn an_export_is_queued_sealed_fetched_by_its_asker_alone_expires_and_each_
         let digest: String = sha2::Sha256::digest(body.as_bytes()).iter().map(|b| format!("{b:02x}")).collect();
         assert_eq!(job["sha256"], digest.as_str());
 
+        // A date that is no date, or an unknown action, is refused when asked for, not after it is queued (AD-59).
+        for bad in ["from=yesterday", "action=Z", "outcome=3"] {
+            let r = server
+                .post(&format!("/api/audit/exports?{bad}"))
+                .add_header(asker.0.clone(), asker.1.clone())
+                .add_header(purpose.0.clone(), purpose.1.clone())
+                .await;
+            assert_eq!(r.status_code(), StatusCode::BAD_REQUEST, "{bad}: {}", r.text());
+        }
+
         // At expiry the file is deleted, the job says so, and a fetch is told it is gone.
         sqlx::query("UPDATE export_jobs SET expires_at = requested_at + interval '1 microsecond' WHERE id = $1::uuid")
             .bind(&id)
             .execute(&ctx.pool())
             .await
             .unwrap();
+        // Before the worker has run, too: a file is not served past its time (AD-58).
+        assert_eq!(get(file_path.clone(), asker.clone()).await.status_code(), StatusCode::GONE);
         Runtime::scope(runtime.clone(), exports::run_once(&ctx.pool())).await.unwrap();
         let job = get(job_path.clone(), asker.clone()).await.json::<Value>();
         assert_eq!(job["state"], "expired", "{job}");
@@ -236,9 +248,16 @@ async fn only_the_current_unexpired_export_claim_can_publish_or_fail() {
     .execute(&db)
     .await
     .unwrap();
-    let next = exports::take(&db).await.unwrap().unwrap();
+    let mut next = exports::take(&db).await.unwrap().unwrap();
     assert_eq!(next.id, job.id);
     assert_ne!(first.started_at, next.started_at);
+    assert_eq!((first.attempt, next.attempt), (1, 2));
+    // The current claim can be renewed, so a long build keeps it; the overtaken one cannot (AD-59).
+    let mut overtaken = first.clone();
+    assert!(!exports::renew(&db, &mut overtaken).await.unwrap());
+    let claimed = next.started_at;
+    assert!(exports::renew(&db, &mut next).await.unwrap());
+    assert_ne!(claimed, next.started_at);
     let file = || exports::Written {
         body: b"test".to_vec(),
         rows: 1,
@@ -277,5 +296,35 @@ async fn only_the_current_unexpired_export_claim_can_publish_or_fail() {
         .unwrap();
         assert_eq!(events, [state]);
     }
+    scratch.finish().await;
+}
+
+/// AD-59: a job that has been claimed three times without an end, as when writing it stops the process, is failed.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn an_export_that_never_finishes_is_failed_after_three_attempts() {
+    let scratch = crate::scratch::Scratch::new().await;
+    let db = scratch.db.clone();
+    let job = exports::request(&db, "audit", "csv", &json!([]), &[], "test", "audit")
+        .await
+        .unwrap();
+    for _ in 0..3 {
+        assert_eq!(exports::take(&db).await.unwrap().unwrap().id, job.id);
+        sqlx::query(
+            "UPDATE export_jobs SET started_at = now() - interval '16 minutes' WHERE id = $1::uuid",
+        )
+        .bind(&job.id)
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+    let keyed = Arc::new(Runtime::with_settings(Settings::from_pairs(&[(
+        "EPR_EXPORT_KEY",
+        KEY,
+    )])));
+    let pass = Runtime::scope(keyed, exports::run_once(&db)).await.unwrap();
+    assert_eq!((pass.ready, pass.failed), (0, 1));
+    let now = exports::get(&db, &job.id).await.unwrap().unwrap();
+    assert_eq!(now.state, exports::State::Failed);
     scratch.finish().await;
 }

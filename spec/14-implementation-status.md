@@ -20,9 +20,9 @@ no network, database or compilation; counts are source lines, not test runs):
 | Service version | 0.9.0 | `version` in the service `Cargo.toml` |
 | Matcher version | 0.13.0 | `version` in the matcher `Cargo.toml` |
 | Front-end version | 0.9.0 | `version` in the front-end `package.json` |
-| Migrations | 65 | files named `*.sql` in `migrations` |
+| Migrations | 66 | files named `*.sql` in `migrations` |
 | Route registrations | 174 | `.add(` calls in `src/controllers/*.rs` |
-| Service tests | 1484 total, including 401 ignored by default | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
+| Service tests | 1485 total, including 402 ignored by default | `#[test]` and `#[tokio::test]` lines; `#[ignore]` lines |
 | Matcher tests | 170 total, including 0 ignored by default | the same patterns in the matcher |
 | Front-end unit tests (vitest) | 877 | `it(` / `test(` lines in `tests/unit` |
 | Front-end end-to-end tests (Playwright) | 234 | `test(` lines in `tests/e2e` |
@@ -106,7 +106,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | MB | 0 | 5 |
 | MN | 2 | 4 |
 | CP | 5 | 3 |
-| AD | 26 | 7 |
-| **Total** | **458** | **537** |
+| AD | 28 | 5 |
+| **Total** | **460** | **535** |
 
 <!-- generated:end -->

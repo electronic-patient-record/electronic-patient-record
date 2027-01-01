@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - Expired exports are not served; exports that cannot be written stop being retried (AD-58, AD-59)
+
+An export file was served after its time until the worker next got to expiring it. The download now checks the time itself. A job is failed after three claims without an end (migration 66 adds `export_jobs.attempts`), a long build renews its claim at each page of rows, dropped work is logged, and a date, action or outcome that cannot be searched with is refused with 400 when the job is asked for. **Not done / not verified** — no build long enough to need renewal (over 15 minutes) was run, and two replicas were not tried; the time between two renewals (one page of 10,000 rows, then the final rendering and sealing) is not bounded.
+
 ## 2027-01-01 - A declined refusal can be corrected on the surviving chart (AD-54, H-082)
 
 After a merge the surviving chart listed the declined refusals of the merged record but answered 404 when asked to mark one entered in error, or to decline a refusal held on the merged record. Both now work, under the merge lock; the entry stays on the record that holds the refusal, and the audit row is the open chart's and names that record. **Not done / not verified** — no screen uses this yet; the race between a merge reversal and a write is closed by the lock but has no test of its own.

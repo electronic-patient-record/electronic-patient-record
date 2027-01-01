@@ -31,6 +31,8 @@ pub const HOURS_SETTING: &str = "EPR_EXPORT_HOURS";
 pub const DEFAULT_HOURS: u32 = 24;
 /// The most rows one job holds.
 pub const MAX_ROWS: usize = 200_000;
+/// How many times a job is claimed before it is failed: writing it stopped the process, or never ended (AD-59).
+pub const MAX_ATTEMPTS: i32 = 3;
 /// How often the worker looks for work and for expired jobs.
 pub const EVERY: Duration = Duration::from_secs(5);
 
@@ -323,7 +325,8 @@ pub async fn get(db: &PgPool, id: &str) -> Result<Option<Job>, StoreError> {
     row.as_ref().map(job_of).transpose()
 }
 
-/// A ready job's sealed file: its nonce and ciphertext.
+/// A ready job's sealed file: its nonce and ciphertext. None past the job's time, whether or not the worker has yet
+/// deleted it (AD-58).
 ///
 /// # Errors
 ///
@@ -332,11 +335,14 @@ pub async fn sealed_file(db: &PgPool, id: &str) -> Result<Option<(Vec<u8>, Vec<u
     let Some(id) = crate::ids::uuid(id) else {
         return Ok(None);
     };
-    let row = sqlx::query("SELECT nonce, ciphertext FROM export_files WHERE job_id = $1::uuid")
-        .bind(&id)
-        .fetch_optional(db)
-        .await
-        .map_err(db_err)?;
+    let row = sqlx::query(
+        "SELECT f.nonce, f.ciphertext FROM export_files f JOIN export_jobs j ON j.id = f.job_id
+         WHERE f.job_id = $1::uuid AND j.expires_at > clock_timestamp()",
+    )
+    .bind(&id)
+    .fetch_optional(db)
+    .await
+    .map_err(db_err)?;
     row.map(|r| {
         Ok((
             r.try_get("nonce").map_err(db_err)?,
@@ -363,6 +369,8 @@ pub struct Taken {
     pub requested_by: String,
     /// Why.
     pub purpose: String,
+    /// Which claim of this job this is, counting from 1.
+    pub attempt: i32,
 }
 
 /// Take the oldest queued or stalled job, reclaiming after 15 minutes (AD-43).
@@ -373,12 +381,12 @@ pub struct Taken {
 /// [`StoreError`] on a database failure.
 pub async fn take(db: &PgPool) -> Result<Option<Taken>, StoreError> {
     let row = sqlx::query(
-        "UPDATE export_jobs SET state = 'running', started_at = clock_timestamp()
+        "UPDATE export_jobs SET state = 'running', started_at = clock_timestamp(), attempts = attempts + 1
          WHERE id = (SELECT id FROM export_jobs
                      WHERE (state = 'queued' OR (state = 'running' AND started_at <= statement_timestamp() - interval '15 minutes'))
                        AND expires_at > clock_timestamp()
                      ORDER BY requested_at FOR UPDATE SKIP LOCKED LIMIT 1)
-         RETURNING id::text AS id, kind, format, criteria, requested_by, purpose, started_at",
+         RETURNING id::text AS id, kind, format, criteria, requested_by, purpose, started_at, attempts",
     )
     .fetch_optional(db)
     .await
@@ -392,9 +400,33 @@ pub async fn take(db: &PgPool) -> Result<Option<Taken>, StoreError> {
             criteria: r.try_get("criteria").map_err(db_err)?,
             requested_by: r.try_get("requested_by").map_err(db_err)?,
             purpose: r.try_get("purpose").map_err(db_err)?,
+            attempt: r.try_get("attempts").map_err(db_err)?,
         })
     })
     .transpose()
+}
+
+/// Renew a claim while its file is being written, so that a long build is not taken as stalled (AD-59). False when the
+/// job expired or another claim owns it: the work is then to be dropped.
+///
+/// # Errors
+///
+/// [`StoreError`] on a database failure.
+pub async fn renew(db: &PgPool, job: &mut Taken) -> Result<bool, StoreError> {
+    let id = crate::ids::uuid(&job.id).ok_or(StoreError::NotFound)?;
+    let row = sqlx::query(
+        "UPDATE export_jobs SET started_at = clock_timestamp()
+         WHERE id = $1::uuid AND state = 'running' AND started_at = $2 AND expires_at > clock_timestamp()
+         RETURNING started_at",
+    )
+    .bind(&id)
+    .bind(job.started_at)
+    .fetch_optional(db)
+    .await
+    .map_err(db_err)?;
+    let Some(row) = row else { return Ok(false) };
+    job.started_at = row.try_get("started_at").map_err(db_err)?;
+    Ok(true)
 }
 
 /// What a finished job wrote.
@@ -547,7 +579,7 @@ pub async fn expire(db: &PgPool) -> Result<usize, StoreError> {
 }
 
 /// The audit trail as a job asked for it: pages of the search, newest first, up to [`MAX_ROWS`].
-async fn audit_rows(db: &PgPool, job: &Taken) -> Result<Written, String> {
+async fn audit_rows(db: &PgPool, job: &mut Taken) -> Result<Written, String> {
     let pairs: Vec<(String, String)> =
         serde_json::from_value(job.criteria.clone()).map_err(|e| e.to_string())?;
     let mut criteria = audit::AuditQuery::from_pairs(&pairs)?.normalized();
@@ -555,6 +587,9 @@ async fn audit_rows(db: &PgPool, job: &Taken) -> Result<Written, String> {
     let mut rows = Vec::new();
     let mut more = false;
     loop {
+        if !renew(db, job).await.map_err(|e| e.to_string())? {
+            return Err("the claim was lost".into());
+        }
         let mut got = audit::export(db, &criteria)
             .await
             .map_err(|e| format!("{e:?}"))?;
@@ -627,9 +662,12 @@ pub async fn run_once(db: &PgPool) -> Result<Pass, StoreError> {
             return Ok(pass);
         }
     };
-    while let Some(job) = take(db).await? {
+    while let Some(mut job) = take(db).await? {
         let written = match job.kind.as_str() {
-            "audit" => audit_rows(db, &job).await,
+            _ if job.attempt > MAX_ATTEMPTS => {
+                Err("it was tried three times without an end".into())
+            }
+            "audit" => audit_rows(db, &mut job).await,
             other => Err(format!("no export of kind {other}")),
         };
         let result = match written {
@@ -641,6 +679,8 @@ pub async fn run_once(db: &PgPool) -> Result<Pass, StoreError> {
             Err(e) => {
                 if fail(db, &job, &e).await? {
                     bump(&mut pass.failed)?;
+                } else {
+                    tracing::warn!(job = %job.id, reason = %e, "an export's work was dropped: it expired or was taken over");
                 }
             }
         }

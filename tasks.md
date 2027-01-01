@@ -2974,8 +2974,8 @@ tracked as QA-15.
 - [x] **AD-55 (Medium, H-086) — The restore runbook matches the script and the service.** Retired MAC keys, the option name, the table and the field. **Done 2027-01-01.** A new check reproduced all four faults before the fix. **Not verified** by a restore drill on the service's own schema.
 - [x] **AD-56 (Medium) — The daily audit check raises its alarm.** `OnFailure=` belongs under `[Unit]`. **Done 2027-01-01.** The check failed on the old unit. **Not verified** under systemd.
 - [ ] **AD-57 (Medium) — Two worklists stop querying once for each row.** Overdue reviews and reports of death.
-- [ ] **AD-58 (Medium) — An expired export cannot be downloaded.** Check `expires_at` in the download query.
-- [ ] **AD-59 (Low) — Limit export attempts.** Fail after three, renew the claim, check the criteria when asked.
+- [x] **AD-58 (Medium) — An expired export cannot be downloaded.** Check `expires_at` in the download query. **Done 2027-01-01.** The test now fetches after expiry and before the worker runs; it got 200 first.
+- [x] **AD-59 (Low) — Limit export attempts.** Fail after three, renew the claim, check the criteria when asked. **Done 2027-01-01.** The bad-date and three-attempts tests failed first. **Not verified** with a build long enough to need renewal.
 - [x] **AD-60 (Low) — "Now" stays held after a lost answer then a 429 or 401.** Release only on an answer that settles the key. **Done 2026-12-31.** Only an answer that settles the key releases "Now" once the outcome is unknown. **Not verified** against the service.
 - [x] **AD-61 (Low) — "No known allergies" sends its own reason, or none.** Not the reason typed for adding an allergy. **Done 2026-12-31.** The statement is sent with no reason. **Not verified** against a live service.
 - [ ] **AD-62 (Low) — Decide whether disclosures entered in error are counted.** Leave them out of the aggregate, or write down the choice.

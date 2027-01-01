@@ -736,6 +736,7 @@ export_jobs,format,none,CSV or NDJSON,transient,exclude
 export_jobs,criteria,identifier,The criteria asked for; may name a patient or a staff member,transient,exclude
 export_jobs,requested_by,staff-identifier,Who asked for the export,transient,exclude
 export_jobs,purpose,none,The purpose of use,transient,exclude
+export_jobs,attempts,none,How many times the job was claimed,transient,exclude
 export_jobs,requested_at,none,When it was asked for,transient,exclude
 export_jobs,expires_at,none,When its file is deleted,transient,exclude
 export_jobs,state,none,Queued; running; ready; failed or expired,transient,exclude
