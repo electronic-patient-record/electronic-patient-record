@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - The release by hand scans its images (RV-66)
+
+The page has the scan commands for both images and platforms, and the release test requires them.
+
+**Not done / not verified** — the page has not been followed by hand, and it still lacks the smoke test by published digest that the workflow runs.
+
 ## 2027-01-01 - A failed change classifier fails CI (RV-65)
 
 The classifier step uses `pipefail`, and `ci-ok` requires each of its outputs to be true or false.

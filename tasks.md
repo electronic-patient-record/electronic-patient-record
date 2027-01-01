@@ -2930,7 +2930,7 @@ RV-54. Hazard ids are the ones a task touches; no hazard row is changed until it
 - [x] **RV-63 (P2, S, H-050) — Confirm a signature when the reload fails.** Say it was signed and that the list could not be refreshed. **Done 2026-12-31.** The page says the sign-off was recorded when the reload fails. **Not verified** live; the translations are unreviewed.
 - [x] **RV-64 (P2, S) — Renamed files count in the CI and hook path filters.** Use `git diff --no-renames`. **Done 2027-01-01.** New tests in the hook and local-runner scripts failed before the change.
 - [x] **RV-65 (P2, S) — A failed classifier fails CI.** `pipefail`, and `ci-ok` requires each `changes` output. **Done 2027-01-01.** A failing git or classifier now fails the step.
-- [ ] **RV-66 (P2, S) — The release by hand scans its images.** Add the scan step.
+- [x] **RV-66 (P2, S) — The release by hand scans its images.** Add the scan step. **Done 2027-01-01.** The release test failed before the page changed. **Not verified** by a release.
 - [ ] **RV-67 (P2, S) — A skipped gate is not "passed".** Name the skipped gates in the closing line.
 - [ ] **RV-68 (P2, S) — README and Redis claims.** Dash the outbox line; say the API has no cache; remove unused compose settings.
 - [ ] **RV-69 (P2, S) — Security, reliability and compatibility pages.** Public paths, backup procedure, alert rule count and image scanning.

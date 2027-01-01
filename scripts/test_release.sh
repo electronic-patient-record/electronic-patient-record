@@ -266,6 +266,14 @@ check "staging uses zot, not registry:2" 0 "$(grep -c 'docker.io/library/registr
 check "image runs blocking vuln scan" yes "$(has image 'scripts/scan-image.sh')"
 check "image builds portable OCI bundle" yes "$(has image 'scripts/release-bundle.sh archive')"
 
+# The release by hand scans what the workflow scans, before anything is public (RV-66).
+before_publish() { sed -n '/^### 7\. /q;p' "$root/operations/release/by-hand.md"; }
+job image | sed -n 's/^ *\(sh scripts\/scan-image\.sh .*\) --out .*/\1/p' >"$work/scans"
+check "the workflow scans both images" 2 "$(wc -l <"$work/scans" | tr -d ' ')"
+while IFS= read -r scan; do
+  check "by hand, before publishing: $scan" yes "$(before_publish | grep -qF -- "$scan" && echo yes || echo no)"
+done <"$work/scans"
+
 # --- conformance-report.sh and release-conformance-note.sh
 mkdir -p "$work/kept" "$work/none"
 printf 'result: pass\nfiles: a.json b.json\n\nSuccess: 0 errors\n' >"$work/kept/r4-base.txt"

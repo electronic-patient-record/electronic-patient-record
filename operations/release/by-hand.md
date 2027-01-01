@@ -132,6 +132,19 @@ done
 Install `trivy` at the version and checksum `release.yml` pins. With one machine only, join its directories alone and say in the
 release notes that the image is for that platform alone.
 
+Then scan both images for vulnerabilities, on each platform that was built. A finding with a fix (`HIGH` or
+`CRITICAL`), or one on CISA's known-exploited list, stops the release, and so does a list that cannot be fetched
+(`EPR_KEV_FILE` names a copy kept from elsewhere). `scripts/scan-image.sh` fetches its own pinned `trivy`.
+
+```sh
+(set -eu
+mkdir -p vuln-reports
+for platform in amd64 arm64; do
+  sh scripts/scan-image.sh "127.0.0.1:5000/epr@$DIGEST" --platform "linux/$platform" --insecure --label epr --out "vuln-reports/epr-$platform.json"
+  sh scripts/scan-image.sh "127.0.0.1:5000/epr-ui@$UI_DIGEST" --platform "linux/$platform" --insecure --label epr-ui --out "vuln-reports/epr-ui-$platform.json"
+done)
+```
+
 ### 7. Publish by digest, then tag (jobs `image` and `promote`)
 
 The workflow publishes to `ghcr.io` by default, or to the replaceable OCI registry named in the repository variable
@@ -188,6 +201,7 @@ On 2026-12-11, on macOS, at the commit of `v0.2.0` for steps 1 and on `main` for
 | 7. Publish and tag | No | `skopeo` is not installed on this machine and was not installed for this. `scripts/test_release.sh` runs `release-publish.sh` against a stand-in |
 | 8. Release | No | |
 
-Step 6 has changed since (LC-28: each platform on its own machine), and has not been run by hand as it is now.
+Step 6 has changed since (LC-28: each platform on its own machine), and has not been run by hand as it is now. Its
+vulnerability scan was added to this page on 2026-12-31 (RV-66) and has not been run by hand either.
 
 So the acceptance of LC-11 is mostly met: the runbook exists, and every step up to publishing has been run by hand except the conformance report and the second platform. Publishing, tagging and the release have not.
