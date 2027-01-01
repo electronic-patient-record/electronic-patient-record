@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - Numbered newborn names that differ go to a person (RV-43, H-001)
+
+`Twin 1` against `Twin 2` under one shared number was an automatic link at 1.0, and so were `Baby A` and `Baby B`: folding a name drops its digits. Records numbered or lettered apart now go to a person with a given-name conflict. The service builds this matcher from the repository; no release has it yet. **Not done / not verified** — number words (`first`, `second`) are not read. Opposite recorded sex still raises no conflict: whether it should is a question for the Clinical Safety Officer.
+
 ## 2027-01-01 - An audit finding without a task fails the docs gate (RV-54)
 
 Every finding id in `docs/audits/` must be named in `tasks.md`. The ids that were missing are now listed.

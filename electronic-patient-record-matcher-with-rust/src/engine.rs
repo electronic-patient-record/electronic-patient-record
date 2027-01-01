@@ -11,6 +11,7 @@ use crate::normalize::{
 };
 use crate::patient::{AdministrativeSex, Patient};
 use serde::{Deserialize, Serialize};
+use unicode_normalization::UnicodeNormalization;
 
 /// Field weights. They need not sum to one; the score is renormalised over
 /// the fields that both records actually carry.
@@ -834,6 +835,61 @@ fn is_initials(folded: &str) -> bool {
         })
 }
 
+/// Two records of one birth that are numbered or lettered apart (`Twin 1`, `Twin 2`) are two babies: their given names
+/// confirm nothing, however alike (RV-43).
+const NUMBERED_APART_SIMILARITY: f64 = 0.8;
+
+/// Words with which a name registers a baby before it is named, so that a letter beside one tells two apart.
+const NEWBORN_WORDS: &[&str] = &[
+    "baby",
+    "boy",
+    "girl",
+    "infant",
+    "newborn",
+    "quad",
+    "quadruplet",
+    "quin",
+    "quintuplet",
+    "triplet",
+    "twin",
+];
+
+/// The numbers in any of the names (`Twin 1`), and, beside a newborn word, the single letters and small Roman numerals
+/// (`Baby A`, `Twin II`). Folding a name for comparison drops its digits, so this reads the names as they were written.
+fn birth_order_marks(p: &Patient) -> std::collections::BTreeSet<String> {
+    let mut marks = std::collections::BTreeSet::new();
+    for name in &p.names {
+        let parts = name.family.iter().chain(name.given.iter());
+        let text: String = parts
+            .flat_map(|part| {
+                part.nfkc()
+                    .flat_map(char::to_lowercase)
+                    .chain(std::iter::once(' '))
+            })
+            .collect();
+        let numbers = text
+            .split(|c: char| !c.is_numeric())
+            .filter(|n| !n.is_empty());
+        marks.extend(numbers.map(|n| n.trim_start_matches('0').to_string()));
+        let words = || {
+            text.split(|c: char| !c.is_alphabetic())
+                .filter(|w| !w.is_empty())
+        };
+        if words().any(|w| NEWBORN_WORDS.contains(&w)) {
+            let letters =
+                words().filter(|w| w.chars().count() == 1 || ["ii", "iii", "iv", "vi"].contains(w));
+            marks.extend(letters.map(str::to_string));
+        }
+    }
+    marks
+}
+
+/// Both records are numbered or lettered, and share none of it.
+fn numbered_apart(a: &Patient, b: &Patient) -> bool {
+    let (a, b) = (birth_order_marks(a), birth_order_marks(b));
+    !a.is_empty() && !b.is_empty() && a.is_disjoint(&b)
+}
+
 /// Initials match tokens that start with the same letter (scored 0.8).
 /// A single-character non-Latin given name (for example CJK `伟`) is a complete name and scores 1.0 against itself.
 fn given_token_sim(x: &str, y: &str) -> f64 {
@@ -892,6 +948,9 @@ fn given_similarity(a: &Patient, b: &Patient) -> Option<(f64, bool)> {
                 _ => Some((s, extra)),
             };
         }
+    }
+    if numbered_apart(a, b) {
+        best = best.map(|(s, extra)| (s.min(NUMBERED_APART_SIMILARITY), extra));
     }
     best
 }

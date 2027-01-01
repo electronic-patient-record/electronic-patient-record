@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Changed decision:** two records numbered or lettered apart (`Twin 1` and `Twin 2`, `Baby A` and `Baby B`) have their given-name similarity capped at 0.8, so under a shared number they go to a person (RV-43). **Not done / not verified:** number words (`first`, `second`) are not read; opposite recorded sex still raises no conflict (for the Clinical Safety Officer).
+
 - **Changed decision, so a minor version:** initials written together (`J.P.`, `J-P`) and a single letter of any script with capitals (`Ŋ`, `Ə`, `Ж`, `Ω`) are initials, capped at 0.8 like one Latin letter; two such records under one shared number now go to a person (RV-42). **Not done / not verified:** letters with nothing between them (`JP`) are still a name; how many more pairs go to a person was not measured; no clinician has reviewed the rule.
 
 ## [0.13.0] - 2026-12-27

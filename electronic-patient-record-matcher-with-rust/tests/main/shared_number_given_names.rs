@@ -202,3 +202,37 @@ fn every_initial_is_an_initial() {
         assert_eq!(r.decision, Decision::AutoLink, "{name}: {r:?}");
     }
 }
+
+/// RV-43, H-001: babies are registered before they are named, with a number or a letter for their place at the birth.
+/// Two records whose numbers or letters differ are two babies, whatever else agrees.
+#[test]
+fn numbered_newborn_names_that_differ_go_to_a_person() {
+    for (a, b) in [
+        (&["Twin 1"][..], &["Twin 2"][..]),
+        (&["Twin", "1"], &["Twin", "2"]),
+        (&["Twin1"], &["Twin2"]),
+        (&["Baby A"], &["Baby B"]),
+        (&["Twin I"], &["Twin II"]),
+        (&["Triplet 2"], &["Triplet 3"]),
+    ] {
+        let r = compare(&numbered("Smith", a), &numbered("Smith", b));
+        assert_eq!(r.decision, Decision::Review, "{a:?} {b:?}: {r:?}");
+        assert!(given_below_minimum(&r), "{a:?} {b:?}: {r:?}");
+    }
+    // The number in the family name says the same.
+    let r = compare(
+        &numbered("Smith 1", &["Baby"]),
+        &numbered("Smith 2", &["Baby"]),
+    );
+    assert_eq!(r.decision, Decision::Review, "{r:?}");
+    // The same baby, and a number that only one record carries, are as before.
+    for (a, b) in [
+        (&["Twin 1"][..], &["Twin 1"][..]),
+        (&["Twin 01"], &["Twin 1"]),
+        (&["Baby A"], &["Baby A"]),
+        (&["John"], &["John 2"]),
+    ] {
+        let r = compare(&numbered("Smith", a), &numbered("Smith", b));
+        assert_eq!(r.decision, Decision::AutoLink, "{a:?} {b:?}: {r:?}");
+    }
+}
