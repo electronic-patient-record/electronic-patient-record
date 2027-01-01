@@ -754,3 +754,72 @@ async fn thirty_day_counts_include_a_recent_archived_partition() {
     assert_eq!(aggregates_store::counts(&s.db).await.unwrap(), before);
     s.finish().await;
 }
+
+/// A database whose first partition ended in 2020, so that there is something old enough to archive.
+async fn with_an_old_partition() -> Scratch {
+    let s = Scratch::new(None).await;
+    s.exec("ALTER TABLE audit_events DETACH PARTITION audit_events_p0")
+        .await;
+    s.exec("ALTER TABLE audit_events ATTACH PARTITION audit_events_p0 FOR VALUES FROM (MINVALUE) TO ('2020-01-01+00')")
+        .await;
+    s.exec("SELECT audit_ensure_partitions(24)").await;
+    s
+}
+
+/// AD-51: a maintenance run that cannot lock the trail gives up, so that audited requests are not held up behind it.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn an_append_goes_on_while_the_archive_step_is_held_up() {
+    let s = with_an_old_partition().await;
+    // A long reader of the trail: the archive step cannot detach while it runs.
+    let mut reader = s.db.begin().await.unwrap();
+    sqlx::query("LOCK TABLE audit_events IN ACCESS SHARE MODE")
+        .execute(&mut *reader)
+        .await
+        .unwrap();
+    let db = s.db.clone();
+    let run = tokio::spawn(async move { audit_retention::run_once(&db, 24, Some(1)).await });
+    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+    let appended = tokio::time::timeout(
+        std::time::Duration::from_secs(20),
+        audit::append(&s.db, &Chain::unkeyed(), &event(1)),
+    )
+    .await;
+    assert!(
+        appended.is_ok(),
+        "an audited request waited on the maintenance run"
+    );
+    appended.unwrap().unwrap();
+    assert!(
+        run.await.unwrap().is_err(),
+        "the archive step gave up on the lock"
+    );
+    reader.rollback().await.unwrap();
+    s.finish().await;
+}
+
+/// AD-51: partitions made ahead are kept when the archive step fails.
+#[tokio::test]
+#[ignore = "needs Postgres: set DB_URL"]
+async fn the_months_ahead_are_kept_when_archiving_fails() {
+    let s = with_an_old_partition().await;
+    let last = s
+        .text(
+            "SELECT c.relname::text FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid
+             WHERE i.inhparent = 'audit_events'::regclass ORDER BY c.relname DESC LIMIT 1",
+        )
+        .await
+        .unwrap();
+    let before = partitions(&s).await;
+    s.exec(&format!("DROP TABLE {last}")).await;
+    // Something in the way of the move.
+    s.exec("CREATE TABLE audit_archive.audit_events_p0 (x int)")
+        .await;
+    assert!(audit_retention::run_once(&s.db, 24, Some(1)).await.is_err());
+    assert_eq!(
+        partitions(&s).await,
+        before,
+        "the month that was missing is there"
+    );
+    s.finish().await;
+}

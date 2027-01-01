@@ -43,29 +43,6 @@ pub async fn ensure_partitions(db: impl Into<Db<'_>>, months_ahead: i32) -> Resu
         .map_err(err)
 }
 
-/// Move the partitions that end at or before `months` whole months ago into `audit_archive`, oldest
-/// first, recording an anchor for each; the names moved.
-///
-/// # Errors
-///
-/// The database's message; nothing is moved then (the function is one statement).
-pub async fn archive_older_than(db: impl Into<Db<'_>>, months: u32) -> Result<Vec<String>, String> {
-    let mut conn = db.into().acquire().await.map_err(err)?;
-    let db = &mut *conn;
-    let months = i32::try_from(months).map_err(err)?;
-    let row = sqlx::query(
-        "SELECT audit_archive_before(
-                 ((date_trunc('month', now() AT TIME ZONE 'UTC') - make_interval(months => $1))
-                   AT TIME ZONE 'UTC')) AS moved",
-    )
-    .bind(months)
-    .fetch_optional(&mut *db)
-    .await
-    .map_err(err)?
-    .ok_or_else(|| "no answer".to_string())?;
-    row.try_get("moved").map_err(err)
-}
-
 /// `EPR_AUDIT_ARCHIVE_AFTER_MONTHS`: unset or blank is [`DEFAULT_MONTHS`]; `never` is never archive (`None`);
 /// otherwise 1 to 1200.
 ///
@@ -111,18 +88,12 @@ pub enum Ran {
     },
 }
 
-/// Run the job once: take the job's transaction-scoped advisory lock without waiting, make the partitions
-/// and archive when asked. A replica that finds the lock taken does nothing (two replicas used to race:
-/// the second archive failed with "relation does not exist" and was logged as an error).
-///
-/// # Errors
-///
-/// The database's message; the transaction is rolled back then.
-pub async fn run_once(
-    db: &PgPool,
-    months_ahead: i32,
-    archive_after_months: Option<u32>,
-) -> Result<Ran, String> {
+/// How long a maintenance step waits for a lock before it gives up. While it waits for the trail, every audit row
+/// queues behind it, so the wait is short and the step is tried again in the next round (AD-51).
+const LOCK_TIMEOUT: &str = "SET LOCAL lock_timeout = '5s'";
+
+/// A transaction holding the job's advisory lock, with the lock timeout set, or `None` if another replica holds it.
+async fn locked(db: &PgPool) -> Result<Option<sqlx::Transaction<'static, sqlx::Postgres>>, String> {
     let mut tx = db.begin().await.map_err(err)?;
     let got: bool = sqlx::query("SELECT pg_try_advisory_xact_lock($1) AS got")
         .bind(LOCK_KEY)
@@ -133,14 +104,81 @@ pub async fn run_once(
         .try_get("got")
         .map_err(err)?;
     if !got {
-        return Ok(Ran::Skipped);
+        return Ok(None);
     }
-    let made = ensure_partitions(&mut *tx, months_ahead).await?;
-    let moved = match archive_after_months {
-        Some(months) => archive_older_than(&mut *tx, months).await?,
-        None => Vec::new(),
+    sqlx::query(LOCK_TIMEOUT)
+        .execute(&mut *tx)
+        .await
+        .map_err(err)?;
+    Ok(Some(tx))
+}
+
+/// Where the oldest partition old enough to archive ends, if there is one.
+async fn oldest_to_archive(
+    db: &mut sqlx::PgConnection,
+    months: u32,
+) -> Result<Option<String>, String> {
+    let months = i32::try_from(months).map_err(err)?;
+    let row = sqlx::query(
+        r"SELECT upper_bound::text AS upper_bound FROM (
+              SELECT substring(pg_get_expr(c.relpartbound, c.oid) from 'TO \(''([^'']+)''\)')::timestamptz AS upper_bound
+              FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid
+              WHERE i.inhparent = 'audit_events'::regclass) p
+           WHERE upper_bound <= ((date_trunc('month', now() AT TIME ZONE 'UTC') - make_interval(months => $1))
+                                 AT TIME ZONE 'UTC')
+           ORDER BY p.upper_bound LIMIT 1",
+    )
+    .bind(months)
+    .fetch_optional(db)
+    .await
+    .map_err(err)?;
+    row.map(|r| r.try_get("upper_bound").map_err(err))
+        .transpose()
+}
+
+/// Run the job once: make the partitions, then archive when asked, each step in its own transaction under the job's
+/// advisory lock, taken without waiting. A replica that finds the lock taken does nothing (two replicas used to race:
+/// the second archive failed with "relation does not exist" and was logged as an error).
+///
+/// The partitions are committed first, so that a failing archive does not undo them, and the archive moves one
+/// partition in each transaction, so that its rows are counted before anything locks the whole trail (AD-51).
+///
+/// # Errors
+///
+/// The database's message; the step that failed is rolled back, and the ones before it stand.
+pub async fn run_once(
+    db: &PgPool,
+    months_ahead: i32,
+    archive_after_months: Option<u32>,
+) -> Result<Ran, String> {
+    let Some(mut tx) = locked(db).await? else {
+        return Ok(Ran::Skipped);
     };
+    let made = ensure_partitions(&mut *tx, months_ahead).await?;
     tx.commit().await.map_err(err)?;
+    let mut moved = Vec::new();
+    if let Some(months) = archive_after_months {
+        // Another replica that has taken the lock since does the rest.
+        while let Some(mut tx) = locked(db).await? {
+            let Some(upper_bound) = oldest_to_archive(&mut tx, months).await? else {
+                break;
+            };
+            let step: Vec<String> =
+                sqlx::query("SELECT audit_archive_before($1::timestamptz) AS moved")
+                    .bind(upper_bound)
+                    .fetch_optional(&mut *tx)
+                    .await
+                    .map_err(err)?
+                    .ok_or_else(|| "no answer".to_string())?
+                    .try_get("moved")
+                    .map_err(err)?;
+            if step.is_empty() {
+                return Err("a partition old enough to archive was not moved".into());
+            }
+            tx.commit().await.map_err(err)?;
+            moved.extend(step);
+        }
+    }
     Ok(Ran::Done { made, moved })
 }
 
