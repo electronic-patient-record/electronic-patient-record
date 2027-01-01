@@ -347,7 +347,10 @@ pub fn validate(o: &Observation) -> Vec<(&'static str, String)> {
     {
         let low_inside = matches!((r.low, c.low), (Some(rl), Some(cl)) if cl > rl);
         let high_inside = matches!((r.high, c.high), (Some(rh), Some(ch)) if ch < rh);
-        if low_inside || high_inside {
+        // With one bound a side missing, the opposite bounds can still cross (RV-59).
+        let crossed = matches!((r.high, c.low), (Some(rh), Some(cl)) if cl > rh)
+            || matches!((r.low, c.high), (Some(rl), Some(ch)) if ch < rl);
+        if low_inside || high_inside || crossed {
             problems.push((
                 "critical_inside_range",
                 "the critical range must lie outside the reference range".to_string(),
@@ -594,6 +597,30 @@ mod tests {
             validate(&o).is_empty(),
             "a critical range equal to the reference range is allowed"
         );
+        // RV-59: one bound each side contradicts too. A critical low above the reference high makes every normal value
+        // critical, and so does a critical high below the reference low.
+        for (range, critical) in [
+            ((None, Some(100.0)), (Some(110.0), None)),
+            ((Some(60.0), None), (None, Some(50.0))),
+        ] {
+            o.range = Some(Range {
+                low: range.0,
+                high: range.1,
+            });
+            o.critical = Some(Range {
+                low: critical.0,
+                high: critical.1,
+            });
+            assert_eq!(
+                codes(&o),
+                ["critical_inside_range"],
+                "{range:?} {critical:?}"
+            );
+        }
+        o.range = Some(Range {
+            low: Some(60.0),
+            high: Some(100.0),
+        });
         o.critical = Some(Range {
             low: Some(140.0),
             high: Some(40.0),

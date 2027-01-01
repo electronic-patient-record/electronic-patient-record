@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A critical range cannot contradict the reference range (RV-59, H-034)
+
+A critical low of 110 was accepted beside a reference high of 100, and a heart rate of 90 was then flagged critically low. Each critical bound is now also compared with the opposite reference bound, and such a pair is refused (`critical_inside_range`). **Not done / not verified** — observations already stored with crossed ranges are not searched for, and keep their flag.
+
 ## 2027-01-01 - A comma in a FHIR search is refused (RV-58, H-002)
 
 In FHIR `family=Smith,Jones` means either name. It was searched for as one name, so the answer was `total: 0`, which a caller would read as no such patient and might register them again. Any R4 or R5 search value with a comma is now a 400 `not-supported`. **Not done / not verified** — "or" is still not supported, and a value with a literal comma written `\,` is refused too.
