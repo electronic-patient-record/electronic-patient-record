@@ -211,6 +211,7 @@ selected() { # gate name
 rows=""
 failed=0
 skipped=0
+skipped_names=""
 off=0
 
 record() { # name, result, seconds, note
@@ -264,6 +265,7 @@ skip() { # name, why
   fi
   printf '%s ... SKIP: %s\n' "$1" "$2" >&2
   skipped=$((skipped + 1))
+  skipped_names="$skipped_names $1"
   record "$1" SKIP - "$2"
 }
 
@@ -531,19 +533,31 @@ if [ "$failed" -gt 0 ]; then
   exit 1
 fi
 if [ "$skipped" -gt 0 ] && [ "${EPR_CI_ALLOW_SKIP:-}" != "1" ]; then
-  printf '\n%s could not run, so this is not a full pass.\n' "$skipped"
+  printf '\n%s could not run (%s), so this is not a full pass.\n' "$skipped" "${skipped_names# }"
   exit 2
 fi
-if [ "$mode" = "--smoke" ]; then
-  if [ "$off" -gt 0 ]; then
-    printf '\nSmoke gates passed on this machine; %s were off (EPR_CI_ONLY="%s"). Integration binaries, exhaustive property grids, rustdoc, DB/browser/container suites and Podman/Postgres script drills are deferred to --fast / --full / GitHub CI.\n' "$off" "$only"
+deferred=""
+[ "$mode" != "--smoke" ] ||
+  deferred=" Integration binaries, exhaustive property grids, rustdoc, DB/browser/container suites and Podman/Postgres script drills are deferred to --fast / --full / GitHub CI."
+others=""
+[ "$off" -eq 0 ] || others="; $off were off (EPR_CI_ONLY=\"$only\")"
+# A skip that is allowed exits 0, and is still not a pass: the closing line names what did not run (RV-67).
+if [ "$skipped" -gt 0 ]; then
+  if printf '%s' "$rows" | awk '$2 == "pass" { found = 1 } END { exit !found }'; then
+    ran="The gates that ran passed on this machine"
   else
-    printf '\nSmoke gates passed on this machine. Integration binaries, exhaustive property grids, rustdoc, DB/browser/container suites and Podman/Postgres script drills are deferred to --fast / --full / GitHub CI.\n'
+    ran="No gate ran on this machine"
   fi
+  printf '\n%s%s; %s skipped (EPR_CI_ALLOW_SKIP=1) and did not run: %s. This is not a full pass.%s\n' \
+    "$ran" "$others" "$skipped" "${skipped_names# }" "$deferred"
+  exit 0
+fi
+if [ "$mode" = "--smoke" ]; then
+  printf '\nSmoke gates passed on this machine%s.%s\n' "$others" "$deferred"
   exit 0
 fi
 if [ "$off" -gt 0 ]; then
-  printf '\nThe gates run passed on this machine; %s were off (EPR_CI_ONLY="%s"). CI is still the independent check.\n' "$off" "$only"
+  printf '\nThe gates run passed on this machine%s. CI is still the independent check.\n' "$others"
   exit 0
 fi
 printf '\nAll gates passed on this machine. CI is still the independent check.\n'

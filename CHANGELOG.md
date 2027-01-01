@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A skipped gate is not called passed (RV-67)
+
+The closing line names skipped gates and says the run was not a full pass.
+
+**Not done / not verified** — tested with stand-in gates, not a full local run.
+
 ## 2027-01-01 - The release by hand scans its images (RV-66)
 
 The page has the scan commands for both images and platforms, and the release test requires them.

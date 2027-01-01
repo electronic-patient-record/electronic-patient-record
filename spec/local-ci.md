@@ -105,7 +105,7 @@ Measured warm on macOS (`arm64`, 2026-12-18):
 | `EPR_CI_ONLY=service` | 22.14 | 15.26 | 4.40 |
 | `EPR_CI_ONLY=ui` | 23.94 | 34.16 | 5.45 |
 
-It prints a table of gate, result and seconds, keeps each gate's output in `target/ci-local/`, and in `--fast` and `--full` runs every gate even after a failure (`--fail-fast` stops on first failure), so one run shows everything that is wrong. It exits 0 when all passed, 1 when a gate failed, and 2 when a gate could not run. A gate that cannot run says `SKIP` and why, and that fails the run, so nothing is skipped silently. `EPR_CI_ALLOW_SKIP=1` lets it exit 0; the table still shows the skip.
+It prints a table of gate, result and seconds, keeps each gate's output in `target/ci-local/`, and in `--fast` and `--full` runs every gate even after a failure (`--fail-fast` stops on first failure), so one run shows everything that is wrong. It exits 0 when all passed, 1 when a gate failed, and 2 when a gate could not run. A gate that cannot run says `SKIP` and why, and that fails the run, so nothing is skipped silently. `EPR_CI_ALLOW_SKIP=1` lets it exit 0; the table still shows the skip, and the closing line names each skipped gate and says that this is not a full pass, or that no gate ran (RV-67).
 
 It bypasses the `kache` compiler cache by default, because kache has served stale libraries and fails under load (`EPR_CI_KEEP_CACHE=1` keeps it). The runner exports an empty `RUSTC_WRAPPER` so a wrapper configured in Cargo cannot reappear when the shell variable is absent. The database gates use a scratch database (LC-4, below).
 

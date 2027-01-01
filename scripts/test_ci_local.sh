@@ -146,6 +146,43 @@ check "the cache opt-in preserves an explicit wrapper" "/example/kache" "$(cat t
 check "--smoke --keep-going exits 1" "1" "$rc"
 check "--smoke --keep-going runs subsequent gate" "yes" "$([ -e target/second_ran ] && echo yes || echo no)"
 
+# A skipped gate is named in the closing lines and is not called passed (RV-67). No Xcode, so the iOS test skips.
+mkdir -p "$work/bin"
+printf '#!/bin/sh\nexit 1\n' >"$work/bin/xcodebuild"
+chmod +x "$work/bin/xcodebuild"
+for name in ui-lint ui-check ui-unit; do printf '#!/bin/sh\nexit 0\n' >"scripts/gates/$name.sh"; done
+closing() { # EPR_CI_ONLY, EPR_CI_ALLOW_SKIP: the exit status, then what follows the table of gates
+  status=0
+  PATH="$work/bin:$PATH" EPR_CI_ONLY="$1" EPR_CI_ALLOW_SKIP="$2" sh scripts/ci-local.sh --smoke >out 2>/dev/null || status=$?
+  printf '%s %s' "$status" "$(sed -n '/^gate  *result/,$p' out | sed -e '1,/^$/d' | paste -sd' ' -)"
+}
+says() { # what, needle, haystack
+  case "$3" in
+    *"$2"*) echo "ok: $1" ;;
+    *) echo "FAIL: $1: expected '$2' in '$3'" >&2; fails=$((fails + 1)) ;;
+  esac
+}
+does_not_say() { # what, needle, haystack
+  case "$3" in
+    *"$2"*) echo "FAIL: $1: did not expect '$2' in '$3'" >&2; fails=$((fails + 1)) ;;
+    *) echo "ok: $1" ;;
+  esac
+}
+only_skipped="$(closing swift 1)"
+says "an allowed skip still exits 0" "0 " "$only_skipped"
+says "the only gate, skipped, is named" "mobile-swift-test" "$only_skipped"
+says "and no gate is said to have run" "No gate ran" "$only_skipped"
+does_not_say "nor to have passed" "gates passed" "$only_skipped"
+one_skipped="$(closing "ui swift" 1)"
+says "a skip beside passes is named" "mobile-swift-test" "$one_skipped"
+says "and the run is not a full pass" "not a full pass" "$one_skipped"
+refused="$(closing swift "")"
+says "a skip that is not allowed exits 2" "2 " "$refused"
+says "and is named" "mobile-swift-test" "$refused"
+none_skipped="$(closing ui "")"
+says "a run with no skip says that the smoke gates passed" "Smoke gates passed" "$none_skipped"
+does_not_say "and names no skip" "skipped" "$none_skipped"
+
 if [ "$fails" -ne 0 ]; then
   echo "$fails check(s) failed" >&2
   exit 1
