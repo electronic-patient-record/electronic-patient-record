@@ -210,6 +210,34 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "437784aa6ec4fc11de1fdc94431904f8f5401c21986cb1fdfff51a3dd777675d"
 dependencies = [
  "async-trait",
+ "axa-environment",
+ "axa-problem",
+ "axum",
+ "clap",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "ppp",
+ "rustls",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "thiserror 2.0.24",
+ "tokio",
+ "tower-http 0.7.1",
+ "tower-service",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
+name = "axa"
+version = "0.32.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "954736673177ea6fd5caff61a65e2fb43af6b6131a60da25532b9ac1ccd3cc11"
+dependencies = [
+ "async-trait",
  "axa-api-tokens",
  "axa-cursor-pagination",
  "axa-environment",
@@ -288,9 +316,9 @@ dependencies = [
 
 [[package]]
 name = "axa-postgres-job-queue"
-version = "0.8.1"
+version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "db2d28134bc2d60c55d399e0daba4e9e87a74b8b6c35a30594ad0df61fe01695"
+checksum = "f843a0fb31d2dadbea28a7c4aa779217d5643f2e6cd86cef19280f3a210897dc"
 dependencies = [
  "croner",
  "jiff 1.1.1",
@@ -340,7 +368,7 @@ version = "0.22.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f3b88defa2e57b0c64edf1db3811493d3ed103fe2cc13e7a08999e559c3546b"
 dependencies = [
- "axa",
+ "axa 0.31.1",
  "axum-test",
  "serde_json",
  "tracing",
@@ -1107,7 +1135,7 @@ dependencies = [
  "async-trait",
  "authentication-verifier",
  "aws-lc-rs",
- "axa",
+ "axa 0.32.0",
  "axa-test",
  "axum",
  "criterion",
@@ -3783,9 +3811,9 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tokio"
-version = "1.55.0"
+version = "1.55.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ecb21a858e7bdbe77dd1bc4a733743458aa1264d26f127ee7de297c57de2af1e"
+checksum = "a24fcb985fb3225094813ef0a31bf46ac93c9cae3c875f0930cf111b55c347ec"
 dependencies = [
  "bytes",
  "libc",
