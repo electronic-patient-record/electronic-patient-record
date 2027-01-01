@@ -107,6 +107,11 @@ Measured warm on macOS (`arm64`, 2026-12-18):
 
 It prints a table of gate, result and seconds, keeps each gate's output in `target/ci-local/`, and in `--fast` and `--full` runs every gate even after a failure (`--fail-fast` stops on first failure), so one run shows everything that is wrong. It exits 0 when all passed, 1 when a gate failed, and 2 when a gate could not run. A gate that cannot run says `SKIP` and why, and that fails the run, so nothing is skipped silently. `EPR_CI_ALLOW_SKIP=1` lets it exit 0; the table still shows the skip, and the closing line names each skipped gate and says that this is not a full pass, or that no gate ran (RV-67).
 
+A gate script says that part of itself could not run by exiting 77 with a line `SKIP: why`, and the runner shows that
+as `SKIP` too; 77 without the line is a failure (AD-64). `docs-backup-drill` does this where there is neither
+PostgreSQL 19 nor Podman: the restore did not run, so the gate is not passed, and in CI the step fails. With Podman and
+no PostgreSQL 19, the restore runs in the pinned `postgres:19` image, as it does in CI's docs job.
+
 It bypasses the `kache` compiler cache by default, because kache has served stale libraries and fails under load (`EPR_CI_KEEP_CACHE=1` keeps it). The runner exports an empty `RUSTC_WRAPPER` so a wrapper configured in Cargo cannot reappear when the shell variable is absent. The database gates use a scratch database (LC-4, below).
 
 The `docs-claims` gate reads facts that documents state and the code settles, and fails on a page that says otherwise:

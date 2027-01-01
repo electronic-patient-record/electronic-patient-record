@@ -2959,4 +2959,4 @@ tracked as QA-15.
 - [x] **AD-61 (Low) — "No known allergies" sends its own reason, or none.** Not the reason typed for adding an allergy. **Done 2026-12-31.** The statement is sent with no reason. **Not verified** against a live service.
 - [ ] **AD-62 (Low) — Decide whether disclosures entered in error are counted.** Leave them out of the aggregate, or write down the choice.
 - [ ] **AD-63 (Low) — Ask only for the photo version.** Do not load the photo to learn it.
-- [ ] **AD-64 (Low) — A backup drill that did not restore is a skip.** Run it where PostgreSQL 19 is.
+- [x] **AD-64 (Low) — A backup drill that did not restore is a skip.** Run it where PostgreSQL 19 is. **Done 2027-01-01.** The restore passed on an installed PostgreSQL 19 and in the container.

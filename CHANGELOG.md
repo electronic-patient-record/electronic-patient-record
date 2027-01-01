@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A backup drill that did not restore is a skip (AD-64)
+
+Without PostgreSQL 19 the drill runs in the pinned `postgres:19` image under Podman. With neither it exits 77, which the local runner shows as SKIP.
+
+**Not done / not verified** — it had not run on CI when this was written.
+
 ## 2027-01-01 - The daily audit check's alarm is where systemd reads it (AD-56)
 
 `OnFailure=` is under `[Unit]`, and the page says that production ends a verification after 60 seconds.

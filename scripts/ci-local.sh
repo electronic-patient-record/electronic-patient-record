@@ -235,15 +235,25 @@ gate() { # name, directory, command
   fi
   printf '%s ... ' "$1" >&2
   start=$(date +%s)
-  if (cd "$2" && sh -c "$3") >"$logs/$1.log" 2>&1; then
+  status=0
+  (cd "$2" && sh -c "$3") >"$logs/$1.log" 2>&1 || status=$?
+  note=""
+  if [ "$status" -eq 0 ]; then
     result=pass
+  elif [ "$status" -eq 77 ] && note="$(grep -m 1 '^SKIP: ' "$logs/$1.log")"; then
+    # The gate says part of it could not run here (AD-64). Both the status and the line, or it is a failure.
+    result=SKIP
+    note="${note#SKIP: }"
+    skipped=$((skipped + 1))
+    skipped_names="$skipped_names $1"
   else
     result=FAIL
+    note=""
     failed=$((failed + 1))
   fi
   seconds=$(($(date +%s) - start))
   printf '%s (%ss)\n' "$result" "$seconds" >&2
-  record "$1" "$result" "$seconds" ""
+  record "$1" "$result" "$seconds" "$note"
 }
 
 gate_script() { # name: the gate's one definition, scripts/gates/<name>.sh, also run by ci.yml (LC-3)

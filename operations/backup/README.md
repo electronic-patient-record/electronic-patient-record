@@ -103,6 +103,6 @@ Save each drill's stdout from `scripts/backup-restore-drill.sh` with the fields 
 
 ## Not done / Not verified
 
-- `scripts/test_backup_restore_drill.sh` runs `scripts/backup-restore-drill.sh` on a throwaway PostgreSQL 19, where one is installed, with a few made-up tables. The drill has **not** been run here on a database with the service's own schema and data, from a PostgreSQL 18 source, or with `--service-binary`.
+- `scripts/test_backup_restore_drill.sh` runs `scripts/backup-restore-drill.sh` on a throwaway PostgreSQL 19, installed on the machine or else in the `postgres:19` image under Podman, with a few made-up tables. The drill has **not** been run here on a database with the service's own schema and data, from a PostgreSQL 18 source, or with `--service-binary`.
 - Continuous WAL archiving (`archive_mode=on`, `archive_timeout=300`) and PITR recovery are deployment-infrastructure responsibilities and are not provisioned by `compose.yaml`.
 - No restore has been witnessed on a real deployment.

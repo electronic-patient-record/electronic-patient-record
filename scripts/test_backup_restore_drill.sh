@@ -1,6 +1,7 @@
 #!/bin/sh
 # Tests for scripts/backup-restore-drill.sh. The first part needs no PostgreSQL. The second runs the drill on a
-# throwaway Postgres 19 where one is installed, and says so where it is not.
+# throwaway Postgres 19: the one installed here, or else in the pinned postgres:19 image under Podman. With neither it
+# says SKIP and exits 77, as automake's tests do, so that no caller calls a restore that did not run a pass (AD-64).
 
 set -eu
 
@@ -50,10 +51,23 @@ logs="$(mktemp -d)"
 unset DB_URL
 . scripts/scratch-db.sh
 if ! scratch_server; then
-  echo "skipped the database checks: $why"
+  # A Postgres 19 that is here and does not start is a failure, not a skip.
+  if find_postgres; then
+    printf 'FAIL: %s\n' "$why" >&2
+    cat "$logs/postgres.log" >&2 || true
+    rm -rf "$logs"
+    exit 1
+  fi
   rm -rf "$logs"
-  echo "ok: test_backup_restore_drill.sh (offline checks only)"
-  exit 0
+  echo "ok: the offline checks of test_backup_restore_drill.sh"
+  if [ -z "${EPR_DRILL_IN_CONTAINER:-}" ] && podman info >/dev/null 2>&1; then
+    echo "$why here: running the drill in the postgres:19 image"
+    image="${EPR_POSTGRES_IMAGE:-docker.io/library/postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8}"
+    exec podman run --rm --network none --user postgres -e EPR_DRILL_IN_CONTAINER=1 -e EPR_CI_PG_PORT=5432 \
+      -v "$root/scripts:/repo/scripts:ro" -w /repo "$image" sh scripts/test_backup_restore_drill.sh
+  fi
+  echo "SKIP: the restore drill did not run: $why, and no Podman to run it in"
+  exit 77
 fi
 trap 'stop_postgres; rm -rf "$logs"' EXIT
 PATH="$pg_bin:$PATH"

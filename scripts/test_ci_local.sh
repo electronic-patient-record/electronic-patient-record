@@ -183,6 +183,18 @@ none_skipped="$(closing ui "")"
 says "a run with no skip says that the smoke gates passed" "Smoke gates passed" "$none_skipped"
 does_not_say "and names no skip" "skipped" "$none_skipped"
 
+# A gate that says it could not run, exit 77 and a "SKIP: why" line, is a skip, never a pass (AD-64).
+printf '#!/bin/sh\necho "SKIP: nothing to restore with"\necho "ok: the rest"\nexit 77\n' >scripts/gates/ui-lint.sh
+status=0
+PATH="$work/bin:$PATH" EPR_CI_ONLY=ui sh scripts/ci-local.sh --smoke --keep-going >out 2>/dev/null || status=$?
+check "a gate that skips itself makes the run exit 2" "2" "$status"
+says "and its row says SKIP and why" "SKIP 0 nothing to restore with" "$(grep '^ui-lint ' out | tr -s ' ')"
+says "and it is named in the closing lines" "could not run (ui-lint)" "$(cat out)"
+printf '#!/bin/sh\necho "broke"\nexit 77\n' >scripts/gates/ui-lint.sh
+status=0
+PATH="$work/bin:$PATH" EPR_CI_ONLY=ui EPR_CI_ALLOW_SKIP=1 sh scripts/ci-local.sh --smoke --keep-going >out 2>/dev/null || status=$?
+check "exit 77 with no SKIP line is a failure" "1" "$status"
+
 if [ "$fails" -ne 0 ]; then
   echo "$fails check(s) failed" >&2
   exit 1
