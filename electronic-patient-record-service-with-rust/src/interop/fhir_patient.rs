@@ -35,6 +35,10 @@ pub struct FromFhir {
     pub patient: Patient,
     /// Top-level FHIR elements that had no place in the record and were dropped.
     pub dropped: Vec<String>,
+    /// Paths inside the mapped elements that had no place in the record either (`identifier[0].use`).
+    pub within: Vec<String>,
+    /// The resource is tagged as a drill or test record. A Patient write never makes one (H-033).
+    pub drill: bool,
 }
 
 /// A FHIR resource that could not be read as a patient.
@@ -314,7 +318,11 @@ pub fn from_fhir_json(text: &str) -> Result<FromFhir, Unreadable> {
                     && t.get("code").and_then(Value::as_str) == Some(TEMPORARY_IDENTITY_TAG)
             })
         });
+    let within = dropped_within(&raw);
+    let drill = tags(&raw).any(|(system, code)| system == DRILL_TAG_SYSTEM && code == "drill");
     Ok(FromFhir {
+        within,
+        drill,
         patient: Patient {
             death_date: None,
             id: None,
@@ -328,6 +336,94 @@ pub fn from_fhir_json(text: &str) -> Result<FromFhir, Unreadable> {
         },
         dropped,
     })
+}
+
+/// The `(system, code)` of each `meta.tag`.
+fn tags(raw: &Value) -> impl Iterator<Item = (&str, &str)> {
+    raw.pointer("/meta/tag")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|t| {
+            let text = |key| t.get(key).and_then(Value::as_str).unwrap_or("");
+            (text("system"), text("code"))
+        })
+}
+
+/// What the mapped elements carry that the record has no place for (RV-47). An element's own `id` loses nothing, nor
+/// does a `use` that says no more than "the current, ordinary one", nor a name's `text` made of its own parts.
+fn dropped_within(raw: &Value) -> Vec<String> {
+    // The element, the keys the record holds, and the values of `use` that lose nothing.
+    const HELD: &[(&str, &[&str], &[&str])] = &[
+        (
+            "identifier",
+            &["id", "system", "value"],
+            &["usual", "official"],
+        ),
+        ("name", &["id", "family", "given"], &["usual", "official"]),
+        ("address", &["id", "postalCode"], &["home"]),
+        ("telecom", &["id", "system", "value"], &["home", "mobile"]),
+    ];
+    let mut found = Vec::new();
+    for (element, held, ordinary) in HELD {
+        let items = raw.get(element).and_then(Value::as_array);
+        for (n, item) in items.into_iter().flatten().enumerate() {
+            let Some(item) = item.as_object() else {
+                continue;
+            };
+            for (key, value) in item {
+                let lost = match key.as_str() {
+                    "use" => value.as_str().is_none_or(|u| !ordinary.contains(&u)),
+                    "text" if *element == "name" => !made_of_its_parts(item),
+                    other => !held.contains(&other),
+                };
+                if lost {
+                    found.push(format!("{element}[{n}].{key}"));
+                }
+            }
+        }
+    }
+    if let Some(meta) = raw.get("meta").and_then(Value::as_object) {
+        for key in meta.keys() {
+            let known = ["id", "versionId", "lastUpdated", "profile", "source", "tag"];
+            if !known.contains(&key.as_str()) {
+                found.push(format!("meta.{key}"));
+            }
+        }
+    }
+    // The server's own tags come back on an update and change nothing; the drill tag is judged by the caller.
+    for (n, (system, code)) in tags(raw).enumerate() {
+        let own = [TEMPORARY_IDENTITY_TAG, DEATH_REPORTED_TAG, "drill"];
+        if system != DRILL_TAG_SYSTEM || !own.contains(&code) {
+            found.push(format!("meta.tag[{n}]"));
+        }
+    }
+    found
+}
+
+/// Whether a name's `text` says nothing its family and given names do not.
+fn made_of_its_parts(name: &serde_json::Map<String, Value>) -> bool {
+    let words = |v: &Value| -> Vec<String> {
+        v.as_str()
+            .into_iter()
+            .flat_map(|s| s.split([' ', ',']))
+            .filter(|w| !w.is_empty())
+            .map(str::to_lowercase)
+            .collect()
+    };
+    let parts: Vec<String> = name
+        .get("family")
+        .into_iter()
+        .chain(
+            name.get("given")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten(),
+        )
+        .flat_map(words)
+        .collect();
+    name.get("text")
+        .is_some_and(|t| words(t).iter().all(|w| parts.contains(w)))
 }
 
 /// FHIR's match grade for a matcher decision (`Patient/$match`, ID-6): `certain` only where the matcher would allow
@@ -394,6 +490,50 @@ mod tests {
                 }],
             },
         }
+    }
+
+    /// RV-47, H-033: what an element carries inside it is lost as surely as a whole element is, so each is named by path.
+    #[test]
+    fn what_the_record_cannot_hold_inside_an_element_is_named_by_its_path() {
+        let text = r#"{"resourceType":"Patient",
+            "meta":{"security":[{"code":"R"}],"tag":[{"system":"urn:epr:record-kind","code":"drill"}]},
+            "identifier":[{"system":"urn:x","value":"1","use":"old","period":{"end":"2020-01-01"}}],
+            "name":[{"family":"Smith","given":["Ann"],"use":"old","prefix":["Dr"],"text":"Ann Byron"}],
+            "address":[{"line":["1 High Street"],"city":"Leeds","postalCode":"AB1 2CD","use":"old"}],
+            "telecom":[{"system":"phone","value":"01632 960001","use":"work"}]}"#;
+        let read = from_fhir_json(text).unwrap();
+        assert!(read.drill);
+        for path in [
+            "meta.security",
+            "identifier[0].use",
+            "identifier[0].period",
+            "name[0].use",
+            "name[0].prefix",
+            "name[0].text",
+            "address[0].line",
+            "address[0].city",
+            "address[0].use",
+            "telecom[0].use",
+        ] {
+            assert!(
+                read.within.iter().any(|p| p == path),
+                "{path}: {:?}",
+                read.within
+            );
+        }
+        // What says no more than "the current, ordinary one", a name's text made of its own parts, what the server
+        // itself sends, and an element's own id lose nothing.
+        let kept = r#"{"resourceType":"Patient",
+            "meta":{"versionId":"2","lastUpdated":"2026-01-01T00:00:00Z","tag":[
+                {"system":"urn:epr:record-kind","code":"temporary-identity"},
+                {"system":"urn:epr:record-kind","code":"death-reported"}]},
+            "identifier":[{"id":"a","system":"urn:x","value":"1","use":"official"}],
+            "name":[{"family":"Smith","given":["Ann"],"use":"usual","text":"Ann Smith"}],
+            "address":[{"postalCode":"AB1 2CD","use":"home"}],
+            "telecom":[{"system":"phone","value":"01632 960001","use":"mobile"}]}"#;
+        let read = from_fhir_json(kept).unwrap();
+        assert_eq!(read.within, Vec::<String>::new());
+        assert!(!read.drill);
     }
 
     #[test]

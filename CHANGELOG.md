@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A FHIR Patient write names what it would lose inside an element (RV-47, H-033)
+
+Only top-level elements were checked, so an old identifier with an ended period was stored as a current one, address lines and `meta.security` were dropped in silence, and an exported drill record could be posted as an ordinary patient. A create or update is now refused 422 `not-supported` with each path. The drill tag is taken back only on a drill record's own update.
+
+**Not done / not verified** — clients that send `prefix`, a work telecom, a `period` or address lines are now refused, and no real client was tried. `$match` still ignores what is inside an element. Hazard row H-033 is not reviewed by a Clinical Safety Officer.
+
 ## 2027-01-01 - The HL7 feed keeps a message naming somebody else for a person (RV-46, H-021)
 
 Under a shared number the feed applied a new name and sex whenever the birth date did not contradict the record, including when the message had none. A message whose name may be another person's is now refused and kept: other names with no birth date, another given name that the birth date and sex do not support, or both names changed. **Not done / not verified** — a given name changed where the birth date agrees and the sex does not contradict it is still applied, so one twin's message on the other's number still gets in. How many messages from a real feed this refuses was not measured; hazard row H-021 is not reviewed by a Clinical Safety Officer.

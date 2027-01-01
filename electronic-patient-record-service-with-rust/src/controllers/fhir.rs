@@ -467,11 +467,13 @@ fn if_match_version(headers: &HeaderMap) -> Result<i32, Box<Response>> {
         })
 }
 
-/// Read a Patient body: unreadable or carrying elements the record cannot hold is refused.
+/// Read a Patient body: unreadable or carrying elements the record cannot hold is refused. `written` is `None` for a
+/// search (`$match`), which stores nothing, and for a write says whether the record written is a drill record.
 fn patient_from(
     body: &str,
     path_id: Option<&str>,
     deceased: Option<&(&str, serde_json::Value)>,
+    written: Option<bool>,
 ) -> Result<electronic_patient_record_matcher::Patient, Box<Response>> {
     if let (Some(path_id), Ok(raw)) = (path_id, serde_json::from_str::<serde_json::Value>(body))
         && let Some(id) = raw.get("id").and_then(|v| v.as_str())
@@ -513,6 +515,13 @@ fn patient_from(
         .map(String::as_str)
         .filter(|k| *k != "text" && !k.starts_with("deceased"))
         .collect();
+    let mut dropped = dropped;
+    if let Some(drill_record) = written {
+        dropped.extend(read.within.iter().map(String::as_str));
+        if read.drill && !drill_record {
+            dropped.push("meta.tag (drill: a drill record is not made by a Patient write)");
+        }
+    }
     if !dropped.is_empty() {
         return Err(Box::new(outcome(
             StatusCode::UNPROCESSABLE_ENTITY,
@@ -591,7 +600,7 @@ async fn create_patient(
     headers: HeaderMap,
     body: String,
 ) -> Response {
-    let patient = match patient_from(&body, None, None) {
+    let patient = match patient_from(&body, None, None, Some(false)) {
         Ok(p) => p,
         Err(r) => return *r,
     };
@@ -720,7 +729,7 @@ async fn match_patient(
         Ok(p) => p,
         Err(m) => return outcome(StatusCode::BAD_REQUEST, "invalid", &m),
     };
-    let patient = match patient_from(&resource, None, None) {
+    let patient = match patient_from(&resource, None, None, None) {
         Ok(p) => p,
         Err(r) => return *r,
     };
@@ -809,7 +818,11 @@ async fn update_patient(
         .ok()
         .flatten()
         .and_then(|a| deceased_element(&a));
-    let patient = match patient_from(&body, Some(&id), deceased.as_ref()) {
+    // The drill tag this server sent on a drill record comes back on its update; on any other it is refused.
+    let drill = crate::patients_store::current(&ctx.pool(), &id)
+        .await
+        .is_ok_and(|held| held.drill);
+    let patient = match patient_from(&body, Some(&id), deceased.as_ref(), Some(drill)) {
         Ok(p) => p,
         Err(r) => return *r,
     };
@@ -2469,38 +2482,51 @@ mod tests {
     fn a_patient_body_with_an_unstorable_element_or_a_different_id_is_refused() {
         let ok = r#"{"resourceType":"Patient","text":{"status":"generated","div":"<div/>"},"name":[{"family":"Smith","given":["Ann"]}],"birthDate":"1980-03-14"}"#;
         assert!(
-            patient_from(ok, None, None).is_ok(),
+            patient_from(ok, None, None, Some(false)).is_ok(),
             "narrative text is not data"
         );
         let extra = r#"{"resourceType":"Patient","maritalStatus":{"text":"M"},"name":[{"family":"Smith"}]}"#;
-        let r = patient_from(extra, None, None).err().unwrap();
+        let r = patient_from(extra, None, None, Some(false)).err().unwrap();
         assert_eq!(r.status(), StatusCode::UNPROCESSABLE_ENTITY);
         // A write cannot report a death: that has an author and a reason (BV-2). It can only send back
         // what this server sent, and only if that is still what the record says.
         let back = ("deceasedBoolean", serde_json::json!(true));
         let sent =
             r#"{"resourceType":"Patient","deceasedBoolean":true,"name":[{"family":"Smith"}]}"#;
-        assert!(patient_from(sent, None, Some(&back)).is_ok());
+        assert!(patient_from(sent, None, Some(&back), Some(false)).is_ok());
         let later = ("deceasedDateTime", serde_json::json!("2026-11-04"));
-        assert!(patient_from(sent, None, Some(&later)).is_err());
+        assert!(patient_from(sent, None, Some(&later), Some(false)).is_err());
         for death in [
             r#""deceasedBoolean":true"#,
             r#""deceasedDateTime":"2026-11-04""#,
         ] {
             let body =
                 format!(r#"{{"resourceType":"Patient",{death},"name":[{{"family":"Smith"}}]}}"#);
-            let r = patient_from(&body, None, None).err().unwrap();
+            let r = patient_from(&body, None, None, Some(false)).err().unwrap();
             assert_eq!(r.status(), StatusCode::UNPROCESSABLE_ENTITY);
         }
         let other = r#"{"resourceType":"Patient","id":"22222222-2222-4222-8222-222222222222","name":[{"family":"Smith"}]}"#;
         assert_eq!(
-            patient_from(other, Some("11111111-1111-4111-8111-111111111111"), None)
-                .err()
-                .map(|r| r.status()),
+            patient_from(
+                other,
+                Some("11111111-1111-4111-8111-111111111111"),
+                None,
+                Some(false)
+            )
+            .err()
+            .map(|r| r.status()),
             Some(StatusCode::BAD_REQUEST)
         );
-        assert!(patient_from(other, Some("22222222-2222-4222-8222-222222222222"), None).is_ok());
-        assert!(patient_from("not json", None, None).is_err());
+        assert!(
+            patient_from(
+                other,
+                Some("22222222-2222-4222-8222-222222222222"),
+                None,
+                Some(false)
+            )
+            .is_ok()
+        );
+        assert!(patient_from("not json", None, None, Some(false)).is_err());
     }
 
     #[test]
@@ -2962,5 +2988,20 @@ mod tests {
             r.to_string().to_lowercase().contains("amend") || r["note"].is_array(),
             "{r}"
         );
+    }
+
+    /// RV-47: a write names the path it would lose; the drill tag is refused but on a drill record's own update; a
+    /// search stores nothing and is not refused for what it carries inside an element.
+    #[test]
+    fn a_write_refuses_what_it_would_lose_inside_an_element() {
+        let old = r#"{"resourceType":"Patient","identifier":[{"system":"urn:x","value":"1","use":"old"}]}"#;
+        let drill = r#"{"resourceType":"Patient","meta":{"tag":[{"system":"urn:epr:record-kind","code":"drill"}]}}"#;
+        for body in [old, drill] {
+            let r = patient_from(body, None, None, Some(false)).err().unwrap();
+            assert_eq!(r.status(), StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+            assert!(patient_from(body, None, None, None).is_ok(), "{body}");
+        }
+        assert!(patient_from(drill, None, None, Some(true)).is_ok());
+        assert!(patient_from(old, None, None, Some(true)).is_err());
     }
 }
