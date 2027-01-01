@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A failed change classifier fails CI (RV-65)
+
+The classifier step uses `pipefail`, and `ci-ok` requires each of its outputs to be true or false.
+
+**Not done / not verified** — tested by running the extracted step, not on GitHub when this was written.
+
 ## 2027-01-01 - A renamed file counts under both names (RV-64)
 
 CI, both git hooks and the local runner list changes with `--no-renames`. The pre-commit hook also counts deletions.

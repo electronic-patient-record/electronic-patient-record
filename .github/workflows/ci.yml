@@ -62,6 +62,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # A list or a classifier that fails must fail this job, not leave the pipe's `tee` to succeed (RV-65).
+          set -euo pipefail
           case "$EVENT" in
             push)
               from="$(gh run list --workflow ci.yml --branch "$BRANCH" --status success --limit 1 \

@@ -20,7 +20,7 @@ GATES = os.path.join(ROOT, "scripts", "gates")
 
 # (job, start of the step's command): why the step is not a gate script.
 NOT_GATES = {
-    ("changes", 'case "$EVENT" in'): "setup: decides which jobs run (LC-7)",
+    ("changes", "# A list or a classifier that fails must fail this job"): "setup: decides which jobs run (LC-7)",
     ("ui", "pnpm install --frozen-lockfile"): "setup: installs the UI's packages",
     ("ui", "pnpm exec playwright install"): "setup: installs the browser",
     ("try-it", "set -eu"): "setup: starts Podman's socket, which compose hands off to on the runner",

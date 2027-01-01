@@ -350,7 +350,9 @@ does not cancel the nightly run.
 
 `ci-ok` waits on `changes` as well as every job, and stays the single required check. Its rule is `scripts/ci-ok.py`, a list
 of what may pass (AD-4, 2026-12-22): `success`, or `skipped` for a job the `changes` job left out. Any other result fails it,
-`abandoned` (a job that never got a runner) and words GitHub adds later included; `changes` itself must succeed.
+`abandoned` (a job that never got a runner) and words GitHub adds later included; `changes` itself must succeed, and
+must answer `true` or `false` for each project. Its step runs with `set -euo pipefail`, so a `git diff` or a
+classifier that fails is not hidden by the `tee` after it (RV-65).
 
 **A failed night is reported (AD-3).** The `nightly-report` job (`scripts/nightly-report.sh`) opens one issue, "The nightly CI
 run is failing", names the jobs, comments on it each failed night and closes it when a night passes. The try-it gate runs the

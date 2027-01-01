@@ -5,7 +5,8 @@ Usage: NEEDS='${{ toJSON(needs) }}' python3 scripts/ci-ok.py
 
 A list of what may pass, not of what may not: `success`, or `skipped` (the `changes` job left it out). Any other word
 fails, so a job that never got a runner (`abandoned`), or a result GitHub adds later, is not read as a pass. `changes`
-itself must succeed: when it does not, every job after it is `skipped` and nothing was checked.
+itself must succeed: when it does not, every job after it is `skipped` and nothing was checked. It must also answer
+"true" or "false" for every project.
 """
 import json
 import os
@@ -13,6 +14,9 @@ import sys
 
 PASSES = {"success", "skipped"}
 MUST_SUCCEED = {"changes"}
+# The answers of `changes`: each job is skipped unless its answer is "true", so an answer that is missing would skip
+# jobs with nothing to show for it (RV-65).
+CHOICES = ("rust", "service", "ui", "swift", "kotlin")
 
 
 def problems(needs):
@@ -24,6 +28,9 @@ def problems(needs):
         result = answer.get("result") or "no result"
         if result not in PASSES or (job in MUST_SUCCEED and result != "success"):
             found.append(f"{job}: {result}")
+    if (needs.get("changes") or {}).get("result") == "success":
+        outputs = needs["changes"].get("outputs") or {}
+        found.extend(f"changes: no answer for {name}" for name in CHOICES if outputs.get(name) not in ("true", "false"))
     return found
 
 
