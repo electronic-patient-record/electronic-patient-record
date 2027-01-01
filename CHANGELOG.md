@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - Two worklists no longer query once per row (AD-57)
+
+The overdue adjustment checks ran four statements for each row and the reports of death one, so a full page made hundreds. Each now makes the same number for one row as for six, which the new test counts from the statement log. **Not done / not verified** — time was not measured before or after, and a page of 50 rows or more was not tried.
+
 ## 2027-01-01 - Expired exports are not served; exports that cannot be written stop being retried (AD-58, AD-59)
 
 An export file was served after its time until the worker next got to expiring it. The download now checks the time itself. A job is failed after three claims without an end (migration 66 adds `export_jobs.attempts`), a long build renews its claim at each page of rows, dropped work is logged, and a date, action or outcome that cannot be searched with is refused with 400 when the job is asked for. **Not done / not verified** — no build long enough to need renewal (over 15 minutes) was run, and two replicas were not tried; the time between two renewals (one page of 10,000 rows, then the final rendering and sealing) is not bounded.

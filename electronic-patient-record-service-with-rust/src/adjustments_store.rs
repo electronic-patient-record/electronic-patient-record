@@ -208,19 +208,25 @@ pub async fn overdue(
     .fetch_all(&mut *db)
     .await
     .map_err(db_err)?;
+    // One question for the whole page, not several for each row (AD-57).
+    let recorded_on = rows
+        .iter()
+        .map(|row| row.try_get("patient_id").map_err(db_err))
+        .collect::<Result<Vec<String>, _>>()?;
+    let merged = links::merged_into_many(&mut *db, &recorded_on).await?;
+    let live = recorded_on
+        .into_iter()
+        .map(|id| merged.get(&id).cloned().unwrap_or(id))
+        .collect::<Vec<_>>();
+    let answers = death_store::answers_for_many(&mut *db, &live).await?;
     let mut items = Vec::with_capacity(rows.len());
-    for row in rows {
-        let patient_id: String = row.try_get("patient_id").map_err(db_err)?;
-        let live = links::merged_into(&mut *db, &patient_id)
-            .await?
-            .unwrap_or(patient_id);
-        let answer = death_store::answer(&mut *db, &live).await?;
+    for (row, patient_id) in rows.iter().zip(live) {
         items.push(OverdueReview {
             adjustment_id: row.try_get("id").map_err(db_err)?,
-            patient_id: live,
+            contact_held: matches!(answers.get(&patient_id), Some(Answer::Asserted { .. })),
+            patient_id,
             version: row.try_get("version").map_err(db_err)?,
             review_by: row.try_get("review_by").map_err(db_err)?,
-            contact_held: matches!(answer, Answer::Asserted { .. }),
         });
     }
     Ok(Page::cut(items, OVERDUE_LIMIT))
