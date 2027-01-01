@@ -17,8 +17,10 @@ asks it once, records the answer, and exits by what it found, so a scheduler can
   mapping, has to be tried before you rely on it. The integration tokens of the API cannot be used: they carry the
   `integrator` role only.
 - `EPR_AUDIT_VERIFY_LOG`: the file the result is appended to, one line per run.
-- `EPR_AUDIT_VERIFY_TIMEOUT` (optional, seconds, default 600): verification reads every row, so it grows with the
-  trail.
+- `EPR_AUDIT_VERIFY_TIMEOUT` (optional, seconds, default 600): how long the script waits. Verification reads every
+  row, so it takes longer as the trail grows. **The service ends the request first:** after 60 s in production, and
+  this route has no longer limit of its own (the export routes do). A trail that takes longer to verify then gives no
+  verdict (exit 3). `REQUEST_TIMEOUT_SECONDS` on the service raises the limit, for every route.
 
 The token goes to `curl` on its standard input, never on a command line. The log line holds the time, the HTTP status
 and the answer, which has row counts, audit row ids and digests, and no patient data.
@@ -28,7 +30,7 @@ and the answer, which has row counts, audit row ids and digests, and no patient 
 | Exit | Answer | Meaning | Do |
 |---|---|---|---|
 | 0 | 200 | The chain is intact | Nothing. Keep the `head` from the log line (below) |
-| 1 | 409 | A row was altered, removed or added: `first_broken_id` and `reason` say where | A security incident: [incident response](../security/incident-response.md). Do not restore over the database; keep it as evidence |
+| 1 | 409 | A row was altered, removed or added: `first_broken_id` and `reason` say where | A security incident: [incident response](../security/incident-response.md). Do not restore over the database; keep it as evidence. A changed `EPR_INTEGRITY_MAC_KEY` is answered this way too ([backup runbook](../backup/README.md)): still investigate, and do not assume that is the cause |
 | 2 | 424 | Some rows could not be checked: their key is not held (`key-not-held`) | A key problem, not tampering. Configure the missing key (`EPR_INTEGRITY_MAC_KEY`, or `EPR_INTEGRITY_MAC_KEYS_RETIRED` for an old one), then run again |
 | 3 | anything else, or none | No verdict: no token, the service unreachable, a refusal (401, 403), or a failure (5xx) | Find out why the check could not run. An unchecked day is not a clean day |
 
@@ -40,14 +42,17 @@ With systemd, a service and a timer (paths are examples):
 
 ```ini
 # /etc/systemd/system/epr-audit-verify.service
+[Unit]
+Description=Check the audit trail's hash chain
+# OnFailure= names the unit that raises your alarm. systemd reads it only here, under [Unit].
+OnFailure=epr-alert@%n.service
+
 [Service]
 Type=oneshot
 Environment=EPR_API=https://epr.example
 Environment=EPR_AUDIT_VERIFY_LOG=/var/log/epr/audit-verify.log
 Environment=EPR_AUDIT_TOKEN_COMMAND=/etc/epr/auditor-token
 ExecStart=/bin/sh /opt/epr/scripts/audit-verify-check.sh
-# OnFailure= names the unit that raises your alarm.
-OnFailure=epr-alert@%n.service
 
 # /etc/systemd/system/epr-audit-verify.timer
 [Timer]
@@ -57,6 +62,9 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 ```
+
+Not run under systemd: no machine with it was at hand, so `systemd-analyze verify` has not been run on these units,
+and `epr-alert@.service`, which raises the alarm, is yours to write.
 
 With cron, `MAILTO` mails the error output of a failing run:
 

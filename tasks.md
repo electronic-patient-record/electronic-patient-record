@@ -2951,7 +2951,7 @@ tracked as QA-15.
 - [x] **AD-53 (Medium) — The emergency sheet prints at once.** Wait about two seconds, then print with "not known". **Done 2026-12-31.** Print no longer waits longer than about two seconds. **Not verified** with a real print dialog.
 - [ ] **AD-54 (Medium) — Correct a declined refusal on the surviving chart.** As AD-39 did for disclosures.
 - [x] **AD-55 (Medium, H-086) — The restore runbook matches the script and the service.** Retired MAC keys, the option name, the table and the field. **Done 2027-01-01.** A new check reproduced all four faults before the fix. **Not verified** by a restore drill on the service's own schema.
-- [ ] **AD-56 (Medium) — The daily audit check raises its alarm.** `OnFailure=` belongs under `[Unit]`.
+- [x] **AD-56 (Medium) — The daily audit check raises its alarm.** `OnFailure=` belongs under `[Unit]`. **Done 2027-01-01.** The check failed on the old unit. **Not verified** under systemd.
 - [ ] **AD-57 (Medium) — Two worklists stop querying once for each row.** Overdue reviews and reports of death.
 - [ ] **AD-58 (Medium) — An expired export cannot be downloaded.** Check `expires_at` in the download query.
 - [ ] **AD-59 (Low) — Limit export attempts.** Fail after three, renew the claim, check the criteria when asked.

@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - The daily audit check's alarm is where systemd reads it (AD-56)
+
+`OnFailure=` is under `[Unit]`, and the page says that production ends a verification after 60 seconds.
+
+**Not done / not verified** — the verify route has no longer limit of its own, and `systemd-analyze verify` was not run.
+
 ## 2027-01-01 - The restore runbook matches the drill script and the service (AD-55)
 
 It names the right options, tables and field, and lists the key file and retired keys. `compose.yaml` passes the retired keys.

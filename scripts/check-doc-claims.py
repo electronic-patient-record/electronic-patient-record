@@ -6,6 +6,8 @@
 - The backup runbook (AD-55) names only options the drill script has, the tables the drill counts (each created by
   a migration), response fields the service answers with, and every integrity key setting the service reads, each of
   which `compose.yaml` passes to the API.
+- A systemd unit on an `operations/` page keeps the keys systemd reads only under `[Unit]` there, and the daily audit
+  check has its `OnFailure=` (AD-56). systemd ignores such a key elsewhere, so the alarm would never be raised.
 
 It checks these facts and no others: it is not a review of the pages.
 
@@ -31,6 +33,8 @@ MIGRATIONS = "electronic-patient-record-service-with-rust/migrations"
 CHAIN = "electronic-patient-record-service-with-rust/src/audit.rs"
 VERIFY_ROUTE = "electronic-patient-record-service-with-rust/src/controllers/audit.rs"
 COMPOSE = "compose.yaml"
+AUDIT_CHECK_PAGE = "operations/audit/verify-daily.md"
+UNIT_ONLY_KEYS = ("After", "Description", "OnFailure", "OnSuccess", "Requires", "Wants")
 # Options in the runbook that belong to podman, pg_dump or pg_restore, not to the drill script.
 OTHER_TOOLS = {"--profile", "--rm", "--name", "--wait", "--format", "--exit-on-error"}
 # What the crate appends to the `EPR_` prefix for each variable the service can read.
@@ -101,6 +105,29 @@ def runbook_problems(root):
     return found
 
 
+def unit_problems(root):
+    found = []
+    alarmed = False
+    for path in sorted((root / "operations").rglob("*.md")):
+        page = path.relative_to(root).as_posix()
+        for block in re.findall(r"^```ini\n(.*?)^```", path.read_text(encoding="utf-8"), re.M | re.S):
+            heading = None
+            for line in block.splitlines():
+                if line.startswith("# /"):  # the next file in the same block
+                    heading = None
+                elif line.startswith("["):
+                    heading = line.strip()
+                elif line.split("=", 1)[0].strip() in UNIT_ONLY_KEYS:
+                    key = line.split("=", 1)[0].strip()
+                    if heading != "[Unit]":
+                        found.append(f"{page}: systemd reads {key}= only under [Unit], not {heading}")
+                    elif key == "OnFailure" and page == AUDIT_CHECK_PAGE:
+                        alarmed = True
+    if not alarmed:
+        found.append(f"{AUDIT_CHECK_PAGE}: no OnFailure= under [Unit], so a failed check raises no alarm")
+    return found
+
+
 def problems(root):
     found = []
     paths = public_paths(root)
@@ -122,7 +149,7 @@ def problems(root):
         if not counts:
             found.append(f"{page}: no count of rules found; the check expects 'N rules'")
         found.extend(f"{page}: says {n} rules, {ALERTS} has {rules}" for n in counts if int(n) != rules)
-    return found + runbook_problems(root)
+    return found + runbook_problems(root) + unit_problems(root)
 
 
 def main():

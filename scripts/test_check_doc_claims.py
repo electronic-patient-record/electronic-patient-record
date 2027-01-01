@@ -13,7 +13,8 @@ spec.loader.exec_module(claims)
 
 ROOT = HERE.parent
 FILES = [claims.AUTH, claims.ALERTS, *(page for page, _ in claims.PUBLIC_PATH_PAGES), *claims.ALERT_COUNT_PAGES,
-         claims.RUNBOOK, claims.DRILL, claims.CHAIN, claims.VERIFY_ROUTE, claims.COMPOSE]
+         claims.RUNBOOK, claims.DRILL, claims.CHAIN, claims.VERIFY_ROUTE, claims.COMPOSE,
+         claims.AUDIT_CHECK_PAGE]
 
 
 class DocClaims(unittest.TestCase):
@@ -86,6 +87,14 @@ class DocClaims(unittest.TestCase):
     def test_a_key_setting_compose_does_not_pass_fails(self):
         self.change(claims.COMPOSE, "  EPR_INTEGRITY_MAC_KEYS_RETIRED:", "  EPR_OTHER:")
         self.assert_found("does not pass EPR_INTEGRITY_MAC_KEYS_RETIRED")
+
+    def test_an_alarm_under_service_fails(self):
+        self.change(claims.AUDIT_CHECK_PAGE, "[Service]\n", "[Service]\nOnFailure=epr-alert@%n.service\n")
+        self.assert_found("only under [Unit]")
+
+    def test_a_daily_check_with_no_alarm_fails(self):
+        self.change(claims.AUDIT_CHECK_PAGE, "\nOnFailure=", "\nX-OnFailure=")
+        self.assert_found("raises no alarm")
 
     def test_a_check_that_cannot_find_the_paths_fails(self):
         self.change(claims.AUTH, "fn is_public_path", "fn is_open_path")

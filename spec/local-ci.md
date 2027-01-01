@@ -111,7 +111,8 @@ It bypasses the `kache` compiler cache by default, because kache has served stal
 
 The `docs-claims` gate reads facts that documents state and the code settles, and fails on a page that says otherwise:
 the paths that need no token, and the number of alert rules (RV-69); and the backup runbook's options, tables,
-verification fields and integrity key settings, each of which `compose.yaml` passes (AD-55). It checks those and no others.
+verification fields and integrity key settings, each of which `compose.yaml` passes (AD-55); and that a systemd unit on an `operations/` page keeps `OnFailure=`
+under `[Unit]`, where the daily audit check must have one (AD-56). It checks those and no others.
 
 The `docs-gates` checks include a throwaway repository for `scripts/mutants.sh --in-diff` (QA-2).
 Paths in the patch must start at the selected Cargo workspace, including its nested crates. Otherwise
