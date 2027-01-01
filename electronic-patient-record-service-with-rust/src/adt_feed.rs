@@ -40,7 +40,7 @@ use crate::interop::hl7_adt::{self, Inbound, Rejection};
 use crate::patients_store::{self as store, StoreError};
 use crate::policy::{self, Consent, Purpose, Relationship, Resource, Role, Subject};
 use electronic_patient_record_matcher::{
-    AdministrativeSex, HumanName, Identifier, NATIONAL_NUMBER_SYSTEM, Patient,
+    AdministrativeSex, HumanName, Identifier, MatchConfig, NATIONAL_NUMBER_SYSTEM, Patient,
 };
 use sqlx::PgPool;
 
@@ -226,7 +226,7 @@ fn is_local(i: &Identifier) -> bool {
 ///
 /// Fields the message lacks are kept. Names: the message's first name corrects the record's first (`corrected_name`),
 /// and its other names are added unless one on record already says as much. A different birth date or national health
-/// number is a conflict.
+/// number is a conflict, and so is a name that may be another person's (`may_be_somebody_else`).
 /// No identifier is taken away: see CQ-47.
 ///
 /// # Errors
@@ -271,6 +271,9 @@ pub fn merge_update(
         }
         _ => None,
     };
+    if conflicts.is_empty() && may_be_somebody_else(existing, incoming, first.as_ref()) {
+        conflicts.push(ANOTHER_PERSON.to_string());
+    }
     if !conflicts.is_empty() {
         return Err(conflicts);
     }
@@ -366,6 +369,61 @@ fn leaves_an_earlier_name_out(held: &HumanName, sent: &HumanName) -> bool {
             let at = left.iter().position(|h| h == word);
             at.map(|i| left.remove(i)).is_some()
         })
+}
+
+/// Why a message whose name may be another person's is refused (RV-46). Like every reason, it quotes nothing.
+const ANOTHER_PERSON: &str = "the name differs from the record and nothing else in the message shows that it is the \
+     same person: a person must correct it, with a reason";
+
+/// Whether `written`, the name the message would put first on the record, may be another person's (RV-46, H-021):
+/// its family name or its first given name differs from every name on record by more than spelling, and either the message has no birth date, or the given name differs and so does the
+/// family name, the record has no birth date, or the sexes contradict each other. A family name changed on marriage,
+/// with the birth date, is not doubted; nor is a given name changed where the birth date agrees and the sex does not
+/// contradict it, which is how one twin's message on the other's number still gets in.
+fn may_be_somebody_else(
+    existing: &Patient,
+    incoming: &Patient,
+    written: Option<&HumanName>,
+) -> bool {
+    let Some(name) = written else {
+        return false;
+    };
+    // The family name and the first given name: a middle name put right beside an agreeing first name is not another
+    // person's.
+    let mut name = name.clone();
+    name.given = name
+        .given
+        .iter()
+        .flat_map(|g| g.split_whitespace())
+        .take(1)
+        .map(str::to_string)
+        .collect();
+    let sent = Patient {
+        names: vec![name],
+        ..incoming.clone()
+    };
+    let result = crate::packs::engine().compare(existing, &sent);
+    let differs = |field: &str, minimum: f64| {
+        result
+            .fields
+            .iter()
+            .any(|f| f.field == field && f.similarity.is_some_and(|s| s < minimum))
+    };
+    let minimums = MatchConfig::default();
+    let given = differs("given_name", minimums.min_given_for_auto);
+    let family = differs("family_name", minimums.min_family_for_auto);
+    let contradicting_sex = matches!(
+        (existing.sex, incoming.sex),
+        (
+            Some(AdministrativeSex::Male),
+            Some(AdministrativeSex::Female)
+        ) | (
+            Some(AdministrativeSex::Female),
+            Some(AdministrativeSex::Male)
+        )
+    );
+    ((given || family) && incoming.birth_date.is_none())
+        || (given && (family || existing.birth_date.is_none() || contradicting_sex))
 }
 
 /// Whether `held` already says all that `sent` does: each part sent is there, and only parts left out differ.
@@ -1764,6 +1822,70 @@ mod tests {
             .collect();
         assert_eq!(local.len(), 1);
         assert_eq!(local[0].value, "M-2");
+    }
+
+    /// RV-46, H-021: the record is Ann Smith, female, born 1980-03-14. A message under her number that names somebody
+    /// else, with nothing in it to show it is still her, is for a person.
+    #[test]
+    fn a_disagreeing_person_is_for_a_person_to_decide() {
+        let named =
+            |family: &str, given: &str, born: Option<&str>, sex: AdministrativeSex| Patient {
+                names: vec![HumanName {
+                    family: Some(family.into()),
+                    given: vec![given.into()],
+                }],
+                birth_date: born.map(Into::into),
+                sex: Some(sex),
+                ..Patient::default()
+            };
+        use AdministrativeSex::{Female, Male};
+        let born = Some("1980-03-14");
+        let held = named("Smith", "Ann", born, Female);
+        for (what, sent) in [
+            (
+                "other names, no birth date",
+                named("Okafor", "Chidi", None, Male),
+            ),
+            (
+                "another family name, no birth date",
+                named("Okafor", "Ann", None, Female),
+            ),
+            (
+                "another given name, no birth date",
+                named("Smith", "Peter", None, Female),
+            ),
+            (
+                "another given name and sex",
+                named("Smith", "Peter", born, Male),
+            ),
+            (
+                "both names, the same birth date",
+                named("Okafor", "Chidi", born, Female),
+            ),
+            (
+                "a first name beside an agreeing middle one",
+                named("Smith", "Peter Ann", None, Female),
+            ),
+        ] {
+            let e = merge_update(&held, &sent).expect_err(what);
+            assert!(e[0].contains("same person"), "{what}: {e:?}");
+        }
+        // A spelling put right, a name taken on marriage and a given name changed by somebody the birth date and sex
+        // still describe are applied as before, and a message with the same names needs no birth date.
+        for (what, sent) in [
+            ("spelling", named("Smith", "Anne", born, Female)),
+            ("marriage", named("Okafor", "Ann", born, Female)),
+            ("given name", named("Smith", "Zoe", born, Female)),
+            (
+                "same names, no birth date",
+                named("Smith", "Ann", None, Male),
+            ),
+        ] {
+            assert!(merge_update(&held, &sent).is_ok(), "{what}");
+        }
+        // With no birth date on the record, another given name has nothing to show it is the same person.
+        let undated = named("Smith", "Ann", None, Female);
+        assert!(merge_update(&undated, &named("Smith", "Peter", born, Female)).is_err());
     }
 
     #[test]

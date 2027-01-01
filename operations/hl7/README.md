@@ -53,6 +53,7 @@ a renewed certificate needs a restart.
   H-021). A later message with no other number is matched by nothing, and waits for a person as a possible duplicate. The
   words are English; a sender that gives several people some other made-up number must be corrected before it is
   connected.
+- An update whose name may be another person's is refused and kept for a person: other names with no birth date, or another given name that the birth date and sex do not support (`RV-46`). A feed that sends no birth date will have more of its name changes refused.
 - An update **never blanks** a field the message lacks, or replaces a recorded sex with "unknown" (AD-6), and **never changes a birth date or an national health number**: those are
   corrected by a person with a reason. The first name is corrected by the message's first name, part by part (AC-5): a part
   left out is kept, so a family name alone keeps the given names; a changed family name with no given name, or the reverse, and
