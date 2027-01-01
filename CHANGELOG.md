@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - The small findings of the 31 December audit (RV-70, H-012)
+
+An access-log refusal whose audit row failed is now counted. `POST /api/patients/compare` answers 503, not 500, when the database is down. The HL7 reader no longer stops at an empty first name or telephone repetition, which left a message with no name. A comment said 409 where a stale `If-Match` answers 412. The spec names four domain modules that nothing calls. **Not done / not verified** — no real sender has been tried, the four modules are neither wired in nor removed, and the access-log refusal is tested with login off only, as with login on the policy refuses first.
+
 ## 2027-01-01 - A birth date in the future is refused (RV-60, H-016)
 
 A record could be saved with a birth date years ahead; the banner then gave no age. A birth date after tomorrow at the site is now refused (`birth_date_in_future`) at registration, update, FHIR and the HL7 feed, with a day allowed for time zones. **Not done / not verified** — records already stored are not searched for, and such a record cannot be saved again until its date is corrected. The new UI message is machine-written in each language and not reviewed.

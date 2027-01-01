@@ -20,7 +20,9 @@ use electronic_patient_record::pool::Pool;
 use electronic_patient_record_matcher::{HumanName, Patient};
 use serde_json::{Value, json};
 
-use crate::audit_switch::{DRIVEN, LOGIN_OFF, LOGIN_ON, install, refused_then_accepted, uninstall};
+use crate::audit_switch::{
+    DRIVEN, LOGIN_OFF, LOGIN_ON, install, refused_then_accepted, sql, uninstall,
+};
 
 const PNG: &[u8] = &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
 
@@ -1125,6 +1127,18 @@ async fn a_write_whose_audit_row_cannot_be_written_is_refused_on_every_covered_r
             (r.status_code(), r.text())
         })
         .await;
+
+        // RV-70: a refusal whose audit row cannot be written is still a refusal, and is counted as one without a row.
+        // With login off nobody is the patient or their proxy, so the patient's access log is refused.
+        let counted = electronic_patient_record::metrics::UNAUDITED_REFUSALS.get();
+        sql(db, "UPDATE epr_test_audit_switch SET fail = true").await;
+        let log = server.get(&format!("/api/me/patients/{id}/access-log")).await;
+        sql(db, "UPDATE epr_test_audit_switch SET fail = false").await;
+        assert_eq!(log.status_code(), StatusCode::FORBIDDEN, "{}", log.text());
+        assert!(
+            electronic_patient_record::metrics::UNAUDITED_REFUSALS.get() > counted,
+            "the refusal with no audit row was not counted"
+        );
 
         uninstall(db).await;
 

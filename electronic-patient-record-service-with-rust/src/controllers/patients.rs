@@ -86,10 +86,7 @@ async fn compare(
     }
     match compare_audited(&ctx.pool(), &audit::chain(), &agent, &request).await {
         Ok(result) => format::json(result),
-        Err(e) => {
-            tracing::error!(error = %e, "refusing to answer: the access could not be audited");
-            Err(Error::InternalServerError)
-        }
+        Err(e) => Ok(super::common::audit_failed(&e).into_response()),
     }
 }
 
@@ -1158,5 +1155,43 @@ mod tests {
         }];
         let found = likely_duplicates(&numbered, vec![stored("a", numbered.clone())]);
         assert_eq!(found[0].result.decision, Decision::AutoLink);
+    }
+}
+
+#[cfg(test)]
+mod compare_tests {
+    use super::*;
+    use axa::config::{Config as AppConfig, Defaults};
+    use sqlx::postgres::PgPoolOptions;
+
+    /// RV-70: nothing listens on port 1, so the audit row cannot be written. That is the database, not a fault in the
+    /// request: 503, so that the caller tries again.
+    #[tokio::test]
+    async fn compare_says_unavailable_when_the_database_does_not_answer() {
+        let pool = PgPoolOptions::new()
+            .acquire_timeout(std::time::Duration::from_millis(50))
+            .connect_lazy("postgres://u:p@127.0.0.1:1/nothing")
+            .unwrap();
+        let defaults = Defaults {
+            database: "",
+            ..Defaults::default()
+        };
+        let config = AppConfig::from_lookup(&axa::Environment::Test, &defaults, |_| None).unwrap();
+        let ctx = AppContext::new(axa::Environment::Test, pool, config);
+        let request = CompareRequest {
+            a: Patient::default(),
+            b: Patient::default(),
+        };
+        let answer = compare(
+            State(ctx),
+            Extension(Agent("someone".into())),
+            HeaderMap::new(),
+            Json(request),
+        )
+        .await;
+        let status = answer.map_or(axum::http::StatusCode::INTERNAL_SERVER_ERROR, |r| {
+            r.status()
+        });
+        assert_eq!(status, axum::http::StatusCode::SERVICE_UNAVAILABLE);
     }
 }

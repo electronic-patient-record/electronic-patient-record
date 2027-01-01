@@ -263,7 +263,7 @@ async fn access_log(
     {
         Ok(Relationship::SelfPatient | Relationship::Proxy) => {}
         Ok(_) => {
-            let _ = audit_resource(
+            let row = audit_resource(
                 &ctx.pool(),
                 &agent,
                 Access {
@@ -276,6 +276,10 @@ async fn access_log(
                 serde_json::json!({ "denied": "not-patient-or-proxy" }),
             )
             .await;
+            // The failure itself is logged where the row is written.
+            if row.is_err() {
+                crate::metrics::UNAUDITED_REFUSALS.inc();
+            }
             return ApiError::forbidden().into_response();
         }
         Err(e) => return store_failure(&e),

@@ -240,10 +240,11 @@ fn death_occurred(date: &str) -> Occurred {
     }
 }
 
-/// Consecutive name or telecom repetitions, while at least one probed component is present.
+/// The name or telecom repetitions in which at least one probed component is present, up to the twentieth. An empty one
+/// does not end the list (RV-70).
 fn repetitions(message: &er7::Message, field: &str, probes: &[&str]) -> Vec<usize> {
     (1..=20)
-        .take_while(|n| {
+        .filter(|n| {
             probes.iter().any(|p| {
                 message
                     .query(&format!("{field}[{n}]{p}"))
@@ -951,6 +952,19 @@ mod tests {
                 "more than 20 PID-3 repetitions".into()
             ]))
         );
+    }
+
+    /// RV-70: a sender may leave the first repetition of a name or a telephone empty.
+    #[test]
+    fn an_empty_first_repetition_does_not_hide_the_name_or_telecom_after_it() {
+        let text = ADT
+            .replace("SMITH^ANN^MARIE~JONES^ANN", "~SMITH^ANN^MARIE")
+            .replace("01632 960001~^^^ann@example.org", "~^^^ann@example.org");
+        let patient = patient_from_adt(&text).unwrap().patient;
+        assert_eq!(patient.names.len(), 1);
+        assert_eq!(patient.names[0].family.as_deref(), Some("SMITH"));
+        assert_eq!(patient.telecom.len(), 1);
+        assert_eq!(patient.telecom[0].value, "ann@example.org");
     }
 
     #[test]

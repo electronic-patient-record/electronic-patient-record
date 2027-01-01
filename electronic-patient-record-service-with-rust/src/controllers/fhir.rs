@@ -782,7 +782,7 @@ async fn match_patient(
 }
 
 /// `PUT /fhir/R4/Patient/{id}`: update a patient from a FHIR resource. `If-Match` (a weak version such as `W/"1"`) is
-/// required, and a stale one is a 409. 200 with the new version's `ETag`.
+/// required, and a stale one is a 412. 200 with the new version's `ETag`.
 async fn update_patient(
     State(ctx): State<AppContext>,
     Extension(agent): Extension<Agent>,
