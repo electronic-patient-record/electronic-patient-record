@@ -135,6 +135,12 @@ Clinical wording and translations remain unreviewed.
 
 The maintainer is handling the tag and publication. Local checks do not replace CI on the chosen commit.
 
+## Handoff 2027-01-01
+
+**Released.** Service, domain and UI 0.10.0 with matcher 0.14.0, from `02d52521a` (CI and a release rehearsal green): crates on crates.io, tag and GitHub release `v0.10.0`, both images, website at `7c738bd`. The 25 and 31 December audit tasks are all ticked. 0.9.0 was never tagged. **Not verified:** `gh attestation verify` from a maintainer's machine (the registry refused it without a login), and the images were not run outside the release workflow.
+
+**Waiting.** Set the repository variable `EPR_RESCAN_IMAGES` to the two 0.10.0 digests in the release notes (CP-7). Decide whether RV-71 and AD-47 need an advisory. Clinical Safety Officer: the opposite-sex question of RV-43, and AD-49.
+
 ## Handoff 2026-12-27
 
 **Published and checked.** RV-24 through RV-38 are fixed on main. The 27 local smoke gates and 37 targeted PostgreSQL tests passed. The matcher 0.13.0, domain 0.9.0 and service 0.9.0 checksums were verified on crates.io. The public website was rebuilt and verified at `49195da`. Synthetic data only.
