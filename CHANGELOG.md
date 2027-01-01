@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - TypeScript 7 sits beside TypeScript 6 in the clinician UI (RV-55)
+
+`typescript` stays at 6, which the linter and the checks need; TypeScript 7 is installed as `@typescript/native`, and `typescript-eslint` is 8.79.0. `check:tests` names the TypeScript 6 compiler, because both packages ship a `tsc`. **Not done / not verified** — nothing runs TypeScript 7 yet.
+
 ## 2027-01-01 - The clinician UI leaves nothing of a record in the browser after sign-out (AD-47)
 
 Pages and proxied answers are not stored, sign-out clears the browser cache for the site and takes the record off the other tabs, and a page restored from the back/forward cache loads again. Confidentiality; H-025. **Not done / not verified** — checked in Chromium against a development Keycloak on loopback, not in Firefox, WebKit or a phone browser, nor behind a TLS proxy; without script only the headers act; a page restored by Back loses what was typed and not saved, as does another tab when one signs out; a session that ends by itself does not yet tell the other tabs.
