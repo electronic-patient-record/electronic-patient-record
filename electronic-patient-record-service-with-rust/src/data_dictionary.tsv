@@ -3,7 +3,7 @@ Patient.id	The service's own id for the record. The service sets it and ignores 
 Patient.names	The person's names; one record may carry several.	Refused: a family name is needed	DQ-1;DQ-49;DQ-50
 Patient.names.family	The family name.	Refused unless another name has one	DQ-1;DQ-49
 Patient.names.given	The given names, in order.	None recorded	DQ-49;DQ-50
-Patient.birth_date	The birth date.	Not known; it blocks an automatic link	DQ-2;DQ-49
+Patient.birth_date	The birth date.	Not known; it blocks an automatic link	DQ-2;DQ-49;DQ-52
 Patient.sex	The administrative sex. `unknown` was recorded as not known; null was not recorded.	Not recorded, which is not the same as unknown	none
 Patient.identifiers	Numbers that name the person, such as a national health number or a hospital number.	None recorded; it never counts as agreement	DQ-4;DQ-5;DQ-6;DQ-48;DQ-51
 Patient.identifiers.system	Who issued the number, named by a URI where there is one.	-	DQ-6

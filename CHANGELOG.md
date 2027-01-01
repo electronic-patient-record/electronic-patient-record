@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A birth date in the future is refused (RV-60, H-016)
+
+A record could be saved with a birth date years ahead; the banner then gave no age. A birth date after tomorrow at the site is now refused (`birth_date_in_future`) at registration, update, FHIR and the HL7 feed, with a day allowed for time zones. **Not done / not verified** — records already stored are not searched for, and such a record cannot be saved again until its date is corrected. The new UI message is machine-written in each language and not reviewed.
+
 ## 2027-01-01 - A critical range cannot contradict the reference range (RV-59, H-034)
 
 A critical low of 110 was accepted beside a reference high of 100, and a heart rate of 90 was then flagged critically low. Each critical bound is now also compared with the opposite reference bound, and such a pair is refused (`critical_inside_range`). **Not done / not verified** — observations already stored with crossed ranges are not searched for, and keep their flag.

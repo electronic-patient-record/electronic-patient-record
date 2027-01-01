@@ -124,12 +124,15 @@ pub fn validate_coded(patient: &Patient) -> Vec<(&'static str, String)> {
             "at least one name with a family name is required".to_string(),
         ));
     }
-    if patient
-        .birth_date
-        .as_deref()
-        .is_some_and(|d| !valid_birth_date(d))
-    {
-        problems.push((BIRTH_DATE_INVALID.0, BIRTH_DATE_INVALID.1.to_string()));
+    match patient.birth_date.as_deref() {
+        Some(d) if !valid_birth_date(d) => {
+            problems.push((BIRTH_DATE_INVALID.0, BIRTH_DATE_INVALID.1.to_string()));
+        }
+        Some(d) if born_after_tomorrow(d) => problems.push((
+            "birth_date_in_future",
+            "birth_date is in the future".to_string(),
+        )),
+        _ => {}
     }
     // The field is the matcher's, and is filled only from a standing assertion (OQ-BV3). A death has an
     // author and a reason, so it is reported on its own route and never arrives with an identity.
@@ -161,6 +164,16 @@ pub fn validate_coded(patient: &Patient) -> Vec<(&'static str, String)> {
         }
     }
     problems
+}
+
+/// Whether every day that `d` can mean is after tomorrow at the site (RV-60): a day is allowed for a birth told from a
+/// place where it is already the next day.
+fn born_after_tomorrow(d: &str) -> bool {
+    // Only the last day of jiff's calendar has no tomorrow, and no date is after it.
+    let Ok(tomorrow) = crate::site::today().tomorrow() else {
+        return false;
+    };
+    crate::dates::partial_order(d, &tomorrow.to_string()) == Some(std::cmp::Ordering::Greater)
 }
 
 /// The 422 for a refused patient: `errors` as before, and `error_codes` (same order) beside it.
@@ -873,6 +886,36 @@ mod tests {
             ["family_name_required"]
         );
         assert!(refusal(&patient("Smith", None)).is_none());
+    }
+
+    #[test]
+    fn a_birth_date_in_the_future_is_refused_with_a_day_for_time_zones() {
+        let today = crate::site::today();
+        let on = |days: i32| {
+            today
+                .checked_add(jiff::Span::new().days(days))
+                .unwrap()
+                .to_string()
+        };
+        let codes = |born: &str| {
+            validate_coded(&patient("Smith", Some(born)))
+                .iter()
+                .map(|(c, _)| *c)
+                .collect::<Vec<_>>()
+        };
+        let year = |years: i16| today.year().checked_add(years).unwrap().to_string();
+        for future in [on(2_i32), year(2_i16), format!("{}-01", year(2_i16))] {
+            assert_eq!(codes(&future), ["birth_date_in_future"], "{future}");
+        }
+        // Tomorrow may be today where the person was born; the year and month that hold today may hold the birth.
+        for fine in [
+            on(1_i32),
+            on(0_i32),
+            year(0_i16),
+            today.strftime("%Y-%m").to_string(),
+        ] {
+            assert!(codes(&fine).is_empty(), "{fine}");
+        }
     }
 
     #[test]

@@ -259,6 +259,7 @@ describe("a refused patient", () => {
   const CODES = [
     "family_name_required",
     "birth_date_invalid",
+    "birth_date_in_future",
     "national_number_placeholder",
     "national_number_check_digit",
     "identifier_incomplete",

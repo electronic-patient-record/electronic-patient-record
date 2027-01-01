@@ -159,6 +159,7 @@ export function refusalText(
 const PATIENT_PROBLEM: Record<string, keyof PatientProblemWords> = {
   family_name_required: "familyNameRequired",
   birth_date_invalid: "birthDateInvalid",
+  birth_date_in_future: "birthDateInFuture",
   national_number_placeholder: "nationalNumberPlaceholder",
   national_number_check_digit: "nationalNumberCheckDigit",
   identifier_incomplete: "identifierIncomplete",

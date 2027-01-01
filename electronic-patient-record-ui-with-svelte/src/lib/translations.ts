@@ -1758,6 +1758,7 @@ export function refusalWords(locale: Locale): RefusalWords {
 export type PatientProblemWords = Record<
   | "familyNameRequired"
   | "birthDateInvalid"
+  | "birthDateInFuture"
   | "nationalNumberPlaceholder"
   | "nationalNumberCheckDigit"
   | "identifierIncomplete"
@@ -1769,6 +1770,7 @@ const problem_de: PatientProblemWords = {
   familyNameRequired: "Mindestens ein Name mit Familiennamen ist erforderlich.",
   birthDateInvalid:
     "Das Geburtsdatum muss ein Jahr, ein Jahr mit Monat oder ein echtes Datum sein.",
+  birthDateInFuture: "Das Geburtsdatum darf nicht in der Zukunft liegen.",
   nationalNumberPlaceholder:
     "Die nationale Gesundheitsnummer ist ein Platzhalter (zehnmal dieselbe Ziffer), keine vergebene Nummer.",
   nationalNumberCheckDigit:
@@ -1782,6 +1784,7 @@ const problem_es: PatientProblemWords = {
   familyNameRequired: "Se requiere al menos un nombre con apellido.",
   birthDateInvalid:
     "La fecha de nacimiento debe ser un año, un año y mes, o una fecha real.",
+  birthDateInFuture: "La fecha de nacimiento no puede estar en el futuro.",
   nationalNumberPlaceholder:
     "El número sanitario nacional es un marcador (diez copias de un mismo dígito), no un número asignado.",
   nationalNumberCheckDigit:
@@ -1795,6 +1798,7 @@ const problem_fr: PatientProblemWords = {
   familyNameRequired: "Au moins un nom avec un nom de famille est obligatoire.",
   birthDateInvalid:
     "La date de naissance doit être une année, une année et un mois, ou une date réelle.",
+  birthDateInFuture: "La date de naissance ne peut pas être dans le futur.",
   nationalNumberPlaceholder:
     "Le numéro de santé national est un numéro factice (dix fois le même chiffre), pas un numéro attribué.",
   nationalNumberCheckDigit:
@@ -1808,6 +1812,7 @@ const problem_ru: PatientProblemWords = {
   familyNameRequired: "Нужно хотя бы одно имя с фамилией.",
   birthDateInvalid:
     "Дата рождения должна быть годом, годом и месяцем или настоящей датой.",
+  birthDateInFuture: "Дата рождения не может быть в будущем.",
   nationalNumberPlaceholder:
     "Национальный номер медицинского страхования — условный номер (одна и та же цифра десять раз), а не присвоенный.",
   nationalNumberCheckDigit:
@@ -1821,6 +1826,7 @@ const problem_bn: PatientProblemWords = {
   familyNameRequired: "পদবিসহ অন্তত একটি নাম দরকার।",
   birthDateInvalid:
     "জন্মতারিখ একটি বছর, বছর ও মাস, অথবা একটি প্রকৃত তারিখ হতে হবে।",
+  birthDateInFuture: "জন্মতারিখ ভবিষ্যতের হতে পারে না।",
   nationalNumberPlaceholder:
     "জাতীয় স্বাস্থ্য নম্বরটি একটি স্থানধারক (একই অঙ্ক দশবার), প্রদত্ত নম্বর নয়।",
   nationalNumberCheckDigit:
@@ -1834,6 +1840,7 @@ const problem_id: PatientProblemWords = {
   familyNameRequired: "Setidaknya satu nama dengan nama keluarga diperlukan.",
   birthDateInvalid:
     "Tanggal lahir harus berupa tahun, tahun dan bulan, atau tanggal yang sebenarnya.",
+  birthDateInFuture: "Tanggal lahir tidak boleh di masa depan.",
   nationalNumberPlaceholder:
     "Nomor kesehatan nasional adalah nomor pengganti (angka yang sama sepuluh kali), bukan nomor yang diberikan.",
   nationalNumberCheckDigit:
@@ -1847,6 +1854,7 @@ const problem_ja: PatientProblemWords = {
   familyNameRequired: "姓のある名前が、少なくとも 1 つ必要です。",
   birthDateInvalid:
     "生年月日は、実在する年、年と月、または日付でなければなりません。",
+  birthDateInFuture: "生年月日を未来の日付にすることはできません。",
   nationalNumberPlaceholder:
     "国民健康番号が仮の番号（同じ数字の 10 回の繰り返し）で、付与された番号ではありません。",
   nationalNumberCheckDigit:
@@ -1860,6 +1868,7 @@ const problem_ko: PatientProblemWords = {
   familyNameRequired: "성이 있는 이름이 하나 이상 필요합니다.",
   birthDateInvalid:
     "생년월일은 실제로 존재하는 연도, 연월 또는 날짜여야 합니다.",
+  birthDateInFuture: "생년월일은 미래일 수 없습니다.",
   nationalNumberPlaceholder:
     "국민건강번호가 임시 번호(같은 숫자 10개 반복)이며 부여된 번호가 아닙니다.",
   nationalNumberCheckDigit:
@@ -1873,6 +1882,7 @@ const problem_sw: PatientProblemWords = {
   familyNameRequired: "Angalau jina moja lenye jina la ukoo linahitajika.",
   birthDateInvalid:
     "Tarehe ya kuzaliwa lazima iwe mwaka, mwaka na mwezi, au tarehe halisi.",
+  birthDateInFuture: "Tarehe ya kuzaliwa haiwezi kuwa ya wakati ujao.",
   nationalNumberPlaceholder:
     "Nambari ya taifa ya afya ni kishikilia nafasi (tarakimu ile ile mara kumi), si nambari iliyotolewa.",
   nationalNumberCheckDigit:
@@ -1886,6 +1896,7 @@ const problem_sv: PatientProblemWords = {
   familyNameRequired: "Minst ett namn med ett efternamn krävs.",
   birthDateInvalid:
     "Födelsedatumet måste vara ett år, ett år och en månad, eller ett verkligt datum.",
+  birthDateInFuture: "Födelsedatumet får inte ligga i framtiden.",
   nationalNumberPlaceholder:
     "Det nationella hälsonumret är en platshållare (samma siffra tio gånger), inte ett utfärdat nummer.",
   nationalNumberCheckDigit:
@@ -1899,6 +1910,7 @@ const problem_nl: PatientProblemWords = {
   familyNameRequired: "Ten minste één naam met een achternaam is verplicht.",
   birthDateInvalid:
     "De geboortedatum moet een jaar, een jaar en maand, of een echte datum zijn.",
+  birthDateInFuture: "De geboortedatum kan niet in de toekomst liggen.",
   nationalNumberPlaceholder:
     "Het nationale gezondheidsnummer is een plaatsvervanger (hetzelfde cijfer tien keer), geen uitgegeven nummer.",
   nationalNumberCheckDigit:
@@ -1913,6 +1925,7 @@ const problem_vi: PatientProblemWords = {
   familyNameRequired: "Bắt buộc có ít nhất một tên kèm họ.",
   birthDateInvalid:
     "Ngày sinh phải là một năm, một năm và tháng, hoặc một ngày có thật.",
+  birthDateInFuture: "Ngày sinh không được ở trong tương lai.",
   nationalNumberPlaceholder:
     "Mã số y tế quốc gia là một giá trị giữ chỗ (cùng một chữ số lặp mười lần), không phải một số đã được cấp.",
   nationalNumberCheckDigit:
@@ -1926,6 +1939,7 @@ const problem_pt: PatientProblemWords = {
   familyNameRequired: "É obrigatório pelo menos um nome com sobrenome.",
   birthDateInvalid:
     "A data de nascimento deve ser um ano, um ano e mês, ou uma data real.",
+  birthDateInFuture: "A data de nascimento não pode estar no futuro.",
   nationalNumberPlaceholder:
     "O número nacional de saúde é um valor provisório (o mesmo dígito repetido dez vezes), não um número emitido.",
   nationalNumberCheckDigit:
@@ -1938,6 +1952,7 @@ const problem_pt: PatientProblemWords = {
 const problem_zh: PatientProblemWords = {
   familyNameRequired: "至少需要一个带姓氏的姓名。",
   birthDateInvalid: "出生日期必须是年份、年月或真实日期。",
+  birthDateInFuture: "出生日期不能是未来的日期。",
   nationalNumberPlaceholder:
     "国家健康号码是占位符(同一数字重复十次),不是已签发的号码。",
   nationalNumberCheckDigit: "国家健康号码未通过校验位检查。",
@@ -1949,6 +1964,7 @@ const problem_zh: PatientProblemWords = {
 const problem_zhtw: PatientProblemWords = {
   familyNameRequired: "至少需要一個帶姓氏的姓名。",
   birthDateInvalid: "出生日期必須是年份、年月或真實日期。",
+  birthDateInFuture: "出生日期不能是未來的日期。",
   nationalNumberPlaceholder:
     "國家健康號碼是佔位符(同一數字重複十次),不是已簽發的號碼。",
   nationalNumberCheckDigit: "國家健康號碼未透過校驗位檢查。",
@@ -1961,6 +1977,7 @@ const problem_hi: PatientProblemWords = {
   familyNameRequired: "कम से कम एक नाम, उपनाम के साथ, आवश्यक है।",
   birthDateInvalid:
     "जन्म तिथि एक वर्ष, वर्ष और महीना, या वास्तविक तिथि होनी चाहिए।",
+  birthDateInFuture: "जन्म तिथि भविष्य की नहीं हो सकती।",
   nationalNumberPlaceholder:
     "राष्ट्रीय स्वास्थ्य नंबर एक प्लेसहोल्डर है (एक ही अंक दस बार), जारी किया गया नंबर नहीं।",
   nationalNumberCheckDigit: "राष्ट्रीय स्वास्थ्य नंबर चेक-डिजिट जाँच में विफल है।",
@@ -1973,6 +1990,7 @@ const problem_ar: PatientProblemWords = {
   familyNameRequired: "مطلوب اسم واحد على الأقل مع اسم العائلة.",
   birthDateInvalid:
     "يجب أن يكون تاريخ الميلاد سنة، أو سنة وشهرًا، أو تاريخًا حقيقيًا.",
+  birthDateInFuture: "لا يمكن أن يكون تاريخ الميلاد في المستقبل.",
   nationalNumberPlaceholder:
     "رقم الصحة الوطني عنصر نائب (عشر نسخ من رقم واحد) وليس رقمًا صادرًا.",
   nationalNumberCheckDigit: "رقم الصحة الوطني لا يجتاز فحص رقم التحقق.",
@@ -1985,6 +2003,7 @@ const problem_cy: PatientProblemWords = {
   familyNameRequired: "Mae angen o leiaf un enw gydag enw teuluol.",
   birthDateInvalid:
     "Rhaid i'r dyddiad geni fod yn flwyddyn, yn flwyddyn a mis, neu'n ddyddiad go iawn.",
+  birthDateInFuture: "Ni all y dyddiad geni fod yn y dyfodol.",
   nationalNumberPlaceholder:
     "Dim ond llanwr yw rhif iechyd cenedlaethol (deg copi o'r un digid), nid rhif a gyhoeddwyd.",
   nationalNumberCheckDigit:
@@ -1998,6 +2017,7 @@ const problem_da: PatientProblemWords = {
   familyNameRequired: "Mindst ét navn med et efternavn er påkrævet.",
   birthDateInvalid:
     "Fødselsdatoen skal være et år, et år og en måned, eller en rigtig dato.",
+  birthDateInFuture: "Fødselsdatoen må ikke ligge i fremtiden.",
   nationalNumberPlaceholder:
     "Det nationale sundhedsnummer er en pladsholder (samme ciffer ti gange), ikke et udstedt nummer.",
   nationalNumberCheckDigit:
@@ -2011,6 +2031,7 @@ const problem_it: PatientProblemWords = {
   familyNameRequired: "È richiesto almeno un nome con un cognome.",
   birthDateInvalid:
     "La data di nascita deve essere un anno, un anno e un mese, oppure una data reale.",
+  birthDateInFuture: "La data di nascita non può essere nel futuro.",
   nationalNumberPlaceholder:
     "Il numero sanitario nazionale è un segnaposto (la stessa cifra dieci volte), non un numero rilasciato.",
   nationalNumberCheckDigit:
@@ -2024,6 +2045,7 @@ const problem_ur: PatientProblemWords = {
   familyNameRequired: "کم از کم ایک نام خاندانی نام کے ساتھ ضروری ہے۔",
   birthDateInvalid:
     "تاریخ پیدائش سال، سال اور مہینہ، یا حقیقی تاریخ ہونی چاہیے۔",
+  birthDateInFuture: "تاریخ پیدائش مستقبل کی نہیں ہو سکتی۔",
   nationalNumberPlaceholder:
     "قومی صحت نمبر عارضی جگہ پُر کرنے والی قدر ہے (ایک ہی ہندسہ دس بار)، جاری کیا گیا نمبر نہیں۔",
   nationalNumberCheckDigit: "قومی صحت نمبر چیک ڈیجٹ کی جانچ میں پاس نہیں ہوتا۔",

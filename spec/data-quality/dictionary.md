@@ -220,7 +220,7 @@ The thin identity record (the matcher's Patient). Absent evidence is null or emp
 | `names` | list of groups | no | The person's names; one record may carry several. | Refused: a family name is needed | DQ-1, DQ-49, DQ-50 |
 | `names.family` | text | no | The family name. | Refused unless another name has one | DQ-1, DQ-49 |
 | `names.given` | list of text | no | The given names, in order. | None recorded | DQ-49, DQ-50 |
-| `birth_date` | text | no | The birth date. ISO 8601; may be partial (YYYY, YYYY-MM, YYYY-MM-DD). | Not known; it blocks an automatic link | DQ-2, DQ-49 |
+| `birth_date` | text | no | The birth date. ISO 8601; may be partial (YYYY, YYYY-MM, YYYY-MM-DD). | Not known; it blocks an automatic link | DQ-2, DQ-49, DQ-52 |
 | `sex` | `male`, `female`, `other`, `unknown` | no | The administrative sex. `unknown` was recorded as not known; null was not recorded. | Not recorded, which is not the same as unknown | none |
 | `identifiers` | list of groups | no | Numbers that name the person, such as a national health number or a hospital number. | None recorded; it never counts as agreement | DQ-4, DQ-5, DQ-6, DQ-48, DQ-51 |
 | `identifiers.system` | text | yes | Who issued the number, named by a URI where there is one. |  | DQ-6 |
