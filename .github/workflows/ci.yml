@@ -71,7 +71,7 @@ jobs:
             *) from="" ;;
           esac
           if [ -n "$from" ] && git cat-file -e "$from^{commit}" 2>/dev/null; then
-            git diff --name-only "$from" HEAD | tee changed.txt
+            git diff --no-renames --name-only "$from" HEAD | tee changed.txt
             sh scripts/ci-changes.sh < changed.txt | tee -a "$GITHUB_OUTPUT"
           else
             echo "No base commit to compare with ($EVENT): every job runs."

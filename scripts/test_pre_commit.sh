@@ -32,3 +32,36 @@ fi
 test "$(cat called)" = 'run lint'
 grep -q 'pre-commit: failed' log
 echo "ok: a long staged list still runs and enforces UI lint"
+
+# A file moved or deleted out of the UI still runs its lint (RV-64). A real repository, so that git's own rename
+# detection and status filter are what is tested.
+unset $(git rev-parse --local-env-vars) 2>/dev/null || true
+rm bin/git
+git init -q -b main repo
+cd repo
+[ "$(git rev-parse --absolute-git-dir)" = "$(pwd -P)/.git" ] || { echo "not in the throwaway repository" >&2; exit 1; }
+git config user.email test@example.invalid
+git config user.name test
+git config commit.gpgsign false
+mkdir electronic-patient-record-ui-with-svelte
+echo "export const moved = 'the same content in both places';" >electronic-patient-record-ui-with-svelte/moved.ts
+git add electronic-patient-record-ui-with-svelte/moved.ts
+git commit -q -m init
+
+lint_ran_after() { # what
+  rm -f called
+  if PATH="$work/bin:$PATH" bash -o pipefail "$hook" >log 2>&1; then
+    cat log >&2
+    echo "pre-commit did not run UI lint after $1" >&2
+    exit 1
+  fi
+  test "$(cat called)" = 'run lint'
+  echo "ok: $1 still runs UI lint"
+}
+
+git mv electronic-patient-record-ui-with-svelte/moved.ts elsewhere.ts
+lint_ran_after "a move out of the UI"
+git reset -q --hard HEAD
+git rm -q electronic-patient-record-ui-with-svelte/moved.ts
+mkdir -p electronic-patient-record-ui-with-svelte
+lint_ran_after "a deletion in the UI"

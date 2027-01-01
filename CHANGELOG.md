@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A renamed file counts under both names (RV-64)
+
+CI, both git hooks and the local runner list changes with `--no-renames`. The pre-commit hook also counts deletions.
+
+**Not done / not verified** — the workflow line has not run on CI when this was written.
+
 ## 2027-01-01 - Image scanning uses the known-exploited list, and an empty rescan fails (RV-51)
 
 The scan fetches the CISA list and fails without it. A rescan that names no image fails, so the nightly run is red until the repository variable `EPR_RESCAN_IMAGES` is set (CP-7).

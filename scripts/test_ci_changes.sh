@@ -189,6 +189,22 @@ else
   echo "ok: $count files read across projects each run the projects that read them"
 fi
 
+# Every list of changed paths that chooses jobs or gates has both names of a renamed file (RV-64): git's rename
+# detection would list only the new one, and the old path's jobs would be skipped.
+renames="$(grep -nE 'git( -C [^ ]+)? diff [^|)]*--name-only' .github/workflows/*.yml .githooks/pre-commit .githooks/pre-push \
+  scripts/ci-local.sh || true)"
+listed="$(printf '%s\n' "$renames" | grep -c -- 'diff ' || true)"
+missing="$(printf '%s\n' "$renames" | grep -v -- '--no-renames' || true)"
+if [ "$listed" -lt 7 ]; then
+  echo "FAIL: only $listed lists of changed paths found; the scan is broken" >&2
+  fails=$((fails + 1))
+elif [ -n "$missing" ]; then
+  printf 'FAIL: a list of changed paths without --no-renames:\n%s\n' "$missing" >&2
+  fails=$((fails + 1))
+else
+  echo "ok: all $listed lists of changed paths name both sides of a rename"
+fi
+
 if [ "$fails" -ne 0 ]; then
   echo "$fails check(s) failed" >&2
   exit 1

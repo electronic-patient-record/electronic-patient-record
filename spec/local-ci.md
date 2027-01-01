@@ -14,7 +14,8 @@ locally first with GitHub as a second, independent witness, and what that does a
 | 3 | The release build on a version tag (see "Releases" below) | GitHub Actions | `.github/workflows/release.yml` |
 
 The pre-commit hook must select the same checks for a matching path anywhere in the staged list, including
-when the list exceeds a pipe buffer and the shell has `pipefail` enabled. A failed check blocks the commit.
+when the list exceeds a pipe buffer and the shell has `pipefail` enabled. A moved file selects checks under both its
+names, and a deleted file selects them too (RV-64). A failed check blocks the commit.
 
 **Releases (CQ-57).** A tag `vX.Y.Z` stops unless the newest GitHub Actions `ci-ok` check on that commit succeeded.
 `scripts/require-ci-ok.sh` reads every page. An incomplete list or a matching run without a usable start time
@@ -335,6 +336,10 @@ harnesses, hooks, workflows, monitoring or tutorials changed.)
 in `--fast`, the two builds in `--full`. A machine without Xcode, or without a JDK and the Android SDK, shows those gates
 as SKIP with the reason, which fails the run as any skip does. The pre-push hook adds `swift` or `kotlin` when the push
 touches that app, its gate scripts or the Lily pin.
+
+**A renamed file counts under both names (RV-64).** Every list of changed paths, in `ci.yml`, `ci-local.sh` and both
+hooks, uses `git diff --no-renames`: git's rename detection lists only the new name, so a file moved out of a project
+skipped that project's jobs. `scripts/test_ci_changes.sh` fails on a list without the option.
 
 **What a push is compared with.** For a push it is the last commit on the branch whose CI passed, not the commit
 before it: a newer push cancels a run in progress (20% of runs, LC-1), and comparing with the previous commit would

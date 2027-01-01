@@ -6,7 +6,8 @@
 set -eu
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
-staged="$(git diff --cached --name-only --diff-filter=ACMR)"
+# Both names of a moved file, and a deleted one, choose checks (RV-64).
+staged="$(git diff --cached --no-renames --name-only)"
 # grep -q can exit before a pipe is drained. Under pipefail a broken pipe
 # would turn a match into a skipped check.
 has() {

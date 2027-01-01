@@ -80,6 +80,13 @@ check "an unknown remote commit checks everything" "matcher service ui swift kot
 check "two refs at once" "matcher service docs" \
   "$(printf '%s\n' "refs/heads/a $matcher refs/heads/a $docs" "refs/heads/b $service refs/heads/b $ui" | projects)"
 
+# A renamed file counts under both names (RV-64): git's rename detection would list only the new one.
+git mv electronic-patient-record-ui-with-svelte/src/app.ts docs-app.md
+git commit -q -m rename-out-of-ui
+renamed="$(git rev-parse HEAD)"
+check "a file moved out of the UI still checks the UI" "ui docs" "$(echo "refs/heads/main $renamed refs/heads/main $sec_md" | projects)"
+git reset -q --hard "$sec_md"
+
 # Mirror deduplication and delta execution tests (LC-23).
 runs_log="$work/runs.log"
 fake_runner="$work/fake_runner.sh"

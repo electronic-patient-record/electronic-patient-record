@@ -109,6 +109,17 @@ check_contains "dirty service file selects service-fmt" "service-fmt" "$wt_list"
 check_not_contains "dirty service file ignores earlier UI commit" "ui-unit" "$wt_list"
 rm electronic-patient-record-service-with-rust/src/app.rs
 
+# A renamed file counts under both names (RV-64), committed or not: git would otherwise list only the new one.
+before_rename="$(git rev-parse HEAD)"
+git mv electronic-patient-record-ui-with-svelte/src/app.ts moved.md
+staged_list="$(sh scripts/ci-local.sh --changed --list | paste -sd' ' -)"
+check_contains "a staged move out of the UI still selects ui-unit" "ui-unit" "$staged_list"
+git commit -q -m rename-out-of-ui
+last_list="$(sh scripts/ci-local.sh --changed --list | paste -sd' ' -)"
+check_contains "a committed move out of the UI still selects ui-unit (HEAD~1)" "ui-unit" "$last_list"
+base_list="$(sh scripts/ci-local.sh --changed "$before_rename" --list | paste -sd' ' -)"
+check_contains "a committed move out of the UI still selects ui-unit (base)" "ui-unit" "$base_list"
+
 # Fail-fast vs --keep-going in --smoke.
 cat >scripts/gates/matcher-fmt.sh <<'EOF'
 #!/bin/sh

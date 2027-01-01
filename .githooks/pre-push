@@ -28,7 +28,7 @@ while read -r _local_ref local_sha _remote_ref remote_sha; do
   fi
   if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
     changed="$changed
-$(git diff --name-only "$base" "$local_sha")"
+$(git diff --no-renames --name-only "$base" "$local_sha")"
   else
     everything=yes # the remote's commit is not here (fetch first), so check every project
   fi
