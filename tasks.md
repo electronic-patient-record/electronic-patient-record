@@ -2968,7 +2968,7 @@ tracked as QA-15.
 - [x] **AD-49 (Medium, clinical, H-080) — Two people who type the same words still disagree.** Compare the signed-in author as well as the words. **Done 2027-01-01.** `two_authors_with_one_description_are_two_people` failed first. Clinical: it changes what is listed as disputed, so the Clinical Safety Officer should see it.
 - [x] **AD-50 (Medium) — A second entry can be saved after a confirmed repeat.** **Done 2026-12-27** under RV-25, and 2026-12-29 for the access forms. `access-page.test.ts` and the RV-25 tests.
 - [ ] **AD-51 (Medium) — Monthly audit maintenance must not hold up audited requests.** Commit new partitions first, count before locking, set a `lock_timeout`.
-- [ ] **AD-52 (Medium, H-023) — A failed feed health check is unknown, not healthy.** Set the gauge to 0 on an error.
+- [x] **AD-52 (Medium, H-023) — A failed feed health check is unknown, not healthy.** Set the gauge to 0 on an error. **Done 2027-01-01.** `a_check_that_fails_sets_the_gauge_to_unknown` failed first.
 - [x] **AD-53 (Medium) — The emergency sheet prints at once.** Wait about two seconds, then print with "not known". **Done 2026-12-31.** Print no longer waits longer than about two seconds. **Not verified** with a real print dialog.
 - [ ] **AD-54 (Medium) — Correct a declined refusal on the surviving chart.** As AD-39 did for disclosures.
 - [x] **AD-55 (Medium, H-086) — The restore runbook matches the script and the service.** Retired MAC keys, the option name, the table and the field. **Done 2027-01-01.** A new check reproduced all four faults before the fix. **Not verified** by a restore drill on the service's own schema.

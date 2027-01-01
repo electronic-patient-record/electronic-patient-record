@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A feed health check that fails no longer leaves "healthy" behind (AD-52, H-023)
+
+A check that could not read the database returned before it set the gauge, so the last "healthy" stayed and a sender that then stopped raised no feed alert. The gauge is now 0 (unknown), which the existing alert raises after 30 minutes. **Not done / not verified** — tried with a database that does not answer, not with one that answers some queries and not others, and not with a real Prometheus.
+
 ## 2027-01-01 - A disagreement about whether a patient can decide is no longer hidden by matching words (AD-49, H-080)
 
 The service took "who judged" as words alone, so two people who both typed "Ward nurse" counted as one person who changed their mind, and "can" followed by "cannot" was not listed as disputed. One person is now one signed-in author with the same words. **For the Clinical Safety Officer:** this changes what is listed as disputed, in the direction of listing more; one person who words their own name differently the second time is now also more likely to show as two. **Not done / not verified** — with login off every judgement has one author, so the words alone still decide there. Not tried with real accounts.

@@ -354,7 +354,10 @@ pub async fn check(
     zone: &TimeZone,
     t: &Thresholds,
 ) -> Result<(Assessment, bool), StoreError> {
-    let found = facts(db, agent, now).await?;
+    // No judgement is not the last judgement: a gauge left at "healthy" would hide a feed that then stopped (AD-52).
+    let found = facts(db, agent, now).await.inspect_err(|_| {
+        crate::metrics::feed_health(agent, State::Unknown.gauge());
+    })?;
     let judged = assess(now, zone, &found, t);
     crate::metrics::feed_health(agent, judged.state.gauge());
     let before = last_state(db, agent).await?.map(|(s, _)| s);
@@ -605,5 +608,27 @@ mod tests {
             .await
             .unwrap_err();
         assert!(matches!(err, StoreError::Unavailable(_)), "{err:?}");
+    }
+
+    /// AD-52: a check that cannot be made leaves no earlier "healthy" behind.
+    #[tokio::test]
+    async fn a_check_that_fails_sets_the_gauge_to_unknown() {
+        let sender = "mllp:ad52";
+        crate::metrics::feed_health(sender, State::Healthy.gauge());
+        let dead = sqlx::postgres::PgPoolOptions::new()
+            .acquire_timeout(std::time::Duration::from_millis(20))
+            .connect_lazy("postgres://127.0.0.1:1/never")
+            .unwrap();
+        let t = Thresholds::default();
+        assert!(
+            check(&dead, sender, Timestamp::now(), &TimeZone::UTC, &t)
+                .await
+                .is_err()
+        );
+        let text = crate::metrics::render().unwrap();
+        assert!(
+            text.contains("epr_feed_health{sender=\"mllp:ad52\"} 0"),
+            "the gauge still says what it last judged"
+        );
     }
 }
