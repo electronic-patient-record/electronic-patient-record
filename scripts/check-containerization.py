@@ -79,6 +79,16 @@ SIGN_IN = {
     "api": ("EPR_KEYCLOAK_URL", "EPR_KEYCLOAK_REALM", "EPR_KEYCLOAK_AUDIENCES", "EPR_KEYCLOAK_ROLE_MAP",
             "EPR_KEYCLOAK_REQUIRE_VERIFIED_EMAIL"),
 }
+# Settings compose passes that the named source does not mention, because a dependency reads them (axa, and
+# authentication-verifier for Keycloak). Everything else compose passes to our containers must be in the source (RV-68).
+READ_BY_DEPENDENCIES = {"APP_ENV", "PORT", "DB_URL", "DB_ALLOW_INSECURE", "TRUSTED_PROXIES",
+                        "EPR_KEYCLOAK_ROLE_MAP", "EPR_KEYCLOAK_REQUIRE_VERIFIED_EMAIL"}
+# Each of our services, and where its settings are read.
+SETTINGS_SOURCES = {
+    "migrate": "electronic-patient-record-service-with-rust/src",
+    "api": "electronic-patient-record-service-with-rust/src",
+    "ui": "electronic-patient-record-ui-with-svelte/src/env.ts",
+}
 LOOPBACK = ("127.0.0.1", "[::1]")
 INTERPOLATION = re.compile(r"\$\{[A-Za-z_][A-Za-z0-9_]*(?::?-([^{}$]*))?\}")
 
@@ -150,6 +160,19 @@ def service_problems(name, service):
     return problems
 
 
+def unread_settings(services):
+    """Settings passed to one of our containers that nothing in it reads."""
+    problems = []
+    for name, source in SETTINGS_SOURCES.items():
+        path = ROOT / source
+        files = sorted(path.rglob("*.rs")) if path.is_dir() else [path]
+        text = "\n".join(f.read_text(encoding="utf-8") for f in files)
+        for key in services.get(name, {}).get("environment") or {}:
+            if key not in READ_BY_DEPENDENCIES and not re.search(rf"\b{re.escape(key)}\b", text):
+                problems.append(f"{name}: {key} is passed, and nothing in {source} reads it")
+    return problems
+
+
 def compose_problems():
     problems = []
     for stack in COMPOSE_STACKS:
@@ -164,6 +187,7 @@ def compose_problems():
         for service, body in services.items():
             problems.extend(f"{label}: {service}: {p}" for p in service_problems(service, body))
         if stack == ("compose.yaml",):
+            problems.extend(f"{label}: {p}" for p in unread_settings(services))
             problems.extend(f"{label}: no service named {name}" for name in APP_SERVICES if name not in services)
             environment = services.get("api", {}).get("environment") or {}
             problems.extend(f"{label}: api: missing required setting {key}"

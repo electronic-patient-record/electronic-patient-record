@@ -25,6 +25,7 @@ fresh_tree() {
   mkdir -p "$tree"
   (cd "$root" && tar -cf - .containerignore .dockerignore compose.yaml compose.dev.yaml governance containers \
     scripts .github/workflows \
+    electronic-patient-record-service-with-rust/src electronic-patient-record-ui-with-svelte/src/env.ts \
     electronic-patient-record-service-with-rust/Containerfile electronic-patient-record-service-with-rust/compose.test.yaml \
     electronic-patient-record-ui-with-svelte/Containerfile) | (cd "$tree" && tar -xf -)
 }
@@ -86,6 +87,12 @@ weakened "the api without its key file settings" compose.yaml 'del s["api"]["env
 weakened "a test database on every address" electronic-patient-record-service-with-rust/compose.test.yaml 's["postgres"]["ports"] = ["5432:5432"]'
 weakened "an overlay that publishes on every address" compose.dev.yaml 's["postgres"]["ports"] = ["5432:5432"]'
 weakened "an overlay that unlocks the api's root" compose.dev.yaml 's["api"] = {"read_only": False}'
+
+# Compose passes a container only settings that something in it reads (RV-68): the API has no Redis cache and no mail.
+for key in EPR_REDIS_URL SMTP_HOST; do
+  weakened "the api passed $key, which nothing reads" compose.yaml "s[\"api\"][\"environment\"][\"$key\"] = \"x\""
+done
+weakened "the ui passed a setting it does not declare" compose.yaml 's["ui"]["environment"]["EPR_REDIS_URL"] = "x"'
 
 # The compose UI can be given sign-in (RV-52): the settings of both halves reach their containers.
 for key in EPR_OIDC_ISSUER EPR_OIDC_CLIENT_ID EPR_PUBLIC_URL EPR_ENVIRONMENT EPR_ALLOW_INSECURE_COOKIE EPR_TRUST_FORWARDED_PROTO; do

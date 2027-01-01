@@ -22,7 +22,7 @@
 需要帶 Compose 的 Podman(不是 Docker),或 Rust 1.101.0 加 PostgreSQL 19;介面需要 Node 26 和 pnpm。
 
 ```sh
-# API with its database and cache. Login is ON: the API refuses to start without the keys that verify tokens.
+# API with its database. Login is ON: the API refuses to start without the keys that verify tokens.
 POSTGRES_PASSWORD=change-me EPR_PASETO_KEYS_URL=https://auth.example.com/.well-known/paseto-keys \
   podman compose up -d --build --wait
 curl -fsS http://127.0.0.1:1241/_health/live      # use 127.0.0.1: localhost may resolve to ::1 and reach another project
@@ -35,7 +35,7 @@ cd electronic-patient-record-matcher-with-rust && cargo run -- a.json b.json
 ```
 
 - 開發用的 Keycloak,以及 Podman 下獨立的 Postgres 和 Redis:`operations/keycloak/README.md`、`scripts/podman-postgres.sh`、`scripts/podman-redis.sh`、`scripts/keycloak-dev-token.sh`。
-- 設定使用 `EPR_` 字首(`EPR_PASETO_KEYS_URL`、`EPR_KEYCLOAK_URL`、`EPR_REDIS_URL`……);服務的 `AGENTS.md` 和 `compose.yaml` 列出了它們。`electronic-patient-record check` 無需資料庫即可驗證 `axa` 的設定。
+- 設定使用 `EPR_` 字首(`EPR_PASETO_KEYS_URL`、`EPR_KEYCLOAK_URL`……);服務的 `AGENTS.md` 和 `compose.yaml` 列出了它們。`electronic-patient-record check` 無需資料庫即可驗證 `axa` 的設定。
 - 登入是強制的;只有在 `development`、`test` 和 `container-dev` 中才可以關閉。生產環境中關閉登入會被拒絕。
 - API 映象要編譯兩個 FHIR crate,需要約 16 GB 或更多記憶體的 Podman 虛擬機器,否則 `rustc` 會被終止。
 

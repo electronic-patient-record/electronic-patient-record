@@ -76,7 +76,7 @@ For a sandbox integration, start with `GET /fhir/R4/metadata`. Its CapabilitySta
 
 ### Can we self-host and adapt the software?
 
-Yes, for evaluation with synthetic data. The repository supplies a Podman setup for the service, database and cache. You can choose any one of the licences listed by the project, or contact the copyright holder about custom terms. [Local setup](../../README.md#run-the-api-from-a-fresh-clone) · [Licence choices](../../LICENSE.md)
+Yes, for evaluation with synthetic data. The repository supplies a Podman setup for the service and its database. You can choose any one of the licences listed by the project, or contact the copyright holder about custom terms. [Local setup](../../README.md#run-the-api-from-a-fresh-clone) · [Licence choices](../../LICENSE.md)
 
 ### Where do I report a confusing screen, an accessibility issue or a privacy problem?
 

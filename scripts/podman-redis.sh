@@ -1,9 +1,9 @@
 #!/bin/sh
-# Run Redis 7 under Podman, standalone (no compose). It is the API's cache; it holds nothing that cannot be rebuilt,
-# so there is no volume.
+# Run Redis 7 under Podman, standalone (no compose). It is for the UI's shared sessions (EPR_SESSION_REDIS_URL); the
+# API does not use it. Losing it signs people out and nothing more, so there is no volume.
 #
 #   EPR_REDIS_PASSWORD=... sh scripts/podman-redis.sh up
-#   sh scripts/podman-redis.sh url                      print the EPR_REDIS_URL
+#   sh scripts/podman-redis.sh url                      print the URL to give EPR_SESSION_REDIS_URL
 #   sh scripts/podman-redis.sh down
 #
 # Settings (environment): EPR_REDIS_PASSWORD (required for `up`), EPR_REDIS_PORT (default 6379, bound to 127.0.0.1

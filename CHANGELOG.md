@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - The README and compose file no longer claim a cache or a working outbox (RV-68)
+
+The outbox line is dashed, settings nothing reads are gone, and the containerization check fails on one.
+
+**Not done / not verified** — the `redis` service still starts though nothing in the file connects to it.
+
 ## 2027-01-01 - The compose UI is given its sign-in settings (RV-52)
 
 The `ui` and `api` services receive the sign-in settings, and the file says when sign-in cannot work.

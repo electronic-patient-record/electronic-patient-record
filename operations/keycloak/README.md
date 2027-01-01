@@ -91,6 +91,9 @@ EPR_REDIS_PASSWORD=devpw sh scripts/podman-redis.sh up        # Redis 7 on 127.0
 sh scripts/podman-postgres.sh url; sh scripts/podman-redis.sh url
 ```
 
+The API does not use Redis. It is for the UI's shared sessions, through `EPR_SESSION_REDIS_URL` and
+`EPR_SESSION_ENCRYPTION_KEY`.
+
 Ports, names and the database are set by `EPR_PG_*` and `EPR_REDIS_*` (see the scripts' headers); both bind to loopback only.
 `down` removes the container; `destroy` (PostgreSQL) also deletes its data.
 

@@ -29,7 +29,7 @@ Five projects live in one repo:
 Needs Podman with Compose (not Docker), or Rust 1.101.0 plus PostgreSQL 19; Node 26 and pnpm for the UI.
 
 ```sh
-# API with its database and cache. Login is ON: the API refuses to start without the keys that verify tokens.
+# API with its database. Login is ON: the API refuses to start without the keys that verify tokens.
 POSTGRES_PASSWORD=change-me EPR_PASETO_KEYS_URL=https://auth.example.com/.well-known/paseto-keys \
   podman compose up -d --build --wait
 curl -fsS http://127.0.0.1:1241/_health/live      # use 127.0.0.1: localhost may resolve to ::1 and reach another project
@@ -43,7 +43,7 @@ cd electronic-patient-record-matcher-with-rust && cargo run -- a.json b.json
 
 - A development Keycloak, plus standalone Postgres and Redis under Podman: `operations/keycloak/README.md`,
   `scripts/podman-postgres.sh`, `scripts/podman-redis.sh`, `scripts/keycloak-dev-token.sh`.
-- Settings use the `EPR_` prefix (`EPR_PASETO_KEYS_URL`, `EPR_KEYCLOAK_URL`, `EPR_REDIS_URL`, ...); the service's
+- Settings use the `EPR_` prefix (`EPR_PASETO_KEYS_URL`, `EPR_KEYCLOAK_URL`, ...); the service's
   `AGENTS.md` and `compose.yaml` list them. `electronic-patient-record check` validates `axa`'s settings with no database.
 - Login is enforced; it can be off only in `development`, `test` and `container-dev`. Production with login off is refused.
 - The API image compiles two FHIR crates and needs a Podman VM with about 16 GB or more, or `rustc` is killed.

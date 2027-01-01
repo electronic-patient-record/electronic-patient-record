@@ -109,7 +109,7 @@ With login off (development only) there is no subject and the gate stands aside,
 (default `authentication-service`), `EPR_TOKEN_AUDIENCE` (default `electronic-patient-record`), `DB_URL`, `PORT`,
 `EPR_METRICS` (`1` or `true` serves `/metrics`).
 
-Compose still passes `EPR_REDIS_URL`. The API has no Redis cache. The UI can use a shared session store through
+The API has no Redis cache, and Compose passes it no Redis or mail settings (RV-68). The UI can use a shared session store through
 [its own Redis settings](../../electronic-patient-record-ui-with-svelte/spec/index.md).
 
 From `axa` 0.13 (AX-13), the database settings are read by `axa`, not here: `DB_URL`, or `DB_URL_FILE` naming a file that

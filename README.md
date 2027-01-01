@@ -38,7 +38,8 @@ Development only, on `127.0.0.1` only, with made-up people.
 
 ## Run the API from a fresh clone
 
-`compose.yaml` runs the API with its database and cache. Login is enforced, so the API needs the public keys of
+`compose.yaml` runs the API with its database. The API has no cache: the Redis the file also starts is there for
+shared UI sessions, and nothing in the file connects to it yet. Login is enforced, so the API needs the public keys of
 whatever issues your tokens; without them it refuses to start.
 
 ```sh
@@ -52,7 +53,8 @@ Keycloak (development) and standalone PostgreSQL/Redis under Podman: [`operation
 ## How the parts fit
 
 A solid line is built and tested; a dashed line is planned, with nothing built. The detail, and what "built" does not
-cover, is in [`spec/08-architecture.md`](spec/08-architecture.md).
+cover, is in [`spec/08-architecture.md`](spec/08-architecture.md). The outbox relay is built and tested as a mechanism:
+nothing puts an event in it yet, and no real receiver exists.
 
 ```mermaid
 flowchart LR
@@ -95,7 +97,7 @@ flowchart LR
   fhir --> db
   mllp --> db
   audit --> db
-  db --> outbox
+  db -. planned: nothing puts an event in the outbox yet .-> outbox
   outbox -. subscriptions and webhooks .-> others
   api -.-> search
   api -.-> terms

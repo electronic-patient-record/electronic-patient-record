@@ -40,6 +40,8 @@ Maps each requirement in [`index.md`](index.md) to its concrete implementation i
   `postgres`, `redis` and `keycloak` are third-party images and need no more. Every other service, a new one
   included, also needs the read-only root, `cap_drop: [ALL]`, the hardened `/tmp` and a non-root user.
   `scripts/test_containerization.sh` weakens one setting at a time and expects a failure.
+- **No unread settings (RV-68).** Every setting `compose.yaml` passes to the API or the UI must be named in that
+  project's source, or be one a dependency reads.
 - **The `ui` profile can be given sign-in (RV-52).** `compose.yaml` passes the UI its OIDC issuer, client, public
   address and cookie settings, and the API its Keycloak realm, each blank by default; the check requires all of them.
   With none set the profile serves only public pages. The development Keycloak is plain HTTP on the host's loopback

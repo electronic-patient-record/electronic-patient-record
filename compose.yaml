@@ -50,7 +50,6 @@ x-api-environment: &api-environment
   # machine, on a private network with made-up data, so it says so by name. A real deployment must not copy this:
   # it sets `sslmode=verify-full` in DB_URL (governance/production-readiness.md).
   DB_ALLOW_INSECURE: "true"
-  EPR_REDIS_URL: redis://:${EPR_REDIS_PASSWORD:-${POSTGRES_PASSWORD}}@redis:6379/0
   EPR_PASETO_KEYS_URL: ${EPR_PASETO_KEYS_URL:-}
   EPR_PASETO_KEYS: ${EPR_PASETO_KEYS:-}
   EPR_PASETO_KEYS_FILE: ${EPR_PASETO_KEYS_FILE:-}
@@ -94,10 +93,6 @@ x-api-environment: &api-environment
   EPR_TASK_RULES_FILE: ${EPR_TASK_RULES_FILE:-}
   # The deployment's own reasons for a missed appointment (TOML, the shape of missed_reasons.toml); blank is the built-in.
   EPR_MISSED_REASONS_FILE: ${EPR_MISSED_REASONS_FILE:-}
-  SMTP_HOST: ${SMTP_HOST:-localhost}
-  SMTP_PORT: ${SMTP_PORT:-587}
-  SMTP_USER: ${SMTP_USER:-}
-  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
   # Believe X-Forwarded-For only from the UI container (see the network at the end).
   TRUSTED_PROXIES: 10.89.240.250
 
@@ -127,7 +122,8 @@ services:
       retries: 30
       start_period: 5s
 
-  # Redis stays on the private network. The API has no Redis cache. Shared UI sessions require separate settings.
+  # Redis stays on the private network. The API does not use it: it has no cache. It is there for shared UI sessions,
+  # which need settings and a secret mount that this file does not give the UI, so nothing here connects to it.
   redis:
     image: ${EPR_REDIS_IMAGE:-docker.io/library/redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe}
     cpus: 0.5
