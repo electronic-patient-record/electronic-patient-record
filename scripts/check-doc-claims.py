@@ -3,6 +3,9 @@
 
 - The pages that list the paths needing no token name every one in `auth::is_public_path`.
 - A page that counts the alert rules counts what `operations/monitoring/alerts.yml` holds.
+- The backup runbook (AD-55) names only options the drill script has, the tables the drill counts (each created by
+  a migration), response fields the service answers with, and every integrity key setting the service reads, each of
+  which `compose.yaml` passes to the API.
 
 It checks these facts and no others: it is not a review of the pages.
 
@@ -22,12 +25,80 @@ PUBLIC_PATH_PAGES = (
     ("spec/adoption/cyber-resilience-act.md", "| I(2)(j) |"),
 )
 ALERT_COUNT_PAGES = ("docs/reliability/index.md",)
+RUNBOOK = "operations/backup/README.md"
+DRILL = "scripts/backup-restore-drill.sh"
+MIGRATIONS = "electronic-patient-record-service-with-rust/migrations"
+CHAIN = "electronic-patient-record-service-with-rust/src/audit.rs"
+VERIFY_ROUTE = "electronic-patient-record-service-with-rust/src/controllers/audit.rs"
+COMPOSE = "compose.yaml"
+# Options in the runbook that belong to podman, pg_dump or pg_restore, not to the drill script.
+OTHER_TOOLS = {"--profile", "--rm", "--name", "--wait", "--format", "--exit-on-error"}
+# What the crate appends to the `EPR_` prefix for each variable the service can read.
+KEY_VARIABLES = {
+    "key_env": "EPR_INTEGRITY_MAC_KEY",
+    "key_file_env": "EPR_INTEGRITY_MAC_KEY_FILE",
+    "key_id_env": "EPR_INTEGRITY_MAC_KEY_ID",
+    "retired_keys_env": "EPR_INTEGRITY_MAC_KEYS_RETIRED",
+}
 
 
 def public_paths(root):
     text = (root / AUTH).read_text(encoding="utf-8")
     body = re.search(r"fn is_public_path\([^)]*\) -> bool \{\s*matches!\(\s*path,(.*?)\)\s*\}", text, re.S)
     return re.findall(r'"([^"]+)"', body.group(1)) if body else []
+
+
+def section(text, title):
+    match = re.search(rf"^## {re.escape(title)}$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return match.group(1) if match else ""
+
+
+def runbook_problems(root):
+    def read(name):
+        return (root / name).read_text(encoding="utf-8")
+
+    found = []
+    text, drill = read(RUNBOOK), read(DRILL)
+
+    usage = re.search(r"^usage\(\) \{(.*?)^\}", drill, re.M | re.S)
+    options = set(re.findall(r"(?<![\w-])--[a-z][a-z-]*", usage.group(1))) if usage else set()
+    if not options:
+        return [f"{DRILL}: its options were not found; the check is broken"]
+    for option in sorted(set(re.findall(r"(?<![\w-])--[a-z][a-z-]*", text)) - options - OTHER_TOOLS):
+        found.append(f"{RUNBOOK}: names an option {DRILL} does not have: {option}")
+
+    loop = re.search(r"^for tbl in (.+); do$", drill, re.M)
+    counted = set(loop.group(1).split()) if loop else set()
+    if not counted:
+        return [f"{DRILL}: the tables it counts were not found; the check is broken"]
+    rows = re.search(r"^\d+\. Row counts match(.*)$", text, re.M)
+    named = set(re.findall(r"`([a-z][a-z_]+)`", rows.group(1))) if rows else set()
+    if named != counted:
+        found.append(f"{RUNBOOK}: the row counts name {sorted(named)}, the drill counts {sorted(counted)}")
+    sql = "\n".join(p.read_text(encoding="utf-8") for p in sorted((root / MIGRATIONS).glob("*.sql")))
+    for table in sorted(counted | named):
+        if not re.search(rf"^\s*CREATE TABLE (IF NOT EXISTS )?{table}\b", sql, re.M | re.I):
+            found.append(f"{RUNBOOK}: no migration creates the table {table}")
+
+    route = read(VERIFY_ROUTE)
+    fields = re.findall(r'"([a-z_]+)": true', text)
+    if not fields:
+        found.append(f"{RUNBOOK}: names no field of the verification answer")
+    for field in fields:
+        if f'"{field}":' not in route:
+            found.append(f"{RUNBOOK}: the service answers no field \"{field}\"")
+
+    read_by_service = re.findall(r"settings\.get\(&KEY_CONFIG\.(\w+)\(\)\)", read(CHAIN))
+    if not read_by_service:
+        return [*found, f"{CHAIN}: the integrity key settings were not found; the check is broken"]
+    secrets = section(text, "What must be backed up alongside PostgreSQL")
+    compose = read(COMPOSE)
+    for name in (KEY_VARIABLES[call] for call in read_by_service):
+        if f"`{name}`" not in secrets:
+            found.append(f"{RUNBOOK}: the service reads {name}; the list of secrets leaves it out")
+        if not re.search(rf"^\s+{name}:", compose, re.M):
+            found.append(f"{COMPOSE}: does not pass {name} to the API")
+    return found
 
 
 def problems(root):
@@ -51,7 +122,7 @@ def problems(root):
         if not counts:
             found.append(f"{page}: no count of rules found; the check expects 'N rules'")
         found.extend(f"{page}: says {n} rules, {ALERTS} has {rules}" for n in counts if int(n) != rules)
-    return found
+    return found + runbook_problems(root)
 
 
 def main():

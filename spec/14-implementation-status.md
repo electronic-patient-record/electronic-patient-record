@@ -106,7 +106,7 @@ no network, database or compilation; counts are source lines, not test runs):
 | MB | 0 | 5 |
 | MN | 2 | 4 |
 | CP | 5 | 3 |
-| AD | 5 | 14 |
-| **Total** | **426** | **555** |
+| AD | 6 | 13 |
+| **Total** | **427** | **554** |
 
 <!-- generated:end -->

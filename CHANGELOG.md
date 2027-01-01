@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - The restore runbook matches the drill script and the service (AD-55)
+
+It names the right options, tables and field, and lists the key file and retired keys. `compose.yaml` passes the retired keys.
+
+**Not done / not verified** — changing the integrity key does not work (task RV-73), and no restore was run from the runbook.
+
 ## 2027-01-01 - The security, reliability and compatibility pages agree with the code (RV-69)
 
 They list every public path, the backup runbook, the alert rules and image scanning. A `docs-claims` gate checks the paths and the rule count.

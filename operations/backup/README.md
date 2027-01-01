@@ -14,7 +14,8 @@
 
 1. **PostgreSQL cluster** (base backups + WAL archive, or logical `pg_dump --format=custom` for a drill).
 2. **External secrets in the deployment secret store** (never stored inside the database or container image):
-   - `EPR_INTEGRITY_MAC_KEY` (required to verify existing audit chain MACs after restore; losing it prevents verifying historical audit anchors);
+   - `EPR_INTEGRITY_MAC_KEY`, or the file `EPR_INTEGRITY_MAC_KEY_FILE` names (required to verify existing audit chain MACs after restore; losing it prevents verifying historical audit anchors);
+   - `EPR_INTEGRITY_MAC_KEYS_RETIRED`, if set (the older keys, `id:hex` separated by commas). **Do not change the integrity key.** The service gives every key the same id (it does not read `EPR_INTEGRITY_MAC_KEY_ID`), so after a change the rows written under the old key read as broken, even with it listed here (found by reading `src/audit.rs`; a key change has not been tried);
    - `EPR_CURSOR_KEY` (rotating on restore is safe — active pagination cursors return `400` and callers re-query);
    - Keycloak realm export / IdP configuration and client secrets;
    - TLS certificates / trust bundles for database, API, UI, and MLLP ingress.
@@ -59,7 +60,7 @@ podman run --rm -d --name epr-restore-scratch \
   -e POSTGRES_USER=epr -e POSTGRES_PASSWORD=epr -e POSTGRES_DB=epr_restore \
   docker.io/library/postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
 
-# 2. Run the dump, restore, row-count parity check, and audit_events trigger check
+# 2. Dump, restore, and compare every table's rows and every sequence, trigger and function
 sh scripts/backup-restore-drill.sh \
   --source-url "postgres://epr:epr@127.0.0.1:5432/electronic_patient_record" \
   --target-url "postgres://epr:epr@127.0.0.1:5544/epr_restore"
@@ -67,7 +68,8 @@ sh scripts/backup-restore-drill.sh \
 # 3. Point a scratch API instance (with the matching EPR_INTEGRITY_MAC_KEY) at the restored DB
 #    and verify the audit hash chain:
 #    GET http://127.0.0.1:<port>/api/audit/verify
-#    (or pass --verify-api-url and --verify-token directly to backup-restore-drill.sh)
+#    Or add --service-binary PATH (and --verify-token TOKEN, an auditor's bearer token) to step 2: the script then
+#    starts that service on the restored database, with the environment you run it in, and does this step itself.
 
 # 4. Tear down the scratch container when finished
 podman rm -f epr-restore-scratch
@@ -78,9 +80,9 @@ podman rm -f epr-restore-scratch
 A restore is not complete until every check below passes and is recorded by both the operator and a witness:
 
 1. `_sqlx_migrations` matches the deployed binary's migration set.
-2. Row counts match source snapshots for `patient_versions`, `result_versions`, `result_signoffs`, `outbox_events`, and `audit_events` (zero missing clinical rows).
+2. Row counts match source snapshots for `patient_versions`, `result_versions`, `result_signoffs`, `axa_outbox_events`, `axa_outbox_owed`, and `audit_events` (zero missing clinical rows).
 3. Non-internal triggers on `audit_events` are present (`UPDATE` / `DELETE` still fail at the database level).
-4. `GET /api/audit/verify` returns `200 OK` with `"ok": true` using the deployment's `EPR_INTEGRITY_MAC_KEY`.
+4. `GET /api/audit/verify` returns `200 OK` with `"intact": true` and `"keyed": true` using the deployment's `EPR_INTEGRITY_MAC_KEY`.
 5. Measured restore elapsed time is compared against the 4-hour RTO target and any bottleneck is logged.
 
 ## Witnessed restore record template
@@ -101,6 +103,6 @@ Save each drill's stdout from `scripts/backup-restore-drill.sh` with the fields 
 
 ## Not done / Not verified
 
-- `scripts/backup-restore-drill.sh` has been syntax-checked and dry-run tested offline (`sh scripts/test_backup_restore_drill.sh`), but has **not** been executed against a live PostgreSQL 18 instance here.
+- `scripts/test_backup_restore_drill.sh` runs `scripts/backup-restore-drill.sh` on a throwaway PostgreSQL 19, where one is installed, with a few made-up tables. The drill has **not** been run here on a database with the service's own schema and data, from a PostgreSQL 18 source, or with `--service-binary`.
 - Continuous WAL archiving (`archive_mode=on`, `archive_timeout=300`) and PITR recovery are deployment-infrastructure responsibilities and are not provisioned by `compose.yaml`.
 - No restore has been witnessed on a real deployment.

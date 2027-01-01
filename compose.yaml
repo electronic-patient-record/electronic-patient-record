@@ -58,6 +58,8 @@ x-api-environment: &api-environment
   # In production, prefer secret mounts (`*_FILE`) over inline env vars.
   EPR_INTEGRITY_MAC_KEY: ${EPR_INTEGRITY_MAC_KEY:-}
   EPR_INTEGRITY_MAC_KEY_FILE: ${EPR_INTEGRITY_MAC_KEY_FILE:-}
+  # Keys the chain was written with before (id:hex, comma-separated), so that their rows can still be checked.
+  EPR_INTEGRITY_MAC_KEYS_RETIRED: ${EPR_INTEGRITY_MAC_KEYS_RETIRED:-}
   EPR_CURSOR_KEY: ${EPR_CURSOR_KEY:-}
   EPR_CURSOR_KEY_FILE: ${EPR_CURSOR_KEY_FILE:-}
   # Keycloak access tokens, which the UI's sign-in sends (operations/keycloak/README.md). Blank URL: off.
