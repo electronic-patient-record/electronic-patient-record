@@ -1761,6 +1761,26 @@ fn a_tls_setting_that_cannot_be_used_stops_the_start() {
         config(vec![]).unwrap().unwrap().tls.is_none(),
         "no TLS unless asked"
     );
+    // RV-53, H-021: the start says what the port lacks, and says nothing only when both ends are proved.
+    let lacks = |pairs: Vec<(&str, &str)>| config(pairs).unwrap().unwrap().port_lacks();
+    let server = || {
+        vec![
+            ("EPR_MLLP_TLS_CERT_FILE", cert.as_str()),
+            ("EPR_MLLP_TLS_KEY_FILE", key.as_str()),
+        ]
+    };
+    assert_eq!(
+        lacks(vec![]),
+        Some("it has no authentication or encryption")
+    );
+    assert_eq!(
+        lacks(server()),
+        Some("it is encrypted and does not authenticate senders")
+    );
+    assert_eq!(
+        lacks([server(), vec![("EPR_MLLP_TLS_CLIENT_CA_FILE", ca.as_str())]].concat()),
+        None
+    );
     assert!(
         config(vec![
             ("EPR_MLLP_TLS_CERT_FILE", &cert),

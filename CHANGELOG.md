@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - The MLLP warning and four hazard residuals say what is true (RV-53, H-002, H-012, H-016, H-021)
+
+The start logged that the MLLP port had no authentication or encryption even with mutual TLS on. It now says what the port lacks, and logs no warning when senders must hold a certificate. The residuals of H-002, H-012 and H-016 still said that there was no merge, no HL7 listener and no photo. The text is corrected; no status is changed. **Not done / not verified** — the log lines were not read from a running service, and no Clinical Safety Officer has reviewed the new text.
+
 ## 2027-01-01 - Keys that could not be fetched at start are fetched later (RV-49, H-008)
 
 The key set was fetched once. If the key service was down then, every token was refused until a restart, and `/_dependencies` said nothing once the service was listening again. The API now asks again every 5 seconds while it holds no key and every 5 minutes after, and reports the key set as degraded while it holds none. **Not done / not verified** — withdrawing the last key takes a restart, as an empty set is never taken. Not tried against a real key service.

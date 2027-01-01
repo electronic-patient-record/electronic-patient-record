@@ -52,7 +52,7 @@ For this project, three terms matter. Availability is whether clinicians can rea
 - Nothing here deploys the monitoring or the alert rules, and there is no on-call; without a deployer's own, the first signal of a failure is a user.
 - Hazard-relevant: an outage leaves a clinician without allergy data. Logged as H-102 (open, 2026-12-13); the draft procedure does not reduce it, only the downtime snapshot (CA-7) would.
 - Replica behaviour is untried: per-process limits, jobs and sessions.
-- MLLP (HL7 v2) has no authentication or encryption, and a partner feed failing is only partly visible (refusal queue has no owner named).
+- MLLP (HL7 v2) is encrypted and authenticates senders only where TLS and a client certificate authority are configured, and a partner feed failing is only partly visible (refusal queue has no owner named).
 - Dependency on Keycloak and Redis availability is not stated anywhere.
 
 ## Ideas

@@ -290,11 +290,19 @@ impl App {
                 .map_err(|e| {
                     Error::Message(format!("cannot listen for MLLP on {}: {e}", config.bind))
                 })?;
-            tracing::warn!(
-                bind = %config.bind,
-                agent = %config.agent,
-                "MLLP listener is ON: it has no authentication or encryption"
-            );
+            match config.port_lacks() {
+                Some(lacks) => tracing::warn!(
+                    bind = %config.bind,
+                    agent = %config.agent,
+                    lacks,
+                    "MLLP listener is ON"
+                ),
+                None => tracing::info!(
+                    bind = %config.bind,
+                    agent = %config.agent,
+                    "MLLP listener is ON: TLS, and senders hold a client certificate"
+                ),
+            }
             // The feed's health is judged every minute while it listens (IH-8). A bad threshold stops the start.
             let thresholds = crate::feed_health::Thresholds::from_env().map_err(Error::Message)?;
             let runtime = Runtime::current();

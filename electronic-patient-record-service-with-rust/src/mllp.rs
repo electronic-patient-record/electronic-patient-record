@@ -164,6 +164,8 @@ pub struct Config {
     pub kept_answer: KeptAnswer,
     /// TLS, when configured: then the port speaks nothing else (IH-10).
     pub tls: Option<Arc<rustls::ServerConfig>>,
+    /// Whether a sender must hold a certificate from `EPR_MLLP_TLS_CLIENT_CA_FILE`.
+    pub client_certificates: bool,
     /// The names a client certificate must be valid for, one of them (`EPR_MLLP_TLS_CLIENT_NAMES`); empty checks none.
     pub client_names: Vec<String>,
     /// The processing id this deployment takes (`EPR_MLLP_PROCESSING_ID`: `P`, `T` or `D`), or any when unset (IH-2).
@@ -250,6 +252,16 @@ fn count_key_exchange(connection: &rustls::ServerConnection, peer: SocketAddr) {
 }
 
 impl Config {
+    /// What the port lacks, as the start says it, or `None` when it is encrypted and senders are authenticated.
+    #[must_use]
+    pub fn port_lacks(&self) -> Option<&'static str> {
+        match (&self.tls, self.client_certificates) {
+            (None, _) => Some("it has no authentication or encryption"),
+            (Some(_), false) => Some("it is encrypted and does not authenticate senders"),
+            (Some(_), true) => None,
+        }
+    }
+
     /// A listener for tests and local use: loopback, the default limits.
     #[must_use]
     pub fn local(bind: SocketAddr) -> Config {
@@ -261,6 +273,7 @@ impl Config {
             max_frame: MAX_FRAME,
             kept_answer: KeptAnswer::Reject,
             tls: None,
+            client_certificates: false,
             client_names: Vec::new(),
             processing_id: None,
             rules: SenderRules::default(),
@@ -299,7 +312,7 @@ impl Config {
             set("EPR_MLLP_ALLOW_REMOTE").is_some_and(|v| v.eq_ignore_ascii_case("true"));
         if !is_loopback(bind.ip()) && !allow_remote {
             return Err(format!(
-                "EPR_MLLP_BIND {bind} is not a loopback address. MLLP has no authentication or encryption: \
+                "EPR_MLLP_BIND {bind} is not a loopback address. MLLP has no authentication or encryption of its own: \
                  set EPR_MLLP_ALLOW_REMOTE=true only behind a TLS terminator or a private network"
             ));
         }
@@ -427,6 +440,7 @@ impl Config {
             agent,
             kept_answer,
             tls,
+            client_certificates: set("EPR_MLLP_TLS_CLIENT_CA_FILE").is_some(),
             client_names,
             processing_id,
             rules,
