@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - Image scanning uses the known-exploited list, and an empty rescan fails (RV-51)
+
+The scan fetches the CISA list and fails without it. A rescan that names no image fails, so the nightly run is red until the repository variable `EPR_RESCAN_IMAGES` is set (CP-7).
+
+**Not done / not verified** — neither the release scan nor the nightly rescan has run on CI with this change.
+
 ## 2027-01-01 - The compose hardening check reads each service (RV-50)
 
 It now parses every compose file and checks limits, privileges, ports and settings service by service. It used to pass with the hardening removed.

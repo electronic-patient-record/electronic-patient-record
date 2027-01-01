@@ -1,6 +1,7 @@
 #!/bin/sh
 # Rescan released container images by digest even when application code has not changed.
-# Default targets are the latest release images named in EPR_RESCAN_IMAGES (space-separated).
+# Default targets are the latest release images named in EPR_RESCAN_IMAGES (space-separated). A rescan that names no
+# image fails: a green job that scanned nothing reads as a clean one (RV-51). The repository variable is task CP-7.
 #
 # Usage:
 #   EPR_RESCAN_IMAGES="ghcr.io/org/repo@sha256:... ghcr.io/org/repo-ui@sha256:..." \
@@ -9,11 +10,6 @@ set -eu
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 images="${EPR_RESCAN_IMAGES:-}"
-if [ -z "$images" ]; then
-  echo "rescan-released-images: EPR_RESCAN_IMAGES is empty; nothing to rescan"
-  exit 0
-fi
-
 out_dir="${EPR_RESCAN_OUT:-$root/target/rescan}"
 mkdir -p "$out_dir"
 fails=0
@@ -28,6 +24,10 @@ for ref in $images; do
   fi
 done
 
+if [ "$idx" -eq 0 ]; then
+  echo "rescan-released-images: EPR_RESCAN_IMAGES names no image, so nothing was rescanned (CP-7)" >&2
+  exit 1
+fi
 if [ "$fails" -ne 0 ]; then
   echo "rescan-released-images: $fails image(s) failed policy checks" >&2
   exit 1

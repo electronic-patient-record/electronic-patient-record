@@ -2915,7 +2915,7 @@ RV-54. Hazard ids are the ones a task touches; no hazard row is changed until it
 - [ ] **RV-48 (P1, S, clinical, H-043) — One key, one write, when roles change.** Key on the token subject; keep the roles and scopes beside the answer and refuse the replay if they have narrowed.
 - [ ] **RV-49 (P1, S) — Load PASETO keys after start, and say when there are none.** Use a reloading verifier; `/_dependencies` shows the key set as degraded with no usable key.
 - [x] **RV-50 (P1, S) — A compose hardening check that can fail.** Parse `compose.yaml` and check each service. The mutations in the audit must exit 1. **Done 2027-01-01.** The check parses the compose files, and the audit's mutations now fail.
-- [ ] **RV-51 (P1, S) — Image scanning does what it says.** Pass the known-exploited list to the scan and fail when it is missing; a scheduled rescan with no images fails (CP-7).
+- [x] **RV-51 (P1, S) — Image scanning does what it says.** Pass the known-exploited list to the scan and fail when it is missing; a scheduled rescan with no images fails (CP-7). **Done 2027-01-01.** A local run with the real list blocked a listed vulnerability. **Not verified** in a release or nightly run.
 - [ ] **RV-52 (P1, S) — A compose UI that can sign in, or says it cannot.** Pass the OIDC and public address settings to the `ui` service.
 - [ ] **RV-53 (P1, S) — Correct the hazard residuals and the MLLP warning.** The text of H-002, H-012, H-016 and H-021, never their status; the start-up line follows the TLS settings.
 - [ ] **RV-54 (P1, S) — No audit finding without a task.** A check that every finding id in `docs/audits/` is named in `tasks.md`.

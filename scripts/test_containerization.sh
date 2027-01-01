@@ -124,6 +124,53 @@ printf 'id,image,reason,owner,mitigation,expires\nCVE-2026-0001,test:1,too long,
 check "exception over 190 days fails" 1 \
   python3 "$root/scripts/check-vuln-scan.py" "$work/fixable-high.json" --image test:1 --exceptions "$work/exc-long.csv" --today 2026-12-26
 
+# --- scan-image.sh: the known-exploited list reaches the check, and its absence fails (RV-51) ---
+# A trivy that writes the report we give it, and a curl that serves the list we give it: no network.
+bin="$work/bin"
+mkdir -p "$bin"
+cat >"$bin/trivy" <<'SH'
+#!/bin/sh
+[ "$1" = "--version" ] && { echo "Version: 0.77.0"; exit 0; }
+while [ "$#" -gt 0 ]; do
+  [ "$1" = "--output" ] && cp "$FAKE_REPORT" "$2"
+  shift
+done
+SH
+cat >"$bin/curl" <<'SH'
+#!/bin/sh
+[ -n "${FAKE_KEV:-}" ] || exit 22
+while [ "$#" -gt 0 ]; do
+  [ "$1" = "-o" ] && cp "$FAKE_KEV" "$2"
+  shift
+done
+SH
+chmod +x "$bin/trivy" "$bin/curl"
+printf '{"vulnerabilities":[{"cveID":"CVE-2026-9999"}]}\n' >"$work/kev-other.json"
+printf '{"vulnerabilities":[]}\n' >"$work/kev-empty.json"
+printf '<html>Access Denied</html>\n' >"$work/kev-page.json"
+
+scan() { # <report> <list curl serves, or ""> [EPR_KEV_FILE]
+  env PATH="$bin:$PATH" FAKE_REPORT="$1" FAKE_KEV="$2" EPR_KEV_FILE="${3:-}" \
+    sh "$root/scripts/scan-image.sh" example.invalid/image:1
+}
+
+check "a listed, unfixed CRITICAL blocks the scan" 1 scan "$work/unfixed-crit.json" "$work/kev.json"
+check "a listed one blocks with the list given as a file" 1 scan "$work/unfixed-crit.json" "" "$work/kev.json"
+check "an unlisted one does not" 0 scan "$work/unfixed-crit.json" "$work/kev-other.json"
+check "a list that cannot be fetched fails the scan" 1 scan "$work/clean.json" ""
+check "an empty list fails the scan" 1 scan "$work/clean.json" "$work/kev-empty.json"
+check "a page instead of the list fails the scan" 1 scan "$work/clean.json" "$work/kev-page.json"
+check "a list file that is not there fails the scan" 1 scan "$work/clean.json" "$work/kev-other.json" "$work/absent.json"
+
+rescan() { # <EPR_RESCAN_IMAGES>
+  env PATH="$bin:$PATH" FAKE_REPORT="$work/clean.json" FAKE_KEV="$work/kev-other.json" EPR_KEV_FILE="" \
+    EPR_RESCAN_IMAGES="$1" EPR_RESCAN_OUT="$work/rescan" sh "$root/scripts/rescan-released-images.sh"
+}
+
+check "a rescan with no images fails" 1 rescan ""
+check "a rescan with only blanks fails" 1 rescan "  "
+check "a rescan of a clean image passes" 0 rescan example.invalid/image@sha256:0
+
 # --- release-bundle.sh sign/verify/provenance ---
 digest="sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 wrong="sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"

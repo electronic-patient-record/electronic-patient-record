@@ -55,6 +55,11 @@ Maps each requirement in [`index.md`](index.md) to its concrete implementation i
   retained without `rpm`/`dnf` binaries so Trivy `0.77.0` natively scans OS packages (`family="alma" version="10.3"`),
   and the API binary is built with `cargo-auditable` `0.7.8` so Trivy's `[rustbinary]` scanner checks compiled-in
   crates directly inside the image. Scheduled rescans run via `scripts/rescan-released-images.sh` and CI `rescan` job.
+- **Known-exploited list (RV-51).** `scan-image.sh` fetches the CISA list for each scan, from cisa.gov or CISA's GitHub
+  mirror (`EPR_KEV_FILE` names a copy, offline), and passes it to the check. A missing, unreadable or empty list fails
+  the scan.
+- **A rescan of nothing fails (RV-51).** With no image in `EPR_RESCAN_IMAGES` the `rescan` job fails. The repository
+  variable is not set yet (task CP-7), so the scheduled run fails until it is.
 - **Portable OCI release bundles**: `scripts/release-bundle.sh` produces OCI archives, SLSA v1 provenance JSON, and
   independently controlled OpenSSH Ed25519 signatures (`epr-oci-release` namespace) verified offline before load.
 - **Automated digest checks**: `scripts/update-container-digests.py` and `.github/dependabot.yml` (including

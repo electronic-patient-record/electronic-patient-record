@@ -6,7 +6,7 @@ Rules (spec/containerization-with-podman):
    (`--require-packages`), so a misconfigured scan never reads as "zero vulnerabilities".
 2. Block any fixable HIGH or CRITICAL vulnerability (`FixedVersion` non-empty).
 3. Block any known exploited vulnerability (KEV), from `--kev <json>` (CISA-style
-   `{"vulnerabilities": [{"cveID": "..."}]}`) or Trivy annotations mentioning KEV.
+   `{"vulnerabilities": [{"cveID": "..."}]}`). A list that is named and is missing, unreadable or empty fails.
 4. Exceptions in `governance/container-vulnerability-exceptions.csv` must have non-empty
    `id,image,reason,owner,mitigation,expires` and `expires` must be a valid future ISO date
    at most 190 days from today.
@@ -138,7 +138,14 @@ def main():
 
     with open(args.report, encoding="utf-8") as fh:
         report = json.load(fh)
-    kev_ids = load_kev(args.kev)
+    try:
+        kev_ids = load_kev(args.kev)
+    except (OSError, ValueError) as err:
+        print(f"check-vuln-scan: the known-exploited list cannot be read: {err}", file=sys.stderr)
+        return 1
+    if args.kev is not None and not kev_ids:
+        print("check-vuln-scan: the known-exploited list is empty", file=sys.stderr)
+        return 1
 
     ok, blocking, review = check_report(
         report,
