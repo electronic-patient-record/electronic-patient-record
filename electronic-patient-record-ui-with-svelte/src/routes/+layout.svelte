@@ -42,6 +42,7 @@
     idleWarning,
     lastActivityAt,
     noteActivity,
+    noteSignOut,
     shareActivity,
   } from "#lib/idle.js";
   import { ThemePicker } from "@lilydesignsystem/svelte-theme-picker";
@@ -197,8 +198,21 @@
     return shareActivity(
       new BroadcastChannel("epr-activity"),
       () => untrack(() => minutesLeft) === 0,
+      // Another tab signed out (AD-47): take this page away, whatever it shows.
+      () => leave(() => location.replace(localizePath("/", locale))),
     );
   });
+  // What is on the screen goes at once, before the next page has arrived.
+  function leave(go: () => void) {
+    document.body.hidden = true;
+    go();
+  }
+  // A page the browser brings back from its back/forward cache may be from a session that has ended (AD-47): load it
+  // again, which asks the server who is signed in.
+  function broughtBack(event: PageTransitionEvent) {
+    if (event.persisted && page.data.signIn?.enabled)
+      leave(() => location.reload());
+  }
   async function staySignedIn() {
     stayFailed = false;
     const res = await fetch("/auth/keepalive", {
@@ -226,6 +240,8 @@
     document.documentElement.setAttribute("data-hydrated", "");
   });
 </script>
+
+<svelte:window onpageshow={broughtBack} />
 
 <a class="skip" href="#main">{TEXT.skip}</a>
 <header class="site">
@@ -307,7 +323,12 @@
   </form>
   {#if page.data.signIn?.enabled}
     {#if page.data.signIn.name}
-      <form method="POST" action="/auth/logout" class="account">
+      <form
+        method="POST"
+        action="/auth/logout"
+        class="account"
+        onsubmit={noteSignOut}
+      >
         <span>{TEXT.signedInAs} {page.data.signIn.name}</span>
         <button type="submit">{TEXT.signOut}</button>
       </form>

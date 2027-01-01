@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - The clinician UI leaves nothing of a record in the browser after sign-out (AD-47)
+
+Pages and proxied answers are not stored, sign-out clears the browser cache for the site and takes the record off the other tabs, and a page restored from the back/forward cache loads again. Confidentiality; H-025. **Not done / not verified** — checked in Chromium against a development Keycloak on loopback, not in Firefox, WebKit or a phone browser, nor behind a TLS proxy; without script only the headers act; a page restored by Back loses what was typed and not saved, as does another tab when one signs out; a session that ends by itself does not yet tell the other tabs.
+
 ## 2027-01-01 - The offline release check is tied to the archive; key withdrawal is tested (RV-71)
 
 The two points withheld from the 31 December audit. `release-bundle.sh load-and-smoke` checked the signature against a digest but did not check that the archive was the image of that digest; it now does, every blob included, and `archive` refuses to make one that is not. No release signing key exists yet, so no published release depended on it. A PASETO key taken out of the published set is dropped at the next fetch (already so since RV-49, now tested), and the runbook says when a restart is still needed. **Not done / not verified** — tried with test archives and one single-platform Podman archive, not with `skopeo` or a real release; a `podman save` archive can differ in digest from the registry image and is then refused; the leaked-key runbook was not rehearsed.

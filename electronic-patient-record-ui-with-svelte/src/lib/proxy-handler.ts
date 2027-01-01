@@ -12,7 +12,11 @@ import {
   versionHeader,
 } from "./proxy.js";
 import { nextPath } from "./next-link.js";
-import { isHttps, sessionCookieAllowed } from "./security-headers.js";
+import {
+  isHttps,
+  NOT_STORED,
+  sessionCookieAllowed,
+} from "./security-headers.js";
 
 /** How long the API may take to answer before the proxy gives up with a 504. */
 export const UPSTREAM_TIMEOUT_MS = 30_000;
@@ -140,10 +144,11 @@ export function createProxyHandler(deps: ProxyDeps): RequestHandler {
         ...(next ? { link: `<${next}>; rel="next"` } : {}),
         "content-type":
           upstream.headers.get("content-type") ?? "application/json",
-        // What an image response needs to stay private and unsniffed.
+        // Whatever the API said: nothing from the record is kept by the browser (AD-47).
+        "cache-control": NOT_STORED,
+        // What an image response needs to stay unsniffed.
         ...Object.fromEntries(
           [
-            "cache-control",
             "x-content-type-options",
             "etag",
             "content-disposition",

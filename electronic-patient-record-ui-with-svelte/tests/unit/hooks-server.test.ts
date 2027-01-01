@@ -226,3 +226,16 @@ describe("hooks.server (CQ-35)", () => {
     expect(await i.run()).toBe(frozen);
   });
 });
+
+describe("what a browser may keep (AD-47)", () => {
+  it("stores no page, and leaves a route's own cache rule", async () => {
+    const page = input("/en-001/patients");
+    const res = await page.run();
+    expect(res.headers.get("cache-control")).toBe("private, no-store");
+    const own = input("/en-001/patients");
+    own.resolve.mockResolvedValueOnce(
+      new Response("ok", { headers: { "cache-control": "no-cache" } }),
+    );
+    expect((await own.run()).headers.get("cache-control")).toBe("no-cache");
+  });
+});

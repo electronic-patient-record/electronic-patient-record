@@ -28,6 +28,9 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
   "Cross-Origin-Resource-Policy": "same-origin",
 };
 
+/** Every page and every proxied answer: nothing from the record is kept by the browser (AD-47). */
+export const NOT_STORED = "private, no-store";
+
 /** Browsers ignore HSTS over plain HTTP; sending it there is wrong. */
 export const HSTS_VALUE = "max-age=31536000; includeSubDomains";
 

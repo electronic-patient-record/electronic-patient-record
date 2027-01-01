@@ -8,6 +8,7 @@ export const WARN_SECONDS = 120;
 
 let lastActivity = Date.now();
 let tell: ((at: number) => void) | null = null;
+let tellOut: (() => void) | null = null;
 
 /** Record that a request which counts as activity was just made. */
 export function noteActivity(now = Date.now()): void {
@@ -15,11 +16,19 @@ export function noteActivity(now = Date.now()): void {
   tell?.(now);
 }
 
-/** What a tab needs to hear the others and be heard: a `BroadcastChannel`. Only a time is sent, and nothing is kept. */
+/** Sent to the other tabs when this one signs out (AD-47). */
+const SIGNED_OUT = "signed-out";
+
+/** What a tab needs to hear the others and be heard: a `BroadcastChannel`. A time or a sign-out is sent; nothing is kept. */
 export interface ActivityChannel {
-  postMessage(at: number): void;
+  postMessage(message: number | typeof SIGNED_OUT): void;
   onmessage: ((event: MessageEvent) => void) | null;
   close(): void;
+}
+
+/** Tell the other tabs that this one is signing out. */
+export function noteSignOut(): void {
+  tellOut?.();
 }
 
 /**
@@ -29,10 +38,14 @@ export interface ActivityChannel {
 export function shareActivity(
   channel: ActivityChannel,
   ended: () => boolean,
+  signedOut: () => void = () => {},
 ): () => void {
   const post = (at: number) => channel.postMessage(at);
+  const postOut = () => channel.postMessage(SIGNED_OUT);
   tell = post;
+  tellOut = postOut;
   channel.onmessage = ({ data }: MessageEvent) => {
+    if (data === SIGNED_OUT) return signedOut();
     if (typeof data !== "number" || !(data > lastActivity)) return;
     if (data <= Date.now() && !ended()) lastActivity = data;
   };
@@ -40,6 +53,7 @@ export function shareActivity(
   post(lastActivity);
   return () => {
     if (tell === post) tell = null;
+    if (tellOut === postOut) tellOut = null;
     channel.close();
   };
 }

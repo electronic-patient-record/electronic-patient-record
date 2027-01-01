@@ -4,6 +4,7 @@ import {
   idleWarning,
   lastActivityAt,
   noteActivity,
+  noteSignOut,
   shareActivity,
   WARN_SECONDS,
   type ActivityChannel,
@@ -70,6 +71,29 @@ describe("activity in the other tabs of one session (RV-2)", () => {
     const stop = shareActivity(c.it, () => true);
     c.hear(5000);
     expect(lastActivityAt()).toBe(1000);
+    stop();
+  });
+});
+
+describe("signing out in one tab (AD-47)", () => {
+  it("is told to the others, which act on it even when their page has closed", () => {
+    const posted: unknown[] = [];
+    const channel: ActivityChannel = {
+      postMessage: (m) => posted.push(m),
+      onmessage: null,
+      close: () => {},
+    };
+    let out = 0;
+    const stop = shareActivity(
+      channel,
+      () => true,
+      () => (out += 1),
+    );
+    noteSignOut();
+    expect(posted.at(-1)).toBe("signed-out");
+    expect(out).toBe(0);
+    channel.onmessage?.({ data: "signed-out" } as MessageEvent);
+    expect(out).toBe(1);
     stop();
   });
 });

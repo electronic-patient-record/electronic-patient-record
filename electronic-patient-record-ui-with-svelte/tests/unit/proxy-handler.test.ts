@@ -407,3 +407,19 @@ describe("the browser's address (OS-2, H-049)", () => {
     }
   });
 });
+
+describe("what a browser may keep (AD-47)", () => {
+  it("is nothing, whatever the API said or did not say", async () => {
+    for (const said of [undefined, "no-store", "public, max-age=600"]) {
+      const t = setup({
+        fetchFn: (async () =>
+          new Response("{}", {
+            status: 200,
+            headers: said ? { "cache-control": said } : {},
+          })) as unknown as typeof fetch,
+      });
+      const res = await t.call("api/patients");
+      expect(res.headers.get("cache-control")).toBe("private, no-store");
+    }
+  });
+});

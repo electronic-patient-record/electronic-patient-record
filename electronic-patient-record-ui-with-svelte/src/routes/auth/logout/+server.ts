@@ -1,4 +1,4 @@
-import { error, redirect, type RequestHandler } from "@sveltejs/kit";
+import { error, type RequestHandler } from "@sveltejs/kit";
 import {
   cookieName,
   localeFrom,
@@ -19,5 +19,12 @@ export const POST: RequestHandler = async ({ url, cookies, request }) => {
   const name = cookieName(SESSION_COOKIE, secure);
   await auth.signOut(cookies.get(name));
   cookies.delete(name, { path: "/", secure });
-  redirect(303, localizePath("/", localeFrom(cookies)));
+  // The browser drops what it kept of this site, its back/forward cache included (AD-47; HTTPS or loopback only).
+  return new Response(null, {
+    status: 303,
+    headers: {
+      location: localizePath("/", localeFrom(cookies)),
+      "clear-site-data": '"cache"',
+    },
+  });
 };

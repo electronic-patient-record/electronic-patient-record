@@ -19,6 +19,7 @@ import { insecureCookieAllowed } from "#lib/insecure-cookie.js";
 import {
   applySecurityHeaders,
   isHttps,
+  NOT_STORED,
   sessionCookieAllowed,
 } from "#lib/security-headers.js";
 import { keptTheme } from "#lib/theme-cookie.js";
@@ -71,6 +72,8 @@ export const handle: Handle = async (input) => {
       response.headers,
       isHttps(event.url, forwardedProto(event.request)),
     );
+    if (!response.headers.has("cache-control"))
+      response.headers.set("cache-control", NOT_STORED);
   } catch {
     // Immutable headers (a redirect response from `fetch`): leave as is.
   }
