@@ -28,11 +28,21 @@ done
 command -v cargo-mutants >/dev/null 2>&1 || { echo "mutants: cargo install cargo-mutants" >&2; exit 69; }
 command -v cargo-nextest >/dev/null 2>&1 || { echo "mutants: cargo install --locked cargo-nextest" >&2; exit 69; }
 cd "$crate"
+# Every copy of the crate builds in a place of its own: a shared one lets a mutant meet another's build.
+unset CARGO_TARGET_DIR
 # Line tables only: each job builds its own copy of the crate, and full debug info is most of the disk it takes.
 export CARGO_PROFILE_DEV_DEBUG=line-tables-only
+# cargo-mutants builds a copy of the crate under $TMPDIR, where what the service reads beside it (the matcher, and files
+# in operations/) is not: a scratch $TMPDIR holds a link to each of the crate's neighbours.
+scratch="$(mktemp -d)"
+trap 'rm -rf "$scratch"' EXIT
+trap 'exit 130' INT TERM
+for entry in "$root"/*; do
+  [ "$entry" = "$crate" ] || ln -s "$entry" "$scratch/"
+done
+export TMPDIR="$scratch"
 if [ -n "$diff" ]; then
-  patch="$(mktemp)"
-  trap 'rm -f "$patch"' EXIT
+  patch="$scratch/changed.patch"
   # cargo-mutants matches paths from the Cargo workspace, one level below the Git root.
   git diff --relative --no-ext-diff --no-color --src-prefix=a/ --dst-prefix=b/ "$diff" -- . >"$patch"
   cargo mutants -j "$jobs" --workspace --in-diff "$patch"
