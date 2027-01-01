@@ -20,9 +20,10 @@
 //! built; what is still open is listed under tasks SE-2 to SE-4.
 
 use crate::policy::Subject;
-use authentication_verifier::Verifier;
 use authentication_verifier::keycloak::KeycloakVerifier;
+use authentication_verifier::{ReloadableVerifier, Verifier};
 use axum::http::{HeaderMap, StatusCode, header::AUTHORIZATION};
+use std::sync::Arc;
 
 const DEFAULT_ISSUER: &str = "authentication-service";
 const DEFAULT_AUDIENCE: &str = "electronic-patient-record";
@@ -187,8 +188,46 @@ fn resolve_paseto_keys(
     inline_keys(source.key.as_deref())
 }
 
+/// How long before the key set is asked for again: soon while no key is held, as every token is refused until one is.
+const KEYS_AGAIN_WHEN_NONE: std::time::Duration = std::time::Duration::from_secs(5);
+/// And while keys are held: a rotated or withdrawn key takes effect within this.
+const KEYS_AGAIN_WHEN_HELD: std::time::Duration = std::time::Duration::from_mins(5);
+
+/// Fetch the key set and hold it. A set with no usable key is not taken, so that a key service that answers wrongly
+/// does not sign everybody out.
+async fn reload(
+    holder: &ReloadableVerifier,
+    url: &str,
+    issuer: &str,
+    audience: &str,
+) -> Result<(), String> {
+    let fetched = Verifier::from_paseto_keys_url(url, issuer, audience)
+        .await
+        .map_err(|e| e.to_string())?;
+    if fetched.key_count() == 0 {
+        return Err("the key set holds no usable key".to_string());
+    }
+    holder.store(fetched);
+    Ok(())
+}
+
+/// Fetch the key set again for as long as the service runs (RV-49).
+async fn keep_keys(holder: Arc<ReloadableVerifier>, url: String, issuer: String, audience: String) {
+    loop {
+        let wait = if holder.current().key_count() == 0 {
+            KEYS_AGAIN_WHEN_NONE
+        } else {
+            KEYS_AGAIN_WHEN_HELD
+        };
+        tokio::time::sleep(wait).await;
+        if let Err(e) = reload(&holder, &url, &issuer, &audience).await {
+            tracing::warn!(error = %e, "key set fetch failed; the keys held are kept");
+        }
+    }
+}
+
 /// Initialise the process-wide guard from config and environment, fetching the
-/// key set from `EPR_PASETO_KEYS_URL` when set. Call once before serving.
+/// key set from `EPR_PASETO_KEYS_URL` when set, now and again while the service runs. Call once before serving.
 ///
 /// # Errors
 ///
@@ -203,29 +242,38 @@ pub async fn init(production: bool, config_require_auth: Option<bool>) -> Result
         crate::runtime::setting("EPR_PASETO_KEYS").as_deref(),
         crate::runtime::setting("EPR_PASETO_KEYS_FILE").as_deref(),
     )?;
-    let mut verifier = build(&inline)?;
-    if let Some(url) = &url {
-        let issuer = env_or("EPR_TOKEN_ISSUER", DEFAULT_ISSUER);
-        let audience = env_or("EPR_TOKEN_AUDIENCE", DEFAULT_AUDIENCE);
-        match Verifier::from_paseto_keys_url(url, &issuer, &audience).await {
-            Ok(fetched) => verifier = fetched,
-            Err(e) => {
-                tracing::warn!(error = %e, "key set fetch failed; every token is rejected until keys load")
-            }
-        }
+    let holder = Arc::new(ReloadableVerifier::new(build(&inline)?));
+    let issuer = env_or("EPR_TOKEN_ISSUER", DEFAULT_ISSUER);
+    let audience = env_or("EPR_TOKEN_AUDIENCE", DEFAULT_AUDIENCE);
+    if let Some(url) = &url
+        && let Err(e) = reload(&holder, url, &issuer, &audience).await
+    {
+        tracing::warn!(error = %e, "key set fetch failed; it is asked for again until keys load");
     }
     let keycloak = init_keycloak()?;
     check_startup(
         production,
         require,
-        verifier.key_count(),
+        holder.current().key_count(),
         url.is_some(),
         keycloak,
     )?;
     let runtime = Runtime::current();
-    let _ = runtime.auth_verifier.set(verifier);
+    if runtime.auth_verifier.set(Arc::clone(&holder)).is_ok()
+        && let Some(url) = url
+    {
+        tokio::spawn(keep_keys(holder, url, issuer, audience));
+    }
     let _ = runtime.auth_require.set(require);
     Ok(())
+}
+
+/// How many usable PASETO keys this service holds now.
+pub(crate) fn keys_held(runtime: &Runtime) -> usize {
+    runtime
+        .auth_verifier
+        .get()
+        .map_or(0, |held| held.current().key_count())
 }
 
 /// Build the process-wide Keycloak verifier from `EPR_KEYCLOAK_*`, and say whether one exists.
@@ -356,7 +404,7 @@ pub async fn require_auth_mw(
                 require,
                 req.uri().path(),
                 req.headers(),
-                verifier,
+                &verifier.current(),
                 runtime.auth_keycloak.get(),
             )
             .await
@@ -431,6 +479,57 @@ mod tests {
                 .get(axum::http::header::WWW_AUTHENTICATE)
                 .is_none()
         );
+    }
+
+    /// A key service on loopback that refuses its first `refusals` fetches and then publishes one key.
+    async fn key_service(refusals: usize) -> String {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/keys", listener.local_addr().unwrap());
+        tokio::spawn(async move {
+            // The Ed25519 base point: a well-formed public key.
+            let x = format!("WGZm{}ZmY", "ZmZm".repeat(9));
+            let keys = serde_json::json!({ "keys": [
+                { "kty": "OKP", "crv": "Ed25519", "use": "sig", "kid": "k", "x": x } ] })
+            .to_string();
+            let mut refused = 0;
+            while let Ok((mut stream, _)) = listener.accept().await {
+                let mut request = [0_u8; 2048];
+                let _ = stream.read(&mut request).await;
+                let (status, body) = if refused < refusals {
+                    refused += 1;
+                    ("503 Service Unavailable", "")
+                } else {
+                    ("200 OK", keys.as_str())
+                };
+                let answer = format!(
+                    "HTTP/1.1 {status}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                let _ = stream.write_all(answer.as_bytes()).await;
+            }
+        });
+        url
+    }
+
+    #[tokio::test]
+    async fn keys_that_could_not_be_fetched_at_start_are_fetched_later() {
+        let url = key_service(1).await;
+        let runtime = std::sync::Arc::new(Runtime::with_settings(
+            crate::runtime::Settings::from_pairs(&[("EPR_PASETO_KEYS_URL", url.as_str())]),
+        ));
+        Runtime::scope(std::sync::Arc::clone(&runtime), async {
+            init(false, Some(true)).await.unwrap();
+        })
+        .await;
+        assert_eq!(keys_held(&runtime), 0, "the first fetch was refused");
+        for _ in 0..200 {
+            if keys_held(&runtime) == 1 {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        }
+        panic!("no key was ever loaded");
     }
 
     fn empty_verifier() -> Verifier {

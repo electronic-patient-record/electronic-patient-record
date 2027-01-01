@@ -178,7 +178,12 @@ fn setting(name: &str) -> Option<String> {
 }
 
 /// The database, then each key service this deployment configures.
-fn configured(pool: PgPool, keycloak: Option<String>, paseto_keys: Option<String>) -> Vec<Check> {
+fn configured(
+    pool: PgPool,
+    keycloak: Option<String>,
+    paseto_keys: Option<String>,
+    keys_held: usize,
+) -> Vec<Check> {
     let mut checks = vec![Check::new("database", async move {
         sqlx::query("SELECT 1")
             .execute(&pool)
@@ -190,7 +195,13 @@ fn configured(pool: PgPool, keycloak: Option<String>, paseto_keys: Option<String
         checks.push(Check::new("keycloak", listening(url)));
     }
     if let Some(url) = paseto_keys {
-        checks.push(Check::new("paseto-keys", listening(url)));
+        // A key service that listens is no use while this service holds none of its keys (RV-49).
+        checks.push(Check::new("paseto-keys", async move {
+            if keys_held == 0 {
+                return Err("no usable key is held".to_string());
+            }
+            listening(url).await
+        }));
     }
     checks
 }
@@ -199,11 +210,13 @@ static LAST: LazyLock<Reused> = LazyLock::new(|| Reused::new(REUSE_FOR, TIME_LIM
 
 async fn report(ctx: AppContext, reused: Reused) -> Json<Report> {
     let pool = ctx.pool();
+    let keys_held = crate::auth::keys_held(&crate::runtime::Runtime::current());
     let answer = reused.answer(move || {
         configured(
             pool,
             setting("EPR_KEYCLOAK_URL"),
             setting("EPR_PASETO_KEYS_URL"),
+            keys_held,
         )
     });
     Json(answer.await)
@@ -288,12 +301,23 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_key_set_with_no_usable_key_is_degraded_even_when_its_service_listens() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/keys", listener.local_addr().unwrap());
+        for (held, degraded) in [(0, vec!["database", "paseto-keys"]), (1, vec!["database"])] {
+            let checks = configured(pool(), None, Some(url.clone()), held);
+            let report = round(checks, Duration::from_secs(1)).await;
+            assert_eq!(report.degraded, degraded, "{held}");
+        }
+    }
+
+    #[tokio::test]
     async fn only_what_is_configured_is_asked() {
         let names = |checks: Vec<Check>| checks.iter().map(|c| c.name).collect::<Vec<_>>();
-        assert_eq!(names(configured(pool(), None, None)), ["database"]);
+        assert_eq!(names(configured(pool(), None, None, 0)), ["database"]);
         let url = || Some("http://127.0.0.1:1/".to_string());
         assert_eq!(
-            names(configured(pool(), url(), url())),
+            names(configured(pool(), url(), url(), 1)),
             ["database", "keycloak", "paseto-keys"]
         );
     }
@@ -301,7 +325,7 @@ mod tests {
     #[tokio::test]
     async fn the_answer_names_a_label_and_never_an_address_or_an_error() {
         let report = round(
-            configured(pool(), Some("http://secret-host:1/".into()), None),
+            configured(pool(), Some("http://secret-host:1/".into()), None, 0),
             Duration::from_secs(1),
         )
         .await;

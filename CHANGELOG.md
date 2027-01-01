@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - Keys that could not be fetched at start are fetched later (RV-49, H-008)
+
+The key set was fetched once. If the key service was down then, every token was refused until a restart, and `/_dependencies` said nothing once the service was listening again. The API now asks again every 5 seconds while it holds no key and every 5 minutes after, and reports the key set as degraded while it holds none. **Not done / not verified** — withdrawing the last key takes a restart, as an empty set is never taken. Not tried against a real key service.
+
 ## 2027-01-01 - A role change cannot make a retry write twice (RV-48, H-043)
 
 An idempotency key was named by the token subject and the roles and scopes it held, so a retry after a handover found no key and wrote the record again. The key now belongs to the subject alone. The roles and scopes are kept beside it (migration 65), and a caller who has since lost one is refused with `already_written` and nothing of the first answer. **Not done / not verified** — keys claimed before the migration are not found again, so a retry across the upgrade can write twice, within the one day a key lives. The UI shows the refusal as any other. No clinician has tried it.
