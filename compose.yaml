@@ -7,7 +7,7 @@
 #
 # This stack enforces login. The public paths are /_health/live, /_health/ready, /_health/startup,
 # /_dependencies and /metrics. Metrics answer 404 unless enabled in the API.
-# For the other routes this stack uses PASETO v4.public bearer tokens. Set EPR_PASETO_KEYS_URL,
+# For the other routes this stack uses PASETO v4.public bearer tokens, or Keycloak access tokens (see the UI below). Set EPR_PASETO_KEYS_URL,
 # EPR_PASETO_KEYS inline or EPR_PASETO_KEYS_FILE pointing to a file mounted in the container.
 # The API refuses to start in production with login off or without a configured verifier.
 #
@@ -26,6 +26,14 @@
 # The UI is the compose profile `ui` (http://localhost:3000):
 #
 #   podman compose --profile ui up -d --build --wait
+#
+# Without sign-in settings only the public pages work: the API enforces login, so every patient page answers 401. To
+# sign in, set both halves: EPR_OIDC_ISSUER and EPR_PUBLIC_URL (and EPR_OIDC_CLIENT_ID, default epr-web) for the UI,
+# and EPR_KEYCLOAK_URL, EPR_KEYCLOAK_REALM and EPR_KEYCLOAK_AUDIENCES for the API. The provider must be https and
+# reachable from the containers. Over plain http://localhost:3000 also set EPR_ENVIRONMENT=local and
+# EPR_ALLOW_INSECURE_COOKIE=1, on a developer's machine only; behind a TLS proxy set EPR_TRUST_FORWARDED_PROTO=1.
+# The development Keycloak below cannot be used this way: it is plain HTTP on this machine's loopback address, which
+# a container cannot reach. `sh scripts/try-it.sh up` runs the UI on the host and signs in against it.
 #
 # The UI's server sends the API the browser's address as X-Forwarded-For. The API believes it only from the
 # addresses in TRUSTED_PROXIES, so the stack's network has a fixed subnet and the UI container a fixed address
@@ -53,6 +61,12 @@ x-api-environment: &api-environment
   EPR_INTEGRITY_MAC_KEY_FILE: ${EPR_INTEGRITY_MAC_KEY_FILE:-}
   EPR_CURSOR_KEY: ${EPR_CURSOR_KEY:-}
   EPR_CURSOR_KEY_FILE: ${EPR_CURSOR_KEY_FILE:-}
+  # Keycloak access tokens, which the UI's sign-in sends (operations/keycloak/README.md). Blank URL: off.
+  EPR_KEYCLOAK_URL: ${EPR_KEYCLOAK_URL:-}
+  EPR_KEYCLOAK_REALM: ${EPR_KEYCLOAK_REALM:-}
+  EPR_KEYCLOAK_AUDIENCES: ${EPR_KEYCLOAK_AUDIENCES:-}
+  EPR_KEYCLOAK_ROLE_MAP: ${EPR_KEYCLOAK_ROLE_MAP:-}
+  EPR_KEYCLOAK_REQUIRE_VERIFIED_EMAIL: ${EPR_KEYCLOAK_REQUIRE_VERIFIED_EMAIL:-}
   EPR_TOKEN_ISSUER: ${EPR_TOKEN_ISSUER:-authentication-service}
   EPR_TOKEN_AUDIENCE: ${EPR_TOKEN_AUDIENCE:-electronic-patient-record}
   # The site's IANA time zone, whose calendar day a patient's age is counted on; blank means UTC, and then
@@ -191,6 +205,13 @@ services:
     image: electronic-patient-record-ui:local
     environment:
       EPR_API_URL: http://api:1241
+      # Sign-in, off while the issuer is blank (see the top of this file).
+      EPR_OIDC_ISSUER: ${EPR_OIDC_ISSUER:-}
+      EPR_OIDC_CLIENT_ID: ${EPR_OIDC_CLIENT_ID:-}
+      EPR_PUBLIC_URL: ${EPR_PUBLIC_URL:-}
+      EPR_ENVIRONMENT: ${EPR_ENVIRONMENT:-}
+      EPR_ALLOW_INSECURE_COOKIE: ${EPR_ALLOW_INSECURE_COOKIE:-}
+      EPR_TRUST_FORWARDED_PROTO: ${EPR_TRUST_FORWARDED_PROTO:-}
       # Optional shared Redis session store (prefer *_FILE secret mounts in production):
       EPR_SESSION_REDIS_URL_FILE: ${EPR_SESSION_REDIS_URL_FILE:-}
       EPR_SESSION_ENCRYPTION_KEY_FILE: ${EPR_SESSION_ENCRYPTION_KEY_FILE:-}

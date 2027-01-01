@@ -102,11 +102,11 @@ no network, database or compilation; counts are source lines, not test runs):
 | AR | 1 | 1 |
 | NA | 16 | 6 |
 | AC | 14 | 0 |
-| RV | 56 | 16 |
+| RV | 57 | 15 |
 | MB | 0 | 5 |
 | MN | 2 | 4 |
 | CP | 5 | 3 |
 | AD | 5 | 14 |
-| **Total** | **423** | **558** |
+| **Total** | **424** | **557** |
 
 <!-- generated:end -->

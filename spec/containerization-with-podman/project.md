@@ -40,6 +40,10 @@ Maps each requirement in [`index.md`](index.md) to its concrete implementation i
   `postgres`, `redis` and `keycloak` are third-party images and need no more. Every other service, a new one
   included, also needs the read-only root, `cap_drop: [ALL]`, the hardened `/tmp` and a non-root user.
   `scripts/test_containerization.sh` weakens one setting at a time and expects a failure.
+- **The `ui` profile can be given sign-in (RV-52).** `compose.yaml` passes the UI its OIDC issuer, client, public
+  address and cookie settings, and the API its Keycloak realm, each blank by default; the check requires all of them.
+  With none set the profile serves only public pages. The development Keycloak is plain HTTP on the host's loopback
+  address, which a container cannot reach, so `scripts/try-it.sh` runs the UI on the host.
 - Secret mounts (`*_FILE`) are supported across API and UI (`DB_URL_FILE`, `EPR_INTEGRITY_MAC_KEY_FILE`,
   `EPR_EXPORT_KEY_FILE`, `EPR_MLLP_TLS_*_FILE`, `EPR_CURSOR_KEY_FILE`, `EPR_PASETO_KEYS_FILE`,
   `EPR_SESSION_REDIS_URL_FILE`, `EPR_SESSION_ENCRYPTION_KEY_FILE`).

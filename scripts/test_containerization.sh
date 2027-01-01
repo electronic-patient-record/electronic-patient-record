@@ -87,6 +87,15 @@ weakened "a test database on every address" electronic-patient-record-service-wi
 weakened "an overlay that publishes on every address" compose.dev.yaml 's["postgres"]["ports"] = ["5432:5432"]'
 weakened "an overlay that unlocks the api's root" compose.dev.yaml 's["api"] = {"read_only": False}'
 
+# The compose UI can be given sign-in (RV-52): the settings of both halves reach their containers.
+for key in EPR_OIDC_ISSUER EPR_OIDC_CLIENT_ID EPR_PUBLIC_URL EPR_ENVIRONMENT EPR_ALLOW_INSECURE_COOKIE EPR_TRUST_FORWARDED_PROTO; do
+  weakened "the ui without $key" compose.yaml "s[\"ui\"][\"environment\"].pop(\"$key\", None)"
+done
+for key in EPR_KEYCLOAK_URL EPR_KEYCLOAK_REALM EPR_KEYCLOAK_AUDIENCES EPR_KEYCLOAK_ROLE_MAP EPR_KEYCLOAK_REQUIRE_VERIFIED_EMAIL; do
+  weakened "the api without $key" compose.yaml "s[\"api\"][\"environment\"].pop(\"$key\", None)"
+done
+weakened "an issuer fixed in the file, which the operator cannot set" compose.yaml 's["ui"]["environment"]["EPR_OIDC_ISSUER"] = ""'
+
 # --- check-vuln-scan.py ---
 printf '{"Results":[]}\n' >"$work/empty-results.json"
 check "empty Results fails coverage" 1 \

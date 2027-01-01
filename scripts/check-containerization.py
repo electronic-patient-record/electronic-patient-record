@@ -71,6 +71,14 @@ THIRD_PARTY = {"postgres", "redis", "keycloak"}
 # The services of compose.yaml that must be there, so a rename cannot move one out of sight.
 APP_SERVICES = ("migrate", "api", "ui")
 API_SECRET_FILES = ("EPR_PASETO_KEYS_FILE", "EPR_INTEGRITY_MAC_KEY_FILE", "EPR_CURSOR_KEY_FILE")
+# What turns sign-in on, which the operator sets and the file passes through, blank by default (RV-52). The UI needs
+# its own, and the API the realm whose tokens the UI then sends it.
+SIGN_IN = {
+    "ui": ("EPR_OIDC_ISSUER", "EPR_OIDC_CLIENT_ID", "EPR_PUBLIC_URL", "EPR_ENVIRONMENT", "EPR_ALLOW_INSECURE_COOKIE",
+           "EPR_TRUST_FORWARDED_PROTO"),
+    "api": ("EPR_KEYCLOAK_URL", "EPR_KEYCLOAK_REALM", "EPR_KEYCLOAK_AUDIENCES", "EPR_KEYCLOAK_ROLE_MAP",
+            "EPR_KEYCLOAK_REQUIRE_VERIFIED_EMAIL"),
+}
 LOOPBACK = ("127.0.0.1", "[::1]")
 INTERPOLATION = re.compile(r"\$\{[A-Za-z_][A-Za-z0-9_]*(?::?-([^{}$]*))?\}")
 
@@ -160,6 +168,10 @@ def compose_problems():
             environment = services.get("api", {}).get("environment") or {}
             problems.extend(f"{label}: api: missing required setting {key}"
                             for key in API_SECRET_FILES if key not in environment)
+            for name, keys in SIGN_IN.items():
+                environment = services.get(name, {}).get("environment") or {}
+                problems.extend(f"{label}: {name}: {key} must be passed through as ${{{key}:-}}" for key in keys
+                                if environment.get(key) != f"${{{key}:-}}")
     return problems
 
 

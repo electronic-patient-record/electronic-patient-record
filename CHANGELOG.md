@@ -2,6 +2,12 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - The compose UI is given its sign-in settings (RV-52)
+
+The `ui` and `api` services receive the sign-in settings, and the file says when sign-in cannot work.
+
+**Not done / not verified** — no image was built and no sign-in was run. The development Keycloak still cannot be reached from the container.
+
 ## 2027-01-01 - A skipped gate is not called passed (RV-67)
 
 The closing line names skipped gates and says the run was not a full pass.
