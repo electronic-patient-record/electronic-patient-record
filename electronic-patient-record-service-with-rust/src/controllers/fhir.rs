@@ -696,10 +696,11 @@ fn certain(c: &patients::Candidate) -> bool {
 /// `match-grade` extension.
 fn match_bundle(
     found: &[patients::Candidate],
+    cut: bool,
     deaths: &HashMap<String, Answer>,
 ) -> Result<serde_json::Value, String> {
     let stored: Vec<Stored> = found.iter().map(|c| c.existing.clone()).collect();
-    let mut b = bundle(&stored, None, true, deaths)?;
+    let mut b = bundle(&stored, None, !cut, deaths)?;
     if let Some(entries) = b.get_mut("entry").and_then(|e| e.as_array_mut()) {
         for (entry, c) in entries.iter_mut().zip(found) {
             crate::json::set(
@@ -708,6 +709,20 @@ fn match_bundle(
                 crate::interop::fhir_patient::match_search(&c.result),
             );
         }
+    }
+    // RV-57: a caller must not take a cut list for all there is, or an empty one for nobody.
+    if cut && let Some(entries) = b.get_mut("entry").and_then(|e| e.as_array_mut()) {
+        entries.push(serde_json::json!({
+            "resource": {
+                "resourceType": "OperationOutcome",
+                "issue": [{
+                    "severity": "warning",
+                    "code": "incomplete",
+                    "diagnostics": "The list was cut: there may be more possible matches than are shown. A record that is not here may still be the same person.",
+                }],
+            },
+            "search": { "mode": "outcome" },
+        }));
     }
     Ok(b)
 }
@@ -733,7 +748,7 @@ async fn match_patient(
         Ok(p) => p,
         Err(r) => return *r,
     };
-    let found = match patients::match_service(
+    let (found, cut) = match patients::match_service(
         &ctx,
         &agent,
         &subject,
@@ -744,7 +759,7 @@ async fn match_patient(
     )
     .await
     {
-        Ok((found, _)) => found,
+        Ok(found) => found,
         Err(e) => return refusal(&e, false),
     };
     let ids = found.iter().map(|c| c.existing.id.clone()).collect();
@@ -752,7 +767,7 @@ async fn match_patient(
         Ok(map) => map,
         Err(e) => return internal(&e),
     };
-    match match_bundle(&found, &deaths) {
+    match match_bundle(&found, cut, &deaths) {
         Ok(b) => fhir(StatusCode::OK, &b, None),
         Err(e) => internal(&e),
     }

@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - $match says when its list was cut (RV-57, H-002)
+
+With `count=1` and two possible matches the answer said `total: 1`, and a cut candidate search was not told either. A cut list now has no `total` and carries an `OperationOutcome` with an `incomplete` warning. **Not done / not verified** — matches hidden by a refusal are still neither counted nor mentioned, so that the answer does not reveal them. No FHIR client has been tried with the warning.
+
 ## 2027-01-01 - A mistyped EPR_REQUIRE_AUTH stops the start (RV-56)
 
 `EPR_REQUIRE_AUTH=ture` was read as unset, which in development, test and container-dev means no login, and nothing said so. Any word that is neither yes nor no now stops the service. A blank value still counts as unset, as compose passes one. **Not done / not verified** — a deployment that relied on another word being ignored will now fail to start. Other yes-or-no settings were not looked at.

@@ -754,6 +754,7 @@ pub(super) async fn match_service(
     if let Some(keep) = only {
         shown.retain(keep);
     }
+    let more = shown.len() > count;
     shown.truncate(count);
     let answered: Vec<&str> = shown.iter().map(|c| c.existing.id.as_str()).collect();
     audit_access(
@@ -772,7 +773,8 @@ pub(super) async fn match_service(
         }),
     )
     .await?;
-    Ok((shown, cut))
+    // The list is short of the possible matches where the candidate search was cut, or `count` cut what it found.
+    Ok((shown, cut || more))
 }
 
 /// `GET /api/patients`: search current versions by `family`, `birth_date` or `identifier`, a page at a time of up to
