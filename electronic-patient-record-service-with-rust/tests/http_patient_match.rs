@@ -112,24 +112,6 @@ async fn match_answers_the_stored_record_with_a_score_and_grade_links_nothing_an
         assert!(certain["entry"].as_array().is_none_or(Vec::is_empty), "{certain}");
         assert_eq!(certain["total"], 0);
 
-        // RV-57: a list that was cut says so, and gives no total.
-        let twin = server
-            .post("/api/patients")
-            .json(&json!({ "patient": { "names": [{ "family": family, "given": [given] }], "birth_date": born },
-                "override_reason": "a second record, for the cut list" }))
-            .await;
-        assert_eq!(twin.status_code(), StatusCode::CREATED, "{}", twin.text());
-        let cut = server
-            .post("/fhir/R4/Patient/$match")
-            .text(parameters(&fhir_patient, &[json!({ "name": "count", "valueInteger": 1 })]).to_string())
-            .await
-            .json::<Value>();
-        assert!(cut.get("total").is_none(), "{cut}");
-        let modes: Vec<&str> = cut["entry"].as_array().unwrap().iter().map(|e| e["search"]["mode"].as_str().unwrap()).collect();
-        assert_eq!(modes, ["match", "outcome"], "{cut}");
-        let issue = &cut["entry"][1]["resource"]["issue"][0];
-        assert_eq!((issue["severity"].as_str(), issue["code"].as_str()), (Some("warning"), Some("incomplete")), "{cut}");
-
         // Nothing was linked or merged.
         let read = server.get(&format!("/api/patients/{id}")).await.json::<Value>();
         assert!(read["replaced_by"].is_null(), "{read}");
@@ -148,6 +130,24 @@ async fn match_answers_the_stored_record_with_a_score_and_grade_links_nothing_an
         for supplied in [family.as_str(), given.as_str(), born.as_str()] {
             assert!(!detail.contains(supplied), "the audit row holds {supplied}: {detail}");
         }
+
+        // RV-57: a list that was cut says so, and gives no total.
+        let twin = server
+            .post("/api/patients")
+            .json(&json!({ "patient": { "names": [{ "family": family, "given": [given] }], "birth_date": born },
+                "override_reason": "a second record, for the cut list" }))
+            .await;
+        assert_eq!(twin.status_code(), StatusCode::CREATED, "{}", twin.text());
+        let cut = server
+            .post("/fhir/R4/Patient/$match")
+            .text(parameters(&fhir_patient, &[json!({ "name": "count", "valueInteger": 1 })]).to_string())
+            .await
+            .json::<Value>();
+        assert!(cut.get("total").is_none(), "{cut}");
+        let modes: Vec<&str> = cut["entry"].as_array().unwrap().iter().map(|e| e["search"]["mode"].as_str().unwrap()).collect();
+        assert_eq!(modes, ["match", "outcome"], "{cut}");
+        let issue = &cut["entry"][1]["resource"]["issue"][0];
+        assert_eq!((issue["severity"].as_str(), issue["code"].as_str()), (Some("warning"), Some("incomplete")), "{cut}");
 
         // A body that is not a usable Parameters.
         for (body, says) in [
