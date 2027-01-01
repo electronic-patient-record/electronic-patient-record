@@ -49,6 +49,7 @@ async fn a_key_belongs_to_the_subject_that_sent_it() {
     let map: Value = json!({
         "clinician": { "role": ["clinician"] },
         "clinical-admin": { "role": ["clinical-admin"] },
+        "nurse": { "role": ["nurse"] },
     });
     // This app's own settings: no process environment is written, so the file can join `main.rs`.
     let db_url = std::env::var("DB_URL").expect("DB_URL must be set for --ignored tests");
@@ -70,6 +71,11 @@ async fn a_key_belongs_to_the_subject_that_sent_it() {
         })
     };
     let (a, b) = (token(sub_a), token(sub_b));
+    // The same subject as A after a handover: with one role more.
+    let a_wider = idp.token(|c| {
+        c["realm_access"] = json!({ "roles": ["clinician", "nurse"] });
+        c["sub"] = json!(sub_a);
+    });
     let admin = idp.token(|c| {
         c["realm_access"] = json!({ "roles": ["clinical-admin"] });
         c["sub"] = json!("0c4f1e2a-0000-4000-8000-0000000000e3");
@@ -168,6 +174,40 @@ async fn a_key_belongs_to_the_subject_that_sent_it() {
             2,
             "one row per subject and key"
         );
+
+        // RV-48, H-043: a role more between a lost answer and its retry is the same caller: replayed, not written again.
+        let (wh, wv) = bearer(&a_wider);
+        let after_handover = send(wh.clone(), wv.clone()).await;
+        assert_eq!(after_handover.header(&replayed), "true", "{}", after_handover.text());
+        assert_eq!(after_handover.text(), first_a.text());
+        assert_eq!(titled().await, 2, "one key, one write, when a role is added");
+        // A key first sent with the wider roles, retried with fewer: the kept answer is not given again, and the
+        // caller is told that it was written, so that nobody writes it a second time.
+        let (k2, second) = (unique("wider"), unique("idem narrowed "));
+        let narrowed = |h: HeaderName, v: HeaderValue| {
+            let (server, key, k2, second) = (&server, key.clone(), k2.clone(), second.clone());
+            async move {
+                server
+                    .post("/api/hazards")
+                    .add_header(h, v)
+                    .add_header(key, HeaderValue::from_str(&k2).unwrap())
+                    .json(&json!({ "title": second, "severity": 4, "likelihood": 2 }))
+                    .await
+            }
+        };
+        let made = narrowed(wh.clone(), wv.clone()).await;
+        assert_eq!(made.status_code(), StatusCode::CREATED, "{}", made.text());
+        let fewer = narrowed(ah.clone(), av.clone()).await;
+        assert_eq!(fewer.status_code(), StatusCode::FORBIDDEN, "{}", fewer.text());
+        assert_eq!(fewer.json::<Value>()["already_written"], true, "{}", fewer.text());
+        assert!(!fewer.text().contains(&second), "{}", fewer.text());
+        assert!(fewer.maybe_header(&replayed).is_none());
+        let listed = server
+            .get("/api/hazards")
+            .add_header(ah.clone(), av.clone())
+            .await
+            .text();
+        assert_eq!(listed.matches(&second).count(), 1, "one key, one write, when a role is taken away");
 
         // CQ-55: a kept answer holds patient data, so who may have it is decided again.
         let (dh, dv) = bearer(&admin);

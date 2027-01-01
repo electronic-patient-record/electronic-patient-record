@@ -7,7 +7,8 @@
 //! being kept, is a 409. A request without the header behaves as before.
 //!
 //! Only a `2xx` or `3xx` answer is kept. A refusal or failure releases the key, so the client can fix
-//! the request and send it again with the same key. Keys are per token subject and expire after a day;
+//! the request and send it again with the same key. Keys are per token subject and expire after a day; the roles and scopes held when a key was claimed are kept
+//! beside it, and a replay to a caller allowed less since is refused as already written (RV-48);
 //! the kept answer can hold patient data, so [`run_loop`] sweeps expired rows. A replay is audited (it
 //! discloses the answer again), and if that row cannot be written the replay is refused. For an answer about a
 //! patient (one named in the path, or the one a create made) the record decision is made again first, so a
@@ -85,39 +86,115 @@ pub fn covered(method: &Method, path: &str) -> bool {
             .any(|template| is_route(template, path))
 }
 
-/// The keys, in `db`, per token subject and caller authorisation envelope (roles + integration scopes)
-/// so a caller whose roles or token scopes were narrowed cannot replay a broader cached answer.
+/// The keys, in `db`, per token subject (RV-48). What the caller was allowed is not part of the key: a role changes at
+/// a handover, and a key that changed with it would run the write again. It is kept beside the key and
+/// asked about on a replay.
 ///
 /// # Errors
 ///
 /// [`ConfigError`] when [`TTL`] is not a valid lifetime for a key (a mistake in code, found at boot).
 pub fn keys(db: PgPool) -> Result<Idempotency, ConfigError> {
     Ok(Idempotency::new(db, |req: &Request| {
-        let agent = req.extensions().get::<Agent>().map(|a| a.0.as_str())?;
-        let suffix = req
-            .extensions()
-            .get::<electronic_patient_record_domain::policy::Subject>()
-            .map(|s| {
-                let mut roles: Vec<&str> = s.roles.iter().map(|r| r.as_str()).collect();
-                roles.sort_unstable();
-                let scopes = s.scopes.as_ref().map(|set| {
-                    let mut v: Vec<&str> = set.iter().map(String::as_str).collect();
-                    v.sort_unstable();
-                    v.join(",")
-                });
-                format!(
-                    "|r={}|s={}",
-                    roles.join(","),
-                    scopes.as_deref().unwrap_or("*")
-                )
-            })
-            .unwrap_or_else(String::new);
-        Some(format!("{agent}{suffix}"))
+        req.extensions().get::<Agent>().map(|a| a.0.clone())
     })
     .only(covered)
     .ttl(TTL)?
     .max_request_bytes(MAX_REQUEST)
     .max_response_bytes(MAX_RESPONSE))
+}
+
+/// The roles and integration scopes a caller holds, as kept beside a key: `r=a,b|s=c,d`, or `s=*` for a caller that
+/// is not limited to scopes.
+fn authority(subject: &Subject) -> String {
+    let mut roles: Vec<&str> = subject.roles.iter().map(|r| r.as_str()).collect();
+    roles.sort_unstable();
+    let scopes = subject.scopes.as_ref().map(|set| {
+        let mut v: Vec<&str> = set.iter().map(String::as_str).collect();
+        v.sort_unstable();
+        v.join(",")
+    });
+    format!(
+        "r={}|s={}",
+        roles.join(","),
+        scopes.as_deref().unwrap_or("*")
+    )
+}
+
+/// Whether a caller holding `now` is allowed less than when `kept` was written: a role or a scope has gone, or the
+/// caller has since been limited to scopes. Gaining one is not less. What cannot be read is less.
+fn narrowed(kept: &str, now: &str) -> bool {
+    let parts = |a: &'_ str| -> Option<(Vec<String>, Option<Vec<String>>)> {
+        let (roles, scopes) = a.strip_prefix("r=")?.split_once("|s=")?;
+        let list = |s: &str| {
+            s.split(',')
+                .filter(|x| !x.is_empty())
+                .map(str::to_string)
+                .collect()
+        };
+        Some((list(roles), (scopes != "*").then(|| list(scopes))))
+    };
+    let (Some((was_roles, was_scopes)), Some((roles, scopes))) = (parts(kept), parts(now)) else {
+        return true;
+    };
+    was_roles.iter().any(|r| !roles.contains(r))
+        || scopes
+            .is_some_and(|now| was_scopes.is_none_or(|was| was.iter().any(|s| !now.contains(s))))
+}
+
+/// Inside the keys, so that the key is claimed: keep what the caller is allowed beside it, before the request runs.
+/// Where that cannot be kept the request is not run, so nothing is written that a retry could not be judged by.
+async fn keep_authority_mw(State(gate): State<Gate>, req: Request, next: Next) -> Response {
+    let key = req.headers().get(HEADER).and_then(|v| v.to_str().ok());
+    if covered(req.method(), req.uri().path())
+        && let (Some(key), Some(agent)) = (key, req.extensions().get::<Agent>())
+    {
+        let subject = req
+            .extensions()
+            .get::<Subject>()
+            .cloned()
+            .unwrap_or_else(Subject::default);
+        let kept =
+            sqlx::query("UPDATE axa_idempotency SET authority = $1 WHERE caller = $2 AND key = $3")
+                .bind(authority(&subject))
+                .bind(agent.0.clone())
+                .bind(key.to_string())
+                .execute(&gate.db)
+                .await;
+        match kept {
+            Ok(done) if done.rows_affected() == 1 => {}
+            Ok(done) => {
+                tracing::error!(
+                    rows = done.rows_affected(),
+                    "the caller's authority was not kept beside the key"
+                );
+                return ApiError::internal().into_response();
+            }
+            Err(e) => {
+                tracing::error!(error = %e, "the caller's authority was not kept beside the key");
+                return ApiError::internal().into_response();
+            }
+        }
+    }
+    next.run(req).await
+}
+
+/// Whether the caller is allowed less than when the key was claimed. A key or an authority that cannot be read is less.
+async fn allowed_less(db: &PgPool, agent: &str, key: Option<&str>, subject: &Subject) -> bool {
+    let Some(key) = key else { return true };
+    let kept: Result<Option<Option<String>>, sqlx::Error> =
+        sqlx::query_scalar("SELECT authority FROM axa_idempotency WHERE caller = $1 AND key = $2")
+            .bind(agent)
+            .bind(key)
+            .fetch_optional(db)
+            .await;
+    match kept {
+        Ok(Some(Some(kept))) => narrowed(&kept, &authority(subject)),
+        Ok(_) => true,
+        Err(e) => {
+            tracing::error!(error = %e, "the authority kept beside a key could not be read");
+            true
+        }
+    }
 }
 
 /// The audit layer's state.
@@ -131,6 +208,10 @@ struct Gate {
 /// takes a key and a replay reaches only a caller the gate let through.
 pub fn layer(router: Router, keys: Idempotency, db: PgPool) -> Router {
     router
+        .layer(from_fn_with_state(
+            Gate { db: db.clone() },
+            keep_authority_mw,
+        ))
         .layer(from_fn_with_state(keys, idempotent))
         .layer(from_fn_with_state(Gate { db }, audit_replay_mw))
 }
@@ -179,6 +260,24 @@ async fn audit_replay_mw(State(gate): State<Gate>, req: Request, next: Next) -> 
     let (true, Some(agent)) = (res.headers().contains_key(REPLAYED), agent) else {
         return res;
     };
+    let key = headers.get(HEADER).and_then(|v| v.to_str().ok());
+    if allowed_less(&gate.db, &agent.0, key, &subject).await {
+        // The write was done, under this key, by this caller when they were allowed more. Say that it was, so that
+        // nobody writes it again, and give nothing of the answer (RV-48).
+        let mut event = Event::new(Action::Execute, agent.0.clone());
+        event.outcome = 4;
+        event.resource_ref = Some("IdempotentReplay".to_string());
+        event.patient_ref = patient.as_ref().map(|id| format!("Patient/{id}"));
+        event.detail =
+            Some(serde_json::json!({ "denied": "authority_narrowed", "route": route_template }));
+        if let Err(e) = audit::append(&gate.db, &audit::chain(), &event).await {
+            crate::metrics::UNAUDITED_REFUSALS.inc();
+            tracing::error!(error = %e, "a refusal could not be audited");
+        }
+        return ApiError::forbidden()
+            .with("already_written", true)
+            .into_response();
+    }
     if raw_path == "/api/patients" {
         let Some((kept, Some(id))) = patient_in(res, "id").await else {
             tracing::error!("refusing to replay: the kept answer names no patient");
@@ -269,6 +368,25 @@ mod tests {
         ] {
             assert!(covered(&Method::POST, p), "{p}");
         }
+    }
+
+    #[test]
+    fn only_less_authority_than_before_is_narrowed() {
+        let was = "r=clinician,nurse|s=*";
+        for now in [was, "r=clinical-admin,clinician,nurse|s=*"] {
+            assert!(!narrowed(was, now), "{now}");
+        }
+        for now in [
+            "r=clinician|s=*",
+            "r=|s=*",
+            "r=clinician,nurse|s=read",
+            "nonsense",
+        ] {
+            assert!(narrowed(was, now), "{now}");
+        }
+        assert!(!narrowed("r=feed|s=a", "r=feed|s=a,b"));
+        assert!(!narrowed("r=feed|s=a", "r=feed|s=*"));
+        assert!(narrowed("r=feed|s=a,b", "r=feed|s=a"));
     }
 
     #[test]

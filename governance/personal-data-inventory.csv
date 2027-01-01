@@ -61,6 +61,7 @@ audit_events,detail,free-text,Structured detail of the audit row; it holds no va
 audit_events,prev_digest,none,Hash chain,audit,exclude
 audit_events,digest,none,Hash chain,audit,exclude
 axa_idempotency,caller,staff-identifier,Whose key it is; keys are per token subject,transient,exclude
+axa_idempotency,authority,staff-identifier,The roles and integration scopes the caller held when the key was claimed; a replay to a caller allowed less is refused,transient,exclude
 axa_idempotency,key,none,The client's random retry key,transient,exclude
 axa_idempotency,fingerprint,health,A SHA-256 of the request's method; path; query and body so a changed request under the key is refused; derived from patient data,transient,exclude
 axa_idempotency,claim,none,Which run holds the key,transient,exclude

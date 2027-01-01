@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-01 - A role change cannot make a retry write twice (RV-48, H-043)
+
+An idempotency key was named by the token subject and the roles and scopes it held, so a retry after a handover found no key and wrote the record again. The key now belongs to the subject alone. The roles and scopes are kept beside it (migration 65), and a caller who has since lost one is refused with `already_written` and nothing of the first answer. **Not done / not verified** — keys claimed before the migration are not found again, so a retry across the upgrade can write twice, within the one day a key lives. The UI shows the refusal as any other. No clinician has tried it.
+
 ## 2027-01-01 - Numbered newborn names that differ go to a person (RV-43, H-001)
 
 `Twin 1` against `Twin 2` under one shared number was an automatic link at 1.0, and so were `Baby A` and `Baby B`: folding a name drops its digits. Records numbered or lettered apart now go to a person with a given-name conflict. The service builds this matcher from the repository; no release has it yet. **Not done / not verified** — number words (`first`, `second`) are not read. Opposite recorded sex still raises no conflict: whether it should is a question for the Clinical Safety Officer.

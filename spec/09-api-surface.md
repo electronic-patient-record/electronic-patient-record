@@ -62,7 +62,7 @@ The feed-refusal list, the break-glass review list and the referral queue list r
 A `POST` under `/api` may carry `Idempotency-Key: <1 to 255 visible ASCII characters>`, run by `axa-idempotency`
 (since 2026-11-07), except `POST /api/patients/confirm` and `POST /api/patients/{id}/break-glass`, whose answers hold only for now (the second gives a repeated request the grant that is open, RV-18), and a route whose answer holds a secret shown once (`POST /api/tokens`, TL-11): keeping that
 answer for a replay would store the secret in clear, so there the header is not read, and a retry is a new request (for
-a token, a 409 because the name is taken; revoke it and issue another). The request runs once per (token subject, key). A retry with the same method, path, query and body
+a token, a 409 because the name is taken; revoke it and issue another). The request runs once per (token subject, key), whatever the caller's roles and scopes: these are kept beside the key, and a retry by a caller who has since lost one is 403 with `already_written: true` and nothing of the first answer (RV-48). A retry with the same method, path, query and body
 returns the first answer, its status, body and content headers, with `Idempotent-Replayed: true`, and writes nothing;
 the replay is audited (resource `IdempotentReplay`) and is refused (500) if that row cannot be written. The same key
 with a different method, path, query or body is 422 `idempotency_key_reused`. A key whose first request is still
