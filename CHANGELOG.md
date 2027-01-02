@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-02 - More dependency updates from Dependabot
+
+`hl7` 0.12.0 and `snomed` 0.69.0 in the service; `svelte` 5.63.1 and `@lilydesignsystem/svelte-picker-bar` 0.13.2 in the clinician UI. The newer Svelte warns that a paragraph cannot take an accessible name, so the note as received on the referral queue page is now in a section named by its heading. **Not done / not verified** — no version is bumped and nothing is released; the changed page was not opened by a person or read with a screen reader; GHSA-h395-gr6q-cpjc (`jsonwebtoken` 9) stays open.
+
 ## 2027-01-02 - Release 0.10.1
 
 Service, domain and clinician UI 0.10.1, matcher 0.14.0 (unchanged). A dependency release: see the entry below. Trainers' notes are in `operations/release/training-0.10.1.md`. **Not done / not verified** — no clinical review, no Clinical Safety Officer, no live deployment; the changed screens were not opened by a person; the service and domain crates 0.10.1 are not on crates.io yet, because matcher 0.14.0 was still inside the two-day wait for new releases and no exception was approved.
