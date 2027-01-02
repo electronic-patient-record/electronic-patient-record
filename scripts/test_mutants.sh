@@ -26,11 +26,18 @@ cat >bin/cargo <<'EOF'
 #!/bin/sh
 set -eu
 test "$1" = mutants
+# cargo-mutants copies the crate into a directory under $TMPDIR; the service's path to the matcher must lead somewhere.
+copy="$(mktemp -d "$TMPDIR/cargo-mutants-XXXXXX")"
+test -f "$copy/../electronic-patient-record-matcher-with-rust/src/lib.rs" || test "$(basename "$PWD")" = electronic-patient-record-matcher-with-rust || {
+  echo "the matcher is not beside the copy of the service" >&2
+  exit 1
+}
 while [ "$1" != --in-diff ]; do shift; done
 grep '^+++ ' "$2" | LC_ALL=C sort
 EOF
 chmod +x bin/cargo
 ln -s cargo bin/cargo-mutants
+ln -s cargo bin/cargo-nextest
 export PATH="$work/bin:$PATH"
 sh scripts/mutants.sh matcher --in-diff "$base" >actual
 echo '+++ b/src/lib.rs' >expected

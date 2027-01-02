@@ -4,7 +4,8 @@ A mutation run changes the code one small way at a time (a `<` becomes `<=`, a m
 returns a constant) and runs the tests against each change. A change the tests do not notice is a **missed** mutant:
 behaviour no test pins. Every missed mutant here is killed by a new test, or listed below with the reason it cannot be.
 
-**How to run:** `sh scripts/mutants.sh matcher` or `sh scripts/mutants.sh service` (cargo-mutants; the examined files
+**How to run:** `sh scripts/mutants.sh matcher` or `sh scripts/mutants.sh service` (cargo-mutants, with
+cargo-nextest to run the tests, so a test that a mutant makes hang is killed; the examined files
 are each crate's `.cargo/mutants.toml`, chosen by hazard weight); `--in-diff main` tests only the lines a branch
 changed. Not a CI gate: a full service run takes hours, and a scheduled run was declined (PR-8). Run it before a release
 and after changing an examined file.

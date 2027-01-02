@@ -126,7 +126,8 @@ two ends only. A report that numbers its findings is taken up by a section of `t
 
 The `docs-gates` checks include a throwaway repository for `scripts/mutants.sh --in-diff` (QA-2).
 Paths in the patch must start at the selected Cargo workspace, including its nested crates. Otherwise
-cargo-mutants can report zero matching changes for a modified source file.
+cargo-mutants can report zero matching changes for a modified source file. They also check that the copy of the
+service which cargo-mutants builds finds the matcher beside it.
 
 ## A scratch database per run (LC-4, built 2026-11-13)
 
