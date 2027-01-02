@@ -89,6 +89,9 @@ describe("/admin/referral-queue page (QA-15, PC-2, H-044, H-043)", () => {
 
     await fireEvent.click(screen.getByRole("button", { name: STRINGS.rqShow }));
     await screen.findByText("Clinic letter attached");
+    expect(
+      screen.getByRole("region", { name: STRINGS.rqNote }).textContent,
+    ).toContain("Clinic letter attached");
     expect(screen.getByText(/Seen in clinic/)).toBeTruthy();
 
     await fireEvent.click(screen.getByRole("button", { name: STRINGS.rqHide }));

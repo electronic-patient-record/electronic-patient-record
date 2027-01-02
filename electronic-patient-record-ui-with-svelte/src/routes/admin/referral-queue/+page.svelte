@@ -162,8 +162,10 @@
           </button>
           {#if shown?.id === e.id}
             {#if shown.note}
-              <h2 id="rq-note-h">{TEXT.rqNote}</h2>
-              <p aria-labelledby="rq-note-h">{shown.note}</p>
+              <section aria-labelledby="rq-note-h">
+                <h2 id="rq-note-h">{TEXT.rqNote}</h2>
+                <p>{shown.note}</p>
+              </section>
             {/if}
             <h2 id="rq-msg-h">{TEXT.rqMessage}</h2>
             <pre aria-labelledby="rq-msg-h">{readable(
