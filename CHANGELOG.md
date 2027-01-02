@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-02 - Dependency updates from Dependabot
+
+`axa` 0.32.0, `axa-test` 0.23.0 and `tokio` 1.55.1 in the service; `thiserror` 2.0.27 in the matcher; `@lilydesignsystem/svelte-headless` 0.27.2, `svelte-picker-bar` 0.13.1, `themes` 0.18 and `@sveltia/i18n` 1.7.0 in the clinician UI; `minimatch` 11.0.33, which closes Dependabot alerts 3, 4 and 5 (HO-15). Pull request 45 did not compile because it left `axa-test` on the older `axa`. **Not done / not verified** — GHSA-h395-gr6q-cpjc (`jsonwebtoken` 9) stays open, because `authentication-verifier` 0.10.0 still needs it; Kotlin and Compose stay at the versions the pinned Lily checkout builds with; no clinical review or live deployment.
+
 ## 2027-01-01 - Mutation tests run with cargo-nextest
 
 `scripts/mutants.sh` and a hand-typed `cargo mutants` run the tests with cargo-nextest, which kills a test that a mutant makes hang, even one that ignores `SIGTERM`. Install `cargo-nextest` to run them. **Not done / not verified** — no full mutation run: a sample of each crate only. Nextest runs no documentation tests.
