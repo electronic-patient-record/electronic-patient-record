@@ -4,6 +4,14 @@
 
 Changes are recorded, with what was not done or run, in the [repository changelog](../CHANGELOG.md).
 
+## [0.10.1] - 2027-01-02
+
+**Synthetic data only. Not for clinical use.** Service, domain and UI 0.10.1 use matcher 0.14.0.
+
+- Dependency updates: `axa` 0.32.0 and `tokio` 1.55.1 in the service; Lily Design System packages (`themes` 0.18), `@sveltia/i18n` 1.7.0 and `minimatch` 11.0.33 in the clinician UI. No source change, no new migration, no hazard changed.
+
+**Known limits.** GHSA-h395-gr6q-cpjc remains open in the service and fuzz locks. The changed screens were not opened by a person. No clinical validation or live clinical deployment.
+
 ## [0.10.0] - 2027-01-01
 
 **Synthetic data only. Not for clinical use.** Service, domain and UI 0.10.0 use matcher 0.14.0.

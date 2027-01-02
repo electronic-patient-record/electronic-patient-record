@@ -4,6 +4,11 @@
 
 See the [repository changelog](../CHANGELOG.md) for the history of the earlier versions.
 
+## [0.10.1] - 2027-01-02
+
+- Dependency updates: Lily Design System `svelte-headless` 0.27.2, `svelte-picker-bar` 0.13.1 and `themes` 0.18, `@sveltia/i18n` 1.7.0, `minimatch` 11.0.33. No source change.
+- **Not verified** in clinical use or in every locale; the screens were not opened by a person. Translations are machine-written and unreviewed.
+
 ## [0.10.0] - 2027-01-01
 
 - Sign-out leaves nothing of a record in the browser (H-025). "Register anyway" sends what is on the screen. A write whose answer cannot be read is not called saved. A form closed by somebody else's change says why. The emergency sheet prints after about two seconds at most.

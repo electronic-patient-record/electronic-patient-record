@@ -1102,7 +1102,7 @@ dependencies = [
 
 [[package]]
 name = "electronic-patient-record"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "async-trait",
  "authentication-verifier",
@@ -1141,7 +1141,7 @@ dependencies = [
 
 [[package]]
 name = "electronic-patient-record-domain"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "criterion",
  "electronic-patient-record-matcher",

@@ -2,6 +2,10 @@
 
 Each entry says what was not done or not verified. Per-crate changelogs hold the detail.
 
+## 2027-01-02 - Release 0.10.1
+
+Service, domain and clinician UI 0.10.1, matcher 0.14.0 (unchanged). A dependency release: see the entry below. Trainers' notes are in `operations/release/training-0.10.1.md`. **Not done / not verified** — no clinical review, no Clinical Safety Officer, no live deployment; the changed screens were not opened by a person.
+
 ## 2027-01-02 - Dependency updates from Dependabot
 
 `axa` 0.32.0, `axa-test` 0.23.0 and `tokio` 1.55.1 in the service; `thiserror` 2.0.27 in the matcher; `@lilydesignsystem/svelte-headless` 0.27.2, `svelte-picker-bar` 0.13.1, `themes` 0.18 and `@sveltia/i18n` 1.7.0 in the clinician UI; `minimatch` 11.0.33, which closes Dependabot alerts 3, 4 and 5 (HO-15). Pull request 45 did not compile because it left `axa-test` on the older `axa`. **Not done / not verified** — GHSA-h395-gr6q-cpjc (`jsonwebtoken` 9) stays open, because `authentication-verifier` 0.10.0 still needs it; Kotlin and Compose stay at the versions the pinned Lily checkout builds with; no clinical review or live deployment.
