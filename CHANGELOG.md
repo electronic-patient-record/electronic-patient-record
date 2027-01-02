@@ -4,7 +4,7 @@ Each entry says what was not done or not verified. Per-crate changelogs hold the
 
 ## 2027-01-02 - Release 0.10.1
 
-Service, domain and clinician UI 0.10.1, matcher 0.14.0 (unchanged). A dependency release: see the entry below. Trainers' notes are in `operations/release/training-0.10.1.md`. **Not done / not verified** — no clinical review, no Clinical Safety Officer, no live deployment; the changed screens were not opened by a person.
+Service, domain and clinician UI 0.10.1, matcher 0.14.0 (unchanged). A dependency release: see the entry below. Trainers' notes are in `operations/release/training-0.10.1.md`. **Not done / not verified** — no clinical review, no Clinical Safety Officer, no live deployment; the changed screens were not opened by a person; the service and domain crates 0.10.1 are not on crates.io yet, because matcher 0.14.0 was still inside the two-day wait for new releases and no exception was approved.
 
 ## 2027-01-02 - Dependency updates from Dependabot
 
